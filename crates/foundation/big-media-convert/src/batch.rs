@@ -502,6 +502,7 @@ impl Opened<'_> {
             stream: &self.stream,
             cuts,
             is_filled: false,
+            delay: 0.0,
         }
     }
 }

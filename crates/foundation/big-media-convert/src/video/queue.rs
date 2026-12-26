@@ -16,6 +16,7 @@ use super::streams::Streams;
 use super::{Loss, VideoEntry, VideoJob, VideoOutput};
 use crate::batch::{Original, Progress};
 use crate::error::{Error, Result};
+use crate::filters::invalid;
 use crate::job::{CutUse, Originals};
 use crate::media::{Cut, Identity};
 use crate::originals::{Read, remove_originals};
@@ -91,6 +92,9 @@ fn convert(
     cancel: &Cancel,
     report: &dyn Fn(f64),
 ) -> Result<(ConvertedVideo, Read)> {
+    if !(-10.0..=10.0).contains(&entry.sound_delay) {
+        return Err(invalid());
+    }
     let source = VideoSource::open(&entry.path, cancel)?;
     let chain = job.chain()?;
     let parts = placed(&source, &entry.cuts, job.cuts)?;

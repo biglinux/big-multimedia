@@ -854,10 +854,20 @@ fn numbers(path: &Path) -> Vec<(f64, usize)> {
 }
 
 fn samples(path: &Path) -> Vec<usize> {
+    filtered_samples(path, "anull")
+}
+
+/// The samples from the start of the picture, where the sound can come later.
+fn heard(path: &Path) -> Vec<usize> {
+    filtered_samples(path, "aresample=async=1:min_hard_comp=0.01:first_pts=0")
+}
+
+fn filtered_samples(path: &Path, filters: &str) -> Vec<usize> {
     let output = Command::new("ffmpeg")
         .args(["-v", "error", "-nostdin", "-i"])
         .arg(path)
-        .args(["-map", "0:a:0", "-f", "s16le", "-c:a", "pcm_s16le", "-"])
+        .args(["-map", "0:a:0", "-af", filters])
+        .args(["-f", "s16le", "-c:a", "pcm_s16le", "-"])
         .output()
         .unwrap();
     let pairs = output.stdout.as_chunks::<2>().0;
@@ -1027,6 +1037,61 @@ fn effects_change_the_sound_of_a_copied_picture() {
     let pairs = louder[silent..].iter().zip(&source);
     assert!(pairs.clone().all(|(new, old)| new.abs_diff(old * 2) <= 1));
     assert_eq!(pairs.count(), source.len());
+}
+
+#[test]
+fn a_delay_moves_the_sound_and_not_the_picture() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = counted(folder.path(), "talk.mov", 3.0, 3.0, &[]);
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let louder = Effects {
+        volume: 1.000_001,
+        ..Effects::NONE
+    };
+    let pieces = [cut(0.0, 1.0), cut(2.0, 3.0)];
+    for (picture, cuts, effects) in [
+        (Picture::Kept, &[][..], Effects::NONE),
+        (Picture::Kept, &[], louder),
+        (h264, &pieces, Effects::NONE),
+    ] {
+        for delay in [0.4, -0.4] {
+            let mut job = job(&path, VideoFormat::Mov, picture);
+            job.entries[0].cuts = cuts.to_vec();
+            job.entries[0].sound_delay = delay;
+            job.effects = effects.clone();
+            let output = output(&job);
+            let whole = [cut(0.0, 3.0)];
+            let parts = if cuts.is_empty() { &whole } else { cuts };
+            let (frames, times) = expected(parts);
+            assert_eq!(numbers(&output).len(), frames.len());
+            let heard = heard(&output);
+            let length = times.len().abs_diff(heard.len());
+            assert!(length < 1100 || delay < 0.0, "{length} {delay} {picture:?}");
+            // A copy begins with a whole packet. Silence holds no number.
+            for place in (0..heard.len()).filter(|place| place % RATE > 2048) {
+                let at = parts[0].start * RATE as f64 + place as f64;
+                let gap = if place >= RATE && !cuts.is_empty() {
+                    RATE as f64
+                } else {
+                    0.0
+                };
+                let own = (at + gap - delay * RATE as f64).round();
+                let wanted = if (0.0..3.0 * RATE as f64).contains(&own) {
+                    own as usize % 30_000
+                } else {
+                    0
+                };
+                let found = heard[place];
+                assert!(
+                    found.abs_diff(wanted) <= 1,
+                    "{place} {found} {wanted} {delay} {picture:?}"
+                );
+            }
+        }
+    }
+    let mut job = job(&path, VideoFormat::Mov, Picture::Kept);
+    job.entries[0].sound_delay = 10.5;
+    assert!(refusal(&job).contains("invalid"));
 }
 
 #[test]

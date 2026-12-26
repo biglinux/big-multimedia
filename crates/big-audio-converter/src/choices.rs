@@ -320,6 +320,7 @@ impl Choices {
             volume: self.volume,
             speed: self.speed,
             standard_volume: self.standard_volume,
+            ..Effects::NONE
         }
     }
 

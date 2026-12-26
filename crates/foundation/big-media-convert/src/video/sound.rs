@@ -126,6 +126,8 @@ pub(super) struct Changed<'a> {
     pub(super) parts: &'a [Cut],
     pub(super) chain: &'a Chain,
     pub(super) standard_volume: bool,
+    /// Seconds after its own time at which the sound is wanted.
+    pub(super) delay: f64,
     pub(super) cancel: &'a Cancel,
     /// Told the fraction done.
     pub(super) report: &'a dyn Fn(f64),
@@ -157,6 +159,7 @@ impl Changed<'_> {
                 stream: self.source.media.audio(Some(track.stream))?,
                 cuts,
                 is_filled: !self.parts.is_empty(),
+                delay: self.delay,
             };
             let rendered = Render {
                 cancel: self.cancel,

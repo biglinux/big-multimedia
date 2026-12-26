@@ -137,6 +137,7 @@ impl Making<'_> {
                 parts: self.parts,
                 chain: self.chain,
                 standard_volume: self.job.effects.standard_volume,
+                delay: self.entry.sound_delay,
                 cancel: self.cancel,
                 report: &|fraction| (self.report)(fraction * done),
             }
@@ -385,6 +386,7 @@ impl Making<'_> {
             }
             (None, None) => (0, picture.index),
         };
+        let sound_from = self.open_sound(&mut writer);
         let sounds: Vec<_> = prepared
             .sounds
             .iter()
@@ -412,7 +414,7 @@ impl Making<'_> {
                 writer.command.args([&format!("-c:a:{number}"), "copy"]);
                 self.mark(&mut writer.command, 'a', number, track.stream);
             } else {
-                writer.write((0, track.stream), track.stream);
+                writer.write((sound_from, track.stream), track.stream);
                 writer
                     .command
                     .args(sound.options_alone(number, track.channels));
@@ -446,6 +448,10 @@ impl Making<'_> {
             writer.command.args(["-movflags", "+faststart"]);
         }
         let mut command = writer.command;
+        if self.entry.sound_delay > 0.0 && self.seconds() > 0.0 {
+            // Else the sound goes on after the picture.
+            command.args(["-t", &format!("{:.6}", self.seconds())]);
+        }
         command.args(PROGRESS).arg("-y").arg(self.path);
         for (track, path) in streams.beside.iter().zip(self.beside) {
             command
@@ -457,6 +463,17 @@ impl Making<'_> {
             command.arg("-y").arg(path);
         }
         Ok(command)
+    }
+
+    /// The input with the sounds that go into the file as they are, or are only
+    /// encoded: the source, opened again where they have to come at another time.
+    fn open_sound(&self, writer: &mut Writer) -> u32 {
+        let delay = self.entry.sound_delay;
+        if delay == 0.0 || self.is_cut() || self.job.changes_sound() {
+            return 0;
+        }
+        let option = if delay > 0.0 { "-itsoffset" } else { "-ss" };
+        writer.open(&[option, &format!("{:.6}", delay.abs())], &self.source.path)
     }
 
     /// The options for the picture. Returns the name MP4 files give it, for

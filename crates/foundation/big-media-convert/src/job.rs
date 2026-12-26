@@ -97,10 +97,15 @@ pub struct Output {
 /// Changes to the sound, in the order they are applied.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Effects {
+    /// Take out what is lower than this, from 20 to 500 Hz: wind, a hum.
+    pub low_cut: Option<f64>,
     /// Lift quiet parts, by 0 to 1.
     pub compressor: Option<f64>,
     /// Clean the voice.
     pub noise: Option<Noise>,
+    /// Silence the pauses, by 0 to 1: the higher, the louder what still counts
+    /// as one.
+    pub gate: Option<f64>,
     /// Level in dB wanted at each band of `big_audio_effects::equalizer`.
     pub equalizer: [f64; EQ_BAND_COUNT],
     /// 1 leaves the volume as it is.
@@ -114,8 +119,10 @@ pub struct Effects {
 impl Effects {
     /// No change at all.
     pub const NONE: Self = Self {
+        low_cut: None,
         compressor: None,
         noise: None,
+        gate: None,
         equalizer: [0.0; EQ_BAND_COUNT],
         volume: 1.0,
         speed: 1.0,

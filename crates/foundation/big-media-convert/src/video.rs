@@ -72,6 +72,8 @@ pub struct VideoEntry {
     pub brightness: Brightness,
     /// Its effects, light and colors.
     pub look: Look,
+    /// Seconds after its own time at which the sound is wanted, -10 to 10.
+    pub sound_delay: f64,
     /// Marked parts, in the order they were marked. Empty converts all of it.
     pub cuts: Vec<Cut>,
 }
@@ -87,6 +89,7 @@ impl VideoEntry {
             is_mirrored: false,
             brightness: Brightness::AsWritten,
             look: Look::NONE,
+            sound_delay: 0.0,
             cuts: Vec::new(),
         }
     }

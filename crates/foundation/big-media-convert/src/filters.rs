@@ -53,6 +53,9 @@ impl Chain {
         }
         let mut first = Vec::new();
         let mut denoiser = None;
+        if let Some(frequency) = effects.low_cut {
+            first.push(format!("{IN_FLOAT},highpass=frequency={frequency}"));
+        }
         if let Some(intensity) = effects.compressor {
             first.push(compressor(intensity));
         }
@@ -82,7 +85,8 @@ impl Chain {
             }
             None => {}
         }
-        let mut last = equalizer::lavfi_filters(&effects.equalizer);
+        let mut last: Vec<_> = effects.gate.map(gate).into_iter().collect();
+        last.extend(equalizer::lavfi_filters(&effects.equalizer));
         if effects.volume != 1.0 {
             if last.is_empty() {
                 last.push(IN_FLOAT.to_owned());
@@ -141,6 +145,10 @@ pub(crate) fn invalid() -> Error {
 fn is_valid(effects: &Effects) -> bool {
     let unit = 0.0..=1.0;
     effects.compressor.is_none_or(|value| unit.contains(&value))
+        && effects.gate.is_none_or(|value| unit.contains(&value))
+        && effects
+            .low_cut
+            .is_none_or(|frequency| (20.0..=500.0).contains(&frequency))
         && effects.noise.is_none_or(|noise| {
             unit.contains(&noise.strength)
                 && noise
@@ -155,9 +163,23 @@ fn is_valid(effects: &Effects) -> bool {
         && (0.1..=10.0).contains(&effects.speed)
 }
 
+fn amplitude(decibels: f64) -> f64 {
+    10_f64.powf(decibels / 20.0)
+}
+
+/// Lower what is quieter than -50 to -15 dB by 40 to 90 dB, as `intensity`
+/// goes from 0 to 1.
+fn gate(intensity: f64) -> String {
+    let intensity = intensity.sqrt();
+    format!(
+        "agate=threshold={:.6}:range={:.8}:attack=10:release=250:ratio=4:detection=rms",
+        amplitude(-50.0 + intensity * 35.0),
+        amplitude(-40.0 - intensity * 50.0),
+    )
+}
+
 /// Lift quiet parts by `intensity`, 0 to 1.
 fn compressor(intensity: f64) -> String {
-    let amplitude = |decibels: f64| 10_f64.powf(decibels / 20.0);
     format!(
         "acompressor=threshold={:.6}:ratio={:.1}:attack=150:release=800:makeup={:.4}:knee={:.4}:detection=rms",
         amplitude(-20.0 - intensity * 20.0),
@@ -268,6 +290,30 @@ mod tests {
             let mut effects = noise(NoiseModel::DpdfNet2);
             effects.noise.as_mut().unwrap().voice_only = Some(level);
             assert_eq!(is_valid(&effects), is_taken, "{level}");
+        }
+    }
+
+    /// Expected levels by hand: a quarter of the way is half of each range.
+    #[test]
+    fn the_gate_hears_what_was_cleaned() {
+        let effects = Effects {
+            low_cut: Some(80.0),
+            gate: Some(0.25),
+            ..noise(NoiseModel::DpdfNet2)
+        };
+        let chain = chain(&effects, true);
+        assert_eq!(chain.first, [format!("{IN_FLOAT},highpass=frequency=80")]);
+        let level = |decibels: f64| 10_f64.powf(decibels / 20.0);
+        let (threshold, range) = (level(-32.5), level(-65.0));
+        let wanted = format!("agate=threshold={threshold:.6}:range={range:.8}:");
+        assert!(chain.last[0].starts_with(&wanted), "{:?}", chain.last);
+        for (low_cut, gate) in [(Some(19.0), None), (Some(501.0), None), (None, Some(1.1))] {
+            let effects = Effects {
+                low_cut,
+                gate,
+                ..Effects::NONE
+            };
+            assert!(!is_valid(&effects), "{effects:?}");
         }
     }
 

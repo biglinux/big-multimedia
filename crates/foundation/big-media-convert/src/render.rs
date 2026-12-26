@@ -60,6 +60,8 @@ pub(crate) struct Piece<'a> {
     pub(crate) cuts: &'a [Cut],
     /// A cut lasts as long as it says where the sound ends before it.
     pub(crate) is_filled: bool,
+    /// Seconds after its own time at which `cuts` find the sound.
+    pub(crate) delay: f64,
 }
 
 impl Piece<'_> {
@@ -75,13 +77,66 @@ impl Piece<'_> {
     fn inputs(&self) -> Vec<Input> {
         // Only a lossless codec tells the precision of its samples.
         let preroll = if self.stream.bits > 0 { 0.0 } else { PREROLL };
-        let Stream { index, rate, .. } = *self.stream;
-        let mut inputs = inputs(self.path, index, rate, self.cuts, preroll);
+        let mut inputs = self.inputs_from(self.path, self.stream.index, preroll);
         for input in &mut inputs {
             input.options = self.options();
-            input.is_filled = self.is_filled;
         }
         inputs
+    }
+
+    /// The parts of the sound in the stream `stream` of the file at `path`, in
+    /// order; all of it when there are none. Decoding starts `preroll` seconds
+    /// before a part.
+    fn inputs_from(&self, path: &Path, stream: u32, preroll: f64) -> Vec<Input> {
+        let rate = self.stream.rate;
+        let input = |part| Input {
+            path: path.to_owned(),
+            stream,
+            part,
+            options: &[],
+            is_on_clock: false,
+            is_filled: self.is_filled,
+        };
+        if self.cuts.is_empty() {
+            return vec![input(Part::All)];
+        }
+        // Parts near each other are picked from one decoder.
+        let are_near = |one: &Cut, next: &Cut| {
+            one.samples(rate).1 <= next.samples(rate).0
+                && next.start - one.stop <= SECONDS_PER_OPENING + preroll
+        };
+        let seeks = if rate.is_multiple_of(SEEKS_PER_SECOND) {
+            SEEKS_PER_SECOND
+        } else {
+            1
+        };
+        let seeks = f64::from(seeks);
+        self.cuts
+            .chunk_by(are_near)
+            .flat_map(|near| near.chunks(PARTS_PER_RUN))
+            .filter_map(|near| {
+                let ([first, ..], [.., last]) = (near, near) else {
+                    return None;
+                };
+                let from = first.start - self.delay - preroll;
+                let from = (from * seeks).floor().max(0.0) / seeks;
+                let opened = ((from + self.delay) * f64::from(rate)).round() as i64;
+                // The sound can begin after the first part does.
+                let start = opened.min(first.samples(rate).0 as i64);
+                let ranges = near.iter().map(|cut| {
+                    let (begin, end) = cut.samples(rate);
+                    let counted = |sample: u64| sample.saturating_add_signed(-start);
+                    (counted(begin), counted(end))
+                });
+                Some(input(Part::Picked {
+                    rate,
+                    from,
+                    seconds: (last.stop - self.delay - from).max(0.0),
+                    late: opened.abs_diff(start),
+                    ranges: ranges.collect(),
+                }))
+            })
+            .collect()
     }
 
     /// What FFmpeg should know before it opens the source.
@@ -97,53 +152,6 @@ impl Piece<'_> {
             _ => &[],
         }
     }
-}
-
-/// `cuts` of the audio stream `stream` of the file at `path`, in order; all of
-/// it when there are none. Decoding starts `preroll` seconds before a part.
-fn inputs(path: &Path, stream: u32, rate: u32, cuts: &[Cut], preroll: f64) -> Vec<Input> {
-    let input = |part| Input {
-        path: path.to_owned(),
-        stream,
-        part,
-        options: &[],
-        is_on_clock: false,
-        is_filled: false,
-    };
-    if cuts.is_empty() {
-        return vec![input(Part::All)];
-    }
-    // Parts near each other are picked from one decoder.
-    let are_near = |one: &Cut, next: &Cut| {
-        one.samples(rate).1 <= next.samples(rate).0
-            && next.start - one.stop <= SECONDS_PER_OPENING + preroll
-    };
-    let seeks = if rate.is_multiple_of(SEEKS_PER_SECOND) {
-        SEEKS_PER_SECOND
-    } else {
-        1
-    };
-    cuts.chunk_by(are_near)
-        .flat_map(|near| near.chunks(PARTS_PER_RUN))
-        .filter_map(|near| {
-            let ([first, ..], [.., last]) = (near, near) else {
-                return None;
-            };
-            let seeks = f64::from(seeks);
-            let from = ((first.start - preroll) * seeks).floor().max(0.0) / seeks;
-            let before = (from * f64::from(rate)).round() as u64;
-            let ranges = near.iter().map(|cut| {
-                let (start, end) = cut.samples(rate);
-                (start - before, end - before)
-            });
-            Some(input(Part::Picked {
-                rate,
-                from,
-                seconds: last.stop - from,
-                ranges: ranges.collect(),
-            }))
-        })
-        .collect()
 }
 
 /// One file FFmpeg opens.
@@ -162,12 +170,13 @@ struct Input {
 
 enum Part {
     All,
-    /// Ranges of samples at `rate`, in order and apart, counted from the second
-    /// `from`, after which `seconds` are decoded.
+    /// Ranges of samples at `rate`, in order and apart. They count from `late`
+    /// samples before the second `from`, after which `seconds` are decoded.
     Picked {
         rate: u32,
         from: f64,
         seconds: f64,
+        late: u64,
         ranges: Vec<(u64, u64)>,
     },
 }
@@ -353,10 +362,9 @@ impl Render<'_> {
                 .args(PROGRESS)
                 .arg(&path);
             self.ffmpeg_run(vec![command], 0.0..0.0)?;
-            let inputs = inputs(&path, 0, rate, piece.cuts, 0.0);
+            let inputs = piece.inputs_from(&path, 0, 0.0);
             steady.extend(inputs.into_iter().map(|input| Input {
                 is_on_clock: !piece.cuts.is_empty(),
-                is_filled: piece.is_filled,
                 ..input
             }));
         }
@@ -765,10 +773,17 @@ fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String
         let first = labels.len();
         match &input.part {
             Part::All => labels.push(source),
-            Part::Picked { rate, ranges, .. } => {
+            Part::Picked {
+                rate, late, ranges, ..
+            } => {
                 let filled = ranges.last().filter(|_| input.is_filled);
-                let mut on_clock = format!(
-                    "[{source}]aresample={rate}:async=1:min_hard_comp={LEAST_GAP}:first_pts=0"
+                let mut on_clock = format!("[{source}]");
+                if *late > 0 {
+                    let _ = write!(on_clock, "asetpts=PTS+{late}/{rate}/TB,");
+                }
+                let _ = write!(
+                    on_clock,
+                    "aresample={rate}:async=1:min_hard_comp={LEAST_GAP}:first_pts=0"
                 );
                 if let Some((_, stop)) = filled {
                     let _ = write!(on_clock, ",apad=whole_len={stop}");
