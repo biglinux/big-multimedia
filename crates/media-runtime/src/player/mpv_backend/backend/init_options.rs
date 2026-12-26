@@ -149,6 +149,8 @@ const YTDL_EXCLUDE: &str = concat!(
 fn apply_shared_options(init: &MpvInitializer) -> Result<(), MpvError> {
     disable_unused_builtin_scripts(init);
     init.set_option("script-opts", YTDL_EXCLUDE)?;
+    // On only for what says it leads elsewhere, as each file opens.
+    init.set_option("access-references", "no")?;
     init.set_option("keep-open", "yes")?;
     init.set_option("keep-open-pause", "no")?;
     init.set_option("idle", "yes")?;
@@ -203,7 +205,6 @@ pub(super) fn apply_preview_options(init: &MpvInitializer) -> Result<(), MpvErro
     init.set_option("keep-open", "no")?;
     init.set_option("ytdl", "no")?;
     init.set_option("resume-playback", "no")?;
-    init.set_option("access-references", "no")?;
     // An HLS playlist under the name of a song would reach the network.
     init.set_option("demuxer-lavf-o", "protocol_whitelist=file")?;
     init.set_option("audio-file-auto", "no")?;

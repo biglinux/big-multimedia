@@ -73,3 +73,10 @@ path = "fuzz_targets/container_duration.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "ordered_chapters"
+path = "fuzz_targets/ordered_chapters.rs"
+test = false
+doc = false
+bench = false

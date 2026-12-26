@@ -3,12 +3,15 @@
 
 mod client;
 mod init_options;
+mod opening;
 mod volume;
 
-pub(in crate::player::mpv_backend) use client::MpvClient;
 pub use client::MpvError;
 use client::MpvEvent;
+pub(in crate::player::mpv_backend) use client::{MpvClient, queue_command};
 use log::{debug, info};
+#[cfg(feature = "video")]
+pub(in crate::player::mpv_backend) use opening::REFERENCES;
 use std::collections::HashMap;
 use std::ffi::c_void;
 #[cfg(feature = "video")]
@@ -18,8 +21,10 @@ use std::sync::mpsc::{Receiver, SyncSender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use super::queued_loads::QueuedLoads;
 use super::song_mix::SongMix;
 use super::{EndReason, PlayerEvent, TrackMetadata};
+use crate::media::references::{References, references_of};
 use init_options::{
     AUDIO_WATCH_LATER_OPTIONS, VIDEO_WATCH_LATER_OPTIONS, apply_audio_only_options,
     apply_audio_output, apply_custom_options, apply_playback_options, apply_preview_options,
@@ -39,6 +44,10 @@ struct PollState {
     last_title: String,
     short_file_resumes: Arc<AtomicBool>,
     song_mix: Arc<SongMix>,
+    queued_loads: Arc<QueuedLoads>,
+    opening: opening::Opening,
+    /// mpv waits at this hook to be told what the file it opens may follow.
+    about_to_open: Option<u64>,
     last_volume: Option<f64>,
     last_mute: Option<bool>,
     volume_changed: bool,
@@ -79,6 +88,9 @@ const PLAYBACK_PROPERTIES: u64 = 1;
 /// `observe_property` group of the chosen audio and subtitle tracks, which
 /// the track list reports.
 const TRACK_PROPERTIES: u64 = 2;
+
+/// Reply id of a playlist entry of [`QueuedLoads`].
+pub(in crate::player::mpv_backend) const QUEUED_LOAD: u64 = u64::MAX;
 
 /// The `keep-open` mode the player asked for, and whether edit mode holds
 /// every file at its end instead.
@@ -121,6 +133,7 @@ pub struct MpvBackend {
     pub(in crate::player::mpv_backend) has_af: AtomicBool,
     pub(in crate::player::mpv_backend) stream_volume: volume::VolumeControl,
     pub(in crate::player::mpv_backend) song_mix: Arc<SongMix>,
+    pub(in crate::player::mpv_backend) queued_loads: Arc<QueuedLoads>,
     /// The person's subtitle distance from the bottom, in mpv's scaled pixels.
     #[cfg(feature = "video")]
     pub(in crate::player::mpv_backend) sub_margin_base: std::sync::atomic::AtomicI64,
@@ -229,12 +242,13 @@ impl MpvBackend {
                 heard(event);
             }
         });
-        Ok(Self::finish_mpv_init(
+        Ok(Self::start(
             mpv,
             sender,
             "mpv-preview",
             "MpvBackend initialized (preview)",
             true,
+            |_| References::Refused,
         ))
     }
 
@@ -244,6 +258,25 @@ impl MpvBackend {
         thread_name: &str,
         init_log: &str,
         audio_only: bool,
+    ) -> Self {
+        Self::start(
+            mpv,
+            sender,
+            thread_name,
+            init_log,
+            audio_only,
+            references_of,
+        )
+    }
+
+    /// `references` says what a target mpv is about to open may follow.
+    fn start(
+        mpv: MpvClient,
+        sender: async_channel::Sender<PlayerEvent>,
+        thread_name: &str,
+        init_log: &str,
+        audio_only: bool,
+        references: fn(&str) -> References,
     ) -> Self {
         let volume_properties = [
             "current-ao",
@@ -279,8 +312,13 @@ impl MpvBackend {
                 log::error!("Cannot observe {property}: {error}");
             }
         }
-        if let Err(error) = mpv.add_hook("on_preloaded") {
-            log::error!("Cannot check resume positions as files open: {error}");
+        for (hook, stage) in [
+            ("on_load", opening::ON_LOAD),
+            ("on_preloaded", opening::ON_PRELOADED),
+        ] {
+            if let Err(error) = mpv.add_hook(hook, stage) {
+                log::error!("Cannot follow files as they open, at {hook}: {error}");
+            }
         }
         let raw_mpv_handle = mpv.raw_handle();
         let (wake_sender, wake) = std::sync::mpsc::sync_channel(1);
@@ -302,6 +340,7 @@ impl MpvBackend {
         let stream_volume = volume::VolumeControl::new();
         let screenshots = Arc::new(super::screenshots::Screenshots::new());
         let song_mix = Arc::<SongMix>::default();
+        let queued_loads = Arc::<QueuedLoads>::default();
         let event_loop = EventLoop {
             mpv: mpv.clone(),
             running: running.clone(),
@@ -311,6 +350,8 @@ impl MpvBackend {
             volume: stream_volume.clone(),
             screenshots: screenshots.clone(),
             song_mix: song_mix.clone(),
+            queued_loads: queued_loads.clone(),
+            references,
             wake,
         };
         let event_thread = std::thread::Builder::new()
@@ -341,6 +382,7 @@ impl MpvBackend {
             drawing_gpu_decoders: OnceLock::new(),
             stream_volume,
             song_mix,
+            queued_loads,
             #[cfg(feature = "video")]
             sub_margin_base: std::sync::atomic::AtomicI64::new(0),
             #[cfg(feature = "video")]
@@ -476,6 +518,8 @@ struct EventLoop {
     volume: volume::VolumeControl,
     screenshots: Arc<super::screenshots::Screenshots>,
     song_mix: Arc<SongMix>,
+    queued_loads: Arc<QueuedLoads>,
+    references: fn(&str) -> References,
     /// Signaled by mpv's wakeup callback and by `MpvBackend::wake_event_loop`.
     wake: Receiver<()>,
 }
@@ -489,6 +533,7 @@ impl EventLoop {
             idle: true,
             short_file_resumes: self.short_file_resumes.clone(),
             song_mix: self.song_mix.clone(),
+            queued_loads: self.queued_loads.clone(),
             ..PollState::default()
         };
         let mut events = Vec::with_capacity(80);
@@ -520,6 +565,9 @@ impl EventLoop {
             if !self.deliver(&mut events) {
                 return;
             }
+            if let Some(hook) = poll.about_to_open.take() {
+                self.let_file_open(hook, &mut poll.opening);
+            }
             let playing = poll.playing();
             if drained && !playing && !self.screenshots.has_requests() {
                 // Paused, ended or with nothing loaded, nothing changes until
@@ -543,6 +591,22 @@ impl EventLoop {
             }
         }
         debug!("MPV event loop exited");
+    }
+
+    /// Say what the file mpv is about to open may follow, and let it go on.
+    /// The file is read without the mpv mutex: a slow drive must not hold the
+    /// window that waits for it.
+    fn let_file_open(&self, hook: u64, opening: &mut opening::Opening) {
+        let mpv = || {
+            self.mpv
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+        };
+        let target = file_name(&mpv(), "path");
+        let references = target.map_or(References::Refused, |target| (self.references)(&target));
+        let mpv = mpv();
+        opening.starts(&mpv, references);
+        go_on(&mpv, hook);
     }
 
     fn sync_volume(&self, mpv: &MpvClient, poll: &mut PollState, events: &mut Vec<PlayerEvent>) {
@@ -687,12 +751,34 @@ fn next_event(
                 return Some(next.map_or(PlayerEvent::EndFile(reason), PlayerEvent::MixingInto));
             }
             MpvEvent::Shutdown => return Some(PlayerEvent::Shutdown),
-            MpvEvent::Hook { id } => {
+            MpvEvent::Hook {
+                id,
+                stage: opening::ON_LOAD,
+            } => poll.about_to_open = Some(id),
+            MpvEvent::Hook { id, .. } => {
                 poll.song_mix.file_opens(mpv);
                 start_over_unless_resumable(mpv, poll.short_file_resumes.load(Ordering::Relaxed));
-                if let Err(error) = mpv.continue_hook(id) {
-                    log::error!("Cannot let a file go on opening: {error}");
+                if poll.opening.opened(mpv, id) {
+                    go_on(mpv, id);
                 }
+            }
+            MpvEvent::CommandReply {
+                id: opening::NEIGHBORS,
+                ..
+            } => {
+                if let Some(hook) = poll.opening.neighbors_read() {
+                    go_on(mpv, hook);
+                }
+            }
+            MpvEvent::CommandReply {
+                id: QUEUED_LOAD,
+                error,
+            } => {
+                if error < 0 {
+                    log::error!("mpv refused a playlist entry: {}", MpvError::Raw(error));
+                }
+                poll.queued_loads
+                    .answered(|arguments| mpv.command_async(QUEUED_LOAD, "loadfile", arguments));
             }
             MpvEvent::CommandReply { id: 0, error } => {
                 if error < 0 {
@@ -707,6 +793,13 @@ fn next_event(
             }
             MpvEvent::Other => {}
         }
+    }
+}
+
+/// Let mpv go on past `hook` with the file it opens.
+fn go_on(mpv: &MpvClient, hook: u64) {
+    if let Err(error) = mpv.continue_hook(hook) {
+        log::error!("Cannot let a file go on opening: {error}");
     }
 }
 

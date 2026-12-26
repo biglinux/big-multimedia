@@ -1,3 +1,5 @@
+mod opening;
+
 use super::*;
 use crate::player::mpv_backend::types::{AudioCacheProfile, TargetSource};
 use std::time::{Duration, Instant};
@@ -784,7 +786,7 @@ fn list_targets_never_reach_loadfile() {
         ];
         for (name, load) in loads {
             load();
-            // Loads are queued, and `loadlist` has a thread of its own.
+            // Loads are queued.
             std::thread::sleep(Duration::from_millis(50));
             assert_eq!(backend.get_playlist_count(), 0, "{name} from {origin:?}");
         }

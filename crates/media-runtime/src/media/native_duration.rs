@@ -155,7 +155,7 @@ const DEFAULT_TIMESTAMP_SCALE: u64 = 1_000_000;
 /// Real files store Info near the start; cap to 1 MiB against pathological inputs.
 const MATROSKA_METADATA_SEARCH_LIMIT_BYTES: u64 = 1_048_576;
 
-fn ebml_read_vint(f: &mut impl Read) -> Option<(u64, u8)> {
+pub(super) fn ebml_read_vint(f: &mut impl Read) -> Option<(u64, u8)> {
     let mut first = [0_u8; 1];
     f.read_exact(&mut first).ok()?;
     let b = first[0];
@@ -176,7 +176,7 @@ fn ebml_read_vint(f: &mut impl Read) -> Option<(u64, u8)> {
     Some((val, len))
 }
 
-fn ebml_read_id(f: &mut impl Read) -> Option<(u32, u8)> {
+pub(super) fn ebml_read_id(f: &mut impl Read) -> Option<(u32, u8)> {
     let mut first = [0_u8; 1];
     f.read_exact(&mut first).ok()?;
     let b = first[0];
@@ -197,7 +197,7 @@ fn ebml_read_id(f: &mut impl Read) -> Option<(u32, u8)> {
 }
 
 /// On success the cursor sits on the first byte of Segment contents.
-fn seek_to_matroska_segment_payload(f: &mut (impl Read + Seek)) -> Option<()> {
+pub(super) fn seek_to_matroska_segment_payload(f: &mut (impl Read + Seek)) -> Option<()> {
     let (header_id, _) = ebml_read_id(f)?;
     if header_id != EBML_HEADER_ID {
         return None;

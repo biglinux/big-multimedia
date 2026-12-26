@@ -5,6 +5,8 @@ use std::sync::PoisonError;
 
 use super::MpvBackend;
 use super::backend::KeepOpen;
+#[cfg(feature = "video")]
+use super::backend::REFERENCES;
 
 impl MpvBackend {
     // The event thread applies mixer requests. Getters read the cached or
@@ -164,7 +166,25 @@ impl MpvBackend {
     #[cfg(feature = "video")]
     #[must_use]
     pub fn add_audio_file(&self, path: &str) -> bool {
-        let added = self.with_mpv(|m| m.command("audio-add", &[path, "select"]).is_ok());
+        self.add_track("audio-add", path)
+    }
+
+    /// Add the track in the local file at `path` with mpv's `command`, and
+    /// select it. A list in disguise leads nowhere beside a stream either.
+    #[cfg(feature = "video")]
+    pub(super) fn add_track(&self, command: &str, path: &str) -> bool {
+        let added = self.with_mpv(|m| {
+            let follows = m.get_property("access-references").unwrap_or(false);
+            if follows {
+                m.set_property_logged(REFERENCES, false);
+            }
+            let added = m.command(command, &[path, "select"]).is_ok();
+            if follows {
+                m.set_property_logged(REFERENCES, true);
+            }
+            added
+        });
+        // The track menus list the new one only when told.
         if added {
             self.republish_tracks();
         }

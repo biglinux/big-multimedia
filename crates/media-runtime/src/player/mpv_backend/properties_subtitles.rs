@@ -38,12 +38,7 @@ impl MpvBackend {
     /// when mpv cannot read it as a subtitle.
     #[must_use]
     pub fn add_subtitle_file(&self, path: &str) -> bool {
-        let added = self.with_mpv(|m| m.command("sub-add", &[path, "select"]).is_ok());
-        // The subtitle menu lists the new track only when told.
-        if added {
-            self.republish_tracks();
-        }
-        added
+        self.add_track("sub-add", path)
     }
 
     /// Largest subtitle delay, earlier or later, in seconds.

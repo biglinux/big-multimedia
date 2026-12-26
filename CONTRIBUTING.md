@@ -204,11 +204,12 @@ TMPDIR="$dir" cargo test --locked -p big-player-ui --features audio-panels --lib
 
 `fuzz/` holds cargo-fuzz targets for the parsers that read bytes from the
 network or from files other programs write: podcast feeds, Radio Browser
-replies, IPTV lists, playlist files, MP4 and Matroska durations and URLs;
-curl's headers are read, and fuzzed, in big-gtk-kit's `big-os-kit`. Each target
-asserts the parser's contract, not only that it survives. The package stays out
-of the workspace because libFuzzer needs nightly; it reaches private parsers
-through `fuzz_*` functions that exist only under `cfg(fuzzing)`.
+replies, IPTV lists, playlist files, MP4 and Matroska durations, Matroska
+chapters and URLs; curl's headers are read, and fuzzed, in big-gtk-kit's
+`big-os-kit`. Each target asserts the parser's contract, not only that it
+survives. The package stays out of the workspace because libFuzzer needs
+nightly; it reaches private parsers through `fuzz_*` functions that exist only
+under `cfg(fuzzing)`.
 Campaigns run by hand, never in the per-commit gate:
 
 ```sh

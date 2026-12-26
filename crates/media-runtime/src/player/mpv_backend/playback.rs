@@ -6,6 +6,7 @@ use std::sync::atomic::Ordering;
 use log::error;
 
 use super::MpvBackend;
+use super::backend::{QUEUED_LOAD, queue_command};
 use super::types::{AudioCacheProfile, TargetSource};
 
 /// Fallback audio policy only. Panels with known intent override this heuristic.
@@ -48,25 +49,17 @@ impl MpvBackend {
         command: &str,
         arguments: &[A],
     ) -> Result<(), super::MpvError> {
-        use std::os::unix::ffi::OsStrExt as _;
-        let mut strings = Vec::with_capacity(arguments.len() + 1);
-        strings.push(CString::new(command)?);
-        for arg in arguments {
-            strings.push(CString::new(arg.as_ref().as_bytes())?);
-        }
-        let mut args: Vec<*const std::os::raw::c_char> =
-            strings.iter().map(|s| s.as_ptr()).collect();
-        args.push(std::ptr::null());
-        // SAFETY: `args` is null-terminated and its strings outlive the call,
-        // which copies them; the handle is live while `self` exists.
-        let status =
-            unsafe { mpv_sys::mpv_command_async(self.raw_mpv_handle, 0, args.as_mut_ptr()) };
-        if status < 0 {
-            Err(super::MpvError::Raw(status))
-        } else {
-            Ok(())
-        }
+        // SAFETY: the handle is live while `self` exists.
+        unsafe { queue_command(self.raw_mpv_handle, 0, command, arguments) }
     }
+
+    fn queue_loads(&self, entries: impl IntoIterator<Item = (String, Option<usize>)>) {
+        self.queued_loads.add(entries, |arguments| {
+            // SAFETY: the handle is live while `self` exists.
+            unsafe { queue_command(self.raw_mpv_handle, QUEUED_LOAD, "loadfile", arguments) }
+        });
+    }
+
     /// Per-file pause is supplied before load, never Play immediately followed by Pause.
     pub fn load_audio_paused(
         &self,
@@ -133,6 +126,7 @@ impl MpvBackend {
                 .flatten()
         });
         self.loading.store(true, Ordering::Relaxed);
+        self.queued_loads.forget_waiting();
         let queued = match options {
             Some(options) => self.queue_command("loadfile", &[path, "replace", "-1", options]),
             None => self.queue_command("loadfile", &[path, "replace"]),
@@ -181,12 +175,7 @@ impl MpvBackend {
         if !admits(source, path) {
             return;
         }
-        if let Err(e) = self.queue_command("loadfile", &[path, "append-play"]) {
-            error!(
-                "Failed to append {}: {e}",
-                big_media_engines::url::MediaLogTarget(path)
-            );
-        }
+        self.queue_loads([(path.to_owned(), None)]);
     }
 
     /// Append `paths` in order, after whatever the playlist holds when mpv
@@ -196,53 +185,15 @@ impl MpvBackend {
     }
 
     /// Insert `paths` in order at playlist `index`, or append them with
-    /// `None`, with as few commands as mpv's plaintext playlist allows. Every
-    /// async command holds a reply slot in mpv's bounded client event queue
-    /// until the event thread drains it, so one `loadfile` per entry
-    /// overflows it on a large folder, and a synchronous one blocks the GTK
-    /// loop while mpv opens the first file.
-    ///
-    /// mpv runs `loadlist` on a thread of its own, so commands queued after
-    /// it may run before the entries are in: callers must not address the
-    /// new entries by index right away. Where they land does not depend on
-    /// that timing. The parser splits lines and strips blanks at both ends,
-    /// so a list holding such a path goes one `loadfile` at a time, which mpv
-    /// runs in order.
+    /// `None`. A large list goes in over some time: callers must not address
+    /// its entries by index right away.
     pub fn load_files_at(&self, paths: &[String], source: TargetSource, index: Option<usize>) {
-        let paths: Vec<String> = paths
-            .iter()
-            .filter(|path| admits(source, path))
-            .cloned()
-            .collect();
-        if paths.is_empty() {
-            return;
-        }
-        let at = index.map(|index| index.to_string());
-        let flags: &[&str] = match &at {
-            Some(at) => &["insert-at", at],
-            None => &["append-play"],
-        };
-        if paths.iter().any(|path| !fits_plaintext_playlist(path)) {
-            for (offset, path) in paths.iter().enumerate() {
-                let at = index.map(|index| (index + offset).to_string());
-                let flags: &[&str] = match &at {
-                    Some(at) => &["insert-at", at],
-                    None => &["append-play"],
-                };
-                if let Err(e) = self.queue_command("loadfile", &[&[path.as_str()], flags].concat())
-                {
-                    error!(
-                        "Failed to queue {}: {e}",
-                        big_media_engines::url::MediaLogTarget(path)
-                    );
-                }
-            }
-            return;
-        }
-        let url = format!("memory://{}\n", paths.join("\n"));
-        if let Err(e) = self.queue_command("loadlist", &[&[url.as_str()], flags].concat()) {
-            error!("Failed to queue a playlist: {e}");
-        }
+        let admitted = paths.iter().filter(|path| admits(source, path));
+        self.queue_loads(
+            admitted
+                .enumerate()
+                .map(|(offset, path)| (path.clone(), index.map(|index| index + offset))),
+        );
     }
 
     pub fn play(&self) {
@@ -256,6 +207,7 @@ impl MpvBackend {
     }
     pub fn stop(&self) {
         self.cancel_mix();
+        self.queued_loads.forget_waiting();
         let _ = self.queue_command::<&str>("stop", &[]);
     }
     pub fn seek(&self, seconds: f64) {
@@ -356,6 +308,7 @@ impl MpvBackend {
     }
 
     pub fn playlist_clear(&self) {
+        self.queued_loads.forget_waiting();
         self.with_mpv(|m| {
             let _ = m.command("playlist-clear", &[]);
         });
@@ -484,27 +437,9 @@ impl MpvBackend {
     }
 }
 
-/// Whether mpv's plaintext playlist parser reads `path` back unchanged.
-fn fits_plaintext_playlist(path: &str) -> bool {
-    !(path.contains('\n')
-        || path.starts_with(char::is_whitespace)
-        || path.ends_with(char::is_whitespace))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn plaintext_playlist_keeps_ordinary_paths_only() {
-        assert!(fits_plaintext_playlist("/videos/a b.mkv"));
-        assert!(!fits_plaintext_playlist("/videos/a\nb.mkv"));
-        assert!(!fits_plaintext_playlist("/videos/a.mkv\r"));
-        assert!(!fits_plaintext_playlist(" leading.mkv"));
-        assert!(!fits_plaintext_playlist("/videos/trailing.mkv "));
-        assert!(!fits_plaintext_playlist("/videos/tab.mkv\t"));
-        assert!(fits_plaintext_playlist("/videos/#hash.mkv"));
-    }
 
     #[test]
     fn local_path_no_profile_override() {

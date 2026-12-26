@@ -446,10 +446,9 @@ impl VideoShell {
         let listed = chosen;
         let chosen = self.stored_urls.played_url(listed).to_owned();
         // The chosen file plays first and the rest of the folder goes around
-        // it. mpv reads the lists on a thread of its own, so a jump by index
-        // queued after them could run before they are in and leave the first
-        // file playing; an insert at 0 and an append land right whenever
-        // they run.
+        // it. A large folder goes in over some time, so a jump by index queued
+        // after it could run too early and leave the first file playing; an
+        // insert at 0 and an append land right whenever they run.
         if chosen == *listed {
             mpv.load_file(&chosen, source);
         } else {

@@ -40,6 +40,7 @@ mod properties_subtitles;
 mod properties_video;
 #[cfg(feature = "video")]
 pub use properties_video::{LEAST_TARGET_PEAK, VideoParams};
+mod queued_loads;
 #[cfg(feature = "video")]
 pub mod shader_gen;
 #[cfg(feature = "video")]

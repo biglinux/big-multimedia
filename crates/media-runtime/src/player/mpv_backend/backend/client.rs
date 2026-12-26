@@ -7,7 +7,7 @@ use crate::player::mpv_backend::EndReason;
 use std::ffi::{CStr, CString, NulError, OsString};
 use std::fmt;
 use std::os::raw::{c_char, c_int, c_ulong, c_void};
-use std::os::unix::ffi::OsStringExt as _;
+use std::os::unix::ffi::{OsStrExt as _, OsStringExt as _};
 use std::ptr::NonNull;
 
 type Result<T> = std::result::Result<T, MpvError>;
@@ -136,6 +136,13 @@ impl MpvClient {
         check_mpv(unsafe { mpv_sys::mpv_command(mpv_handle.as_ptr(), raw_args.as_mut_ptr()) })
     }
 
+    /// Queue `name` with `args`, answered by an [`MpvEvent::CommandReply`]
+    /// carrying `id`.
+    pub(crate) fn command_async(&self, id: u64, name: &str, args: &[&str]) -> Result<()> {
+        // SAFETY: `mpv_handle` returned a live handle, which `self` owns.
+        unsafe { queue_command(self.mpv_handle()?.as_ptr(), id, name, args) }
+    }
+
     pub(crate) fn set_property<T>(&self, name: &str, value: T) -> Result<()>
     where
         T: MpvSetValue,
@@ -179,12 +186,13 @@ impl MpvClient {
     }
 
     /// Hold mpv at its `name` hook until [`Self::continue_hook`] answers the
-    /// [`MpvEvent::Hook`] it raises.
-    pub(crate) fn add_hook(&self, name: &str) -> Result<()> {
+    /// [`MpvEvent::Hook`] it raises, which carries `stage`. mpv asks its own
+    /// scripts after this client.
+    pub(crate) fn add_hook(&self, name: &str, stage: u64) -> Result<()> {
         let handle = self.mpv_handle()?;
         let name = CString::new(name)?;
         // SAFETY: the handle is live and name lives through this call.
-        check_mpv(unsafe { mpv_sys::mpv_hook_add(handle.as_ptr(), 0, name.as_ptr(), 0) })
+        check_mpv(unsafe { mpv_sys::mpv_hook_add(handle.as_ptr(), stage, name.as_ptr(), 0) })
     }
 
     /// Let mpv go on past the hook whose [`MpvEvent::Hook`] carried `id`;
@@ -440,8 +448,33 @@ pub(crate) enum MpvEvent {
     /// A hook added with [`MpvClient::add_hook`]; mpv waits for `id`.
     Hook {
         id: u64,
+        stage: u64,
     },
     Other,
+}
+
+/// Queue `command` for `handle`, answered under `id`.
+///
+/// # Safety
+///
+/// `handle` is live. Any thread may call this: mpv copies the arguments and
+/// never runs the command here.
+pub(in crate::player::mpv_backend) unsafe fn queue_command<A: AsRef<std::ffi::OsStr>>(
+    handle: *mut mpv_sys::mpv_handle,
+    id: u64,
+    command: &str,
+    arguments: &[A],
+) -> Result<()> {
+    let mut strings = Vec::with_capacity(arguments.len() + 1);
+    strings.push(CString::new(command)?);
+    for argument in arguments {
+        strings.push(CString::new(argument.as_ref().as_bytes())?);
+    }
+    let mut args: Vec<*const c_char> = strings.iter().map(|text| text.as_ptr()).collect();
+    args.push(std::ptr::null());
+    // SAFETY: `args` is null-terminated and its strings outlive the call,
+    // which copies them; the caller keeps the handle live.
+    check_mpv(unsafe { mpv_sys::mpv_command_async(handle, id, args.as_mut_ptr()) })
 }
 
 fn check_mpv(code: c_int) -> Result<()> {
@@ -488,7 +521,10 @@ fn map_event(event: &mpv_sys::mpv_event) -> Option<Result<MpvEvent>> {
         mpv_sys::mpv_event_id_MPV_EVENT_HOOK if !event.data.is_null() => {
             // SAFETY: MPV_EVENT_HOOK carries `mpv_event_hook`, checked non-null.
             let hook = unsafe { &*event.data.cast::<mpv_sys::mpv_event_hook>() };
-            Ok(MpvEvent::Hook { id: hook.id })
+            Ok(MpvEvent::Hook {
+                id: hook.id,
+                stage: event.reply_userdata,
+            })
         }
         mpv_sys::mpv_event_id_MPV_EVENT_PROPERTY_CHANGE => {
             Ok(MpvEvent::PropertyChange(event.reply_userdata))

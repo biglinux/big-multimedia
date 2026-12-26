@@ -12,4 +12,7 @@ pub mod playlist;
 /// Playlist file save picker and result alert.
 pub mod playlist_export;
 pub mod playlist_scan;
+pub(crate) mod references;
+#[cfg(fuzzing)]
+pub use references::fuzz_may_order_chapters;
 pub mod thumbnail;
