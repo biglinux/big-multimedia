@@ -5,10 +5,11 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
+use big_converter_ui::{Ordering, order_by_dragging, order_with_keys};
 use big_gtk_kit::tooltip::{icon_button, name_control};
 use big_media_convert::Error;
 use big_media_data::i18n::i18n;
-use gtk::{gdk, glib, pango};
+use gtk::{glib, pango};
 
 use crate::conversion_details::{status, went_well};
 use crate::queue::{EntryState, Queue, QueueEntry};
@@ -35,12 +36,10 @@ pub mod actions {
 
 /// What the rows follow besides their entries.
 pub struct Shared {
-    /// The queue keeps its order while it is converted.
-    pub is_converting: Cell<bool>,
     /// Deleting a file does not go through the Trash.
     pub skips_trash: Cell<bool>,
-    /// Put the first entry where the second one is.
-    pub moved: Box<dyn Fn(QueueEntry, QueueEntry)>,
+    /// How the queue is put in order.
+    pub ordering: Rc<Ordering<QueueEntry>>,
 }
 
 /// A list of the entries of `queue`.
@@ -86,75 +85,13 @@ pub fn queue_list(queue: &Queue, shared: &Rc<Shared>) -> gtk::ListView {
         }
     });
     list.update_property(&[gtk::accessible::Property::Label(&i18n("Files to convert"))]);
-    let keys = gtk::EventControllerKey::new();
-    // The list takes the arrow keys for itself.
-    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-    let shared = Rc::clone(shared);
-    keys.connect_key_pressed(move |controller, key, _, modifiers| {
-        let list = controller.widget().and_downcast::<gtk::ListView>();
-        let is_alt = modifiers.contains(gdk::ModifierType::ALT_MASK);
-        let act = match key {
-            gdk::Key::Delete | gdk::Key::KP_Delete => RowKey::Remove,
-            gdk::Key::Up if is_alt => RowKey::Up,
-            gdk::Key::Down if is_alt => RowKey::Down,
-            _ => return glib::Propagation::Proceed,
-        };
-        if let Some(list) = list.filter(|_| !shared.is_converting.get()) {
-            act_on_focused(&list, act, &shared);
-        }
-        glib::Propagation::Stop
-    });
-    list.add_controller(keys);
+    order_with_keys(&list, &shared.ordering, entry_of);
     list
 }
 
-#[derive(Clone, Copy)]
-enum RowKey {
-    Remove,
-    Up,
-    Down,
-}
-
-/// Do what `key` asks of the focused row, and keep the focus in the list.
-fn act_on_focused(list: &gtk::ListView, key: RowKey, shared: &Shared) {
-    let row = list.focus_child().and_then(|item| item.first_child());
-    let Some(entry) = row.and_downcast::<QueueRow>().and_then(|row| row.entry()) else {
-        return;
-    };
-    let Some(model) = list.model() else {
-        return;
-    };
-    let at = |position: u32| model.item(position).and_downcast::<QueueEntry>();
-    let Some(position) = (0..model.n_items()).find(|&place| at(place).as_ref() == Some(&entry))
-    else {
-        return;
-    };
-    let focused = match key {
-        RowKey::Remove => {
-            let name = format!("win.{}", actions::REMOVE);
-            let _ = list.activate_action(&name, Some(&entry.id().to_variant()));
-            position
-        }
-        RowKey::Up | RowKey::Down => {
-            let step = if matches!(key, RowKey::Up) { -1 } else { 1 };
-            let Some(target) = position.checked_add_signed(step) else {
-                return;
-            };
-            let Some(other) = at(target) else {
-                return;
-            };
-            (shared.moved)(entry, other);
-            target
-        }
-    };
-    let list = list.clone();
-    // The window acts once this key is over.
-    glib::idle_add_local_once(move || {
-        let count = list.model().map_or(0, |model| model.n_items());
-        if count > 0 {
-            list.scroll_to(focused.min(count - 1), gtk::ListScrollFlags::FOCUS, None);
-        }
-    });
+/// The entry `row` shows.
+fn entry_of(row: &gtk::Widget) -> Option<QueueEntry> {
+    row.downcast_ref::<QueueRow>()?.entry()
 }
 
 mod imp {
@@ -323,7 +260,7 @@ impl QueueRow {
             acting,
         });
         let _ = row.imp().shared.set(Rc::clone(shared));
-        row.let_drag();
+        order_by_dragging(&row, &shared.ordering, entry_of);
         row
     }
 
@@ -414,49 +351,5 @@ impl QueueRow {
             i18n("Move to Trash")
         };
         name_control(&parts.delete, &deleting);
-    }
-
-    /// Rows are put in order by dragging one onto another.
-    fn let_drag(&self) {
-        let source = gtk::DragSource::builder()
-            .actions(gdk::DragAction::MOVE)
-            .build();
-        source.connect_prepare(|source, _, _| {
-            let row = source.widget().and_downcast::<Self>()?;
-            let is_converting = row.imp().shared.get()?.is_converting.get();
-            let entry = row.entry().filter(|_| !is_converting)?;
-            Some(gdk::ContentProvider::for_value(&entry.to_value()))
-        });
-        source.connect_drag_begin(|source, _| {
-            if let Some(row) = source.widget() {
-                source.set_icon(Some(&gtk::WidgetPaintable::new(Some(&row))), 0, 0);
-                row.add_css_class("dragged");
-            }
-        });
-        source.connect_drag_end(|source, _, _| {
-            source.set_icon(gdk::Paintable::NONE, 0, 0);
-            if let Some(row) = source.widget() {
-                row.remove_css_class("dragged");
-            }
-        });
-        self.add_controller(source);
-        let target = gtk::DropTarget::new(QueueEntry::static_type(), gdk::DragAction::MOVE);
-        target.connect_drop(|target, value, _, _| {
-            let Some(row) = target.widget().and_downcast::<Self>() else {
-                return false;
-            };
-            let (Ok(entry), Some(other)) = (value.get::<QueueEntry>(), row.entry()) else {
-                return false;
-            };
-            let Some(shared) = row.imp().shared.get() else {
-                return false;
-            };
-            let is_moved = entry != other && !shared.is_converting.get();
-            if is_moved {
-                (shared.moved)(entry, other);
-            }
-            is_moved
-        });
-        self.add_controller(target);
     }
 }

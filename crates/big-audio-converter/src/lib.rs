@@ -2,11 +2,9 @@
 //! the program it shares with the audio player.
 
 mod app;
-mod batch;
 mod choices;
 mod conversion_details;
 mod file_information;
-mod inspection;
 mod kept;
 mod layout;
 mod levels;

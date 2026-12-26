@@ -1,24 +1,20 @@
-//! Reading the files of the queue off the main loop.
+//! Reading the files of a queue off the main loop.
 
 use std::collections::VecDeque;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use big_media_convert::{AudioTrack, Cancel, Error, audio_tracks};
+use big_media_convert::Cancel;
 
 /// Files read at once. More would wait for the disk.
 const MOST_AT_ONCE: usize = 4;
 
-/// The tracks of the file of entry `id`, or why it has none.
-pub type Answer = (u64, Result<Vec<AudioTrack>, Error>);
-
-type Report = Arc<dyn Fn(Answer) + Send + Sync>;
-
-/// Files waiting to be read. Its threads end with the last one; dropping it
-/// stops them.
-pub struct Inspection {
+/// Files waiting to be read, each into what is `Found` in it. Its threads end
+/// with the last one; dropping it stops them.
+pub struct Inspection<Found> {
     shared: Arc<Shared>,
-    report: Report,
+    read: fn(&Path, &Cancel) -> Found,
+    report: Arc<dyn Fn(u64, Found) + Send + Sync>,
 }
 
 #[derive(Default)]
@@ -33,11 +29,16 @@ struct Waiting {
     readers: usize,
 }
 
-impl Inspection {
-    /// Nothing to read yet; `report` runs on the reading threads.
-    pub fn new(report: impl Fn(Answer) + Send + Sync + 'static) -> Self {
+impl<Found: 'static> Inspection<Found> {
+    /// Nothing to read yet; `report` runs on the reading threads, with the id
+    /// each file was added by.
+    pub fn new(
+        read: fn(&Path, &Cancel) -> Found,
+        report: impl Fn(u64, Found) + Send + Sync + 'static,
+    ) -> Self {
         Self {
             shared: Arc::default(),
+            read,
             report: Arc::new(report),
         }
     }
@@ -49,10 +50,11 @@ impl Inspection {
         while waiting.readers < MOST_AT_ONCE.min(waiting.files.len()) {
             waiting.readers += 1;
             let shared = Arc::clone(&self.shared);
+            let read = self.read;
             let report = Arc::clone(&self.report);
             std::thread::spawn(move || {
                 while let Some((id, path)) = shared.next() {
-                    report((id, audio_tracks(&path, &shared.cancel)));
+                    report(id, read(&path, &shared.cancel));
                 }
             });
         }
@@ -62,12 +64,13 @@ impl Inspection {
     pub fn clear(&mut self) {
         *self = Self {
             shared: Arc::default(),
+            read: self.read,
             report: Arc::clone(&self.report),
         };
     }
 }
 
-impl Drop for Inspection {
+impl<Found> Drop for Inspection<Found> {
     fn drop(&mut self) {
         self.shared.lock().files.clear();
         self.shared.cancel.cancel();
@@ -100,22 +103,21 @@ mod tests {
     #[test]
     fn every_file_is_answered() {
         let (sender, answers) = mpsc::channel();
-        let inspection = Inspection::new(move |answer| {
-            let _ = sender.send(answer);
+        let read = |path: &Path, _: &Cancel| path.to_owned();
+        let inspection = Inspection::new(read, move |id, path| {
+            let _ = sender.send((id, path));
         });
         // Twice, so a reader that ended is replaced.
         for round in 0..2 {
-            let files = (0..20).map(|id| (round * 20 + id, "/nonexistent".into()));
-            inspection.add(files.collect());
-            let mut ids: Vec<_> = (0..20)
-                .map(|_| answers.recv_timeout(Duration::from_secs(10)).unwrap())
-                .map(|(id, answer)| {
-                    assert!(answer.is_err());
-                    id
-                })
+            let files: Vec<_> = (0..20)
+                .map(|id| (round * 20 + id, PathBuf::from(format!("/{id}"))))
                 .collect();
-            ids.sort_unstable();
-            assert_eq!(ids, (round * 20..round * 20 + 20).collect::<Vec<_>>());
+            inspection.add(files.clone());
+            let mut answered: Vec<_> = (0..20)
+                .map(|_| answers.recv_timeout(Duration::from_secs(10)).unwrap())
+                .collect();
+            answered.sort_unstable();
+            assert_eq!(answered, files);
         }
     }
 }

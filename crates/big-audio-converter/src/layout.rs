@@ -4,7 +4,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_converter_ui::WorkBand;
+use big_converter_ui::{WorkBand, take_drops};
 use big_media_data::i18n::i18n;
 use big_media_runtime::app::about_dialog;
 use big_media_widgets::layout::media_window::plain_banner;
@@ -12,7 +12,7 @@ use big_relm4_components::input::dropdown;
 use big_relm4_components::input::switch::named_switch;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use big_relm4_components::layout::window_handle::header_bar;
-use gtk::{gdk, gio, glib};
+use gtk::{gio, glib};
 
 use crate::app::ABOUT;
 use crate::choices::Choices;
@@ -201,15 +201,18 @@ pub fn build(
     let toasts = adw::ToastOverlay::new();
     toasts.set_child(Some(&split));
     layer.set_child(Some(&panes(&toasts, &panel, choices.waveform_height)));
-    let drop = adw::StatusPage::builder()
-        .icon_name("list-add-symbolic")
-        .title(i18n("Drop to Add"))
-        .css_classes(["drop-overlay"])
-        .can_target(false)
-        .visible(false)
-        .build();
-    layer.add_overlay(&drop);
-    take_drops(root, &drop, shared, input);
+    take_drops(
+        root,
+        &layer,
+        {
+            let shared = Rc::clone(shared);
+            move || shared.ordering.is_open.get()
+        },
+        {
+            let input = input.clone();
+            move |files| _ = input.send(opened(&files))
+        },
+    );
     root.set_content(Some(&layer));
 
     add_breakpoints(root, &split, &header, &panel.layout);
@@ -497,50 +500,6 @@ fn destination(input: &relm4::Sender<Input>) -> Destination {
         removes_originals,
         removal,
     }
-}
-
-/// Files dropped anywhere on the window join the queue; `shown` says so while
-/// they are over it.
-fn take_drops(
-    root: &adw::ApplicationWindow,
-    shown: &adw::StatusPage,
-    shared: &Rc<Shared>,
-    input: &relm4::Sender<Input>,
-) {
-    let target = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
-    let show = |shown: &glib::WeakRef<adw::StatusPage>, is_over| {
-        if let Some(shown) = shown.upgrade() {
-            shown.set_visible(is_over);
-        }
-    };
-    target.connect_enter({
-        let shown = shown.downgrade();
-        let shared = Rc::clone(shared);
-        move |_, _, _| {
-            if shared.is_converting.get() {
-                return gdk::DragAction::empty();
-            }
-            show(&shown, true);
-            gdk::DragAction::COPY
-        }
-    });
-    target.connect_leave({
-        let shown = shown.downgrade();
-        move |_| show(&shown, false)
-    });
-    target.connect_drop({
-        let shown = shown.downgrade();
-        let shared = Rc::clone(shared);
-        let input = input.clone();
-        move |_, value, _, _| {
-            show(&shown, false);
-            let Ok(files) = value.get::<gdk::FileList>() else {
-                return false;
-            };
-            !shared.is_converting.get() && input.send(opened(&files.files())).is_ok()
-        }
-    });
-    root.add_controller(target);
 }
 
 /// Narrow windows lose the queue's summary, then fold the sidebar over the

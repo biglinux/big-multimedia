@@ -1,19 +1,13 @@
-//! What the person chose, and its file.
-//!
-//! The file is the one the program had before this one, with its keys: a
-//! number or a switch may be there as text, and what this version does not
-//! know stays in it.
+//! What the person chose, under the keys of the program before this one.
 
 use std::path::{Path, PathBuf};
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_audio_effects::noise_reduction::NoiseModel;
+use big_converter_ui::settings_file::{self, Values};
 use big_media_convert::{
     BITRATES, Channels, CutUse, Cuts, Effects, Entry, Format, Job, Noise, Originals, Output,
 };
-use big_media_data::deferred::{Document, Phase};
-use big_os_kit::file_io;
-use serde_json::{Map, Value};
 
 use crate::pauses::LENGTHS;
 
@@ -100,34 +94,27 @@ pub struct Choices {
 
 impl Default for Choices {
     fn default() -> Self {
-        Self::read(&Map::new())
+        Self::read(&Values::new())
     }
 }
 
 impl Choices {
-    fn read(values: &Map<String, Value>) -> Self {
-        let number = |key, range: std::ops::RangeInclusive<f64>| {
-            let number = match values.get(key)? {
-                Value::Number(number) => number.as_f64()?,
-                Value::String(text) => text.parse().ok()?,
-                _ => return None,
-            };
-            range.contains(&number).then_some(number)
-        };
-        let is_on = |key, default| match values.get(key) {
-            Some(Value::Bool(is_on)) => *is_on,
-            Some(Value::String(text)) if text == "true" => true,
-            Some(Value::String(text)) if text == "false" => false,
-            _ => default,
-        };
-        let named = |key| values.get(key).and_then(Value::as_str);
+    /// The choices in `values`, the first ones where there are none.
+    #[must_use]
+    pub fn read(values: &Values) -> Self {
+        let number = |key, range| settings_file::number(values, key, range);
+        let is_on = |key, default| settings_file::is_on(values, key, default);
+        let named = |key| settings_file::text(values, key);
 
         // Raw AAC was a choice of its own once.
-        let format =
-            named("conversion_format").map(|name| if name == "aac" { "m4a" } else { name });
-        let format = FORMATS.iter().find(|(_, name)| Some(*name) == format);
+        let format = match named("conversion_format") {
+            "aac" => "m4a",
+            name => name,
+        };
+        let format = FORMATS.iter().find(|(_, name)| *name == format);
         let bitrate = named("conversion_bitrate")
-            .and_then(|text| text.strip_suffix('k')?.parse().ok())
+            .strip_suffix('k')
+            .and_then(|bitrate| bitrate.parse().ok())
             .filter(|bitrate| BITRATES.contains(bitrate));
         let compressor = if is_on("compressor_enabled", false) {
             let intensity = number("compressor_intensity", 0.0..=1.0).unwrap_or(1.0);
@@ -139,13 +126,11 @@ impl Choices {
             0
         };
         let model = named("noise_engine");
-        let model = NOISE_MODELS
-            .iter()
-            .find(|(_, name, _)| Some(*name) == model);
+        let model = NOISE_MODELS.iter().find(|(_, name, _)| *name == model);
         let (noise_model, _, full) = *model.unwrap_or(&NOISE_MODELS[0]);
         let noise_strength = if is_on("noise_reduction_enabled", false) {
             let percent = number("noise_strength", 0.0..=200.0).unwrap_or(100.0);
-            strength_of(noise_model, percent / 100.0 * full)
+            noise_model.strength(percent / 100.0 * full)
         } else {
             0.0
         };
@@ -154,19 +139,6 @@ impl Choices {
         } else {
             0
         };
-        let gains = named("equalizer_bands").unwrap_or_default().split(',');
-        let gains: Option<Vec<f64>> = gains
-            .map(|gain| {
-                gain.trim()
-                    .parse()
-                    .ok()
-                    .filter(|gain: &f64| gain.is_finite())
-            })
-            .collect();
-        let equalizer = gains
-            .and_then(|gains| <[f64; EQ_BAND_COUNT]>::try_from(gains).ok())
-            .unwrap_or_default()
-            .map(|gain| gain.clamp(-MOST_GAIN, MOST_GAIN));
         let size =
             |key, least, default| number(key, least..=32_768.0).map_or(default, |size| size as i32);
         Self {
@@ -180,8 +152,7 @@ impl Choices {
             },
             sample_rate: number("sample_rate", 1.0..=768_000.0).map(|rate| rate as u32),
             allow_precision_loss: is_on("allow_precision_reduction", false),
-            folder: named("output_directory")
-                .map(PathBuf::from)
+            folder: Some(PathBuf::from(named("output_directory")))
                 .filter(|folder| folder.is_absolute()),
             removes_originals: is_on("delete_originals", false),
             skips_trash: is_on("skip_trash", false),
@@ -197,7 +168,8 @@ impl Choices {
                 .unwrap_or(1.0),
             voice_sensitivity: number("voice_sensitivity", 1.0..=5.0)
                 .map_or(3, |level| level.round() as u8),
-            equalizer,
+            equalizer: settings_file::gains(values, "equalizer_bands", MOST_GAIN)
+                .unwrap_or_default(),
             plays_next: is_on("auto_advance_enabled", true),
             in_marked_order: number("cut_audio_mode", 0.0..=2.0) == Some(2.0),
             joins_cuts: number("cut_output_mode", 0.0..=1.0) == Some(1.0),
@@ -210,7 +182,8 @@ impl Choices {
         }
     }
 
-    fn write(&self, values: &mut Map<String, Value>) {
+    /// Put them in `values`.
+    pub fn write(&self, values: &mut Values) {
         let name = FORMATS.iter().find(|(format, _)| *format == self.format);
         let folder = self.folder.as_deref().map(Path::to_string_lossy);
         let rate = self
@@ -268,7 +241,7 @@ impl Choices {
         if let Some((_, name, full)) = model {
             values.insert("noise_engine".to_owned(), (*name).into());
             if self.noise_strength > 0.0 {
-                let percent = attenuation_of(self.noise_model, self.noise_strength) / full * 100.0;
+                let percent = self.noise_model.attenuation_db(self.noise_strength) / full * 100.0;
                 values.insert("noise_strength".to_owned(), percent.into());
             }
         }
@@ -361,65 +334,6 @@ impl Choices {
     }
 }
 
-/// The strength at which `model` takes `attenuation` dB away: the program
-/// before this one saved a share of the decibels, this one goes by loudness.
-fn strength_of(model: NoiseModel, attenuation: f64) -> f64 {
-    let removed = |attenuation: f64| 1.0 - (-attenuation / 10.0).exp2();
-    (removed(attenuation) / removed(model.max_attenuation_db())).clamp(0.0, 1.0)
-}
-
-/// The inverse of [`strength_of`].
-fn attenuation_of(model: NoiseModel, strength: f64) -> f64 {
-    let most = 1.0 - (-model.max_attenuation_db() / 10.0).exp2();
-    -10.0 * (1.0 - strength * most).log2()
-}
-
-/// The file with the choices.
-pub struct ChoicesFile {
-    values: Map<String, Value>,
-    document: Document,
-    /// The file is there and could not be used. One that is not understood is
-    /// kept under another name.
-    pub was_unreadable: bool,
-}
-
-impl ChoicesFile {
-    /// The choices saved at `path`, or the first ones.
-    #[must_use]
-    pub fn open(path: PathBuf) -> (Choices, Self) {
-        let mut is_refused = false;
-        let (values, mut document) = Document::load(path.clone(), |bytes| {
-            let values = serde_json::from_slice::<Map<String, Value>>(bytes).ok();
-            is_refused = values.is_none();
-            values
-        });
-        let was_unreadable = document.status().phase == Phase::Failed;
-        if is_refused {
-            match file_io::rename(&path, path.with_extension("invalid.json")) {
-                Ok(()) => document = Document::reviewed(path, None),
-                Err(error) => log::warn!("the unreadable settings stay in place: {error}"),
-            }
-        }
-        let file = Self {
-            values,
-            document,
-            was_unreadable,
-        };
-        (Choices::read(&file.values), file)
-    }
-
-    /// Save `choices` in the background.
-    pub fn save(&mut self, choices: &Choices) {
-        choices.write(&mut self.values);
-        let saved = serde_json::to_vec_pretty(&self.values)
-            .map_err(std::io::Error::from)
-            .and_then(|bytes| self.document.replace(bytes));
-        if let Err(error) = saved {
-            log::warn!("the settings were not saved: {error}");
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -508,7 +422,7 @@ mod tests {
             is_maximized: true,
             waveform_height: 220,
         };
-        let mut values = Map::new();
+        let mut values = Values::new();
         choices.write(&mut values);
         assert_eq!(Choices::read(&values), choices);
     }
@@ -547,46 +461,5 @@ mod tests {
         choices.format = Format::Opus;
         let output = choices.job(Vec::new(), false, false).output;
         assert_eq!((output.bitrate, output.sample_rate), (Some(32), None));
-    }
-
-    fn wait_until(done: impl Fn() -> bool) {
-        let started = std::time::Instant::now();
-        while !done() {
-            assert!(started.elapsed().as_secs() < 10);
-            std::thread::sleep(std::time::Duration::from_millis(5));
-        }
-    }
-
-    #[test]
-    fn saving_keeps_what_it_does_not_know() {
-        let folder = tempfile::tempdir().unwrap();
-        let path = folder.path().join("config.json");
-        std::fs::write(
-            &path,
-            r#"{"noise_strength": "40", "conversion_format": "ogg"}"#,
-        )
-        .unwrap();
-        let (mut choices, mut file) = ChoicesFile::open(path.clone());
-        choices.format = Format::Flac;
-        file.save(&choices);
-        let saved = || -> Map<String, Value> {
-            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap()
-        };
-        wait_until(|| saved()["conversion_format"] == "flac");
-        assert_eq!(saved()["noise_strength"], "40");
-    }
-
-    #[test]
-    fn an_unreadable_file_is_set_aside() {
-        let folder = tempfile::tempdir().unwrap();
-        let path = folder.path().join("config.json");
-        std::fs::write(&path, "{\"conversion_format\": ").unwrap();
-        let (choices, mut file) = ChoicesFile::open(path.clone());
-        assert!(file.was_unreadable);
-        assert_eq!(choices, Choices::default());
-        file.save(&choices);
-        wait_until(|| path.exists());
-        let aside = std::fs::read_to_string(folder.path().join("config.invalid.json")).unwrap();
-        assert_eq!(aside, "{\"conversion_format\": ");
     }
 }

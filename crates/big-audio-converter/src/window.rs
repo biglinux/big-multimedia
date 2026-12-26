@@ -7,27 +7,27 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
-use big_converter_ui::{Details, Log};
-use big_gtk_kit::alert::Alert;
+use big_converter_ui::{Batch, Details, Inspection, Log, Ordering, Refusals, SettingsFile, tell};
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::abbreviate_home;
-use big_media_convert::{Call, Cut, Effects, Outcome, between};
+use big_media_convert::{
+    AudioTrack, Call, Converted, Cut, Effects, Error, News, Outcome, Running, audio_tracks, between,
+};
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_engines::url::path_text;
+use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
-use big_media_runtime::settings::saving::after_writes;
+use big_media_runtime::media::playlist::trash_file;
 use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::confirm::confirm_destructive;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::app::{ABOUT, SHOW_ACTION};
-use crate::batch::{self, Batch};
-use crate::choices::{Choices, ChoicesFile};
+use crate::choices::Choices;
 use crate::conversion_details;
-use crate::inspection::{Answer, Inspection};
 use crate::layout::{Parts, add_actions, build};
 use crate::levels::{Levels, Reading};
 use crate::pause_card::PauseAct;
@@ -42,8 +42,6 @@ use crate::waveform::{self, Asked};
 
 /// The narrowest window: the sidebar over the queue.
 const LEAST_SIZE: (i32, i32) = (440, 480);
-/// Refused files named in one message.
-const MOST_NAMED: usize = 5;
 
 /// What the window acts on.
 #[derive(Debug)]
@@ -137,8 +135,8 @@ pub enum EntryAct {
 /// What other threads tell the window.
 #[derive(Debug)]
 pub enum Heard {
-    /// A file of the queue was read.
-    Inspected(Answer),
+    /// The file of the entry with this id was read.
+    Inspected(u64, Result<Vec<AudioTrack>, Error>),
     /// The waveform of the entry with this id.
     Levels(u64, Reading),
     /// What a search for pauses told.
@@ -162,7 +160,7 @@ pub struct Window {
     root: adw::ApplicationWindow,
     parts: Parts,
     choices: Choices,
-    file: ChoicesFile,
+    file: SettingsFile,
     /// The marked parts are taken out. Not saved: marks do not outlive the
     /// window, and the next one's would be cut out unasked.
     removes_cuts: bool,
@@ -172,7 +170,7 @@ pub struct Window {
     /// without being saved.
     is_one_piece: bool,
     queue: Queue,
-    inspection: Inspection,
+    inspection: Inspection<Result<Vec<AudioTrack>, Error>>,
     shared: Rc<Shared>,
     /// The entry whose sound is drawn and heard.
     active: Option<QueueEntry>,
@@ -184,13 +182,13 @@ pub struct Window {
     /// The source is heard without the changes.
     hears_original: bool,
     equalizer: glib::WeakRef<gtk::Window>,
-    batch: Option<Batch>,
+    batch: Option<Batch<Converted>>,
+    /// The entries it converts, in the order of its job.
+    converting: Vec<QueueEntry>,
     /// Keeps the computer awake while it converts.
     inhibited: Option<u32>,
     follow_up: Option<FollowUp>,
-    /// Files that could not be added, and why.
-    refused: Vec<(String, String)>,
-    refusal: Option<Alert>,
+    refusals: Refusals,
     closes_when_done: bool,
     /// Open details, and the entry they are of.
     details: Option<(QueueEntry, Details)>,
@@ -220,16 +218,23 @@ impl Component for Window {
 
     fn init((): (), root: Self::Root, sender: ComponentSender<Self>) -> ComponentParts<Self> {
         let path = big_os_kit::settings::config_home().join("audio-converter/config.json");
-        let (choices, file) = ChoicesFile::open(path);
+        let file = SettingsFile::open(path);
+        let choices = Choices::read(file.values());
         root.set_default_size(choices.window_size.0, choices.window_size.1);
         root.set_maximized(choices.is_maximized);
 
-        let input = sender.input_sender().clone();
+        let moved = sender.input_sender().clone();
+        let removed = moved.clone();
         let shared = Rc::new(Shared {
-            is_converting: Cell::new(false),
             skips_trash: Cell::new(choices.skips_trash),
-            moved: Box::new(move |entry, target| {
-                let _ = input.send(Input::Move(entry, target));
+            ordering: Rc::new(Ordering {
+                is_open: Cell::new(true),
+                moved: Box::new(move |entry, target| {
+                    let _ = moved.send(Input::Move(entry, target));
+                }),
+                removed: Box::new(move |entry| {
+                    let _ = removed.send(Input::Entry(EntryAct::Remove, entry.id()));
+                }),
             }),
         });
         let queue = Queue::default();
@@ -254,8 +259,8 @@ impl Component for Window {
             joins_files: false,
             is_one_piece: false,
             queue,
-            inspection: Inspection::new(move |answer| {
-                let _ = heard.send(Heard::Inspected(answer));
+            inspection: Inspection::new(audio_tracks, move |id, tracks| {
+                let _ = heard.send(Heard::Inspected(id, tracks));
             }),
             shared,
             active: None,
@@ -266,10 +271,10 @@ impl Component for Window {
             hears_original: false,
             equalizer: glib::WeakRef::new(),
             batch: None,
+            converting: Vec::new(),
             inhibited: None,
             follow_up: None,
-            refused: Vec::new(),
-            refusal: None,
+            refusals: Refusals::default(),
             closes_when_done: false,
             details: None,
             file,
@@ -291,7 +296,8 @@ impl Component for Window {
                 has_remote,
             } => {
                 if has_remote {
-                    self.tell(
+                    tell(
+                        &self.root,
                         &i18n("Local files only"),
                         &i18n("Some selected files are remote. Download them before adding them."),
                     );
@@ -397,7 +403,7 @@ impl Component for Window {
 
     fn update_cmd(&mut self, heard: Heard, sender: ComponentSender<Self>, _: &Self::Root) {
         match heard {
-            Heard::Inspected((id, Ok(tracks))) => {
+            Heard::Inspected(id, Ok(tracks)) => {
                 let before = self.queue.len();
                 self.queue.inspected(id, &tracks);
                 if self.queue.len() != before {
@@ -413,29 +419,24 @@ impl Component for Window {
                 }
                 self.show_pauses();
             }
-            Heard::Inspected((id, Err(error))) => {
+            Heard::Inspected(id, Err(error)) => {
                 if let Some(entry) = self.queue.refused(id) {
                     let name = entry.state().title().to_owned();
-                    self.refuse(name, error.to_string());
+                    self.refusals.add(&self.root, name, error.to_string());
                     self.show_choices();
                     self.show_queue();
                     self.activate_first(&sender);
                 }
             }
-            Heard::Progress => {
-                if let Some(batch) = &mut self.batch {
-                    batch.show_news();
-                    self.parts.band.show(Some(batch.work()));
-                    self.show_details();
-                }
-            }
+            Heard::Progress => self.show_news(),
             Heard::Finished(outcomes) => self.finish(outcomes, &sender),
             Heard::Deleted(path, Ok(())) => {
                 self.take_out(|queue| queue.remove_file(&path), &sender);
                 self.queue_changed();
             }
             Heard::Deleted(_, Err(problem)) => {
-                self.tell(
+                tell(
+                    &self.root,
                     &i18n("Could not move the file to Trash"),
                     &format!("{}\n\n{problem}", i18n("The file could not be deleted.")),
                 );
@@ -465,21 +466,12 @@ impl Window {
     }
 
     fn save(&mut self) {
-        self.file.save(&self.choices);
+        self.file.save(|values| self.choices.write(values));
     }
 
     fn toast(&self, text: &str) {
         let toast = adw::Toast::builder().title(text).use_markup(false).build();
         self.parts.toasts.add_toast(toast);
-    }
-
-    fn tell(&self, heading: &str, body: &str) -> Alert {
-        let alert = Alert::new(Some(&self.root), Some(heading), Some(body));
-        alert.add_response("ok", &i18n("OK"));
-        alert.set_default_response(Some("ok"));
-        alert.dialog().set_close_response("ok");
-        alert.present();
-        alert
     }
 
     /// Ask before `act`, named `verb`, is sent.
@@ -658,7 +650,11 @@ impl Window {
         let heard = sender.command_sender().clone();
         // A drive may take long to answer.
         std::thread::spawn(move || {
-            let deleted = batch::remove(&path, permanently).map_err(|error| error.to_string());
+            let deleted = if permanently {
+                std::fs::remove_file(&path).map_err(|error| error.to_string())
+            } else {
+                trash_file(&path).map_err(|error| error.to_string())
+            };
             let _ = heard.send(Heard::Deleted(path, deleted));
         });
     }
@@ -761,12 +757,21 @@ impl Window {
         let joins = self.session().is_joining(choices.format);
         let job = choices.job(to_convert(&entries), self.removes_cuts, joins);
         let heard = sender.command_sender().clone();
-        self.batch = Some(Batch::start(entries, job, move |call| {
+        // One file: its progress is told of the first entry alone.
+        let files = if job.join { 1 } else { entries.len() };
+        let seconds: Vec<_> = entries
+            .iter()
+            .take(files)
+            .map(|entry| entry.state().seconds)
+            .collect();
+        let running = Running::sound(job, move |call| {
             let _ = heard.send(match call {
                 Call::News => Heard::Progress,
                 Call::Done(outcomes) => Heard::Finished(outcomes),
             });
-        }));
+        });
+        self.batch = Some(Batch::new(running, &seconds));
+        self.converting = entries;
         if let Some(app) = self.root.application() {
             let kept_awake =
                 gtk::ApplicationInhibitFlags::SUSPEND | gtk::ApplicationInhibitFlags::IDLE;
@@ -786,10 +791,41 @@ impl Window {
         }
     }
 
-    fn finish(&mut self, outcomes: Vec<Outcome>, sender: &ComponentSender<Self>) {
-        let Some(batch) = self.batch.take() else {
+    /// Show what is new since the last time in the entries it is about.
+    fn show_news(&mut self) {
+        let Some(batch) = &mut self.batch else {
             return;
         };
+        for news in batch.take_news() {
+            match news {
+                News::Progress(progress) => {
+                    if let Some(entry) = self.converting.get(progress.entry) {
+                        entry.update(|state| state.progress = Some(progress.fraction));
+                    }
+                }
+                News::Log { entry, line } => {
+                    if let Some(entry) = self.converting.get(entry) {
+                        entry.state().log.push(&line);
+                    }
+                }
+                News::Finished(entry, outcome) => {
+                    if let Some(entry) = self.converting.get(entry) {
+                        entry.update(|state| {
+                            state.progress = None;
+                            state.outcome = Some(outcome);
+                        });
+                    }
+                }
+            }
+        }
+        self.parts.band.show(Some(batch.work()));
+        self.show_details();
+    }
+
+    fn finish(&mut self, outcomes: Vec<Outcome>, sender: &ComponentSender<Self>) {
+        if self.batch.take().is_none() {
+            return;
+        }
         if let (Some(app), Some(cookie)) = (self.root.application(), self.inhibited.take()) {
             app.uninhibit(cookie);
         }
@@ -797,7 +833,7 @@ impl Window {
         let mut output = None;
         let mut gone = Vec::new();
         let count = outcomes.len();
-        for (entry, outcome) in batch.entries.iter().zip(outcomes) {
+        for (entry, outcome) in self.converting.drain(..).zip(outcomes) {
             let mut is_gone = false;
             match &outcome {
                 Ok(made) => {
@@ -811,7 +847,7 @@ impl Window {
             }
             if is_gone {
                 // Nothing is left to convert again.
-                gone.push(entry.clone());
+                gone.push(entry);
             } else {
                 entry.update(|state| {
                     state.progress = None;
@@ -899,46 +935,7 @@ impl Window {
             self.choices.window_size = self.root.default_size();
         }
         self.save();
-        let root = self.root.clone();
-        let is_last = root.application().is_none_or(|app| {
-            let windows = app.windows();
-            windows
-                .iter()
-                .all(|other| *other == root || other.transient_for().is_some())
-        });
-        if is_last {
-            after_writes(move || root.destroy());
-        } else {
-            // The program goes on, and with it what is being written.
-            root.destroy();
-        }
-    }
-
-    /// Name a file that could not be added, with those before it while their
-    /// message is open.
-    fn refuse(&mut self, name: String, reason: String) {
-        let open = self
-            .refusal
-            .as_ref()
-            .filter(|alert| alert.is_current() && alert.dialog().is_visible());
-        if open.is_none() {
-            self.refused.clear();
-        }
-        self.refused.push((name, reason));
-        let from = self.refused.len().saturating_sub(MOST_NAMED);
-        let mut told: Vec<_> = self.refused[from..]
-            .iter()
-            .map(|(name, reason)| format!("{name}\n{reason}"))
-            .collect();
-        told.push(i18n(
-            "Other valid files remain in the queue. Check these files and add them again.",
-        ));
-        let body = told.join("\n\n");
-        if let Some(alert) = open {
-            alert.dialog().set_body(&body);
-        } else {
-            self.refusal = Some(self.tell(&i18n("Some Files Could Not Be Added"), &body));
-        }
+        close_after_writes(&self.root);
     }
 
     /// The queue has other files than the last conversion told of.
@@ -1014,7 +1011,7 @@ impl Window {
     /// What may be done while converting, and what waits.
     fn show_running(&mut self) {
         let is_converting = self.batch.is_some();
-        self.shared.is_converting.set(is_converting);
+        self.shared.ordering.is_open.set(!is_converting);
         if is_converting {
             self.parts.sidebar.close();
             self.close_equalizer();
@@ -1619,7 +1616,7 @@ mod tests {
         open(&window, &[&song, &broken], None);
         let model = window.model();
         assert_eq!(model.queue.len(), 1);
-        assert!(model.refusal.is_some());
+        assert!(model.refusals.is_told());
         assert!(!model.parts.sidebar.can_join());
     }
 

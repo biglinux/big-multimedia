@@ -15,11 +15,18 @@ categories = ["gui", "multimedia"]
 adw.workspace = true
 big-gtk-kit.workspace = true
 big-media-components.workspace = true
+big-media-convert.workspace = true
 big-media-data.workspace = true
 big-media-widgets.workspace = true
 big-os-kit.workspace = true
 big-relm4-components.workspace = true
 gtk.workspace = true
+log.workspace = true
+relm4.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
 
 [lints]
 workspace = true

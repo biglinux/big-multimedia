@@ -1,0 +1,148 @@
+//! The choices of a converter, in the file the program before it had.
+//!
+//! A number or a switch may be there as text, and what this version does not
+//! know stays in it.
+
+use std::ops::RangeInclusive;
+use std::path::PathBuf;
+
+use big_media_data::deferred::{Document, Phase};
+use big_os_kit::file_io;
+use serde_json::{Map, Value};
+
+/// Values by their key.
+pub type Values = Map<String, Value>;
+
+/// The number under `key`, unless it is not one of `range`.
+#[must_use]
+pub fn number(values: &Values, key: &str, range: RangeInclusive<f64>) -> Option<f64> {
+    let number = match values.get(key)? {
+        Value::Number(number) => number.as_f64()?,
+        Value::String(text) => text.parse().ok()?,
+        _ => return None,
+    };
+    range.contains(&number).then_some(number)
+}
+
+/// Whether the switch under `key` is on; `default` where there is none.
+#[must_use]
+pub fn is_on(values: &Values, key: &str, default: bool) -> bool {
+    match values.get(key) {
+        Some(Value::Bool(is_on)) => *is_on,
+        Some(Value::String(text)) if text == "true" => true,
+        Some(Value::String(text)) if text == "false" => false,
+        _ => default,
+    }
+}
+
+/// The text under `key`; empty where there is none.
+#[must_use]
+pub fn text<'a>(values: &'a Values, key: &str) -> &'a str {
+    values.get(key).and_then(Value::as_str).unwrap_or_default()
+}
+
+/// The equalizer's gains under `key`, in dB within `most` of 0.
+#[must_use]
+pub fn gains<const BANDS: usize>(values: &Values, key: &str, most: f64) -> Option<[f64; BANDS]> {
+    let gains: Option<Vec<f64>> = text(values, key)
+        .split(',')
+        .map(|gain| {
+            gain.trim()
+                .parse()
+                .ok()
+                .filter(|gain: &f64| gain.is_finite())
+        })
+        .collect();
+    let gains = <[f64; BANDS]>::try_from(gains?).ok()?;
+    Some(gains.map(|gain| gain.clamp(-most, most)))
+}
+
+/// A file with choices.
+pub struct SettingsFile {
+    values: Values,
+    document: Document,
+    /// The file is there and could not be used. One that is not understood is
+    /// kept under another name.
+    pub was_unreadable: bool,
+}
+
+impl SettingsFile {
+    /// The file at `path`, or a new one.
+    #[must_use]
+    pub fn open(path: PathBuf) -> Self {
+        let mut is_refused = false;
+        let (values, mut document) = Document::load(path.clone(), |bytes| {
+            let values = serde_json::from_slice::<Values>(bytes).ok();
+            is_refused = values.is_none();
+            values
+        });
+        let was_unreadable = document.status().phase == Phase::Failed;
+        if is_refused {
+            match file_io::rename(&path, path.with_extension("invalid.json")) {
+                Ok(()) => document = Document::reviewed(path, None),
+                Err(error) => log::warn!("the unreadable settings stay in place: {error}"),
+            }
+        }
+        Self {
+            values,
+            document,
+            was_unreadable,
+        }
+    }
+
+    /// What it holds.
+    #[must_use]
+    pub fn values(&self) -> &Values {
+        &self.values
+    }
+
+    /// Change what it holds, and save it in the background.
+    pub fn save(&mut self, change: impl FnOnce(&mut Values)) {
+        change(&mut self.values);
+        let saved = serde_json::to_vec_pretty(&self.values)
+            .map_err(std::io::Error::from)
+            .and_then(|bytes| self.document.replace(bytes));
+        if let Err(error) = saved {
+            log::warn!("the settings were not saved: {error}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn wait_until(done: impl Fn() -> bool) {
+        let started = std::time::Instant::now();
+        while !done() {
+            assert!(started.elapsed().as_secs() < 10);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    fn saving_keeps_what_it_does_not_know() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("config.json");
+        std::fs::write(&path, r#"{"strength": "40", "format": "ogg"}"#).unwrap();
+        let mut file = SettingsFile::open(path.clone());
+        file.save(|values| _ = values.insert("format".into(), "flac".into()));
+        let saved =
+            || -> Values { serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap() };
+        wait_until(|| saved()["format"] == "flac");
+        assert_eq!(saved()["strength"], "40");
+    }
+
+    #[test]
+    fn an_unreadable_file_is_set_aside() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("config.json");
+        std::fs::write(&path, "{\"format\": ").unwrap();
+        let mut file = SettingsFile::open(path.clone());
+        assert!(file.was_unreadable && file.values().is_empty());
+        file.save(|_| {});
+        wait_until(|| path.exists());
+        let aside = std::fs::read_to_string(folder.path().join("config.invalid.json")).unwrap();
+        assert_eq!(aside, "{\"format\": ");
+    }
+}

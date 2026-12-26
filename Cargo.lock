@@ -311,12 +311,17 @@ version = "0.1.0"
 dependencies = [
  "big-gtk-kit",
  "big-media-components",
+ "big-media-convert",
  "big-media-data",
  "big-media-widgets",
  "big-os-kit",
  "big-relm4-components",
  "gtk4",
  "libadwaita",
+ "log",
+ "relm4",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

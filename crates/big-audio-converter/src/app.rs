@@ -1,15 +1,15 @@
 //! The converter in the program it shares with the audio player: the command it
 //! answers to, and its one window.
 
-use std::cell::RefCell;
 use std::ffi::{CStr, OsStr};
 use std::path::{Path, PathBuf};
 
 use adw::prelude::*;
+use big_converter_ui::OnlyWindow;
 use big_media_convert::{Cut, parse_segments};
 use big_media_runtime::app::{AboutDialogConfig, name_window};
 use gtk::{gio, glib};
-use relm4::{Component, ComponentController};
+use relm4::Component;
 
 use crate::window::{Input, Window};
 
@@ -29,10 +29,17 @@ pub(crate) const ABOUT: AboutDialogConfig = AboutDialogConfig {
     credits: None,
 };
 
+/// The keys of the window.
+const KEYS: [(&str, &str); 5] = [
+    ("win.quit", "<Control>q"),
+    ("win.add-files", "<Control>o"),
+    ("win.convert", "<Control>Return"),
+    ("win.play-pause", "<Control>space"),
+    ("win.edit-segments", "<Control>e"),
+];
+
 thread_local! {
-    /// The open window and what it is told through.
-    static OPEN: RefCell<Option<(glib::WeakRef<adw::ApplicationWindow>, relm4::Sender<Input>)>> =
-        const { RefCell::new(None) };
+    static OPEN: OnlyWindow<Input> = const { OnlyWindow::new() };
 }
 
 /// Whether `program`, the first word of a command line, asks for the converter.
@@ -97,7 +104,7 @@ pub fn open(app: &gtk::Application, files: &[gio::File], cuts: &[(f64, f64)]) {
 /// Whether the converter's window is open, on screen or converting without it.
 #[must_use]
 pub fn is_open() -> bool {
-    open_window().is_some()
+    OPEN.with(|open| open.get().is_some())
 }
 
 /// The parts `--segments` marks, and whether `--join` makes one file of them.
@@ -112,20 +119,11 @@ fn marked_parts(line: &gio::ApplicationCommandLine) -> Result<Option<(Vec<Cut>, 
     }
 }
 
-fn open_window() -> Option<(adw::ApplicationWindow, relm4::Sender<Input>)> {
-    OPEN.with_borrow(|open| {
-        let (window, input) = open.as_ref()?;
-        let window = window.upgrade()?;
-        window
-            .application()
-            .is_some()
-            .then(|| (window, input.clone()))
-    })
-}
-
 /// Bring the window forward, made when there is none, and hand it `files`.
 fn show(app: &gtk::Application, files: &[gio::File], marked: Option<(Vec<Cut>, bool)>) {
-    let (window, input) = open_window().unwrap_or_else(|| build_window(app));
+    let (window, input) = OPEN
+        .with(OnlyWindow::get)
+        .unwrap_or_else(|| build_window(app));
     window.present();
     if files.is_empty() {
         return;
@@ -153,42 +151,10 @@ fn build_window(app: &gtk::Application) -> (adw::ApplicationWindow, relm4::Sende
         app.add_action_entries([action]);
     }
     let content = Window::builder().launch(()).detach();
-    let window = content.widget().clone();
-    let input = content.sender().clone();
     // The player's style sheet leaves out the windows of this class.
-    window.add_css_class("big-audio-converter");
-    window.set_application(Some(app));
+    let (window, input) = OPEN.with(|open| open.open(app, content, "big-audio-converter", &KEYS));
     name_window(&window, APP_ID);
-    window.add_controller(shortcuts());
-    // The player can keep the program running after this window is gone.
-    let content = RefCell::new(Some(content));
-    window.connect_unrealize(move |_| {
-        let content = content.take();
-        glib::idle_add_local_once(move || drop(content));
-    });
-    OPEN.set(Some((window.downgrade(), input.clone())));
     (window, input)
-}
-
-/// The keys of the window alone: those set on the application are the
-/// player's. Added after the application's, it answers first where both have a
-/// key.
-fn shortcuts() -> gtk::ShortcutController {
-    let shortcuts = gtk::ShortcutController::new();
-    shortcuts.set_propagation_phase(gtk::PropagationPhase::Capture);
-    for (action, key) in [
-        ("win.quit", "<Control>q"),
-        ("win.add-files", "<Control>o"),
-        ("win.convert", "<Control>Return"),
-        ("win.play-pause", "<Control>space"),
-        ("win.edit-segments", "<Control>e"),
-    ] {
-        shortcuts.add_shortcut(gtk::Shortcut::new(
-            gtk::ShortcutTrigger::parse_string(key),
-            Some(gtk::NamedAction::new(action)),
-        ));
-    }
-    shortcuts
 }
 
 #[cfg(test)]
@@ -211,7 +177,7 @@ mod tests {
         let other = gtk::Window::builder().application(&app).build();
 
         open(app.upcast_ref(), &[], &[]);
-        let window = open_window().expect("an open window").0;
+        let window = OPEN.with(OnlyWindow::get).expect("an open window").0;
         open(app.upcast_ref(), &[], &[]);
         assert_eq!(app.windows().len(), 2, "one converter beside the other");
         let widgets: Vec<_> = std::iter::once(window.clone().upcast())

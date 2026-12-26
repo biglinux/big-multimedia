@@ -281,6 +281,23 @@ pub fn player_startup() {
     strip_decoration_icon();
 }
 
+/// End `window`. The last one of its program goes once what is being written
+/// is; with others open the program goes on, and with it the writing.
+pub fn close_after_writes(window: &impl glib::object::IsA<gtk::Window>) {
+    use gtk::prelude::*;
+    let window = window.as_ref().clone();
+    let is_last = window.application().is_none_or(|app| {
+        app.windows()
+            .iter()
+            .all(|other| *other == window || other.transient_for().is_some())
+    });
+    if is_last {
+        crate::settings::saving::after_writes(move || window.destroy());
+    } else {
+        window.destroy();
+    }
+}
+
 /// Open the player's window on `app`'s first activation; a later one, as from
 /// a second launch, presents that window instead. `open` builds the window and
 /// returns it with what keeps its content alive, which is dropped once the

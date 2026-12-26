@@ -144,6 +144,13 @@ impl NoiseModel {
         (-100.0 * loudness.log2()).round() / 10.0
     }
 
+    /// The strength whose [`Self::attenuation_db`] is `attenuation`.
+    #[must_use]
+    pub fn strength(self, attenuation: f64) -> f64 {
+        let removed = |attenuation: f64| 1.0 - (-attenuation / 10.0).exp2();
+        (removed(attenuation) / removed(self.max_attenuation_db())).clamp(0.0, 1.0)
+    }
+
     /// The `c0` value for `strength`, also sent live to [`LADSPA_FILTER_NAME`].
     #[must_use]
     pub fn attenuation_control(self, strength: f64) -> String {
@@ -313,6 +320,8 @@ mod tests {
                 (model.attenuation_db(strength) - db).abs() < 1e-9,
                 "{model:?} {strength}"
             );
+            let back = model.strength(db);
+            assert!((back - strength.clamp(0.0, 1.0)).abs() < 0.005, "{back}");
         }
         assert_eq!(dfn3.attenuation_control(1.0), "30.00");
     }
