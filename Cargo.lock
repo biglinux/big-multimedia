@@ -304,8 +304,9 @@ dependencies = [
 [[package]]
 name = "big-gtk-kit"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3#4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=a6ea26e193e08985d2cd3fb68ada766dc6ac97f3#a6ea26e193e08985d2cd3fb68ada766dc6ac97f3"
 dependencies = [
+ "cairo-rs",
  "futures-channel",
  "gdk4-wayland",
  "gtk4",
@@ -316,7 +317,7 @@ dependencies = [
 [[package]]
 name = "big-image"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3#4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=a6ea26e193e08985d2cd3fb68ada766dc6ac97f3#a6ea26e193e08985d2cd3fb68ada766dc6ac97f3"
 dependencies = [
  "async-global-executor",
  "big-os-kit",
@@ -330,7 +331,7 @@ dependencies = [
 [[package]]
 name = "big-item-view"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3#4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=a6ea26e193e08985d2cd3fb68ada766dc6ac97f3#a6ea26e193e08985d2cd3fb68ada766dc6ac97f3"
 dependencies = [
  "big-gtk-kit",
  "gtk4",
@@ -483,7 +484,7 @@ version = "0.1.0"
 [[package]]
 name = "big-os-kit"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3#4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=a6ea26e193e08985d2cd3fb68ada766dc6ac97f3#a6ea26e193e08985d2cd3fb68ada766dc6ac97f3"
 dependencies = [
  "base64",
  "bon",
@@ -520,7 +521,7 @@ dependencies = [
 [[package]]
 name = "big-relm4-components"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3#4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=a6ea26e193e08985d2cd3fb68ada766dc6ac97f3#a6ea26e193e08985d2cd3fb68ada766dc6ac97f3"
 dependencies = [
  "big-gtk-kit",
  "big-image",
@@ -1439,7 +1440,7 @@ dependencies = [
 [[package]]
 name = "glycin"
 version = "3.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3#4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=a6ea26e193e08985d2cd3fb68ada766dc6ac97f3#a6ea26e193e08985d2cd3fb68ada766dc6ac97f3"
 dependencies = [
  "async-fs",
  "async-global-executor",
