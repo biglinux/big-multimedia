@@ -664,9 +664,31 @@ fn a_card_shows_the_same_picture() {
     let full = quarters(folder.path(), "full.mov", size, 0.4, &full);
     let deep = ["-c:v", "libx265", "-pix_fmt", "yuv420p10le"];
     let deep = quarters(folder.path(), "deep.mkv", size, 0.4, &deep);
+    let phone = |name: &str, more: &[&str]| {
+        let path = folder.path().join(name);
+        let input = ["-i", plain.to_str().unwrap(), "-c", "copy"];
+        ffmpeg(
+            &[&["-display_rotation:v", "90"], more, &input].concat(),
+            &path,
+        );
+        path
+    };
+    let turned = phone("turned.mp4", &[]);
+    let mirrored = phone("mirrored.mp4", &["-display_hflip:v"]);
+    assert_eq!((&*seen(&turned).0, &*seen(&mirrored).0), ("GWRB", "WGBR"));
     let entry = |path: &Path| VideoEntry::new(path.to_owned());
     let cases = [
         (entry(&plain), None, "RGBW"),
+        (entry(&turned), None, "GWRB"),
+        (entry(&mirrored), Some((240, 320)), "WGBR"),
+        (
+            VideoEntry {
+                turn: Turn::Right,
+                ..entry(&turned)
+            },
+            Some((320, 240)),
+            "RGBW",
+        ),
         (entry(&full), None, "RGBW"),
         (entry(&deep), Some((320, 240)), "RGBW"),
         (
@@ -718,6 +740,7 @@ fn a_card_shows_the_same_picture() {
             let output = &converted.outputs[0];
             assert_eq!(seen(output).0, *corners, "{codec:?} {entry:?}");
             assert_eq!(frames(output), 10, "{codec:?} {entry:?}");
+            assert!(picture(output)["side_data_list"].is_null(), "{entry:?}");
             match converted.encoded_by {
                 Some(EncodedBy::Card) => by_card.push(codec),
                 by => assert_eq!(by, Some(EncodedBy::Processor), "{codec:?} {entry:?}"),

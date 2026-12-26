@@ -123,6 +123,9 @@ pub(super) struct Drawing<'a> {
     pub(super) card: Option<&'a Card>,
     /// No filter needs the frames outside the card.
     stays: bool,
+    /// The track that the filters turn as its file says, in place of FFmpeg, which
+    /// does it outside the card.
+    turns_upright: Option<u32>,
     /// The filters of a run before, for a picture that has to be steady.
     pub(super) watching: Option<String>,
     pub(super) filters: String,
@@ -217,6 +220,7 @@ impl<'a> Drawing<'a> {
         let mut drawing = Self {
             card: attempt.card,
             stays: false,
+            turns_upright: None,
             watching: None,
             filters: String::new(),
             encoder: encoder(attempt, shape.size(), rate),
@@ -225,6 +229,7 @@ impl<'a> Drawing<'a> {
             && let Some(filters) = filters_in_card(track, entry, encoding, parts, shape, card)
         {
             drawing.stays = true;
+            drawing.turns_upright = (track.rotation != 0).then_some(track.index);
             drawing.filters = filters;
         } else {
             (drawing.watching, drawing.filters) =
@@ -236,7 +241,11 @@ impl<'a> Drawing<'a> {
     /// FFmpeg's options for the input with the frames.
     pub(super) fn input(&self) -> Vec<String> {
         let options = self.card.map(|card| card.input(self.stays));
-        options.into_iter().flatten().map(str::to_owned).collect()
+        let mut options: Vec<_> = options.into_iter().flatten().map(str::to_owned).collect();
+        if let Some(index) = self.turns_upright {
+            options.extend([format!("-display_rotation:{index}"), "0".to_owned()]);
+        }
+        options
     }
 }
 
@@ -256,11 +265,15 @@ fn filters_in_card(
     let range = track.range(entry.brightness);
     let is_cropped = (shape.crop.width, shape.crop.height) != track.size();
     let deinterlaced = track.is_interlaced.then(|| card.deinterlaced());
+    let made_upright = (track.rotation != 0).then(|| {
+        let direction = upright(track.rotation).filter(|_| !track.is_mirrored)?;
+        card.turned(direction)
+    });
     let turned = direction(entry.turn, entry.is_mirrored).map(|to| card.turned(to));
     let is_changed = deinterlaced == Some(None)
+        || made_upright == Some(None)
         || turned == Some(None)
         || track.is_rgb()
-        || track.rotation != 0
         || entry.look != Look::NONE
         || more.is_some()
         || is_cropped && !card.crops()
@@ -276,6 +289,7 @@ fn filters_in_card(
     if !card.decodes() {
         filters.extend(card.taken());
     }
+    filters.extend(made_upright.flatten());
     if is_cropped {
         filters.push(cropped(shape.crop));
     }
@@ -504,6 +518,18 @@ fn direction(turn: Turn, is_mirrored: bool) -> Option<&'static str> {
         (Turn::Left, false) => Some("cclock"),
         (Turn::Left, true) => Some("clock_flip"),
     }
+}
+
+/// Where a picture that its file turns `rotation` degrees counterclockwise is
+/// turned to.
+fn upright(rotation: i32) -> Option<&'static str> {
+    let turn = match rotation.rem_euclid(360) {
+        90 => Turn::Left,
+        180 => Turn::Half,
+        270 => Turn::Right,
+        _ => return None,
+    };
+    direction(turn, false)
 }
 
 /// The filter that turns a picture to `direction`.

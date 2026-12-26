@@ -41,6 +41,8 @@ pub(super) struct PictureTrack {
     pub(super) stored: (u32, u32),
     /// Counterclockwise, in degrees.
     pub(super) rotation: i32,
+    /// The file has it mirrored too.
+    pub(super) is_mirrored: bool,
     pixels: String,
     /// As its codec counts them, ten times the number in H.264.
     level: Option<u32>,
@@ -116,6 +118,16 @@ fn rate(stream: &Value, key: &str) -> Option<FrameRate> {
     (frames > 0 && seconds > 0).then_some(FrameRate { frames, seconds })
 }
 
+/// Whether the first two rows of `matrix`, as ffprobe writes them, mirror.
+fn mirrors(matrix: &str) -> bool {
+    let mut rows = matrix.lines().filter_map(|line| {
+        let mut row = line.split_once(':')?.1.split_whitespace();
+        let mut next = || row.next()?.parse::<f64>().ok();
+        Some((next()?, next()?))
+    });
+    matches!((rows.next(), rows.next()), (Some((a, b)), Some((c, d))) if a * d < b * c)
+}
+
 fn side_data(object: &Value) -> impl Iterator<Item = &Value> {
     let list = object.get("side_data_list").and_then(Value::as_array);
     list.into_iter().flatten()
@@ -187,6 +199,7 @@ impl PictureTrack {
             codec: text(stream, "codec_name").to_owned(),
             stored: (stored.0 > 0 && stored.1 > 0).then_some(stored)?,
             rotation: rotation.unwrap_or(0.0).round() as i32,
+            is_mirrored: side_data(stream).any(|data| mirrors(text(data, "displaymatrix"))),
             pixels: text(stream, "pix_fmt").to_owned(),
             level: number(stream, "level"),
             transfer: text(stream, "color_transfer").to_owned(),
