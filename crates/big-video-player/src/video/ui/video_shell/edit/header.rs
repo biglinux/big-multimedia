@@ -28,6 +28,7 @@ impl EditHeader {
         let close = gtk::Button::builder()
             .label(i18n("Close Editor"))
             .tooltip_text(i18n("Back to playing; the cuts stay for this video"))
+            .css_classes(["flat"])
             .valign(gtk::Align::Center)
             .visible(false)
             .build();

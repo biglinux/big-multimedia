@@ -27,6 +27,9 @@ const TIME_CHARS: i32 = 9;
 const LEAST_WIDTH: i32 = 480;
 /// Under this height a window has no room for both strips and the video.
 const SHORT_WINDOW: i32 = 560;
+/// The style classes of the step to take next. `flat` keeps a desktop theme's
+/// relief off its light background, where dark words read.
+const MARK_BUTTON: [&str; 2] = ["mark-button", "flat"];
 
 /// What the person is doing with the marks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -679,7 +682,7 @@ fn marking_rows(
     start.append(&time);
     let center = side(8);
     let play = play_button(act);
-    let step = gtk::Button::builder().css_classes(["mark-button"]).build();
+    let step = gtk::Button::builder().css_classes(MARK_BUTTON).build();
     connect(&step, act, || CutAction::Mark);
     let before = icon("go-previous-symbolic", &i18n("One Frame Back"), act, || {
         CutAction::Frame { forward: false }
@@ -811,7 +814,9 @@ fn adjusting_row(
             act(CutAction::Done);
         }
     });
-    done.add_css_class("mark-button");
+    for class in MARK_BUTTON {
+        done.add_css_class(class);
+    }
     end.append(&play);
     end.append(&done);
     (
