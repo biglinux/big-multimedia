@@ -18,11 +18,13 @@ use big_relm4_components::input::dropdown::choice_row;
 use gtk::{gdk, glib, graphene, gsk};
 
 use crate::choices::{Choices, FITTINGS, Limit, SIZES};
+use crate::edits::quarter;
 use crate::names;
-use crate::own_choices::{OwnChange, OwnChoices, OwnSize, quarter};
+use crate::own_choices::{OwnChange, OwnChoices, OwnSize};
 use crate::pages::{say, told};
 use crate::presets::Listed;
 use crate::queue::{EntryState, QueueEntry};
+use crate::queue_view::actions;
 
 /// Width under which the two halves go under each other.
 const LEAST_BESIDE: f64 = 640.0;
@@ -97,7 +99,7 @@ pub fn show(
 
     let parts = Rc::new(Parts::new(&entry.state(), choices, presets, &choose));
     let halves = gtk::Box::builder().spacing(24).homogeneous(true).build();
-    halves.append(&parts.picture_half(entry, &choose));
+    halves.append(&parts.picture_half(&dialog, entry, &choose));
     if parts.sounds.is_some() || parts.subtitles.is_some() {
         halves.append(&parts.track_half());
     }
@@ -244,7 +246,8 @@ impl Parts {
 
     /// The picture, what turns it, and what the video has in the place of the
     /// choices for all.
-    fn picture_half(&self, entry: &QueueEntry, choose: &Choose) -> gtk::Box {
+    fn picture_half(&self, dialog: &Dialog, entry: &QueueEntry, choose: &Choose) -> gtk::Box {
+        let id = entry.id();
         for (button, is_right) in self.turns.iter().zip([false, true]) {
             let (entry, choose) = (entry.clone(), Rc::clone(choose));
             button.connect_clicked(move |_| {
@@ -263,6 +266,27 @@ impl Parts {
         for button in self.turns.iter().chain([&self.mirror]) {
             buttons.append(button);
         }
+        let more = gtk::Label::builder()
+            .label(i18n(
+                "To cut parts out, crop, or change the colors or the sound, use the editor.",
+            ))
+            .xalign(0.0)
+            .wrap(true)
+            .css_classes(["dimmed"])
+            .build();
+        let editor = gtk::Button::builder()
+            .label(i18n("Open in the Editor"))
+            .action_name(format!("win.{}", actions::EDIT))
+            .action_target(&id.to_variant())
+            .build();
+        editor.connect_clicked({
+            let dialog = dialog.downgrade();
+            move |_| {
+                if let Some(dialog) = dialog.upgrade() {
+                    dialog.close();
+                }
+            }
+        });
         for row in [
             &self.preset.row,
             &self.size.row,
@@ -275,6 +299,8 @@ impl Parts {
         half(&[
             self.still.upcast_ref(),
             buttons.upcast_ref(),
+            more.upcast_ref(),
+            editor.upcast_ref(),
             self.group.upcast_ref(),
         ])
     }

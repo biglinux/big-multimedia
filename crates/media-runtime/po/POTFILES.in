@@ -99,6 +99,10 @@ crates/big-video-player/src/video/app.rs
 crates/big-video-player/src/video/keybindings.rs
 crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+crates/big-video-player/src/video/ui/editor.rs
+crates/big-video-player/src/video/ui/editor/crop_pane.rs
+crates/big-video-player/src/video/ui/editor/layout.rs
+crates/big-video-player/src/video/ui/editor/side.rs
 crates/big-video-player/src/video/ui/filters/groups_shader.rs
 crates/big-video-player/src/video/ui/filters/groups_vf.rs
 crates/big-video-player/src/video/ui/iptv/channel_list.rs

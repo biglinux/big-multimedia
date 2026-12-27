@@ -59,6 +59,12 @@ impl MpvBackend {
         })
     }
 
+    /// How much wider than tall a pixel of the decoded frames is shown.
+    pub fn pixel_aspect(&self) -> f64 {
+        let aspect = self.with_mpv(|m| m.get_property::<f64>("video-dec-params/par"));
+        aspect.ok().filter(|aspect| *aspect > 0.0).unwrap_or(1.0)
+    }
+
     /// The source video's size before scaling, when one is loaded.
     pub fn video_source_size(&self) -> Option<(i64, i64)> {
         self.with_mpv(|m| {

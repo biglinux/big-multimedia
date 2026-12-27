@@ -18,8 +18,9 @@ mod vf_row;
 pub(crate) use filter_specs::{colortemp_vf, temperature_kelvin, temperature_position};
 pub(crate) use groups_shader::{
     ShaderEffects, apply_saved_enhancement, put_enhancement, saved_enhancement, shader_effects,
+    sharpen_at,
 };
-pub(crate) use groups_vf::picture_effect;
+pub(crate) use groups_vf::{effect_entry, picture_effect};
 
 use std::sync::Arc;
 
@@ -35,6 +36,17 @@ pub struct VideoFiltersDialogInit {
     pub mpv: Arc<MpvBackend>,
     /// Player settings (shader/upscaler choices persist here).
     pub settings: Settings,
+}
+
+/// The effects a new video can have too, read from what `mpv` shows and changing
+/// it: what improves the picture, its color and the artistic ones.
+pub(crate) fn convertible_groups(mpv: &Arc<MpvBackend>) -> [adw::PreferencesGroup; 3] {
+    let current_vf = mpv.get_vf();
+    [
+        groups_vf::build_improve_group(mpv, &current_vf),
+        groups_vf::build_color_group(mpv, &current_vf),
+        groups_vf::build_effects_group(mpv, &current_vf),
+    ]
 }
 
 /// The filters dialog has no inbound messages: every control wires itself to
@@ -64,12 +76,11 @@ impl Component for VideoFiltersDialog {
     ) -> ComponentParts<Self> {
         let mpv = init.mpv;
         let settings = init.settings;
-        let current_vf = mpv.get_vf();
-
-        page.append(&groups_vf::build_improve_group(&mpv, &current_vf));
+        let [improve, color, artistic] = convertible_groups(&mpv);
+        page.append(&improve);
         page.append(&groups_shader::build_upscaler_group(&mpv, &settings));
-        page.append(&groups_vf::build_color_group(&mpv, &current_vf));
-        page.append(&groups_vf::build_effects_group(&mpv, &current_vf));
+        page.append(&color);
+        page.append(&artistic);
 
         ComponentParts {
             model: Self,

@@ -231,6 +231,30 @@ reel > edge.held {
   background-color: alpha(var(--warning-bg-color), 0.2);
 }
 
+/* The editor's window. */
+.picture-stage {
+  padding: 8px;
+  background-color: var(--window-bg-color);
+}
+/* Covers the corners of the picture in the color of the stage: a clip would
+   keep the video from going straight to the screen. */
+.picture-corners {
+  border-radius: 12px;
+  box-shadow: 0 0 0 6px var(--window-bg-color);
+}
+/* Its text color veils what the crop leaves out. */
+crop-frame {
+  color: color-mix(in srgb, var(--window-bg-color) 62%, transparent);
+}
+crop-frame > .edge {
+  outline: 2px solid var(--accent-bg-color);
+}
+crop-frame > .corner {
+  border-radius: 999px;
+  background-color: var(--accent-bg-color);
+  box-shadow: 0 0 0 2px white;
+}
+
 /* Sidebar resizable drag handle */
 .sidebar-drag-handle {
   background: alpha(@borders, 0.3);

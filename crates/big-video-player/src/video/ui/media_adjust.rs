@@ -159,6 +159,13 @@ pub(crate) fn brightness_of(index: usize) -> Brightness {
     }
 }
 
+/// The choice in [`SOURCE_COLORS`] that [`brightness_of`] reads as `brightness`.
+pub(crate) fn source_colors_of(brightness: Brightness) -> usize {
+    (0..SOURCE_COLORS.len())
+        .find(|index| brightness_of(*index) == brightness)
+        .unwrap_or(0)
+}
+
 /// Short names of [`SOURCE_COLORS`], for the choice and its chip.
 pub(crate) fn source_color_names() -> [String; 4] {
     [

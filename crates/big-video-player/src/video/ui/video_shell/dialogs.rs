@@ -15,6 +15,45 @@ use big_relm4_components::layout::{
 /// yt-dlp's `ytdl-format` for the best picture and sound a page has.
 const BEST_QUALITY: &str = "bestvideo*+bestaudio/best";
 
+/// The playing video as a paintable that follows each frame: the first
+/// video layer shown over the overlay's background, or the picture inside
+/// the offload backend's `GraphicsOffload`, drawn without its subsurface.
+pub(in crate::video::ui) fn video_paintable(overlay: &gtk::Overlay) -> Option<gtk::gdk::Paintable> {
+    big_gtk_kit::widget_tree::children(overlay)
+        .filter(gtk::prelude::WidgetExt::is_visible)
+        .find_map(|layer| {
+            if layer.is::<gtk::GLArea>() || layer.is::<gtk::Picture>() {
+                return Some(layer);
+            }
+            big_gtk_kit::widget_tree::descendants(&layer)
+                .find_map(|widget| widget.downcast::<gtk::GraphicsOffload>().ok())
+                .and_then(|offload| offload.child())
+        })
+        .map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast())
+}
+
+/// A still of the playing video, rendered now into a texture of its own:
+/// a snapshot that only refers to the offload backend's frame drew black
+/// when taken while the video played.
+pub(in crate::video::ui) fn video_still(overlay: &gtk::Overlay) -> Option<gtk::gdk::Paintable> {
+    // Wide enough for the style and look tiles on a scale-2 screen.
+    const STILL_WIDTH: f64 = 480.0;
+    let video = video_paintable(overlay)?;
+    let (width, height) = (
+        f64::from(video.intrinsic_width()),
+        f64::from(video.intrinsic_height()),
+    );
+    if width <= 0.0 || height <= 0.0 {
+        return None;
+    }
+    let scale = (STILL_WIDTH / width).min(1.0);
+    let snapshot = gtk::Snapshot::new();
+    video.snapshot(&snapshot, width * scale, height * scale);
+    let frame = snapshot.to_node()?;
+    let renderer = overlay.native()?.renderer()?;
+    Some(renderer.render_texture(frame, None).upcast())
+}
+
 impl VideoShell {
     /// The subtitle options over the video, its preview drawn on the video
     /// as it plays; `from_preferences` when Preferences closed to show them,
@@ -33,8 +72,8 @@ impl VideoShell {
             self.main_overlay.upcast_ref(),
             &mpv,
             &self.settings,
-            self.video_paintable(),
-            self.video_still(),
+            video_paintable(&self.main_overlay),
+            video_still(&self.main_overlay),
             page,
             Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
         );
@@ -45,45 +84,6 @@ impl VideoShell {
                 super::send_to_shell(VideoShellInput::ShowSubtitlePreferences);
             });
         }
-    }
-
-    /// The playing video as a paintable that follows each frame: the first
-    /// video layer shown over the overlay's background, or the picture inside
-    /// the offload backend's `GraphicsOffload`, drawn without its subsurface.
-    pub(super) fn video_paintable(&self) -> Option<gtk::gdk::Paintable> {
-        big_gtk_kit::widget_tree::children(&self.main_overlay)
-            .filter(gtk::prelude::WidgetExt::is_visible)
-            .find_map(|layer| {
-                if layer.is::<gtk::GLArea>() || layer.is::<gtk::Picture>() {
-                    return Some(layer);
-                }
-                big_gtk_kit::widget_tree::descendants(&layer)
-                    .find_map(|widget| widget.downcast::<gtk::GraphicsOffload>().ok())
-                    .and_then(|offload| offload.child())
-            })
-            .map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast())
-    }
-
-    /// A still of the playing video, rendered now into a texture of its own:
-    /// a snapshot that only refers to the offload backend's frame drew black
-    /// when taken while the video played.
-    pub(super) fn video_still(&self) -> Option<gtk::gdk::Paintable> {
-        // Wide enough for the style and look tiles on a scale-2 screen.
-        const STILL_WIDTH: f64 = 480.0;
-        let video = self.video_paintable()?;
-        let (width, height) = (
-            f64::from(video.intrinsic_width()),
-            f64::from(video.intrinsic_height()),
-        );
-        if width <= 0.0 || height <= 0.0 {
-            return None;
-        }
-        let scale = (STILL_WIDTH / width).min(1.0);
-        let snapshot = gtk::Snapshot::new();
-        video.snapshot(&snapshot, width * scale, height * scale);
-        let frame = snapshot.to_node()?;
-        let renderer = self.main_overlay.native()?.renderer()?;
-        Some(renderer.render_texture(frame, None).upcast())
     }
 
     /// The audio options over the video: equalizer and sound sync.

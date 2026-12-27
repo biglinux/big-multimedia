@@ -48,6 +48,8 @@ pub struct Rest {
     pub left: Vec<Left>,
     /// The conversion was over, and this is what it came to.
     pub outcome: Option<String>,
+    /// There was none: the videos are here for what was changed in them.
+    pub is_edited: bool,
 }
 
 impl Rest {
@@ -56,6 +58,15 @@ impl Rest {
             ready,
             left: left.iter().map(|entry| Left::of(&entry.state())).collect(),
             outcome,
+            is_edited: false,
+        }
+    }
+
+    /// The videos of `edited`, before their conversion.
+    pub fn edited(edited: &[QueueEntry]) -> Self {
+        Self {
+            is_edited: true,
+            ..Self::new(0, edited, None)
         }
     }
 }
@@ -78,8 +89,12 @@ impl Unfinished {
         rest.ok().filter(|rest| !rest.left.is_empty())
     }
 
-    /// Keep `rest` for the next window.
+    /// Keep `rest` for the next window, in the place of what was kept.
     pub fn keep(&mut self, rest: &Rest) {
+        if rest.left.is_empty() {
+            self.forget();
+            return;
+        }
         match serde_json::to_value(rest) {
             Ok(Value::Object(kept)) => self.save(kept),
             Ok(_) => {}

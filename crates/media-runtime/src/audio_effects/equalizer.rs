@@ -360,7 +360,8 @@ pub fn store_normal_equalizer(settings: &crate::settings::Settings) {
 }
 
 /// `EQ_BANDS` text: one gain a band, one decimal, `;` between them.
-fn bands_text(gains: &[f64; 10]) -> String {
+#[must_use]
+pub fn bands_text(gains: &[f64; 10]) -> String {
     gains
         .iter()
         .map(|gain| format!("{gain:.1}"))

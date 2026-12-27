@@ -135,6 +135,7 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
         on_entry(actions::SPLIT, EntryAct::Split),
         on_entry(actions::CONVERT_ANYWAY, EntryAct::ConvertAnyway),
         on_entry(actions::SAVE_ELSEWHERE, EntryAct::SaveElsewhere),
+        on_entry(actions::EDIT, EntryAct::Edit),
         on_entry(actions::SHOW_OPTIONS, EntryAct::ShowOptions),
         on_entry(actions::SHOW_DETAILS, EntryAct::ShowDetails),
         on_entry(actions::DESCRIBE, EntryAct::Describe),

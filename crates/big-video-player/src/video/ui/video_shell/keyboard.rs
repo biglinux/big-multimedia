@@ -59,6 +59,7 @@ pub(super) fn wire_keyboard_shortcuts(
         input: input.clone(),
         settings: settings.clone(),
         popovers: popovers.iter().map(ObjectExt::downgrade).collect(),
+        is_cutting: Rc::clone(&cutting),
     });
 
     // Edit keys run before the normal map, and only in edit mode, so outside
@@ -179,7 +180,7 @@ pub(super) fn wire_keyboard_shortcuts(
 }
 
 /// What a key does on the cutting screen.
-pub(super) fn cutting_action(
+pub(in crate::video::ui) fn cutting_action(
     key: gtk::gdk::Key,
     state: gtk::gdk::ModifierType,
 ) -> Option<super::cutting::CutAction> {
@@ -209,11 +210,27 @@ pub(super) fn cutting_action(
     })
 }
 
+/// What the shortcut `action` does where parts are marked: seeks end at the
+/// very time, not at a picture near it as they may while watching.
+pub(in crate::video::ui) fn playback_action(action: &str) -> Option<super::cutting::CutAction> {
+    use super::cutting::CutAction;
+    Some(match action {
+        "play-pause" => CutAction::TogglePlay,
+        "seek-forward" => CutAction::SeekBy(SEEK_SHORT_SECS),
+        "seek-backward" => CutAction::SeekBy(-SEEK_SHORT_SECS),
+        "seek-forward-long" => CutAction::SeekBy(SEEK_LONG_SECS),
+        "seek-backward-long" => CutAction::SeekBy(-SEEK_LONG_SECS),
+        "frame-step" => CutAction::Frame { forward: true },
+        "frame-back-step" => CutAction::Frame { forward: false },
+        _ => return None,
+    })
+}
+
 /// Activate `focus` as Space would, `true` when it took the key. GTK gives a
 /// focused list row or switch the key only after this controller, which
 /// would pause the video instead; a widget with nothing to activate (the
 /// video, a slider) leaves Space to play and pause.
-fn activate_on_space(focus: &gtk::Widget) -> bool {
+pub(in crate::video::ui) fn activate_on_space(focus: &gtk::Widget) -> bool {
     if let Some(row) = focus.downcast_ref::<gtk::ListBoxRow>()
         && !row.is_activatable()
     {
@@ -241,6 +258,7 @@ struct Shortcuts {
     settings: Settings,
     /// The control-bar and header menus: Escape closes them first.
     popovers: Vec<glib::WeakRef<gtk::Popover>>,
+    is_cutting: Rc<Cell<bool>>,
 }
 
 impl Shortcuts {
@@ -271,6 +289,12 @@ impl Shortcuts {
         let Some(action) = self.keys.action_for(keyval, state) else {
             return glib::Propagation::Proceed;
         };
+        if self.is_cutting.get()
+            && let Some(action) = playback_action(&action)
+        {
+            let _ = self.input.send(VideoShellInput::Cut(action));
+            return glib::Propagation::Stop;
+        }
         if dispatch_video_shortcut(&action, &self.mpv, &self.tv, &self.input, volume_max) {
             glib::Propagation::Stop
         } else {
@@ -456,7 +480,7 @@ fn media_key_action(keyval: gtk::gdk::Key) -> Option<&'static str> {
 }
 
 /// The focus direction an arrow key moves in.
-fn arrow_direction(keyval: gtk::gdk::Key) -> Option<gtk::DirectionType> {
+pub(in crate::video::ui) fn arrow_direction(keyval: gtk::gdk::Key) -> Option<gtk::DirectionType> {
     use gtk::gdk::Key;
     match keyval {
         Key::Up | Key::KP_Up => Some(gtk::DirectionType::Up),

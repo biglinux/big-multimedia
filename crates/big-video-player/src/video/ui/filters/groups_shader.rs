@@ -53,7 +53,7 @@ pub(super) fn build_sharpness_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
         let adjustment = row.adjustment.downgrade();
         move || {
             if let Some(adjustment) = adjustment.upgrade() {
-                mpv.set_sharpen(adjustment.value() / 100.0 * SHARPEN_AT_FULL);
+                mpv.set_sharpen(sharpen_at(adjustment.value()));
             }
         }
     };
@@ -64,6 +64,11 @@ pub(super) fn build_sharpness_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
     row.adjustment.connect_value_changed(move |_| changed());
 
     expander
+}
+
+/// mpv's `sharpen` at `percent` of the strength.
+pub(crate) fn sharpen_at(percent: f64) -> f64 {
+    percent / 100.0 * SHARPEN_AT_FULL
 }
 
 /// Smooth gradients and sharpness.

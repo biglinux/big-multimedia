@@ -118,6 +118,22 @@ pub fn spin_double_row(
     add_spin_row(group, &spec, on_change)
 }
 
+/// Write the numbers of `row` with the separator of the interface's language,
+/// and read them with either a point or a comma. GTK itself follows the C
+/// numeric locale the players run with.
+pub fn use_language_decimals(row: &adw::SpinRow) {
+    read_typed_numbers(row);
+    if row.digits() > 0 {
+        // GTK would refuse the comma's key.
+        row.set_numeric(false);
+        row.connect_output(|row| {
+            row.set_text(&decimal_text(row.value(), row.digits() as usize));
+            true
+        });
+        row.update();
+    }
+}
+
 fn add_spin_row(
     group: &adw::PreferencesGroup,
     spec: &PreferenceSpinRowSpec,
@@ -139,15 +155,7 @@ fn add_spin_row(
     if let Some(subtitle) = spec.subtitle.as_deref() {
         row.set_subtitle(subtitle);
     }
-    read_typed_numbers(&row);
-    if spec.digits > 0 {
-        // GTK writes decimals in the C numeric locale the players run with.
-        let places = spec.digits as usize;
-        row.connect_output(move |row| {
-            row.set_text(&decimal_text(row.value(), places));
-            true
-        });
-    }
+    use_language_decimals(&row);
     adj.connect_value_changed(move |a| on_change(a.value()));
     group.add(&row);
     row

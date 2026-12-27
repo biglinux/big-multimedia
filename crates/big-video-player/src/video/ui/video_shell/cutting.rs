@@ -15,14 +15,14 @@ mod closer;
 mod edge_control;
 mod header;
 pub(in crate::video::ui) mod marking;
-mod marks;
+pub(in crate::video::ui) mod marks;
 mod pictures;
 mod reel;
 mod save_dialog;
 mod saving;
 mod shell;
 mod stripes;
-mod tray;
+pub(in crate::video::ui) mod tray;
 
 use super::edit::{Edge, PartsMode};
 use edge_control::EdgeStep;
@@ -46,6 +46,8 @@ pub enum CutAction {
     /// A press on the strip: go there and choose the part under it.
     Point(f64),
     Seek(f64),
+    /// This many seconds ahead, or back.
+    SeekBy(f64),
     TogglePlay,
     Frame {
         forward: bool,

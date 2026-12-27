@@ -6,12 +6,13 @@ use big_video_converter::Edits;
 
 use super::edits::Frame;
 use super::*;
+use crate::video::ui::editor;
 
 /// Add the files at `paths` to the converter's list.
 pub(super) fn add_to_converter(paths: &[String]) {
     let files: Vec<_> = paths.iter().map(gio::File::for_commandline_arg).collect();
     if let Some(app) = application().filter(|_| !files.is_empty()) {
-        big_video_converter::open(&app, &files);
+        big_video_converter::open(&app, editor::open, &files);
     }
 }
 
@@ -33,14 +34,14 @@ impl VideoShell {
         let cuts = ranges.iter().map(|&(start, stop)| Cut { start, stop });
         edits.cuts = cuts.collect();
         if let Some(app) = application() {
-            big_video_converter::open_edited(&app, path, edits);
+            big_video_converter::open_edited(&app, editor::open, path, edits);
         }
     }
 
     /// Add the playing file to the converter's list as it is.
     pub(in crate::video::ui::video_shell) fn convert_playing(&self) {
         if let (Some(path), Some(app)) = (self.playing_file(), application()) {
-            big_video_converter::open(&app, &[gio::File::for_path(path)]);
+            big_video_converter::open(&app, editor::open, &[gio::File::for_path(path)]);
         }
     }
 

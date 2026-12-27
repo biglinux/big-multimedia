@@ -108,18 +108,6 @@ impl OwnChoices {
     }
 }
 
-/// `turn` and a quarter more on screen, to the right or to the left. The mirror
-/// comes after the turn, so it swaps the two.
-pub fn quarter((turn, is_mirrored): (Turn, bool), is_right: bool) -> (Turn, bool) {
-    let turn = match (turn, is_right != is_mirrored) {
-        (Turn::None, true) | (Turn::Half, false) => Turn::Right,
-        (Turn::Right, true) | (Turn::Left, false) => Turn::Half,
-        (Turn::Half, true) | (Turn::None, false) => Turn::Left,
-        (Turn::Left, true) | (Turn::Right, false) => Turn::None,
-    };
-    (turn, is_mirrored)
-}
-
 /// Something to do to the choices for one video.
 #[derive(Clone)]
 pub struct OwnChange(Rc<dyn Fn(&mut OwnChoices)>);
@@ -174,17 +162,5 @@ mod tests {
         };
         assert_eq!(large.over(&all).size, None);
         assert_eq!(large.over(&all).limit, all.limit);
-    }
-
-    /// Four quarters are a whole turn, and one back undoes one.
-    #[test]
-    fn a_turn_goes_the_way_that_shows() {
-        for start in [(Turn::None, false), (Turn::Right, true)] {
-            let whole = (0..4).fold(start, |turn, _| quarter(turn, true));
-            assert_eq!(whole, start);
-            assert_eq!(quarter(quarter(start, true), false), start);
-        }
-        assert_eq!(quarter((Turn::None, false), true), (Turn::Right, false));
-        assert_eq!(quarter((Turn::None, true), true), (Turn::Left, true));
     }
 }

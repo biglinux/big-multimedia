@@ -3,7 +3,7 @@
 //! edge is. A drag moves them, and the arrow keys as on the other strip.
 
 use std::cell::{Cell, RefCell};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use big_media_convert::{Cancel, Cut, Peaks, audio_tracks, peaks_within};
@@ -17,6 +17,7 @@ use super::CutAction;
 use super::edge_control::{describe, follow_keys};
 use super::pictures::{Pictures, Stretch};
 use super::stripes;
+use crate::player::mpv_backend::{TrackMetadata, TrackStream};
 use big_media_components::time::playback_time;
 
 const PICTURE_HEIGHT: i32 = 68;
@@ -42,8 +43,30 @@ pub(super) struct CloserView {
 /// The sound track to draw: a file and the track's place among its sounds.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct SoundSource {
-    pub(super) path: PathBuf,
-    pub(super) track: usize,
+    path: PathBuf,
+    track: usize,
+}
+
+impl SoundSource {
+    /// The sound of `file` that plays, or its first with the sound off, going
+    /// by its `tracks`.
+    pub(super) fn playing(file: &Path, tracks: &[TrackMetadata]) -> Option<Self> {
+        if !tracks.iter().any(|track| track.track_type == "audio") {
+            return None;
+        }
+        let stream = TrackStream::selected(tracks, "audio").unwrap_or(TrackStream {
+            file: None,
+            index: 0,
+        });
+        let path = match &stream.file {
+            Some(file) => big_media_engines::url::local_path(file)?,
+            None => file.to_owned(),
+        };
+        Some(Self {
+            path,
+            track: stream.index,
+        })
+    }
 }
 
 /// The sound read around an edge.

@@ -1,0 +1,442 @@
+//! What can be changed in the video beside its picture: a list of tools, each
+//! of which opens in the place of the list.
+
+use std::sync::Arc;
+
+use adw::prelude::*;
+use big_gtk_kit::tooltip::icon_button;
+use big_media_components::preference_rows::use_language_decimals;
+use big_media_convert::{Brightness, Look};
+use big_media_runtime::audio_effects::{
+    bands_text, equalizer_preset_matching, equalizer_preset_names,
+};
+use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_relm4_components::input::spin_row;
+use big_video_converter::Edits;
+use gtk::gdk;
+
+use super::Input;
+use super::crop::Seen;
+use super::crop_pane::CropPane;
+use crate::i18n::i18n;
+use crate::player::mpv_backend::MpvBackend;
+use crate::video::ui::filters::convertible_groups;
+use crate::video::ui::media_adjust::{
+    VideoTransformState, build_hdr_section, build_picture_section,
+};
+
+const LIST: &str = "list";
+const TOOL: &str = "tool";
+
+/// A tool with choices of its own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Tool {
+    Crop,
+    Colors,
+    Effects,
+    Sound,
+}
+
+impl Tool {
+    const ALL: [Self; 4] = [Self::Crop, Self::Colors, Self::Effects, Self::Sound];
+
+    fn title(self) -> String {
+        match self {
+            Self::Crop => i18n("Crop the Picture"),
+            Self::Colors => i18n("Colors"),
+            Self::Effects => i18n("Effects"),
+            Self::Sound => i18n("Sound"),
+        }
+    }
+
+    /// What it changed in the video, in words.
+    fn changed(self, edits: &Edits, seen: Option<Seen>) -> Option<String> {
+        let look = &edits.look;
+        let is_changed = match self {
+            Self::Crop => {
+                let crop = edits.crop?;
+                let [_, _, across, down] = seen?.shown(Some(crop));
+                return Some(size_text(across, down));
+            }
+            Self::Colors => {
+                let without_effects = Look {
+                    effects: Vec::new(),
+                    is_steady: false,
+                    ..look.clone()
+                };
+                without_effects != Look::NONE || edits.brightness != Brightness::AsWritten
+            }
+            Self::Effects => look.is_steady || !look.effects.is_empty(),
+            Self::Sound => edits.equalizer.is_some() || edits.sound_delay != 0.0,
+        };
+        is_changed.then(|| i18n("Changed"))
+    }
+}
+
+/// The size of a picture, in pixels.
+pub(super) fn size_text(across: i64, down: i64) -> String {
+    format!("{across} × {down}")
+}
+
+pub(super) struct Side {
+    pub(super) root: gtk::Stack,
+    title: gtk::Label,
+    length: gtk::Label,
+    tools: gtk::ListBox,
+    mirror: (adw::SwitchRow, gtk::glib::SignalHandlerId),
+    rows: [(Tool, adw::ActionRow); 4],
+    open: Option<OpenTool>,
+    input: relm4::Sender<Input>,
+}
+
+/// The tool in the place of the list.
+pub(super) struct OpenTool {
+    pub(super) tool: Tool,
+    /// Its rows. They change what mpv shows, which is not the video's while
+    /// that is seen unchanged.
+    content: gtk::Widget,
+    crop: Option<CropPane>,
+    equalizer: Option<adw::ActionRow>,
+}
+
+/// What a tool starts from.
+pub(super) struct Shown<'video> {
+    pub(super) mpv: &'video Arc<MpvBackend>,
+    pub(super) transform: &'video VideoTransformState,
+    pub(super) edits: &'video Edits,
+    /// The picture as it is now, for the looks to be shown on.
+    pub(super) still: Option<gdk::Paintable>,
+}
+
+impl Side {
+    pub(super) fn new(input: &relm4::Sender<Input>) -> Self {
+        let send = |message: fn() -> Input| {
+            let input = input.clone();
+            move || _ = input.send(message())
+        };
+        let turn = adw::ActionRow::builder().title(i18n("Rotate")).build();
+        for (icon, name, act) in [
+            (
+                "object-rotate-left-symbolic",
+                i18n("Rotate Left"),
+                send(|| Input::Turn { is_right: false }),
+            ),
+            (
+                "object-rotate-right-symbolic",
+                i18n("Rotate Right"),
+                send(|| Input::Turn { is_right: true }),
+            ),
+        ] {
+            let button = icon_button(icon, &name, &["flat", "circular", "image-button"]);
+            button.set_valign(gtk::Align::Center);
+            button.connect_clicked(move |_| act());
+            turn.add_suffix(&button);
+        }
+        let mirror = adw::SwitchRow::builder().title(i18n("Flip")).build();
+        let mirrored = mirror.connect_active_notify({
+            let input = input.clone();
+            move |mirror| _ = input.send(Input::Mirror(mirror.is_active()))
+        });
+        let tools = boxed_list(&[turn.upcast_ref(), mirror.upcast_ref()]);
+        tools.set_sensitive(false);
+        let rows = Tool::ALL.map(|tool| {
+            let row = BigNavigationRow::new(BigNavigationRowSpec::new(tool.title()));
+            let row = row.root().clone();
+            let input = input.clone();
+            row.connect_activated(move |_| _ = input.send(Input::Use(tool)));
+            tools.append(&row);
+            (tool, row)
+        });
+        let hint = gtk::Label::builder()
+            .label(i18n(
+                "Under the picture you mark the parts that stay or that leave.",
+            ))
+            .xalign(0.0)
+            .wrap(true)
+            .css_classes(["dimmed"])
+            .build();
+        let content = column(&[tools.upcast_ref(), hint.upcast_ref()]);
+        let (head, title, length) = heads("", "");
+        let root = gtk::Stack::builder()
+            .transition_type(gtk::StackTransitionType::SlideLeftRight)
+            .build();
+        root.add_named(&page(&head, &content, &[]), Some(LIST));
+        Self {
+            root,
+            title,
+            length,
+            tools,
+            mirror: (mirror, mirrored),
+            rows,
+            open: None,
+            input: input.clone(),
+        }
+    }
+
+    /// Name the video, as nothing can be changed in it until it is shown.
+    pub(super) fn name(&self, title: &str, length: &str) {
+        self.title.set_label(title);
+        self.length.set_label(length);
+    }
+
+    /// Say what is changed.
+    pub(super) fn show(&self, edits: &Edits, seen: Option<Seen>) {
+        self.tools.set_sensitive(seen.is_some());
+        let (mirror, mirrored) = &self.mirror;
+        mirror.block_signal(mirrored);
+        mirror.set_active(edits.is_mirrored);
+        mirror.unblock_signal(mirrored);
+        for (tool, row) in &self.rows {
+            row.set_subtitle(&tool.changed(edits, seen).unwrap_or_default());
+        }
+        if let Some(row) = self.open.as_ref().and_then(|open| open.equalizer.as_ref()) {
+            row.set_subtitle(&equalizer_text(edits));
+        }
+    }
+
+    pub(super) fn open(&self) -> Option<&OpenTool> {
+        self.open.as_ref()
+    }
+
+    /// The crop, while its tool is open.
+    pub(super) fn crop_pane(&self) -> Option<&CropPane> {
+        self.open.as_ref()?.crop.as_ref()
+    }
+
+    /// Put `tool` in the place of the list, or anew where it already is.
+    pub(super) fn use_tool(&mut self, tool: Tool, shown: &Shown<'_>) {
+        let is_anew = self.open.is_some();
+        let mut open = OpenTool {
+            tool,
+            content: gtk::Box::default().upcast(),
+            crop: None,
+            equalizer: None,
+        };
+        let mut foot = vec![compare_button(tool, &self.input).upcast::<gtk::Widget>()];
+        let content = match tool {
+            Tool::Crop => {
+                let pane = CropPane::new(&self.input);
+                foot = vec![pane.whole.clone().upcast()];
+                let content = pane.root.clone();
+                open.crop = Some(pane);
+                content
+            }
+            Tool::Colors => column(&[
+                &build_picture_section(shown.mpv, shown.still.clone()),
+                &heading(&i18n("Video color")).upcast(),
+                &build_hdr_section(shown.mpv, shown.transform),
+            ]),
+            Tool::Effects => {
+                let groups = convertible_groups(shown.mpv);
+                let content = column(&groups.each_ref().map(Cast::upcast_ref));
+                content.append(&steady_group(shown.edits, &self.input));
+                content
+            }
+            Tool::Sound => {
+                let equalizer = BigNavigationRow::new(
+                    BigNavigationRowSpec::new(i18n("Equalizer"))
+                        .subtitle(equalizer_text(shown.edits)),
+                );
+                let equalizer = equalizer.root().clone();
+                equalizer.connect_activated({
+                    let input = self.input.clone();
+                    move |_| _ = input.send(Input::ChooseEqualizer)
+                });
+                let delay = delay_row(shown.edits.sound_delay, &self.input);
+                let list = boxed_list(&[equalizer.upcast_ref(), delay.upcast_ref()]);
+                open.equalizer = Some(equalizer);
+                column(&[list.upcast_ref()])
+            }
+        };
+        open.content = content.clone().upcast();
+        let line = match tool {
+            Tool::Crop => i18n("Drag the corners on the picture"),
+            Tool::Colors | Tool::Effects | Tool::Sound => i18n("Only in this video"),
+        };
+        let (head, ..) = heads(&tool.title(), &line);
+        let done = gtk::Button::builder()
+            .label(i18n("Done"))
+            .valign(gtk::Align::Center)
+            .build();
+        done.connect_clicked({
+            let input = self.input.clone();
+            move |_| _ = input.send(Input::Back)
+        });
+        head.append(&done);
+        let page = page(&head, &content, &foot);
+
+        if is_anew {
+            self.root
+                .set_visible_child_full(LIST, gtk::StackTransitionType::None);
+        }
+        self.remove_tool();
+        self.root.add_named(&page, Some(TOOL));
+        if is_anew {
+            self.root
+                .set_visible_child_full(TOOL, gtk::StackTransitionType::None);
+        } else {
+            self.root.set_visible_child_name(TOOL);
+            done.grab_focus();
+        }
+        self.open = Some(open);
+    }
+
+    /// Back to the list, where a tool is in its place.
+    pub(super) fn leave_tool(&mut self) {
+        let Some(OpenTool { tool, .. }) = self.open.take() else {
+            return;
+        };
+        self.root.set_visible_child_name(LIST);
+        if let Some((_, row)) = self.rows.iter().find(|(of, _)| *of == tool) {
+            row.grab_focus();
+        }
+    }
+
+    /// While the video is seen unchanged, its changes wait.
+    pub(super) fn set_changing(&self, is_changing: bool) {
+        if let Some(open) = &self.open {
+            open.content.set_sensitive(is_changing);
+        }
+    }
+
+    fn remove_tool(&self) {
+        if let Some(page) = self.root.child_by_name(TOOL) {
+            self.root.remove(&page);
+        }
+    }
+}
+
+/// A button that shows the video without the changes while it is pressed in.
+fn compare_button(tool: Tool, input: &relm4::Sender<Input>) -> gtk::ToggleButton {
+    let compare = gtk::ToggleButton::with_label(&if tool == Tool::Sound {
+        i18n("Hear It Unchanged")
+    } else {
+        i18n("See It Unchanged")
+    });
+    let input = input.clone();
+    compare.connect_toggled(move |compare| _ = input.send(Input::Compare(compare.is_active())));
+    compare
+}
+
+fn steady_group(edits: &Edits, input: &relm4::Sender<Input>) -> gtk::ListBox {
+    let steady = adw::SwitchRow::builder()
+        .title(i18n("Stabilize the Picture"))
+        .subtitle(i18n("Shows only in the new video"))
+        .active(edits.look.is_steady)
+        .build();
+    let input = input.clone();
+    steady.connect_active_notify(move |steady| _ = input.send(Input::Steady(steady.is_active())));
+    boxed_list(&[steady.upcast_ref()])
+}
+
+fn delay_row(seconds: f64, input: &relm4::Sender<Input>) -> adw::SpinRow {
+    let delay = spin_row::with_range(-10.0, 10.0, 0.05);
+    delay.set_title(&i18n("Sound delay"));
+    delay.set_subtitle(&i18n("In seconds; less than 0 makes it earlier"));
+    use_language_decimals(&delay);
+    delay.set_value(seconds);
+    let input = input.clone();
+    delay.connect_value_notify(move |delay| _ = input.send(Input::SoundDelay(delay.value())));
+    delay
+}
+
+/// The equalizer's profile, or that it is the person's own.
+fn equalizer_text(edits: &Edits) -> String {
+    let Some(gains) = &edits.equalizer else {
+        return String::new();
+    };
+    let preset = equalizer_preset_matching(&bands_text(gains))
+        .and_then(|index| equalizer_preset_names().get(index).copied());
+    preset.map_or_else(|| i18n("Custom"), i18n)
+}
+
+pub(super) fn boxed_list(rows: &[&gtk::Widget]) -> gtk::ListBox {
+    let list = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+    for row in rows {
+        list.append(*row);
+    }
+    list
+}
+
+pub(super) fn column(parts: &[&gtk::Widget]) -> gtk::Box {
+    let column = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(12)
+        .build();
+    for part in parts {
+        column.append(*part);
+    }
+    column
+}
+
+pub(super) fn heading(text: &str) -> gtk::Label {
+    gtk::Label::builder()
+        .label(text)
+        .xalign(0.0)
+        .css_classes(["heading"])
+        .build()
+}
+
+/// The head of a page, with its title and the line under it.
+fn heads(title: &str, line: &str) -> (gtk::Box, gtk::Label, gtk::Label) {
+    let head = gtk::Box::builder().spacing(12).build();
+    let words = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .hexpand(true)
+        .valign(gtk::Align::Center)
+        .build();
+    let title = gtk::Label::builder()
+        .label(title)
+        .xalign(0.0)
+        .ellipsize(gtk::pango::EllipsizeMode::Middle)
+        .css_classes(["title-4"])
+        .build();
+    let line = gtk::Label::builder()
+        .label(line)
+        .xalign(0.0)
+        .wrap(true)
+        .css_classes(["dimmed", "numeric"])
+        .build();
+    words.append(&title);
+    words.append(&line);
+    head.append(&words);
+    (head, title, line)
+}
+
+/// `head` and `foot` stay in sight while `content` scrolls between them.
+fn page(head: &gtk::Box, content: &gtk::Box, foot: &[gtk::Widget]) -> gtk::Box {
+    let page = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .build();
+    for part in [head, content] {
+        part.set_margin_start(12);
+        part.set_margin_end(12);
+        part.set_margin_top(12);
+    }
+    content.set_margin_bottom(12);
+    let scrolled = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .vexpand(true)
+        .child(content)
+        .build();
+    page.append(head);
+    page.append(&scrolled);
+    if !foot.is_empty() {
+        let buttons = gtk::Box::builder()
+            .spacing(8)
+            .homogeneous(true)
+            .margin_start(12)
+            .margin_end(12)
+            .margin_top(8)
+            .margin_bottom(12)
+            .build();
+        for button in foot {
+            buttons.append(button);
+        }
+        page.append(&buttons);
+    }
+    page
+}

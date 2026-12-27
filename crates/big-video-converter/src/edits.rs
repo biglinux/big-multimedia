@@ -1,8 +1,35 @@
-//! What a person changed in a video before it came to the list.
+//! What a person changed in a video outside the list, before it came or since.
+
+use std::fmt;
+use std::path::PathBuf;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_media_convert::{Brightness, Crop, Cut, Look, Turn, VideoEntry};
+use gtk::gio;
 use serde::{Deserialize, Serialize};
+
+/// Changes a video of the list in a window of its own, one at a time.
+pub type Editor = fn(&gtk::Application, EditRequest);
+
+/// A video of the list to change.
+pub struct EditRequest {
+    pub path: PathBuf,
+    /// What is changed in it already.
+    pub edits: Edits,
+    /// Takes them all again after each change.
+    pub changed: Box<dyn Fn(Edits)>,
+    /// Cancelled when the list takes no more changes to it.
+    pub over: gio::Cancellable,
+}
+
+impl fmt::Debug for EditRequest {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("EditRequest")
+            .field("edits", &self.edits)
+            .finish_non_exhaustive()
+    }
+}
 
 /// The changes to one video, as `VideoEntry` in `big-media-convert` takes them.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -39,6 +66,11 @@ impl Edits {
         cuts: Vec::new(),
     };
 
+    /// Turn the picture a quarter more on screen, to the right or to the left.
+    pub fn turn_by_quarter(&mut self, is_right: bool) {
+        (self.turn, _) = quarter((self.turn, self.is_mirrored), is_right);
+    }
+
     /// Whether anything but the parts to keep changed.
     pub(crate) fn has_changes(&self) -> bool {
         *self
@@ -59,5 +91,34 @@ impl Edits {
         if let Some(equalizer) = self.equalizer {
             video.output.effects.equalizer = equalizer;
         }
+    }
+}
+
+/// `turn` and a quarter more on screen, to the right or to the left. The mirror
+/// comes after the turn, so it swaps the two.
+pub(crate) fn quarter((turn, is_mirrored): (Turn, bool), is_right: bool) -> (Turn, bool) {
+    let turn = match (turn, is_right != is_mirrored) {
+        (Turn::None, true) | (Turn::Half, false) => Turn::Right,
+        (Turn::Right, true) | (Turn::Left, false) => Turn::Half,
+        (Turn::Half, true) | (Turn::None, false) => Turn::Left,
+        (Turn::Left, true) | (Turn::Right, false) => Turn::None,
+    };
+    (turn, is_mirrored)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Four quarters are a whole turn, and one back undoes one.
+    #[test]
+    fn a_turn_goes_the_way_that_shows() {
+        for start in [(Turn::None, false), (Turn::Right, true)] {
+            let whole = (0..4).fold(start, |turn, _| quarter(turn, true));
+            assert_eq!(whole, start);
+            assert_eq!(quarter(quarter(start, true), false), start);
+        }
+        assert_eq!(quarter((Turn::None, false), true), (Turn::Right, false));
+        assert_eq!(quarter((Turn::None, true), true), (Turn::Left, true));
     }
 }

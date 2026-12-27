@@ -91,13 +91,6 @@ pub(super) fn hqdn3d_vf(strength: f64) -> String {
     )
 }
 
-/// `pixelize` vf string from a block size, its whole part.
-#[must_use]
-pub(super) fn pixelize_vf(block: f64) -> String {
-    let block = block as i32;
-    format!("pixelize=width={block}:height={block}")
-}
-
 /// The lavfi graph of the `@label` entry of mpv's `vf` property, which mpv
 /// lists as `@label:lavfi=graph=%N%<graph>`; `None` when no such entry is on.
 #[must_use]
@@ -304,10 +297,5 @@ mod tests {
             hqdn3d_vf(4.0),
             "hqdn3d=luma_spatial=4:chroma_spatial=3:luma_tmp=2"
         );
-    }
-
-    #[test]
-    fn pixelize_truncates_block_size() {
-        assert_eq!(pixelize_vf(16.9), "pixelize=width=16:height=16");
     }
 }

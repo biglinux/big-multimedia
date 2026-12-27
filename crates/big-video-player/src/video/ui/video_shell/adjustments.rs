@@ -67,7 +67,7 @@ fn changed(value: f64) -> bool {
 }
 
 /// Every adjustment currently away from normal, in the order the chips show.
-pub(super) fn detect(
+pub(in crate::video::ui) fn detect(
     mpv: &MpvBackend,
     settings: &Settings,
     transform: &media_adjust::VideoTransformState,
@@ -290,7 +290,7 @@ impl Adjustment {
 
     /// Put this setting back to normal (`normal`) or to the value it held.
     /// The sleep timer is the shell's; it is cancelled there.
-    pub(super) fn apply(
+    pub(in crate::video::ui) fn apply(
         &self,
         normal: bool,
         mpv: &MpvBackend,

@@ -1,15 +1,17 @@
 //! Shared widget helper for the filters dialog: `build_vf_expander_row`, an
 //! ExpanderRow holding one level row that owns the enable/disable and
-//! debounced-apply lifecycle of a single-parameter `vf` filter, keyed by
-//! `label`, driving an `Arc<MpvBackend>` handle.
+//! debounced-apply lifecycle of an effect with one level that mpv shows with a
+//! `vf` filter, driving an `Arc<MpvBackend>` handle.
 
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_media_convert::PictureEffect;
 
-use super::filter_specs::LevelSlider;
+use super::filter_specs::{LevelSlider, active_vf_graph, vf_graph_number};
+use super::groups_vf::filter_of;
 use crate::player::mpv_backend::MpvBackend;
 use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec};
 
@@ -18,8 +20,6 @@ const APPLY_DEBOUNCE: Duration = Duration::from_millis(300);
 
 /// Spec for a single-parameter `vf` filter row.
 pub(super) struct VfFilterSpec {
-    /// mpv vf label (identity for append/remove and active detection).
-    pub(super) label: &'static str,
     /// The graph option holding the slider's value, read back from mpv so an
     /// active filter shows the value it runs with.
     pub(super) param: &'static str,
@@ -31,8 +31,8 @@ pub(super) struct VfFilterSpec {
     pub(super) slider: LevelSlider,
     /// The slider's value as shown.
     pub(super) value_text: fn(f64) -> String,
-    /// Maps the slider value to the mpv vf filter string.
-    pub(super) format_vf: fn(f64) -> String,
+    /// The effect at the slider's value, which mpv shows with a filter.
+    pub(super) effect: fn(f64) -> PictureEffect,
 }
 
 /// An expander turned on and off by its switch. libadwaita names the switch
@@ -90,11 +90,12 @@ pub(super) fn build_vf_expander_row(
     current_vf: &str,
     spec: VfFilterSpec,
 ) -> adw::ExpanderRow {
-    let active = super::filter_specs::active_vf_graph(current_vf, spec.label);
+    let active = filter_of((spec.effect)(spec.slider.default))
+        .and_then(|(label, _)| active_vf_graph(current_vf, label));
     let expander = filter_expander(&spec.title, &spec.subtitle, active.is_some());
 
     let value = active
-        .and_then(|graph| super::filter_specs::vf_graph_number(&graph, spec.param))
+        .and_then(|graph| vf_graph_number(&graph, spec.param))
         .unwrap_or(spec.slider.default);
     let row = level_row(
         spec.slider_title,
@@ -105,21 +106,24 @@ pub(super) fn build_vf_expander_row(
     );
     expander.add_row(&row.root);
 
-    let label = spec.label;
-    let format_vf = spec.format_vf;
+    let effect = spec.effect;
     let apply = {
         let mpv = Arc::clone(mpv);
         let adjustment = row.adjustment.downgrade();
         move || {
-            if let Some(adjustment) = adjustment.upgrade() {
-                mpv.vf_append(label, &format_vf(adjustment.value()));
+            let level = adjustment.upgrade().map(|adjustment| adjustment.value());
+            if let Some((label, graph)) = level.and_then(|level| filter_of(effect(level))) {
+                mpv.vf_append(label, &graph);
             }
         }
     };
 
     let mpv = Arc::clone(mpv);
+    let normal = spec.slider.default;
     let changed = wire_filter_expander(&expander, APPLY_DEBOUNCE, apply, move || {
-        mpv.vf_remove(label);
+        if let Some((label, _)) = filter_of(effect(normal)) {
+            mpv.vf_remove(label);
+        }
     });
     row.adjustment.connect_value_changed(move |_| changed());
 

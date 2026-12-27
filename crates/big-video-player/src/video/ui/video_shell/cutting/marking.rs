@@ -2,6 +2,7 @@
 //! them, the tray that shows it and where playback goes meanwhile. The cutting
 //! screen and the editor's window each have one.
 
+use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -11,6 +12,7 @@ use gtk::prelude::*;
 use super::super::edit::Edge;
 use super::super::edit::clock::step_frames;
 use super::CutAction;
+use super::closer::SoundSource;
 use super::edge_control::EdgeStep;
 use super::marks::{GoOn, Marks};
 use super::tray::{Doing, Tray};
@@ -29,9 +31,9 @@ pub(in crate::video::ui) struct Marking {
     pub(in crate::video::ui) tray: Tray,
     /// Pause when playback reaches this time.
     play_until: Option<f64>,
-    /// A seek was asked for and playback is not there yet: until then the
-    /// position told is the one it leaves.
-    is_seeking: bool,
+    /// Where playback was sent and is not yet: until then the position told is
+    /// the one it leaves.
+    seeking_to: Option<f64>,
 }
 
 impl Marking {
@@ -42,15 +44,34 @@ impl Marking {
             doing: Doing::default(),
             tray: Tray::new(act),
             play_until: None,
-            is_seeking: false,
+            seeking_to: None,
         }
     }
 
+    /// Show the tray for the video at `path`, which `mpv` plays.
+    pub(in crate::video::ui) fn open(&mut self, path: &Path, mpv: Option<&MpvBackend>) {
+        self.rest();
+        let file = big_media_engines::url::path_text(path).into_owned();
+        let tracks = mpv.map_or_default(MpvBackend::get_track_list);
+        let sound = SoundSource::playing(path, &tracks);
+        self.tray.root.set_visible(true);
+        self.tray.reel.set_file(Some(file.clone()));
+        self.tray.closer.set_source(Some(file), sound);
+    }
+
+    /// Hide the tray and free its pictures.
+    pub(in crate::video::ui) fn close(&mut self) {
+        self.rest();
+        self.tray.root.set_visible(false);
+        self.tray.reel.set_file(None);
+        self.tray.closer.set_source(None, None);
+    }
+
     /// Back to marking, with nothing waited for.
-    pub(in crate::video::ui) fn rest(&mut self) {
+    fn rest(&mut self) {
         self.doing = Doing::Marking;
         self.play_until = None;
-        self.is_seeking = false;
+        self.seeking_to = None;
     }
 
     /// Show the marks and what is being done with them, playback at `position`.
@@ -58,6 +79,7 @@ impl Marking {
         if matches!(self.doing, Doing::Adjusting(_)) && self.marks.parts().selected().is_none() {
             self.doing = Doing::Marking;
         }
+        self.marks.was_too_short(position);
         self.tray.show(&self.marks, self.doing, position);
     }
 
@@ -91,6 +113,13 @@ impl Marking {
                         self.marks.choose(id);
                     }
                 }
+                return Some(time);
+            }
+            CutAction::SeekBy(seconds) => {
+                let duration = self.marks.parts().duration();
+                let from = self.seeking_to.unwrap_or(position);
+                let time = (from + seconds).clamp(0.0, duration);
+                self.seek(time, mpv);
                 return Some(time);
             }
             CutAction::Frame { forward } => {
@@ -253,7 +282,7 @@ impl Marking {
     pub(in crate::video::ui) fn seek(&mut self, time: f64, mpv: Option<&MpvBackend>) {
         self.play_until = None;
         if let Some(mpv) = mpv {
-            self.is_seeking = true;
+            self.seeking_to = Some(time);
             mpv.seek_absolute(time);
         }
         self.show_position(time);
@@ -267,7 +296,11 @@ impl Marking {
         }
     }
 
-    fn show_position(&self, position: f64) {
+    fn show_position(&mut self, position: f64) {
+        if self.marks.was_too_short(position) {
+            self.show(position);
+            return;
+        }
         let outcome = (self.doing == Doing::Watching)
             .then(|| self.marks.outcome())
             .flatten();
@@ -276,7 +309,7 @@ impl Marking {
 
     /// A seek ended: from here on the position told is of the place asked for.
     pub(in crate::video::ui) fn seek_landed(&mut self) {
-        self.is_seeking = false;
+        self.seeking_to = None;
     }
 
     /// Follow playback: the playhead, the end of a part being played, and
@@ -287,7 +320,7 @@ impl Marking {
         is_playing: bool,
         mpv: Option<&MpvBackend>,
     ) {
-        if self.is_seeking {
+        if self.seeking_to.is_some() {
             return;
         }
         let mut stop = self.play_until;
@@ -328,7 +361,7 @@ impl Marking {
 
     /// The new video, or this one, played to its end, which is at `position`.
     pub(in crate::video::ui) fn end_playback(&mut self, position: f64, mpv: Option<&MpvBackend>) {
-        self.is_seeking = false;
+        self.seeking_to = None;
         if self.doing == Doing::Watching {
             self.stop_watching(mpv);
             self.show(position);

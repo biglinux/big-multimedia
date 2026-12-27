@@ -11,7 +11,7 @@ use big_media_runtime::app::{AboutDialogConfig, name_window, register_resource_b
 use gtk::gio;
 use relm4::Component;
 
-use crate::edits::Edits;
+use crate::edits::{Editor, Edits};
 use crate::window::{Input, Window};
 
 /// The command that opens the converter: a second name of the player's program.
@@ -64,9 +64,9 @@ pub fn is_open() -> bool {
 }
 
 /// Bring the window forward, made when there is none, and add `files`, folders
-/// among them, to its list.
-pub fn open(app: &gtk::Application, files: &[gio::File]) {
-    let input = present(app);
+/// among them, to its list. `editor` changes the videos of the list.
+pub fn open(app: &gtk::Application, editor: Editor, files: &[gio::File]) {
+    let input = present(app, editor);
     if files.is_empty() {
         let _ = input.send(Input::Greet);
         return;
@@ -80,28 +80,32 @@ pub fn open(app: &gtk::Application, files: &[gio::File]) {
 }
 
 /// Bring the window forward, made when there is none, and add the video at
-/// `path` to its list, changed as `edits` say.
-pub fn open_edited(app: &gtk::Application, path: PathBuf, edits: Edits) {
+/// `path` to its list, changed as `edits` say. `editor` changes the videos of
+/// the list.
+pub fn open_edited(app: &gtk::Application, editor: Editor, path: PathBuf, edits: Edits) {
     // A window that is closing takes nothing more.
-    let _ = present(app).send(Input::OpenEdited(path, Box::new(edits)));
+    let _ = present(app, editor).send(Input::OpenEdited(path, Box::new(edits)));
 }
 
-fn present(app: &gtk::Application) -> relm4::Sender<Input> {
+fn present(app: &gtk::Application, editor: Editor) -> relm4::Sender<Input> {
     let (window, input) = OPEN
         .with(OnlyWindow::get)
-        .unwrap_or_else(|| build_window(app));
+        .unwrap_or_else(|| build_window(app, editor));
     window.present();
     input
 }
 
-fn build_window(app: &gtk::Application) -> (adw::ApplicationWindow, relm4::Sender<Input>) {
+fn build_window(
+    app: &gtk::Application,
+    editor: Editor,
+) -> (adw::ApplicationWindow, relm4::Sender<Input>) {
     if app.lookup_action(SHOW_ACTION).is_none() {
         register_resource_bytes(include_bytes!(concat!(
             env!("OUT_DIR"),
             "/video-converter.gresource"
         )));
         let action = gio::ActionEntry::builder(SHOW_ACTION)
-            .activate(|app: &gtk::Application, _, _| open(app, &[]))
+            .activate(move |app: &gtk::Application, _, _| open(app, editor, &[]))
             .build();
         app.add_action_entries([action]);
     }
@@ -109,7 +113,7 @@ fn build_window(app: &gtk::Application) -> (adw::ApplicationWindow, relm4::Sende
         include_str!("style.css"),
         gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
     );
-    let content = Window::builder().launch(()).detach();
+    let content = Window::builder().launch(editor).detach();
     // The player's style sheet leaves out the windows of this class.
     let (window, input) = OPEN.with(|open| open.open(app, content, "big-video-converter", &KEYS));
     name_window(&window, APP_ID);
@@ -136,9 +140,9 @@ mod tests {
         app.register(gio::Cancellable::NONE).expect("a session bus");
         let other = gtk::Window::builder().application(&app).build();
 
-        open(app.upcast_ref(), &[]);
+        open(app.upcast_ref(), |_, _| {}, &[]);
         let window = OPEN.with(OnlyWindow::get).expect("an open window").0;
-        open(app.upcast_ref(), &[]);
+        open(app.upcast_ref(), |_, _| {}, &[]);
         assert_eq!(app.windows().len(), 2, "one converter beside the other");
         let widgets: Vec<_> = std::iter::once(window.clone().upcast())
             .chain(descendants(&window))

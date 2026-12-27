@@ -14,13 +14,11 @@ use super::super::VideoShell;
 use super::super::edit::EditAction;
 use super::super::edit::save_plan::{SaveTarget, left_out};
 use super::super::edit::shell::apply_video_inset;
-use super::closer::SoundSource;
 use super::save_dialog::{SaveDialog, SaveRequest};
 use super::saving::{Change, Saving, edits_for, takeable};
 use super::tray::outcome_words;
 use super::{CutAction, ProgressSteps};
 use crate::i18n::i18n;
-use crate::player::mpv_backend::TrackStream;
 use crate::video::ui::filters::shader_effects;
 use crate::video::ui::video_controls_bar::{VideoControlsBarInput, VideoControlsBarOutput};
 
@@ -144,20 +142,13 @@ impl VideoShell {
         });
         self.cut.show_file(self.current_file());
         self.cut.marking.marks.set_duration(duration);
-        self.cut.marking.rest();
+        let mpv = self.mpv.borrow().clone();
+        self.cut.marking.open(&path, mpv.as_deref());
         if let Some(header) = &self.cut.header {
             header.set_cutting(true);
         }
         self.controls.emit(VideoControlsBarInput::SetCutting(true));
-        self.cut.marking.tray.root.set_visible(true);
         self.cut.marking.tray.set_paused(is_paused || self.ended);
-        let file = big_media_engines::url::path_text(&path).into_owned();
-        self.cut.marking.tray.reel.set_file(Some(file.clone()));
-        self.cut
-            .marking
-            .tray
-            .closer
-            .set_source(Some(file), self.playing_sound());
         self.osd.show_and_schedule_hide();
         self.cut.show(self.edit_position());
         self.cut.marking.tray.measure_names();
@@ -165,40 +156,17 @@ impl VideoShell {
         self.cut.marking.tray.focus_step();
     }
 
-    /// The audio track playing, or the video's first with the sound off.
-    fn playing_sound(&self) -> Option<SoundSource> {
-        let tracks = self.mpv.borrow().as_ref()?.get_track_list();
-        if !tracks.iter().any(|track| track.track_type == "audio") {
-            return None;
-        }
-        let stream = TrackStream::selected(&tracks, "audio").unwrap_or(TrackStream {
-            file: None,
-            index: 0,
-        });
-        let path = match &stream.file {
-            Some(file) => big_media_engines::url::local_path(file),
-            None => self.current_local_input(),
-        };
-        Some(SoundSource {
-            path: path?,
-            track: stream.index,
-        })
-    }
-
     pub(in crate::video::ui::video_shell) fn leave_cut(&mut self) {
         if !self.cut.active.replace(false) {
             return;
         }
         self.bars_pinned.set(false);
-        self.cut.marking.rest();
         self.release_held_end();
         let refocus = self.cut.has_focus();
         if let Some(header) = &self.cut.header {
             header.set_cutting(false);
         }
-        self.cut.marking.tray.root.set_visible(false);
-        self.cut.marking.tray.reel.set_file(None);
-        self.cut.marking.tray.closer.set_source(None, None);
+        self.cut.marking.close();
         self.controls.emit(VideoControlsBarInput::SetCutting(false));
         if refocus {
             self.controls.emit(VideoControlsBarInput::FocusEditButton);

@@ -36,6 +36,8 @@ pub mod actions {
     pub const CONVERT_ANYWAY: &str = "convert-anyway";
     /// Choose another folder, after there was no room in one.
     pub const SAVE_ELSEWHERE: &str = "save-elsewhere";
+    /// Change its picture, sound and length in the editor.
+    pub const EDIT: &str = "edit-entry";
     /// Choose for it alone.
     pub const SHOW_OPTIONS: &str = "show-options";
     /// Tell how its conversion goes, or went.
@@ -221,6 +223,7 @@ struct Parts {
     progress: gtk::ProgressBar,
     /// The files made, when they are several.
     files: gtk::ListBox,
+    edit: gtk::Button,
     options: gtk::Button,
     watch: gtk::Button,
     details: gtk::Button,
@@ -276,6 +279,9 @@ impl QueueRow {
             words.append(part);
         }
 
+        let classes = ["flat", "circular", "image-button"];
+        let edit = icon_button("document-edit-symbolic", &i18n("Edit"), &classes);
+        edit.set_action_name(Some(&format!("win.{}", actions::EDIT)));
         let options = gtk::Button::builder()
             .label(i18n("Options"))
             .action_name(format!("win.{}", actions::SHOW_OPTIONS))
@@ -286,7 +292,6 @@ impl QueueRow {
             .label(i18n("Details"))
             .action_name(format!("win.{}", actions::SHOW_DETAILS))
             .build();
-        let classes = ["flat", "circular", "image-button"];
         let copy = icon_button("edit-copy-symbolic", &i18n("Copy the new file"), &classes);
         copy.connect_clicked({
             let row = row.downgrade();
@@ -306,7 +311,7 @@ impl QueueRow {
             .spacing(6)
             .valign(gtk::Align::Center)
             .build();
-        for button in [&options, &watch, &details, &copy] {
+        for button in [&edit, &options, &watch, &details, &copy] {
             offers.append(button);
         }
         // Under the words where the window leaves them little room.
@@ -328,6 +333,7 @@ impl QueueRow {
         let acting = vec![
             thumbnail,
             answer.clone(),
+            edit.clone(),
             options.clone(),
             watch.clone(),
             details.clone(),
@@ -342,6 +348,7 @@ impl QueueRow {
             answer,
             progress,
             files,
+            edit,
             options,
             watch,
             details,
@@ -440,7 +447,9 @@ impl QueueRow {
         parts.progress.set_visible(fraction.is_some());
         parts.progress.set_fraction(fraction.unwrap_or(0.0));
         let is_open = matches!(state.fate(), Some(fate) if fate != Fate::HasNone);
-        parts.options.set_visible(is_open && !is_working);
+        for button in [&parts.edit, &parts.options] {
+            button.set_visible(is_open && !is_working);
+        }
         parts.watch.set_visible(videos.len() == 1);
         parts.copy.set_visible(made.is_some());
         let has_details = state.outcome.is_some() || fraction.is_some();
@@ -552,6 +561,7 @@ fn entry_menu(id: u64) -> gio::Menu {
         (
             "video-entry-file",
             vec![
+                (i18n("Edit"), actions::EDIT),
                 (i18n("Options"), actions::SHOW_OPTIONS),
                 (i18n("Play Video"), actions::PLAY),
                 (i18n("Video Information"), actions::DESCRIBE),

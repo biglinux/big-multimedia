@@ -16,8 +16,8 @@ mod response_curve;
 mod voice_strength;
 
 pub use equalizer::{
-    create_equalizer_content, equalizer_preset_matching, equalizer_preset_names, present_equalizer,
-    present_equalizer_dialog, store_normal_equalizer,
+    bands_text, create_equalizer_content, equalizer_preset_matching, equalizer_preset_names,
+    present_equalizer, present_equalizer_dialog, store_normal_equalizer,
 };
 pub use voice_strength::{VoiceStrength, handle_voice_strength_changed};
 

@@ -13,6 +13,7 @@ use big_media_components::time::{parse_playback_time, playback_time};
 use super::super::edit::clock::clock_text;
 use super::super::edit::parts::{Edge, PartsMode};
 use super::super::keyboard::cutting_action;
+use super::super::menus::keep_focus_off_clicks;
 use super::CutAction;
 use super::closer::{Closer, CloserView};
 use super::edge_control::EdgeStep;
@@ -47,11 +48,11 @@ pub(in crate::video::ui) enum Doing {
 struct Names(Vec<gtk::Label>);
 
 pub(in crate::video::ui) struct Tray {
-    pub(super) root: adw::BreakpointBin,
+    pub(in crate::video::ui) root: adw::BreakpointBin,
     rows: gtk::Box,
     strip: gtk::Box,
-    pub(super) reel: Reel,
-    pub(super) closer: Closer,
+    pub(in crate::video::ui) reel: Reel,
+    pub(in crate::video::ui) closer: Closer,
     top: gtk::Stack,
     bottom: gtk::Stack,
     length_labels: [gtk::Label; 2],
@@ -202,6 +203,7 @@ impl Tray {
             }
         });
         big_gtk_kit::breakpoint::add(&root, narrow.clone());
+        keep_focus_off_clicks(root.upcast_ref());
         Self {
             root,
             rows,
@@ -222,6 +224,13 @@ impl Tray {
         }
     }
 
+    /// Leave undoing and redoing to other buttons of the window.
+    pub(in crate::video::ui) fn hide_steps_back(&self) {
+        for button in [&self.marking.undo, &self.marking.redo] {
+            button.set_visible(false);
+        }
+    }
+
     /// Hide `widget` too where the names have no room.
     pub(super) fn hide_with_names(&self, widget: &adw::WindowTitle) {
         self.narrow
@@ -230,7 +239,7 @@ impl Tray {
 
     /// Hide the names beside icons under the width all of them need, in this
     /// language and at this text size.
-    pub(super) fn measure_names(&self) {
+    pub(in crate::video::ui) fn measure_names(&self) {
         if !self.names.0.iter().all(gtk::Label::get_visible) {
             return;
         }
@@ -319,20 +328,20 @@ impl Tray {
         }
     }
 
-    pub(super) fn set_paused(&self, paused: bool) {
+    pub(in crate::video::ui) fn set_paused(&self, paused: bool) {
         for play in [&self.marking.play, &self.watching.play] {
             set_play_pause(play, paused, &i18n("Play"), &i18n("Pause"));
         }
     }
 
     /// The button of the next step.
-    pub(super) fn focus_step(&self) {
+    pub(in crate::video::ui) fn focus_step(&self) {
         self.marking.step.grab_focus();
     }
 
     /// Leave the video some room in a window `height` pixels tall: the strip
     /// goes while an edge is seen closely, unless it has the keyboard.
-    pub(super) fn fit(&self, doing: Doing, height: i32) {
+    pub(in crate::video::ui) fn fit(&self, doing: Doing, height: i32) {
         let is_used = self
             .reel
             .state_flags()
@@ -341,7 +350,7 @@ impl Tray {
         self.strip.set_visible(!is_short || is_used);
     }
 
-    pub(super) fn has_focus(&self) -> bool {
+    pub(in crate::video::ui) fn has_focus(&self) -> bool {
         self.root
             .state_flags()
             .contains(gtk::StateFlags::FOCUS_WITHIN)

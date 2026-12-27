@@ -117,14 +117,41 @@ pub fn show_preferences(
     )
 }
 
+/// The options mpv starts with, as the person wrote them.
+pub(crate) fn mpv_options(s: &Settings) -> String {
+    let mut options = s.get_string(keys::CUSTOM_MPV_OPTIONS);
+    if s.get_bool(keys::GPU_DUMB_MODE) {
+        if !options.is_empty() {
+            options.push(',');
+        }
+        options.push_str("gpu-dumb-mode=yes");
+    }
+    options
+}
+
+/// Hand `mpv` the preferences of the picture, for any window that plays a video.
+pub(crate) fn apply_picture_preferences(mpv: &MpvBackend, s: &Settings) {
+    let custom_options = mpv.custom_option_values(&s.get_string(keys::CUSTOM_MPV_OPTIONS));
+    // The preset first: the individual rows below may refine what it set.
+    mpv.apply_render_profile(&s.get_string(keys::RENDER_PROFILE));
+    mpv.set_hwdec(&s.get_string(keys::HWDEC));
+    mpv.set_deinterlace(s.get_bool(keys::DEINTERLACE));
+    mpv.set_tone_mapping(&s.get_string(keys::TONE_MAPPING));
+    mpv.set_hdr_compute_peak(s.get_bool(keys::HDR_COMPUTE_PEAK));
+    mpv.set_target_peak(i64::from(s.get_int(keys::TARGET_PEAK)));
+    mpv.set_gamut_mapping_mode(&s.get_string(keys::GAMUT_MAPPING_MODE));
+    mpv.set_icc_profile(&s.get_string(keys::ICC_PROFILE));
+    mpv.set_icc_intent(i64::from(s.get_int(keys::ICC_INTENT)));
+    mpv.restore_custom_options(&custom_options);
+}
+
 /// Hand every stored preference to a freshly started player. The rows only
 /// push values while the window is open, so without this a restart silently
 /// fell back to mpv's defaults. Keep this list in step with the pages. A custom
 /// mpv option wins over the row for the same thing.
 pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     let custom_options = mpv.custom_option_values(&s.get_string(keys::CUSTOM_MPV_OPTIONS));
-    // The preset first: the individual rows below may refine what it set.
-    mpv.apply_render_profile(&s.get_string(keys::RENDER_PROFILE));
+    apply_picture_preferences(mpv, s);
 
     // General
     mpv.set_loop_mode(&s.get_string(keys::LOOP_MODE));
@@ -135,10 +162,6 @@ pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     if mpv.get_current_file().is_some() {
         mpv.set_idle(&s.get_string(keys::IDLE_MODE));
     }
-
-    // Video
-    mpv.set_hwdec(&s.get_string(keys::HWDEC));
-    mpv.set_deinterlace(s.get_bool(keys::DEINTERLACE));
 
     // Audio
     big_media_runtime::audio_effects::apply_audio_preferences(s, mpv);
@@ -156,12 +179,6 @@ pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     // Advanced
     mpv.set_sub_gauss(s.get_double(keys::SUB_GAUSS));
     mpv.set_sub_gray(s.get_bool(keys::SUB_GRAY));
-    mpv.set_tone_mapping(&s.get_string(keys::TONE_MAPPING));
-    mpv.set_hdr_compute_peak(s.get_bool(keys::HDR_COMPUTE_PEAK));
-    mpv.set_target_peak(i64::from(s.get_int(keys::TARGET_PEAK)));
-    mpv.set_gamut_mapping_mode(&s.get_string(keys::GAMUT_MAPPING_MODE));
-    mpv.set_icc_profile(&s.get_string(keys::ICC_PROFILE));
-    mpv.set_icc_intent(i64::from(s.get_int(keys::ICC_INTENT)));
     mpv.set_cache(s.get_bool(keys::CACHE));
     mpv.set_cache_secs(i64::from(s.get_int(keys::CACHE_SECS)));
     mpv.set_cache_pause(s.get_bool(keys::CACHE_PAUSE));

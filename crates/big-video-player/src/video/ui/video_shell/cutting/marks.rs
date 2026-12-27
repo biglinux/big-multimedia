@@ -1,5 +1,8 @@
-//! The parts marked for the new video, whether they stay or leave, and every
-//! step back from them. No GTK.
+//! The parts marked for the new video, whether they stay or leave, the other
+//! changes to it, and every step back from them. No GTK.
+
+use big_media_convert::Cut;
+use big_video_converter::Edits;
 
 use super::super::edit::parts::{Edge, MIN_PART, Parts, PartsMode, kept_ranges};
 
@@ -8,15 +11,26 @@ use super::super::edit::parts::{Edge, MIN_PART, Parts, PartsMode, kept_ranges};
 struct Marked {
     parts: Parts,
     mode: PartsMode,
+    /// The changes that are no marks. The cutting screen makes none: the player
+    /// shows its own.
+    edits: Edits,
 }
 
 impl Marked {
     /// Choosing a part changes nothing a person would want back.
     fn is_same_work(&self, other: &Self) -> bool {
         self.mode == other.mode
+            && self.edits == other.edits
             && self.parts.pending() == other.parts.pending()
             && self.parts.ranges() == other.parts.ranges()
     }
+}
+
+/// What the last step moved: moved on, it is still the same step.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Moving {
+    Edge(u64, Edge),
+    Level(&'static str),
 }
 
 /// The marks of one video with the steps that led to them.
@@ -25,8 +39,7 @@ pub(in crate::video::ui) struct Marks {
     now: Marked,
     before: Vec<Marked>,
     undone: Vec<Marked>,
-    /// The edge the last step moved: moved on, it is still the same step.
-    moving: Option<(u64, Edge)>,
+    moving: Option<Moving>,
     /// The end last asked for was too near the start to make a part.
     is_too_short: bool,
 }
@@ -37,6 +50,7 @@ impl Default for Marks {
             now: Marked {
                 parts: Parts::default(),
                 mode: PartsMode::Keep,
+                edits: Edits::NONE,
             },
             before: Vec::new(),
             undone: Vec::new(),
@@ -47,8 +61,72 @@ impl Default for Marks {
 }
 
 impl Marks {
+    /// The marks that make `edits` of a video of `duration` seconds, with no
+    /// step to go back. Parts that stay are told by what leaves between them
+    /// when that takes fewer marks.
+    pub(in crate::video::ui) fn of(mut edits: Edits, duration: f64) -> Self {
+        let kept: Vec<(f64, f64)> = std::mem::take(&mut edits.cuts)
+            .iter()
+            .map(|part| (part.start, part.stop))
+            .collect();
+        let mut marks = Self::default();
+        marks.set_duration(duration);
+        marks.now.edits = edits;
+        if !kept.is_empty() {
+            let leaving = kept_ranges(PartsMode::Remove, &kept, duration);
+            let (mode, parts) = if leaving.len() < kept.len() {
+                (PartsMode::Remove, leaving)
+            } else {
+                (PartsMode::Keep, kept)
+            };
+            marks.now.mode = mode;
+            marks.now.parts.replace_all(&parts);
+        }
+        marks
+    }
+
+    /// The changes, with the parts to keep.
+    pub(in crate::video::ui) fn edits(&self) -> Edits {
+        let kept = self.kept().into_iter();
+        Edits {
+            cuts: kept.map(|(start, stop)| Cut { start, stop }).collect(),
+            ..self.now.edits.clone()
+        }
+    }
+
+    /// Change what is no mark. `level` names the one thing moved, so that
+    /// moving it on stays one step.
+    pub(in crate::video::ui) fn edit(
+        &mut self,
+        level: Option<&'static str>,
+        change: impl FnOnce(&mut Edits),
+    ) {
+        let moving = level.map(Moving::Level);
+        if moving.is_some() && self.moving == moving {
+            change(&mut self.now.edits);
+        } else {
+            self.step(|now| change(&mut now.edits));
+        }
+        self.moving = moving;
+    }
+
+    /// Back to the video as it came, as one step.
+    pub(in crate::video::ui) fn clear(&mut self) {
+        self.step(|now| {
+            now.parts.replace_all(&[]);
+            now.parts.give_up();
+            now.mode = PartsMode::Keep;
+            now.edits = Edits::NONE;
+        });
+    }
+
+    /// Whether the marks leave no video.
+    pub(in crate::video::ui) fn leave_nothing(&self) -> bool {
+        !self.now.parts.list().is_empty() && self.outcome().is_none()
+    }
+
     /// The video's length in seconds; marks stay inside it.
-    pub(super) fn set_duration(&mut self, duration: f64) {
+    pub(in crate::video::ui) fn set_duration(&mut self, duration: f64) {
         self.now.parts.set_duration(duration);
     }
 
@@ -65,11 +143,11 @@ impl Marks {
         self.before.is_empty() && self.undone.is_empty()
     }
 
-    pub(super) fn can_undo(&self) -> bool {
+    pub(in crate::video::ui) fn can_undo(&self) -> bool {
         !self.before.is_empty()
     }
 
-    pub(super) fn can_redo(&self) -> bool {
+    pub(in crate::video::ui) fn can_redo(&self) -> bool {
         !self.undone.is_empty()
     }
 
@@ -120,6 +198,15 @@ impl Marks {
         self.is_too_short = self.now.parts.pending().is_some();
     }
 
+    /// Whether a part was too short to end, until `time` is far enough to end it.
+    pub(super) fn was_too_short(&mut self, time: f64) -> bool {
+        let far = |start: f64| (time - start).abs() >= MIN_PART;
+        self.is_too_short && {
+            self.is_too_short = !self.parts().pending().is_some_and(far);
+            !self.is_too_short
+        }
+    }
+
     pub(super) fn is_too_short(&self) -> bool {
         self.is_too_short
     }
@@ -148,12 +235,13 @@ impl Marks {
             .get(index + 1)
             .map_or(self.now.parts.duration(), |after| after.start - MIN_PART);
         let time = time.max(least).min(most);
-        if self.moving == Some((id, edge)) {
+        let moving = Some(Moving::Edge(id, edge));
+        if self.moving == moving {
             self.now.parts.move_edge(id, edge, time);
         } else {
             self.step(|now| now.parts.move_edge(id, edge, time));
         }
-        self.moving = Some((id, edge));
+        self.moving = moving;
         self.edge(id, edge)
     }
 
@@ -189,7 +277,7 @@ impl Marks {
     }
 
     /// The new video, when marking left one.
-    pub(super) fn outcome(&self) -> Option<Outcome> {
+    pub(in crate::video::ui) fn outcome(&self) -> Option<Outcome> {
         let kept = self.kept();
         (!kept.is_empty()).then_some(Outcome { kept })
     }
@@ -197,7 +285,7 @@ impl Marks {
 
 /// The new video as this one's pieces, one after the other.
 #[derive(Clone, Debug, PartialEq)]
-pub(super) struct Outcome {
+pub(in crate::video::ui) struct Outcome {
     kept: Vec<(f64, f64)>,
 }
 
@@ -348,16 +436,62 @@ mod tests {
     }
 
     #[test]
-    fn an_end_too_near_the_start_is_told_until_the_next_step() {
+    fn an_end_too_near_the_start_is_told_until_there_is_room() {
         let mut marks = marked(&[]);
         marks.begin(10.0);
         assert!(!marks.is_too_short());
         marks.finish(10.0 + MIN_PART / 2.0);
         assert!(marks.is_too_short());
         assert_eq!(marks.parts().pending(), Some(10.0));
-        marks.finish(12.0);
+        assert!(!marks.was_too_short(10.0 + MIN_PART / 4.0));
+        assert!(marks.is_too_short());
+        assert!(marks.was_too_short(12.0));
         assert!(!marks.is_too_short());
+        marks.finish(12.0);
         assert_eq!(marks.parts().ranges(), [(10.0, 12.0)]);
+    }
+
+    #[test]
+    fn a_level_moved_on_is_one_step() {
+        let mut marks = marked(&[(10.0, 20.0)]);
+        for hue in [1, 2, 3] {
+            marks.edit(Some("hue"), |edits| edits.look.hue = hue);
+        }
+        marks.edit(None, |edits| edits.is_mirrored = true);
+        marks.edit(None, |edits| edits.is_mirrored = true);
+        marks.undo();
+        assert!(!marks.edits().is_mirrored);
+        assert_eq!(marks.edits().look.hue, 3);
+        marks.undo();
+        assert_eq!(marks.edits().look.hue, 0);
+        assert_eq!(marks.parts().ranges(), [(10.0, 20.0)]);
+        marks.redo();
+        marks.edit(Some("hue"), |edits| edits.look.hue = 9);
+        marks.undo();
+        assert_eq!(marks.edits().look.hue, 3, "a step after going forth");
+    }
+
+    #[test]
+    fn a_video_opens_with_the_parts_it_was_left_with() {
+        let kept = |spans: &[(f64, f64)]| {
+            let cut = |&(start, stop): &(f64, f64)| Cut { start, stop };
+            Edits {
+                cuts: spans.iter().map(cut).collect(),
+                sound_delay: 0.5,
+                ..Edits::NONE
+            }
+        };
+        for (spans, mode, parts) in [
+            (&[][..], PartsMode::Keep, 0),
+            (&[(5.0, 20.0)], PartsMode::Keep, 1),
+            (&[(0.0, 5.0), (20.0, 100.0)], PartsMode::Remove, 1),
+            (&[(1.0, 5.0), (20.0, 90.0)], PartsMode::Keep, 2),
+        ] {
+            let marks = Marks::of(kept(spans), 100.0);
+            assert_eq!(marks.edits(), kept(spans));
+            assert_eq!((marks.mode(), marks.parts().list().len()), (mode, parts));
+            assert!(marks.is_untouched() && marks.parts().selected().is_none());
+        }
     }
 
     #[test]

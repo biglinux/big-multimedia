@@ -1,0 +1,243 @@
+//! Making mpv show the changes to a video, and reading back what the side's
+//! rows, which drive mpv themselves, changed there.
+
+use big_media_convert::{Brightness, Look, PictureEffect};
+use big_video_converter::Edits;
+
+use super::crop::Seen;
+use crate::player::mpv_backend::MpvBackend;
+use crate::settings::{Settings, keys};
+use crate::video::ui::filters::shader_effects;
+use crate::video::ui::media_adjust::VideoTransformState;
+use crate::video::ui::video_shell::adjustments::{Adjustment, detect};
+use crate::video::ui::video_shell::edits::{Frame, changes_of, edits_of};
+
+/// The picture and the sound as mpv has them.
+pub(super) struct Picture {
+    /// Never saved: the player's equalizer is not that of the video edited.
+    settings: Settings,
+    pub(super) transform: VideoTransformState,
+    frame: Option<Frame>,
+    pixel_aspect: f64,
+    /// What mpv was asked to show last.
+    shown: Edits,
+    /// The light and the colors as mpv told them right after that.
+    told: (Look, Brightness),
+}
+
+impl Picture {
+    /// Nothing shown yet, in the picture quality `player` has.
+    pub(super) fn new(player: &Settings) -> Self {
+        let settings = Settings::memory_only();
+        settings.put_string(
+            keys::RENDER_PROFILE,
+            &player.get_string(keys::RENDER_PROFILE),
+        );
+        Self {
+            settings,
+            transform: VideoTransformState::default(),
+            frame: None,
+            pixel_aspect: 1.0,
+            shown: Edits::NONE,
+            told: (Look::NONE, Brightness::AsWritten),
+        }
+    }
+
+    /// Forget the video, which shows as it came from here on.
+    pub(super) fn clear(&mut self, mpv: &MpvBackend) {
+        self.show(Edits::NONE, mpv);
+        self.frame = None;
+    }
+
+    /// Learn the size of the picture, once mpv knows it. Returns whether it was
+    /// learned now.
+    pub(super) fn measure(&mut self, mpv: &MpvBackend) -> bool {
+        if self.frame.is_some() {
+            return false;
+        }
+        self.frame = mpv.source_frame();
+        self.pixel_aspect = mpv.pixel_aspect();
+        self.frame.is_some()
+    }
+
+    /// The whole picture turned and mirrored as `edits` say, once its size is
+    /// known.
+    pub(super) fn seen(&self, edits: &Edits) -> Option<Seen> {
+        let frame = self.frame?;
+        Some(Seen::new(
+            frame,
+            self.pixel_aspect,
+            edits.turn,
+            edits.is_mirrored,
+        ))
+    }
+
+    /// Show `edits`.
+    pub(super) fn show(&mut self, edits: Edits, mpv: &MpvBackend) {
+        let Some(frame) = self.frame else {
+            return;
+        };
+        let before = changes_of(&self.shown, frame);
+        let after = changes_of(&edits, frame);
+        if before != after {
+            let apply = |change: &Adjustment, normal| {
+                change.apply(normal, mpv, &self.settings, &self.transform);
+            };
+            for change in before.iter().filter(|change| !after.contains(change)) {
+                let kind = std::mem::discriminant(change);
+                let is_replaced = after
+                    .iter()
+                    .any(|other| std::mem::discriminant(other) == kind);
+                // Another set of effects does not take the first one out.
+                if !is_replaced || matches!(change, Adjustment::VideoEffects(_)) {
+                    apply(change, true);
+                }
+            }
+            for change in after.iter().filter(|change| !before.contains(change)) {
+                apply(change, false);
+            }
+            // Turning the picture takes the crop away.
+            if let Some(crop @ Adjustment::Crop { .. }) = after.last() {
+                apply(crop, false);
+            }
+            self.told = self.read(mpv, frame);
+        }
+        self.shown = edits;
+    }
+
+    /// The light and the colors, where they changed in mpv since they were
+    /// last shown, and what alone changed in them.
+    pub(super) fn changed(
+        &mut self,
+        mpv: &MpvBackend,
+    ) -> Option<(Look, Brightness, Option<&'static str>)> {
+        let read = self.read(mpv, self.frame?);
+        if read == self.told {
+            return None;
+        }
+        let level = (read.1 == self.told.1)
+            .then(|| level_moved(&self.told.0, &read.0))
+            .flatten();
+        self.told.clone_from(&read);
+        let (look, brightness) = read;
+        self.shown.look = Look {
+            is_steady: self.shown.look.is_steady,
+            table: self.shown.look.table.take(),
+            ..look
+        };
+        self.shown.brightness = brightness;
+        Some((self.shown.look.clone(), brightness, level))
+    }
+
+    fn read(&self, mpv: &MpvBackend, frame: Frame) -> (Look, Brightness) {
+        let changes = detect(mpv, &self.settings, &self.transform);
+        let profile = self.settings.get_string(keys::RENDER_PROFILE);
+        let edits = edits_of(&changes, shader_effects(mpv, &profile), false, frame);
+        (edits.look, edits.brightness)
+    }
+}
+
+/// The one level that differs between two looks, if nothing else does: moving
+/// it on is one change to the person.
+fn level_moved(before: &Look, after: &Look) -> Option<&'static str> {
+    let levels = |look: &Look| {
+        [
+            ("contrast", i32::from(look.contrast)),
+            ("brightness", i32::from(look.brightness)),
+            ("gamma", i32::from(look.gamma)),
+            ("saturation", i32::from(look.saturation)),
+            ("hue", i32::from(look.hue)),
+            // One without a temperature has none to move.
+            (
+                "temperature",
+                look.temperature.map_or(0, |kelvin| kelvin as i32),
+            ),
+        ]
+    };
+    let (before_levels, after_levels) = (levels(before), levels(after));
+    let mut moved = before_levels
+        .iter()
+        .zip(&after_levels)
+        .filter(|(before, after)| before != after)
+        .map(|((name, _), _)| *name);
+    let level = moved.next();
+    if moved.next().is_some() {
+        return None;
+    }
+    if before.effects == after.effects {
+        return level;
+    }
+    if level.is_some() || before.effects.len() != after.effects.len() {
+        return None;
+    }
+    let mut effects = before
+        .effects
+        .iter()
+        .zip(&after.effects)
+        .filter(|(before, after)| before != after);
+    let effect = effects.next().and_then(|(before, after)| {
+        (std::mem::discriminant(before) == std::mem::discriminant(after)).then(|| name_of(*before))
+    });
+    effect.filter(|_| effects.next().is_none())
+}
+
+fn name_of(effect: PictureEffect) -> &'static str {
+    match effect {
+        PictureEffect::Monochrome => "monochrome",
+        PictureEffect::Vignette => "vignette",
+        PictureEffect::Vintage => "vintage",
+        PictureEffect::CrossProcess => "cross-process",
+        PictureEffect::Negative => "negative",
+        PictureEffect::Mosaic(_) => "mosaic",
+        PictureEffect::Blur(_) => "blur",
+        PictureEffect::MotionTrail(_) => "trail",
+        PictureEffect::ReduceGrain(_) => "grain",
+        PictureEffect::SmoothGradients => "gradients",
+        PictureEffect::Sharpness(_) => "sharpness",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_level_moved_is_told() {
+        let look = Look {
+            contrast: 10,
+            effects: vec![PictureEffect::Vignette, PictureEffect::Blur(2.0)],
+            ..Look::NONE
+        };
+        let with = |change: fn(&mut Look)| {
+            let mut changed = look.clone();
+            change(&mut changed);
+            level_moved(&look, &changed)
+        };
+        assert_eq!(with(|_| {}), None);
+        assert_eq!(with(|look| look.contrast = 12), Some("contrast"));
+        assert_eq!(
+            with(|look| look.effects[1] = PictureEffect::Blur(3.0)),
+            Some("blur")
+        );
+        assert_eq!(with(|look| look.effects.truncate(1)), None);
+        assert_eq!(
+            with(|look| {
+                look.contrast = 0;
+                look.hue = 5;
+            }),
+            None,
+            "a ready look moves several"
+        );
+        assert_eq!(
+            with(|look| {
+                look.contrast = 0;
+                look.effects[1] = PictureEffect::Blur(3.0);
+            }),
+            None
+        );
+        assert_eq!(
+            with(|look| look.effects[1] = PictureEffect::Mosaic(8)),
+            None
+        );
+    }
+}

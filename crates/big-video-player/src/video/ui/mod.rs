@@ -11,6 +11,8 @@ pub mod gl_framebuffer;
 /// Relm4 root component for the video player.
 pub mod video_shell;
 
+pub mod editor;
+
 /// OSD controls bar (Relm4, app-local).
 pub mod video_controls_bar;
 

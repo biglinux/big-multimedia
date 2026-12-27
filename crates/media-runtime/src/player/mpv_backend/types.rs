@@ -113,6 +113,8 @@ pub enum PlayerEvent {
     /// mpv has no file left to play (`idle-active` became true): the
     /// playlist ended, or playback was stopped.
     Idle,
+    /// What [`super::MpvBackend::follow_changes`] follows changed.
+    VideoChanged,
     /// Internal native receipt, consumed by the backend before UI delivery.
     AsyncCommandReply {
         id: u64,

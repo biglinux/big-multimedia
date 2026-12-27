@@ -177,6 +177,27 @@ impl EntryState {
         video
     }
 
+    /// All that is changed in its picture, sound and length, whether it came so
+    /// or was asked for here.
+    #[must_use]
+    pub fn changes(&self) -> Edits {
+        let mut edits = self.edits.clone().unwrap_or(Edits::NONE);
+        (edits.turn, edits.is_mirrored) = self.own.turned(self.edits.as_ref());
+        if self.own.is_trimmed
+            && let Some(Ok(inside)) = self.inside
+        {
+            edits.crop = edits.crop.or(inside);
+        }
+        edits
+    }
+
+    /// Take `changes` in the place of [`Self::changes`].
+    pub fn change(&mut self, changes: Edits) {
+        self.own.turn = None;
+        self.own.is_trimmed = false;
+        self.edits = Some(changes).filter(|changes| *changes != Edits::NONE);
+    }
+
     /// Work out what `choices` make of it, forgetting what was made of it.
     pub fn plan(&mut self, choices: &Choices) {
         self.outcome = None;

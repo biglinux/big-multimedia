@@ -56,6 +56,8 @@ struct PollState {
     seek_pending: bool,
     /// An observed playback property may have changed since the last read.
     state_changed: bool,
+    /// A property of [`CHANGED_PROPERTIES`] changed since the last pass.
+    video_changed: bool,
     /// A file is loaded and reports a playback position.
     has_position: bool,
     /// No file is loaded (`idle-active`).
@@ -88,6 +90,8 @@ const PLAYBACK_PROPERTIES: u64 = 1;
 /// `observe_property` group of the chosen audio and subtitle tracks, which
 /// the track list reports.
 const TRACK_PROPERTIES: u64 = 2;
+/// `observe_property` group of what `MpvBackend::follow_changes` reports.
+const CHANGED_PROPERTIES: u64 = 3;
 
 /// Reply id of a playlist entry of [`QueuedLoads`].
 pub(in crate::player::mpv_backend) const QUEUED_LOAD: u64 = u64::MAX;
@@ -717,6 +721,7 @@ fn next_event(
                     poll.pending.push(PlayerEvent::TracksChanged(tracks));
                 }
             }
+            MpvEvent::PropertyChange(CHANGED_PROPERTIES) => poll.video_changed = true,
             MpvEvent::PropertyChange(_) => poll.state_changed = true,
             MpvEvent::Seek => poll.seek_pending = true,
             MpvEvent::PlaybackRestart => {
@@ -812,6 +817,9 @@ fn poll_properties(
     events: &mut Vec<PlayerEvent>,
 ) {
     events.append(&mut poll.pending);
+    if std::mem::take(&mut poll.video_changed) {
+        events.push(PlayerEvent::VideoChanged);
+    }
     let position = mpv.get_property::<f64>("time-pos");
     poll.has_position = position.is_ok();
     if let Ok(pos) = position
@@ -885,6 +893,29 @@ fn poll_properties(
 }
 
 impl MpvBackend {
+    /// Report, as [`PlayerEvent::VideoChanged`], the first picture decoded and
+    /// every change to its light, colors and filters.
+    #[cfg(feature = "video")]
+    pub fn follow_changes(&self) {
+        self.with_mpv(|mpv| {
+            for property in [
+                "contrast",
+                "brightness",
+                "gamma",
+                "saturation",
+                "hue",
+                "vf",
+                "sharpen",
+                "deband",
+                "video-dec-params",
+            ] {
+                if let Err(error) = mpv.observe_property(property, CHANGED_PROPERTIES) {
+                    log::error!("Cannot observe {property}: {error}");
+                }
+            }
+        });
+    }
+
     /// When resume is on, save the loaded file's position now and stop mpv
     /// from saving again on quit. mpv's own save runs only at teardown, after
     /// a stop has already unloaded the file, and would keep a finished file's

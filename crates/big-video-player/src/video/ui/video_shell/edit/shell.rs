@@ -469,7 +469,8 @@ impl VideoShell {
         let controls: gtk::Widget = match tool {
             Tool::Picture => media_adjust::build_picture_section(
                 &mpv,
-                self.video_paintable().map(|video| video.current_image()),
+                super::super::dialogs::video_paintable(&self.main_overlay)
+                    .map(|video| video.current_image()),
             ),
             Tool::Borders => media_adjust::build_framing_section(&mpv, &self.video_transform),
             Tool::Effects => {

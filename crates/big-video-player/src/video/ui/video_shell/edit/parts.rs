@@ -105,8 +105,8 @@ impl Parts {
         self.cuts.cancel_pending();
     }
 
-    /// Replace every part with `ranges`, as a silence search found them.
-    pub(super) fn replace_all(&mut self, ranges: &[(f64, f64)]) {
+    /// Replace every part with `ranges`, none of them chosen.
+    pub(in super::super) fn replace_all(&mut self, ranges: &[(f64, f64)]) {
         self.clear();
         for &(start, end) in ranges {
             self.add(start, end);

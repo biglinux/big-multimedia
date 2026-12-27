@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:19-0300\n"
+"POT-Creation-Date: 2026-12-27 04:23-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,6 +47,8 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr ""
@@ -120,6 +122,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
 msgid "Show settings"
 msgstr ""
 
@@ -131,6 +134,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
 msgid "Main menu"
 msgstr ""
 
@@ -233,6 +237,8 @@ msgstr ""
 #: crates/big-audio-converter/src/pause_card.rs
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -402,6 +408,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/pages/effects.rs
+#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/response_curve.rs
@@ -1243,6 +1250,8 @@ msgid "Move Selected Songs Down"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Redo"
 msgstr ""
@@ -1506,6 +1515,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
@@ -3044,6 +3054,7 @@ msgstr ""
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
@@ -3347,6 +3358,7 @@ msgid "How to Fit It"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
 msgid "Remove Black Borders"
 msgstr ""
 
@@ -3355,26 +3367,40 @@ msgid "A picture of the video"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Rotate"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Left"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Right"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Flip"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
 msgid "Only in This Video"
+msgstr ""
+
+#: crates/big-video-converter/src/one_video.rs
+msgid ""
+"To cut parts out, crop, or change the colors or the sound, use the editor."
+msgstr ""
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
+msgid "Open in the Editor"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
@@ -3424,10 +3450,12 @@ msgid "Its picture was already cropped"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor.rs
 msgid "This video has none"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor.rs
 msgid "Looking for them…"
 msgstr ""
 
@@ -3447,6 +3475,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Done"
@@ -4397,6 +4427,7 @@ msgid "upload"
 msgstr ""
 
 #: crates/big-video-converter/src/queue.rs
+#: crates/big-video-player/src/video/ui/editor.rs
 #, rust-format
 msgid "Its black borders could not be found: {problem}"
 msgstr ""
@@ -4412,6 +4443,11 @@ msgstr ""
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "New files"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Edit"
 msgstr ""
 
 #: crates/big-video-converter/src/queue_view.rs
@@ -4697,6 +4733,14 @@ msgstr ""
 #: crates/big-video-converter/src/window.rs
 #, rust-format
 msgid "There are no videos in “{folder}”"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "The videos you edited are here again"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "They were not converted yet."
 msgstr ""
 
 #: crates/big-video-converter/src/window.rs
@@ -5239,6 +5283,148 @@ msgstr ""
 msgid "Also resize the minimize, maximize and close buttons"
 msgstr ""
 
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "Mark From Here"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "Up to Here"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
+msgid "Unmark the Chosen Part"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
+msgid "Leave the Tool"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Edit Video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
+msgid "Changes saved"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+msgid "Free"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+msgid "Proportions"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Top"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Bottom"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Left"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Right"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+msgid "Whole Picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#, rust-format
+msgid "The new picture has {size} pixels"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/layout.rs
+msgid "Finish and Return to the List"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/layout.rs
+msgid "Undo All Changes"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Crop the Picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
+msgid "Colors"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Effects"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Sound"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Changed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Under the picture you mark the parts that stay or that leave."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Video color"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Drag the corners on the picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Only in this video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Hear It Unchanged"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "See It Unchanged"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Stabilize the Picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Shows only in the new video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Sound delay"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "In seconds; less than 0 makes it earlier"
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
@@ -5576,10 +5762,6 @@ msgid ""
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "Edit"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #, rust-format
 msgid "Remove “{provider}”?"
 msgstr ""
@@ -5758,22 +5940,6 @@ msgid "Crop"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Left"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Right"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Top"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Bottom"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Reset Crop"
 msgstr ""
 
@@ -5804,11 +5970,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Contrast"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Colors"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
@@ -6506,10 +6667,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "For this video only. While you adjust, the video shows through."
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/track_options.rs
-msgid "Sound delay"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
@@ -7264,10 +7421,6 @@ msgid "End of part {number}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
-msgid "Open in the Editor"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
 msgstr ""
@@ -7381,12 +7534,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Open the Video"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Sound"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
@@ -7514,14 +7661,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Up to Here"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Mark From Here"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -8034,10 +8173,6 @@ msgid "Save…"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
-msgid "Edit Video"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 #, rust-format
 msgid "{change}: not in the saved video"
 msgstr ""
@@ -8208,20 +8343,11 @@ msgid "End of cut {number}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-msgid "Stabilize the Picture"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
 msgid "Saving takes about twice as long"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Crop and Rotate"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-msgid "Effects"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
@@ -8298,10 +8424,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Choose"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Changed"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs

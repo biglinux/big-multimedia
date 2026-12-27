@@ -589,14 +589,6 @@ impl Component for VideoShell {
         }
         super::idle_wallpaper::spawn_apply(idle_bg.clone());
 
-        // mpv option strings, read once.
-        let mut custom_mpv_options = settings.get_string(keys::CUSTOM_MPV_OPTIONS);
-        if settings.get_bool(keys::GPU_DUMB_MODE) {
-            if !custom_mpv_options.is_empty() {
-                custom_mpv_options.push(',');
-            }
-            custom_mpv_options.push_str("gpu-dumb-mode=yes");
-        }
         let audio_output = settings.get_string(keys::AUDIO_OUTPUT);
         let initial_volume = settings.video_volume_percent();
 
@@ -614,7 +606,7 @@ impl Component for VideoShell {
         screen.wire(
             &root,
             ScreenOptions {
-                custom_mpv_options,
+                custom_mpv_options: crate::video::ui::preferences::mpv_options(&settings),
                 audio_output,
                 render_mode: settings.get_string(keys::RENDER_MODE),
                 notice: notice.clone(),

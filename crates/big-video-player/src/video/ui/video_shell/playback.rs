@@ -11,7 +11,7 @@ fn unreachable_text() -> String {
     i18n("Could not open this address or disc. Check that it can be reached, then try again.")
 }
 
-fn unplayable_text() -> String {
+pub(in crate::video::ui) fn unplayable_text() -> String {
     i18n("Could not play this file: it may be unsupported or corrupt.")
 }
 
@@ -1125,7 +1125,7 @@ fn trashed_notice(trashed: usize, total: usize) -> String {
 }
 
 /// Play or pause; held at the end of a file, Play starts over.
-pub(super) fn toggle_play(mpv: &MpvBackend) {
+pub(in crate::video::ui) fn toggle_play(mpv: &MpvBackend) {
     if mpv.eof_reached() {
         play_from_end(mpv);
     } else {

@@ -17,10 +17,18 @@ const IN_QUEUE: [Named; 2] = [
 
 /// List `keys` over `window`, those of the queue and then `more`.
 pub fn show_shortcuts(window: &adw::ApplicationWindow, keys: &[Key], more: &[Named]) {
+    let named = keys.iter().map(|(_, named)| named);
+    show_keys(window, named.chain(&IN_QUEUE).chain(more).copied());
+}
+
+/// List `keys` over `window`.
+pub fn show_keys<'keys>(
+    window: &adw::ApplicationWindow,
+    keys: impl IntoIterator<Item = (&'keys str, &'keys str)>,
+) {
     big_gtk_kit::dialog::present_kept(window, || {
         let section = adw::ShortcutsSection::new(None);
-        let named = keys.iter().map(|(_, named)| named);
-        for (keys, name) in named.chain(&IN_QUEUE).chain(more) {
+        for (keys, name) in keys {
             section.add(adw::ShortcutsItem::new(&i18n(name), keys));
         }
         let dialog = adw::ShortcutsDialog::new();

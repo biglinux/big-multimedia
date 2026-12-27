@@ -37,7 +37,7 @@ use crate::app::{ABOUT, SHOW_ACTION};
 use crate::choices::{Choices, OPTIONS, PRESET};
 use crate::conversion_details;
 use crate::done::Done;
-use crate::edits::Edits;
+use crate::edits::{EditRequest, Editor, Edits};
 use crate::estimates::{Estimates, Lacking, Sum, lacking, needed};
 use crate::layout::{Parts, SAVE_TO, SHUT_DOWN, add_actions, build};
 use crate::names;
@@ -75,6 +75,8 @@ pub enum Input {
     ChooseVideos,
     /// Ask for a folder with videos.
     ChooseSourceFolder,
+    /// The editor changed the entry with this id.
+    Edited(u64, Box<Edits>),
     /// The entry with this id, and what to do with it.
     Entry(EntryAct, u64),
     /// Choose something for this one alone.
@@ -144,6 +146,8 @@ pub enum EntryAct {
     ConvertAnyway,
     /// Ask for another folder, for all that had no room in the last one.
     SaveElsewhere,
+    /// Change its picture, sound and length in the editor.
+    Edit,
     /// Show what may be chosen for it alone.
     ShowOptions,
     /// Tell how its conversion goes, or went.
@@ -225,6 +229,9 @@ pub struct Window {
     /// The notice over the queue tells of the rest of an earlier conversion.
     is_resumed: bool,
     refusals: Refusals,
+    editor: Editor,
+    /// The video in the editor, which closes once this is cancelled.
+    editing: Option<(QueueEntry, gio::Cancellable)>,
     closes_when_done: bool,
     /// Open details, and the entry they are of.
     details: Option<(QueueEntry, Details)>,
@@ -240,7 +247,7 @@ impl Component for Window {
     type CommandOutput = Heard;
     type Input = Input;
     type Output = ();
-    type Init = ();
+    type Init = Editor;
     type Root = adw::ApplicationWindow;
     type Widgets = ();
 
@@ -252,7 +259,11 @@ impl Component for Window {
             .build()
     }
 
-    fn init((): (), root: Self::Root, sender: ComponentSender<Self>) -> ComponentParts<Self> {
+    fn init(
+        editor: Editor,
+        root: Self::Root,
+        sender: ComponentSender<Self>,
+    ) -> ComponentParts<Self> {
         let file = SettingsFile::open(settings_path());
         let cards = video_cards();
         let mut choices = Choices::read(file.values(), &cards);
@@ -334,6 +345,8 @@ impl Component for Window {
             unfinished: Unfinished::open(),
             is_resumed: false,
             refusals: Refusals::default(),
+            editor,
+            editing: None,
             closes_when_done: false,
             details: None,
         };
@@ -376,6 +389,16 @@ impl Component for Window {
                     ..Found::default()
                 };
                 self.add(found, Some(&edits));
+            }
+            Input::Edited(id, edits) => {
+                let entry = self.queue.find(id);
+                if let Some(entry) = entry.filter(|entry| entry.state().work.is_none()) {
+                    entry.update(|state| {
+                        state.change(*edits);
+                        state.plan(&self.choices);
+                    });
+                    self.queue_changed();
+                }
             }
             Input::Greet => {
                 if self.choices.greets && self.queue.is_empty() {
@@ -424,6 +447,7 @@ impl Component for Window {
                 self.inspection.clear();
                 self.borders.clear();
                 self.queue.clear();
+                self.stop_editing();
                 self.queue_changed();
             }
             Input::ChooseFor(entry, change) => {
@@ -669,6 +693,15 @@ impl Window {
 
     /// Go on with what an earlier conversion left, once the person says so.
     fn resume(&mut self, rest: Rest) {
+        if rest.is_edited {
+            let added = self.queue.resume(rest.left);
+            self.inspection.add(added);
+            self.is_resumed = true;
+            let title = i18n("The videos you edited are here again");
+            let text = i18n("They were not converted yet.");
+            self.say(Kind::Accent, &title, Some(&text), &[]);
+            return;
+        }
         let (title, text, verb) = if let Some(outcome) = rest.outcome {
             let text = i18n("The computer shut down after the conversion.");
             (outcome, text, i18n("Try Again"))
@@ -734,6 +767,13 @@ impl Window {
                 // One that was being converted can be again.
                 if !is_running {
                     self.queue.remove(&entry);
+                    if self
+                        .editing
+                        .as_ref()
+                        .is_some_and(|(edited, _)| *edited == entry)
+                    {
+                        self.stop_editing();
+                    }
                     self.queue_changed();
                 }
             }
@@ -756,6 +796,7 @@ impl Window {
                 self.force(&entries);
                 self.convert(entries, sender);
             }
+            EntryAct::Edit => self.edit(entry),
             EntryAct::ShowOptions => sender.spawn_oneshot_command(move || {
                 // The page of the presets tells of the files that are none.
                 Heard::Presets(id, presets::list(&presets::folder()).presets)
@@ -771,6 +812,32 @@ impl Window {
             }
             EntryAct::ShowSource => reveal_in_file_manager(&entry.state().path),
             EntryAct::Delete => self.ask_to_delete(&entry, sender),
+        }
+    }
+
+    fn edit(&mut self, entry: QueueEntry) {
+        let app = self.root.application();
+        let Some(app) = app.filter(|_| self.batch.is_none()) else {
+            return;
+        };
+        let over = gio::Cancellable::new();
+        let (input, id) = (self.input.clone(), entry.id());
+        let request = EditRequest {
+            path: entry.state().path.clone(),
+            edits: entry.state().changes(),
+            changed: Box::new(move |edits| {
+                let _ = input.send(Input::Edited(id, Box::new(edits)));
+            }),
+            over: over.clone(),
+        };
+        self.editing = Some((entry, over));
+        (self.editor)(&app, request);
+    }
+
+    /// The list takes no more changes from the editor.
+    fn stop_editing(&mut self) {
+        if let Some((_, over)) = self.editing.take() {
+            over.cancel();
         }
     }
 
@@ -1111,6 +1178,7 @@ impl Window {
                 .collect(),
             originals: self.choices.originals(),
         };
+        self.stop_editing();
         self.estimates.stop();
         let pace = pace_of(&entries);
         let heard = sender.command_sender().clone();
@@ -1205,7 +1273,7 @@ impl Window {
             self.close();
             return;
         }
-        self.unfinished.forget();
+        self.keep_edited();
         self.show_running();
         self.show_queue();
         let went_well = done.failed.is_empty();
@@ -1333,6 +1401,7 @@ impl Window {
             self.choices.window_size = self.root.default_size();
         }
         self.save();
+        self.stop_editing();
         self.estimates.stop();
         close_after_writes(&self.root);
     }
@@ -1342,11 +1411,21 @@ impl Window {
         if self.batch.is_none() {
             self.done = None;
             self.parts.say(None);
-            if std::mem::take(&mut self.is_resumed) {
-                self.unfinished.forget();
-            }
+            self.is_resumed = false;
+            self.keep_edited();
         }
         self.show_queue();
+    }
+
+    /// Keep what was changed in the videos that were not converted, for when
+    /// the window opens again.
+    fn keep_edited(&mut self) {
+        let mut edited: Vec<_> = self.queue.iter().collect();
+        edited.retain(|entry| {
+            let state = entry.state();
+            state.edits.is_some() && !matches!(state.outcome, Some(Ok(_)))
+        });
+        self.unfinished.keep(&Rest::edited(&edited));
     }
 
     /// What may be done while converting, and what waits.
@@ -1366,6 +1445,7 @@ impl Window {
             actions::SPLIT,
             actions::SAVE_ELSEWHERE,
             actions::CONVERT_ANYWAY,
+            actions::EDIT,
             actions::SHOW_OPTIONS,
             actions::DELETE,
         ] {
@@ -1590,6 +1670,7 @@ fn drives() -> Vec<(PathBuf, Option<u64>)> {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
     use std::process::Command;
     use std::time::{Duration, Instant};
 
@@ -1601,12 +1682,18 @@ mod tests {
     use crate::choices::{Limit, Mode};
     use crate::controls::Change;
 
+    fn no_editor(_: &gtk::Application, _: EditRequest) {}
+
+    fn open_window() -> Controller<Window> {
+        window_with(no_editor)
+    }
+
     /// A window whose videos the processor encodes. The tests of a session
     /// share one home.
-    fn open_window() -> Controller<Window> {
+    fn window_with(editor: Editor) -> Controller<Window> {
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
-        let window = Window::builder().launch(()).detach();
+        let window = Window::builder().launch(editor).detach();
         window.widget().present();
         window.emit(Input::Reset);
         let encoder = Change::new(|choices| choices.encoder = Encoder::Processor);
@@ -1932,7 +2019,7 @@ mod tests {
         wait(&window, "saving", |_| {
             saved().contains(&format!("\"{PRESET}\": \"{}\"", own.id))
         });
-        let next = Window::builder().launch(()).detach();
+        let next = Window::builder().launch(no_editor).detach();
         assert_eq!(used(&next.model()), Some(own.id.clone()));
         std::fs::remove_file(own.file.expect("its file")).expect("removed");
         let mode = Change::new(|choices| choices.set_mode(Mode::Universal));
@@ -2126,6 +2213,55 @@ mod tests {
         assert_eq!(names(&place), ["old.mp4"]);
     }
 
+    thread_local! {
+        static REQUESTED: RefCell<Option<EditRequest>> = const { RefCell::new(None) };
+    }
+
+    /// What the editor changes counts at once and outlives the window, and the
+    /// conversion ends the editing.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn the_editor_changes_a_video_of_the_list() {
+        let folder = tempfile::tempdir().expect("folder");
+        let old = folder.path().join("old.avi");
+        video(&old, "mpeg4", 1);
+        let window = window_with(|_, request| REQUESTED.set(Some(request)));
+        let app = adw::Application::builder()
+            .application_id("br.com.biglinux.VideoConverterTest")
+            .build();
+        app.register(gio::Cancellable::NONE).expect("a session bus");
+        window.widget().set_application(Some(&app));
+        open(&window, &[&old], 1);
+        let entry = window.model().queue.iter().next().expect("entry");
+        let mirrored = OwnChange::new(|own| own.turn = Some((Turn::None, true)));
+        window.emit(Input::ChooseFor(entry.clone(), mirrored));
+        window.emit(Input::Entry(EntryAct::Edit, entry.id()));
+        wait(&window, "request", |_| {
+            REQUESTED.with_borrow(Option::is_some)
+        });
+        let request = REQUESTED.take().expect("a request");
+        assert_eq!(request.path, old);
+        assert!(request.edits.is_mirrored);
+
+        let mut edits = request.edits.clone();
+        edits.turn_by_quarter(true);
+        (request.changed)(edits.clone());
+        wait(&window, "change", |_| entry.state().edits.is_some());
+        assert_eq!(entry.state().changes(), edits);
+        assert_eq!(entry.state().own.turn, None);
+        let next = Window::builder().launch(no_editor).detach();
+        let again = next.model().queue.iter().next().expect("entry");
+        assert_eq!(again.state().changes(), edits);
+
+        act(&window, "win.convert");
+        wait(&window, "start", |window| window.batch.is_some());
+        assert!(request.over.is_cancelled());
+        wait(&window, "end", |window| window.batch.is_none());
+        assert_eq!(window.model().unfinished.rest(), None);
+        let made = VideoSource::open(&folder.path().join("old.mp4"), &Cancel::default());
+        assert_eq!(made.expect("a new video").size(), (180, 320));
+    }
+
     /// A window that opens while the conversion runs sees what one after it was
     /// killed would.
     #[test]
@@ -2149,7 +2285,7 @@ mod tests {
             rest.is_some_and(|rest| (rest.ready, rest.left.len()) == (1, 1))
         });
 
-        let next = Window::builder().launch(()).detach();
+        let next = Window::builder().launch(no_editor).detach();
         wait(&next, "inspection", |window| !window.queue.is_pending());
         let left: Vec<_> = next.model().queue.iter().collect();
         assert_eq!(left.len(), 1);
