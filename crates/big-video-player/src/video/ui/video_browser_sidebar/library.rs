@@ -22,6 +22,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use adw::prelude::*;
+use big_media_app::files::mounted_drives;
 use big_os_kit::settings::{UserDir, home_dir, user_dir};
 use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
@@ -94,28 +95,10 @@ fn save_folders(state: &Rc<BrowserState>, folders: &[String]) {
     state.counts.borrow_mut().clear();
 }
 
-/// Removable drives mounted for this user now (`/run/media/$USER/*`).
-fn drives() -> Vec<String> {
-    let Some(user) = std::env::var_os("USER") else {
-        return Vec::new();
-    };
-    let base = Path::new("/run/media").join(user);
-    let Ok(entries) = std::fs::read_dir(base) else {
-        return Vec::new();
-    };
-    let mut drives: Vec<String> = entries
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.is_dir())
-        .map(|path| big_media_engines::url::path_text(&path).into_owned())
-        .collect();
-    drives.sort();
-    drives
-}
-
 /// The library folders `chosen`, then the drives not among them.
 fn with_drives(mut chosen: Vec<String>) -> Vec<String> {
-    for drive in drives() {
+    for drive in mounted_drives() {
+        let drive = big_media_engines::url::path_text(&drive).into_owned();
         if !chosen.contains(&drive) {
             chosen.push(drive);
         }

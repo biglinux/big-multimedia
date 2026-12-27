@@ -2,8 +2,8 @@
 
 use std::cell::RefCell;
 
-use gtk::glib;
 use gtk::prelude::*;
+use gtk::{gio, glib};
 use relm4::{Component, ComponentController, Controller, Sender};
 
 type Open<Message> = (glib::WeakRef<adw::ApplicationWindow>, Sender<Message>);
@@ -65,6 +65,14 @@ impl<Message: 'static> OnlyWindow<Message> {
         });
         self.0.replace(Some((window.downgrade(), input.clone())));
         (window, input)
+    }
+}
+
+/// Let the action `name` of `window` be done, or not.
+pub fn enable_action(window: &adw::ApplicationWindow, name: &str, is_enabled: bool) {
+    let action = window.lookup_action(name);
+    if let Some(action) = action.and_downcast::<gio::SimpleAction>() {
+        action.set_enabled(is_enabled);
     }
 }
 

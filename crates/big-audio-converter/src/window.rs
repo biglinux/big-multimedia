@@ -7,7 +7,10 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
-use big_converter_ui::{Batch, Details, Inspection, Log, Ordering, Refusals, SettingsFile, tell};
+use big_converter_ui::{
+    Batch, Details, Inspection, KeepAwake, Log, Ordering, Refusals, SettingsFile, enable_action,
+    notify_when_away, show_file_information, tell,
+};
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::abbreviate_home;
@@ -185,8 +188,7 @@ pub struct Window {
     batch: Option<Batch<Converted>>,
     /// The entries it converts, in the order of its job.
     converting: Vec<QueueEntry>,
-    /// Keeps the computer awake while it converts.
-    inhibited: Option<u32>,
+    awake: Option<KeepAwake>,
     follow_up: Option<FollowUp>,
     refusals: Refusals,
     closes_when_done: bool,
@@ -272,7 +274,7 @@ impl Component for Window {
             equalizer: glib::WeakRef::new(),
             batch: None,
             converting: Vec::new(),
-            inhibited: None,
+            awake: None,
             follow_up: None,
             refusals: Refusals::default(),
             closes_when_done: false,
@@ -615,7 +617,10 @@ impl Window {
                 let details = conversion_details::show(&self.root, &entry);
                 self.details = Some((entry, details));
             }
-            EntryAct::Describe => crate::file_information::show(&self.root, &entry),
+            EntryAct::Describe => {
+                let state = entry.state();
+                show_file_information(&self.root, state.path.clone(), state.seconds);
+            }
             EntryAct::Delete => self.ask_to_delete(&entry, sender),
         }
     }
@@ -772,13 +777,7 @@ impl Window {
         });
         self.batch = Some(Batch::new(running, &seconds));
         self.converting = entries;
-        if let Some(app) = self.root.application() {
-            let kept_awake =
-                gtk::ApplicationInhibitFlags::SUSPEND | gtk::ApplicationInhibitFlags::IDLE;
-            let reason = i18n("Converting audio");
-            let cookie = app.inhibit(Some(&self.root), kept_awake, Some(&reason));
-            self.inhibited = Some(cookie);
-        }
+        self.awake = KeepAwake::new(&self.root, &i18n("Converting audio"));
         self.parts.banner.set_revealed(false);
         self.show_running();
     }
@@ -787,7 +786,7 @@ impl Window {
         if let Some(batch) = &mut self.batch {
             batch.cancel();
             self.parts.band.show(Some(batch.work()));
-            self.enable("cancel-conversion", false);
+            enable_action(&self.root, "cancel-conversion", false);
         }
     }
 
@@ -826,9 +825,7 @@ impl Window {
         if self.batch.take().is_none() {
             return;
         }
-        if let (Some(app), Some(cookie)) = (self.root.application(), self.inhibited.take()) {
-            app.uninhibit(cookie);
-        }
+        self.awake = None;
         let mut unfinished = Vec::new();
         let mut output = None;
         let mut gone = Vec::new();
@@ -904,15 +901,7 @@ impl Window {
         };
         banner.set_title(&title);
         banner.set_revealed(true);
-        if !self.root.is_active()
-            && let Some(app) = self.root.application()
-        {
-            let notification = gio::Notification::new(&title);
-            // The application's icon and window are the player's.
-            notification.set_icon(&gio::ThemedIcon::new(ABOUT.app_icon));
-            notification.set_default_action(&format!("app.{SHOW_ACTION}"));
-            app.send_notification(Some("conversion"), &notification);
-        }
+        notify_when_away(&self.root, &title, ABOUT.app_icon, SHOW_ACTION);
     }
 
     /// Let the conversion go on without the window.
@@ -1026,27 +1015,21 @@ impl Window {
             actions::DELETE,
             "edit-segments",
         ] {
-            self.enable(name, !is_converting);
+            enable_action(&self.root, name, !is_converting);
         }
-        self.enable("cancel-conversion", is_converting);
+        enable_action(&self.root, "cancel-conversion", is_converting);
         self.parts.band.show(self.batch.as_ref().map(Batch::work));
         self.show_details();
         self.show_convert();
-    }
-
-    fn enable(&self, name: &str, is_enabled: bool) {
-        let action = self.root.lookup_action(name);
-        if let Some(action) = action.and_downcast::<gio::SimpleAction>() {
-            action.set_enabled(is_enabled);
-        }
     }
 
     fn show_convert(&self) {
         let count = self.queue.len();
         let is_converting = self.batch.is_some();
         let button = &self.parts.convert;
-        self.enable("clear-queue", count > 0 && !is_converting);
-        self.enable(
+        enable_action(&self.root, "clear-queue", count > 0 && !is_converting);
+        enable_action(
+            &self.root,
             "convert",
             count > 0 && !is_converting && !self.queue.is_pending(),
         );
@@ -1158,8 +1141,8 @@ impl Window {
     fn show_active(&mut self) {
         let panel = &self.parts.panel;
         panel.widget.set_visible(self.active.is_some());
-        self.enable("play-pause", self.active.is_some());
-        self.enable("edit-segments", self.active.is_some());
+        enable_action(&self.root, "play-pause", self.active.is_some());
+        enable_action(&self.root, "edit-segments", self.active.is_some());
         if let Some(entry) = &self.active {
             let state = entry.state();
             panel.waveform.open(state.seconds, &state.cuts);

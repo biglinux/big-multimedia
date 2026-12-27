@@ -1,0 +1,48 @@
+//! What a conversion asks of the desktop while the person does something else.
+
+use adw::prelude::*;
+use gtk::{gio, glib};
+
+/// Keeps the computer awake until it is dropped.
+#[derive(Debug)]
+pub struct KeepAwake {
+    app: glib::WeakRef<gtk::Application>,
+    cookie: u32,
+}
+
+impl KeepAwake {
+    /// Keep it awake for `window`; the desktop may show the `reason`.
+    #[must_use]
+    pub fn new(window: &impl IsA<gtk::Window>, reason: &str) -> Option<Self> {
+        let app = window.as_ref().application()?;
+        let kept = gtk::ApplicationInhibitFlags::SUSPEND | gtk::ApplicationInhibitFlags::IDLE;
+        let cookie = app.inhibit(Some(window), kept, Some(reason));
+        Some(Self {
+            app: app.downgrade(),
+            cookie,
+        })
+    }
+}
+
+impl Drop for KeepAwake {
+    fn drop(&mut self) {
+        if let Some(app) = self.app.upgrade() {
+            app.uninhibit(self.cookie);
+        }
+    }
+}
+
+/// Notify the person of what `title` says unless `window` is the one they use.
+/// `icon` and `action`, one of the application that brings `window` forward,
+/// tell the converter from the player it shares its program with.
+pub fn notify_when_away(window: &impl IsA<gtk::Window>, title: &str, icon: &str, action: &str) {
+    let window = window.as_ref();
+    if !window.is_active()
+        && let Some(app) = window.application()
+    {
+        let notification = gio::Notification::new(title);
+        notification.set_icon(&gio::ThemedIcon::new(icon));
+        notification.set_default_action(&format!("app.{action}"));
+        app.send_notification(Some("conversion"), &notification);
+    }
+}

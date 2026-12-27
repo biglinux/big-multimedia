@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! Filename sanitizing and display-name helpers.
+//! Names of files and folders, for people to read or to be made of text, and
+//! the drives that are there.
+
+use std::path::{Path, PathBuf};
 
 /// Longest stem [`sanitize_filename_stem_preserve_unicode`] returns, leaving
 /// room under the usual 255-byte limit for the suffix the caller adds.
@@ -67,6 +70,24 @@ pub fn abbreviate_home(path: &str) -> String {
         Ok(rest) => format!("~/{}", rest.display()),
         Err(_) => path.display().to_string(),
     }
+}
+
+/// The removable drives mounted for this user now, by path.
+#[must_use]
+pub fn mounted_drives() -> Vec<PathBuf> {
+    let Some(user) = std::env::var_os("USER") else {
+        return Vec::new();
+    };
+    let Ok(entries) = std::fs::read_dir(Path::new("/run/media").join(user)) else {
+        return Vec::new();
+    };
+    let mut drives: Vec<_> = entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.is_dir())
+        .collect();
+    drives.sort_unstable();
+    drives
 }
 
 #[cfg(test)]

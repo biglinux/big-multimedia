@@ -119,11 +119,14 @@ impl OptionRow {
         }
     }
 
-    /// Mark the choice at `index` and say its `value`; or `unavailable`, why it
-    /// cannot be changed.
-    pub fn show(&self, index: usize, value: &str, unavailable: Option<&str>) {
-        if let Some(tile) = self.tiles().get(index) {
-            tile.set_active(true);
+    /// Mark the choice at `index`, if it is one of them, and say its `value`; or
+    /// `unavailable`, why it cannot be changed.
+    pub fn show(&self, index: impl Into<Option<usize>>, value: &str, unavailable: Option<&str>) {
+        let index = index.into();
+        for (place, tile) in self.tiles().iter().enumerate() {
+            if Some(place) == index || index.is_none() {
+                tile.set_active(index.is_some());
+            }
         }
         self.row
             .set_value(if unavailable.is_none() { value } else { "" });

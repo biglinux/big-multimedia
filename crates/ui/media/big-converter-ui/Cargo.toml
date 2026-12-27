@@ -14,9 +14,11 @@ categories = ["gui", "multimedia"]
 [dependencies]
 adw.workspace = true
 big-gtk-kit.workspace = true
+big-media-app.workspace = true
 big-media-components.workspace = true
 big-media-convert.workspace = true
 big-media-data.workspace = true
+big-media-engines.workspace = true
 big-media-widgets.workspace = true
 big-os-kit.workspace = true
 big-relm4-components.workspace = true

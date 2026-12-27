@@ -1,5 +1,6 @@
-//! All there is to know about a file of the queue.
+//! All there is to know about a file of a queue.
 
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::atomic::AtomicBool;
 
@@ -14,15 +15,11 @@ use big_media_data::i18n::i18n;
 use big_media_data::media_probe::probe_json;
 use big_media_engines::url::path_text;
 
-use crate::queue::QueueEntry;
-
-/// Show the file of `entry` over `parent`.
-pub fn show(parent: &impl IsA<gtk::Window>, entry: &QueueEntry) {
+/// Show the file at `path`, which lasts `seconds`, over `parent`.
+pub fn show_file_information(parent: &impl IsA<gtk::Window>, path: PathBuf, seconds: f64) {
     let labels = BigMediaFileMetadataDialogLabels::translated(i18n);
-    let state = entry.state();
-    let path = state.path.clone();
     let mut spec = BigMediaFileMetadataDialogSpec::new(path.clone(), labels);
-    spec = spec.duration_secs(state.seconds);
+    spec = spec.duration_secs(seconds);
     spec.open_folder = Some(Rc::new(|path| reveal_in_file_manager(&path)));
     let dialog = show_media_file_metadata_dialog(parent, spec);
     spawn_blocking_result(

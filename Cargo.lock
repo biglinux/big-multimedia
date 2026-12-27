@@ -310,9 +310,11 @@ name = "big-converter-ui"
 version = "0.1.0"
 dependencies = [
  "big-gtk-kit",
+ "big-media-app",
  "big-media-components",
  "big-media-convert",
  "big-media-data",
+ "big-media-engines",
  "big-media-widgets",
  "big-os-kit",
  "big-relm4-components",

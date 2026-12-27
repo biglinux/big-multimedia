@@ -4,7 +4,6 @@
 mod app;
 mod choices;
 mod conversion_details;
-mod file_information;
 mod kept;
 mod layout;
 mod levels;
