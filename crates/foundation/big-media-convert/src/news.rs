@@ -90,6 +90,8 @@ impl Step<'_> {
 const LEAST_TIME: Duration = Duration::from_secs(2);
 /// Part of the work from which a rate is worth telling.
 const LEAST_DONE: f64 = 0.01;
+/// When the first of the marks of a job is set.
+const FIRST_MARK: Duration = Duration::from_secs(1);
 
 /// How far a whole job got, and how long the rest takes.
 #[derive(Debug)]
@@ -98,6 +100,16 @@ pub struct Pace {
     entries: Vec<Share>,
     /// The work is in seconds the entries are expected to take.
     is_expected: bool,
+    /// Two moments, each at least twice as far into the job as the one before.
+    /// The rate is told from the first, so that it follows what changes.
+    marks: [Mark; 2],
+}
+
+/// The work done at a moment of a job.
+#[derive(Debug, Clone, Copy, Default)]
+struct Mark {
+    elapsed: Duration,
+    done: f64,
 }
 
 #[derive(Debug)]
@@ -119,6 +131,7 @@ impl Pace {
             started: Instant::now(),
             entries: work.into_iter().map(share).collect(),
             is_expected: false,
+            marks: [Mark::default(); 2],
         }
     }
 
@@ -149,6 +162,24 @@ impl Pace {
         if let Some(share) = self.entries.get_mut(entry) {
             share.fraction = fraction;
         }
+        self.mark(self.elapsed());
+    }
+
+    fn mark(&mut self, elapsed: Duration) {
+        let [_, last] = self.marks;
+        if elapsed >= FIRST_MARK.max(last.elapsed * 2) {
+            let done = self.done();
+            self.marks = [last, Mark { elapsed, done }];
+        }
+    }
+
+    fn work(&self) -> f64 {
+        self.entries.iter().map(|share| share.work).sum()
+    }
+
+    fn done(&self) -> f64 {
+        let done = self.entries.iter().map(|share| share.work * share.fraction);
+        done.sum()
     }
 
     /// The entry at `entry` is left out: it takes no more time.
@@ -161,31 +192,30 @@ impl Pace {
     /// The part done, from 0 to 1.
     #[must_use]
     pub fn fraction(&self) -> f64 {
-        let all: f64 = self.entries.iter().map(|share| share.work).sum();
-        let done = self.entries.iter().map(|share| share.work * share.fraction);
-        if all > 0.0 {
-            done.sum::<f64>() / all
-        } else {
-            0.0
-        }
+        let work = self.work();
+        if work > 0.0 { self.done() / work } else { 0.0 }
     }
 
-    /// How long the rest takes at the rate so far, and as expected until there
-    /// is one.
+    /// How long the rest takes at the rate it has lately, and as expected until
+    /// there is one.
     #[must_use]
     pub fn left(&self) -> Option<Duration> {
-        let rest = |share: &Share| share.work * (1.0 - share.fraction);
-        left(self.elapsed(), self.fraction()).or_else(|| {
-            let seconds = self.entries.iter().map(rest).sum();
-            self.is_expected
-                .then(|| Duration::try_from_secs_f64(seconds).ok())?
-        })
+        self.left_after(self.elapsed())
     }
-}
 
-fn left(elapsed: Duration, done: f64) -> Option<Duration> {
-    (elapsed >= LEAST_TIME && done >= LEAST_DONE)
-        .then(|| elapsed.mul_f64((1.0 - done).max(0.0) / done))
+    fn left_after(&self, elapsed: Duration) -> Option<Duration> {
+        let done = self.done();
+        let rest = (self.work() - done).max(0.0);
+        if elapsed < LEAST_TIME || self.fraction() < LEAST_DONE {
+            let rest = Duration::try_from_secs_f64(rest).ok();
+            return rest.filter(|_| self.is_expected);
+        }
+        // An entry left out since then takes what was done of it along.
+        let since = Some(self.marks[0]).filter(|mark| mark.done < done);
+        let since = since.unwrap_or_default();
+        let took = elapsed.saturating_sub(since.elapsed);
+        Duration::try_from_secs_f64(took.as_secs_f64() * rest / (done - since.done)).ok()
+    }
 }
 
 #[cfg(test)]
@@ -194,13 +224,29 @@ mod tests {
 
     #[test]
     fn the_rest_takes_as_long_as_it_did() {
-        assert_eq!(
-            left(Duration::from_secs(30), 0.75),
-            Some(Duration::from_secs(10))
-        );
-        assert_eq!(left(Duration::from_secs(30), 1.0), Some(Duration::ZERO));
-        assert_eq!(left(Duration::from_secs(1), 0.5), None);
-        assert_eq!(left(Duration::from_secs(30), 0.0), None);
+        let left = |seconds, fraction| {
+            let mut pace = Pace::new([60.0]);
+            pace.reached(0, fraction);
+            pace.left_after(Duration::from_secs(seconds))
+        };
+        assert_eq!(left(30, 0.75), Some(Duration::from_secs(10)));
+        assert_eq!(left(30, 1.0), Some(Duration::ZERO));
+        assert_eq!(left(1, 0.5), None);
+        assert_eq!(left(30, 0.0), None);
+    }
+
+    #[test]
+    fn a_job_that_speeds_up_ends_sooner() {
+        let mut pace = Pace::new([100.0]);
+        for (second, percent) in [(4, 1), (8, 2), (16, 34), (20, 50)] {
+            pace.entries[0].fraction = f64::from(percent) / 100.0;
+            pace.mark(Duration::from_secs(second));
+        }
+        // Four in a second since the eighth, of which half is left.
+        let left = pace.left_after(Duration::from_secs(20)).unwrap();
+        assert!(left.abs_diff(Duration::from_millis(12_500)) < Duration::from_millis(1));
+        pace.leave_out(0);
+        assert_eq!(pace.left_after(Duration::from_secs(20)), None);
     }
 
     #[test]
