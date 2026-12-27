@@ -62,7 +62,7 @@ mod imp {
                     snapshot.translate(&graphene::Point::new(x, y));
                     snapshot.scale(covering, covering);
                     snapshot.translate(&graphene::Point::new(-x, -y));
-                } else {
+                } else if covering > 1.01 {
                     blurred(snapshot, whole, inside, BLUR, draw);
                 }
                 draw(snapshot);
@@ -100,6 +100,12 @@ impl Shot {
             shown.is_covering.set(is_covering);
             self.queue_draw();
         }
+    }
+
+    /// The one shown.
+    #[must_use]
+    pub fn picture(&self) -> Option<gdk::Paintable> {
+        self.imp().picture.borrow().clone()
     }
 
     /// Put the playhead this far through the picture.

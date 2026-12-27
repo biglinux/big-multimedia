@@ -84,6 +84,11 @@ impl Shape {
 }
 
 impl Joined {
+    /// Whether the first clip fills the screen, a wide one.
+    pub(crate) fn is_covering(&self) -> bool {
+        self.shape == Shape::Wide && self.fill == Fill::Covering
+    }
+
     /// Make `video`, whose clip has the changes of `first`, the whole of it.
     /// `sources` are the files of its clips, in order.
     pub(crate) fn apply(

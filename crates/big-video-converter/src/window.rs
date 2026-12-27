@@ -1879,6 +1879,7 @@ mod tests {
     use std::process::Command;
     use std::time::{Duration, Instant};
 
+    use big_converter_ui::Shot;
     use big_gtk_kit::widget_tree::descendants;
     use big_media_convert::{
         Cancel, Crop, Cut, Encoder, Fill, Music, PictureCodec, Turn, VideoSource,
@@ -2677,7 +2678,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn the_row_shows_the_first_file() {
+    fn the_row_shows_the_first_file_as_edited() {
         let folder = tempfile::tempdir().expect("folder");
         let [old, photo] = ["old.avi", "photo.jpg"].map(|name| folder.path().join(name));
         video(&old, "mpeg4", 1);
@@ -2695,8 +2696,8 @@ mod tests {
         open(&window, &[&old], 1);
         let picture = |window: &Window| {
             let mut pictures = descendants(&window.parts.pages)
-                .filter_map(|widget| widget.downcast::<gtk::Picture>().ok());
-            pictures.find_map(|picture| picture.paintable())
+                .filter_map(|widget| widget.downcast::<Shot>().ok());
+            pictures.find_map(|shot| shot.picture())
         };
         wait(&window, "the video", |window| picture(window).is_some());
         let before = picture(&window.model());
@@ -2704,7 +2705,7 @@ mod tests {
         window.emit(Input::Entry(EntryAct::Edit, entry.id()));
         let request = requested(&window);
         let source = VideoSource::open(&photo, &Cancel::default()).expect("a source");
-        (request.changed)(Edited {
+        let mut edited = Edited {
             path: photo,
             edits: Edits::NONE,
             joined: Some(Joined {
@@ -2714,9 +2715,15 @@ mod tests {
             }),
             music: None,
             sources: vec![Arc::new(source)],
-        });
+        };
+        (request.changed)(edited.clone());
         wait(&window, "the photo", |window| {
             picture(window).is_some_and(|now| Some(now) != before)
+        });
+        edited.edits.turn = Turn::Right;
+        (request.changed)(edited);
+        wait(&window, "the photo turned", |window| {
+            picture(window).is_some_and(|now| now.intrinsic_aspect_ratio() < 1.0)
         });
     }
 

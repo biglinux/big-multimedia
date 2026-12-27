@@ -4,13 +4,12 @@
 use std::path::Path;
 
 use big_converter_ui::SettingsFile;
-use big_media_convert::Fill;
 use gtk::{gdk, glib};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::edits::{Edits, title};
-use crate::joined::Shape;
+use crate::joined::Joined;
 use crate::pictures::{LONGEST, edited_still};
 use crate::queue::EntryState;
 use crate::unfinished::{Left, state_file};
@@ -51,7 +50,7 @@ impl KeptEdit {
     #[must_use]
     pub fn is_covering(&self) -> bool {
         let joined = self.video.joined.as_ref();
-        joined.is_some_and(|it| it.shape == Shape::Wide && it.fill == Fill::Covering)
+        joined.is_some_and(Joined::is_covering)
     }
 
     /// Its files, in order.
