@@ -1179,9 +1179,12 @@ fn a_still_stands_as_the_video_does() {
     let upright = folder.path().join("upright.mp4");
     let turned = ["-display_rotation:v", "90", "-i", path.to_str().unwrap()];
     ffmpeg(&[&turned[..], &["-c", "copy"]].concat(), &upright);
+    let photo = ["-frames:v", "1", "-q:v", "2"];
+    let photo = quarters(folder.path(), "photo.jpg", (1600, 1200), 1.0, &photo);
     for (path, longest, seen_as) in [
         (&path, 160, ("RGBW", (160, 120))),
         (&upright, 200, ("GWRB", (150, 200))),
+        (&photo, 160, ("RGBW", (160, 120))),
     ] {
         let source = VideoSource::open(path, &Cancel::default()).unwrap();
         let still = folder.path().join("still.png");

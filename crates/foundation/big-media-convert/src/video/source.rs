@@ -34,6 +34,7 @@ pub struct VideoSource {
     pub(super) has_camera_data: bool,
     /// Where it was recorded, if in the words of Apple's phones alone.
     pub(super) apple_place: Option<String>,
+    taken: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -219,18 +220,44 @@ impl Chapter {
     }
 }
 
+fn tag<'a>(object: &'a Value, wanted: &str) -> Option<&'a str> {
+    let mut tags = object.get("tags")?.as_object()?.iter();
+    let (_, value) = tags.find(|(name, _)| name.eq_ignore_ascii_case(wanted))?;
+    value.as_str()
+}
+
 fn apple_place(report: &Value) -> Option<String> {
-    let tags = report.pointer("/format/tags")?.as_object()?;
-    let tag = |wanted: &str| {
-        let mut tags = tags.iter();
-        tags.find(|(name, _)| name.eq_ignore_ascii_case(wanted))?
-            .1
-            .as_str()
-    };
-    tag("location")
+    let format = report.get("format")?;
+    tag(format, "location")
         .is_none()
-        .then(|| tag("com.apple.quicktime.location.ISO6709"))?
+        .then(|| tag(format, "com.apple.quicktime.location.ISO6709"))?
         .map(str::to_owned)
+}
+
+/// When a video was recorded. A camera that does not know the time writes the
+/// first one its clock has.
+fn recorded(report: &Value) -> Option<String> {
+    let format = report.get("format")?;
+    let time =
+        tag(format, "com.apple.quicktime.creationdate").or_else(|| tag(format, "creation_time"))?;
+    let year: u16 = time.get(..4)?.parse().ok()?;
+    (year >= 1990).then(|| time.to_owned())
+}
+
+/// When a photo whose first frame is `frame` was taken: `Exif` writes
+/// "2024:12:24 20:41:05", with the time zone apart, if at all.
+fn photographed(frame: &Value) -> Option<String> {
+    let of_exif = |name: &str| {
+        let apart = tag(frame, &format!("ExifIFD/{name}"));
+        apart.or_else(|| tag(frame, name))
+    };
+    let time = of_exif("DateTimeOriginal").or_else(|| tag(frame, "DateTime"))?;
+    let (day, hour) = time.trim_end_matches(['\0', ' ']).split_once(' ')?;
+    // FFmpeg has no name for the tag of the zone.
+    let zone = of_exif("0x9011").unwrap_or_default().trim();
+    let zone = Some(zone).filter(|zone| zone.starts_with(['+', '-']));
+    let day = day.replace(':', "-");
+    (day != "0000-00-00").then(|| format!("{day}T{hour}{}", zone.unwrap_or_default()))
 }
 
 impl PictureTrack {
@@ -442,6 +469,7 @@ impl VideoSource {
             has_timecode: false,
             has_camera_data: false,
             apple_place: apple_place(report),
+            taken: recorded(report),
             media,
         };
         for stream in streams().filter(|stream| !is_picture(stream)) {
@@ -493,6 +521,7 @@ impl VideoSource {
             let size = (number(whole, "width")?, number(whole, "height")?);
             Some((number(group, "index")?, size))
         });
+        self.taken = photographed(&frame);
         let picture = &mut self.picture;
         if let Some((index, size)) = whole.filter(|(_, size)| size.0 > 0 && size.1 > 0) {
             (picture.tiles, picture.stored) = (Some(index), size);
@@ -564,9 +593,52 @@ impl VideoSource {
         self.is_photo
     }
 
+    /// When the camera made it, in ISO 8601 and as the file has it: without a
+    /// zone it is the time the clock of the camera showed. `None` when the file
+    /// does not say.
+    #[must_use]
+    pub fn taken(&self) -> Option<&str> {
+        self.taken.as_deref()
+    }
+
     /// Its length; `None` when the file does not say.
     #[must_use]
     pub fn seconds(&self) -> Option<f64> {
         self.media.duration
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    /// As ffprobe tells them of the files of phones.
+    #[test]
+    fn cameras_tell_the_time() {
+        let video = |tags: Value| recorded(&json!({ "format": { "tags": tags } }));
+        let time = "2024-10-11T18:33:15.000000Z";
+        assert_eq!(video(json!({ "creation_time": time })).unwrap(), time);
+        let apple = "2024-10-11T15:33:15-0300";
+        let both = json!({ "creation_time": time, "com.apple.quicktime.creationdate": apple });
+        assert_eq!(video(both).unwrap(), apple);
+        for unset in ["1904-01-01T00:00:00.000000Z", "\u{e9}\u{e9}\u{e9}", ""] {
+            assert_eq!(video(json!({ "creation_time": unset })), None);
+        }
+
+        let photo = |tags: Value| photographed(&json!({ "tags": tags }));
+        let (changed, original) = ("2025:01:01 00:00:00", "2024:12:24 20:41:05");
+        assert_eq!(
+            photo(json!({ "DateTime": changed })).unwrap(),
+            "2025-01-01T00:00:00"
+        );
+        let mut tags = json!({ "DateTime": changed, "ExifIFD/DateTimeOriginal": original });
+        assert_eq!(photo(tags.clone()).unwrap(), "2024-12-24T20:41:05");
+        tags["ExifIFD/0x9011"] = "-03:00".into();
+        assert_eq!(photo(tags).unwrap(), "2024-12-24T20:41:05-03:00");
+        for unset in ["0000:00:00 00:00:00", "", "2024"] {
+            assert_eq!(photo(json!({ "DateTime": unset })), None);
+        }
     }
 }

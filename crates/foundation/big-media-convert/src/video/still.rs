@@ -22,18 +22,33 @@ impl VideoSource {
     /// asked for.
     pub fn still(&self, longest: u16, cancel: &Cancel) -> Result<Vec<u8>> {
         let mut command = ffmpeg()?;
-        let start = format!("{:.3}", self.seconds().unwrap_or(0.0) * PLACE);
-        // The key frame before is quick to find and to decode; FFmpeg would drop
-        // it for its time without a new one.
-        command.args(["-skip_frame", "nokey", "-noaccurate_seek", "-ss", &start]);
+        if !self.is_photo() {
+            let start = format!("{:.3}", self.seconds().unwrap_or(0.0) * PLACE);
+            // The key frame before is quick to find and to decode; FFmpeg would
+            // drop it for its time without a new one.
+            command.args(["-skip_frame", "nokey", "-noaccurate_seek", "-ss", &start]);
+        } else if self.picture.codec == "mjpeg" {
+            // JPEG decodes to a half, a quarter or an eighth in less time.
+            let (width, height) = self.picture.stored;
+            let times = width.max(height) / u32::from(longest).max(1);
+            let halved = times.checked_ilog2().unwrap_or(0).min(3);
+            command.args(["-lowres", &halved.to_string()]);
+        }
         command.args([OsStr::new("-i"), self.path.as_os_str()]);
-        command.args(["-map", &format!("0:{}", self.picture.index)]);
-        command.args([
-            "-frames:v",
-            "1",
-            "-vf",
-            &format!("setpts=N,scale={longest}:{longest}:force_original_aspect_ratio=decrease:reset_sar=1"),
-        ]);
+        let filters = format!(
+            "setpts=N,scale={longest}:{longest}:force_original_aspect_ratio=decrease:reset_sar=1"
+        );
+        match self.picture.tiles {
+            None => {
+                command.args(["-map", &format!("0:{}", self.picture.index)]);
+                command.args(["-vf", &filters]);
+            }
+            Some(group) => {
+                let filters = format!("[0:g:{group}]loop=1:1,{filters}[picture]");
+                command.args(["-filter_complex", &filters, "-map", "[picture]"]);
+            }
+        }
+        command.args(["-frames:v", "1"]);
         command.args(["-pix_fmt", "rgb24", "-c:v", "png", "-f", "image2pipe", "-"]);
         let side = usize::from(longest);
         captured(cancel, command, side * side * MOST_BYTES.0 + MOST_BYTES.1)
