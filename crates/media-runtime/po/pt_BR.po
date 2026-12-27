@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 22:46-0300\n"
+"POT-Creation-Date: 2026-12-26 23:27-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -175,7 +175,8 @@ msgstr "Encontrar pausas"
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-converter/src/originals.rs
-#: crates/big-video-converter/src/pages/extra.rs
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/pages/presets.rs
 #: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -1142,6 +1143,7 @@ msgstr "Remover trecho"
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-video-converter/src/pages/presets.rs
 msgid "Delete"
 msgstr "Excluir"
 
@@ -2837,6 +2839,7 @@ msgstr ""
 "arquivo"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-video-converter/src/pages/presets.rs
 msgid "Import File…"
 msgstr "Importar arquivo…"
 
@@ -3447,6 +3450,69 @@ msgid_plural "Move {count} originals"
 msgstr[0] "Mover {count} original"
 msgstr[1] "Mover {count} originais"
 
+#: crates/big-video-converter/src/pages/assistant.rs
+msgid ""
+"Describe what you need in your own words. The program turns it into a prompt "
+"that any online AI assistant understands, with the exact format of a preset. "
+"Paste the assistant's answer back here."
+msgstr ""
+"Descreva o que você precisa com suas próprias palavras. O programa "
+"transforma isso em um prompt que qualquer assistente de IA on-line entende, "
+"com o formato exato de um perfil. Depois cole aqui a resposta do assistente."
+
+#: crates/big-video-converter/src/pages/assistant.rs
+msgid "1. What should the preset do?"
+msgstr "1. O que o perfil deve fazer?"
+
+#: crates/big-video-converter/src/pages/assistant.rs
+msgid ""
+"Example: “Vertical videos for TikTok, under 50 MB per minute, loud clear "
+"voice.”"
+msgstr ""
+"Exemplo: “Vídeos verticais para o TikTok, com menos de 50 MB por minuto, voz "
+"alta e clara.”"
+
+#: crates/big-video-converter/src/pages/assistant.rs
+msgid "Copy Prompt"
+msgstr "Copiar prompt"
+
+#: crates/big-video-converter/src/pages/assistant.rs
+msgid ""
+"Then paste it into ChatGPT, Gemini, Claude, Copilot or any other assistant."
+msgstr ""
+"Depois cole no ChatGPT, Gemini, Claude, Copilot ou em outro assistente "
+"qualquer."
+
+#: crates/big-video-converter/src/pages/assistant.rs
+msgid "2. Paste the Assistant's Answer"
+msgstr "2. Cole a resposta do assistente"
+
+#: crates/big-video-converter/src/pages/assistant.rs
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Paste From Clipboard"
+msgstr "Colar da área de transferência"
+
+#: crates/big-video-converter/src/pages/assistant.rs
+msgid "Save Preset"
+msgstr "Salvar perfil"
+
+#: crates/big-video-converter/src/pages/assistant.rs
+msgid "Prompt copied. Paste it into your AI assistant."
+msgstr "Prompt copiado. Cole no assistente de IA."
+
+#: crates/big-video-converter/src/pages/assistant.rs
+msgid "Create a Preset With AI"
+msgstr "Criar um perfil com IA"
+
+#: crates/big-video-converter/src/pages/assistant.rs
+msgid "This is the prompt. Copy the assistant's answer and paste it here."
+msgstr "Este é o prompt. Copie a resposta do assistente e cole aqui."
+
+#: crates/big-video-converter/src/pages/assistant.rs
+#, rust-format
+msgid "The preset was not saved: {0}"
+msgstr "O perfil não foi salvo: {0}"
+
 #: crates/big-video-converter/src/pages/effects.rs
 msgid "AI Noise Cleaning"
 msgstr "Limpeza de ruído com IA"
@@ -3562,6 +3628,7 @@ msgstr ""
 "ss 60 -t 30” converte só 30 segundos, a partir de 1 minuto."
 
 #: crates/big-video-converter/src/pages/extra.rs
+#: crates/big-video-converter/src/pages/presets.rs
 msgid "Export…"
 msgstr "Exportar…"
 
@@ -3614,8 +3681,8 @@ msgid "Import Settings"
 msgstr "Importar configurações"
 
 #: crates/big-video-converter/src/pages/extra.rs
-msgid "Settings imported"
-msgstr "Configurações importadas"
+msgid "These settings can read or write files"
+msgstr "Estas configurações podem ler ou gravar arquivos"
 
 #: crates/big-video-converter/src/pages/extra.rs
 #, rust-format
@@ -3635,16 +3702,18 @@ msgstr ""
 "Importe só se você confia em quem as enviou."
 
 #: crates/big-video-converter/src/pages/extra.rs
-msgid "These settings can read or write files"
-msgstr "Estas configurações podem ler ou gravar arquivos"
-
-#: crates/big-video-converter/src/pages/extra.rs
-msgid "Import Anyway"
-msgstr "Importar mesmo assim"
+msgid "Settings imported"
+msgstr "Configurações importadas"
 
 #: crates/big-video-converter/src/pages/mod.rs
 msgid "Video Encoding"
 msgstr "Codificação de vídeo"
+
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/pages/presets.rs
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Presets"
+msgstr "Perfis"
 
 #: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-converter/src/sidebar.rs
@@ -3687,6 +3756,10 @@ msgid ""
 msgstr ""
 "Opções adicionais para usuários avançados. As configurações padrão funcionam "
 "bem para a maioria dos casos."
+
+#: crates/big-video-converter/src/pages/mod.rs
+msgid "Import Anyway"
+msgstr "Importar mesmo assim"
 
 #: crates/big-video-converter/src/pages/picture.rs
 msgid "Fast Copy keeps the picture as it is"
@@ -3844,6 +3917,132 @@ msgstr "VP9 — Usado pelo YouTube"
 #: crates/big-video-converter/src/pages/picture.rs
 msgid "ProRes — Professional editing"
 msgstr "ProRes — Edição profissional"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Search by name, tag or codec…"
+msgstr "Filtrar por nome, tag ou codec…"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Create with AI…"
+msgstr "Criar com IA…"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Add a preset"
+msgstr "Adicionar um perfil"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Open Presets Folder"
+msgstr "Abrir pasta de perfis"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "No preset has “{text}”"
+msgstr "Nenhum perfil tem “{text}”"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "Ignored invalid preset file(s): {0}"
+msgstr "Arquivos de perfil inválidos ignorados: {0}"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "{name}, in use"
+msgstr "{name}, em uso"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "More actions for {name}"
+msgstr "Mais ações para {name}"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Duplicate for Editing"
+msgstr "Duplicar para editar"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Open in Text Editor"
+msgstr "Abrir no editor de texto"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "Saved as “{0}”. Edit it in {1}"
+msgstr "Salvo como “{0}”. Edite em {1}"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Export Preset"
+msgstr "Exportar perfil"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Preset files (*.toml)"
+msgstr "Arquivos de perfil (*.toml)"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "Preset exported to {0}"
+msgstr "Perfil exportado para {0}"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "Delete “{0}”?"
+msgstr "Excluir “{0}”?"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "The preset file is removed: {0}"
+msgstr "O arquivo do perfil será removido: {0}"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Import Preset"
+msgstr "Importar perfil"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "Preset “{0}” imported."
+msgstr "Perfil “{0}” importado."
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "The preset was not imported: {0}"
+msgstr "O perfil não foi importado: {0}"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "This preset can read or write files"
+msgstr "Este perfil pode ler ou gravar arquivos"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid ""
+"It contains FFmpeg settings that can open, create or overwrite files on this "
+"computer, or reach the network:\n"
+"\n"
+"{settings}\n"
+"\n"
+"Import it only if you trust where it came from."
+msgstr ""
+"Estas configurações do FFmpeg podem abrir, criar ou sobrescrever arquivos "
+"neste computador, ou acessar a rede:\n"
+"\n"
+"{settings}\n"
+"\n"
+"Importe estas configurações apenas se confiar na origem."
+
+#: crates/big-video-converter/src/pages/presets.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Copy"
+msgstr "Copiar"
+
+#: crates/big-video-converter/src/pages/presets.rs
+#, rust-format
+msgid "up to {size}"
+msgstr "até {size}"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Yours"
+msgstr "Seu"
+
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Bundled"
+msgstr "Incluído"
 
 #: crates/big-video-converter/src/pages/size.rs
 msgid "Where the Video Is Going"
@@ -4126,6 +4325,183 @@ msgstr "O código de tempo da câmera ficou de fora."
 msgid "What else the camera recorded is not in it."
 msgstr "Outros dados gravados pela câmera ficaram de fora."
 
+#: crates/big-video-converter/src/presets.rs
+#, rust-format
+msgid "Invalid preset identifier: {0}"
+msgstr "Identificador de perfil inválido: {0}"
+
+#: crates/big-video-converter/src/presets.rs
+#: crates/foundation/big-media-convert/src/video/preset.rs
+#, rust-format
+msgid "“{key}” has a value that cannot be used."
+msgstr "“{key}” tem um valor que não pode ser usado."
+
+#: crates/big-video-converter/src/presets.rs
+#, rust-format
+msgid "Could not read the preset: {0}"
+msgstr "Não foi possível ler o perfil: {0}"
+
+#: crates/big-video-converter/src/presets.rs
+msgid "The preset is not UTF-8 text."
+msgstr "O perfil não é um texto em UTF-8."
+
+#: crates/big-video-converter/src/presets.rs
+#, rust-format
+msgid "{0} (copy)"
+msgstr "{0} (cópia)"
+
+#: crates/big-video-converter/src/presets.rs
+msgid "Archive (AV1 + Opus)"
+msgstr "Arquivamento (AV1 + Opus)"
+
+#: crates/big-video-converter/src/presets.rs
+msgid ""
+"High-quality AV1 with Opus audio in MKV. The slowest option here and the "
+"smallest files; meant for keeping, not for sharing."
+msgstr ""
+"AV1 de alta qualidade com áudio Opus em MKV. A opção mais lenta daqui e os "
+"menores arquivos; feita para guardar, não para compartilhar."
+
+#: crates/big-video-converter/src/presets.rs
+msgid "DaVinci Resolve (ProRes)"
+msgstr "DaVinci Resolve (ProRes)"
+
+#: crates/big-video-converter/src/presets.rs
+msgid ""
+"ProRes 422 Standard in MOV with the audio copied. Imports into DaVinci "
+"Resolve on Linux without transcoding; large files."
+msgstr ""
+"ProRes 422 Standard em MOV com o áudio copiado. Importa no DaVinci Resolve "
+"no Linux sem recodificar; arquivos grandes."
+
+#: crates/big-video-converter/src/presets.rs
+msgid "Instagram Reels"
+msgstr "Instagram Reels"
+
+#: crates/big-video-converter/src/presets.rs
+msgid ""
+"Vertical 1080x1920 at 30 fps, H.264 with AAC stereo 128 kbps in MP4. Also "
+"right for Stories and TikTok."
+msgstr ""
+"Vertical 1080x1920 a 30 fps, H.264 com áudio AAC estéreo 128 kbps em MP4. "
+"Também serve para Stories e TikTok."
+
+#: crates/big-video-converter/src/presets.rs
+msgid "Telegram"
+msgstr "Telegram"
+
+#: crates/big-video-converter/src/presets.rs
+msgid ""
+"1080p H.264 with AAC stereo in MP4, kept under 2 GB so it plays in the chat "
+"while it downloads."
+msgstr ""
+"1080p H.264 com AAC estéreo em MP4, abaixo de 2 GB para tocar no chat "
+"enquanto baixa."
+
+#: crates/big-video-converter/src/presets.rs
+msgid "Telegram Premium"
+msgstr "Telegram Premium"
+
+#: crates/big-video-converter/src/presets.rs
+msgid ""
+"1080p H.264 with AAC stereo in MP4, kept under 4 GB so it plays in the chat "
+"while it downloads."
+msgstr ""
+"1080p H.264 com AAC estéreo em MP4, abaixo de 4 GB para tocar no chat "
+"enquanto baixa."
+
+#: crates/big-video-converter/src/presets.rs
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+#: crates/big-video-converter/src/presets.rs
+msgid ""
+"720p H.264 with light AAC audio in MP4: small enough to send in chat, plays "
+"on any phone."
+msgstr ""
+"720p H.264 com áudio AAC leve em MP4: pequeno o suficiente para enviar no "
+"chat, toca em qualquer celular."
+
+#: crates/big-video-converter/src/presets.rs
+msgid "X / Twitter"
+msgstr "X / Twitter"
+
+#: crates/big-video-converter/src/presets.rs
+msgid ""
+"720p at 30 fps in H.264 with AAC stereo, MP4. Sized for X's upload limits."
+msgstr ""
+"720p a 30 fps em H.264 com áudio AAC estéreo, MP4. Dimensionado para os "
+"limites de upload do X."
+
+#: crates/big-video-converter/src/presets.rs
+msgid "YouTube 1080p"
+msgstr "YouTube 1080p"
+
+#: crates/big-video-converter/src/presets.rs
+msgid ""
+"H.264 High profile with YouTube's recommended GOP and B-frame settings, AAC "
+"stereo 48 kHz, MP4 ready for upload."
+msgstr ""
+"H.264 perfil High com as configurações de GOP e quadros B recomendadas pelo "
+"YouTube, áudio AAC estéreo 48 kHz, MP4 pronto para upload."
+
+#: crates/big-video-converter/src/presets.rs
+msgid "YouTube 1440p (H.265)"
+msgstr "YouTube 1440p (H.265)"
+
+#: crates/big-video-converter/src/presets.rs
+msgid ""
+"H.265 upload for 2560x1440 footage. Smaller files than H.264 at the same "
+"quality, and YouTube keeps a sharper stream than it does for 1080p uploads."
+msgstr ""
+"Envio em H.265 para vídeos em 2560x1440. Arquivos menores que em H.264 com a "
+"mesma qualidade, e o YouTube guarda uma versão mais nítida do que nos envios "
+"em 1080p."
+
+#: crates/big-video-converter/src/presets.rs
+msgid "YouTube 4K (H.265)"
+msgstr "YouTube 4K (H.265)"
+
+#: crates/big-video-converter/src/presets.rs
+msgid ""
+"H.265 10-bit friendly upload for 2160p footage. Smaller files than H.264 at "
+"the same quality; YouTube re-encodes on its side."
+msgstr ""
+"Upload em H.265 10 bits para material em 2160p. Arquivos menores que H.264 "
+"na mesma qualidade; o YouTube recodifica do lado dele mesmo assim."
+
+#: crates/big-video-converter/src/presets.rs
+msgid "archive"
+msgstr "arquivamento"
+
+#: crates/big-video-converter/src/presets.rs
+msgid "small"
+msgstr "pequeno"
+
+#: crates/big-video-converter/src/presets.rs
+msgid "editing"
+msgstr "edição"
+
+#: crates/big-video-converter/src/presets.rs
+msgid "intermediate"
+msgstr "intermediário"
+
+#: crates/big-video-converter/src/presets.rs
+msgid "vertical"
+msgstr "vertical"
+
+#: crates/big-video-converter/src/presets.rs
+msgid "social"
+msgstr "social"
+
+#: crates/big-video-converter/src/presets.rs
+msgid "chat"
+msgstr "chat"
+
+#: crates/big-video-converter/src/presets.rs
+msgid "upload"
+msgstr "upload"
+
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Videos to convert"
 msgstr "Vídeos para converter"
@@ -4318,6 +4694,11 @@ msgstr "Só extrair legendas"
 #: crates/big-video-converter/src/sidebar.rs
 msgid "Processor"
 msgstr "Processador"
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "The preset “{0}” is not in use"
+msgstr "O perfil “{0}” não está em uso"
 
 #: crates/big-video-converter/src/window.rs
 msgid "The additional FFmpeg options are not in use"
@@ -5509,11 +5890,6 @@ msgstr "Temperatura de cor"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
 msgstr "Estilo da imagem"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Copy"
-msgstr "Copiar"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
@@ -8613,6 +8989,20 @@ msgstr "Um trecho precisa ter pelo menos uma imagem."
 #: crates/foundation/big-media-convert/src/video/picture.rs
 msgid "The crop does not fit in the picture. Check its numbers."
 msgstr "O recorte não cabe na imagem. Confira os números."
+
+#: crates/foundation/big-media-convert/src/video/preset.rs
+#, rust-format
+msgid "The preset is not valid TOML: {0}"
+msgstr "O perfil não é um TOML válido: {0}"
+
+#: crates/foundation/big-media-convert/src/video/preset.rs
+msgid "The preset text is empty or too large."
+msgstr "O texto do perfil está vazio ou é grande demais."
+
+#: crates/foundation/big-media-convert/src/video/preset.rs
+#, rust-format
+msgid "Unsupported preset format {0}; this version reads format {1}."
+msgstr "Formato de perfil {0} não compatível; esta versão lê o formato {1}."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "This video has no subtitles that can become text."

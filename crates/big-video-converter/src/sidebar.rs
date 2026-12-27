@@ -12,12 +12,15 @@ use big_media_data::i18n::{i18n, ni18n};
 use crate::choices::{Choices, MODES, Mode, SoundUse};
 use crate::controls::Change;
 use crate::names;
+use crate::presets::Listed;
 
 /// What the rows with an arrow open.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     /// How the picture is encoded.
     Picture,
+    /// Choices made before, by the program or a person.
+    Presets,
     /// How the sound is encoded.
     Sound,
     /// What changes in the sound.
@@ -33,6 +36,8 @@ pub enum Page {
 pub enum Event {
     /// Something was chosen.
     Change(Change),
+    /// Choose what this says.
+    Preset(Rc<Listed>),
     /// Show this.
     Open(Page),
     /// Show the equalizer.
@@ -56,6 +61,7 @@ pub struct Sidebar {
     /// In the card of the subtitles: nothing else is made.
     only_subtitles: adw::SwitchRow,
     picture: OptionRow,
+    presets: OptionRow,
     effects: OptionRow,
     size: OptionRow,
     extra: OptionRow,
@@ -111,6 +117,7 @@ impl Sidebar {
         });
 
         let picture = OptionRow::new("emblem-system-symbolic", &i18n("Customize encoding…"));
+        let presets = OptionRow::new("view-grid-symbolic", &i18n("Presets"));
         let effects = OptionRow::new("audio-volume-high-symbolic", &i18n("Audio Settings"));
         let size = OptionRow::new("drive-harddisk-symbolic", &i18n("Maximum size"));
         let extra = OptionRow::new("preferences-system-symbolic", &i18n("Extra"));
@@ -120,6 +127,7 @@ impl Sidebar {
         };
         for (row, page) in [
             (&picture, Page::Picture),
+            (&presets, Page::Presets),
             (&effects, Page::Effects),
             (&size, Page::Size),
             (&extra, Page::Extra),
@@ -140,7 +148,7 @@ impl Sidebar {
             .build();
         for rows in [
             &[&mode, &sound, &subtitles][..],
-            &[&picture, &effects, &size, &extra],
+            &[&picture, &presets, &effects, &size, &extra],
         ] {
             let list = option_list();
             for row in rows {
@@ -178,6 +186,7 @@ impl Sidebar {
             subtitles,
             only_subtitles,
             picture,
+            presets,
             effects,
             size,
             extra,
@@ -210,8 +219,17 @@ impl Sidebar {
         let is_off = is_off.as_deref();
         let mode = choices.mode();
         let place = MODES.iter().position(|(other, _)| Some(*other) == mode);
-        let told = mode.map_or_else(|| i18n("Custom"), |mode| mode_names(mode).0);
+        let preset = choices.preset.as_ref().map(|preset| preset.name());
+        let told = match (mode, &preset) {
+            (Some(mode), _) => mode_names(mode).0,
+            (None, Some(preset)) => preset.clone(),
+            (None, None) => i18n("Custom"),
+        };
         self.mode.show(place, &told, is_off);
+        self.presets
+            .show(None, preset.as_deref().unwrap_or_default(), is_off);
+        self.presets
+            .mark_applied(preset.is_some() && is_off.is_none());
 
         let place = SOUNDS.iter().position(|used| *used == choices.sound);
         let told = match choices.sound {

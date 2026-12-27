@@ -1,8 +1,10 @@
 //! The dialogs that the rows of the sidebar open.
 
+mod assistant;
 mod effects;
 mod extra;
 mod picture;
+mod presets;
 mod size;
 mod sound;
 
@@ -10,6 +12,9 @@ use big_gtk_kit::dialog::{Dialog, WeakDialog};
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_media_convert::VideoCard;
 use big_media_data::i18n::i18n;
+use big_relm4_components::feedback::announce::announce;
+use big_relm4_components::feedback::confirm::confirm_destructive;
+use gtk::glib;
 use gtk::prelude::*;
 
 use crate::choices::Choices;
@@ -40,6 +45,7 @@ impl OpenPage {
         let content = view.content();
         let (title, height) = match page {
             Page::Picture => (i18n("Video Encoding"), 640),
+            Page::Presets => (i18n("Presets"), 640),
             Page::Sound => (i18n("Audio"), 360),
             Page::Effects => (i18n("Audio Settings"), 640),
             Page::Size => (i18n("Maximum size"), 640),
@@ -53,7 +59,7 @@ impl OpenPage {
             Page::Effects => Some(i18n(
                 "Improve your audio by removing noise, controlling volume and enhancing voice clarity.",
             )),
-            Page::Size => None,
+            Page::Presets | Page::Size => None,
             Page::Extra => Some(i18n(
                 "Additional options for advanced users. The defaults work well for most cases.",
             )),
@@ -63,6 +69,7 @@ impl OpenPage {
         }
         match page {
             Page::Picture => picture::fill(content, &mut controls, cards),
+            Page::Presets => presets::fill(&view, &mut controls, emit),
             Page::Sound => sound::fill(content, &mut controls, choices.format),
             Page::Effects => effects::fill(content, &mut controls, choices, emit),
             Page::Size => size::fill(content, &mut controls),
@@ -91,4 +98,54 @@ impl OpenPage {
         }
         is_open
     }
+}
+
+fn window_of(widget: &impl IsA<gtk::Widget>) -> Option<gtk::Window> {
+    widget.root().and_downcast()
+}
+
+/// Where [`say`] says something.
+fn told() -> gtk::Label {
+    gtk::Label::builder()
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .xalign(0.0)
+        .visible(false)
+        .build()
+}
+
+/// Say `text` beside the buttons that were pressed.
+fn say(told: &glib::WeakRef<gtk::Label>, text: &str) {
+    if let Some(told) = told.upgrade() {
+        told.set_label(text);
+        told.set_visible(true);
+        announce(&told, text, gtk::AccessibleAnnouncementPriority::Medium);
+    }
+}
+
+/// Run `accept`, once a person agrees where someone else's file has settings
+/// `reaching` files or the network, which `body` lists.
+fn trusted(
+    window: Option<&gtk::Window>,
+    heading: &str,
+    body: &str,
+    reaching: &[String],
+    accept: impl FnOnce() + 'static,
+) {
+    if reaching.is_empty() {
+        accept();
+        return;
+    }
+    confirm_destructive(
+        window,
+        heading,
+        &body.replace("{settings}", &reaching.join("\n")),
+        &i18n("Import Anyway"),
+        &i18n("Cancel"),
+        move |is_sure| {
+            if is_sure {
+                accept();
+            }
+        },
+    );
 }

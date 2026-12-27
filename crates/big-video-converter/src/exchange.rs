@@ -8,7 +8,7 @@ use big_media_convert::FfmpegOptions;
 use big_media_data::i18n::i18n;
 use serde_json::Value;
 
-use crate::choices::{Choices, OPTIONS};
+use crate::choices::{Choices, OPTIONS, PRESET};
 
 /// Bytes of a file that are read.
 pub const MOST_BYTES: u64 = 1024 * 1024;
@@ -16,7 +16,8 @@ pub const MOST_BYTES: u64 = 1024 * 1024;
 const APP: (&str, &str) = ("_app", "big-video-converter");
 const VERSION: (&str, u64) = ("_profile_version", 1);
 /// What [`Choices::write`] gives and does not go along.
-const STAYS: [&str; 10] = [
+const STAYS: [&str; 11] = [
+    PRESET,
     "delete-original",
     "gpu",
     "gpu-device-index",

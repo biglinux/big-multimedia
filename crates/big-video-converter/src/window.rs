@@ -32,7 +32,7 @@ use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::app::{ABOUT, SHOW_ACTION};
-use crate::choices::{Choices, OPTIONS};
+use crate::choices::{Choices, OPTIONS, PRESET};
 use crate::conversion_details;
 use crate::done::Done;
 use crate::edits::Edits;
@@ -41,6 +41,7 @@ use crate::names;
 use crate::originals;
 use crate::pages::OpenPage;
 use crate::plan::Fate;
+use crate::presets;
 use crate::queue::{MOST_FILES, Outcome, Queue, QueueEntry, Work};
 use crate::queue_view::{Shared, actions};
 use crate::sidebar::{Event, Page};
@@ -208,10 +209,17 @@ impl Component for Window {
     }
 
     fn init((): (), root: Self::Root, sender: ComponentSender<Self>) -> ComponentParts<Self> {
-        let path = big_os_kit::settings::config_home().join("big-video-converter/settings.json");
-        let file = SettingsFile::open(path);
+        let file = SettingsFile::open(settings_path());
         let cards = video_cards();
-        let choices = Choices::read(file.values(), &cards);
+        let mut choices = Choices::read(file.values(), &cards);
+        let used = text(file.values(), PRESET);
+        let mut unusable = None;
+        if !used.is_empty() {
+            match presets::find(&presets::folder(), used) {
+                Ok(preset) => choices.preset = Some(Rc::new(preset)),
+                Err(problem) => unusable = Some((used.to_owned(), problem)),
+            }
+        }
         root.set_default_size(choices.window_size.0, choices.window_size.1);
         root.set_maximized(choices.is_maximized);
 
@@ -272,6 +280,10 @@ impl Component for Window {
         if model.file.was_unreadable {
             let told = i18n("Settings could not be read and were reset");
             tell(&model.root, &told, "");
+        }
+        if let Some((preset, problem)) = unusable {
+            let title = i18n("The preset “{0}” is not in use").replace("{0}", &preset);
+            tell(&model.root, &title, &problem);
         }
         let options = text(model.file.values(), OPTIONS);
         if let Err(error) = FfmpegOptions::parse(options) {
@@ -335,6 +347,10 @@ impl Component for Window {
                 self.queue_changed();
             }
             Input::Sidebar(Event::Change(change)) => self.choose(|choices| change.apply(choices)),
+            Input::Sidebar(Event::Preset(preset)) => {
+                let cards = self.cards.clone();
+                self.choose(|choices| choices.use_preset(preset, &cards));
+            }
             Input::Sidebar(Event::Open(Page::Picture)) => {
                 let cards = self.cards.clone();
                 // Their names are in a large file.
@@ -1203,6 +1219,10 @@ fn find(paths: Vec<PathBuf>) -> Found {
     found
 }
 
+fn settings_path() -> PathBuf {
+    big_os_kit::settings::config_home().join("big-video-converter/settings.json")
+}
+
 /// The drives there are, with the room left in each.
 fn drives() -> Vec<(PathBuf, Option<u64>)> {
     let with_room = |drive: PathBuf| {
@@ -1218,10 +1238,11 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use big_gtk_kit::widget_tree::descendants;
-    use big_media_convert::{Cancel, Crop, Cut, Encoder, Turn, VideoSource};
+    use big_media_convert::{Cancel, Crop, Cut, Encoder, PictureCodec, Turn, VideoSource};
     use relm4::{ComponentController, Controller};
 
     use super::*;
+    use crate::choices::Mode;
     use crate::controls::Change;
 
     /// A window whose videos the processor encodes. The tests of a session
@@ -1406,6 +1427,47 @@ mod tests {
         window.emit(Input::Sidebar(Event::Change(other)));
         wait(&window, "field", |_| entry.text() == "-threads 1");
         assert!(!entry.has_css_class("error"));
+    }
+
+    /// From its card to the choices, and to the next start.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn a_preset_is_used_until_a_mode_is_chosen() {
+        let folder = presets::folder();
+        std::fs::create_dir_all(&folder).expect("folder");
+        let window = open_window();
+        window.emit(Input::Sidebar(Event::Open(Page::Presets)));
+        let root = window.widget().clone();
+        let cards = || {
+            let dialog = root.visible_dialog();
+            let widgets = dialog.iter().flat_map(descendants);
+            let cards = widgets.filter_map(|widget| widget.downcast::<gtk::FlowBoxChild>().ok());
+            cards.collect::<Vec<_>>()
+        };
+        wait(&window, "cards", |_| !cards().is_empty());
+        let bundled = cards().len();
+        let text = "[preset]\nname = \"Mine\"\n[video]\ncodec = \"h265\"";
+        let own = presets::save(&folder, text, None).expect("saved");
+        // The folder is watched, and one's own go first.
+        wait(&window, "its card", |_| cards().len() > bundled);
+        cards()[0].activate();
+        let used = |window: &Window| window.choices.preset.as_ref().map(|used| used.id.clone());
+        wait(&window, "use", |window| used(window).is_some());
+        assert_eq!(used(&window.model()), Some(own.id.clone()));
+        assert_eq!(window.model().choices.codec, Some(PictureCodec::Hevc));
+        wait(&window, "closing", |_| root.visible_dialog().is_none());
+
+        let saved = || std::fs::read_to_string(settings_path()).unwrap_or_default();
+        wait(&window, "saving", |_| {
+            saved().contains(&format!("\"{PRESET}\": \"{}\"", own.id))
+        });
+        let next = Window::builder().launch(()).detach();
+        assert_eq!(used(&next.model()), Some(own.id.clone()));
+        std::fs::remove_file(own.file.expect("its file")).expect("removed");
+        let mode = Change::new(|choices| choices.set_mode(Mode::Universal));
+        window.emit(Input::Sidebar(Event::Change(mode)));
+        wait(&window, "release", |window| used(window).is_none());
+        assert_eq!(window.model().choices.codec, Some(PictureCodec::H264));
     }
 
     /// As the player hands it over.

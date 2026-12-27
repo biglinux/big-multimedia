@@ -1,6 +1,8 @@
 //! What formats, codecs and sizes are called on screen.
 
-use big_media_convert::{Fitting, PictureCodec, Quality, SoundCodec, Speed, VideoFormat};
+use big_media_convert::{
+    Fitting, FrameRate, PictureCodec, Quality, SoundCodec, Speed, VideoFormat,
+};
 use big_media_data::i18n::{i18n, ni18n};
 use big_relm4_components::text::file_size;
 
@@ -64,8 +66,17 @@ pub fn speed(speed: Speed) -> String {
     }
 }
 
-pub fn rate(rate: u32) -> String {
-    i18n("{count} fps").replace("{count}", &rate.to_string())
+pub fn rate(rate: FrameRate) -> String {
+    i18n("{count} fps").replace("{count}", &rate_number(rate))
+}
+
+/// "30", or "23.976" for 24000 / 1001.
+pub fn rate_number(rate: FrameRate) -> String {
+    let number = format!("{:.3}", rate.per_second());
+    number
+        .trim_end_matches('0')
+        .trim_end_matches('.')
+        .to_owned()
 }
 
 /// How a video is made to fit in the largest file wanted.

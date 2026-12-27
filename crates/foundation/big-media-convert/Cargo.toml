@@ -23,6 +23,8 @@ serde.workspace = true
 serde_json.workspace = true
 # Parts of a long edit, beside the output.
 tempfile = "3"
+# Presets, as people share them.
+toml = "1"
 
 [lints]
 workspace = true

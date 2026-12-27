@@ -32,3 +32,18 @@
 .queue-foot {
     padding: 8px 12px;
 }
+
+.presets > flowboxchild {
+    padding: 0;
+    border-radius: 12px;
+}
+
+.presets .card {
+    padding: 12px;
+}
+
+.chip {
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background-color: alpha(currentColor, 0.08);
+}

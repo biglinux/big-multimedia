@@ -13,14 +13,13 @@ use big_media_convert::FfmpegOptions;
 use big_media_data::i18n::i18n;
 use big_os_kit::file_io::read_bounded;
 use big_os_kit::storage::atomic_save_document;
-use big_relm4_components::feedback::announce::announce;
-use big_relm4_components::feedback::confirm::confirm_destructive;
 use big_relm4_components::feedback::field_error::FieldError;
 use gtk::glib;
 
 use crate::choices::Choices;
 use crate::controls::{Change, Controls, column, explained, explained_wide, line};
 use crate::exchange::{self, Imported};
+use crate::pages::{say, told, trusted, window_of};
 use crate::sidebar::Event;
 
 /// How long typing rests before what is wrong is said.
@@ -39,11 +38,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, emit: impl Fn(Event) + 
         &column(&[entry.upcast_ref(), problem.line().upcast_ref()]),
     ));
 
-    let told = gtk::Label::builder()
-        .wrap(true)
-        .xalign(0.0)
-        .visible(false)
-        .build();
+    let told = told();
     let export = gtk::Button::with_label(&i18n("Export…"));
     let import = gtk::Button::with_label(&i18n("Import…"));
     let shown = Rc::new(RefCell::new(Choices::default()));
@@ -131,19 +126,6 @@ fn options(
     (entry, problem)
 }
 
-fn window_of(button: &gtk::Button) -> Option<gtk::Window> {
-    button.root().and_downcast()
-}
-
-/// Said under the buttons that were pressed.
-fn say(told: &glib::WeakRef<gtk::Label>, text: &str) {
-    if let Some(told) = told.upgrade() {
-        told.set_label(text);
-        told.set_visible(true);
-        announce(&told, text, gtk::AccessibleAnnouncementPriority::Medium);
-    }
-}
-
 fn kind_of_file() -> String {
     i18n("Settings files (*.json)")
 }
@@ -214,29 +196,14 @@ fn take(
     emit: impl Fn(Event) + 'static,
 ) {
     let reaching = imported.reaching_out();
-    let accept = move || {
+    let heading = i18n("These settings can read or write files");
+    let body = i18n(
+        "They have FFmpeg settings that can open, create or overwrite files on this computer, or reach the network:\n\n{settings}\n\nImport them only if you trust where they came from.",
+    );
+    trusted(window, &heading, &body, &reaching, move || {
         emit(Event::Change(Change::new(move |choices| {
             imported.apply(choices);
         })));
         say(&told, &i18n("Settings imported"));
-    };
-    if reaching.is_empty() {
-        accept();
-        return;
-    }
-    let body = i18n(
-        "They have FFmpeg settings that can open, create or overwrite files on this computer, or reach the network:\n\n{settings}\n\nImport them only if you trust where they came from.",
-    );
-    confirm_destructive(
-        window,
-        &i18n("These settings can read or write files"),
-        &body.replace("{settings}", &reaching.join("\n")),
-        &i18n("Import Anyway"),
-        &i18n("Cancel"),
-        move |is_sure| {
-            if is_sure {
-                accept();
-            }
-        },
-    );
+    });
 }

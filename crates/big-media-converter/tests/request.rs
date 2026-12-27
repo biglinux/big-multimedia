@@ -4,6 +4,7 @@
 #![cfg(test)]
 #![cfg(not(miri))]
 
+use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::PermissionsExt;
@@ -136,6 +137,7 @@ fn a_skipped_video_stops_no_other() {
         folder: None,
         limit: None,
         options: FfmpegOptions::default(),
+        encoder_options: BTreeMap::new(),
     };
     let entry = |name| VideoEntry::new(video(name), output.clone());
     let mut job = VideoJob {

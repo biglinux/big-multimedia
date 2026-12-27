@@ -28,6 +28,15 @@ target/debug/big-video-converter-gui ~/Videos/holiday.mkv
 converter it replaces. Keys this program does not know are kept, and a file it
 cannot read is set aside as `settings.invalid.json`.
 
+## Presets
+
+A preset is a TOML file with choices for new videos; what it does not say stays
+as chosen. Those of the program are in [`presets/`](presets), and a person's own
+in `~/.config/big-video-converter/presets`, in the format of the Python
+converter: its presets work here. A file there takes the place of the program's
+with the same name. [`presets/assistant.txt`](presets/assistant.txt) is what the
+window gives a person to ask an AI assistant for one, and lists every key.
+
 ## Validate a change
 
 ```sh

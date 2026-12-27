@@ -13,13 +13,14 @@ mod options;
 mod outlook;
 mod parts;
 mod picture;
+mod preset;
 mod queue;
 mod sound;
 mod source;
 mod streams;
 mod subtitles;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
@@ -28,6 +29,7 @@ pub use card::{CardMaker, VideoCard, video_cards};
 pub use look::{Look, PictureEffect};
 pub use options::FfmpegOptions;
 pub use outlook::{NewPicture, Outlook};
+pub use preset::{About, Preset, PresetAudio, PresetVideo, preset_text, renamed_preset};
 pub use queue::{ConvertedVideo, EncodedBy, convert_videos, remove_sources};
 pub use source::{SubtitleTrack, VideoSource};
 
@@ -160,6 +162,9 @@ pub struct VideoOutput {
     pub limit: Option<SizeLimit>,
     /// More for FFmpeg. They win over all of the above but the size.
     pub options: FfmpegOptions,
+    /// More for one encoder of the picture, by its name in FFmpeg. They win over
+    /// the options for all.
+    pub encoder_options: BTreeMap<String, FfmpegOptions>,
 }
 
 impl VideoOutput {
@@ -175,6 +180,12 @@ impl VideoOutput {
         };
         filters.extend(self.options.sound_filters());
         Ok(chain)
+    }
+
+    /// The options for the encoder `name` of the picture.
+    fn options_of(&self, name: &str) -> FfmpegOptions {
+        let own = self.encoder_options.get(name).cloned();
+        self.options.clone().then(own.unwrap_or_default())
     }
 
     /// Whether something runs over the sound before it is encoded.
@@ -314,6 +325,27 @@ pub struct FrameRate {
 }
 
 impl FrameRate {
+    /// `rate` frames per second, from 1 to 240. 23.976, 29.97 and 59.94 are
+    /// short for 1000 / 1001 of a whole rate.
+    #[must_use]
+    pub fn from_decimal(rate: f64) -> Option<Self> {
+        if !(1.0..=240.0).contains(&rate) {
+            return None;
+        }
+        let of = |frames: f64, seconds| Self {
+            frames: frames as u32,
+            seconds,
+        };
+        let television = (rate * 1.001).round();
+        Some(if rate.fract() == 0.0 {
+            of(rate, 1)
+        } else if (rate - television / 1.001).abs() < 0.005 {
+            of(television * 1000.0, 1001)
+        } else {
+            of((rate * 1000.0).round(), 1000)
+        })
+    }
+
     /// In frames.
     #[must_use]
     pub fn per_second(self) -> f64 {

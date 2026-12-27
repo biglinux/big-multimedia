@@ -1,11 +1,11 @@
 //! How the picture is encoded.
 
 use big_gtk_kit::notice::{self, Kind};
-use big_media_convert::{Encoder, PictureCodec, VideoCard};
+use big_media_convert::{Encoder, FrameRate, PictureCodec, VideoCard};
 use big_media_data::i18n::i18n;
 use gtk::prelude::*;
 
-use crate::choices::{CODECS, Choices, FORMATS, QUALITIES, RATES, SPEEDS, parse_size};
+use crate::choices::{CODECS, Choices, FORMATS, QUALITIES, RATES, SPEEDS, parse_rate, parse_size};
 use crate::controls::{Bound, Controls, Typed, column, explained};
 use crate::names;
 
@@ -101,7 +101,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
         Bound {
             name: title.clone(),
             get: |choices| choices.quality,
-            set: |choices, quality| choices.quality = quality,
+            set: Choices::set_quality,
         },
         QUALITIES
             .iter()
@@ -125,20 +125,26 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
 
     let title = i18n("Frame Rate");
     let mut rates = vec![(None, i18n("Original (no change)"))];
-    rates.extend(RATES.iter().map(|rate| {
-        let name = match rate {
+    rates.extend(RATES.iter().map(|&frames| {
+        let rate = FrameRate { frames, seconds: 1 };
+        let name = match frames {
             24 => i18n("24 fps (cinema)"),
-            _ => names::rate(*rate),
+            _ => names::rate(rate),
         };
-        (Some(*rate), name)
+        (Some(rate), name)
     }));
-    let rate = controls.choice(
+    let (list, field) = controls.choice_or_typed(
         Bound {
             name: title.clone(),
             get: |choices| choices.rate,
             set: |choices, rate| choices.rate = rate,
         },
         rates,
+        Typed {
+            example: "23.976",
+            parse: |text| parse_rate(text).map(Some),
+            write: |rate| rate.map_or_else(String::new, names::rate_number),
+        },
     );
     let card = explained(
         "frame_rate",
@@ -146,7 +152,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
         &i18n(
             "Fewer frames per second make a smaller file. More frames are blended from their neighbors: smoother, with a faint trail on fast movement.",
         ),
-        &rate,
+        &column(&[list.upcast_ref(), field.upcast_ref()]),
     );
     controls.enable(&card, is_encoded);
     content.append(&card);

@@ -1,6 +1,8 @@
 //! What the person chose, under the keys of the program before this one.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_audio_effects::noise_reduction::NoiseModel;
@@ -11,6 +13,10 @@ use big_media_convert::{
     SoundEncoding, Speed, Subtitles, VideoCard, VideoFormat, VideoOutput,
 };
 
+use crate::presets::Listed;
+
+/// The key of the preset in use, by its id.
+pub const PRESET: &str = "active-preset";
 /// The key of [`Choices::options`].
 pub const OPTIONS: &str = "additional-options";
 /// The gains the equalizer's sliders reach, in dB.
@@ -59,6 +65,18 @@ pub const SOUND_CODECS: [(SoundCodec, &str); 3] = [
     (SoundCodec::Opus, "opus"),
     (SoundCodec::Ac3, "ac3"),
 ];
+/// The formats of [`FORMATS`] as presets name them.
+const FORMAT_NAMES: [(VideoFormat, &str); 4] = [
+    (VideoFormat::Mp4, "mp4"),
+    (VideoFormat::Mkv, "mkv"),
+    (VideoFormat::Mov, "mov"),
+    (VideoFormat::Webm, "webm"),
+];
+const SOUND_USES: [(SoundUse, &str); 3] = [
+    (SoundUse::Copied, "copy"),
+    (SoundUse::Encoded, "reencode"),
+    (SoundUse::None, "none"),
+];
 const SUBTITLES: [(Subtitles, &str); 3] = [
     (Subtitles::Beside, "extract"),
     (Subtitles::Inside, "embedded"),
@@ -76,7 +94,7 @@ const MAKERS: [(CardMaker, &str); 3] = [
 ];
 /// In kbit/s, as offered for each sound track.
 pub const SOUND_BITRATES: [u32; 5] = [96, 128, 192, 256, 320];
-/// In frames per second.
+/// Whole frames per second, as offered.
 pub const RATES: [u32; 6] = [60, 50, 30, 25, 24, 15];
 
 /// A place videos are sent to, which takes files up to a size.
@@ -199,8 +217,7 @@ pub struct Choices {
     pub speed: Speed,
     /// Width and height of the box the picture has to fit in.
     pub size: Option<(u32, u32)>,
-    /// In frames per second.
-    pub rate: Option<u32>,
+    pub rate: Option<FrameRate>,
     pub encoder: Encoder,
     /// The processor decodes, whatever encodes.
     pub is_decoded_apart: bool,
@@ -232,6 +249,9 @@ pub struct Choices {
     pub standard_volume: bool,
     /// More for FFmpeg.
     pub options: FfmpegOptions,
+    /// The preset in use, until the picture is chosen to be another. What it
+    /// has for FFmpeg goes before [`Self::options`].
+    pub preset: Option<Rc<Listed>>,
     pub window_size: (i32, i32),
     pub is_maximized: bool,
 }
@@ -251,6 +271,29 @@ fn named<T: Clone, const COUNT: usize>(names: &[(T, &str); COUNT], name: &str) -
 fn name_of<T: PartialEq>(names: &[(T, &'static str)], value: &T) -> &'static str {
     let found = names.iter().find(|(other, _)| other == value);
     found.map_or("", |(_, name)| name)
+}
+
+/// A speed by its name in the file.
+fn speed(name: &str) -> Speed {
+    match name {
+        // These encoded as the usual one or quicker, which it is now.
+        "ultrafast" | "veryfast" | "faster" => SPEEDS[0].0,
+        name => named(&SPEEDS, name),
+    }
+}
+
+/// The largest file a place takes, by the name of the place in the file.
+fn place(name: &str) -> Limit {
+    let found = TARGETS.iter().find(|target| target.key == name);
+    found.map_or(Limit::None, Limit::Place)
+}
+
+fn channels(count: u32) -> Option<Channels> {
+    match count {
+        1 => Some(Channels::Mono),
+        2 => Some(Channels::Stereo),
+        _ => None,
+    }
 }
 
 /// What encodes, as the file names it: the maker of a card and its place among
@@ -281,9 +324,23 @@ pub fn parse_size(text: &str) -> Option<(u32, u32)> {
     Some((side(width)?, side(height)?))
 }
 
+/// The frames per second in `text`, such as `23.976`, or the fraction of them
+/// the file has.
+#[must_use]
+pub fn parse_rate(text: &str) -> Option<FrameRate> {
+    let Some((frames, seconds)) = text.split_once('/') else {
+        return FrameRate::from_decimal(text.trim().replace(',', ".").parse().ok()?);
+    };
+    let rate = FrameRate {
+        frames: frames.parse().ok()?,
+        seconds: seconds.parse().ok()?,
+    };
+    (1.0..=240.0).contains(&rate.per_second()).then_some(rate)
+}
+
 impl Choices {
-    /// The choices in `values`, the first ones where there are none. `cards`
-    /// are those of this computer.
+    /// The choices in `values`, the first ones where there are none, without
+    /// the preset in use. `cards` are those of this computer.
     #[must_use]
     pub fn read(values: &Values, cards: &[VideoCard]) -> Self {
         let number = |key, range| settings_file::number(values, key, range);
@@ -300,11 +357,6 @@ impl Choices {
             "copy" => None,
             _ if is_on("force-copy-video") => None,
             name => Some(named(&CODECS, name)),
-        };
-        // These four encoded as the usual one or quicker, which it is now.
-        let speed = match saved("preset") {
-            "ultrafast" | "veryfast" | "faster" => "default",
-            name => name,
         };
         let model = number("noise-model", 0.0..=1.0).unwrap_or(0.0) as usize;
         let (noise_model, full) = NOISE_MODELS[model];
@@ -325,34 +377,23 @@ impl Choices {
             codec,
             is_large_in_hevc: is_on("uhd-h265"),
             quality: named(&QUALITIES, saved("video-quality")),
-            speed: named(&SPEEDS, speed),
+            speed: speed(saved("preset")),
             size: parse_size(saved("video-resolution")),
-            rate: saved("video-fps")
-                .parse()
-                .ok()
-                .filter(|rate| RATES.contains(rate)),
+            rate: parse_rate(saved("video-fps")),
             encoder: encoder(
                 saved("gpu"),
                 number("gpu-device-index", 0.0..=255.0).unwrap_or(0.0) as usize,
                 cards,
             ),
             is_decoded_apart: is_on("gpu-partial"),
-            sound: match saved("audio-handling") {
-                "reencode" => SoundUse::Encoded,
-                "none" => SoundUse::None,
-                _ => SoundUse::Copied,
-            },
+            sound: named(&SOUND_USES, saved("audio-handling")),
             sound_codec: named(&SOUND_CODECS, saved("audio-codec")),
             sound_bitrate: saved("audio-bitrate")
                 .trim_end_matches('k')
                 .parse()
                 .ok()
                 .filter(|bitrate| (8..=1536).contains(bitrate)),
-            channels: match saved("audio-channels") {
-                "1" => Some(Channels::Mono),
-                "2" => Some(Channels::Stereo),
-                _ => None,
-            },
+            channels: saved("audio-channels").parse().ok().and_then(channels),
             subtitles: match saved("subtitle-extract") {
                 "" => Subtitles::Inside,
                 name => named(&SUBTITLES, name),
@@ -360,10 +401,7 @@ impl Choices {
             only_subtitles: is_on("only-extract-subtitles"),
             limit: match saved("size-target") {
                 "custom" => Limit::Custom,
-                name => TARGETS
-                    .iter()
-                    .find(|target| target.key == name)
-                    .map_or(Limit::None, Limit::Place),
+                name => place(name),
             },
             custom_megabytes: number("size-target-mb", 1.0..=1_000_000.0).unwrap_or(50.0),
             fitting: named(&FITTINGS, saved("size-strategy")),
@@ -385,6 +423,7 @@ impl Choices {
             },
             standard_volume: is_on("normalize-enabled"),
             options: FfmpegOptions::parse(saved(OPTIONS)).unwrap_or_default(),
+            preset: None,
             window_size: (
                 size("window-width", 320.0, 1100),
                 size("window-height", 240.0, 720),
@@ -399,8 +438,10 @@ impl Choices {
     pub fn write(&self, values: &mut Values, cards: &[VideoCard]) {
         let folder = self.folder.as_deref().map(Path::to_string_lossy);
         let size = self.size.map(|(width, height)| format!("{width}x{height}"));
-        let text =
-            |number: Option<u32>| number.map_or_else(String::new, |number| number.to_string());
+        let rate = self.rate.map(|rate| match rate.seconds {
+            1 => rate.frames.to_string(),
+            seconds => format!("{}/{seconds}", rate.frames),
+        });
         let format = FORMATS.iter().position(|format| *format == self.format);
         let place = match &self.encoder {
             Encoder::Card(node) => cards.iter().position(|card| card.node == *node),
@@ -412,7 +453,8 @@ impl Choices {
             None => "auto",
         };
         let bitrate = self.sound_bitrate.map(|bitrate| format!("{bitrate}k"));
-        let channels = self.channels.map(|channels| channels as u32);
+        let channels = self.channels.map(|channels| (channels as u32).to_string());
+        let preset = self.preset.as_ref().map(|preset| preset.id.clone());
         let limit = match self.limit {
             Limit::None => "",
             Limit::Place(target) => target.key,
@@ -440,25 +482,17 @@ impl Choices {
             ("video-quality", name_of(&QUALITIES, &self.quality).into()),
             ("preset", name_of(&SPEEDS, &self.speed).into()),
             ("video-resolution", size.unwrap_or_default().into()),
-            ("video-fps", text(self.rate).into()),
+            ("video-fps", rate.unwrap_or_default().into()),
             ("gpu", gpu.into()),
             ("gpu-device-index", place.unwrap_or(0).into()),
             ("gpu-partial", self.is_decoded_apart.into()),
-            (
-                "audio-handling",
-                match self.sound {
-                    SoundUse::Copied => "copy",
-                    SoundUse::Encoded => "reencode",
-                    SoundUse::None => "none",
-                }
-                .into(),
-            ),
+            ("audio-handling", name_of(&SOUND_USES, &self.sound).into()),
             (
                 "audio-codec",
                 name_of(&SOUND_CODECS, &self.sound_codec).into(),
             ),
             ("audio-bitrate", bitrate.unwrap_or_default().into()),
-            ("audio-channels", text(channels).into()),
+            ("audio-channels", channels.unwrap_or_default().into()),
             (
                 "subtitle-extract",
                 name_of(&SUBTITLES, &self.subtitles).into(),
@@ -482,6 +516,7 @@ impl Choices {
             ("eq-bands", gains.join(",").into()),
             ("normalize-enabled", self.standard_volume.into()),
             (OPTIONS, self.options.to_string().into()),
+            (PRESET, preset.unwrap_or_default().into()),
             ("window-width", self.window_size.0.into()),
             ("window-height", self.window_size.1.into()),
             ("window-maximized", self.is_maximized.into()),
@@ -494,9 +529,12 @@ impl Choices {
         }
     }
 
-    /// The usual way these choices are, when they are one.
+    /// The usual way these choices are, when they are one and no preset's.
     #[must_use]
     pub fn mode(&self) -> Option<Mode> {
+        if self.preset.is_some() {
+            return None;
+        }
         let (mode, _) = MODES.iter().find(|(_, codec)| *codec == self.codec)?;
         (*mode == Mode::FastCopy || self.quality == QUALITIES[0].0).then_some(*mode)
     }
@@ -509,11 +547,71 @@ impl Choices {
         if mode != Mode::FastCopy {
             self.quality = QUALITIES[0].0;
         }
+        self.preset = None;
+    }
+
+    /// Encode the picture with this `quality`.
+    pub fn set_quality(&mut self, quality: Quality) {
+        if self.quality != quality {
+            self.quality = quality;
+            self.preset = None;
+        }
+    }
+
+    /// Choose what the preset `used` says, and leave the rest. `cards` are those
+    /// of this computer.
+    pub fn use_preset(&mut self, used: Rc<Listed>, cards: &[VideoCard]) {
+        let preset = &used.preset;
+        let (video, audio) = (&preset.video, &preset.audio);
+        let is_copy = video.codec.as_deref() == Some("copy");
+        self.size = video.resolution.as_deref().and_then(parse_size);
+        self.rate = preset.rate();
+        if is_copy {
+            (self.size, self.rate) = (None, None);
+        }
+        if let Some(name) = &video.quality {
+            self.quality = named(&QUALITIES, name);
+        }
+        if let Some(name) = &video.speed {
+            self.speed = speed(name);
+        }
+        if let Some(name) = &video.gpu {
+            self.encoder = encoder(name, 0, cards);
+        }
+        if let Some(name) = &audio.mode {
+            self.sound = named(&SOUND_USES, name);
+        }
+        if let Some(name) = &audio.codec {
+            self.sound_codec = named(&SOUND_CODECS, name);
+        }
+        if let Some(count) = audio.channels {
+            self.channels = channels(count);
+        }
+        self.sound_bitrate = preset.kilobits().or(self.sound_bitrate);
+        self.standard_volume = audio.normalize.unwrap_or(self.standard_volume);
+        if let Some(name) = preset.subtitles() {
+            self.subtitles = named(&SUBTITLES, name);
+        }
+        self.limit = preset.target().map_or(Limit::None, place);
+        self.set_format(
+            preset
+                .format()
+                .map_or(self.format, |name| named(&FORMAT_NAMES, name)),
+        );
+        // Last, for a format that does not take it gives way.
+        if let Some(name) = &video.codec {
+            self.set_codec((!is_copy).then(|| named(&CODECS, name)));
+        }
+        self.preset = Some(used);
     }
 
     /// Encode the picture to `codec`, or copy it, in a format that takes it.
     pub fn set_codec(&mut self, codec: Option<PictureCodec>) {
+        if self.codec == codec {
+            return;
+        }
         self.codec = codec;
+        self.preset = None;
         if let Some(codec) = codec
             && !self.format.takes(codec)
         {
@@ -540,6 +638,7 @@ impl Choices {
                 .iter()
                 .map(|(codec, _)| *codec)
                 .find(|codec| format.takes(*codec));
+            self.preset = None;
         }
     }
 
@@ -599,10 +698,10 @@ impl Choices {
                 fit: self
                     .size
                     .map(|(width, height)| (width.max(height), width.min(height))),
-                rate: self.rate.map(|frames| FrameRate { frames, seconds: 1 }),
+                rate: self.rate,
             }),
         };
-        VideoOutput {
+        let mut output = VideoOutput {
             format: self.format,
             picture,
             encoder: self.encoder.clone(),
@@ -628,7 +727,12 @@ impl Choices {
                 fitting: self.fitting,
             }),
             options: self.options.clone(),
+            encoder_options: BTreeMap::new(),
+        };
+        if let Some(used) = &self.preset {
+            used.preset.add_to(&mut output);
         }
+        output
     }
 
     /// What becomes of a source once all of it is converted.
@@ -748,7 +852,7 @@ mod tests {
         let software = Choices {
             encoder: Encoder::Processor,
             size: Some((1280, 720)),
-            rate: Some(30),
+            rate: parse_rate("29.97"),
             sound: SoundUse::Encoded,
             sound_bitrate: Some(128),
             only_subtitles: true,
@@ -758,10 +862,10 @@ mod tests {
         };
         for choices in [Choices::default(), changed, software] {
             let mut values = Values::new();
-            values.insert("active-preset".to_owned(), "x".into());
+            values.insert("of-tomorrow".to_owned(), "x".into());
             choices.write(&mut values, &cards());
             assert_eq!(Choices::read(&values, &cards()), choices);
-            assert_eq!(values["active-preset"], "x");
+            assert_eq!(values["of-tomorrow"], "x");
         }
     }
 

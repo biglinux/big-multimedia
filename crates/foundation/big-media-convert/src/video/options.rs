@@ -367,6 +367,12 @@ impl FfmpegOptions {
         words(text)?.try_into()
     }
 
+    /// The names a person may write, without the `:v` or `:a` some need.
+    pub fn names() -> impl Iterator<Item = &'static str> {
+        let given = USES.iter().filter(|(used, _)| *used != Use::Chosen);
+        given.flat_map(|(_, names)| names.iter().copied())
+    }
+
     /// Whether there is none.
     #[must_use]
     pub fn is_empty(&self) -> bool {
@@ -378,6 +384,26 @@ impl FfmpegOptions {
     pub fn then(mut self, others: Self) -> Self {
         self.0.extend(others.0);
         self
+    }
+
+    /// The option `name` for the picture or the sound.
+    pub(super) fn one(name: &str, value: &str) -> Result<Self> {
+        vec![name.to_owned(), value.to_owned()].try_into()
+    }
+
+    /// Without those that `others` choose, too.
+    pub(super) fn without(mut self, others: &Self) -> Self {
+        let is_theirs = |given: &Given| others.0.iter().any(|other| other.name == given.name);
+        self.0.retain(|given| !is_theirs(given));
+        self
+    }
+
+    /// Whether all of them are for the encoder of a picture.
+    pub(super) fn is_for_encoder(&self) -> bool {
+        let is_for = |given: &Given| {
+            matches!(given.used, Use::Picture | Use::Bits) && given.name != "-filter"
+        };
+        self.0.iter().all(is_for)
     }
 
     /// Whether they choose a stretch of the video.
@@ -452,11 +478,12 @@ impl FfmpegOptions {
     pub(super) fn add_picture(&self, options: &mut Vec<String>, is_set: bool) {
         let has = |name: &str| self.0.iter().any(|given| given.name == name);
         let has_bits = !is_set && (has("-b") || has("-qp"));
+        // H.264 has a profile for each arrangement of the pixels.
+        let is_usual = matches!(self.pixels(), None | Some("yuv420p" | "nv12"));
         let pairs = options.as_chunks::<2>().0.iter();
         *options = pairs
             .filter(|[name, value]| match name.as_str() {
-                // It is that of one arrangement of the pixels.
-                "-profile:v:0" => value != "high" || !has("-pix_fmt"),
+                "-profile:v:0" => value != "high" || is_usual,
                 name => !has_bits || !QUALITIES.contains(&name),
             })
             .flatten()

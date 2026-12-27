@@ -13,6 +13,7 @@ mod names;
 mod originals;
 mod pages;
 mod plan;
+mod presets;
 mod queue;
 mod queue_view;
 mod sidebar;

@@ -73,13 +73,16 @@ crates/big-video-converter/src/exchange.rs
 crates/big-video-converter/src/layout.rs
 crates/big-video-converter/src/names.rs
 crates/big-video-converter/src/originals.rs
+crates/big-video-converter/src/pages/assistant.rs
 crates/big-video-converter/src/pages/effects.rs
 crates/big-video-converter/src/pages/extra.rs
 crates/big-video-converter/src/pages/mod.rs
 crates/big-video-converter/src/pages/picture.rs
+crates/big-video-converter/src/pages/presets.rs
 crates/big-video-converter/src/pages/size.rs
 crates/big-video-converter/src/pages/sound.rs
 crates/big-video-converter/src/plan.rs
+crates/big-video-converter/src/presets.rs
 crates/big-video-converter/src/queue_view.rs
 crates/big-video-converter/src/sidebar.rs
 crates/big-video-converter/src/window.rs
@@ -168,6 +171,7 @@ crates/foundation/big-media-convert/src/video/command.rs
 crates/foundation/big-media-convert/src/video/options.rs
 crates/foundation/big-media-convert/src/video/parts.rs
 crates/foundation/big-media-convert/src/video/picture.rs
+crates/foundation/big-media-convert/src/video/preset.rs
 crates/foundation/big-media-convert/src/video/queue.rs
 crates/foundation/big-media-convert/src/video/source.rs
 crates/foundation/big-media-convert/src/video/streams.rs

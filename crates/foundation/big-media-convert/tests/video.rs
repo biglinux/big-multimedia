@@ -6,16 +6,16 @@
 #![cfg(not(miri))]
 
 use std::cell::RefCell;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use big_media_convert::{
     Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, EncodedBy,
     Encoder, Error, FfmpegOptions, Fitting, FrameRate, Look, Loss, NewPicture, News, Originals,
-    Picture, PictureCodec, PictureEffect, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec,
-    SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput,
-    VideoSource, convert_videos, remove_sources,
+    Picture, PictureCodec, PictureEffect, PictureEncoding, Preset, Quality, SizeLimit, Sound,
+    SoundCodec, SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat, VideoJob,
+    VideoOutput, VideoSource, convert_videos, remove_sources,
 };
 use serde_json::Value;
 
@@ -154,6 +154,7 @@ fn job(path: &Path, format: VideoFormat, picture: Picture) -> VideoJob {
         folder: None,
         limit: None,
         options: FfmpegOptions::default(),
+        encoder_options: BTreeMap::new(),
     };
     VideoJob {
         entries: vec![VideoEntry::new(path.to_owned(), output)],
@@ -492,6 +493,59 @@ fn additional_options_reach_what_they_are_for() {
     let bare = with("-map_metadata -1", &|output| output.picture = Picture::Kept);
     let tags = probe(&bare.outputs[0])["format"]["tags"].clone();
     assert!(tags["major_brand"].is_string() && tags["title"].is_null());
+}
+
+/// The options for an encoder win over those for all, and those typed win over
+/// both.
+#[test]
+fn a_preset_reaches_the_encoder() {
+    let folder = tempfile::tempdir().unwrap();
+    let with_sound = [&["-f", "lavfi", "-i", "sine=d=2"], &H264[..]].concat();
+    let path = quarters(folder.path(), "plain.mp4", (160, 120), 2.0, &with_sound);
+    let preset = Preset::parse(
+        r#"
+        [preset]
+        name = "Old phones"
+        [video]
+        pixel_format = "yuv422p"
+        [audio]
+        sample_rate = 22050
+        [ffmpeg]
+        output_options = "-g 10 -bf 0"
+        [encoder.libx264]
+        args = ["-profile:v", "high422", "-level:v", "5.1", "-bf", "3", "-crf", "20"]
+        [encoder.libx265]
+        args = ["-preset", "nonsense"]
+    "#,
+    )
+    .unwrap();
+    let mut job = job(
+        &path,
+        VideoFormat::Mp4,
+        Picture::Encoded(encoded(PictureCodec::H264)),
+    );
+    let output = &mut job.entries[0].output;
+    output.sound = Sound::Encoded(SoundEncoding {
+        codec: SoundCodec::Aac,
+        bitrate: None,
+        channels: None,
+    });
+    output.options = FfmpegOptions::parse("-crf 40").unwrap();
+    preset.add_to(output);
+    let made = converted(&job);
+    let report = probe(&made.outputs[0]);
+    let picture = &tracks(&report, "video")[0];
+    assert_eq!(picture["profile"], "High 4:2:2");
+    assert_eq!(
+        (&picture["level"], &picture["pix_fmt"]),
+        (&51.into(), &"yuv422p".into())
+    );
+    assert!(picture["has_b_frames"].as_i64() > Some(0), "of the encoder");
+    assert_eq!(tracks(&report, "audio")[0]["sample_rate"], "22050");
+    let file = std::fs::read(&made.outputs[0]).unwrap();
+    let has = |text: &str| file.windows(text.len()).any(|part| part == text.as_bytes());
+    assert!(has("keyint=10 ") && has("bframes=3 "));
+    assert!(has("crf=40.0"), "as typed");
 }
 
 /// Guards: recovery: the original outlives files that hold a small part of it.

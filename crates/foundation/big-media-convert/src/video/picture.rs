@@ -226,16 +226,17 @@ impl<'a> Drawing<'a> {
         } else {
             own
         };
+        let mut encoder = encoder(attempt, shape.size(), rate);
+        let options = entry.output.options_of(&encoder[1]);
+        options.add_picture(&mut encoder, attempt.bitrate.is_some());
         let mut drawing = Self {
             card: attempt.card,
             stays: false,
             turns_upright: None,
             watching: None,
             filters: String::new(),
-            encoder: encoder(attempt, shape.size(), rate),
+            encoder,
         };
-        let options = &entry.output.options;
-        options.add_picture(&mut drawing.encoder, attempt.bitrate.is_some());
         if let Some(card) = attempt.card
             && let Some(filters) = filters_in_card(track, entry, encoding, parts, shape, card)
         {
@@ -243,8 +244,16 @@ impl<'a> Drawing<'a> {
             drawing.turns_upright = (track.rotation != 0).then_some(track.index);
             drawing.filters = filters;
         } else {
-            (drawing.watching, drawing.filters) =
+            let (watching, mut filters) =
                 filters(track, entry, encoding, parts, shape, first, attempt.card);
+            if let Some(card) = attempt.card {
+                filters.extend(card.given());
+            } else {
+                let pixels = options.pixels().unwrap_or(pixels(encoding));
+                filters.push(format!("format={pixels}"));
+            }
+            drawing.watching = watching;
+            drawing.filters = filters.join(",");
         }
         Ok(drawing)
     }
@@ -328,7 +337,7 @@ fn colors(track: &PictureTrack, range: Range, size: (u32, u32)) -> Option<String
 }
 
 /// The filters of the run that only watches, if there is one, and those that
-/// make the picture. Fewer frames and fewer pixels come first, so that every
+/// make the picture, but for the last, which arranges its pixels. Fewer frames and fewer pixels come first, so that every
 /// filter after them has less to do. `rate` is that of the frames they get.
 fn filters(
     track: &PictureTrack,
@@ -338,7 +347,7 @@ fn filters(
     shape: Shape,
     rate: FrameRate,
     card: Option<&Card>,
-) -> (Option<String>, String) {
+) -> (Option<String>, Vec<String>) {
     let look = &entry.look;
     // The parts of a picture to steady are made one by one: no frame of one
     // reaches the next.
@@ -409,13 +418,7 @@ fn filters(
     filters.extend(direction(entry.turn, entry.is_mirrored).map(turned));
     filters.extend(more);
     filters.extend(entry.output.options.picture_filters());
-    if let Some(card) = card {
-        filters.extend(card.given());
-    } else {
-        let pixels = entry.output.options.pixels().unwrap_or(pixels);
-        filters.push(format!("format={pixels}"));
-    }
-    (watching, filters.join(","))
+    (watching, filters)
 }
 
 /// The run that writes to [`MOVES`] how what leaves `filters` moves.
