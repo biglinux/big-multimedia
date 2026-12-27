@@ -4,16 +4,16 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_converter_ui::{Choice, OptionCards, OptionRow, option_list};
+use big_converter_ui::{
+    Choice, OptionCards, OptionRow, PauseAct, PauseCard, PauseStage, option_list,
+};
 use big_gtk_kit::hover_card::CardEvent;
 use big_media_components::audio::labels::bitrate_kbps_label_from_bps;
 use big_media_convert::{Channels, Format};
-use big_media_data::i18n::{i18n, ni18n, pi18n};
+use big_media_data::i18n::{i18n, pi18n};
 use big_relm4_components::text::one_decimal;
 
 use crate::choices::{COMPRESSOR_STEPS, Choices, FORMATS, sample_rates};
-use crate::pause_card::{PauseAct, PauseCard, percent_label};
-use crate::pauses::Stage;
 
 /// A change made in the sidebar.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -42,10 +42,6 @@ pub enum Change {
     JoinsCuts(bool),
     /// All files become one.
     JoinsFiles(bool),
-    /// The least pause to remove, in seconds.
-    PauseLength(f64),
-    /// How clear a voice must be, from 1 to 5.
-    VoiceSensitivity(u8),
 }
 
 /// What the sidebar asks of the window.
@@ -130,7 +126,10 @@ impl Sidebar {
             &emit,
         );
 
-        let pauses = PauseCard::new(&emit);
+        let pauses = PauseCard::new({
+            let emit = Rc::clone(&emit);
+            move |act| emit(Event::Pauses(act))
+        });
 
         let mut rows = Vec::new();
         let mut carded = Vec::new();
@@ -376,22 +375,16 @@ impl Sidebar {
     }
 
     /// Show where the search for pauses stands, with its `choices`.
-    pub fn show_pauses(&self, choices: &Choices, stage: &Stage<'_>) {
-        self.pauses.show(choices, stage);
-        let value = match stage {
-            Stage::Searching(percent) => percent_label(*percent),
-            Stage::Failed(_) => i18n("Failed"),
-            Stage::Marked { parts, .. } => {
-                ni18n("{count} segment", "{count} segments", *parts as u64)
-                    .replace("{count}", &parts.to_string())
-            }
-            _ => i18n("Off"),
-        };
-        let unavailable = (*stage == Stage::NoFile).then(|| i18n("Add a file first."));
+    pub fn show_pauses(&self, choices: &Choices, stage: &PauseStage<'_>) {
+        self.pauses
+            .show(choices.pause_length, choices.voice_sensitivity, stage);
+        let value = stage.brief().unwrap_or_else(|| i18n("Off"));
+        let is_file_missing = matches!(stage, PauseStage::Nowhere(_));
+        let unavailable = is_file_missing.then(|| i18n("Add a file first."));
         self.row(Setting::Pauses)
             .show(0, &value, unavailable.as_deref());
         self.row(Setting::Pauses)
-            .mark_applied(matches!(stage, Stage::Marked { .. }));
+            .mark_applied(matches!(stage, PauseStage::Used { .. }));
     }
 
     fn show_cuts(&self, choices: &Choices, session: Session) {

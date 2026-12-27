@@ -3,9 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use big_converter_ui::{Kept, Sound};
 use big_media_convert::{AudioTrack, Cancel, Error, Peaks, peaks};
-
-use crate::kept::{Kept, Sound};
 
 /// Sounds kept, of up to 256 KiB each.
 const MOST_KEPT: usize = 16;
@@ -71,7 +70,7 @@ fn read(
     cancel: &Cancel,
     so_far: impl FnMut(Peaks),
 ) -> Result<Arc<Peaks>, Error> {
-    let sound = Sound::of(path, track.stream)?;
+    let sound = Sound::of(path, &track.stream.to_string())?;
     if let Some(peaks) = kept.find(&sound) {
         return Ok(peaks);
     }

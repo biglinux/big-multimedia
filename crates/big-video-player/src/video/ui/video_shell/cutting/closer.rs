@@ -42,15 +42,15 @@ pub(super) struct CloserView {
 
 /// The sound track to draw: a file and the track's place among its sounds.
 #[derive(Clone, Debug, PartialEq)]
-pub(super) struct SoundSource {
-    path: PathBuf,
-    track: usize,
+pub(in crate::video::ui) struct SoundSource {
+    pub(in crate::video::ui) path: PathBuf,
+    pub(in crate::video::ui) track: usize,
 }
 
 impl SoundSource {
     /// The sound of `file` that plays, or its first with the sound off, going
     /// by its `tracks`.
-    pub(super) fn playing(file: &Path, tracks: &[TrackMetadata]) -> Option<Self> {
+    pub(in crate::video::ui) fn playing(file: &Path, tracks: &[TrackMetadata]) -> Option<Self> {
         if !tracks.iter().any(|track| track.track_type == "audio") {
             return None;
         }

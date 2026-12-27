@@ -4,6 +4,7 @@
 use std::sync::Arc;
 
 use adw::prelude::*;
+use big_converter_ui::PauseCard;
 use big_gtk_kit::tooltip::icon_button;
 use big_media_components::preference_rows::use_language_decimals;
 use big_media_convert::{Brightness, Look};
@@ -18,12 +19,14 @@ use gtk::gdk;
 use super::Input;
 use super::crop::Seen;
 use super::crop_pane::CropPane;
+use super::pauses::Finder;
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::video::ui::filters::convertible_groups;
 use crate::video::ui::media_adjust::{
     VideoTransformState, build_hdr_section, build_picture_section,
 };
+use crate::video::ui::video_shell::cutting::CutAction;
 
 const LIST: &str = "list";
 const TOOL: &str = "tool";
@@ -35,10 +38,17 @@ pub(super) enum Tool {
     Colors,
     Effects,
     Sound,
+    Pauses,
 }
 
 impl Tool {
-    const ALL: [Self; 4] = [Self::Crop, Self::Colors, Self::Effects, Self::Sound];
+    const ALL: [Self; 5] = [
+        Self::Crop,
+        Self::Colors,
+        Self::Effects,
+        Self::Sound,
+        Self::Pauses,
+    ];
 
     fn title(self) -> String {
         match self {
@@ -46,6 +56,7 @@ impl Tool {
             Self::Colors => i18n("Colors"),
             Self::Effects => i18n("Effects"),
             Self::Sound => i18n("Sound"),
+            Self::Pauses => i18n("Find Pauses"),
         }
     }
 
@@ -68,6 +79,8 @@ impl Tool {
             }
             Self::Effects => look.is_steady || !look.effects.is_empty(),
             Self::Sound => edits.equalizer.is_some() || edits.sound_delay != 0.0,
+            // Told by the search for them.
+            Self::Pauses => return None,
         };
         is_changed.then(|| i18n("Changed"))
     }
@@ -84,7 +97,7 @@ pub(super) struct Side {
     length: gtk::Label,
     tools: gtk::ListBox,
     mirror: (adw::SwitchRow, gtk::glib::SignalHandlerId),
-    rows: [(Tool, adw::ActionRow); 4],
+    rows: [(Tool, adw::ActionRow); 5],
     open: Option<OpenTool>,
     input: relm4::Sender<Input>,
 }
@@ -97,6 +110,7 @@ pub(super) struct OpenTool {
     content: gtk::Widget,
     crop: Option<CropPane>,
     equalizer: Option<adw::ActionRow>,
+    pauses: Option<(PauseCard, [gtk::Button; 2])>,
 }
 
 /// What a tool starts from.
@@ -186,11 +200,26 @@ impl Side {
         mirror.block_signal(mirrored);
         mirror.set_active(edits.is_mirrored);
         mirror.unblock_signal(mirrored);
-        for (tool, row) in &self.rows {
+        for (tool, row) in self.rows.iter().filter(|(tool, _)| *tool != Tool::Pauses) {
             row.set_subtitle(&tool.changed(edits, seen).unwrap_or_default());
         }
         if let Some(row) = self.open.as_ref().and_then(|open| open.equalizer.as_ref()) {
             row.set_subtitle(&equalizer_text(edits));
+        }
+    }
+
+    /// Say where the search of `finder` for pauses stands.
+    pub(super) fn show_pauses(&self, finder: &Finder, leaving: &[(f64, f64)]) {
+        let stage = finder.stage(leaving);
+        if let Some((_, row)) = self.rows.iter().find(|(tool, _)| *tool == Tool::Pauses) {
+            row.set_subtitle(&stage.brief().unwrap_or_default());
+        }
+        let open = self.open.as_ref().and_then(|open| open.pauses.as_ref());
+        if let Some((card, beside)) = open {
+            card.show(finder.least, finder.sensitivity, &stage);
+            for button in beside {
+                button.set_sensitive(!leaving.is_empty());
+            }
         }
     }
 
@@ -211,6 +240,7 @@ impl Side {
             content: gtk::Box::default().upcast(),
             crop: None,
             equalizer: None,
+            pauses: None,
         };
         let mut foot = vec![compare_button(tool, &self.input).upcast::<gtk::Widget>()];
         let content = match tool {
@@ -247,11 +277,23 @@ impl Side {
                 open.equalizer = Some(equalizer);
                 column(&[list.upcast_ref()])
             }
+            Tool::Pauses => {
+                let card = PauseCard::new({
+                    let input = self.input.clone();
+                    move |act| _ = input.send(Input::Pauses(act))
+                });
+                let beside = neighbor_buttons(&self.input);
+                foot = beside.clone().map(Cast::upcast).to_vec();
+                let content = column(&[card.widget().upcast_ref()]);
+                open.pauses = Some((card, beside));
+                content
+            }
         };
         open.content = content.clone().upcast();
         let line = match tool {
             Tool::Crop => i18n("Drag the corners on the picture"),
             Tool::Colors | Tool::Effects | Tool::Sound => i18n("Only in this video"),
+            Tool::Pauses => i18n("They leave the new video"),
         };
         let (head, ..) = heads(&tool.title(), &line);
         let done = gtk::Button::builder()
@@ -316,6 +358,18 @@ fn compare_button(tool: Tool, input: &relm4::Sender<Input>) -> gtk::ToggleButton
     let input = input.clone();
     compare.connect_toggled(move |compare| _ = input.send(Input::Compare(compare.is_active())));
     compare
+}
+
+/// From one marked part to the next.
+fn neighbor_buttons(input: &relm4::Sender<Input>) -> [gtk::Button; 2] {
+    [(i18n("Previous Part"), false), (i18n("Next Part"), true)].map(|(name, forward)| {
+        let button = gtk::Button::with_label(&name);
+        let input = input.clone();
+        button.connect_clicked(move |_| {
+            let _ = input.send(Input::Cut(CutAction::Neighbor { forward }));
+        });
+        button
+    })
 }
 
 fn steady_group(edits: &Edits, input: &relm4::Sender<Input>) -> gtk::ListBox {

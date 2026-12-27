@@ -11,7 +11,7 @@ use std::rc::Rc;
 use big_media_convert::VideoCut;
 use gtk::prelude::*;
 
-mod closer;
+pub(in crate::video::ui) mod closer;
 mod edge_control;
 mod header;
 pub(in crate::video::ui) mod marking;
@@ -43,11 +43,19 @@ pub enum CutAction {
     /// Go on in edit mode, with these marks.
     OpenEditor,
 
-    /// A press on the strip: go there and choose the part under it.
-    Point(f64),
+    /// A press on the strip: go there and choose the part under it, or the
+    /// nearest one within `reach` seconds.
+    Point {
+        time: f64,
+        reach: f64,
+    },
     Seek(f64),
     /// This many seconds ahead, or back.
     SeekBy(f64),
+    /// Choose the marked part after this place, or before, and go there.
+    Neighbor {
+        forward: bool,
+    },
     TogglePlay,
     Frame {
         forward: bool,

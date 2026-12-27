@@ -1,8 +1,9 @@
 //! What changes in the sound.
 
 use big_audio_effects::noise_reduction::{NoiseModel, any_model_available};
+use big_media_components::audio::voice_detection::voice_level_names;
 use big_media_data::i18n::i18n;
-use big_media_runtime::audio_effects::{noise_model_choice, voice_level_names};
+use big_media_runtime::audio_effects::noise_model_choice;
 use gtk::prelude::*;
 
 use crate::choices::Choices;

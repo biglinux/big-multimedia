@@ -4,10 +4,8 @@
 mod app;
 mod choices;
 mod conversion_details;
-mod kept;
 mod layout;
 mod levels;
-mod pause_card;
 mod pauses;
 mod player_bar;
 mod preview;

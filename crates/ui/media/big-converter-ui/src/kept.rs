@@ -8,18 +8,22 @@ use std::time::SystemTime;
 #[derive(PartialEq)]
 pub struct Sound {
     path: PathBuf,
-    stream: u32,
+    stream: String,
     size: u64,
     modified: Option<SystemTime>,
 }
 
 impl Sound {
-    /// The sound `stream` of the file at `path`, as it is.
-    pub fn of(path: &Path, stream: u32) -> std::io::Result<Self> {
+    /// The sound `stream` of the file at `path`, by FFmpeg's name of it.
+    ///
+    /// # Errors
+    ///
+    /// The file cannot be read.
+    pub fn of(path: &Path, stream: &str) -> std::io::Result<Self> {
         let file = std::fs::metadata(path)?;
         Ok(Self {
             path: path.to_owned(),
-            stream,
+            stream: stream.to_owned(),
             size: file.len(),
             modified: file.modified().ok(),
         })
@@ -34,6 +38,7 @@ pub struct Kept<Key, Found> {
 
 impl<Key: PartialEq, Found> Kept<Key, Found> {
     /// Room for `most` findings.
+    #[must_use]
     pub fn new(most: usize) -> Self {
         Self {
             found: Mutex::default(),

@@ -8,8 +8,8 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
+use big_media_components::audio::voice_detection::{voice_detection_controls, voice_level_names};
 use big_media_components::time::{parse_playback_time, playback_time};
-use big_media_runtime::audio_effects::{voice_detection_controls, voice_level_names};
 use big_player_ui::cut_list::Cut;
 
 use super::EditAction;

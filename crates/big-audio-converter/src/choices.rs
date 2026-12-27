@@ -4,12 +4,11 @@ use std::path::{Path, PathBuf};
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_audio_effects::noise_reduction::NoiseModel;
+use big_converter_ui::PAUSE_LENGTHS;
 use big_converter_ui::settings_file::{self, Values};
 use big_media_convert::{
     BITRATES, Channels, CutUse, Cuts, Effects, Entry, Format, Job, Noise, Originals, Output,
 };
-
-use crate::pauses::LENGTHS;
 
 /// How far each step of Lift Quiet Parts goes; the first is off.
 pub const COMPRESSOR_STEPS: [f64; 4] = [0.0, 0.35, 0.65, 1.0];
@@ -164,7 +163,7 @@ impl Choices {
             noise_strength,
             voice_only,
             pause_length: number("pause_length", 0.0..=60.0)
-                .filter(|length| LENGTHS.contains(length))
+                .filter(|length| PAUSE_LENGTHS.contains(length))
                 .unwrap_or(1.0),
             voice_sensitivity: number("voice_sensitivity", 1.0..=5.0)
                 .map_or(3, |level| level.round() as u8),

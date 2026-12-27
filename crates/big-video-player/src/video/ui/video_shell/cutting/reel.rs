@@ -25,6 +25,8 @@ const OVERHANG: i32 = 8;
 const FRAME_OVERHANG: i32 = 3;
 /// How far from its line, on each side, an edge takes the pointer.
 const EDGE_REACH: i32 = 14;
+/// How far beside a part a press still chooses it, in pixels.
+const PRESS_REACH: f64 = 6.0;
 const EDGE_WIDTH: f32 = 8.0;
 const HELD_EDGE_WIDTH: f32 = 14.0;
 /// Pixels the pointer moves before a press on an edge is a drag.
@@ -103,10 +105,12 @@ mod imp {
             self.pictures.ask(stretch);
             let view = self.view.borrow();
             let (frames, edges) = (self.frames.borrow(), self.edges.borrow());
-            for ((part, frame), ends) in view.parts.iter().zip(&*frames).zip(edges.as_chunks().0) {
+            let ends = edges.as_chunks().0;
+            for (index, ((part, frame), ends)) in
+                view.parts.iter().zip(&*frames).zip(ends).enumerate()
+            {
                 let [start, end]: &[ReelEdge; 2] = ends;
-                let from = stretch.x_of(part.start).round() as i32;
-                let to = (stretch.x_of(part.end).round() as i32).clamp(from + 2, width.max(2));
+                let (from, to) = columns(stretch, part, width);
                 let (number_width, ..) = frame.measure(gtk::Orientation::Horizontal, -1);
                 // Too narrow for its number, the frame shows alone.
                 frame.set_child_visible(number_width <= to - from);
@@ -117,7 +121,12 @@ mod imp {
                         .size_allocate(&gtk::Allocation::new(from, y, to - from, frame_height), -1);
                 }
                 let inside = EDGE_REACH.min((to - from) / 2);
+                let is_free = view.chosen == Some(part.id) || self.has_room(index, stretch);
                 for (edge, x) in [(start, from - EDGE_REACH), (end, to - inside)] {
+                    edge.set_child_visible(is_free);
+                    if !is_free {
+                        continue;
+                    }
                     let _ = edge.measure(gtk::Orientation::Horizontal, -1);
                     let place = gtk::Allocation::new(x, y, EDGE_REACH + inside, frame_height);
                     edge.size_allocate(&place, -1);
@@ -174,6 +183,33 @@ mod imp {
                 &graphene::Rect::new(x - 1.5, 0.0, 3.0, height),
             );
         }
+    }
+
+    impl Reel {
+        /// Whether the edges of the part at `index` can be told from those
+        /// around it.
+        fn has_room(&self, index: usize, stretch: Stretch) -> bool {
+            let parts = &self.view.borrow().parts;
+            let pixels = |seconds: f64| seconds / stretch.seconds_per_pixel();
+            let part = &parts[index];
+            let before = index.checked_sub(1).map(|before| parts[before].end);
+            let after = parts.get(index + 1).map(|after| after.start);
+            let is_apart = [
+                before.map(|end| part.start - end),
+                after.map(|start| start - part.end),
+            ]
+            .into_iter()
+            .flatten()
+            .all(|gap| pixels(gap) >= f64::from(2 * EDGE_REACH));
+            is_apart || pixels(part.end - part.start) >= f64::from(2.0 * EDGE_WIDTH)
+        }
+    }
+
+    /// The columns `part` takes of a strip of this `width`, two at least.
+    pub(super) fn columns(stretch: Stretch, part: &Cut, width: i32) -> (i32, i32) {
+        let from = stretch.x_of(part.start).round() as i32;
+        let from = from.min(width - 2).max(0);
+        (from, (stretch.x_of(part.end).round() as i32).max(from + 2))
     }
 
     /// Two pixels along the inside of `bounds`.
@@ -324,7 +360,10 @@ impl Reel {
                 // toward a double-click into fullscreen.
                 gesture.set_state(gtk::EventSequenceState::Claimed);
                 if let Some(reel) = reel.upgrade() {
-                    reel.act(CutAction::Point(reel.time_at(x)));
+                    reel.act(CutAction::Point {
+                        time: reel.time_at(x),
+                        reach: PRESS_REACH * reel.stretch().seconds_per_pixel(),
+                    });
                 }
             }
         });
@@ -506,5 +545,25 @@ impl ReelEdge {
         let ((start, _), (offset, _)) = (drag.start_point()?, drag.offset()?);
         let point = graphene::Point::new((start + offset) as f32, 0.0);
         Some(f64::from(self.compute_point(&self.reel()?, &point)?.x()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Cut, Stretch, imp};
+
+    #[test]
+    fn a_tiny_part_at_the_end_is_drawn() {
+        let hour = Stretch {
+            start: 0.0,
+            end: 3600.0,
+            width: 1100.0,
+            height: 40.0,
+            duration: 3600.0,
+        };
+        let columns = |start, end| imp::columns(hour, &Cut { id: 0, start, end }, 1100);
+        assert_eq!(columns(3599.9, 3600.0), (1098, 1100));
+        assert_eq!(columns(0.0, 0.1), (0, 2));
+        assert_eq!(columns(1800.0, 3600.0), (550, 1100));
     }
 }

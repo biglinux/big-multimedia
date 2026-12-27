@@ -1,28 +1,29 @@
-//! The card of Remove Pauses: what to look for, how far the search got and
+//! The card that finds pauses: which to look for, how far the search got and
 //! what it found.
 
 use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_components::audio::voice_detection::{voice_detection_controls, voice_level_names};
 use big_media_components::text::decimal_text;
-use big_media_data::i18n::{i18n, ni18n};
-use big_media_runtime::audio_effects::{voice_detection_controls, voice_level_names};
-use big_media_widgets::time::playback_time;
+use big_media_data::i18n::i18n;
 
-use crate::choices::Choices;
-use crate::pauses::{LENGTHS, Pauses, Stage};
-use crate::sidebar::{Change, Event};
+use crate::pauses::{PAUSE_LENGTHS, PauseStage};
 
-/// What the card's buttons ask for.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// What a person asks for in the card.
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PauseAct {
-    /// Look for the pauses of the file on screen.
+    /// Look for the pauses.
     Find,
     /// Stop looking.
     Cancel,
-    /// Give back the parts the speech replaced.
+    /// Put the pauses back.
     Undo,
+    /// The least pause to find, in seconds.
+    Length(f64),
+    /// How clear a voice must be not to count as a pause, from 1 to 5.
+    Sensitivity(u8),
 }
 
 /// What the card holds.
@@ -42,20 +43,17 @@ pub struct PauseCard {
     is_showing: Rc<Cell<bool>>,
 }
 
-/// `percent` as people read it.
-pub fn percent_label(percent: u8) -> String {
-    i18n("{percent}%").replace("{percent}", &percent.to_string())
-}
-
 impl PauseCard {
-    /// The card; `emit` hears of what a person does in it.
-    pub fn new(emit: &Rc<dyn Fn(Event)>) -> Self {
+    /// The card; `act` hears of what a person does in it.
+    #[must_use]
+    pub fn new(act: impl Fn(PauseAct) + 'static) -> Self {
+        let act = Rc::new(act);
         let is_showing = Rc::new(Cell::new(false));
         let choose = {
-            let (emit, is_showing) = (Rc::clone(emit), Rc::clone(&is_showing));
-            Rc::new(move |change| {
+            let (act, is_showing) = (Rc::clone(&act), Rc::clone(&is_showing));
+            Rc::new(move |choice| {
                 if !is_showing.get() {
-                    emit(Event::Change(change));
+                    act(choice);
                 }
             })
         };
@@ -63,7 +61,7 @@ impl PauseCard {
         let lengths = adw::ToggleGroup::builder()
             .valign(gtk::Align::Center)
             .build();
-        for length in LENGTHS {
+        for length in PAUSE_LENGTHS {
             let places = usize::from(length.fract() != 0.0);
             let label = i18n("{seconds} s").replace("{seconds}", &decimal_text(length, places));
             lengths.add(adw::Toggle::builder().label(label).build());
@@ -72,8 +70,8 @@ impl PauseCard {
         lengths.connect_active_notify({
             let choose = Rc::clone(&choose);
             move |lengths| {
-                if let Some(&length) = LENGTHS.get(lengths.active() as usize) {
-                    choose(Change::PauseLength(length));
+                if let Some(&length) = PAUSE_LENGTHS.get(lengths.active() as usize) {
+                    choose(PauseAct::Length(length));
                 }
             }
         });
@@ -86,13 +84,13 @@ impl PauseCard {
             .subtitle_lines(0)
             .use_markup(false)
             .build();
-        let button = |label: String, act| {
+        let button = |label: String, asked| {
             let button = gtk::Button::builder()
                 .label(label)
                 .valign(gtk::Align::Center)
                 .build();
-            let emit = Rc::clone(emit);
-            button.connect_clicked(move |_| emit(Event::Pauses(act)));
+            let act = Rc::clone(&act);
+            button.connect_clicked(move |_| act(asked));
             status.add_suffix(&button);
             button
         };
@@ -114,7 +112,7 @@ impl PauseCard {
         );
         sensitivity.update_property(&[gtk::accessible::Property::Description(&help)]);
         sensitivity.connect_value_changed(move |scale| {
-            choose(Change::VoiceSensitivity(scale.value().round() as u8));
+            choose(PauseAct::Sensitivity(scale.value().round() as u8));
         });
         let detection = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -164,22 +162,21 @@ impl PauseCard {
     }
 
     /// All of it.
+    #[must_use]
     pub fn widget(&self) -> &adw::PreferencesGroup {
         &self.group
     }
 
-    /// Show where the search stands, with its `choices`.
-    pub fn show(&self, choices: &Choices, stage: &Stage<'_>) {
-        let place = LENGTHS
-            .iter()
-            .position(|length| *length == choices.pause_length);
+    /// Show where the search for pauses of `least` seconds stands, with the
+    /// voice's `sensitivity`.
+    pub fn show(&self, least: f64, sensitivity: u8, stage: &PauseStage<'_>) {
+        let place = PAUSE_LENGTHS.iter().position(|length| *length == least);
         self.is_showing.set(true);
         self.lengths.set_active(place.unwrap_or(1) as u32);
-        self.sensitivity
-            .set_value(f64::from(choices.voice_sensitivity));
+        self.sensitivity.set_value(f64::from(sensitivity));
         self.is_showing.set(false);
 
-        let is_usable = !matches!(stage, Stage::NoFile | Stage::Missing);
+        let is_usable = !matches!(stage, PauseStage::Nowhere(_) | PauseStage::Missing);
         self.length.set_visible(is_usable);
         self.detection.set_visible(is_usable);
         let (title, subtitle, button) = self.told(stage);
@@ -192,30 +189,25 @@ impl PauseCard {
         if let Some(button) = button.filter(|_| had_focus) {
             button.grab_focus();
         }
-        let label = if matches!(stage, Stage::Failed(_)) {
+        let label = if matches!(stage, PauseStage::Failed(_)) {
             i18n("Try Again")
         } else {
             i18n("Find Pauses")
         };
         self.find.set_label(&label);
-        if *stage == Stage::Ready {
-            self.find.add_css_class("suggested-action");
-        } else {
-            self.find.remove_css_class("suggested-action");
-        }
         self.progress
-            .set_visible(matches!(stage, Stage::Searching(_)));
-        if let Stage::Searching(percent) = stage {
+            .set_visible(matches!(stage, PauseStage::Searching(_)));
+        if let PauseStage::Searching(percent) = stage {
             self.progress.set_fraction(f64::from(*percent) / 100.0);
         }
     }
 
     /// What to say of `stage`, and the button of its next step.
-    fn told(&self, stage: &Stage<'_>) -> (String, String, Option<&gtk::Button>) {
+    fn told(&self, stage: &PauseStage<'_>) -> (String, String, Option<&gtk::Button>) {
         let nothing = String::new;
         match stage {
-            Stage::NoFile => (i18n("Open a file to find its pauses"), nothing(), None),
-            Stage::Missing => {
+            PauseStage::Nowhere(why) => (why.clone(), nothing(), None),
+            PauseStage::Missing => {
                 let title = i18n("Unavailable: install {package}");
                 (
                     title.replace("{package}", "dpdfnet-native"),
@@ -223,67 +215,31 @@ impl PauseCard {
                     None,
                 )
             }
-            Stage::Ready => (
+            PauseStage::Ready => (
                 i18n("Takes about a minute for each hour of audio."),
                 i18n("Made for speech. Pauses are found on the voice cleaned by DPDFNet."),
                 Some(&self.find),
             ),
-            Stage::Searching(percent) => {
+            PauseStage::Searching(percent) => {
                 let title = i18n("Finding pauses: {percent}%");
                 let title = title.replace("{percent}", &percent.to_string());
                 (title, nothing(), Some(&self.cancel))
             }
-            Stage::Failed(problem) => ((*problem).to_owned(), nothing(), Some(&self.find)),
-            Stage::NoSpeech => (
+            PauseStage::Failed(problem) => ((*problem).to_owned(), nothing(), Some(&self.find)),
+            PauseStage::NoSpeech => (
                 i18n("No speech found. Nothing would change."),
                 nothing(),
                 None,
             ),
-            Stage::Found(pauses) => {
+            PauseStage::Found(pauses) => {
                 let next = (pauses.count > 0).then_some(&self.find);
-                (summary(*pauses), nothing(), next)
+                (pauses.text(), nothing(), next)
             }
-            Stage::Marked {
-                pauses,
-                parts,
-                replaced,
-            } => {
-                let title = ni18n(
-                    "Speech marked in {count} segment",
-                    "Speech marked in {count} segments",
-                    *parts as u64,
-                );
-                let mut notes = vec![summary(*pauses)];
-                if *replaced > 0 {
-                    let note = ni18n(
-                        "This replaces the {count} segment already marked on the file.",
-                        "This replaces the {count} segments already marked on the file.",
-                        *replaced as u64,
-                    );
-                    notes.push(note.replace("{count}", &replaced.to_string()));
-                }
-                notes.push(i18n("Nothing is deleted from the original file."));
-                (
-                    title.replace("{count}", &parts.to_string()),
-                    notes.join("\n"),
-                    Some(&self.undo),
-                )
+            PauseStage::Used { title, notes, .. } => {
+                (title.clone(), notes.clone(), Some(&self.undo))
             }
         }
     }
-}
-
-fn summary(pauses: Pauses) -> String {
-    if pauses.count == 0 {
-        return i18n("No pauses found. Nothing would change.");
-    }
-    ni18n(
-        "{count} pause · {duration} shorter",
-        "{count} pauses · {duration} shorter",
-        pauses.count as u64,
-    )
-    .replace("{count}", &pauses.count.to_string())
-    .replace("{duration}", &playback_time(pauses.seconds))
 }
 
 /// A row of `content` that is no control itself.

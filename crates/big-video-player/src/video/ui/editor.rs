@@ -8,6 +8,7 @@ mod crop;
 mod crop_frame;
 mod crop_pane;
 mod layout;
+mod pauses;
 mod picture;
 mod side;
 
@@ -16,7 +17,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use big_converter_ui::{Key, Named, OnlyWindow, show_keys};
+use big_converter_ui::{Key, Named, OnlyWindow, PauseAct, Search, SearchNews, show_keys};
 use big_gtk_kit::timer::OnceTimer;
 use big_media_convert::{Brightness, Cancel, Crop, Error, Look, VideoSource};
 use big_media_data::i18n::gettext_noop;
@@ -31,6 +32,7 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use self::crop::Grip;
 use self::layout::Parts;
+use self::pauses::Finder;
 use self::picture::Picture;
 use self::side::{Shown, Side, Tool};
 use crate::i18n::i18n;
@@ -39,6 +41,7 @@ use crate::settings::{Settings, keys};
 use crate::video::keybindings::{SHORTCUTS, build_single_key_map, resolve_accels};
 use crate::video::ui::preferences::{apply_picture_preferences, mpv_options};
 use crate::video::ui::video_shell::cutting::CutAction;
+use crate::video::ui::video_shell::cutting::closer::SoundSource;
 use crate::video::ui::video_shell::cutting::marking::Marking;
 use crate::video::ui::video_shell::cutting::marks::Marks;
 use crate::video::ui::video_shell::dialogs::video_still;
@@ -126,6 +129,8 @@ enum Input {
     FindBorders,
     Borders(Result<Option<Crop>, Error>),
 
+    Pauses(PauseAct),
+
     /// mpv has all of what the rows of a tool changed.
     Settled,
     Report,
@@ -167,18 +172,21 @@ struct Editor {
     borderless: Option<Crop>,
     /// Stops looking for black borders.
     looking: Option<Arc<Cancel>>,
+    pauses: Finder,
     equalizer: glib::WeakRef<gtk::Window>,
     settling: OnceTimer,
     resting: OnceTimer,
     closing: OnceTimer,
     input: relm4::Sender<Input>,
+    /// Takes what a search for pauses tells from its own thread.
+    searched: relm4::Sender<(Search, SearchNews)>,
 }
 
 impl Component for Editor {
     type Init = ();
     type Input = Input;
     type Output = ();
-    type CommandOutput = ();
+    type CommandOutput = (Search, SearchNews);
     type Root = adw::ApplicationWindow;
     type Widgets = ();
 
@@ -250,11 +258,13 @@ impl Component for Editor {
             ratio: None,
             borderless: None,
             looking: None,
+            pauses: Finder::default(),
             equalizer: glib::WeakRef::new(),
             settling: OnceTimer::new(),
             resting: OnceTimer::new(),
             closing: OnceTimer::new(),
             input,
+            searched: sender.command_sender().clone(),
         };
         ComponentParts { model, widgets: () }
     }
@@ -288,12 +298,25 @@ impl Component for Editor {
                 }
             }
             Input::Report => self.report(),
+            Input::Pauses(act) => self.act_on_pauses(act),
             message => {
                 if let Some(mpv) = self.mpv() {
                     self.change(message, &mpv);
                 }
             }
         }
+    }
+
+    fn update_cmd(
+        &mut self,
+        (search, news): Self::CommandOutput,
+        _: ComponentSender<Self>,
+        _: &Self::Root,
+    ) {
+        if self.pauses.search.hear(search, news) {
+            self.take_pauses_out();
+        }
+        self.show_pauses();
     }
 }
 
@@ -320,6 +343,7 @@ impl Editor {
         self.leave_tool();
         self.is_loaded = false;
         self.borderless = None;
+        self.pauses.turn_to(None);
         self.marking.close();
         let name = request.path.file_name().unwrap_or_default();
         let name = name.to_string_lossy().into_owned();
@@ -386,6 +410,9 @@ impl Editor {
         if duration > 0.0 {
             self.side
                 .name(&self.parts.title.title(), &playback_time(duration));
+            let tracks = mpv.get_track_list();
+            self.pauses
+                .turn_to(SoundSource::playing(&request.path, &tracks));
             self.marking.open(&request.path, Some(mpv));
             self.marking.tray.set_paused(!self.is_playing);
             self.marking.tray.measure_names();
@@ -479,7 +506,7 @@ impl Editor {
         self.show_edits();
         // Its rows read mpv as they are made.
         let open = self.side.open().map(|open| open.tool);
-        if let Some(tool) = open.filter(|tool| *tool != Tool::Crop) {
+        if let Some(tool) = open.filter(|tool| !matches!(tool, Tool::Crop | Tool::Pauses)) {
             self.use_tool(tool, mpv);
             self.show_edits();
         }
@@ -646,6 +673,72 @@ impl Editor {
         }
     }
 
+    fn act_on_pauses(&mut self, act: PauseAct) {
+        match act {
+            PauseAct::Find => self.find_pauses(),
+            PauseAct::Cancel => self.pauses.search.stop(),
+            PauseAct::Undo => {
+                let taken = std::mem::take(&mut self.pauses.taken);
+                self.marking.marks.take_out(&[], &taken);
+                self.show_marks();
+            }
+            PauseAct::Length(least) => {
+                self.pauses.least = least;
+                self.take_pauses_out();
+            }
+            PauseAct::Sensitivity(level) => {
+                let is_asked_for =
+                    self.pauses.search.is_searching() || self.pauses.search.speech().is_some();
+                self.pauses.sensitivity = level;
+                if is_asked_for {
+                    self.find_pauses();
+                }
+            }
+        }
+        self.show_pauses();
+    }
+
+    fn find_pauses(&mut self) {
+        let Some(sound) = &self.pauses.sound else {
+            return;
+        };
+        let seconds = Some(self.marking.marks.duration());
+        let searched = self.searched.clone();
+        self.pauses.search.find(
+            sound.path.clone(),
+            format!("a:{}", sound.track),
+            seconds.filter(|seconds| *seconds > 0.0),
+            self.pauses.sensitivity,
+            move |search, news| _ = searched.send((search, news)),
+        );
+    }
+
+    /// Have the pauses found leave the video, in place of those that left it
+    /// before.
+    fn take_pauses_out(&mut self) {
+        let before = std::mem::take(&mut self.pauses.taken);
+        let duration = self.marking.marks.duration();
+        let pauses = self.pauses.leaving(duration).to_vec();
+        let taken = self.marking.marks.take_out(&pauses, &before);
+        // Left out when the video was edited before, they are its pauses all
+        // the same.
+        self.pauses.taken = if taken.is_empty() { pauses } else { taken };
+        self.show_marks();
+    }
+
+    /// Show marks that the tray did not make.
+    fn show_marks(&mut self) {
+        let position = self.mpv().map_or(0.0, |mpv| mpv.get_position());
+        self.marking.show(position);
+        self.show_steps();
+        self.fit_tray();
+    }
+
+    fn show_pauses(&self) {
+        self.side
+            .show_pauses(&self.pauses, &self.marking.marks.leaving());
+    }
+
     /// Take the light and the colors from mpv, where the rows of a tool changed
     /// them. Returns whether they had.
     fn take_rows(&mut self) -> bool {
@@ -707,6 +800,7 @@ impl Editor {
         parts
             .finish
             .set_sensitive(!self.is_loaded || !marks.leave_nothing());
+        self.show_pauses();
         if self.is_loaded {
             let input = self.input.clone();
             self.resting
@@ -913,10 +1007,11 @@ fn leave_keys_to_video(widget: &gtk::Widget) {
 #[cfg(test)]
 mod tests {
     use std::cell::RefCell;
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::process::Command;
     use std::time::Instant;
 
+    use big_converter_ui::PauseStage;
     use big_gtk_kit::widget_tree::descendants;
     use big_media_convert::Turn;
     use relm4::{ComponentController, Controller};
@@ -935,28 +1030,29 @@ mod tests {
         assert!(made.success());
     }
 
-    fn wait(what: &str, is_done: impl Fn() -> bool) {
-        let end = Instant::now() + Duration::from_secs(10);
-        while !is_done() {
-            assert!(Instant::now() < end, "no {what}");
-            while glib::MainContext::default().iteration(false) {}
-            std::thread::sleep(Duration::from_millis(5));
-        }
+    /// Two words two seconds apart, over one color.
+    fn speech(path: &Path) {
+        let word = "/usr/share/sounds/alsa/Front_Center.wav";
+        let sound = "[0:a]apad=pad_dur=2[a];[a][1:a]concat=n=2:v=0:a=1[a]";
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-i", word, "-i", word])
+            .args(["-f", "lavfi", "-i", "color=c=gray:s=160x90:r=25"])
+            .args(["-filter_complex", sound, "-map", "2:v", "-map", "[a]"])
+            .args(["-c:v", "mpeg4", "-c:a", "flac", "-shortest"])
+            .arg(path)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
     }
 
-    /// Every change reaches the list and goes back, those that the rows make in
-    /// mpv too, and a list that takes no more ends the window.
-    #[test]
-    #[ignore = "requires an isolated GTK session and home"]
-    fn the_list_takes_every_change() {
+    /// The editor of the video at `path`, once its picture is there, what the
+    /// list took of its changes and what ends them.
+    fn edit(path: PathBuf) -> (Controller<Editor>, Rc<RefCell<Edits>>, gio::Cancellable) {
         // mpv needs the C locale of the test.
         gtk::disable_setlocale();
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         big_media_runtime::app::register_resource_bytes(crate::resources::VIDEO_PLAYER_SHELL);
-        let folder = tempfile::tempdir().expect("folder");
-        let path = folder.path().join("film.mkv");
-        video(&path);
         let taken = Rc::new(RefCell::new(Edits::NONE));
         let over = gio::Cancellable::new();
         let window: Controller<Editor> = Editor::builder().launch(()).detach();
@@ -970,11 +1066,64 @@ mod tests {
             over: over.clone(),
         })));
         window.widget().present();
-        let is_shown = || {
+        wait("picture", || {
             let model = window.model();
             model.is_loaded && model.picture.seen(&Edits::NONE).is_some()
-        };
-        wait("picture", is_shown);
+        });
+        (window, taken, over)
+    }
+
+    fn wait(what: &str, is_done: impl Fn() -> bool) {
+        let end = Instant::now() + Duration::from_secs(10);
+        while !is_done() {
+            assert!(Instant::now() < end, "no {what}");
+            while glib::MainContext::default().iteration(false) {}
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session, dpdfnet-native and alsa-utils"]
+    fn the_pauses_leave_and_come_back() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("words.mkv");
+        speech(&path);
+        let (window, taken, over) = edit(path);
+        let cuts = || taken.borrow().cuts.clone();
+        window.emit(Input::Use(Tool::Pauses));
+        window.emit(Input::Pauses(PauseAct::Find));
+        wait("pause", || cuts().len() == 2);
+        let gone = cuts()[1].start - cuts()[0].stop;
+        assert!((1.5..3.0).contains(&gone), "{:?}", cuts());
+
+        window.emit(Input::Pauses(PauseAct::Undo));
+        wait("coming back", || cuts().is_empty());
+        window.emit(Input::Pauses(PauseAct::Length(0.5)));
+        wait("shorter pauses", || cuts().len() >= 2);
+        // One brought back by hand is no longer among those told.
+        window.emit(Input::Cut(CutAction::Neighbor { forward: true }));
+        window.emit(Input::Cut(CutAction::Unmark));
+        let leaving = || window.model().marking.marks.leaving();
+        wait("one back", || leaving().is_empty());
+        let model = window.model();
+        assert!(matches!(
+            model.pauses.stage(&leaving()),
+            PauseStage::Found(_)
+        ));
+        drop(model);
+        over.cancel();
+        wait("end", || !window.widget().is_realized());
+    }
+
+    /// Every change reaches the list and goes back, those that the rows make in
+    /// mpv too, and a list that takes no more ends the window.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn the_list_takes_every_change() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("film.mkv");
+        video(&path);
+        let (window, taken, over) = edit(path);
 
         // The second is asked for before the first is there.
         for _ in 0..2 {

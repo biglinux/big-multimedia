@@ -8,8 +8,8 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_converter_ui::{
-    Batch, Details, Inspection, KeepAwake, Log, Ordering, Refusals, SettingsFile, enable_action,
-    notify_when_away, show_file_information, tell,
+    Batch, Details, Inspection, KeepAwake, Log, Ordering, PauseAct, Refusals, Search, SearchNews,
+    SettingsFile, enable_action, notify_when_away, show_file_information, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
@@ -34,8 +34,7 @@ use crate::choices::Choices;
 use crate::conversion_details;
 use crate::layout::{Parts, add_actions, build};
 use crate::levels::{Levels, Reading};
-use crate::pause_card::PauseAct;
-use crate::pauses::{self, Before, PauseFinder, Search};
+use crate::pauses::{Before, PauseFinder};
 use crate::player_bar::BarEvent;
 use crate::preview::{self, Preview, Signal};
 use crate::queue::{Queue, QueueEntry, to_convert};
@@ -144,7 +143,7 @@ pub enum Heard {
     /// The waveform of the entry with this id.
     Levels(u64, Reading),
     /// What a search for pauses told.
-    Pauses(Search, pauses::News),
+    Pauses(Search, SearchNews),
     /// The conversion got further.
     Progress,
     /// The conversion is over.
@@ -334,7 +333,7 @@ impl Component for Window {
                 }
             }
             Input::Sidebar(Event::Card(event)) => self.parts.sidebar.handle(event),
-            Input::Sidebar(Event::Change(change)) => self.change(change, &sender),
+            Input::Sidebar(Event::Change(change)) => self.change(change),
             Input::Sidebar(Event::Pauses(act)) => self.act_on_pauses(act, &sender),
             Input::Bar(event) => self.act_on_bar(event, &sender),
             Input::Preview(signal) => self.hear(signal, &sender),
@@ -668,7 +667,7 @@ impl Window {
         });
     }
 
-    fn change(&mut self, change: Change, sender: &ComponentSender<Self>) {
+    fn change(&mut self, change: Change) {
         if self.is_one_piece && matches!(change, Change::MarkedOrder(_) | Change::JoinsCuts(_)) {
             // What shows stays, but for what the person changes.
             let applied = self.applied();
@@ -707,8 +706,6 @@ impl Window {
             Change::JoinsCuts(joins) => choices.joins_cuts = joins,
             Change::RemovesCuts(removes) => self.removes_cuts = removes,
             Change::JoinsFiles(joins) => self.joins_files = joins,
-            Change::PauseLength(length) => choices.pause_length = length,
-            Change::VoiceSensitivity(level) => choices.voice_sensitivity = level,
         }
         // Showing a choice reports it too.
         let is_saved = before.0 != self.choices;
@@ -717,15 +714,6 @@ impl Window {
         }
         if is_saved || (before.1, before.2) != (self.removes_cuts, self.joins_files) {
             self.show_choices();
-        }
-        if before.0.voice_sensitivity != self.choices.voice_sensitivity
-            && (self.pauses.is_found() || self.pauses.is_searching())
-        {
-            // What was found is of another voice.
-            self.unmark_speech();
-            self.find_pauses(sender);
-        } else if before.0.pause_length != self.choices.pause_length && self.pauses.is_found() {
-            self.mark_speech();
         }
     }
 
@@ -1377,6 +1365,22 @@ impl Window {
                 self.show_pauses();
             }
             PauseAct::Undo => self.unmark_speech(),
+            PauseAct::Length(least) => {
+                self.choices.pause_length = least;
+                self.save();
+                if self.pauses.is_found() {
+                    self.mark_speech();
+                }
+            }
+            PauseAct::Sensitivity(level) => {
+                self.choices.voice_sensitivity = level;
+                self.save();
+                if self.pauses.is_asked_for() {
+                    // What was found is of another voice.
+                    self.unmark_speech();
+                    self.find_pauses(sender);
+                }
+            }
         }
     }
 
@@ -1391,7 +1395,7 @@ impl Window {
         let heard = sender.command_sender().clone();
         self.pauses.find(
             path,
-            track,
+            &track,
             self.choices.voice_sensitivity,
             move |search, news| _ = heard.send(Heard::Pauses(search, news)),
         );
@@ -1846,7 +1850,7 @@ mod tests {
         let entry = window.model().active.clone().expect("entry");
         let cuts = || entry.state().cuts.clone();
         let find = Input::Sidebar(Event::Pauses(PauseAct::Find));
-        let length = |length| Input::Sidebar(Event::Change(Change::PauseLength(length)));
+        let length = |length| Input::Sidebar(Event::Pauses(PauseAct::Length(length)));
         window.emit(find);
         wait(&window, "speech", |_| cuts() != own);
         let speech = cuts();

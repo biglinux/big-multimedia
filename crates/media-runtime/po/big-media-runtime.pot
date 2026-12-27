@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 04:23-0300\n"
+"POT-Creation-Date: 2026-12-27 04:35-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -84,7 +84,7 @@ msgid "Cancelled"
 msgstr ""
 
 #: crates/big-audio-converter/src/conversion_details.rs
-#: crates/big-audio-converter/src/sidebar.rs
+#: crates/ui/media/big-converter-ui/src/pauses.rs
 msgid "Failed"
 msgstr ""
 
@@ -187,144 +187,33 @@ msgstr ""
 msgid "Delete Original Files"
 msgstr ""
 
-#: crates/big-audio-converter/src/pause_card.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-#, rust-format
-msgid "{percent}%"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-msgid "Pauses longer than"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "{seconds} s"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-msgid "Find Pauses"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-converter/src/originals.rs
-#: crates/big-video-converter/src/pages/mod.rs
-#: crates/big-video-converter/src/pages/presets.rs
-#: crates/big-video-converter/src/shut_down.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/layout.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
-msgid "Undo"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-msgid "Finding pauses"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-#: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Voice Sensitivity"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid ""
-"Sensitive keeps quiet or unusual voices and lets more noise and music "
-"through; strict removes more music and may cut faint words."
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-msgid "Try Again"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-converter/src/pauses.rs
 msgid "Open a file to find its pauses"
 msgstr ""
 
-#: crates/big-audio-converter/src/pause_card.rs
-#: crates/big-video-converter/src/pages/effects.rs
-#: crates/foundation/big-media-convert/src/pauses.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
-#, rust-format
-msgid "Unavailable: install {package}"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-msgid "Takes about a minute for each hour of audio."
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-msgid "Made for speech. Pauses are found on the voice cleaned by DPDFNet."
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-#, rust-format
-msgid "Finding pauses: {percent}%"
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-msgid "No speech found. Nothing would change."
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
-#, rust-format
-msgid "Speech marked in {count} segment"
-msgid_plural "Speech marked in {count} segments"
-msgstr[0] ""
-msgstr[1] ""
-
-#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-converter/src/pauses.rs
 #, rust-format
 msgid "This replaces the {count} segment already marked on the file."
 msgid_plural "This replaces the {count} segments already marked on the file."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-converter/src/pauses.rs
 msgid "Nothing is deleted from the original file."
 msgstr ""
 
-#: crates/big-audio-converter/src/pause_card.rs
-msgid "No pauses found. Nothing would change."
-msgstr ""
-
-#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-converter/src/pauses.rs
 #, rust-format
-msgid "{count} pause · {duration} shorter"
-msgid_plural "{count} pauses · {duration} shorter"
+msgid "Speech marked in {count} segment"
+msgid_plural "Speech marked in {count} segments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-audio-converter/src/pauses.rs
+#: crates/big-audio-converter/src/queue.rs
+#, rust-format
+msgid "{count} segment"
+msgid_plural "{count} segments"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -475,14 +364,6 @@ msgid "Unknown duration"
 msgstr ""
 
 #: crates/big-audio-converter/src/queue.rs
-#: crates/big-audio-converter/src/sidebar.rs
-#, rust-format
-msgid "{count} segment"
-msgid_plural "{count} segments"
-msgstr[0] ""
-msgstr[1] ""
-
-#: crates/big-audio-converter/src/queue.rs
 #: crates/big-video-converter/src/one_video.rs
 #, rust-format
 msgid "Track {number}"
@@ -561,6 +442,32 @@ msgstr ""
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-converter/src/originals.rs
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/pages/presets.rs
+#: crates/big-video-converter/src/shut_down.rs
+#: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
 msgstr ""
 
 #: crates/big-audio-converter/src/segment_editor.rs
@@ -1072,6 +979,14 @@ msgid "Converting audio"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+msgid "Try Again"
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
 #, rust-format
 msgid "{count} file was not converted"
 msgid_plural "{count} files were not converted"
@@ -1247,6 +1162,17 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Move Selected Songs Down"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+msgid "Undo"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -1459,6 +1385,13 @@ msgstr ""
 msgid ""
 "The end of a song plays over the start of the next. Songs in a row on an "
 "album are not mixed"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#, rust-format
+msgid "{seconds} s"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -3680,9 +3613,23 @@ msgid "Only Voices"
 msgstr ""
 
 #: crates/big-video-converter/src/pages/effects.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+msgid "Voice Sensitivity"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
 msgid ""
 "Uses a neural network to separate voice from noise. Strength controls how "
 "aggressively noise is removed."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+#: crates/foundation/big-media-convert/src/pauses.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#, rust-format
+msgid "Unavailable: install {package}"
 msgstr ""
 
 #: crates/big-video-converter/src/pages/extra.rs
@@ -5355,6 +5302,14 @@ msgstr ""
 msgid "Undo All Changes"
 msgstr ""
 
+#: crates/big-video-player/src/video/ui/editor/pauses.rs
+msgid "This video has no sound"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/pauses.rs
+msgid "To bring one back, choose it below and unmark it."
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Crop the Picture"
 msgstr ""
@@ -5375,6 +5330,11 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Sound"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+msgid "Find Pauses"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
@@ -5399,11 +5359,23 @@ msgid "Only in this video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "They leave the new video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Hear It Unchanged"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "See It Unchanged"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Previous Part"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Next Part"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
@@ -5895,7 +5867,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Normal"
 msgstr ""
 
@@ -8061,6 +8033,13 @@ msgid "Silences Longer Than"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+msgid ""
+"Sensitive keeps quiet or unusual voices and lets more noise and music "
+"through; strict removes more music and may cut faint words."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Silences"
 msgstr ""
 
@@ -9165,22 +9144,6 @@ msgid ""
 "may cut faint words."
 msgstr ""
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Very sensitive"
-msgstr ""
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Sensitive"
-msgstr ""
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Strict"
-msgstr ""
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Very strict"
-msgstr ""
-
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
 msgstr ""
@@ -9785,6 +9748,48 @@ msgstr ""
 msgid "Drop to Add"
 msgstr ""
 
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+msgid "Pauses longer than"
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+msgid "Finding pauses"
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+msgid "Takes about a minute for each hour of audio."
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+msgid "Made for speech. Pauses are found on the voice cleaned by DPDFNet."
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#, rust-format
+msgid "Finding pauses: {percent}%"
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+msgid "No speech found. Nothing would change."
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/pauses.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+#, rust-format
+msgid "{percent}%"
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/pauses.rs
+msgid "No pauses found. Nothing would change."
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/pauses.rs
+#, rust-format
+msgid "{count} pause · {duration} shorter"
+msgid_plural "{count} pauses · {duration} shorter"
+msgstr[0] ""
+msgstr[1] ""
+
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid ""
 "Other valid files remain in the queue. Check these files and add them again."
@@ -9800,6 +9805,22 @@ msgstr ""
 
 #: crates/ui/media/big-converter-ui/src/shortcuts.rs
 msgid "Move the Selected Row"
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/audio/voice_detection.rs
+msgid "Very sensitive"
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/audio/voice_detection.rs
+msgid "Sensitive"
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/audio/voice_detection.rs
+msgid "Strict"
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/audio/voice_detection.rs
+msgid "Very strict"
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs

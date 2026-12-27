@@ -1,7 +1,8 @@
 //! The parts marked for the new video, whether they stay or leave, the other
 //! changes to it, and every step back from them. No GTK.
 
-use big_media_convert::Cut;
+use big_media_convert::{Cut, between};
+use big_player_ui::cut_list::Cut as Part;
 use big_video_converter::Edits;
 
 use super::super::edit::parts::{Edge, MIN_PART, Parts, PartsMode, kept_ranges};
@@ -130,6 +131,10 @@ impl Marks {
         self.now.parts.set_duration(duration);
     }
 
+    pub(in crate::video::ui) fn duration(&self) -> f64 {
+        self.now.parts.duration()
+    }
+
     pub(super) fn parts(&self) -> &Parts {
         &self.now.parts
     }
@@ -189,6 +194,42 @@ impl Marks {
         self.step(|now| now.mode = mode);
     }
 
+    /// Have `leave` leave the video, and `stay` stay in it again, as one step.
+    /// Returns what of `leave` was staying.
+    pub(in crate::video::ui) fn take_out(&mut self, leave: &[Cut], stay: &[Cut]) -> Vec<Cut> {
+        if leave.is_empty() && stay.is_empty() {
+            return Vec::new();
+        }
+        let duration = self.now.parts.duration();
+        let marked = self.leaving().into_iter();
+        let leaving = marked.map(|(start, stop)| Cut { start, stop }).collect();
+        let kept = [rest(leaving, duration), stay.to_vec()].concat();
+        let leaving = rest(kept, duration);
+        let others = [rest(leave.to_vec(), duration), leaving.clone()].concat();
+        let taken = rest(others, duration);
+        let parts: Vec<_> = leaving
+            .iter()
+            .chain(leave)
+            .map(|cut| (cut.start, cut.stop))
+            .collect();
+        self.step(|now| {
+            let begun = now
+                .parts
+                .pending()
+                .filter(|_| now.mode == PartsMode::Remove);
+            now.mode = if parts.is_empty() {
+                PartsMode::Keep
+            } else {
+                PartsMode::Remove
+            };
+            now.parts.replace_all(&parts);
+            if let Some(start) = begun {
+                now.parts.begin(start);
+            }
+        });
+        taken
+    }
+
     pub(super) fn begin(&mut self, time: f64) {
         self.step(|now| now.parts.begin(time));
     }
@@ -221,6 +262,36 @@ impl Marks {
 
     pub(super) fn choose(&mut self, id: u64) {
         self.now.parts.select(id);
+    }
+
+    /// Choose the part at `time`, or the nearest one within `reach` seconds.
+    pub(super) fn choose_near(&mut self, time: f64, reach: f64) {
+        let away = |part: &Part| (part.start - time).max(time - part.end).max(0.0);
+        let parts = self.parts().list().iter();
+        let nearest = parts.min_by(|one, other| away(one).total_cmp(&away(other)));
+        let near = nearest.filter(|part| away(part) <= reach);
+        if let Some(id) = near.map(|part| part.id) {
+            self.choose(id);
+        }
+    }
+
+    /// Choose the part that begins after `position`, or before, or the neighbor
+    /// of the chosen part there. Returns where it begins.
+    pub(super) fn choose_beside(&mut self, position: f64, forward: bool) -> Option<f64> {
+        // A seek to a part may land a frame before it.
+        let is_here =
+            |part: &Part| (part.start - MIN_PART..=part.end + MIN_PART).contains(&position);
+        let chosen = self.parts().selected().filter(is_here);
+        let from = chosen.map_or(position, |part| part.start);
+        let parts = self.parts().list();
+        let part = if forward {
+            parts.iter().find(|part| part.start > from)
+        } else {
+            parts.iter().rfind(|part| part.start < from)
+        };
+        let (id, start) = part.map(|part| (part.id, part.start))?;
+        self.choose(id);
+        Some(start)
     }
 
     /// Move an end of part `id` to `time`, or as near as the part's other end
@@ -267,7 +338,7 @@ impl Marks {
     }
 
     /// What the new video is without, in the order of this one.
-    pub(super) fn leaving(&self) -> Vec<(f64, f64)> {
+    pub(in crate::video::ui) fn leaving(&self) -> Vec<(f64, f64)> {
         let parts = self.now.parts.ranges();
         match self.now.mode {
             PartsMode::Remove => parts,
@@ -281,6 +352,12 @@ impl Marks {
         let kept = self.kept();
         (!kept.is_empty()).then_some(Outcome { kept })
     }
+}
+
+/// What `parts`, in any order, do not cover of `duration` seconds.
+fn rest(mut parts: Vec<Cut>, duration: f64) -> Vec<Cut> {
+    parts.sort_by(|one, other| one.start.total_cmp(&other.start));
+    between(&parts, duration)
 }
 
 /// The new video as this one's pieces, one after the other.
@@ -495,12 +572,66 @@ mod tests {
     }
 
     #[test]
+    fn pauses_leave_beside_what_was_marked() {
+        let cuts = |spans: &[(f64, f64)]| -> Vec<Cut> {
+            let cut = |&(start, stop): &(f64, f64)| Cut { start, stop };
+            spans.iter().map(cut).collect()
+        };
+        // The part that stays goes by what leaves around it.
+        let mut marks = marked(&[(10.0, 90.0)]);
+        let taken = marks.take_out(&cuts(&[(5.0, 12.0), (40.0, 50.0), (60.0, 61.0)]), &[]);
+        assert_eq!(taken, cuts(&[(10.0, 12.0), (40.0, 50.0), (60.0, 61.0)]));
+        assert_eq!(marks.mode(), PartsMode::Remove);
+        assert_eq!(
+            marks.leaving(),
+            [(0.0, 12.0), (40.0, 50.0), (60.0, 61.0), (90.0, 100.0)]
+        );
+        // Only the longer one of them, in place of them all.
+        let taken = marks.take_out(&cuts(&[(40.0, 50.0)]), &taken);
+        assert_eq!(taken, cuts(&[(40.0, 50.0)]));
+        assert_eq!(marks.kept(), [(10.0, 40.0), (50.0, 90.0)]);
+        assert_eq!(marks.take_out(&taken, &[]), [], "it left already");
+        marks.take_out(&[], &taken);
+        assert_eq!(marks.kept(), [(10.0, 90.0)]);
+        for _ in 0..3 {
+            marks.undo();
+        }
+        assert_eq!(marks.mode(), PartsMode::Keep);
+        assert_eq!(marks.parts().ranges(), [(10.0, 90.0)]);
+    }
+
+    #[test]
     fn choosing_a_part_is_no_step() {
         let mut marks = marked(&[(10.0, 20.0), (30.0, 40.0)]);
         let steps = marks.before.len();
         marks.choose(marks.parts().list()[0].id);
         marks.set_mode(PartsMode::Keep);
         assert_eq!(marks.before.len(), steps);
+    }
+
+    #[test]
+    fn a_press_beside_a_part_chooses_the_nearest() {
+        let mut marks = marked(&[(10.0, 11.0), (13.0, 14.0)]);
+        let mut chosen = |time| {
+            marks.choose_near(time, 1.5);
+            marks.parts().selected().map(|part| part.start)
+        };
+        for (time, start) in [(10.5, 10.0), (12.2, 13.0), (11.8, 10.0), (15.0, 13.0)] {
+            assert_eq!(chosen(time), Some(start), "at {time}");
+        }
+        assert_eq!(chosen(5.0), Some(13.0), "too far from any");
+    }
+
+    #[test]
+    fn next_goes_from_where_the_person_is() {
+        let mut marks = marked(&[(10.0, 11.0), (30.0, 40.0), (60.0, 70.0)]);
+        assert_eq!(marks.choose_beside(0.0, true), Some(10.0));
+        // A frame before the part, where the seek landed.
+        assert_eq!(marks.choose_beside(9.97, true), Some(30.0));
+        assert_eq!(marks.choose_beside(35.0, false), Some(10.0));
+        assert_eq!(marks.choose_beside(50.0, true), Some(60.0));
+        assert_eq!(marks.choose_beside(65.0, true), None);
+        assert_eq!(marks.choose_beside(100.0, false), Some(60.0));
     }
 
     #[test]

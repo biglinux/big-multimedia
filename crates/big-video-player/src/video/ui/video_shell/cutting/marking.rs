@@ -101,17 +101,10 @@ impl Marking {
                 }
                 Doing::Marking => return None,
             },
-            CutAction::Point(time) => {
+            CutAction::Point { time, reach } => {
                 self.seek(time, mpv);
                 if self.doing == Doing::Marking {
-                    let parts = self.marks.parts().list();
-                    let under = parts
-                        .iter()
-                        .find(|part| (part.start..=part.end).contains(&time))
-                        .map(|part| part.id);
-                    if let Some(id) = under {
-                        self.marks.choose(id);
-                    }
+                    self.marks.choose_near(time, reach);
                 }
                 return Some(time);
             }
@@ -121,6 +114,13 @@ impl Marking {
                 let time = (from + seconds).clamp(0.0, duration);
                 self.seek(time, mpv);
                 return Some(time);
+            }
+            CutAction::Neighbor { forward } => {
+                let from = self.seeking_to.unwrap_or(position);
+                if let Some(start) = self.marks.choose_beside(from, forward) {
+                    self.seek(start, mpv);
+                    return Some(start);
+                }
             }
             CutAction::Frame { forward } => {
                 self.play_until = None;
