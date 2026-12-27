@@ -4,6 +4,7 @@ use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::slice::from_ref;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -208,7 +209,7 @@ impl EntryState {
             return;
         };
         let asked = self.asked(choices);
-        let outlook = source.outlook(&asked);
+        let outlook = asked.outlook(from_ref(&source));
         let sized = sized(asked.clone());
         self.estimate = self.estimate.take().filter(|(of, _)| *of == sized);
         let is_changed = self.edits.as_ref().is_some_and(Edits::has_changes)

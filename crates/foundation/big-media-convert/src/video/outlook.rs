@@ -5,14 +5,16 @@ use std::collections::BTreeSet;
 use big_media_engines::media_files::extension;
 
 use super::limit::Way;
-use super::parts::{placed, seconds};
+use super::parts::Shown;
 use super::picture::new_size;
+use super::queue::shown;
 use super::source::VideoSource;
-use super::streams::Streams;
+use super::streams::{SoundAs, Streams};
 use super::{
     Loss, Picture, PictureCodec, PictureEncoding, Sound, Subtitles, Turn, VideoEntry, VideoFormat,
 };
 use crate::error::Result;
+use crate::filters::invalid;
 
 /// What a video would become, or the files of its subtitles alone.
 #[derive(Debug, Clone, PartialEq)]
@@ -43,21 +45,24 @@ pub struct NewPicture {
     pub size: (u32, u32),
 }
 
-impl VideoSource {
-    /// What becomes of this video as `entry` asks.
+impl VideoEntry {
+    /// What becomes of `sources`, its clips in order.
     ///
     /// # Errors
     ///
     /// The format cannot hold the picture, or the picture cannot be encoded or
-    /// cut as `entry` asks.
-    pub fn outlook(&self, entry: &VideoEntry) -> Result<Outlook> {
-        let entry = &*self.with_options(entry)?;
-        let parts = placed(self, &entry.cuts, entry.output.marked)?;
-        let lasts = if parts.is_empty() {
-            self.seconds()
-        } else {
-            Some(seconds(&parts))
+    /// cut as asked.
+    pub fn outlook(&self, sources: &[VideoSource]) -> Result<Outlook> {
+        let source = sources.first().ok_or_else(invalid)?;
+        let entry = &*source.with_options(self)?;
+        let clips = &shown(entry, sources)?;
+        let parts = &clips[0].parts;
+        let is_known = |shown: &Shown<'_>| {
+            let Shown { clip, source, .. } = shown;
+            source.is_photo() || source.seconds().is_some() || !clip.cuts.is_empty()
         };
+        let lasts = clips.iter().all(is_known);
+        let lasts = lasts.then(|| clips.iter().map(Shown::seconds).sum());
         if entry.output.subtitles == Subtitles::Alone {
             let mut losses = BTreeSet::new();
             return Ok(Outlook {
@@ -66,30 +71,32 @@ impl VideoSource {
                 is_split: false,
                 seconds: lasts,
                 bytes: None,
-                subtitle_files: self.subtitles_kept(entry, &parts, &mut losses).len(),
+                subtitle_files: source.subtitles_kept(entry, parts, &mut losses).len(),
                 losses,
             });
         }
-        let way = self.ways(entry).first().copied().unwrap_or(Way::One);
-        let streams = self.streams(entry, &parts, way)?;
+        let way = source.ways(entry).first().copied().unwrap_or(Way::One);
+        let streams = Streams::of(entry, clips, way)?;
         let picture = match streams.picture {
-            Picture::Encoded(encoding) => Some(self.new_picture(entry, &encoding)?),
+            Picture::Encoded(encoding) => Some(source.new_picture(entry, &encoding)?),
             Picture::Kept => None,
         };
         Ok(Outlook {
-            is_same: way == Way::One && self.is_already(entry, &streams),
+            is_same: way == Way::One && source.is_already(entry, &streams),
             is_split: way != Way::One,
             seconds: lasts,
             subtitle_files: streams.beside.len(),
             bytes: match picture {
                 Some(_) => None,
-                None => self.copied_bytes(&streams),
+                None => source.copied_bytes(&streams),
             },
             losses: streams.losses,
             picture,
         })
     }
+}
 
+impl VideoSource {
     pub(super) fn new_picture(
         &self,
         entry: &VideoEntry,
@@ -98,9 +105,10 @@ impl VideoSource {
         let (width, height) = new_size(&self.picture, entry, encoding)?;
         Ok(NewPicture {
             codec: encoding.codec,
-            size: match entry.turn {
-                Turn::None | Turn::Half => (width, height),
-                Turn::Right | Turn::Left => (height, width),
+            // A film has its own shape, however its clips are turned.
+            size: match entry.clip.turn {
+                Turn::Right | Turn::Left if entry.film.is_none() => (height, width),
+                _ => (width, height),
             },
         })
     }
@@ -113,15 +121,15 @@ impl VideoSource {
                 && self
                     .subtitles
                     .iter()
-                    .all(|track| !entry.left_out.contains(&track.stream));
+                    .all(|track| !entry.clip.left_out.contains(&track.stream));
         self.is_in(output.format)
             && output.options.is_empty()
             && streams.picture == Picture::Kept
-            && entry.turn == Turn::None
+            && entry.clip.turn == Turn::None
             && output.sound == Sound::Kept
             && streams.sounds.len() == self.sounds().len()
             && streams.sounds.iter().all(|(_, sound)| sound.is_copy())
-            && entry.sound_delay == 0.0
+            && entry.clip.sound_delay == 0.0
             && keeps_subtitles
     }
 
@@ -138,14 +146,13 @@ impl VideoSource {
 
     /// About the size of a file with the picture as it is and `streams`.
     pub(super) fn copied_bytes(&self, streams: &Streams<'_>) -> Option<u64> {
-        let own: f64 = self
+        let own = self
             .sounds()
-            .iter()
-            .filter_map(|track| self.media.audio(Some(track.stream)).ok())
-            .map(|stream| super::streams::SoundAs::Copy.bits(stream))
-            .sum();
-        let new = self.sound_bits(&streams.sounds).ok()?;
-        let more = (new - own) * self.seconds()? / 8.0;
+            .into_iter()
+            .map(|track| (track, SoundAs::Copy));
+        let own: Vec<_> = own.collect();
+        let bits = self.sound_bits(&streams.sounds) - self.sound_bits(&own);
+        let more = bits * self.seconds()? / 8.0;
         Some((self.bytes() as f64 + more).max(0.0) as u64)
     }
 }

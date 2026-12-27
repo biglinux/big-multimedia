@@ -36,7 +36,7 @@ impl VideoSource {
         let mut kept = Vec::new();
         for track in &self.subtitles {
             let codec = match entry.output.subtitles {
-                _ if entry.left_out.contains(&track.stream) => None,
+                _ if entry.clip.left_out.contains(&track.stream) => None,
                 // Pictures do not say how long they are shown.
                 _ if is_cut && !(can_follow && track.is_text()) => None,
                 Subtitles::Inside => entry.output.format.subtitles(track),

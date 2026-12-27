@@ -1,7 +1,7 @@
 //! Whole videos converted: the picture encoded or copied, and
 //! everything else in the file kept wherever the new one has a place for it.
 //!
-//! [`VideoSource::outlook`] tells what a conversion would leave behind before it
+//! [`VideoEntry::outlook`] tells what a conversion would leave behind before it
 //! runs, and an original never leaves for a file that lost something nobody
 //! accepted.
 
@@ -9,11 +9,13 @@ mod borders;
 mod card;
 mod command;
 mod estimate;
+mod film;
 mod limit;
 mod look;
 pub mod names;
 mod options;
 mod outlook;
+mod packets;
 mod parts;
 mod picture;
 mod preset;
@@ -53,9 +55,40 @@ pub struct VideoJob {
     pub originals: Originals,
 }
 
-/// A video, what changes in it and the file it becomes.
+/// A video, or several and photos, and the file they become.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VideoEntry {
+    /// The video the file is made from; the first one of a film.
+    pub clip: Clip,
+    /// What more the file shows, if it is a film.
+    pub film: Option<Film>,
+    /// The file it becomes.
+    pub output: VideoOutput,
+    /// What the person agreed to lose. Any other loss keeps the original.
+    pub accepted: BTreeSet<Loss>,
+}
+
+impl VideoEntry {
+    /// The video at `path`, with nothing changed but what `output` says.
+    #[must_use]
+    pub fn new(path: PathBuf, output: VideoOutput) -> Self {
+        Self {
+            clip: Clip::new(path),
+            film: None,
+            output,
+            accepted: BTreeSet::new(),
+        }
+    }
+
+    /// Everything the file shows, in order.
+    fn clips(&self) -> impl Iterator<Item = &Clip> {
+        std::iter::once(&self.clip).chain(self.film.iter().flat_map(|film| &film.then))
+    }
+}
+
+/// A video or a photo, and what changes in it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Clip {
     /// Absolute path.
     #[serde(with = "crate::paths")]
     pub path: PathBuf,
@@ -72,19 +105,18 @@ pub struct VideoEntry {
     /// Seconds after its own time at which the sound is wanted, -10 to 10.
     pub sound_delay: f64,
     /// Marked parts, in the order they were marked. Empty converts all of it.
+    /// Those of a photo say how long it is shown.
     pub cuts: Vec<Cut>,
     /// Indexes of the sounds and subtitles that stay behind.
     pub left_out: BTreeSet<u32>,
-    /// The file it becomes.
-    pub output: VideoOutput,
-    /// What the person agreed to lose. Any other loss keeps the original.
-    pub accepted: BTreeSet<Loss>,
+    /// How it is brought to the shape of a film.
+    pub fill: Fill,
 }
 
-impl VideoEntry {
-    /// The video at `path`, with nothing changed but what `output` says.
+impl Clip {
+    /// All of what is at `path`, as it is.
     #[must_use]
-    pub fn new(path: PathBuf, output: VideoOutput) -> Self {
+    pub fn new(path: PathBuf) -> Self {
         Self {
             path,
             crop: None,
@@ -95,10 +127,30 @@ impl VideoEntry {
             sound_delay: 0.0,
             cuts: Vec::new(),
             left_out: BTreeSet::new(),
-            output,
-            accepted: BTreeSet::new(),
+            fill: Fill::Whole,
         }
     }
+}
+
+/// How a picture gets the shape of a film where it has another.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Fill {
+    /// All of it shows, before a blurred copy of itself.
+    Whole,
+    /// It covers the film, and what does not fit is left out on both sides.
+    Covering,
+}
+
+/// What makes one video of several clips, or of a photo.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Film {
+    /// The clips after the first.
+    pub then: Vec<Clip>,
+    /// Width and height that every clip is brought to, at most those of the
+    /// output.
+    pub size: (u32, u32),
+    /// The rate every clip is brought to.
+    pub rate: FrameRate,
 }
 
 /// The part of a picture to keep, in pixels.
@@ -353,6 +405,10 @@ impl FrameRate {
         } else {
             of((rate * 1000.0).round(), 1000)
         })
+    }
+
+    fn is_valid(self) -> bool {
+        self.seconds > 0 && (1.0..=240.0).contains(&self.per_second())
     }
 
     /// In frames.

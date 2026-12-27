@@ -19,18 +19,19 @@ use serde_json::Value;
 
 use super::card::Card;
 use super::limit::Way;
-use super::parts::{Copied, Piece, Run, chapters, runs, seconds};
-use super::picture::{Attempt, Drawing};
+use super::parts::{Copied, Piece, Run, Shot, Shown, chapters};
+use super::picture::{Attempt, Drawing, new_size};
 use super::sound::Changed;
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::streams::Streams;
 use super::subtitles::{as_text, cut_subtitle};
 use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat};
+use crate::batch::side_by_side;
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::media::{self, Cut, Identity, ffprobe, report};
 use crate::news::Step;
-use crate::process::{Cancel, Printed, Tell, beside, run_in_background, together};
+use crate::process::{Cancel, Printed, Tell, all_of, beside, run_in_background, together};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 
 /// A new file shorter than its source by more than this many seconds, or this
@@ -45,6 +46,8 @@ const CLEANING_TAKES: f64 = 0.3;
 const SOUND_ALONE_TAKES: f64 = 0.95;
 /// Part of the time after which only writing the file is left.
 const ENCODING_TAKES: f64 = 0.98;
+/// The largest picture of which two are encoded at once, in pixels.
+const FULL_HD: u64 = 1920 * 1088;
 /// Part of the time of a picture that watching how it moves takes, and that
 /// counting what each frame needs does.
 const WATCHING_TAKES: f64 = 0.2;
@@ -58,11 +61,10 @@ const PLAIN: [&str; 0] = [];
 /// A video on its way to one file or several.
 #[derive(Clone, Copy)]
 pub(super) struct Making<'a> {
-    pub(super) source: &'a VideoSource,
     pub(super) entry: &'a VideoEntry,
-    /// What to keep, in order. Empty for all of it.
-    pub(super) parts: &'a [Cut],
-    /// The piece of the new video that `parts` are, when it has several files.
+    /// What it shows, in order: one of them, unless it is a film.
+    pub(super) clips: &'a [Shown<'a>],
+    /// The piece of the new video that `clips` are, when it has several files.
     pub(super) piece: Option<Piece>,
     pub(super) chain: &'a Chain,
     pub(super) streams: &'a Streams<'a>,
@@ -114,9 +116,16 @@ pub(super) struct Pictures {
     pub(super) path: PathBuf,
     /// `path` is FFmpeg's list of several files.
     pub(super) is_list: bool,
-    pub(super) bytes: u64,
+    /// The bytes of each file.
+    pub(super) sizes: Vec<u64>,
     /// The second of the new video the first is shown at.
     pub(super) begins: f64,
+    is_complete: bool,
+}
+
+/// The picture of one shot.
+struct Encoded {
+    bytes: u64,
     is_complete: bool,
 }
 
@@ -187,9 +196,11 @@ impl Making<'_> {
     /// that cannot be on `way`.
     pub(super) fn run(&self, way: Way) -> Result<Option<Vec<Written>>> {
         let mut prepared = self.prepare()?;
-        let runs = self.runs();
-        let is_apart =
-            runs.len() > 1 || self.card.is_some_and(Card::changes_headers) || self.changes_sound();
+        let shots = self.shots();
+        let is_apart = shots.len() > 1
+            || self.entry.film.is_some()
+            || self.card.is_some_and(Card::changes_headers)
+            || self.changes_sound();
         let mut done = 0.0;
         if let Picture::Encoded(encoding) = self.streams.picture
             && self.entry.output.limit.is_none()
@@ -197,7 +208,7 @@ impl Making<'_> {
         {
             done = ENCODING_TAKES;
             let attempt = self.attempt(encoding);
-            self.encode_at_once(&attempt, &runs, &mut prepared, &(0.0..done))?;
+            self.encode_at_once(&attempt, &shots, &mut prepared, &(0.0..done))?;
         } else if self.changes_sound() {
             done = match self.streams.picture {
                 Picture::Kept => SOUND_ALONE_TAKES,
@@ -212,6 +223,19 @@ impl Making<'_> {
             return self.within(limit, way, &mut prepared, done..1.0);
         }
         Ok(Some(vec![self.write(&prepared, done..1.0)?]))
+    }
+
+    /// The clip the file is made from; the first one of a film.
+    fn first(&self) -> &Shown<'_> {
+        &self.clips[0]
+    }
+
+    pub(super) fn source(&self) -> &VideoSource {
+        self.first().source
+    }
+
+    fn parts(&self) -> &[Cut] {
+        &self.first().parts
     }
 
     /// The same work, which ends with `cancel` and tells `tell`.
@@ -229,7 +253,10 @@ impl Making<'_> {
     /// Whether sounds have to be made before the file is written.
     fn changes_sound(&self) -> bool {
         let output = &self.entry.output;
-        (self.is_cut() || output.changes_sound() || output.limit.is_some())
+        (self.is_cut()
+            || self.entry.film.is_some()
+            || output.changes_sound()
+            || output.limit.is_some())
             && self
                 .streams
                 .sounds
@@ -237,18 +264,18 @@ impl Making<'_> {
                 .any(|(_, sound)| !sound.is_copy())
     }
 
-    /// Encode `runs` while the sounds that change are made, both for `prepared`.
+    /// Encode `shots` while the sounds that change are made, both for `prepared`.
     /// The fraction done, of the slower, goes through `span`.
     fn encode_at_once(
         &self,
         attempt: &Attempt<'_>,
-        runs: &[Option<Run<'_>>],
+        shots: &[Shot<'_>],
         prepared: &mut Prepared,
         span: &Range<f64>,
     ) -> Result<()> {
         let folder = prepared.path();
         if !self.changes_sound() {
-            prepared.pictures = Some(self.pictures(attempt, runs, folder, span)?);
+            prepared.pictures = Some(self.pictures(attempt, &[], shots, folder, span)?);
             return Ok(());
         }
         let reached = Mutex::new(([0.0_f64; 2], None));
@@ -276,7 +303,7 @@ impl Making<'_> {
             |cancel| {
                 let tell = |step: Step<'_>| tell(1, step);
                 self.under(cancel, &tell)
-                    .pictures(attempt, runs, folder, &(0.0..1.0))
+                    .pictures(attempt, &[], shots, folder, &(0.0..1.0))
             },
         )?;
         prepared.sounds = sounds;
@@ -289,17 +316,15 @@ impl Making<'_> {
     /// was read.
     fn sounds(&self, folder: &Path) -> Result<(Vec<Option<PathBuf>>, bool)> {
         Changed {
-            source: self.source,
+            clips: self.clips,
             streams: self.streams,
-            parts: self.parts,
             chain: self.chain,
             options: &self.entry.output.options,
             standard_volume: self.entry.output.effects.standard_volume,
-            delay: self.entry.sound_delay,
             cancel: self.cancel,
             tell: self.tell,
         }
-        .write(folder)
+        .write(folder, self.entry.film.is_some())
     }
 
     /// The folder for what comes before the new file.
@@ -308,7 +333,7 @@ impl Making<'_> {
         let folder = tempfile::Builder::new()
             .prefix(&staging_prefix())
             .tempdir_in(self.wanted.parent().unwrap_or(Path::new("/")))?;
-        self.entry.look.place_table(folder.path())?;
+        self.entry.clip.look.place_table(folder.path())?;
         Ok(Prepared {
             covers: self.attached_covers(folder.path())?,
             sounds: vec![None; self.streams.sounds.len()],
@@ -326,17 +351,23 @@ impl Making<'_> {
         let beside = beside
             .map(|_| StagedFile::new(&self.wanted.with_extension("srt")))
             .collect::<io::Result<Vec<_>>>()?;
-        let run = self.runs().first().copied().flatten();
+        let shots = self.shots();
+        let mut shot = shots[0];
         let mut begin = span.start;
         let mut is_complete = prepared.is_complete;
         match (&prepared.pictures, self.streams.picture) {
             (Some(pictures), _) => is_complete &= pictures.is_complete,
             (None, Picture::Encoded(encoding)) => {
-                begin = self.watch(&self.attempt(encoding), run, prepared.path(), &span)?;
+                shot = shot.with_key_frame(self.cancel)?;
+                begin = self.watch(&self.attempt(encoding), shot, prepared.path(), &span)?;
             }
             (None, Picture::Kept) => {}
         }
-        let command = self.command(prepared, run, file.path(), &beside)?;
+        let command = if self.entry.film.is_some() {
+            self.film_command(prepared, file.path())?
+        } else {
+            self.command(prepared, shot, file.path(), &beside)?
+        };
         let printed = self.encode(command, self.seconds(), begin..span.end)?;
         is_complete &= self.check(file.path(), &printed)?;
         Ok(Written {
@@ -352,30 +383,17 @@ impl Making<'_> {
     }
 
     fn is_cut(&self) -> bool {
-        !self.parts.is_empty()
+        !self.parts().is_empty()
     }
 
-    /// What one encoding of the picture makes at a time; `None` is all of it.
-    pub(super) fn runs(&self) -> Vec<Option<Run<'_>>> {
-        if self.is_cut() {
-            let runs = runs(self.parts, self.entry.look.is_steady);
-            runs.into_iter().map(Some).collect()
-        } else {
-            vec![None]
-        }
+    /// What one encoding of the picture makes at a time.
+    pub(super) fn shots(&self) -> Vec<Shot<'_>> {
+        self.clips.iter().flat_map(Shown::shots).collect()
     }
 
     /// Length of the new file, 0 when unknown.
     pub(super) fn seconds(&self) -> f64 {
-        if self.is_cut() {
-            seconds(self.parts)
-        } else {
-            self.source.seconds().unwrap_or(0.0)
-        }
-    }
-
-    fn lasts(&self, run: Option<Run<'_>>) -> f64 {
-        run.map_or_else(|| self.seconds(), Run::seconds)
+        self.clips.iter().map(Shown::seconds).sum()
     }
 
     /// Run `command`, which writes `seconds` while the fraction done goes
@@ -393,85 +411,159 @@ impl Making<'_> {
         run_in_background(self.cancel, vec![command], self.tell, told)
     }
 
-    /// Encode each of `runs` to a file in `folder` while the fraction done goes
-    /// through `span`.
+    /// Encode each of `shots` to a file in `folder` while the fraction done goes
+    /// through `span`. They share a bitrate by what each took in the run before:
+    /// by `sizes`, or else by a run that only counts, where the encoder has one.
     pub(super) fn pictures(
         &self,
         attempt: &Attempt<'_>,
-        runs: &[Option<Run<'_>>],
+        sizes: &[u64],
+        shots: &[Shot<'_>],
         folder: &Path,
         span: &Range<f64>,
     ) -> Result<Pictures> {
+        if shots.len() > 1
+            && sizes.is_empty()
+            && let Some(sharing) = attempt.sharing()
+        {
+            let counted = span.start + (span.end - span.start) * COUNTING_TAKES;
+            let counting = span.start..counted;
+            let Pictures { sizes, .. } = self.pictures(&sharing, &[], shots, folder, &counting)?;
+            let attempt = Attempt {
+                is_counted: true,
+                ..*attempt
+            };
+            return self.pictures(&attempt, &sizes, shots, folder, &(counted..span.end));
+        }
         let muxer = match attempt.encoding.codec {
             PictureCodec::ProRes => "mov",
             PictureCodec::H264 | PictureCodec::Hevc | PictureCodec::Av1 | PictureCodec::Vp9 => {
                 "mp4"
             }
         };
+        let name = |number: usize| format!("shot-{number}/picture.{muxer}");
+        let seconds: f64 = shots.iter().map(|shot| shot.seconds()).sum();
+        let bytes_a_second = sizes.iter().sum::<u64>() as f64 / seconds;
+        let all = self.cancel.follower();
+        let reached = Mutex::new(vec![(0.0, None); shots.len()]);
+        let encoded = side_by_side(self.shots_at_once(attempt)?, shots.len(), |number| {
+            let shot = shots[number];
+            let part = if seconds > 0.0 {
+                shot.seconds() / seconds
+            } else {
+                0.0
+            };
+            let tell = |mut step: Step<'_>| {
+                if let Step::Reached {
+                    fraction,
+                    frames_per_second,
+                } = &mut step
+                {
+                    let mut reached = reached.lock().unwrap_or_else(PoisonError::into_inner);
+                    let frames = frames_per_second.or(reached[number].1);
+                    reached[number] = (*fraction * part, frames.filter(|_| *fraction < 1.0));
+                    *fraction = reached.iter().map(|(fraction, _)| fraction).sum();
+                    let of_each = reached.iter().filter_map(|(_, frames)| *frames);
+                    *frames_per_second = of_each.reduce(|one, other| one + other);
+                }
+                (self.tell)(step.within(span));
+            };
+            let attempt = match sizes.get(number) {
+                Some(&size) if shots.len() > 1 => {
+                    attempt.for_part(size as f64 / shot.seconds() / bytes_a_second)
+                }
+                _ => *attempt,
+            };
+            self.under(&all, &tell)
+                .encode_shot(&attempt, shot, &folder.join(name(number)))
+                .inspect_err(|_| all.cancel())
+        });
         let mut list = "ffconcat version 1.0\n".to_owned();
         let mut is_complete = true;
-        let mut bytes = 0;
-        let seconds: f64 = runs.iter().map(|run| self.lasts(*run)).sum();
-        let share = if seconds > 0.0 {
-            (span.end - span.start) / seconds
-        } else {
-            0.0
-        };
-        let mut before = span.start;
-        for (number, run) in runs.iter().enumerate() {
-            let lasts = self.lasts(*run);
-            let after = before + lasts * share;
-            before = self.watch(attempt, *run, folder, &(before..after))?;
-            let counts = format!("counts-{number}");
-            if attempt.needs_counting() {
-                let mut command = self.picture_alone(attempt, *run, folder)?;
-                command
-                    .args(attempt.run_options(1, &counts))
-                    .args(PROGRESS)
-                    .args(["-f", "null", "-"]);
-                let counted = before + (after - before) * COUNTING_TAKES;
-                self.encode(command, lasts, before..counted)?;
-                before = counted;
-            }
-            let name = format!("picture-{number}.{muxer}");
-            let path = folder.join(&name);
-            let mut command = self.picture_alone(attempt, *run, folder)?;
-            command
-                .args(attempt.run_options(2, &counts))
-                .args(["-map_metadata", "-1", "-map_chapters", "-1", "-f", muxer])
-                .args(PROGRESS)
-                .arg("-y")
-                .arg(&path);
-            let printed = self.encode(command, lasts, before..after)?;
-            is_complete &= !printed.has_errors;
-            bytes += std::fs::metadata(path)?.len();
-            before = after;
-            let _ = writeln!(list, "file '{name}'\nduration {lasts:.6}");
+        let mut sizes = Vec::new();
+        for (number, (shot, encoded)) in shots.iter().zip(all_of(encoded)?).enumerate() {
+            sizes.push(encoded.bytes);
+            is_complete &= encoded.is_complete;
+            let _ = writeln!(
+                list,
+                "file '{}'\nduration {:.6}",
+                name(number),
+                shot.seconds()
+            );
         }
-        let is_list = runs.len() > 1;
+        let is_list = shots.len() > 1;
         let path = if is_list {
             let path = folder.join("pictures.ffconcat");
             std::fs::write(&path, list)?;
             path
         } else {
-            folder.join(format!("picture-0.{muxer}"))
+            folder.join(name(0))
         };
-        let begins = match runs {
+        let picture = &self.source().picture;
+        let begins = match shots {
             // FFmpeg takes the first picture of a file as its start.
-            [None] if self.source.picture.begins_later => {
+            [Shot { run: None, .. }] if picture.begins_later => {
                 let report = ffprobe(&path, &[], self.cancel)?;
                 let format = report.pointer("/format").unwrap_or(&Value::Null);
                 media::seconds(format, "start_time").unwrap_or(0.0)
             }
-            [None] => self.source.picture.begins.max(0.0),
+            [Shot { run: None, .. }] => picture.begins.max(0.0),
             _ => 0.0,
         };
         Ok(Pictures {
             path,
             is_list,
-            bytes,
+            sizes,
             begins,
             is_complete,
+        })
+    }
+
+    /// How many shots to encode at once. While one starts or ends, most of a
+    /// processor or a card waits, but two large pictures can take all the memory.
+    pub(super) fn shots_at_once(&self, attempt: &Attempt<'_>) -> Result<usize> {
+        let area = |(width, height): (u32, u32)| u64::from(width) * u64::from(height);
+        let source = &self.source().picture;
+        let made = new_size(source, self.entry, &attempt.encoding)?;
+        let read = self.clips.iter().map(|shown| shown.source.picture.stored);
+        let largest = read.chain([made]).map(area).max();
+        let is_several = self.shots().len() > 1 && largest <= Some(FULL_HD);
+        Ok(if is_several { 2 } else { 1 })
+    }
+
+    /// Encode the picture of `shot` to `path`, in a folder of its own that stays
+    /// for the next attempt.
+    fn encode_shot(&self, attempt: &Attempt<'_>, shot: Shot<'_>, path: &Path) -> Result<Encoded> {
+        let folder = path.parent().unwrap_or(path);
+        std::fs::create_dir_all(folder)?;
+        shot.shown.clip.look.place_table(folder)?;
+        let shot = shot.with_key_frame(self.cancel)?;
+        let lasts = shot.seconds();
+        let mut done = self.watch(attempt, shot, folder, &(0.0..1.0))?;
+        if attempt.needs_counting() {
+            let mut command = self.picture_alone(attempt, shot, folder)?;
+            command
+                .args(attempt.run_options(1))
+                .args(PROGRESS)
+                .args(["-f", "null", "-"]);
+            let counted = done + (1.0 - done) * COUNTING_TAKES;
+            self.encode(command, lasts, done..counted)?;
+            done = counted;
+        }
+        let mut command = self.picture_alone(attempt, shot, folder)?;
+        let muxer = path.extension().unwrap_or_default();
+        command
+            .args(attempt.run_options(2))
+            .args(["-map_metadata", "-1", "-map_chapters", "-1", "-f"])
+            .arg(muxer)
+            .args(PROGRESS)
+            .arg("-y")
+            .arg(path);
+        let printed = self.encode(command, lasts, done..1.0)?;
+        (self.tell)(Step::at(1.0));
+        Ok(Encoded {
+            bytes: std::fs::metadata(path)?.len(),
+            is_complete: !printed.has_errors,
         })
     }
 
@@ -479,31 +571,41 @@ impl Making<'_> {
     fn picture_alone(
         &self,
         attempt: &Attempt<'_>,
-        run: Option<Run<'_>>,
+        shot: Shot<'_>,
         folder: &Path,
     ) -> Result<Command> {
         let mut writer = Writer::new()?;
-        let drawing = self.drawing(attempt, run)?;
-        self.open_source(&mut writer, &drawing, run);
-        let index = self.source.picture.index;
+        let drawing = self.drawing(attempt, shot)?;
+        self.open_shot(&mut writer, &drawing, shot);
+        let index = shot.shown.source.picture.index;
         writer.write((0, index), index);
         draw(&mut writer.command, &drawing, folder)?;
         Ok(writer.command)
     }
 
-    fn drawing<'a>(&self, attempt: &Attempt<'a>, run: Option<Run<'_>>) -> Result<Drawing<'a>> {
-        Drawing::new(&self.source.picture, self.entry, attempt, run)
+    fn drawing<'a>(&self, attempt: &Attempt<'a>, shot: Shot<'_>) -> Result<Drawing<'a>> {
+        let Shown { clip, source, .. } = shot.shown;
+        let film = self.entry.film.as_ref();
+        let canvas = film.map(|film| film.canvas(attempt.encoding.fit, shot));
+        Drawing::new(
+            &source.picture,
+            clip,
+            &self.entry.output,
+            attempt,
+            shot.picked(),
+            canvas.as_ref(),
+        )
     }
 
     /// Open what `drawing` is made from.
-    fn open_source(&self, writer: &mut Writer, drawing: &Drawing<'_>, run: Option<Run<'_>>) -> u32 {
+    fn open_shot(&self, writer: &mut Writer, drawing: &Drawing<'_>, shot: Shot<'_>) -> u32 {
         if let Some(card) = drawing.card {
             card.prepare(&mut writer.command);
         }
         let mut options = drawing.input();
         options.extend(self.entry.output.options.source());
-        options.extend(run.into_iter().flat_map(Run::input));
-        writer.open(&options, &self.source.path)
+        options.extend(shot.picked().into_iter().flat_map(Run::input));
+        writer.open(&options, &shot.shown.source.path)
     }
 
     /// Write the artwork into `folder`, for the format that takes it only as
@@ -513,7 +615,7 @@ impl Making<'_> {
             return Ok(Vec::new());
         }
         let mut writer = Writer::new()?;
-        writer.open(&PLAIN, &self.source.path);
+        writer.open(&PLAIN, &self.source().path);
         let mut names = Vec::new();
         for (number, Cover { index, codec }) in self.streams.covers.iter().enumerate() {
             let kind = if codec == "png" { "png" } else { "jpg" };
@@ -536,33 +638,33 @@ impl Making<'_> {
     /// The turn a copied picture is marked with, counterclockwise as FFmpeg
     /// has it, where it is another than the source's.
     fn written_turn(&self) -> Option<i32> {
-        let more = match self.entry.turn {
+        let more = match self.entry.clip.turn {
             Turn::None => return None,
             Turn::Right => -90,
             Turn::Half => 180,
             Turn::Left => 90,
         };
-        Some((self.source.picture.rotation + more).rem_euclid(360))
+        Some((self.source().picture.rotation + more).rem_euclid(360))
     }
 
     /// Watch how the picture moves, where it has to be steady, for the run that
-    /// encodes `run` in `folder` afterwards. The fraction done goes through a
+    /// encodes `shot` in `folder` afterwards. The fraction done goes through a
     /// part of `span`. Returns its end.
     fn watch(
         &self,
         attempt: &Attempt<'_>,
-        run: Option<Run<'_>>,
+        shot: Shot<'_>,
         folder: &Path,
         span: &Range<f64>,
     ) -> Result<f64> {
-        let drawing = self.drawing(attempt, run)?;
+        let drawing = self.drawing(attempt, shot)?;
         let Some(filters) = &drawing.watching else {
             return Ok(span.start);
         };
         let mut writer = Writer::new()?;
-        self.open_source(&mut writer, &drawing, run);
+        self.open_shot(&mut writer, &drawing, shot);
         let mut command = writer.command;
-        command.args(["-map", &format!("0:{}", self.source.picture.index)]);
+        command.args(["-map", &format!("0:{}", shot.shown.source.picture.index)]);
         read_option(
             &mut command,
             "filter:v",
@@ -574,45 +676,45 @@ impl Making<'_> {
             .args(PROGRESS)
             .args(["-f", "null", "-"]);
         let end = span.start + (span.end - span.start) * WATCHING_TAKES;
-        self.encode(command, self.lasts(run), span.start..end)?;
+        self.encode(command, shot.seconds(), span.start..end)?;
         Ok(end)
     }
 
-    /// The run that writes everything to `path` and `beside`. `run` is the only
+    /// The run that writes everything to `path` and `beside`. `shot` is the only
     /// one, unless `prepared` has the pictures.
     fn command(
         &self,
         prepared: &Prepared,
-        run: Option<Run<'_>>,
+        shot: Shot<'_>,
         path: &Path,
         beside: &[StagedFile],
     ) -> Result<Command> {
         let Self {
-            source,
             entry,
             streams,
             piece,
             ..
         } = self;
+        let source = self.source();
         let format = entry.output.format;
         let options = &entry.output.options;
-        let is_quicktime = matches!(format, VideoFormat::Mp4 | VideoFormat::Mov);
+        let is_quicktime = self.is_quicktime();
         let picture = &source.picture;
 
         let drawing = match streams.picture {
             Picture::Encoded(encoding) if prepared.pictures.is_none() => {
-                Some(self.drawing(&self.attempt(encoding), run)?)
+                Some(self.drawing(&self.attempt(encoding), shot)?)
             }
             Picture::Encoded(_) | Picture::Kept => None,
         };
         let mut writer = Writer::new()?;
-        match (piece, &drawing, run) {
+        match (piece, &drawing, shot.run) {
             // For its tags and attached files, which come first.
             (Some(_), ..) => writer.open(&["-t", "1"], &source.path),
-            (None, Some(drawing), None) => self.open_source(&mut writer, drawing, None),
+            (None, Some(drawing), None) => self.open_shot(&mut writer, drawing, shot),
             (None, ..) => writer.open(&self.kept_options(), &source.path),
         };
-        let picture_from = self.open_picture(&mut writer, prepared, drawing.as_ref(), run);
+        let picture_from = self.open_picture(&mut writer, prepared, drawing.as_ref(), shot);
         let sound_from = self.open_sound(&mut writer);
         let sounds: Vec<_> = prepared
             .sounds
@@ -626,7 +728,7 @@ impl Making<'_> {
             })
             .collect();
         let has_subtitles = !streams.subtitles.is_empty() || !streams.beside.is_empty();
-        let (subtitles_from, subtitles_start) = match (piece, self.parts) {
+        let (subtitles_from, subtitles_start) = match (piece, self.parts()) {
             (Some(_), [first, .., last] | [first @ last]) if has_subtitles => {
                 let start = (first.start - LONGEST_SUBTITLE).max(0.0);
                 let length = last.stop - start;
@@ -637,7 +739,7 @@ impl Making<'_> {
         };
         let chapters_from = if self.is_cut() {
             let path = prepared.path().join("chapters.txt");
-            std::fs::write(&path, chapters(self.parts, &source.chapters))?;
+            std::fs::write(&path, chapters(self.parts(), &source.chapters))?;
             writer.open(&["-f", "ffmetadata"], &path)
         } else {
             0
@@ -675,7 +777,7 @@ impl Making<'_> {
                 let later = if input.is_some() {
                     0.0
                 } else {
-                    self.entry.sound_delay
+                    self.entry.clip.sound_delay
                 };
                 writer
                     .command
@@ -715,7 +817,7 @@ impl Making<'_> {
             writer.command.args(["-movflags", "+faststart"]);
         }
         let mut command = writer.command;
-        if self.entry.sound_delay > 0.0 && self.seconds() > 0.0 && piece.is_none() {
+        if self.entry.clip.sound_delay > 0.0 && self.seconds() > 0.0 && piece.is_none() {
             // Else the sound goes on after the picture.
             command.args(["-t", &format!("{:.6}", self.seconds())]);
         }
@@ -732,6 +834,54 @@ impl Making<'_> {
         Ok(command)
     }
 
+    /// The run that writes a film to `path`, all of which `prepared` has.
+    fn film_command(&self, prepared: &Prepared, path: &Path) -> Result<Command> {
+        let mut writer = Writer::new()?;
+        let shots = self.shots();
+        self.open_picture(&mut writer, prepared, None, shots[0]);
+        let sounds: Vec<_> = prepared.sounds.iter().flatten().collect();
+        for sound in &sounds {
+            match self.piece {
+                Some(piece) => writer.open(&piece.of(0.0).input(), sound),
+                None => writer.open(&PLAIN, sound),
+            };
+        }
+        let command = &mut writer.command;
+        for input in 0..=sounds.len() {
+            command.args(["-map", &format!("{input}:0")]);
+        }
+        command.args(["-map_metadata", "-1", "-c", "copy"]);
+        if let Some(piece) = self.piece {
+            let picture = piece.of(0.0).filters(piece.takes_next);
+            command.args(["-bsf:v:0", &picture]);
+            if !sounds.is_empty() {
+                command.args(["-bsf:a:0", &piece.of(0.0).filters(false)]);
+            }
+        }
+        if let Picture::Encoded(encoding) = self.streams.picture
+            && self.is_quicktime()
+        {
+            if encoding.codec == PictureCodec::Hevc {
+                command.args(["-tag:v:0", "hvc1"]);
+            }
+            command.args(["-movflags", "+faststart"]);
+        }
+        command
+            .args(self.entry.output.options.file())
+            .args(PROGRESS)
+            .arg("-y")
+            .arg(path);
+        Ok(writer.command)
+    }
+
+    /// Whether the file is one of those `QuickTime` began.
+    fn is_quicktime(&self) -> bool {
+        matches!(
+            self.entry.output.format,
+            VideoFormat::Mp4 | VideoFormat::Mov
+        )
+    }
+
     /// The options of the input a picture is copied from.
     fn kept_options(&self) -> Vec<String> {
         let mut options = self.entry.output.options.source();
@@ -741,7 +891,7 @@ impl Making<'_> {
         // AVI and raw streams tell no time for some frames.
         options.extend(["-fflags".to_owned(), "+genpts".to_owned()]);
         if let Some(turn) = self.written_turn() {
-            options.push(format!("-display_rotation:{}", self.source.picture.index));
+            options.push(format!("-display_rotation:{}", self.source().picture.index));
             options.push(turn.to_string());
         }
         options
@@ -753,17 +903,17 @@ impl Making<'_> {
         writer: &mut Writer,
         prepared: &Prepared,
         drawing: Option<&Drawing<'_>>,
-        run: Option<Run<'_>>,
+        shot: Shot<'_>,
     ) -> (u32, u32) {
-        let index = self.source.picture.index;
+        let index = self.source().picture.index;
         let Some(pictures) = &prepared.pictures else {
-            let input = match (self.piece, drawing, run) {
+            let input = match (self.piece, drawing, shot.run) {
                 (Some(piece), ..) => {
                     let mut options = self.kept_options();
                     options.extend(piece.of(0.0).input());
-                    writer.open(&options, &self.source.path)
+                    writer.open(&options, &self.source().path)
                 }
-                (None, Some(drawing), Some(_)) => self.open_source(writer, drawing, run),
+                (None, Some(drawing), Some(_)) => self.open_shot(writer, drawing, shot),
                 (None, ..) => 0,
             };
             return (input, index);
@@ -783,15 +933,18 @@ impl Making<'_> {
     /// The input with the sounds that go into the file as they are, or are only
     /// encoded: the source, opened again where they have to come at another time.
     fn open_sound(&self, writer: &mut Writer) -> u32 {
-        let delay = self.entry.sound_delay;
+        let delay = self.entry.clip.sound_delay;
         if let Some(piece) = self.piece {
-            return writer.open(&piece.of(delay).input(), &self.source.path);
+            return writer.open(&piece.of(delay).input(), &self.source().path);
         }
         if delay == 0.0 || self.is_cut() || self.entry.output.changes_sound() {
             return 0;
         }
         let option = if delay > 0.0 { "-itsoffset" } else { "-ss" };
-        writer.open(&[option, &format!("{:.6}", delay.abs())], &self.source.path)
+        writer.open(
+            &[option, &format!("{:.6}", delay.abs())],
+            &self.source().path,
+        )
     }
 
     /// The options for the picture. Returns the name MP4 files give it, for
@@ -802,7 +955,7 @@ impl Making<'_> {
         prepared: &Prepared,
         drawing: Option<&Drawing<'_>>,
     ) -> Result<Option<&'static str>> {
-        let picture = &self.source.picture;
+        let picture = &self.source().picture;
         let command = &mut writer.command;
         let later = prepared
             .pictures
@@ -866,7 +1019,9 @@ impl Making<'_> {
                 command.args([&format!("-bsf:s:{number}"), &filters]);
                 Ok(())
             }
-            _ if self.is_cut() => cut_subtitle(command, number, self.parts, from, prepared.path()),
+            _ if self.is_cut() => {
+                cut_subtitle(command, number, self.parts(), from, prepared.path())
+            }
             _ => Ok(()),
         }
     }
@@ -900,13 +1055,13 @@ impl Making<'_> {
     /// Give the track `number` of a kind the marks of the track `index` of the
     /// source.
     fn mark(&self, command: &mut Command, kind: char, number: usize, index: u32) {
-        if let Some(notes) = self.source.notes.get(&index) {
+        if let Some(notes) = self.source().notes.get(&index) {
             command.args([&format!("-disposition:{kind}:{number}"), &notes.marks]);
         }
     }
 
     fn forget_measures(&self, command: &mut Command, kind: char, number: usize, index: u32) {
-        let notes = self.source.notes.get(&index);
+        let notes = self.source().notes.get(&index);
         for name in notes.into_iter().flat_map(|notes| &notes.measures) {
             command.args([&format!("-metadata:s:{kind}:{number}"), &format!("{name}=")]);
         }

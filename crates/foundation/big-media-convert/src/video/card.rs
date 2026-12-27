@@ -441,7 +441,7 @@ impl Card {
         let name = self.interface.encoder(codec).unwrap_or_default();
         let mut options = vec![("-c:v:0", name.to_owned())];
         let mut add = |option, value: &str| options.push((option, value.to_owned()));
-        let bitrate = attempt.bitrate.map(f64::round);
+        let bitrate = attempt.bitrate;
         match self.interface {
             Interface::Nvenc => {
                 let preset = ["p4", "p4", "p5", "p6"][attempt.encoding.speed as usize];
@@ -503,10 +503,10 @@ impl Card {
             add("-level:v:0", &level.to_string());
         }
         if let Some(bitrate) = bitrate {
-            add("-b:v:0", &bitrate.to_string());
-            add("-maxrate:v:0", &(bitrate * 1.5).floor().to_string());
+            add("-b:v:0", &bitrate.mean().to_string());
+            add("-maxrate:v:0", &bitrate.most().to_string());
             if self.interface != Interface::Vaapi {
-                add("-bufsize:v:0", &(bitrate * 2.0).to_string());
+                add("-bufsize:v:0", &bitrate.buffer().to_string());
             }
         }
         options

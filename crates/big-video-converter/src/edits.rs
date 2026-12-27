@@ -85,13 +85,13 @@ impl Edits {
     }
 
     pub(crate) fn apply(&self, video: &mut VideoEntry) {
-        video.crop = self.crop;
-        video.turn = self.turn;
-        video.is_mirrored = self.is_mirrored;
-        video.brightness = self.brightness;
-        video.look = self.look.clone();
-        video.sound_delay = self.sound_delay;
-        video.cuts.clone_from(&self.cuts);
+        video.clip.crop = self.crop;
+        video.clip.turn = self.turn;
+        video.clip.is_mirrored = self.is_mirrored;
+        video.clip.brightness = self.brightness;
+        video.clip.look = self.look.clone();
+        video.clip.sound_delay = self.sound_delay;
+        video.clip.cuts.clone_from(&self.cuts);
         if let Some(equalizer) = self.equalizer {
             video.output.effects.equalizer = equalizer;
         }

@@ -27,6 +27,9 @@ pub struct VideoSource {
     pub(super) chapters: Vec<Chapter>,
     /// What FFmpeg does not carry over by itself, by the index of the track.
     pub(super) notes: BTreeMap<u32, Notes>,
+    pub(super) is_photo: bool,
+    /// The time its first second has in the file.
+    pub(super) origin: f64,
     pub(super) has_timecode: bool,
     pub(super) has_camera_data: bool,
     /// Where it was recorded, if in the words of Apple's phones alone.
@@ -49,6 +52,10 @@ pub(super) struct PictureTrack {
     transfer: String,
     pub(super) primaries: String,
     pub(super) matrix: String,
+    /// Its numbers go from 0 to 255 and not from 16 to 235.
+    pub(super) is_full: bool,
+    /// How many times as wide as high a pixel is once the picture is upright.
+    pub(super) pixel_width: f64,
     pub(super) is_interlaced: bool,
     pub(super) mean_rate: Option<FrameRate>,
     /// The rate every frame would fit, which a varying one does not have.
@@ -125,6 +132,13 @@ fn rate(stream: &Value, key: &str) -> Option<FrameRate> {
     (frames > 0 && seconds > 0).then_some(FrameRate { frames, seconds })
 }
 
+/// The width of a pixel one high, from `shape` as "64:45".
+fn pixel_width(shape: &str) -> Option<f64> {
+    let (width, height) = shape.split_once(':')?;
+    let width = width.parse::<f64>().ok()? / height.parse::<f64>().ok()?;
+    (width.is_finite() && width > 0.0).then_some(width)
+}
+
 /// Whether the first two rows of `matrix`, as ffprobe writes them, mirror.
 fn mirrors(matrix: &str) -> bool {
     let mut rows = matrix.lines().filter_map(|line| {
@@ -198,6 +212,8 @@ impl PictureTrack {
     fn read(stream: &Value, origin: f64, format: &str) -> Option<Self> {
         let stored = (number(stream, "width")?, number(stream, "height")?);
         let rotation: Option<f64> = side_data(stream).find_map(|data| number(data, "rotation"));
+        let rotation = rotation.unwrap_or(0.0).round() as i32;
+        let pixel_width = pixel_width(text(stream, "sample_aspect_ratio")).unwrap_or(1.0);
         let dolby_vision = side_data(stream).find(|data| data.get("dv_profile").is_some());
         let other_picture: Option<u32> =
             dolby_vision.and_then(|data| number(data, "dv_bl_signal_compatibility_id"));
@@ -205,13 +221,19 @@ impl PictureTrack {
             index: number(stream, "index")?,
             codec: text(stream, "codec_name").to_owned(),
             stored: (stored.0 > 0 && stored.1 > 0).then_some(stored)?,
-            rotation: rotation.unwrap_or(0.0).round() as i32,
+            rotation,
             is_mirrored: side_data(stream).any(|data| mirrors(text(data, "displaymatrix"))),
             pixels: text(stream, "pix_fmt").to_owned(),
             level: number(stream, "level"),
             transfer: text(stream, "color_transfer").to_owned(),
             primaries: text(stream, "color_primaries").to_owned(),
             matrix: text(stream, "color_space").to_owned(),
+            is_full: text(stream, "color_range") == "pc",
+            pixel_width: if rotation.rem_euclid(180) == 90 {
+                1.0 / pixel_width
+            } else {
+                pixel_width
+            },
             is_interlaced: matches!(text(stream, "field_order"), "tt" | "bb" | "tb" | "bt"),
             mean_rate: rate(stream, "avg_frame_rate"),
             marked_rate: rate(stream, "r_frame_rate"),
@@ -340,6 +362,11 @@ impl VideoSource {
         if source.has_high_range() && !source.picture.has_scene_brightness {
             source.picture.has_scene_brightness = source.guides_scenes(cancel)?;
         }
+        if source.is_photo {
+            source.media.duration = None;
+            source.picture.name_photo_colors();
+            source.turn_photo(cancel)?;
+        }
         Ok(source)
     }
 
@@ -354,9 +381,15 @@ impl VideoSource {
         // FFmpeg counts the time of everything from here.
         let format = report.pointer("/format").unwrap_or(&Value::Null);
         let origin = seconds(format, "start_time").unwrap_or(0.0);
+        let has_length = seconds(format, "duration").is_some();
         let format = text(format, "format_name");
         let mut pictures = streams().filter(is_picture);
         let picture = pictures.find_map(|stream| PictureTrack::read(stream, origin, format));
+        // HEIC and AVIF are of the family of MP4.
+        let is_single = |stream: &Value| number(stream, "nb_frames") == Some(1);
+        let is_photo = format == "image2"
+            || format.ends_with("_pipe")
+            || !has_length && streams().filter(is_picture).any(is_single);
         let chapters = report.get("chapters").and_then(Value::as_array);
         let mut source = Self {
             path: path.to_owned(),
@@ -375,6 +408,8 @@ impl VideoSource {
             notes: streams()
                 .filter_map(|stream| Some((number(stream, "index")?, Notes::read(stream))))
                 .collect(),
+            is_photo,
+            origin,
             has_timecode: false,
             has_camera_data: false,
             apple_place: apple_place(report),
@@ -407,18 +442,31 @@ impl VideoSource {
     /// Whether the first frame tells the brightness of its scene, which
     /// ffprobe says of no track.
     fn guides_scenes(&self, cancel: &Cancel) -> Result<bool> {
+        let first = self.first_frame(cancel)?;
+        Ok(side_data(&first).any(|data| {
+            let kind = text(data, "side_data_type");
+            kind.starts_with("Dolby Vision") || kind.contains("SMPTE2094-40")
+        }))
+    }
+
+    /// Read how a photo is turned, which only its frame says.
+    fn turn_photo(&mut self, cancel: &Cancel) -> Result<()> {
+        let first = self.first_frame(cancel)?;
+        let turn: Option<f64> = side_data(&first).find_map(|data| number(data, "rotation"));
+        if let Some(turn) = turn.filter(|_| self.picture.rotation == 0) {
+            self.picture.rotation = turn.round() as i32;
+            self.picture.is_mirrored =
+                side_data(&first).any(|data| mirrors(text(data, "displaymatrix")));
+        }
+        Ok(())
+    }
+
+    fn first_frame(&self, cancel: &Cancel) -> Result<Value> {
         let track = self.picture.index.to_string();
         let first = ["-show_frames", "-read_intervals", "%+#1", "-select_streams"];
-        let report = ffprobe(&self.path, &[&first[..], &[&track]].concat(), cancel)?;
-        let frames = report.get("frames").and_then(Value::as_array);
-        Ok(frames
-            .into_iter()
-            .flatten()
-            .flat_map(side_data)
-            .any(|data| {
-                let kind = text(data, "side_data_type");
-                kind.starts_with("Dolby Vision") || kind.contains("SMPTE2094-40")
-            }))
+        let mut report = ffprobe(&self.path, &[&first[..], &[&track]].concat(), cancel)?;
+        let frame = report.pointer_mut("/frames/0").map(Value::take);
+        Ok(frame.unwrap_or_default())
     }
 
     /// The sound tracks.
@@ -461,6 +509,12 @@ impl VideoSource {
     #[must_use]
     pub fn has_high_range(&self) -> bool {
         self.picture.range(Brightness::AsWritten) != Range::Standard
+    }
+
+    /// Whether it is one picture that lasts as long as wanted.
+    #[must_use]
+    pub fn is_photo(&self) -> bool {
+        self.is_photo
     }
 
     /// Its length; `None` when the file does not say.

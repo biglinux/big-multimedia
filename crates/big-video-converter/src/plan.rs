@@ -71,7 +71,7 @@ impl Plan {
             return Self::of_subtitles(video, outlook);
         }
         let folder = video.output.folder.as_deref();
-        let is_elsewhere = folder.is_some_and(|folder| video.path.parent() != Some(folder));
+        let is_elsewhere = folder.is_some_and(|folder| video.clip.path.parent() != Some(folder));
         let fate = match (outlook.is_same, is_elsewhere) {
             (false, _) => Fate::Converts,
             (true, true) => Fate::IsCopied,
@@ -170,7 +170,7 @@ fn joined(parts: &[String]) -> String {
 
 /// "only 0:30", where not all of the video is wanted.
 fn only(video: &VideoEntry, outlook: &Outlook) -> Option<String> {
-    let count = video.cuts.len();
+    let count = video.clip.cuts.len();
     if count > 0 {
         let only = ni18n(
             "only the marked part",
@@ -376,6 +376,8 @@ mod tests {
 
     use big_media_convert::{FfmpegOptions, VideoFormat};
 
+    use std::slice::from_ref;
+
     use super::*;
     use crate::choices::Choices;
 
@@ -396,7 +398,13 @@ mod tests {
         let mut choices = Choices::default();
         change(&mut choices, folder.path());
         let asked = VideoEntry::new(path, choices.output(false));
-        Plan::new(&source, &asked, false, &source.outlook(&asked), None)
+        Plan::new(
+            &source,
+            &asked,
+            false,
+            &asked.outlook(from_ref(&source)),
+            None,
+        )
     }
 
     #[test]

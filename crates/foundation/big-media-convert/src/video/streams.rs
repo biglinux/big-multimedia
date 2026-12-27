@@ -5,12 +5,12 @@ use std::collections::BTreeSet;
 use big_media_data::i18n::i18n;
 
 use super::limit::Way;
-use super::parts::seconds;
+use super::parts::{Shown, seconds};
 use super::picture::{can_be_deep, is_tone_mapped};
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::{
-    Look, Loss, Picture, PictureCodec, Quality, Sound, SoundCodec, SoundEncoding, Subtitles,
-    VideoEntry, VideoFormat,
+    Clip, Look, Loss, Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Sound,
+    SoundCodec, SoundEncoding, Subtitles, VideoEntry, VideoFormat, VideoOutput,
 };
 use crate::error::{Error, Result};
 use crate::job::Channels;
@@ -20,6 +20,8 @@ use crate::media::{AudioTrack, Cut};
 /// this many kbit/s for each track, which a picture needs more.
 const MOST_FOR_SOUND: f64 = 0.25;
 const LEAST_FOR_SOUND: u32 = 64;
+/// In Hz: every codec takes it, and phones record in it.
+const FILM_SOUND_RATE: u32 = 48_000;
 
 /// The tracks of a new file.
 #[derive(Debug)]
@@ -133,6 +135,15 @@ impl VideoFormat {
         }
     }
 
+    /// A track that had `channels`, where the picture needs the room more.
+    fn least_sound(self, channels: u32) -> SoundAs {
+        SoundAs::Encoded(SoundEncoding {
+            codec: self.own_sound(),
+            bitrate: Some(LEAST_FOR_SOUND),
+            channels: (channels > 2).then_some(Channels::Stereo),
+        })
+    }
+
     /// The closest to sound in `codec` that can be written once it changed.
     fn changed_sound(self, codec: &str) -> SoundAs {
         let is_pcm = codec.starts_with("pcm_");
@@ -181,14 +192,102 @@ impl VideoFormat {
     }
 }
 
+impl SizeLimit {
+    /// Whether sound of `bits` a second leaves too little of a file that lasts
+    /// `seconds` to its picture.
+    fn is_filled_by(self, bits: f64, seconds: f64) -> bool {
+        bits > self.bytes as f64 * 8.0 / seconds.max(1.0) * MOST_FOR_SOUND
+    }
+}
+
+impl<'a> Streams<'a> {
+    /// The tracks of the file that `clips` become as `entry` asks.
+    pub(super) fn of(entry: &VideoEntry, clips: &[Shown<'a>], way: Way) -> Result<Self> {
+        let Shown { source, parts, .. } = &clips[0];
+        if entry.film.is_none() {
+            return source.streams(entry, parts, way);
+        }
+        let output = &entry.output;
+        let Picture::Encoded(encoding) = source.picture_on(way, entry) else {
+            return Err(Error::new(i18n(
+                "Clips can only be joined in a new picture. Choose a picture format.",
+            )));
+        };
+        let mut losses = BTreeSet::new();
+        for Shown { clip, source, .. } in clips {
+            losses.extend(source.encoding_losses(clip, encoding, output.format, true)?);
+        }
+        let mut sounds = Vec::new();
+        let tracks: Vec<_> = clips.iter().filter_map(Shown::sound).collect();
+        let most = tracks.iter().map(|track| track.channels).max();
+        if let Some((most, chosen)) = most.zip(output.film_sound()?) {
+            let common = if most == 1 {
+                Channels::Mono
+            } else {
+                Channels::Stereo
+            };
+            let channels = chosen.channels.unwrap_or(common);
+            let track = AudioTrack {
+                stream: 0,
+                codec: String::new(),
+                sample_rate: FILM_SOUND_RATE,
+                channels: channels as u32,
+                language: String::new(),
+                seconds: None,
+            };
+            let sound = SoundEncoding {
+                channels: Some(channels),
+                ..chosen
+            };
+            sounds.push((track, SoundAs::Encoded(sound)));
+        }
+        let seconds = clips.iter().map(Shown::seconds).sum();
+        if let Some(limit) = output.limit.filter(|_| way == Way::One)
+            && limit.is_filled_by(source.sound_bits(&sounds), seconds)
+        {
+            for (track, sound) in &mut sounds {
+                *sound = output.format.least_sound(track.channels);
+            }
+        }
+        Ok(Self {
+            picture: Picture::Encoded(encoding),
+            sounds,
+            subtitles: Vec::new(),
+            beside: Vec::new(),
+            covers: Vec::new(),
+            attachments: &[],
+            losses,
+        })
+    }
+}
+
+impl VideoOutput {
+    /// How the sound of a film is encoded, if it has any.
+    fn film_sound(&self) -> Result<Option<SoundEncoding>> {
+        match self.sound {
+            Sound::None => Ok(None),
+            Sound::Encoded(encoding) if self.format.takes_sound(encoding.codec) => {
+                Ok(Some(encoding))
+            }
+            Sound::Encoded(_) => Err(unheld_sound()),
+            Sound::Kept => Ok(Some(SoundEncoding {
+                codec: self.format.own_sound(),
+                bitrate: None,
+                channels: None,
+            })),
+        }
+    }
+}
+
+fn unheld_sound() -> Error {
+    Error::new(i18n(
+        "This format cannot hold the sound chosen. Choose another format or sound.",
+    ))
+}
+
 impl VideoSource {
     /// `parts` are those of `entry` to keep, in the order of the new file.
-    pub(super) fn streams(
-        &self,
-        entry: &VideoEntry,
-        parts: &[Cut],
-        way: Way,
-    ) -> Result<Streams<'_>> {
+    fn streams(&self, entry: &VideoEntry, parts: &[Cut], way: Way) -> Result<Streams<'_>> {
         let output = &entry.output;
         let format = output.format;
         let is_cut = !parts.is_empty();
@@ -203,7 +302,7 @@ impl VideoSource {
 
         let mut sounds = Vec::new();
         for track in self.sounds() {
-            if entry.left_out.contains(&track.stream) && output.sound != Sound::None {
+            if entry.clip.left_out.contains(&track.stream) && output.sound != Sound::None {
                 losses.insert(Loss::SoundTrack(track.stream));
                 continue;
             }
@@ -215,11 +314,7 @@ impl VideoSource {
                 Sound::Encoded(encoding) if format.takes_sound(encoding.codec) => {
                     SoundAs::Encoded(encoding)
                 }
-                Sound::Encoded(_) => {
-                    return Err(Error::new(i18n(
-                        "This format cannot hold the sound chosen. Choose another format or sound.",
-                    )));
-                }
+                Sound::Encoded(_) => return Err(unheld_sound()),
                 Sound::Kept if !is_changed && format.keeps_sound(&track.codec) => SoundAs::Copy,
                 Sound::Kept => {
                     let sound = format.changed_sound(&track.codec);
@@ -237,17 +332,12 @@ impl VideoSource {
             } else {
                 self.seconds().unwrap_or(0.0)
             };
-            let room = limit.bytes as f64 * 8.0 / seconds.max(1.0);
-            if self.sound_bits(&sounds)? > room * MOST_FOR_SOUND {
+            if limit.is_filled_by(self.sound_bits(&sounds), seconds) {
                 for (track, sound) in &mut sounds {
                     if !is_changed && output.sound == Sound::Kept {
                         losses.insert(Loss::SoundAsItWas(track.stream));
                     }
-                    *sound = SoundAs::Encoded(SoundEncoding {
-                        codec: format.own_sound(),
-                        bitrate: Some(LEAST_FOR_SOUND),
-                        channels: (track.channels > 2).then_some(Channels::Stereo),
-                    });
+                    *sound = format.least_sound(track.channels);
                 }
             }
         }
@@ -292,12 +382,12 @@ impl VideoSource {
     }
 
     /// About how many bits each second of `sounds` takes.
-    pub(super) fn sound_bits(&self, sounds: &[(AudioTrack, SoundAs)]) -> Result<f64> {
-        let mut bits = 0.0;
-        for (track, sound) in sounds {
-            bits += sound.bits(self.media.audio(Some(track.stream))?);
-        }
-        Ok(bits)
+    pub(super) fn sound_bits(&self, sounds: &[(AudioTrack, SoundAs)]) -> f64 {
+        let bits = sounds.iter().map(|(track, sound)| {
+            let own = self.media.audio(Some(track.stream)).ok();
+            sound.bits(track, own.and_then(|own| own.bitrate))
+        });
+        bits.sum()
     }
 
     fn picture_losses(
@@ -306,9 +396,9 @@ impl VideoSource {
         picture: Picture,
         format: VideoFormat,
     ) -> Result<BTreeSet<Loss>> {
-        let mut losses = BTreeSet::new();
         let Picture::Encoded(encoding) = picture else {
-            if entry.crop.is_some() || entry.is_mirrored || entry.look != Look::NONE {
+            if entry.clip.crop.is_some() || entry.clip.is_mirrored || entry.clip.look != Look::NONE
+            {
                 return Err(Error::new(i18n(
                     "A picture that stays as it is can only be turned. Choose a picture format to change it.",
                 )));
@@ -318,8 +408,20 @@ impl VideoSource {
                     "This format cannot hold the picture as it is. Choose MKV, or a picture format.",
                 )));
             }
-            return Ok(losses);
+            return Ok(BTreeSet::new());
         };
+        self.encoding_losses(&entry.clip, encoding, format, false)
+    }
+
+    /// What `clip` of it loses as a new picture, alone or in a film.
+    fn encoding_losses(
+        &self,
+        clip: &Clip,
+        encoding: PictureEncoding,
+        format: VideoFormat,
+        is_film: bool,
+    ) -> Result<BTreeSet<Loss>> {
+        let mut losses = BTreeSet::new();
         if !format.takes(encoding.codec) {
             return Err(Error::new(i18n(
                 "This format cannot hold the picture chosen. Choose another format or picture.",
@@ -330,18 +432,18 @@ impl VideoSource {
                 "The colors of this picture exist only in Dolby Vision, which cannot be encoded again. Keep the picture as it is.",
             )));
         }
-        if is_tone_mapped(self.picture.range(entry.brightness), encoding.codec) {
+        if is_tone_mapped(self.picture.range(clip.brightness), encoding.codec, is_film) {
             losses.insert(Loss::HighDynamicRange);
         } else if self.picture.has_scene_brightness {
             losses.insert(Loss::SceneBrightness);
         }
         let is_kept_transparent =
             encoding.codec == PictureCodec::ProRes && encoding.quality == Quality::Highest;
-        let is_changed = entry.look != Look::NONE;
+        let is_changed = is_film || clip.look != Look::NONE;
         if self.picture.has_transparency() && (is_changed || !is_kept_transparent) {
             losses.insert(Loss::Transparency);
         }
-        if self.picture.is_deep() && entry.look.is_coarse() && can_be_deep(encoding.codec) {
+        if self.picture.is_deep() && clip.look.is_coarse() && can_be_deep(encoding.codec) {
             losses.insert(Loss::FineShades);
         }
         Ok(losses)

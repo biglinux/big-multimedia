@@ -7,9 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use super::command::Making;
 use super::limit::{CLOSE, Squeezed, Way};
-use super::parts::placed;
-use super::queue::{Cards, for_each_file, on_the_best};
-use super::source::VideoSource;
+use super::queue::{Cards, for_each_file, on_the_best, open, shown};
 use super::{Picture, Subtitles, VideoEntry, VideoJob};
 use crate::error::{Error, Result};
 use crate::job::Originals;
@@ -64,18 +62,19 @@ fn estimate(
     tell: Tell<'_>,
 ) -> Result<Estimate> {
     cancel.check()?;
-    let mut source = VideoSource::open(&entry.path, cancel)?;
-    let entry = &*source.with_options(entry)?;
+    let mut sources = open(entry, None, cancel)?;
+    let entry = &*sources[0].with_options(entry)?;
     if entry.output.subtitles == Subtitles::Alone {
         return Err(Error::new(i18n("Only the subtitles are extracted")));
     }
-    source.measure(cancel)?;
-    let parts = placed(&source, &entry.cuts, entry.output.marked)?;
+    for source in &mut sources {
+        source.measure(cancel)?;
+    }
+    let clips = shown(entry, &sources)?;
     let folder = tempfile::tempdir()?;
-    entry.look.place_table(folder.path())?;
-    let ways = cards.ways(entry, &source, originals, cancel)?;
+    let ways = cards.ways(entry, &sources[0], originals, cancel)?;
     let (files, _) = on_the_best(ways, |card| {
-        for_each_file(entry, &source, &parts, card, cancel, tell, |making, way| {
+        for_each_file(entry, &clips, card, cancel, tell, |making, way| {
             making.estimate(way, folder.path())
         })
     })?;
@@ -107,10 +106,10 @@ impl Making<'_> {
             files_with_detail: None,
         };
         let Picture::Encoded(asked) = self.streams.picture else {
-            let bytes = self.source.copied_bytes(self.streams).unwrap_or(0);
+            let bytes = self.source().copied_bytes(self.streams).unwrap_or(0);
             return Ok(Some(whole(bytes as f64, 0.0, None)));
         };
-        let size = |encoding| self.source.new_picture(self.entry, encoding);
+        let size = |encoding| self.source().new_picture(self.entry, encoding);
         let size_asked = size(&asked)?.size;
         let smaller = |encoding| -> Result<_> {
             let size = size(encoding)?.size;
@@ -137,8 +136,8 @@ impl Making<'_> {
         let smaller = smaller(&attempt.encoding)?;
         let side = |size: (u32, u32)| f64::from(size.0);
         let shrunk = smaller.map_or(1.0, |smaller| side(smaller) / side(size_asked));
-        let bytes_with_detail = if self.source.can_stay(self.entry) {
-            self.source.bytes() as f64
+        let bytes_with_detail = if self.source().can_stay(self.entry) {
+            self.source().bytes() as f64
         } else {
             bytes
         };

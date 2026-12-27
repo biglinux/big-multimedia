@@ -360,8 +360,8 @@ impl Parts {
         let source = state.source.as_ref();
         let still = texture.as_ref().zip(source).and_then(|(texture, source)| {
             let asked = state.asked(&self.choices);
-            let turned = (asked.turn, asked.is_mirrored);
-            still(texture, source.size(), asked.crop, turned)
+            let turned = (asked.clip.turn, asked.clip.is_mirrored);
+            still(texture, source.size(), asked.clip.crop, turned)
         });
         self.still.set_paintable(still.as_ref());
     }

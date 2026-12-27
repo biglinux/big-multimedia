@@ -1,0 +1,260 @@
+//! Clips and photos that become one video.
+
+use super::*;
+
+const FULL_HEIGHT: (u32, u32) = (320, 240);
+
+fn rate(frames: u32) -> FrameRate {
+    FrameRate { frames, seconds: 1 }
+}
+
+fn clip(path: &Path, cuts: &[Cut]) -> Clip {
+    Clip {
+        cuts: cuts.to_vec(),
+        ..Clip::new(path.to_owned())
+    }
+}
+
+/// A job for one video of `size` made of `clips`.
+fn joined(clips: &[Clip], size: (u32, u32), rate: FrameRate) -> VideoJob {
+    let picture = Picture::Encoded(encoded(PictureCodec::H264));
+    let mut job = job(&clips[0].path, VideoFormat::Mp4, picture);
+    job.entries[0].clip = clips[0].clone();
+    job.entries[0].film = Some(Film {
+        then: clips[1..].to_vec(),
+        size,
+        rate,
+    });
+    job.entries[0].output.name = Some("film".into());
+    job
+}
+
+/// A photo of `size` whose `Exif` says to turn it a quarter to the right.
+fn turned_photo(folder: &Path, size: (u32, u32)) -> PathBuf {
+    let path = quarters(folder, "turned.jpg", size, 0.04, &["-frames:v", "1"]);
+    let photo = std::fs::read(&path).unwrap();
+    let orientation = b"\x01\x12\0\x03\0\0\0\x01\0\x06\0\0";
+    let exif = [&b"Exif\0\0MM\0*\0\0\0\x08\0\x01"[..], orientation, &[0; 4]].concat();
+    let length = u16::try_from(exif.len() + 2).unwrap().to_be_bytes();
+    let turned = [&photo[..2], b"\xFF\xE1", &length, &exif, &photo[2..]].concat();
+    std::fs::write(&path, turned).unwrap();
+    path
+}
+
+/// The headers of the pictures of the H.264 file at `path`, each once.
+fn headers(path: &Path) -> BTreeSet<Vec<u8>> {
+    let output = Command::new("ffmpeg")
+        .args(["-v", "error", "-nostdin", "-i"])
+        .arg(path)
+        .args(["-map", "0:v:0", "-c", "copy", "-bsf:v", "h264_mp4toannexb"])
+        .args(["-f", "h264", "-"])
+        .output()
+        .unwrap();
+    let mut headers = BTreeSet::new();
+    let mut unit: Vec<u8> = Vec::new();
+    for &byte in output.stdout.iter().chain(&[0, 0, 1]) {
+        unit.push(byte);
+        if unit.ends_with(&[0, 0, 1]) {
+            unit.truncate(unit.len() - 3);
+            if unit.first().is_some_and(|kind| matches!(kind & 31, 7 | 8)) {
+                let end = unit.iter().rposition(|&byte| byte != 0).unwrap();
+                headers.insert(unit[..=end].to_vec());
+            }
+            unit.clear();
+        }
+    }
+    headers
+}
+
+/// Whether anything is heard in each tenth of a second of the file at `path`.
+fn is_heard(path: &Path) -> Vec<bool> {
+    let output = Command::new("ffmpeg")
+        .args(["-v", "error", "-nostdin", "-i"])
+        .arg(path)
+        .args(["-map", "0:a:0", "-ar", "48000", "-ac", "1"])
+        .args(["-f", "s16le", "-c:a", "pcm_s16le", "-"])
+        .output()
+        .unwrap();
+    // The middle of each, since AAC spreads what begins or ends there.
+    let tenths = output.stdout.chunks(2 * RATE / 10);
+    let middles = tenths.map(|tenth| &tenth[tenth.len() / 4..tenth.len() * 3 / 4]);
+    middles
+        .map(|middle| {
+            let samples = middle.as_chunks::<2>().0.iter();
+            let mut samples = samples.map(|&pair| i16::from_le_bytes(pair).unsigned_abs());
+            samples.any(|sample| sample > 300)
+        })
+        .collect()
+}
+
+#[test]
+fn clips_follow_each_other_to_the_frame() {
+    let folder = tempfile::tempdir().unwrap();
+    let first = counted(folder.path(), "first.mov", 2.0, 2.0, &[]);
+    let silent = folder.path().join("silent.mkv");
+    let without_sound = ["-i", first.to_str().unwrap(), "-c", "copy", "-an"];
+    ffmpeg(&without_sound, &silent);
+    let photo = folder.path().join("photo.png");
+    let gray = [
+        "-f",
+        "lavfi",
+        "-i",
+        "color=0x929292:s=64x64",
+        "-frames:v",
+        "1",
+    ];
+    ffmpeg(&gray, &photo);
+    let clips = [
+        clip(&first, &[cut(0.4, 1.0), cut(1.6, 2.0)]),
+        clip(&silent, &[cut(1.0, 1.4)]),
+        clip(&photo, &[cut(0.0, 0.6)]),
+        clip(&first, &[cut(0.2, 0.6)]),
+    ];
+    let output = output(&joined(&clips, (64, 64), rate(25)));
+    let (times, numbers): (Vec<_>, Vec<_>) = numbers(&output).into_iter().unzip();
+    let photo = numbers[35];
+    let expected = (10..25).chain(40..50).chain(25..35).chain([photo; 15]);
+    assert_eq!(numbers, expected.chain(5..15).collect::<Vec<_>>());
+    let is_on_time = |(place, time): (usize, &f64)| (time - place as f64 * FRAME).abs() < 0.001;
+    assert!(times.iter().enumerate().all(is_on_time), "{times:?}");
+    let heard = is_heard(&output);
+    let expected = [vec![true; 10], vec![false; 10], vec![true; 4]].concat();
+    assert_eq!(heard[..24], expected);
+    let lasts: f64 = tracks(&probe(&output), "audio")[0]["duration"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!((lasts - 2.4).abs() < 0.001, "{lasts}");
+}
+
+#[test]
+fn every_kind_of_clip_gets_one_shape() {
+    let folder = tempfile::tempdir().unwrap();
+    let folder = folder.path();
+    let small = quarters(folder, "small.mkv", (160, 120), 0.2, &H264);
+    let deep = ["-c:v", "libx265", "-pix_fmt", "yuv420p10le", "-r", "50"];
+    let deep = quarters(folder, "deep.mkv", (180, 240), 0.2, &deep);
+    let photo = quarters(folder, "photo.jpg", (600, 800), 0.04, &["-frames:v", "1"]);
+    let drawn = quarters(folder, "drawn.png", (333, 251), 0.04, &["-frames:v", "1"]);
+    let turned = turned_photo(folder, (640, 480));
+    let high = high_range(folder);
+    let changed = |path: &Path, change: fn(&mut Clip)| {
+        let mut clip = clip(path, &[cut(0.0, 0.2)]);
+        change(&mut clip);
+        clip
+    };
+    let clips = [
+        (changed(&small, |_| {}), "RGBW"),
+        (changed(&deep, |_| {}), "RGBW"),
+        (changed(&photo, |clip| clip.fill = Fill::Covering), "RGBW"),
+        (changed(&drawn, |clip| clip.is_mirrored = true), "GRWB"),
+        (changed(&turned, |_| {}), "BRWG"),
+        (changed(&small, |clip| clip.turn = Turn::Half), "WBGR"),
+    ];
+    for (clip, corners) in &clips {
+        let output = output(&joined(from_ref(clip), FULL_HEIGHT, rate(30)));
+        assert_eq!(seen(&output), ((*corners).to_owned(), (320, 240)));
+        assert_eq!(frames(&output), 6);
+    }
+    let mut clips: Vec<_> = clips.map(|(clip, _)| clip).to_vec();
+    clips.push(changed(&high, |_| {}));
+    let output = output(&joined(&clips, FULL_HEIGHT, rate(30)));
+    assert_eq!(frames(&output), 42);
+    // Players take the headers of the first clip for all of the video.
+    assert_eq!(headers(&output).len(), 2);
+}
+
+#[test]
+fn a_film_stays_under_its_limit() {
+    let folder = tempfile::tempdir().unwrap();
+    let busy = busy(folder.path());
+    let photo = quarters(
+        folder.path(),
+        "photo.jpg",
+        (600, 800),
+        0.04,
+        &["-frames:v", "1"],
+    );
+    let clips = [
+        clip(&photo, &[cut(0.0, 1.0)]),
+        clip(&busy, &[]),
+        clip(&busy, &[]),
+    ];
+    let job = joined(&clips, FULL_HEIGHT, rate(25));
+    let whole = converted(&job);
+    // Its sound takes nearly half of it, and cannot take much less.
+    let limit = whole.sizes[0] * 4 / 5;
+    let one = converted(&limited(job.clone(), limit, Fitting::Detail));
+    assert_eq!(one.outputs.len(), 1);
+    let used = one.sizes[0] as f64 / limit as f64;
+    assert!((0.85..=1.0).contains(&used), "{used}");
+    let limit = whole.sizes[0] / 3;
+    let several = converted(&limited(job, limit, Fitting::Files));
+    assert!(several.outputs.len() > 2, "{:?}", several.sizes);
+    assert!(several.sizes.iter().all(|&size| size <= limit));
+    let all = frames(&whole.outputs[0]);
+    assert_eq!(frames(&one.outputs[0]), all);
+    assert_eq!(
+        several.outputs.iter().map(|path| frames(path)).sum::<u32>(),
+        all
+    );
+}
+
+#[test]
+fn sources_of_a_film_are_never_removed() {
+    let folder = tempfile::tempdir().unwrap();
+    let small = quarters(folder.path(), "small.mkv", (160, 120), 0.2, &H264);
+    let other = quarters(folder.path(), "other.mkv", (160, 120), 0.2, &H264);
+    let mut job = joined(
+        &[clip(&small, &[]), clip(&other, &[])],
+        FULL_HEIGHT,
+        rate(25),
+    );
+    let picture = Picture::Encoded(encoded(PictureCodec::H264));
+    job.entries.push(
+        super::job(&other, VideoFormat::Mp4, picture)
+            .entries
+            .remove(0),
+    );
+    job.entries.swap(0, 1);
+    job.originals = Originals::Delete;
+    let remove = |path: &Path| std::fs::remove_file(path);
+    let made = convert_videos(&job, None, &Cancel::default(), &|_| {}, &remove);
+    assert!(made.iter().all(Result::is_ok), "{made:?}");
+    assert_eq!(
+        names(folder.path()),
+        ["film.mp4", "other.mkv", "other.mp4", "small.mkv"]
+    );
+}
+
+/// Two clips are encoded at once, each with files of its own for FFmpeg.
+#[test]
+fn each_clip_has_its_own_look() {
+    let folder = tempfile::tempdir().unwrap();
+    let small = quarters(folder.path(), "small.mkv", (160, 120), 0.2, &H264);
+    let shades = ["0.2", "0.4", "0.6", "0.8"];
+    let clips = shades.map(|shade| {
+        let table = folder.path().join(format!("{shade}.cube"));
+        let everywhere = format!("{shade} {shade} {shade}\n").repeat(8);
+        std::fs::write(&table, format!("LUT_3D_SIZE 2\n{everywhere}")).unwrap();
+        let mut clip = clip(&small, &[cut(0.0, 0.2)]);
+        clip.look.table = Some(table);
+        clip
+    });
+    let output = output(&joined(&clips, FULL_HEIGHT, rate(25)));
+    let shown = Command::new("ffmpeg")
+        .args(["-v", "error", "-nostdin", "-i"])
+        .arg(&output)
+        .args(["-vf", "scale=1:1:flags=area,format=rgb24"])
+        .args(["-f", "rawvideo", "-"])
+        .output()
+        .unwrap()
+        .stdout;
+    assert_eq!(shown.len(), 20 * 3);
+    let wanted = shades.map(|shade| (shade.parse::<f64>().unwrap() * 255.0) as u8);
+    for (frames, wanted) in shown.chunks(5 * 3).zip(wanted) {
+        let is_right = |shade: &u8| shade.abs_diff(wanted) < 3;
+        assert!(frames.iter().all(is_right), "{shown:?}");
+    }
+}

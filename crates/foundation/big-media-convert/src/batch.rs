@@ -511,7 +511,11 @@ fn common_channels(opened: &[Opened<'_>]) -> Result<Channels> {
 
 /// `work` for each number below `count`, on at most `at_once` threads. The
 /// results are in order.
-fn side_by_side<T: Send>(at_once: usize, count: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T> {
+pub(crate) fn side_by_side<T: Send>(
+    at_once: usize,
+    count: usize,
+    work: impl Fn(usize) -> T + Sync,
+) -> Vec<T> {
     let next = AtomicUsize::new(0);
     let results = Mutex::new((0..count).map(|_| None).collect::<Vec<_>>());
     std::thread::scope(|scope| {

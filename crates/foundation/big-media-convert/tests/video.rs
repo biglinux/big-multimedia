@@ -9,17 +9,21 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::slice::from_ref;
 use std::sync::Mutex;
 
 use big_media_convert::{
-    Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, EncodedBy,
-    Encoder, Error, FfmpegOptions, Fitting, FrameRate, Look, Loss, NewPicture, News, Originals,
-    Picture, PictureCodec, PictureEffect, PictureEncoding, Preset, Quality, SizeLimit, Sound,
-    SoundCodec, SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat, VideoJob,
-    VideoOutput, VideoSource, convert_videos, estimate_videos, remove_sources,
+    Brightness, Cancel, Channels, Clip, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects,
+    EncodedBy, Encoder, Error, FfmpegOptions, Fill, Film, Fitting, FrameRate, Look, Loss,
+    NewPicture, News, Originals, Picture, PictureCodec, PictureEffect, PictureEncoding, Preset,
+    Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn, VideoEntry,
+    VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos, estimate_videos,
+    remove_sources,
 };
 use serde_json::Value;
 
+#[path = "video/joined.rs"]
+mod joined;
 mod tools;
 
 use tools::ffmpeg;
@@ -306,7 +310,7 @@ fn tracks_left_out_are_named_as_lost() {
     let english = source.sounds()[1].stream;
     let styled = source.subtitles()[1].stream;
     let mut job = job(&film, VideoFormat::Mkv, Picture::Kept);
-    job.entries[0].left_out = BTreeSet::from([english, styled]);
+    job.entries[0].clip.left_out = BTreeSet::from([english, styled]);
     let converted = converted(&job);
     assert_eq!(
         converted.losses,
@@ -357,8 +361,8 @@ fn a_picture_already_as_wanted_is_not_encoded() {
         ),
     ] {
         let mut job = job(&clip, format, Picture::Encoded(encoding));
-        job.entries[0].turn = turn;
-        let outlook = source.outlook(&job.entries[0]).unwrap();
+        job.entries[0].clip.turn = turn;
+        let outlook = job.entries[0].outlook(from_ref(&source)).unwrap();
         let picture = size.map(|size| NewPicture {
             codec: encoding.codec,
             size,
@@ -388,7 +392,7 @@ fn only_a_picture_larger_than_full_hd_leaves_h264() {
             ..encoded(PictureCodec::H264)
         };
         let job = job(&large, VideoFormat::Mp4, Picture::Encoded(encoding));
-        let outlook = source.outlook(&job.entries[0]).unwrap();
+        let outlook = job.entries[0].outlook(from_ref(&source)).unwrap();
         assert_eq!(outlook.picture, Some(NewPicture { codec, size }));
     }
 }
@@ -559,7 +563,7 @@ fn subtitles_come_out_alone() {
     job.entries[0].output.subtitles = Subtitles::Alone;
     job.originals = Originals::Delete;
     let source = VideoSource::open(&path, &Cancel::default()).unwrap();
-    let outlook = source.outlook(&job.entries[0]).unwrap();
+    let outlook = job.entries[0].outlook(from_ref(&source)).unwrap();
     assert_eq!(outlook.subtitle_files, 2);
 
     let made = converted(&job);
@@ -569,7 +573,7 @@ fn subtitles_come_out_alone() {
     let files = ["film.mkv", "film.por.srt", "film.por2.srt"];
     assert_eq!(names(folder.path()), files);
 
-    job.entries[0].cuts = vec![Cut {
+    job.entries[0].clip.cuts = vec![Cut {
         start: 0.4,
         stop: 1.0,
     }];
@@ -577,8 +581,8 @@ fn subtitles_come_out_alone() {
     assert!(text.contains("00:00:00,000 --> 00:00:00,500"), "{text}");
 
     let silent = quarters(folder.path(), "plain.mp4", (160, 120), 0.2, &H264);
-    job.entries[0].cuts.clear();
-    job.entries[0].path = silent;
+    job.entries[0].clip.cuts.clear();
+    job.entries[0].clip.path = silent;
     assert!(refusal(&job).contains("no subtitles"));
 }
 
@@ -731,14 +735,14 @@ fn turns_and_mirrors_show_the_right_corners() {
     ];
     for (path, turn, plain, mirrored) in cases {
         let mut job = job(path, VideoFormat::Mp4, Picture::Kept);
-        job.entries[0].turn = turn;
+        job.entries[0].clip.turn = turn;
         assert_eq!(seen(&output(&job)).0, plain, "copied, {turn:?}");
         job.entries[0].output.picture = Picture::Encoded(encoded(PictureCodec::H264));
         let output_path = output(&job);
         assert_eq!(seen(&output_path).0, plain, "{turn:?}");
         let marks = picture(&output_path);
         assert!(marks["side_data_list"].is_null(), "{marks}");
-        job.entries[0].is_mirrored = true;
+        job.entries[0].clip.is_mirrored = true;
         assert_eq!(seen(&output(&job)).0, mirrored, "mirrored, {turn:?}");
         job.entries[0].output.picture = Picture::Kept;
         assert!(refusal(&job).contains("can only be turned"));
@@ -770,7 +774,7 @@ fn a_crop_is_of_the_picture_as_shown() {
     for (path, crop, colors, size) in cases {
         let encoding = Picture::Encoded(encoded(PictureCodec::H264));
         let mut job = job(path, VideoFormat::Mkv, encoding);
-        job.entries[0].crop = Some(crop);
+        job.entries[0].clip.crop = Some(crop);
         assert_eq!(seen(&output(&job)), (colors.to_owned(), size), "{crop:?}");
     }
     let outside = [
@@ -781,7 +785,7 @@ fn a_crop_is_of_the_picture_as_shown() {
     for crop in outside {
         let encoding = Picture::Encoded(encoded(PictureCodec::H264));
         let mut job = job(&path, VideoFormat::Mkv, encoding);
-        job.entries[0].crop = Some(crop);
+        job.entries[0].clip.crop = Some(crop);
         assert!(refusal(&job).contains("crop does not fit"), "{crop:?}");
     }
 }
@@ -925,46 +929,41 @@ fn a_card_shows_the_same_picture() {
         job.entries[0].output.encoder = Encoder::Automatic;
         job.entries.remove(0)
     };
+    let changed = |path: &Path, change: fn(&mut Clip)| {
+        let mut entry = entry(path);
+        change(&mut entry.clip);
+        entry
+    };
     let cases = [
         (entry(&plain), None, "RGBW"),
         (entry(&turned), None, "GWRB"),
         (entry(&mirrored), Some((240, 320)), "WGBR"),
         (
-            VideoEntry {
-                turn: Turn::Right,
-                ..entry(&turned)
-            },
+            changed(&turned, |clip| clip.turn = Turn::Right),
             Some((320, 240)),
             "RGBW",
         ),
         (entry(&full), None, "RGBW"),
         (entry(&deep), Some((320, 240)), "RGBW"),
         (
-            VideoEntry {
-                turn: Turn::Right,
-                ..entry(&plain)
-            },
+            changed(&plain, |clip| clip.turn = Turn::Right),
             None,
             "BRWG",
         ),
         (
-            VideoEntry {
-                is_mirrored: true,
-                ..entry(&plain)
-            },
+            changed(&plain, |clip| clip.is_mirrored = true),
             Some((320, 240)),
             "GRWB",
         ),
         (
-            VideoEntry {
-                crop: Some(Crop {
+            changed(&plain, |clip| {
+                clip.crop = Some(Crop {
                     left: 0,
                     top: 240,
                     width: 640,
                     height: 240,
-                }),
-                ..entry(&plain)
-            },
+                });
+            }),
             None,
             "BWBW",
         ),
@@ -1058,7 +1057,7 @@ fn a_brightness_told_by_the_person_is_written() {
     let path = quarters(folder.path(), "unnamed.mkv", (160, 120), 0.2, &options);
     let hevc = Picture::Encoded(encoded(PictureCodec::Hevc));
     let mut job = job(&path, VideoFormat::Mkv, hevc);
-    job.entries[0].brightness = Brightness::Hlg;
+    job.entries[0].clip.brightness = Brightness::Hlg;
     let picture = picture(&output(&job));
     assert_eq!(picture["color_transfer"], "arib-std-b67");
     assert_eq!(picture["color_primaries"], "bt2020");
@@ -1405,7 +1404,7 @@ fn a_person_removes_the_source_of_a_part() {
     let path = counted(folder.path(), "talk.mov", 6.0, 6.0, &[]);
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
     let mut job = job(&path, VideoFormat::Mkv, h264);
-    job.entries[0].cuts = vec![cut(1.0, 2.0)];
+    job.entries[0].clip.cuts = vec![cut(1.0, 2.0)];
     let made = converted(&job);
     assert!(!made.replaces_source() && made.original.is_none());
 
@@ -1591,7 +1590,7 @@ fn cuts_are_exact_to_the_frame_and_the_sample() {
         (h264, &backwards, CutUse::Together, true, &backwards),
     ] {
         let mut job = job(&path, VideoFormat::Mkv, picture);
-        job.entries[0].cuts = marked.to_vec();
+        job.entries[0].clip.cuts = marked.to_vec();
         job.entries[0].output.marked = Cuts {
             used_for,
             in_marked_order,
@@ -1609,7 +1608,7 @@ fn parts_become_files_of_their_own() {
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
     let mut job = job(&path, VideoFormat::Mov, h264);
     let parts = [cut(1.0, 2.0), cut(4.0, 6.0)];
-    job.entries[0].cuts = parts.to_vec();
+    job.entries[0].clip.cuts = parts.to_vec();
     job.entries[0].output.marked.used_for = CutUse::Separate;
     job.originals = Originals::Delete;
     let converted = converted(&job);
@@ -1627,7 +1626,7 @@ fn a_part_lasts_where_the_sound_has_ended() {
     let path = counted(folder.path(), "short.mov", 6.0, 3.0, &[]);
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
     let mut job = job(&path, VideoFormat::Mkv, h264);
-    job.entries[0].cuts = vec![cut(2.0, 4.0), cut(5.0, 6.0), cut(0.0, 1.0)];
+    job.entries[0].clip.cuts = vec![cut(2.0, 4.0), cut(5.0, 6.0), cut(0.0, 1.0)];
     job.entries[0].output.marked.in_marked_order = true;
     let output = output(&job);
     let found = samples(&output);
@@ -1642,12 +1641,47 @@ fn a_part_lasts_where_the_sound_has_ended() {
 }
 
 #[test]
+fn a_late_part_is_silent_after_the_sound() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = counted(folder.path(), "short.mov", 20.0, 1.0, &[]);
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let mut job = job(&path, VideoFormat::Mp4, h264);
+    job.entries[0].clip.cuts = vec![cut(0.0, 0.4), cut(18.0, 19.0), cut(0.4, 0.8)];
+    job.entries[0].output.marked.in_marked_order = true;
+    job.entries[0].output.sound = sound(SoundCodec::Aac);
+    let sound = tracks(&probe(&output(&job)), "audio").remove(0);
+    let lasts: f64 = sound["duration"].as_str().unwrap().parse().unwrap();
+    assert!((lasts - 1.8).abs() < 0.001, "{lasts}");
+}
+
+/// FFmpeg starts reading such files at any frame, not only at those that can be
+/// decoded without others.
+#[test]
+fn parts_of_a_broadcast_miss_no_frame() {
+    let folder = tempfile::tempdir().unwrap();
+    for (name, codec) in [("camera.m2ts", "libx264"), ("disc.mpg", "mpeg2video")] {
+        let few_keys = ["-g", "500", "-sc_threshold", "0", "-q:v", "1"];
+        let options = [&["-c:v", codec, "-c:a", "mp2"][..], &few_keys].concat();
+        let path = counted(folder.path(), name, 20.0, 20.0, &options);
+        let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+        let mut job = job(&path, VideoFormat::Mp4, h264);
+        job.entries[0].clip.cuts = vec![cut(1.0, 1.4), cut(18.0, 19.0)];
+        let numbers = numbers(&output(&job));
+        assert_eq!(numbers.len(), 35, "{name}");
+        let is_next = |pair: &[(f64, usize)]| pair[1].1 == (pair[0].1 + 1) % 50;
+        let are_whole = |frames: &[(f64, usize)]| frames.windows(2).all(is_next);
+        assert!(are_whole(&numbers[..10]), "{name} {numbers:?}");
+        assert!(are_whole(&numbers[10..]), "{name} {numbers:?}");
+    }
+}
+
+#[test]
 fn chapters_and_subtitles_follow_the_cuts() {
     let folder = tempfile::tempdir().unwrap();
     let path = film(folder.path());
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
     let mut job = job(&path, VideoFormat::Mkv, h264);
-    job.entries[0].cuts = vec![cut(0.2, 0.4), cut(0.6, 0.8)];
+    job.entries[0].clip.cuts = vec![cut(0.2, 0.4), cut(0.6, 0.8)];
     let converted = converted(&job);
     assert_eq!(converted.losses, BTreeSet::new());
     let report = probe(&converted.outputs[0]);
@@ -1713,8 +1747,8 @@ fn a_delay_moves_the_sound_and_not_the_picture() {
     ] {
         for delay in [0.4, -0.4] {
             let mut job = job(&path, VideoFormat::Mov, picture);
-            job.entries[0].cuts = cuts.to_vec();
-            job.entries[0].sound_delay = delay;
+            job.entries[0].clip.cuts = cuts.to_vec();
+            job.entries[0].clip.sound_delay = delay;
             job.entries[0].output.effects = effects.clone();
             let output = output(&job);
             let whole = [cut(0.0, 3.0)];
@@ -1747,7 +1781,7 @@ fn a_delay_moves_the_sound_and_not_the_picture() {
         }
     }
     let mut job = job(&path, VideoFormat::Mov, Picture::Kept);
-    job.entries[0].sound_delay = 10.5;
+    job.entries[0].clip.sound_delay = 10.5;
     assert!(refusal(&job).contains("invalid"));
 }
 
@@ -1774,7 +1808,7 @@ fn a_cut_that_cannot_be_made_is_refused() {
         (h264, cut(0.0, 1.0), CutUse::Remove, "whole file"),
     ] {
         let mut job = job(&path, VideoFormat::Mp4, picture);
-        job.entries[0].cuts = vec![marked];
+        job.entries[0].clip.cuts = vec![marked];
         job.entries[0].output.marked.used_for = used_for;
         assert!(refusal(&job).contains(because), "{because}");
     }
@@ -1911,7 +1945,7 @@ fn light_and_colors_change_as_the_player_shows() {
             (&television, PictureCodec::Hevc),
         ] {
             let mut job = job(path, VideoFormat::Mkv, Picture::Encoded(encoded(codec)));
-            job.entries[0].look = look.clone();
+            job.entries[0].clip.look = look.clone();
             let found = middles(&output(&job)).0;
             for (found, (_, color)) in found.iter().zip(COLORS) {
                 let wanted = expected_color(&look, light, look.table.is_some(), color);
@@ -1932,14 +1966,14 @@ fn every_effect_runs_on_deep_and_cropped_pictures() {
     let path = quarters(folder.path(), "clip.mkv", (160, 120), 0.2, &options);
     let hevc = Picture::Encoded(encoded(PictureCodec::Hevc));
     let mut job = job(&path, VideoFormat::Mkv, hevc);
-    job.entries[0].look.effects = vec![PictureEffect::Negative];
+    job.entries[0].clip.look.effects = vec![PictureEffect::Negative];
     let found = middles(&output(&job)).0;
     let brightest = |color: &[u8; 3]| (0..3).max_by_key(|&channel| color[channel]);
     let darkest = |color: &[u8; 3]| (0..3).min_by_key(|&channel| color[channel]);
     for (found, (name, color)) in found.iter().zip(COLORS).take(3) {
         assert_eq!(darkest(found), brightest(&color), "{name} {found:?}");
     }
-    job.entries[0].look.effects = vec![
+    job.entries[0].clip.look.effects = vec![
         PictureEffect::SmoothGradients,
         PictureEffect::Monochrome,
         PictureEffect::Vignette,
@@ -1951,7 +1985,7 @@ fn every_effect_runs_on_deep_and_cropped_pictures() {
         PictureEffect::ReduceGrain(2.5),
         PictureEffect::Sharpness(35.0),
     ];
-    job.entries[0].crop = Some(Crop {
+    job.entries[0].clip.crop = Some(Crop {
         left: 40,
         top: 20,
         width: 80,
@@ -1987,8 +2021,8 @@ fn a_trail_does_not_cross_a_cut() {
     ffmpeg(&[&["-f", "lavfi", "-i", flash][..], &H264].concat(), &path);
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
     let mut job = job(&path, VideoFormat::Mkv, h264);
-    job.entries[0].look.effects = vec![PictureEffect::MotionTrail(0.8)];
-    job.entries[0].cuts = vec![cut(0.0, 0.4), cut(1.2, 1.6)];
+    job.entries[0].clip.look.effects = vec![PictureEffect::MotionTrail(0.8)];
+    job.entries[0].clip.cuts = vec![cut(0.0, 0.4), cut(1.2, 1.6)];
     let lights = lights(&output(&job), "");
     assert_eq!(lights.len(), 20);
     // A trail of 20 frames keeps a hundredth; one frame, four fifths.
@@ -2024,8 +2058,8 @@ fn a_shaking_picture_becomes_steady() {
             ..encoded(PictureCodec::Hevc)
         };
         let mut job = job(&path, VideoFormat::Mkv, Picture::Encoded(encoding));
-        job.entries[0].cuts = cuts;
-        job.entries[0].look = Look {
+        job.entries[0].clip.cuts = cuts;
+        job.entries[0].clip.look = Look {
             is_steady: true,
             effects,
             ..Look::NONE
@@ -2086,7 +2120,7 @@ fn a_look_that_cannot_be_made_is_refused() {
         ),
     ] {
         let mut job = job(&path, VideoFormat::Mkv, picture);
-        job.entries[0].look = look;
+        job.entries[0].clip.look = look;
         assert!(refusal(&job).contains(because), "{because}");
     }
     assert_eq!(names(folder.path()), ["clip.mkv", "torn.cube"]);
@@ -2121,8 +2155,8 @@ fn several_files_hold_every_frame_and_sample() {
         (hevc, &far, 0.0, 400_000),
     ] {
         let mut job = limited(job(&path, VideoFormat::Mov, picture), limit, Fitting::Files);
-        job.entries[0].cuts = cuts.to_vec();
-        job.entries[0].sound_delay = delay;
+        job.entries[0].clip.cuts = cuts.to_vec();
+        job.entries[0].clip.sound_delay = delay;
         let converted = converted(&job);
         assert!(converted.is_complete && converted.outputs.len() > 3);
         let second = converted.outputs[1].to_str().unwrap();
@@ -2362,7 +2396,7 @@ fn a_new_file_is_told_before_it_is_made() {
         Picture::Encoded(encoded(PictureCodec::H264)),
     );
     let mut part = whole.clone();
-    part.entries[0].cuts = vec![cut(2.0, 8.0)];
+    part.entries[0].clip.cuts = vec![cut(2.0, 8.0)];
     let fitting = |bytes, fitting| limited(whole.clone(), bytes, fitting);
     for (job, is_smaller, is_poor) in [
         (whole.clone(), false, false),
@@ -2529,6 +2563,8 @@ fn a_video_too_long_for_its_size_is_split_or_refused() {
     }
     for refused in [
         job(Fitting::Detail, h264, 150_000),
+        // The encoder itself says that no picture is as small.
+        job(Fitting::Detail, h264, 190_000),
         job(Fitting::Detail, Picture::Kept, 1_000_000),
         // What is copied holds more than this between two key frames.
         job(Fitting::Files, Picture::Kept, 100_000),
@@ -2552,7 +2588,10 @@ fn sound_leaves_room_for_the_picture() {
     let job = limited(job(&path, VideoFormat::Mp4, h264), 120_000, Fitting::Detail);
     let source = VideoSource::open(&path, &Cancel::default()).unwrap();
     let losses = BTreeSet::from([Loss::SoundAsItWas(1)]);
-    assert_eq!(source.outlook(&job.entries[0]).unwrap().losses, losses);
+    assert_eq!(
+        job.entries[0].outlook(from_ref(&source)).unwrap().losses,
+        losses
+    );
     let converted = converted(&job);
     assert_eq!(converted.losses, losses);
     assert!(bytes(&converted.outputs[0]) <= 120_000);

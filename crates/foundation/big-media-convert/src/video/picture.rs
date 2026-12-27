@@ -3,9 +3,13 @@
 use big_media_data::i18n::i18n;
 
 use super::card::Card;
+use super::film::{Canvas, standard_colors};
 use super::parts::Run;
 use super::source::{PictureTrack, Range};
-use super::{Crop, FrameRate, Look, PictureCodec, PictureEncoding, Quality, Turn, VideoEntry};
+use super::{
+    Clip, Crop, FrameRate, Look, PictureCodec, PictureEncoding, Quality, Turn, VideoEntry,
+    VideoOutput,
+};
 use crate::error::{Error, Result};
 
 /// Of the videos that do not say, most by far.
@@ -18,9 +22,10 @@ pub(super) const USUAL_RATE: FrameRate = FrameRate {
 const FORGET_LIGHT_LEVELS: &str = "sidedata=mode=delete:type=MASTERING_DISPLAY_METADATA,\
      sidedata=mode=delete:type=CONTENT_LIGHT_LEVEL";
 
-/// Whether a picture in `range` has to become standard for `codec`.
-pub(super) fn is_tone_mapped(range: Range, codec: PictureCodec) -> bool {
-    range != Range::Standard && !can_be_deep(codec)
+/// Whether a picture in `range` has to become standard for `codec`, or for a
+/// film, whose clips have to match.
+pub(super) fn is_tone_mapped(range: Range, codec: PictureCodec, is_film: bool) -> bool {
+    range != Range::Standard && (is_film || !can_be_deep(codec))
 }
 
 /// Whether `codec` is ever written with more than 256 levels of each color.
@@ -31,16 +36,70 @@ pub(super) fn can_be_deep(codec: PictureCodec) -> bool {
     }
 }
 
-/// Whether `track` is written as `codec` with more than 256 levels of each
+/// Whether a picture is written as `codec` with more than 256 levels of each
 /// color. In H.265 they take a third more of the processor, for no closer a
-/// picture where the source has fewer.
-pub(super) fn becomes_deep(track: &PictureTrack, codec: PictureCodec) -> bool {
-    can_be_deep(codec) && (codec != PictureCodec::Hevc || track.is_deep())
+/// picture unless its source `is_deep` too.
+pub(super) fn becomes_deep(is_deep: bool, codec: PictureCodec) -> bool {
+    can_be_deep(codec) && (codec != PictureCodec::Hevc || is_deep)
 }
+
+/// Bits of a second below which encoders take a number for thousands of them.
+const LEAST_BITRATE: f64 = 2000.0;
 
 /// Where a run that only watches the camera move writes how it did, in the
 /// folder it runs in.
 const MOVES: &str = "moves.trf";
+/// The start of the names of what a run counts there for the next.
+const COUNTS: &str = "counts";
+
+/// Bits of each second of a picture, or of one part of it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Bitrate {
+    mean: f64,
+    /// The mean of all of the picture, unless this part has more.
+    of_all: f64,
+}
+
+impl Bitrate {
+    pub(super) fn new(mean: f64) -> Self {
+        Self { mean, of_all: mean }
+    }
+
+    /// For a part that needs `times` the mean. A photo has nearly all of its
+    /// bits in the first frame, so what a moment may take does not shrink too.
+    pub(super) fn part(self, times: f64) -> Self {
+        let mean = (self.mean * times).max(LEAST_BITRATE);
+        Self {
+            mean,
+            of_all: self.of_all.max(mean),
+        }
+    }
+
+    pub(super) fn mean(self) -> f64 {
+        self.mean.round()
+    }
+
+    /// What a busy scene may take, or it can need more at once than a television
+    /// reads.
+    pub(super) fn most(self) -> f64 {
+        (self.of_all.round() * 1.5).floor()
+    }
+
+    /// The bits read before they are shown.
+    pub(super) fn buffer(self) -> f64 {
+        self.of_all.round() * 2.0
+    }
+}
+
+/// What a run that goes by the quality leaves for one that has a bitrate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Counts {
+    Nothing,
+    /// Its counts. Its picture is thrown away.
+    Alone,
+    /// Its counts, and a picture that may be small enough by itself.
+    Kept,
+}
 
 /// The picture as it is encoded this time.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -48,14 +107,13 @@ pub(super) struct Attempt<'a> {
     pub(super) encoding: PictureEncoding,
     /// `None` is the processor.
     pub(super) card: Option<&'a Card>,
-    /// Bits of each second, on average. Two runs reach it; `None` goes by the
-    /// quality, in one.
-    pub(super) bitrate: Option<f64>,
+    /// Two runs reach it; `None` goes by the quality, in one.
+    pub(super) bitrate: Option<Bitrate>,
     /// The first of the two runs was made: for another bitrate, or as the only
     /// one that goes by the quality.
     pub(super) is_counted: bool,
-    /// A run that goes by the quality counts for one that has a bitrate.
-    pub(super) counts: bool,
+    /// What a run that goes by the quality counts for one that has a bitrate.
+    pub(super) counts: Counts,
     /// Seconds after which a file can begin again, where it matters.
     pub(super) begins_every: Option<f64>,
 }
@@ -67,7 +125,7 @@ impl<'a> Attempt<'a> {
             card,
             bitrate: None,
             is_counted: false,
-            counts: false,
+            counts: Counts::Nothing,
             begins_every: None,
         }
     }
@@ -76,10 +134,29 @@ impl<'a> Attempt<'a> {
     /// encoders can, both in the processor.
     pub(super) fn counting(self) -> Self {
         let codec = self.encoding.codec;
+        let can = self.card.is_none() && matches!(codec, PictureCodec::H264 | PictureCodec::Hevc);
         Self {
-            counts: self.card.is_none() && matches!(codec, PictureCodec::H264 | PictureCodec::Hevc),
+            counts: if can { Counts::Kept } else { Counts::Nothing },
             ..self
         }
+    }
+
+    /// The run that counts for several parts before any is encoded, by the
+    /// quality, so that its sizes tell what each of them needs. `None` where it
+    /// was made or no encoder can.
+    pub(super) fn sharing(self) -> Option<Self> {
+        let can = self.needs_counting() && self.counting().counts == Counts::Kept;
+        can.then_some(Self {
+            bitrate: None,
+            counts: Counts::Alone,
+            ..self
+        })
+    }
+
+    /// For a part that needs `times` as many bits each second as all of them.
+    pub(super) fn for_part(self, times: f64) -> Self {
+        let bitrate = self.bitrate.map(|bitrate| bitrate.part(times));
+        Self { bitrate, ..self }
     }
 
     /// Whether a run has to count first. A card does so while it encodes.
@@ -88,22 +165,22 @@ impl<'a> Attempt<'a> {
     }
 
     /// The options of the first or second run, which leave and find what they
-    /// count under the name `counts`.
-    pub(super) fn run_options(&self, run: u8, counts: &str) -> Vec<String> {
+    /// count in the folder they run in.
+    pub(super) fn run_options(&self, run: u8) -> Vec<String> {
         let run = match self.bitrate {
             _ if self.card.is_some() => return Vec::new(),
             Some(_) => run,
-            None if self.counts => 1,
-            None => return Vec::new(),
+            None if self.counts == Counts::Nothing => return Vec::new(),
+            None => 1,
         };
         let mut options = vec!["-pass:v:0".to_owned(), run.to_string()];
-        if self.counts && self.encoding.codec == PictureCodec::H264 {
+        if self.counts == Counts::Kept && self.encoding.codec == PictureCodec::H264 {
             // Else a first run takes no care, since it is thrown away.
             options.extend(["-fastfirstpass:v:0".to_owned(), "0".to_owned()]);
         }
-        options.extend(["-passlogfile:v:0".to_owned(), counts.to_owned()]);
+        options.extend(["-passlogfile:v:0".to_owned(), COUNTS.to_owned()]);
         if self.encoding.codec == PictureCodec::Hevc {
-            options.extend(["-x265-stats:v:0".to_owned(), format!("{counts}.x265")]);
+            options.extend(["-x265-stats:v:0".to_owned(), format!("{COUNTS}.x265")]);
         }
         options
     }
@@ -119,7 +196,10 @@ pub(super) fn new_size(
     entry: &VideoEntry,
     encoding: &PictureEncoding,
 ) -> Result<(u32, u32)> {
-    Ok(Shape::new(track, entry, encoding.fit)?.size())
+    if let Some(film) = &entry.film {
+        return Ok(film.size_within(encoding.fit));
+    }
+    Ok(Shape::new(track, &entry.clip, encoding.fit)?.size())
 }
 
 /// Its shorter side.
@@ -158,25 +238,9 @@ struct Shape {
 }
 
 impl Shape {
-    /// `entry` cropped from `track` and, once turned, within `fit`.
-    fn new(track: &PictureTrack, entry: &VideoEntry, fit: Option<(u32, u32)>) -> Result<Self> {
-        let (width, height) = track.size();
-        let mut crop = entry.crop.unwrap_or(Crop {
-            left: 0,
-            top: 0,
-            width,
-            height,
-        });
-        let is_inside = |start: u32, length: u32, end: u32| {
-            length > 1 && start.checked_add(length).is_some_and(|stop| stop <= end)
-        };
-        if !is_inside(crop.left, crop.width, width) || !is_inside(crop.top, crop.height, height) {
-            return Err(Error::new(i18n(
-                "The crop does not fit in the picture. Check its numbers.",
-            )));
-        }
-        crop.width &= !1;
-        crop.height &= !1;
+    /// `clip` cropped from `track` and, once turned, within `fit`.
+    fn new(track: &PictureTrack, clip: &Clip, fit: Option<(u32, u32)>) -> Result<Self> {
+        let crop = Self::crop(track, clip)?;
         let resized = fit.and_then(|(long, short)| {
             let (long, short) = (long.max(short), long.min(short));
             let (width, height) = if crop.width < crop.height {
@@ -201,8 +265,53 @@ impl Shape {
         Ok(Self { crop, resized })
     }
 
+    /// `clip` cropped from `track` and brought to `canvas`.
+    fn on(canvas: &Canvas, track: &PictureTrack, clip: &Clip) -> Result<Self> {
+        let whole = Self::crop(track, clip)?;
+        let is_turned = matches!(clip.turn, Turn::Right | Turn::Left);
+        let size = (whole.width, whole.height);
+        let ((width, height), size) = canvas.placed(size, track.pixel_width, is_turned);
+        let crop = Crop {
+            left: whole.left + (whole.width - width) / 2,
+            top: whole.top + (whole.height - height) / 2,
+            width,
+            height,
+        };
+        Ok(Self {
+            crop,
+            resized: (size != (width, height)).then_some(size),
+        })
+    }
+
+    fn crop(track: &PictureTrack, clip: &Clip) -> Result<Crop> {
+        let (width, height) = track.size();
+        let mut crop = clip.crop.unwrap_or(Crop {
+            left: 0,
+            top: 0,
+            width,
+            height,
+        });
+        let is_inside = |start: u32, length: u32, end: u32| {
+            length > 1 && start.checked_add(length).is_some_and(|stop| stop <= end)
+        };
+        if !is_inside(crop.left, crop.width, width) || !is_inside(crop.top, crop.height, height) {
+            return Err(Error::new(i18n(
+                "The crop does not fit in the picture. Check its numbers.",
+            )));
+        }
+        crop.width &= !1;
+        crop.height &= !1;
+        Ok(crop)
+    }
+
     fn size(self) -> (u32, u32) {
         self.resized.unwrap_or((self.crop.width, self.crop.height))
+    }
+
+    /// Whether the picture has more pixels in the end than in its source.
+    fn is_enlarged(self) -> bool {
+        let (width, height) = self.size();
+        width * height > self.crop.width * self.crop.height
     }
 
     /// The size of the picture after `turn`.
@@ -218,23 +327,30 @@ impl Shape {
 impl<'a> Drawing<'a> {
     pub(super) fn new(
         track: &PictureTrack,
-        entry: &VideoEntry,
+        clip: &Clip,
+        output: &VideoOutput,
         attempt: &Attempt<'a>,
         parts: Option<Run<'_>>,
+        canvas: Option<&Canvas>,
     ) -> Result<Self> {
         let encoding = &attempt.encoding;
-        let shape = Shape::new(track, entry, encoding.fit)?;
-        entry.look.check()?;
+        let shape = match canvas {
+            Some(canvas) => Shape::on(canvas, track, clip)?,
+            None => Shape::new(track, clip, encoding.fit)?,
+        };
+        clip.look.check()?;
         let own = own_rate(track);
-        let rate = encoding.rate.unwrap_or(own);
+        let rate = canvas.map(|canvas| canvas.rate).or(encoding.rate);
+        let rate = rate.unwrap_or(own);
         // New frames come last.
         let first = if rate.per_second() < own.per_second() {
             rate
         } else {
             own
         };
-        let mut encoder = encoder(attempt, shape.size(), rate);
-        let options = entry.output.options_of(&encoder[1]);
+        let size = canvas.map_or_else(|| shape.size(), |canvas| canvas.size);
+        let mut encoder = encoder(attempt, size, rate);
+        let options = output.options_of(&encoder[1]);
         options.add_picture(&mut encoder, attempt.bitrate.is_some());
         let mut drawing = Self {
             card: attempt.card,
@@ -244,19 +360,27 @@ impl<'a> Drawing<'a> {
             filters: String::new(),
             encoder,
         };
+        let changes = Changes {
+            track,
+            clip,
+            encoding,
+            own: output.options.picture_filters(),
+            parts,
+            shape,
+            canvas,
+        };
         if let Some(card) = attempt.card
-            && let Some(filters) = filters_in_card(track, entry, encoding, parts, shape, card)
+            && let Some(filters) = changes.in_card(card)
         {
             drawing.stays = true;
             drawing.turns_upright = (track.rotation != 0).then_some(track.index);
             drawing.filters = filters;
         } else {
-            let (watching, mut filters) =
-                filters(track, entry, encoding, parts, shape, first, attempt.card);
+            let (watching, mut filters) = changes.filters(first, attempt.card);
             if let Some(card) = attempt.card {
                 filters.extend(card.given());
             } else {
-                let pixels = options.pixels().unwrap_or(pixels(track, encoding));
+                let pixels = options.pixels().unwrap_or(changes.pixels());
                 filters.push(format!("format={pixels}"));
             }
             drawing.watching = watching;
@@ -276,61 +400,183 @@ impl<'a> Drawing<'a> {
     }
 }
 
-/// The filters for a picture that nothing changes but its size and its frames,
-/// so that it never leaves `card`.
-fn filters_in_card(
-    track: &PictureTrack,
-    entry: &VideoEntry,
-    encoding: &PictureEncoding,
-    parts: Option<Run<'_>>,
+/// What changes in a picture before it is encoded.
+struct Changes<'a> {
+    track: &'a PictureTrack,
+    clip: &'a Clip,
+    encoding: &'a PictureEncoding,
+    /// The filters a person wrote.
+    own: Vec<String>,
+    parts: Option<Run<'a>>,
     shape: Shape,
-    card: &Card,
-) -> Option<String> {
-    let (fewer, more) = encoding
-        .rate
-        .map_or((None, None), |wanted| rate_filters(track, wanted));
-    let range = track.range(entry.brightness);
-    let is_cropped = (shape.crop.width, shape.crop.height) != track.size();
-    let deinterlaced = track.is_interlaced.then(|| card.deinterlaced());
-    let made_upright = (track.rotation != 0).then(|| {
-        let direction = upright(track.rotation).filter(|_| !track.is_mirrored)?;
-        card.turned(direction)
-    });
-    let turned = direction(entry.turn, entry.is_mirrored).map(|to| card.turned(to));
-    let is_changed = deinterlaced == Some(None)
-        || made_upright == Some(None)
-        || turned == Some(None)
-        || track.is_rgb()
-        || entry.look != Look::NONE
-        || !entry.output.options.picture_filters().is_empty()
-        || more.is_some()
-        || is_cropped && !card.crops()
-        || is_tone_mapped(range, encoding.codec);
-    if is_changed {
-        return None;
+    canvas: Option<&'a Canvas>,
+}
+
+impl Changes<'_> {
+    /// The filters for a picture that nothing changes but its size and its frames,
+    /// so that it never leaves `card`.
+    fn in_card(&self, card: &Card) -> Option<String> {
+        let Self {
+            track,
+            clip,
+            encoding,
+            shape,
+            ..
+        } = self;
+        let (fewer, more) = encoding
+            .rate
+            .map_or((None, None), |wanted| rate_filters(track, wanted));
+        let range = track.range(clip.brightness);
+        let is_cropped = (shape.crop.width, shape.crop.height) != track.size();
+        let deinterlaced = track.is_interlaced.then(|| card.deinterlaced());
+        let made_upright = (track.rotation != 0).then(|| {
+            let direction = upright(track.rotation).filter(|_| !track.is_mirrored)?;
+            card.turned(direction)
+        });
+        let turned = direction(clip.turn, clip.is_mirrored).map(|to| card.turned(to));
+        let is_changed = self.canvas.is_some()
+            || deinterlaced == Some(None)
+            || made_upright == Some(None)
+            || turned == Some(None)
+            || track.is_rgb()
+            || clip.look != Look::NONE
+            || !self.own.is_empty()
+            || more.is_some()
+            || is_cropped && !card.crops()
+            || is_tone_mapped(range, encoding.codec, false);
+        if is_changed {
+            return None;
+        }
+        let mut filters = Vec::new();
+        filters.extend(deinterlaced.flatten().map(str::to_owned));
+        filters.extend(self.parts.map(|parts| parts.filters(track)));
+        filters.extend(fewer);
+        filters.extend(colors(track, range, shape.shown(clip.turn)));
+        if !card.decodes() {
+            filters.extend(card.taken());
+        }
+        filters.extend(made_upright.flatten());
+        if is_cropped {
+            filters.push(cropped(shape.crop));
+        }
+        if is_cropped || shape.resized.is_some() || card.decodes() && !card.takes(track) {
+            // What is cropped keeps its size until it is told.
+            let size = (is_cropped || shape.resized.is_some()).then(|| shape.size());
+            filters.push(card.scaled(size));
+        }
+        filters.extend(turned.flatten());
+        if filters.is_empty() {
+            filters.push("null".to_owned());
+        }
+        Some(filters.join(","))
     }
-    let mut filters = Vec::new();
-    filters.extend(deinterlaced.flatten().map(str::to_owned));
-    filters.extend(parts.map(|parts| parts.filters(track)));
-    filters.extend(fewer);
-    filters.extend(colors(track, range, shape.shown(entry.turn)));
-    if !card.decodes() {
-        filters.extend(card.taken());
+
+    /// The filters of the run that only watches, if there is one, and those that
+    /// make the picture, but for the last, which arranges its pixels. Fewer frames
+    /// and fewer pixels come first, so that every filter after them has less to
+    /// do. `rate` is that of the frames they get.
+    fn filters(&self, rate: FrameRate, card: Option<&Card>) -> (Option<String>, Vec<String>) {
+        let Self {
+            track,
+            clip,
+            encoding,
+            parts,
+            shape,
+            canvas,
+            ..
+        } = self;
+        let look = &clip.look;
+        // The parts of a picture to steady are made one by one: no frame of one
+        // reaches the next.
+        let has_memory = look.has_memory() && !look.is_steady;
+        let mut watching = None;
+        let pixels = self.pixels();
+        let mut filters = Vec::new();
+        if track.is_interlaced {
+            filters.push("bwdif=mode=send_frame:deint=interlaced".to_owned());
+        }
+        if has_memory {
+            // Else a frame would remember what the cut took out before it.
+            filters.extend(look.effects());
+        }
+        filters.extend(parts.map(|parts| parts.filters(track)));
+        let (fewer, more) = match canvas {
+            // It gives them all their frames at the end.
+            Some(_) => (Some(format!("fps={}/{}", rate.frames, rate.seconds)), None),
+            None => encoding
+                .rate
+                .map_or((None, None), |wanted| rate_filters(track, wanted)),
+        };
+        filters.extend(fewer);
+        if !has_memory && !look.effects.is_empty() {
+            if look.is_steady {
+                watching = Some(watched(&filters));
+                filters.push(steadied(rate, pixels));
+            }
+            filters.extend(look.effects());
+        }
+        if (shape.crop.width, shape.crop.height) != track.size() {
+            filters.push(cropped(shape.crop));
+        }
+
+        let range = track.range(clip.brightness);
+        let mut size = shape.resized;
+        let sized = |(width, height)| format!("w={width}:h={height}");
+        let light = look.colors(match pixels {
+            "yuv420p" => "yuv420p10le",
+            "yuva444p10le" => "yuv444p10le",
+            deep => deep,
+        });
+        let is_tone_mapped = is_tone_mapped(range, encoding.codec, canvas.is_some());
+        let mut standard = canvas
+            .filter(|_| range == Range::Standard)
+            .and_then(|_| standard_colors(track));
+        if standard.is_none() {
+            filters.extend(colors(track, range, shape.shown(clip.turn)));
+        } else if shape.is_enlarged() {
+            filters.extend(standard.take());
+        }
+        let is_changed = !light.is_empty() || look.is_steady;
+        if !is_tone_mapped || is_changed {
+            filters.extend(size.take().map(|size| format!("scale={}", sized(size))));
+        }
+        filters.extend(standard);
+        if range == Range::Standard && track.is_rgb() {
+            filters.push("zscale=min=709:m=709:tin=709:t=709:pin=709:p=709:r=tv".to_owned());
+        }
+        let is_watched_small = look.is_steady && watching.is_none();
+        if is_watched_small {
+            watching = Some(watched(&filters));
+        }
+        filters.extend(light);
+        if is_tone_mapped {
+            let mapped = card.and_then(|card| card.tone_map(size));
+            filters.push(mapped.unwrap_or_else(|| {
+                let size = size.map_or_else(String::new, |size| sized(size) + ":");
+                format!(
+                    "zscale={size}t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,\
+                     tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,\
+                     format=yuv420p"
+                )
+            }));
+            filters.push(FORGET_LIGHT_LEVELS.to_owned());
+        }
+        if is_watched_small {
+            filters.push(steadied(rate, pixels));
+        }
+        filters.extend(direction(clip.turn, clip.is_mirrored).map(turned));
+        filters.extend(more);
+        filters.extend(self.own.iter().cloned());
+        if let Some(canvas) = canvas {
+            filters.extend(canvas.filters(shape.shown(clip.turn)));
+        }
+        (watching, filters)
     }
-    filters.extend(made_upright.flatten());
-    if is_cropped {
-        filters.push(cropped(shape.crop));
+
+    /// The clips of a film have to match, whatever they are.
+    fn pixels(&self) -> &'static str {
+        pixels(self.track.is_deep() && self.canvas.is_none(), self.encoding)
     }
-    if is_cropped || shape.resized.is_some() || card.decodes() && !card.takes(track) {
-        // What is cropped keeps its size until it is told.
-        let size = (is_cropped || shape.resized.is_some()).then(|| shape.size());
-        filters.push(card.scaled(size));
-    }
-    filters.extend(turned.flatten());
-    if filters.is_empty() {
-        filters.push("null".to_owned());
-    }
-    Some(filters.join(","))
 }
 
 /// Names the colors of a picture of `track` that becomes of `size`, where the
@@ -341,91 +587,6 @@ fn colors(track: &PictureTrack, range: Range, size: (u32, u32)) -> Option<String
     } else {
         Some(high_colors(track, range))
     }
-}
-
-/// The filters of the run that only watches, if there is one, and those that
-/// make the picture, but for the last, which arranges its pixels. Fewer frames and fewer pixels come first, so that every
-/// filter after them has less to do. `rate` is that of the frames they get.
-fn filters(
-    track: &PictureTrack,
-    entry: &VideoEntry,
-    encoding: &PictureEncoding,
-    parts: Option<Run<'_>>,
-    shape: Shape,
-    rate: FrameRate,
-    card: Option<&Card>,
-) -> (Option<String>, Vec<String>) {
-    let look = &entry.look;
-    // The parts of a picture to steady are made one by one: no frame of one
-    // reaches the next.
-    let has_memory = look.has_memory() && !look.is_steady;
-    let mut watching = None;
-    let pixels = pixels(track, encoding);
-    let mut filters = Vec::new();
-    if track.is_interlaced {
-        filters.push("bwdif=mode=send_frame:deint=interlaced".to_owned());
-    }
-    if has_memory {
-        // Else a frame would remember what the cut took out before it.
-        filters.extend(look.effects());
-    }
-    filters.extend(parts.map(|parts| parts.filters(track)));
-    let (fewer, more) = encoding
-        .rate
-        .map_or((None, None), |wanted| rate_filters(track, wanted));
-    filters.extend(fewer);
-    if !has_memory && !look.effects.is_empty() {
-        if look.is_steady {
-            watching = Some(watched(&filters));
-            filters.push(steadied(rate, pixels));
-        }
-        filters.extend(look.effects());
-    }
-    if (shape.crop.width, shape.crop.height) != track.size() {
-        filters.push(cropped(shape.crop));
-    }
-
-    let range = track.range(entry.brightness);
-    let mut size = shape.resized;
-    let sized = |(width, height)| format!("w={width}:h={height}");
-    let colors = look.colors(match pixels {
-        "yuv420p" => "yuv420p10le",
-        "yuva444p10le" => "yuv444p10le",
-        deep => deep,
-    });
-    let is_tone_mapped = is_tone_mapped(range, encoding.codec);
-    filters.extend(self::colors(track, range, shape.shown(entry.turn)));
-    let is_changed = !colors.is_empty() || look.is_steady;
-    if !is_tone_mapped || is_changed {
-        filters.extend(size.take().map(|size| format!("scale={}", sized(size))));
-    }
-    if range == Range::Standard && track.is_rgb() {
-        filters.push("zscale=min=709:m=709:tin=709:t=709:pin=709:p=709:r=tv".to_owned());
-    }
-    let is_watched_small = look.is_steady && watching.is_none();
-    if is_watched_small {
-        watching = Some(watched(&filters));
-    }
-    filters.extend(colors);
-    if is_tone_mapped {
-        let mapped = card.and_then(|card| card.tone_map(size));
-        filters.push(mapped.unwrap_or_else(|| {
-            let size = size.map_or_else(String::new, |size| sized(size) + ":");
-            format!(
-                "zscale={size}t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,\
-                 tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,\
-                 format=yuv420p"
-            )
-        }));
-        filters.push(FORGET_LIGHT_LEVELS.to_owned());
-    }
-    if is_watched_small {
-        filters.push(steadied(rate, pixels));
-    }
-    filters.extend(direction(entry.turn, entry.is_mirrored).map(turned));
-    filters.extend(more);
-    filters.extend(entry.output.options.picture_filters());
-    (watching, filters)
 }
 
 /// The run that writes to [`MOVES`] how what leaves `filters` moves.
@@ -465,6 +626,39 @@ fn rate_filters(track: &PictureTrack, wanted: FrameRate) -> (Option<String>, Opt
         (drop, None)
     } else {
         (None, Some(format!("framerate=fps={name}")))
+    }
+}
+
+impl PictureTrack {
+    /// The matrix and the primaries a player takes it to have.
+    pub(super) fn known_colors(&self) -> (&str, &str) {
+        let (matrix, primaries) = guess(self.stored);
+        let primaries = match self.matrix.as_str() {
+            "bt709" => "bt709",
+            wide if wide.starts_with("bt2020") => "bt2020",
+            _ => primaries,
+        };
+        let told = |name: &'_ str| is_told(name);
+        (
+            if told(&self.matrix) {
+                &self.matrix
+            } else {
+                matrix
+            },
+            if told(&self.primaries) {
+                &self.primaries
+            } else {
+                primaries
+            },
+        )
+    }
+
+    /// Give a photo that names no primaries those of sRGB, which players do not
+    /// guess from the size of a photo as they do for a video.
+    pub(super) fn name_photo_colors(&mut self) {
+        if !is_told(&self.primaries) {
+            self.primaries = "bt709".into();
+        }
     }
 }
 
@@ -566,11 +760,13 @@ fn turned(direction: &str) -> String {
     }
 }
 
-fn pixels(track: &PictureTrack, encoding: &PictureEncoding) -> &'static str {
+/// How the pixels of a picture are arranged, whose source `is_deep` or has no
+/// more than 256 levels of each color.
+fn pixels(is_deep: bool, encoding: &PictureEncoding) -> &'static str {
     match (encoding.codec, encoding.quality) {
         (PictureCodec::ProRes, Quality::Highest) => "yuva444p10le",
         (PictureCodec::ProRes, _) => "yuv422p10le",
-        (codec, _) if becomes_deep(track, codec) => "yuv420p10le",
+        (codec, _) if becomes_deep(is_deep, codec) => "yuv420p10le",
         _ => "yuv420p",
     }
 }
@@ -647,12 +843,10 @@ fn encoder(attempt: &Attempt<'_>, size: (u32, u32), rate: FrameRate) -> Vec<Stri
             "-crf:v:0" => encoding.codec == PictureCodec::Vp9,
             _ => true,
         });
-        let bitrate = bitrate.round();
-        options.push(("-b:v:0", bitrate.to_string()));
+        options.push(("-b:v:0", bitrate.mean().to_string()));
         if matches!(encoding.codec, PictureCodec::H264 | PictureCodec::Hevc) {
-            // Else a busy scene can need more at once than a television reads.
-            options.push(("-maxrate:v:0", (bitrate * 1.5).floor().to_string()));
-            options.push(("-bufsize:v:0", (bitrate * 2.0).to_string()));
+            options.push(("-maxrate:v:0", bitrate.most().to_string()));
+            options.push(("-bufsize:v:0", bitrate.buffer().to_string()));
         }
     }
     if let Some(seconds) = attempt.begins_every {

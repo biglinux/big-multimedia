@@ -90,12 +90,12 @@ impl OwnChoices {
     /// picture without borders, where it has some.
     pub fn apply(&self, video: &mut VideoEntry, inside: Option<Crop>) {
         if let Some((turn, is_mirrored)) = self.turn {
-            (video.turn, video.is_mirrored) = (turn, is_mirrored);
+            (video.clip.turn, video.clip.is_mirrored) = (turn, is_mirrored);
         }
         if self.is_trimmed {
-            video.crop = video.crop.or(inside);
+            video.clip.crop = video.clip.crop.or(inside);
         }
-        video.left_out.clone_from(&self.left_out);
+        video.clip.left_out.clone_from(&self.left_out);
     }
 
     /// The same for another video, which keeps the sounds and subtitles chosen

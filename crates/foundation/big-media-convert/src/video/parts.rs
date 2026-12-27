@@ -4,10 +4,12 @@ use std::fmt::Write as _;
 
 use big_media_data::i18n::i18n;
 
+use super::Clip;
 use super::source::{Chapter, PictureTrack, VideoSource};
 use crate::error::{Error, Result};
 use crate::job::{CutUse, Cuts};
-use crate::media::{Cut, END_TOLERANCE, between};
+use crate::media::{AudioTrack, Cut, END_TOLERANCE, between};
+use crate::process::Cancel;
 
 /// Removed seconds that cost as much to decode as opening the video once more,
 /// which starts at the key frame before.
@@ -25,7 +27,8 @@ pub(super) fn placed(source: &VideoSource, marked: &[Cut], cuts: Cuts) -> Result
     if marked.is_empty() {
         return Ok(Vec::new());
     }
-    let is_removal = cuts.used_for == CutUse::Remove;
+    // Those of a photo only say how long it is shown.
+    let is_removal = cuts.used_for == CutUse::Remove && !source.is_photo();
     let end = source.seconds();
     let mut parts = Vec::with_capacity(marked.len());
     for cut in marked {
@@ -55,7 +58,7 @@ pub(super) fn placed(source: &VideoSource, marked: &[Cut], cuts: Cuts) -> Result
         })?;
         parts = between(&parts, end);
     }
-    let grid = source.picture.grid();
+    let grid = source.picture.grid().filter(|_| !source.is_photo());
     let parts: Vec<_> = parts
         .into_iter()
         .map(|cut| match grid {
@@ -100,8 +103,102 @@ pub(super) fn seconds(parts: &[Cut]) -> f64 {
     parts.iter().map(|part| part.seconds()).sum()
 }
 
+/// A clip that was opened.
+#[derive(Debug, Clone)]
+pub(super) struct Shown<'a> {
+    pub(super) clip: &'a Clip,
+    pub(super) source: &'a VideoSource,
+    /// What to keep of it, in order. Empty for all of it.
+    pub(super) parts: Vec<Cut>,
+}
+
+impl<'a> Shown<'a> {
+    /// How long it is shown, 0 when unknown.
+    pub(super) fn seconds(&self) -> f64 {
+        if self.parts.is_empty() {
+            self.source.seconds().unwrap_or(0.0)
+        } else {
+            seconds(&self.parts)
+        }
+    }
+
+    /// The first sound of it that was not left out, the one a film has.
+    pub(super) fn sound(&self) -> Option<AudioTrack> {
+        let mut sounds = self.source.sounds().into_iter();
+        sounds.find(|track| !self.clip.left_out.contains(&track.stream))
+    }
+
+    /// The same clip with nothing but `parts` of it.
+    pub(super) fn only(&self, parts: Vec<Cut>) -> Shown<'a> {
+        Shown { parts, ..*self }
+    }
+
+    /// What one encoding of its picture makes at a time.
+    pub(super) fn shots(&self) -> Vec<Shot<'_>> {
+        let shot = |run| Shot { shown: self, run };
+        if self.parts.is_empty() {
+            return vec![shot(None)];
+        }
+        let runs = runs(&self.parts, self.clip.look.is_steady);
+        runs.into_iter().map(|run| shot(Some(run))).collect()
+    }
+}
+
+/// What one encoding of a picture makes.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Shot<'a> {
+    pub(super) shown: &'a Shown<'a>,
+    /// `None` is all of it.
+    pub(super) run: Option<Run<'a>>,
+}
+
+impl<'a> Shot<'a> {
+    pub(super) fn seconds(self) -> f64 {
+        self.run.map_or_else(|| self.shown.seconds(), Run::seconds)
+    }
+
+    /// The same, read from where its first frame can be decoded.
+    pub(super) fn with_key_frame(self, cancel: &Cancel) -> Result<Self> {
+        let Some(run) = self.run.filter(|run| run.start() > 0.0) else {
+            return Ok(self);
+        };
+        let key = self.shown.source.key_frame_before(run.start(), cancel)?;
+        let run = Some(key.map_or(run, |key| run.led_by(key)));
+        Ok(Self { run, ..self })
+    }
+
+    /// The parts to pick from the frames of the source, of which a photo has
+    /// one alone.
+    pub(super) fn picked(self) -> Option<Run<'a>> {
+        self.run.filter(|_| !self.shown.source.is_photo())
+    }
+}
+
+/// What a video made of `clips` shows during `stretches`, in order.
+pub(super) fn shown_during<'a>(clips: &[Shown<'a>], stretches: &[Cut]) -> Vec<Shown<'a>> {
+    let mut before = 0.0;
+    let mut shown = Vec::new();
+    for clip in clips {
+        let own = stretches.iter().map(|stretch| Cut {
+            start: stretch.start - before,
+            stop: stretch.stop - before,
+        });
+        let parts: Vec<_> = if clip.parts.is_empty() {
+            own.collect()
+        } else {
+            own.flat_map(|stretch| during(&clip.parts, stretch))
+                .collect()
+        };
+        before += clip.seconds();
+        if !parts.is_empty() {
+            shown.push(clip.only(parts));
+        }
+    }
+    shown
+}
+
 /// What a video made of `parts` shows during `stretch`, as parts of its source.
-pub(super) fn during(parts: &[Cut], stretch: Cut) -> Vec<Cut> {
+fn during(parts: &[Cut], stretch: Cut) -> Vec<Cut> {
     let mut during = Vec::new();
     let mut before = 0.0;
     for part in parts {
@@ -197,30 +294,49 @@ impl Copied {
 }
 
 /// `parts` in groups that one decoder reads through, or each alone.
-pub(super) fn runs(parts: &[Cut], are_apart: bool) -> Vec<Run<'_>> {
+fn runs(parts: &[Cut], are_apart: bool) -> Vec<Run<'_>> {
     let are_near = |one: &Cut, next: &Cut| {
         !are_apart && one.stop <= next.start && next.start - one.stop <= SECONDS_PER_OPENING
     };
-    parts.chunk_by(are_near).map(Run).collect()
+    let run = |parts| Run {
+        parts,
+        lead: MARGIN,
+    };
+    parts.chunk_by(are_near).map(run).collect()
 }
 
 /// Parts near each other, in the order of the source.
 #[derive(Debug, Clone, Copy)]
-pub(super) struct Run<'a>(&'a [Cut]);
+pub(super) struct Run<'a> {
+    parts: &'a [Cut],
+    /// Seconds read before the first of them.
+    lead: f64,
+}
 
 impl Run<'_> {
     pub(super) fn seconds(self) -> f64 {
-        seconds(self.0)
+        seconds(self.parts)
+    }
+
+    /// Read from the key frame at the second `key` on.
+    fn led_by(self, key: f64) -> Self {
+        Self {
+            lead: self.start() - key + MARGIN,
+            ..self
+        }
+    }
+
+    fn start(self) -> f64 {
+        self.parts.first().map_or(0.0, |part| part.start)
     }
 
     fn from(self) -> f64 {
-        let first = self.0.first().map_or(0.0, |part| part.start);
-        (first - MARGIN).max(0.0)
+        (self.start() - self.lead).max(0.0)
     }
 
     /// Where FFmpeg starts reading the source, and for how long.
     pub(super) fn input(self) -> [String; 4] {
-        let stop = self.0.last().map_or(0.0, |part| part.stop);
+        let stop = self.parts.last().map_or(0.0, |part| part.stop);
         let length = stop + MARGIN - self.from();
         let written = |seconds: f64| format!("{seconds:.6}");
         [
@@ -236,10 +352,12 @@ impl Run<'_> {
     pub(super) fn filters(self, track: &PictureTrack) -> String {
         // The time of a frame can be written a little before the parts meet.
         let early = track.grid().map_or(0.0, |(_, frame)| frame / 2.0);
-        let picked = by_part(&counted(self.0, self.from() + early), "t", &|part, _| {
-            format!("gte(t,{:.6})*lt(t,{:.6})", part.start, part.stop)
-        });
-        let times = kept_before(self.0, self.from(), "T");
+        let picked = by_part(
+            &counted(self.parts, self.from() + early),
+            "t",
+            &|part, _| format!("gte(t,{:.6})*lt(t,{:.6})", part.start, part.stop),
+        );
+        let times = kept_before(self.parts, self.from(), "T");
         format!("select='{picked}',setpts='round(({times})/TB)'")
     }
 }
@@ -360,7 +478,10 @@ mod tests {
             (3.0, 4.0),
             (3.5, 5.0),
         ]);
-        let lengths: Vec<_> = runs(&parts, false).iter().map(|run| run.0.len()).collect();
+        let lengths: Vec<_> = runs(&parts, false)
+            .iter()
+            .map(|run| run.parts.len())
+            .collect();
         assert_eq!(lengths, [2, 1, 1, 1]);
         assert_eq!(runs(&parts, true).len(), parts.len());
         assert!(is_in_order(&parts[..3]) && !is_in_order(&parts[3..]));

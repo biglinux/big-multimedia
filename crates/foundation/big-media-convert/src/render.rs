@@ -798,7 +798,8 @@ fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String
                     "aresample={rate}:async=1:min_hard_comp={LEAST_GAP}:first_pts=0"
                 );
                 if let Some((_, stop)) = filled {
-                    let _ = write!(on_clock, ",apad=whole_len={stop}");
+                    // Where no sound comes at all, the silence has no times.
+                    let _ = write!(on_clock, ",apad=whole_len={stop},asetpts=round(N/SR/TB)");
                 }
                 pick(&mut graph, &mut labels, number, &on_clock, ranges);
             }

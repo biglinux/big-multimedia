@@ -199,7 +199,7 @@ impl Cancel {
     }
 
     /// One that ends with what is being converted, and before it when told.
-    fn follower(&self) -> Arc<Self> {
+    pub(crate) fn follower(&self) -> Arc<Self> {
         let follower = Arc::new(Self::default());
         let mut running = self.lock();
         if running.is_over() {
@@ -380,6 +380,21 @@ pub(crate) fn together<One: Send, Other>(
         // The one that was only ended does not tell why.
         (Err(Error::Cancelled) | Ok(_), Err(error)) | (Err(error), _) => Err(error),
     }
+}
+
+/// What each of `results` holds, of work that the first to fail ended.
+pub(crate) fn all_of<T>(results: Vec<Result<T>>) -> Result<Vec<T>> {
+    let mut all = Vec::with_capacity(results.len());
+    let mut ended = Ok(());
+    for result in results {
+        match result {
+            Ok(one) => all.push(one),
+            // One that was only ended does not tell why.
+            Err(error) if matches!(ended, Ok(()) | Err(Error::Cancelled)) => ended = Err(error),
+            Err(_) => {}
+        }
+    }
+    ended.map(|()| all)
 }
 
 /// [`run`] below the programs the person is using, and `tell` the commands and

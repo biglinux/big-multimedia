@@ -12,23 +12,27 @@ use serde::{Deserialize, Serialize};
 use super::card::Card;
 use super::command::{Making, Written};
 use super::limit::Way;
-use super::parts::placed;
+use super::parts::{Shown, placed};
 use super::picture::{becomes_deep, is_tone_mapped};
 use super::source::VideoSource;
+use super::streams::Streams;
 use super::subtitles::{extract, place, subtitle_ends};
 use super::{
-    Encoder, Loss, Picture, PictureCodec, PictureEncoding, Subtitles, VideoEntry, VideoJob,
+    Clip, Encoder, Loss, Picture, PictureCodec, PictureEncoding, Subtitles, VideoEntry, VideoJob,
     VideoOutput,
 };
-use crate::batch::Original;
+use crate::batch::{Original, side_by_side};
 use crate::error::{Error, Result};
 use crate::filters::invalid;
 use crate::job::{CutUse, Originals};
-use crate::media::{Cut, Identity};
+use crate::media::Identity;
 use crate::news::{News, Step};
 use crate::originals::{Read, remove_original, remove_originals, sources};
 use crate::output::{Placed, name_beside, with_addition};
 use crate::process::{Cancel, Tell, beside};
+
+/// Clips looked into at a time, which waits more than it works.
+const OPENED_AT_ONCE: usize = 8;
 
 /// A video that was converted.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -100,8 +104,18 @@ pub fn convert_videos(
     report: &(dyn Fn(News<ConvertedVideo>) + Sync),
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<std::result::Result<ConvertedVideo, Error>> {
-    let paths: Vec<_> = job.entries.iter().map(|entry| &*entry.path).collect();
-    let sources = sources(&paths);
+    let paths: Vec<_> = job.entries.iter().map(|entry| &*entry.clip.path).collect();
+    let mut sources = sources(&paths);
+    let films = job.entries.iter().filter(|entry| entry.film.is_some());
+    for clip in films.flat_map(VideoEntry::clips) {
+        // A film never holds all of what it is made from, which others may need.
+        sources.remove(
+            &clip
+                .path
+                .canonicalize()
+                .unwrap_or_else(|_| clip.path.clone()),
+        );
+    }
     let mut cards = Cards::default();
     let mut outcomes = Vec::with_capacity(paths.len());
     let mut reads = Vec::with_capacity(paths.len());
@@ -114,7 +128,7 @@ pub fn convert_videos(
         let next = job.entries.get(number + 1);
         let (next, made) = beside(
             // Begins at once then. One that cannot be read says so in its turn.
-            || next.and_then(|next| VideoSource::open(&next.path, cancel).ok()),
+            || next.and_then(|next| VideoSource::open(&next.clip.path, cancel).ok()),
             || {
                 let opened = opened.take();
                 convert(entry, opened, job.originals, &mut cards, cancel, &tell)
@@ -190,16 +204,22 @@ impl Cards {
         let Some(codec) = codec else {
             return Ok(Vec::new());
         };
-        let is_deep = becomes_deep(&source.picture, codec);
+        let is_deep = becomes_deep(source.picture.is_deep() && entry.film.is_none(), codec);
         let Some(card) = self.best(&entry.output.encoder, codec, is_deep, cancel)? else {
             return Ok(Vec::new());
         };
-        let needs_tone_map = is_tone_mapped(source.picture.range(entry.brightness), codec);
+        if entry.film.is_some() {
+            // Each clip has a way of its own to the size and colors of all.
+            return Ok(vec![card]);
+        }
+        let range = source.picture.range(entry.clip.brightness);
+        let needs_tone_map = is_tone_mapped(range, codec, false);
         // Else the original could leave for a file that lost part of it.
         let tells_damage = originals != Originals::Keep || entry.output.is_decoded_apart;
         // Made before the picture, and again after a way that failed.
-        let makes_sound =
-            entry.output.limit.is_some() || entry.output.changes_sound() || !entry.cuts.is_empty();
+        let makes_sound = entry.output.limit.is_some()
+            || entry.output.changes_sound()
+            || !entry.clip.cuts.is_empty();
         card.ways(source, needs_tone_map, tells_damage, makes_sound, cancel)
     }
 
@@ -234,23 +254,17 @@ fn convert(
     cancel: &Cancel,
     tell: Tell<'_>,
 ) -> Result<ConvertedVideo> {
-    if !(-10.0..=10.0).contains(&entry.sound_delay) {
-        return Err(invalid());
-    }
-    let opened =
-        opened.filter(|opened| opened.path == entry.path && check_unchanged(opened).is_ok());
-    let mut source = match opened {
-        Some(source) => source,
-        None => VideoSource::open(&entry.path, cancel)?,
-    };
-    let entry = &*source.with_options(entry)?;
+    let mut sources = open(entry, opened, cancel)?;
+    let entry = &*sources[0].with_options(entry)?;
     if entry.output.subtitles == Subtitles::Alone {
-        return only_subtitles(entry, &source, cancel, tell);
+        return only_subtitles(entry, &sources, cancel, tell);
     }
-    if entry.output.limit.is_some() {
-        source.measure(cancel)?;
+    if entry.output.limit.is_some() || entry.film.is_some() {
+        for source in &mut sources {
+            source.measure(cancel)?;
+        }
     }
-    let parts = placed(&source, &entry.cuts, entry.output.marked)?;
+    let clips = shown(entry, &sources)?;
     let furthest = Mutex::new(0.0);
     let tell = |mut step: Step<'_>| {
         if let Step::Reached { fraction, .. } = &mut step {
@@ -261,24 +275,22 @@ fn convert(
         }
         tell(step);
     };
-    let ways = cards.ways(entry, &source, originals, cancel)?;
-    let (made, encoded_by) = on_the_best(ways, |card| {
-        make(entry, &source, &parts, card, cancel, &tell)
-    })?;
+    let ways = cards.ways(entry, &sources[0], originals, cancel)?;
+    let (made, encoded_by) = on_the_best(ways, |card| make(entry, &clips, card, cancel, &tell))?;
     let Made {
         written,
         losses,
         is_encoded,
     } = made;
-    check_unchanged(&source)?;
-    let (outputs, is_durable) = publish(&written, &entry.path, cancel)?;
+    sources.iter().try_for_each(check_unchanged)?;
+    let (outputs, is_durable) = publish(&written, &entry.clip.path, cancel)?;
     tell(Step::at(1.0));
     let is_complete = written.iter().all(|(one, _)| one.is_complete);
     let missing = if !is_complete {
         Some(i18n(
             "Part of the original may not have been read, so the original was kept.",
         ))
-    } else if !parts.is_empty() || !losses.is_subset(&entry.accepted) {
+    } else if !clips[0].parts.is_empty() || !losses.is_subset(&entry.accepted) {
         Some(only_part())
     } else if !is_durable {
         Some(unverified())
@@ -292,9 +304,49 @@ fn convert(
         is_complete,
         encoded_by: is_encoded.then_some(encoded_by),
         original: None,
-        source: source.identity,
+        source: sources[0].identity,
         missing,
     })
+}
+
+/// Look into every clip of `entry`. `opened` is the first, where that was done
+/// before.
+pub(super) fn open(
+    entry: &VideoEntry,
+    opened: Option<VideoSource>,
+    cancel: &Cancel,
+) -> Result<Vec<VideoSource>> {
+    let clips: Vec<_> = entry.clips().collect();
+    let is_heard = |clip: &&Clip| (-10.0..=10.0).contains(&clip.sound_delay);
+    if !clips.iter().all(is_heard) || entry.film.as_ref().is_some_and(|film| !film.is_valid()) {
+        return Err(invalid());
+    }
+    let opened =
+        opened.filter(|opened| opened.path == entry.clip.path && check_unchanged(opened).is_ok());
+    let known = usize::from(opened.is_some());
+    let others = side_by_side(OPENED_AT_ONCE, clips.len() - known, |number| {
+        VideoSource::open(&clips[number + known].path, cancel)
+    });
+    opened.map(Ok).into_iter().chain(others).collect()
+}
+
+/// What `entry` shows of `sources`, its clips.
+pub(super) fn shown<'a>(
+    entry: &'a VideoEntry,
+    sources: &'a [VideoSource],
+) -> Result<Vec<Shown<'a>>> {
+    let shown = entry.clips().zip(sources).map(|(clip, source)| {
+        let parts = placed(source, &clip.cuts, entry.output.marked)?;
+        Ok(Shown {
+            clip,
+            source,
+            parts: match &entry.film {
+                Some(film) => film.parts(source, parts),
+                None => parts,
+            },
+        })
+    });
+    shown.collect()
 }
 
 /// Do `work` on the first of `cards` that can, or on the processor. Also tells
@@ -319,13 +371,17 @@ pub(super) fn on_the_best<Made>(
 /// Take the subtitles of `source` out as text files, and leave the rest.
 fn only_subtitles(
     entry: &VideoEntry,
-    source: &VideoSource,
+    sources: &[VideoSource],
     cancel: &Cancel,
     tell: Tell<'_>,
 ) -> Result<ConvertedVideo> {
-    let parts = placed(source, &entry.cuts, entry.output.marked)?;
+    if entry.film.is_some() {
+        return Err(invalid());
+    }
+    let clips = shown(entry, sources)?;
+    let Shown { source, parts, .. } = &clips[0];
     let mut losses = BTreeSet::new();
-    let kept = source.subtitles_kept(entry, &parts, &mut losses);
+    let kept = source.subtitles_kept(entry, parts, &mut losses);
     let tracks: Vec<_> = kept.into_iter().map(|(track, _)| track).collect();
     if tracks.is_empty() {
         return Err(Error::new(i18n(
@@ -333,14 +389,14 @@ fn only_subtitles(
         )));
     }
     let ends = subtitle_ends(&tracks);
-    let files = files_of(entry, &parts, wanted_path(entry, &entry.output)?);
+    let files = files_of(entry, &clips, wanted_path(entry, &entry.output)?);
     let share = 1.0 / files.len() as f64;
     let mut written = Vec::with_capacity(files.len());
     let mut is_complete = true;
-    for (number, (parts, wanted)) in files.into_iter().enumerate() {
+    for (number, (clips, wanted)) in files.into_iter().enumerate() {
         let begin = number as f64 * share;
         let tell = |step: Step<'_>| tell(step.within(&(begin..begin + share)));
-        let (files, is_whole) = extract(source, &tracks, parts, &wanted, cancel, &tell)?;
+        let (files, is_whole) = extract(source, &tracks, &clips[0].parts, &wanted, cancel, &tell)?;
         is_complete &= is_whole;
         written.push((files, wanted));
     }
@@ -407,12 +463,11 @@ fn is_lasting(error: &Error) -> bool {
     }
 }
 
-/// Make the files `parts` of `source` become, encoded on `card` or else on the
+/// Make the files that `clips` become, encoded on `card` or else on the
 /// processor.
 fn make(
     entry: &VideoEntry,
-    source: &VideoSource,
-    parts: &[Cut],
+    clips: &[Shown<'_>],
     card: Option<&Card>,
     cancel: &Cancel,
     tell: Tell<'_>,
@@ -422,7 +477,7 @@ fn make(
         losses: BTreeSet::new(),
         is_encoded: false,
     };
-    let files = for_each_file(entry, source, parts, card, cancel, tell, |making, way| {
+    let files = for_each_file(entry, clips, card, cancel, tell, |making, way| {
         let written = making.run(way)?;
         Ok(written.map(|written| {
             let streams = making.streams;
@@ -440,30 +495,28 @@ fn make(
     Ok(made)
 }
 
-/// Do `work` for each file that `parts` of `source` become, one way after the
-/// other until it gives something.
+/// Do `work` for each file that `clips` become, one way after the other until it
+/// gives something.
 pub(super) fn for_each_file<Done>(
     entry: &VideoEntry,
-    source: &VideoSource,
-    parts: &[Cut],
+    clips: &[Shown<'_>],
     card: Option<&Card>,
     cancel: &Cancel,
     tell: Tell<'_>,
     work: impl Fn(&Making<'_>, Way) -> Result<Option<Done>>,
 ) -> Result<Vec<Done>> {
     let chain = entry.output.chain()?;
-    let files = files_of(entry, parts, wanted_path(entry, &entry.output)?);
+    let files = files_of(entry, clips, wanted_path(entry, &entry.output)?);
     let mut all = Vec::with_capacity(files.len());
     let share = 1.0 / files.len() as f64;
-    for (number, (parts, wanted)) in files.into_iter().enumerate() {
+    for (number, (clips, wanted)) in files.into_iter().enumerate() {
         let begin = number as f64 * share;
         let mut done = None;
-        for way in source.ways(entry) {
-            let streams = source.streams(entry, parts, way)?;
+        for way in clips[0].source.ways(entry) {
+            let streams = Streams::of(entry, &clips, way)?;
             let making = Making {
-                source,
                 entry,
-                parts,
+                clips: &clips,
                 piece: None,
                 chain: &chain,
                 streams: &streams,
@@ -486,17 +539,24 @@ pub(super) fn for_each_file<Done>(
     Ok(all)
 }
 
-/// The files that `parts` of `entry` become, each with its parts and the name
-/// wanted for it, which is `whole` for one with all of them.
-fn files_of<'a>(entry: &VideoEntry, parts: &'a [Cut], whole: PathBuf) -> Vec<(&'a [Cut], PathBuf)> {
-    if entry.output.marked.used_for != CutUse::Separate || parts.len() < 2 {
-        return vec![(parts, whole)];
+/// The files that `clips` of `entry` become, each with what it shows and the
+/// name wanted for it, which is `whole` for one with all of them.
+fn files_of<'a>(
+    entry: &VideoEntry,
+    clips: &[Shown<'a>],
+    whole: PathBuf,
+) -> Vec<(Vec<Shown<'a>>, PathBuf)> {
+    let first = &clips[0];
+    let count = first.parts.len();
+    let are_apart = entry.output.marked.used_for == CutUse::Separate && entry.film.is_none();
+    if !are_apart || count < 2 {
+        return vec![(clips.to_vec(), whole)];
     }
-    let file = |(place, part)| {
-        let wanted = part_path(&whole, place, parts.len());
-        (std::slice::from_ref(part), wanted)
+    let file = |(place, &part)| {
+        let wanted = part_path(&whole, place, count);
+        (vec![first.only(vec![part])], wanted)
     };
-    parts.iter().enumerate().map(file).collect()
+    first.parts.iter().enumerate().map(file).collect()
 }
 
 /// Give the files of `written`, made of `source`, their names, all or none. With each go the ends
@@ -518,12 +578,12 @@ fn publish(
 
 /// Where the file made from `entry` is wanted, which may be where `entry` is.
 fn wanted_path(entry: &VideoEntry, output: &VideoOutput) -> io::Result<PathBuf> {
-    let of_source = || entry.path.file_stem().unwrap_or_default();
+    let of_source = || entry.clip.path.file_stem().unwrap_or_default();
     let stem = output
         .name
         .as_deref()
         .map_or_else(of_source, Path::as_os_str);
-    let mut name = name_beside(&entry.path, output.folder.as_deref(), stem).into_os_string();
+    let mut name = name_beside(&entry.clip.path, output.folder.as_deref(), stem).into_os_string();
     name.push(format!(".{}", output.format.extension()));
     std::path::absolute(name)
 }

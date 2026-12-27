@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 05:21-0300\n"
+"POT-Creation-Date: 2026-12-27 07:35-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8579,13 +8579,17 @@ msgid "This file has no picture to convert."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/streams.rs
-msgid ""
-"A picture that stays as it is cannot be cut here. Choose a picture format."
+msgid "Clips can only be joined in a new picture. Choose a picture format."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/streams.rs
 msgid ""
 "This format cannot hold the sound chosen. Choose another format or sound."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/streams.rs
+msgid ""
+"A picture that stays as it is cannot be cut here. Choose a picture format."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/streams.rs

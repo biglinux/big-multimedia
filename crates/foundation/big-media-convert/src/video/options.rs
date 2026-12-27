@@ -595,12 +595,12 @@ impl VideoSource {
         }
         let mut entry = entry.clone();
         if let Some(cut) = options.stretch(self.seconds())? {
-            if !entry.cuts.is_empty() {
+            if !entry.clip.cuts.is_empty() || entry.film.is_some() {
                 return Err(Error::new(i18n(
                     "This video has marked parts. Remove “-ss”, “-sseof”, “-t” and “-to” from the additional options.",
                 )));
             }
-            entry.cuts = vec![cut];
+            entry.clip.cuts = vec![cut];
             entry.output.marked = Cuts {
                 used_for: CutUse::Together,
                 in_marked_order: false,

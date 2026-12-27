@@ -324,9 +324,9 @@ impl Asked {
             preset.add_to(&mut output);
         }
         let mut entry = VideoEntry::new(path, output);
-        entry.cuts = cuts;
-        entry.look.is_steady = settings.is_on("video_stabilize")?;
-        entry.sound_delay = settings.number("audio_delay", -10.0..=10.0)?.unwrap_or(0.0);
+        entry.clip.cuts = cuts;
+        entry.clip.look.is_steady = settings.is_on("video_stabilize")?;
+        entry.clip.sound_delay = settings.number("audio_delay", -10.0..=10.0)?.unwrap_or(0.0);
         let brightness = settings.read("source_hdr", |name| match name {
             "auto" => Some(Brightness::AsWritten),
             "pq" => Some(Brightness::Pq),
@@ -334,7 +334,7 @@ impl Asked {
             "sdr" => Some(Brightness::Standard),
             _ => None,
         })?;
-        entry.brightness = brightness.unwrap_or(Brightness::AsWritten);
+        entry.clip.brightness = brightness.unwrap_or(Brightness::AsWritten);
         Ok(Self { entry, notes })
     }
 }
@@ -993,7 +993,7 @@ mod tests {
     fn parts_are_joined_in_the_order_they_have() {
         let asked = asked(&[("segments", "5+1.5,1+2")]).unwrap();
         let cut = |start, stop| Cut { start, stop };
-        assert_eq!(asked.entry.cuts, [cut(5.0, 6.5), cut(1.0, 3.0)]);
+        assert_eq!(asked.entry.clip.cuts, [cut(5.0, 6.5), cut(1.0, 3.0)]);
         assert!(asked.entry.output.marked.in_marked_order);
         assert_eq!(asked.entry.output.subtitles, Subtitles::None);
     }
