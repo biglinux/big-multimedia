@@ -2137,10 +2137,8 @@ mod tests {
                 });
             button.expect(text).emit_clicked();
         };
-        let trim =
-            || descendants(&dialog).find_map(|widget| widget.downcast::<adw::SwitchRow>().ok());
-        wait(&window, "the switch", |_| trim().is_some());
-        let trim = trim().expect("the switch");
+        let trim = descendants(&dialog).find_map(|widget| widget.downcast::<adw::SwitchRow>().ok());
+        let trim = trim.expect("the switch");
         wait(&window, "borders", |_| trim.is_sensitive());
         assert_eq!(trim.subtitle(), Some("From 320×240 to 320×180".into()));
         trim.set_active(true);
@@ -2831,6 +2829,10 @@ mod tests {
             Unfinished::open().rest().is_some(),
             "the drive may come back"
         );
+
+        // The windows of the other tests open with what is left.
+        Unfinished::open().forget();
+        wait(&next, "saving", |_| Unfinished::open().rest().is_none());
     }
 
     #[test]
