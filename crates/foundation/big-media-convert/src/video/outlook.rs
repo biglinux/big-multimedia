@@ -1,5 +1,6 @@
 //! What a video would become, told before anything is made of it.
 
+use std::borrow::Borrow;
 use std::collections::BTreeSet;
 
 use big_media_engines::media_files::extension;
@@ -50,10 +51,13 @@ impl VideoEntry {
     ///
     /// # Errors
     ///
-    /// The format cannot hold the picture, or the picture cannot be encoded or
-    /// cut as asked.
-    pub fn outlook(&self, sources: &[VideoSource]) -> Result<Outlook> {
-        let source = sources.first().ok_or_else(invalid)?;
+    /// There are not as many as it has clips, the format cannot hold the picture,
+    /// or the picture cannot be encoded or cut as asked.
+    pub fn outlook<Source: Borrow<VideoSource>>(&self, sources: &[Source]) -> Result<Outlook> {
+        if sources.len() != self.clips().count() {
+            return Err(invalid());
+        }
+        let source = sources[0].borrow();
         let entry = &*source.with_options(self)?;
         let clips = &shown(entry, sources)?;
         let parts = &clips[0].parts;

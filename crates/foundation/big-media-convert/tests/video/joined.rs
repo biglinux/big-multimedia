@@ -66,8 +66,8 @@ fn headers(path: &Path) -> BTreeSet<Vec<u8>> {
     headers
 }
 
-/// Whether anything is heard in each tenth of a second of the file at `path`.
-fn is_heard(path: &Path) -> Vec<bool> {
+/// The loudest sample in each tenth of a second of the file at `path`.
+fn loudest(path: &Path) -> Vec<u16> {
     let output = Command::new("ffmpeg")
         .args(["-v", "error", "-nostdin", "-i"])
         .arg(path)
@@ -81,8 +81,8 @@ fn is_heard(path: &Path) -> Vec<bool> {
     middles
         .map(|middle| {
             let samples = middle.as_chunks::<2>().0.iter();
-            let mut samples = samples.map(|&pair| i16::from_le_bytes(pair).unsigned_abs());
-            samples.any(|sample| sample > 300)
+            let samples = samples.map(|&pair| i16::from_le_bytes(pair).unsigned_abs());
+            samples.max().unwrap_or(0)
         })
         .collect()
 }
@@ -117,9 +117,10 @@ fn clips_follow_each_other_to_the_frame() {
     assert_eq!(numbers, expected.chain(5..15).collect::<Vec<_>>());
     let is_on_time = |(place, time): (usize, &f64)| (time - place as f64 * FRAME).abs() < 0.001;
     assert!(times.iter().enumerate().all(is_on_time), "{times:?}");
-    let heard = is_heard(&output);
+    let levels = loudest(&output);
+    let heard = levels[..24].iter().map(|&sample| sample > 300);
     let expected = [vec![true; 10], vec![false; 10], vec![true; 4]].concat();
-    assert_eq!(heard[..24], expected);
+    assert_eq!(heard.collect::<Vec<_>>(), expected);
     let lasts: f64 = tracks(&probe(&output), "audio")[0]["duration"]
         .as_str()
         .unwrap()
@@ -286,4 +287,35 @@ fn the_copy_behind_a_clip_is_darker() {
             assert!(pixel.iter().zip([123, 34, 28]).all(is_near), "{pixel:?}");
         }
     }
+}
+
+/// A clip on its own keeps to its volume and levels as one among others does.
+#[test]
+fn each_clip_has_its_own_sound() {
+    let folder = tempfile::tempdir().unwrap();
+    let tone = with_sound(
+        folder.path(),
+        "tone.mov",
+        "sine=frequency=1000:sample_rate=48000:duration=1",
+        "pcm_s16le",
+    );
+    let whole = clip(&tone, &[cut(0.0, 0.4)]);
+    let halved = Clip {
+        volume: 0.5,
+        ..whole.clone()
+    };
+    let mut lowered = whole.clone();
+    // The band at 1 kHz.
+    lowered.equalizer[5] = -12.0;
+    let film = output(&joined(&[whole, halved, lowered], (64, 64), rate(25)));
+    let levels = loudest(&film);
+    let as_first = |tenth: usize| f64::from(levels[tenth]) / f64::from(levels[2]);
+    assert!((as_first(6) - 0.5).abs() < 0.03, "{levels:?}");
+    assert!((as_first(10) - 0.25).abs() < 0.03, "{levels:?}");
+
+    let mut alone = job(&tone, VideoFormat::Mov, Picture::Kept);
+    alone.entries[0].clip.volume = 0.5;
+    let halved = loudest(&output(&alone))[2];
+    let share = f64::from(halved) / f64::from(loudest(&tone)[2]);
+    assert!((share - 0.5).abs() < 0.01, "{share}");
 }

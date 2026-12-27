@@ -291,7 +291,7 @@ impl VideoSource {
         let output = &entry.output;
         let format = output.format;
         let is_cut = !parts.is_empty();
-        let is_changed = is_cut || output.changes_sound() || output.options.changes_sound();
+        let is_changed = is_cut || entry.changes_sound() || output.options.changes_sound();
         let picture = self.picture_on(way, entry);
         let mut losses = self.picture_losses(entry, picture, format)?;
         if is_cut && picture == Picture::Kept {

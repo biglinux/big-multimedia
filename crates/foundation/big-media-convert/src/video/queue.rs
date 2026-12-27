@@ -1,5 +1,6 @@
 //! The videos of a job, one after another: an encoder uses every core.
 
+use std::borrow::Borrow;
 use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::io;
@@ -217,9 +218,8 @@ impl Cards {
         // Else the original could leave for a file that lost part of it.
         let tells_damage = originals != Originals::Keep || entry.output.is_decoded_apart;
         // Made before the picture, and again after a way that failed.
-        let makes_sound = entry.output.limit.is_some()
-            || entry.output.changes_sound()
-            || !entry.clip.cuts.is_empty();
+        let makes_sound =
+            entry.output.limit.is_some() || entry.changes_sound() || !entry.clip.cuts.is_empty();
         card.ways(source, needs_tone_map, tells_damage, makes_sound, cancel)
     }
 
@@ -331,11 +331,12 @@ pub(super) fn open(
 }
 
 /// What `entry` shows of `sources`, its clips.
-pub(super) fn shown<'a>(
+pub(super) fn shown<'a, Source: Borrow<VideoSource>>(
     entry: &'a VideoEntry,
-    sources: &'a [VideoSource],
+    sources: &'a [Source],
 ) -> Result<Vec<Shown<'a>>> {
     let shown = entry.clips().zip(sources).map(|(clip, source)| {
+        let source = source.borrow();
         let parts = placed(source, &clip.cuts, entry.output.marked)?;
         Ok(Shown {
             clip,

@@ -204,6 +204,7 @@ impl Silence {
             cuts,
             is_filled: true,
             delay: 0.0,
+            filters: Vec::new(),
         })
     }
 }

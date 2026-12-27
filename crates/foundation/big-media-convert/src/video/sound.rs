@@ -184,6 +184,7 @@ impl Changed<'_> {
                 cuts,
                 is_filled: !parts.is_empty(),
                 delay: clip.sound_delay,
+                filters: clip.sound_filters()?,
             };
             is_complete &= self.render(&[piece], &encoding, &path, &|step| {
                 let share = 1.0 / sounds.len() as f64;
@@ -218,6 +219,7 @@ impl Changed<'_> {
                 cuts: parts,
                 is_filled: true,
                 delay: clip.sound_delay,
+                filters: clip.sound_filters()?,
             })
         });
         let pieces = pieces.collect::<Result<Vec<_>>>()?;

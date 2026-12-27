@@ -494,6 +494,7 @@ impl Opened<'_> {
             cuts,
             is_filled: false,
             delay: 0.0,
+            filters: Vec::new(),
         }
     }
 }

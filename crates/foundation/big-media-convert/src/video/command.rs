@@ -269,7 +269,7 @@ impl Making<'_> {
         let output = &self.entry.output;
         (self.is_cut()
             || self.entry.film.is_some()
-            || output.changes_sound()
+            || self.entry.changes_sound()
             || output.limit.is_some())
             && self
                 .streams
@@ -953,7 +953,7 @@ impl Making<'_> {
         if let Some(piece) = self.piece {
             return writer.open(&piece.of(delay).input(), &self.source().path);
         }
-        if delay == 0.0 || self.is_cut() || self.entry.output.changes_sound() {
+        if delay == 0.0 || self.is_cut() || self.entry.changes_sound() {
             return 0;
         }
         let option = if delay > 0.0 { "-itsoffset" } else { "-ss" };

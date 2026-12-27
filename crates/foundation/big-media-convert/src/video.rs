@@ -29,6 +29,7 @@ mod subtitles;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
+use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_media_data::i18n::{i18n, language_name};
 use serde::{Deserialize, Serialize};
 
@@ -84,6 +85,11 @@ impl VideoEntry {
     fn clips(&self) -> impl Iterator<Item = &Clip> {
         std::iter::once(&self.clip).chain(self.film.iter().flat_map(|film| &film.then))
     }
+
+    /// Whether something runs over a sound before it is encoded.
+    fn changes_sound(&self) -> bool {
+        self.output.changes_sound() || self.clips().any(|clip| clip.effects() != Effects::NONE)
+    }
 }
 
 /// A video or a photo, and what changes in it.
@@ -104,6 +110,10 @@ pub struct Clip {
     pub look: Look,
     /// Seconds after its own time at which the sound is wanted, -10 to 10.
     pub sound_delay: f64,
+    /// 1 leaves the volume of its sound as it is.
+    pub volume: f64,
+    /// Level in dB wanted at each band of its sound, as in [`Effects::equalizer`].
+    pub equalizer: [f64; EQ_BAND_COUNT],
     /// Marked parts, in the order they were marked. Empty converts all of it.
     /// Those of a photo say how long it is shown.
     pub cuts: Vec<Cut>,
@@ -125,10 +135,25 @@ impl Clip {
             brightness: Brightness::AsWritten,
             look: Look::NONE,
             sound_delay: 0.0,
+            volume: 1.0,
+            equalizer: [0.0; EQ_BAND_COUNT],
             cuts: Vec::new(),
             left_out: BTreeSet::new(),
             fill: Fill::Whole,
         }
+    }
+
+    fn effects(&self) -> Effects {
+        Effects {
+            volume: self.volume,
+            equalizer: self.equalizer,
+            ..Effects::NONE
+        }
+    }
+
+    /// What changes in its sound alone.
+    fn sound_filters(&self) -> Result<Vec<String>> {
+        Ok(Chain::new(&self.effects())?.first)
     }
 }
 

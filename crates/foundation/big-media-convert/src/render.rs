@@ -66,6 +66,8 @@ pub(crate) struct Piece<'a> {
     pub(crate) is_filled: bool,
     /// Seconds after its own time at which `cuts` find the sound.
     pub(crate) delay: f64,
+    /// What changes in it alone, before it is joined to others.
+    pub(crate) filters: Vec<String>,
 }
 
 impl Piece<'_> {
@@ -78,7 +80,7 @@ impl Piece<'_> {
         }
     }
 
-    fn inputs(&self) -> Vec<Input> {
+    fn inputs(&self) -> Vec<Input<'_>> {
         // Only a lossless codec tells the precision of its samples.
         let preroll = if self.stream.bits > 0 { 0.0 } else { PREROLL };
         let mut inputs = self.inputs_from(self.path, self.stream.index, preroll);
@@ -91,7 +93,7 @@ impl Piece<'_> {
     /// The parts of the sound in the stream `stream` of the file at `path`, in
     /// order; all of it when there are none. Decoding starts `preroll` seconds
     /// before a part.
-    fn inputs_from(&self, path: &Path, stream: u32, preroll: f64) -> Vec<Input> {
+    fn inputs_from(&self, path: &Path, stream: u32, preroll: f64) -> Vec<Input<'_>> {
         let rate = self.stream.rate;
         let input = |part| Input {
             path: path.to_owned(),
@@ -100,6 +102,7 @@ impl Piece<'_> {
             options: &[],
             is_on_clock: false,
             is_filled: self.is_filled,
+            filters: &self.filters,
         };
         if self.cuts.is_empty() {
             return vec![input(Part::All)];
@@ -162,7 +165,7 @@ impl Piece<'_> {
 }
 
 /// One file FFmpeg opens.
-struct Input {
+struct Input<'a> {
     path: PathBuf,
     stream: u32,
     part: Part,
@@ -173,6 +176,8 @@ struct Input {
     is_on_clock: bool,
     /// See [`Piece::is_filled`].
     is_filled: bool,
+    /// See [`Piece::filters`].
+    filters: &'a [String],
 }
 
 enum Part {
@@ -188,7 +193,7 @@ enum Part {
     },
 }
 
-impl Input {
+impl Input<'_> {
     /// Sounds it gives to join.
     fn count(&self) -> usize {
         match &self.part {
@@ -199,7 +204,7 @@ impl Input {
 }
 
 /// `inputs` in groups of at most [`PARTS_PER_RUN`] parts.
-fn runs(inputs: &[Input]) -> Vec<&[Input]> {
+fn runs<'a, 'b>(inputs: &'a [Input<'b>]) -> Vec<&'a [Input<'b>]> {
     let mut runs = Vec::new();
     let mut rest = inputs;
     while !rest.is_empty() {
@@ -256,7 +261,7 @@ pub(crate) struct Rendered {
 
 /// Where the sound of a command comes from.
 enum Feed<'a> {
-    Inputs(&'a [Input]),
+    Inputs(&'a [Input<'a>]),
     /// The denoiser's output, in this many channels.
     Denoised(u32),
 }
@@ -307,7 +312,7 @@ impl Render<'_> {
         Ok(())
     }
 
-    fn encode_from(&self, mut inputs: Vec<Input>) -> Result<()> {
+    fn encode_from<'a>(&'a self, mut inputs: Vec<Input<'a>>) -> Result<()> {
         let runs = runs(&inputs);
         if runs.len() > 1 {
             inputs = self.in_parts(&runs)?;
@@ -337,6 +342,7 @@ impl Render<'_> {
                 options: &[],
                 is_on_clock: false,
                 is_filled: false,
+                filters: &[],
             }];
             let gain = standard_gain(&printed.text);
             self.stage(&Feed::Inputs(&cleaned), &gain, &Target::Output, 0.9..1.0)?;
@@ -350,7 +356,7 @@ impl Render<'_> {
     }
 
     /// The pieces decoded to files of ours, each in one format throughout.
-    fn steady(&self) -> Result<Vec<Input>> {
+    fn steady(&self) -> Result<Vec<Input<'_>>> {
         let mut steady = Vec::new();
         for (number, piece) in self.pieces.iter().enumerate() {
             let path = self.work()?.join(format!("steady-{number}.nut"));
@@ -526,7 +532,7 @@ impl Render<'_> {
 
     /// Joined sounds take the output's format before `concat`, which would
     /// fold all of them to the format of the first.
-    fn shape(&self, inputs: &[Input]) -> Option<String> {
+    fn shape(&self, inputs: &[Input<'_>]) -> Option<String> {
         if !self.is_joined || inputs.len() < 2 {
             return None;
         }
@@ -580,7 +586,7 @@ impl Render<'_> {
     }
 
     /// Each of `runs` as one file of ours, without loss.
-    fn in_parts(&self, runs: &[&[Input]]) -> Result<Vec<Input>> {
+    fn in_parts(&self, runs: &[&[Input<'_>]]) -> Result<Vec<Input<'_>>> {
         let codec = if self.is_joined {
             "pcm_f32le"
         } else {
@@ -611,6 +617,7 @@ impl Render<'_> {
                 options: &[],
                 is_on_clock: false,
                 is_filled: false,
+                filters: &[],
             });
         }
         Ok(parts)
@@ -756,7 +763,7 @@ fn opens(inputs: &[Input], path: &Path) -> bool {
 
 /// Add `inputs` to `command`. Returns the start of its filter graph and the
 /// label of each sound to join, all in the format `shape` where there is one.
-fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String, Vec<String>) {
+fn open(command: &mut Command, inputs: &[Input<'_>], shape: Option<&str>) -> (String, Vec<String>) {
     let mut graph = String::new();
     let mut labels = Vec::with_capacity(inputs.len());
     for (number, input) in inputs.iter().enumerate() {
@@ -804,11 +811,13 @@ fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String
                 pick(&mut graph, &mut labels, number, &on_clock, ranges);
             }
         }
-        if let Some(shape) = shape {
+        let own = input.filters.iter().map(String::as_str).chain(shape);
+        let own = own.collect::<Vec<_>>().join(",");
+        if !own.is_empty() {
             for (part, label) in labels[first..].iter_mut().enumerate() {
-                let shaped = format!("s{number}_{part}");
-                let _ = write!(graph, "[{label}]{shape}[{shaped}];");
-                *label = shaped;
+                let changed = format!("s{number}_{part}");
+                let _ = write!(graph, "[{label}]{own}[{changed}];");
+                *label = changed;
             }
         }
     }
