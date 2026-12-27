@@ -7,10 +7,11 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_media_convert::{Cut, Peaks};
 use big_media_data::i18n::i18n;
+use big_media_widgets::time::view::View;
 use big_media_widgets::time::{playback_time, playback_time_hundredths};
 use gtk::{gdk, glib, graphene, gsk, pango};
 
-use crate::view::{Marking, Place, View, between_clicks};
+use crate::parts_marking::{Marking, Place, between_clicks};
 
 /// Share of the height, from the top, where parts are marked; below it a click
 /// only goes there.
@@ -91,8 +92,8 @@ mod imp {
     use big_media_convert::Cut;
     use gtk::{gdk, glib};
 
-    use super::{Asked, Held, Levels};
-    use crate::view::{Place, View};
+    use super::{Asked, Held, Levels, View};
+    use crate::parts_marking::Place;
 
     /// What the drawn levels were made for.
     pub type DrawnFor = (View, i32, i32);

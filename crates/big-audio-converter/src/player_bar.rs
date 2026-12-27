@@ -16,13 +16,13 @@ use big_media_runtime::audio_effects::{mute_without_voice, noise_model_choice};
 use big_media_widgets::input::preference_cards::BigSpinRange;
 use big_media_widgets::input::spin_button::accessible_spin_button;
 use big_media_widgets::time::playback_time;
+use big_media_widgets::time::view::{MOST_ZOOM, place_of_zoom, zoom_at};
 use big_relm4_components::input::scale_popover::{
     BigVerticalScalePopoverSpec, vertical_scale_popover,
 };
 use gtk::glib;
 
 use crate::choices::Choices;
-use crate::view::MOST_ZOOM;
 use crate::waveform::{Asked, Waveform};
 
 /// The least height of the waveform, in pixels.
@@ -124,14 +124,6 @@ fn percent_at(place: f64) -> f64 {
 
 fn place_of_percent(percent: f64) -> f64 {
     (percent / 1000.0).sqrt() * 100.0
-}
-
-fn zoom_at(place: f64) -> f64 {
-    MOST_ZOOM.powf(place / 100.0)
-}
-
-fn place_of_zoom(zoom: f64) -> f64 {
-    zoom.ln() / MOST_ZOOM.ln() * 100.0
 }
 
 /// 1×, 1.5×, 32×, for zooms and speeds: a decimal only where it tells zooms apart.
@@ -479,7 +471,7 @@ impl PlayerPanel {
             let is_showing = Rc::clone(&is_showing);
             move |slider| {
                 if let Some(waveform) = waveform.upgrade().filter(|_| !is_showing.get()) {
-                    waveform.zoom_to(zoom_at(slider.value()));
+                    waveform.zoom_to(zoom_at(slider.value(), MOST_ZOOM));
                 }
             }
         });
@@ -736,7 +728,7 @@ impl PlayerPanel {
 
     /// The waveform shows this much closer.
     pub fn set_zoom(&self, zoom: f64) {
-        self.showing(|panel| panel.zoom.slider.set_value(place_of_zoom(zoom)));
+        self.showing(|panel| panel.zoom.slider.set_value(place_of_zoom(zoom, MOST_ZOOM)));
         self.zoom.value.set_label(&times_label(zoom));
         self.reset_zoom.set_sensitive(zoom > 1.0);
     }
@@ -751,8 +743,6 @@ mod tests {
         for percent in [0.0, 1.0, 50.0, 100.0, 237.0, 1000.0] {
             assert_eq!(percent_at(place_of_percent(percent)), percent);
         }
-        assert_eq!(zoom_at(place_of_zoom(1.0)), 1.0);
-        assert!((zoom_at(100.0) - MOST_ZOOM).abs() < 1e-6);
     }
 
     #[test]

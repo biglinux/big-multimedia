@@ -9,7 +9,7 @@
 //! - [`input`]: sliders, dropdown rows, shortcut capture and the zone-layout editor.
 //! - [`layout`]: media window chrome, dialogs, menus and toolbar panes.
 //! - [`list`]: `AdwActionRow` derivatives.
-//! - [`time`]: duration formatting.
+//! - [`time`]: duration formatting, and the stretch of time a strip shows.
 //! - [`theme`]: theme helpers shared by both players.
 
 #![deny(missing_docs)]

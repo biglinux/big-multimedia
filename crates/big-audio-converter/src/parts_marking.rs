@@ -1,118 +1,14 @@
-//! What a waveform shows of a sound, and how a pointer marks parts on it.
+//! How a pointer marks parts on the waveform of a sound.
 
 use big_media_convert::Cut;
+use big_media_widgets::time::view::View;
 
-/// How far in a person can look.
-pub const MOST_ZOOM: f64 = 1000.0;
 /// Pixels around an edge that take hold of it.
 const EDGE_REACH: f64 = 5.0;
 /// Seconds the shortest part made with the pointer has.
 const LEAST_SECONDS: f64 = 0.1;
 /// Seconds between a part and the one it is pushed against.
 const GAP: f64 = 0.01;
-/// Pixels before the end of the view at which it moves on with the playhead.
-const FOLLOW_MARGIN: f64 = 50.0;
-
-/// The stretch of a sound on screen.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct View {
-    /// Length of the sound.
-    pub seconds: f64,
-    /// 1 shows all of it.
-    zoom: f64,
-    /// The first second shown.
-    start: f64,
-}
-
-impl View {
-    /// All of a sound of `seconds`.
-    #[must_use]
-    pub fn of(seconds: f64) -> Self {
-        Self {
-            seconds,
-            zoom: 1.0,
-            start: 0.0,
-        }
-    }
-
-    /// From 1 to [`MOST_ZOOM`].
-    #[must_use]
-    pub fn zoom(&self) -> f64 {
-        self.zoom
-    }
-
-    /// The first second shown.
-    #[must_use]
-    pub fn start(&self) -> f64 {
-        self.start
-    }
-
-    /// Seconds shown.
-    #[must_use]
-    pub fn shown(&self) -> f64 {
-        self.seconds / self.zoom
-    }
-
-    /// The last second shown.
-    #[must_use]
-    pub fn end(&self) -> f64 {
-        self.start + self.shown()
-    }
-
-    /// The second at `x` of `width`, within the sound.
-    #[must_use]
-    pub fn time_at(&self, x: f64, width: f64) -> f64 {
-        let time = self.start + x / width * self.shown();
-        // No finer than a millisecond, which is what the editor shows.
-        ((time * 1000.0).round() / 1000.0).clamp(0.0, self.seconds)
-    }
-
-    /// Where the second `time` is, of `width`; outside of it when not shown.
-    #[must_use]
-    pub fn x_of(&self, time: f64, width: f64) -> f64 {
-        (time - self.start) / self.shown() * width
-    }
-
-    /// Show from the second `start` on, as far as there is sound.
-    pub fn show_from(&mut self, start: f64) {
-        self.start = start.clamp(0.0, (self.seconds - self.shown()).max(0.0));
-    }
-
-    /// Zoom, keeping what is at the fraction `anchor` of the width in place.
-    pub fn zoom_to(&mut self, zoom: f64, anchor: f64) {
-        let time = self.start + anchor * self.shown();
-        self.zoom = zoom.clamp(1.0, MOST_ZOOM);
-        self.show_from(time - anchor * self.shown());
-    }
-
-    /// The fraction of the width where `time` is, or the middle when it is not
-    /// shown.
-    #[must_use]
-    pub fn anchor_of(&self, time: f64) -> f64 {
-        let fraction = self.x_of(time, 1.0);
-        if (0.0..=1.0).contains(&fraction) {
-            fraction
-        } else {
-            0.5
-        }
-    }
-
-    /// Move so that the playhead at `time` shows, on `width` pixels.
-    pub fn follow(&mut self, time: f64, width: f64, is_playing: bool) {
-        if self.zoom <= 1.0 {
-            return;
-        }
-        let x = self.x_of(time, width);
-        let place = if is_playing && x > width - FOLLOW_MARGIN && self.end() < self.seconds {
-            0.3
-        } else if !(0.0..=width).contains(&x) {
-            0.5
-        } else {
-            return;
-        };
-        self.show_from(time - self.shown() * place);
-    }
-}
 
 /// What the pointer is on.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -143,7 +39,7 @@ impl Place {
             }
         });
         edge.unwrap_or_else(|| {
-            let time = view.start + x / width * view.shown();
+            let time = view.start() + x / width * view.shown();
             cuts.iter()
                 .position(|cut| (cut.start..=cut.stop).contains(&time))
                 .map_or(Self::Free, Self::Inside)
@@ -267,33 +163,6 @@ mod tests {
 
     fn cut(start: f64, stop: f64) -> Cut {
         Cut { start, stop }
-    }
-
-    #[test]
-    fn zooming_keeps_what_is_under_the_pointer() {
-        let mut view = View::of(100.0);
-        view.zoom_to(4.0, 0.5);
-        assert_eq!((view.start(), view.end()), (37.5, 62.5));
-        assert_eq!(view.time_at(500.0, 1000.0), 50.0);
-        view.zoom_to(0.1, 0.0);
-        assert_eq!(view, View::of(100.0));
-        view.zoom_to(5000.0, 1.0);
-        assert_eq!(view.zoom(), MOST_ZOOM);
-        assert!((view.end() - 100.0).abs() < 1e-9);
-    }
-
-    #[test]
-    fn the_view_goes_with_the_playhead() {
-        let mut view = View::of(100.0);
-        view.zoom_to(10.0, 0.0);
-        view.follow(9.0, 1000.0, true);
-        assert_eq!(view.start(), 0.0);
-        view.follow(9.6, 1000.0, true);
-        assert!((view.start() - 6.6).abs() < 1e-9);
-        view.follow(50.0, 1000.0, false);
-        assert_eq!(view.start(), 45.0);
-        view.follow(99.9, 1000.0, true);
-        assert_eq!(view.start(), 90.0);
     }
 
     #[test]

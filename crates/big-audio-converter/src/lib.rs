@@ -6,6 +6,7 @@ mod choices;
 mod conversion_details;
 mod layout;
 mod levels;
+mod parts_marking;
 mod pauses;
 mod player_bar;
 mod preview;
@@ -13,7 +14,6 @@ mod queue;
 mod queue_view;
 mod segment_editor;
 mod sidebar;
-mod view;
 mod waveform;
 mod window;
 

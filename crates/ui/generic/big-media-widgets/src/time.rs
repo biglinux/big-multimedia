@@ -11,6 +11,8 @@ use std::time::Duration;
 
 use crate::i18n::t;
 
+pub mod view;
+
 /// Format `total_secs` for a media library row, e.g. `"1h 05min"`, `"5 min"`
 /// or `"40 s"`.
 ///
