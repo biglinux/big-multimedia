@@ -28,7 +28,7 @@ use crate::media::{Cut, Identity};
 use crate::news::{News, Step};
 use crate::originals::{Read, remove_original, remove_originals, sources};
 use crate::output::{Placed, name_beside, with_addition};
-use crate::process::{Cancel, Tell};
+use crate::process::{Cancel, Tell, beside};
 
 /// A video that was converted.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -90,10 +90,12 @@ pub enum EncodedBy {
 }
 
 /// Convert every video of `job` and give each one's outcome, in order. A
-/// failure stops only its own video. `remove` takes a source to where
+/// failure stops only its own video. `opened` is the source of the first one,
+/// where it was looked into before. `remove` takes a source to where
 /// [`VideoJob::originals`] says, as soon as all made from it is ready.
 pub fn convert_videos(
     job: &VideoJob,
+    mut opened: Option<VideoSource>,
     cancel: &Cancel,
     report: &dyn Fn(News<ConvertedVideo>),
     remove: &dyn Fn(&Path) -> io::Result<()>,
@@ -109,7 +111,16 @@ pub fn convert_videos(
         if !cancel.is_cancelled() {
             tell(Step::at(0.0));
         }
-        let made = convert(entry, job.originals, &mut cards, cancel, &tell);
+        let next = job.entries.get(number + 1);
+        let (next, made) = beside(
+            // Begins at once then. One that cannot be read says so in its turn.
+            || next.and_then(|next| VideoSource::open(&next.path, cancel).ok()),
+            || {
+                let opened = opened.take();
+                convert(entry, opened, job.originals, &mut cards, cancel, &tell)
+            },
+        );
+        opened = next;
         reads.push(made.as_ref().ok().map(ConvertedVideo::read));
         outcomes.push(made);
         let is_last = |places: &Vec<usize>| places.last() == Some(&number);
@@ -186,7 +197,10 @@ impl Cards {
         let needs_tone_map = is_tone_mapped(source.picture.range(entry.brightness), codec);
         // Else the original could leave for a file that lost part of it.
         let tells_damage = originals != Originals::Keep || entry.output.is_decoded_apart;
-        card.ways(source, needs_tone_map, tells_damage, cancel)
+        // Made before the picture, and again after a way that failed.
+        let makes_sound =
+            entry.output.limit.is_some() || entry.output.changes_sound() || !entry.cuts.is_empty();
+        card.ways(source, needs_tone_map, tells_damage, makes_sound, cancel)
     }
 
     fn best(
@@ -214,6 +228,7 @@ impl Cards {
 
 fn convert(
     entry: &VideoEntry,
+    opened: Option<VideoSource>,
     originals: Originals,
     cards: &mut Cards,
     cancel: &Cancel,
@@ -222,7 +237,12 @@ fn convert(
     if !(-10.0..=10.0).contains(&entry.sound_delay) {
         return Err(invalid());
     }
-    let mut source = VideoSource::open(&entry.path, cancel)?;
+    let opened =
+        opened.filter(|opened| opened.path == entry.path && check_unchanged(opened).is_ok());
+    let mut source = match opened {
+        Some(source) => source,
+        None => VideoSource::open(&entry.path, cancel)?,
+    };
     let entry = &*source.with_options(entry)?;
     if entry.output.subtitles == Subtitles::Alone {
         return only_subtitles(entry, &source, cancel, tell);

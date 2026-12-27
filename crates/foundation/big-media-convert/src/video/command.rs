@@ -29,7 +29,7 @@ use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::media::{self, Cut, Identity, ffprobe, report};
 use crate::news::Step;
-use crate::process::{Cancel, Printed, Tell, run_in_background};
+use crate::process::{Cancel, Printed, Tell, beside, run_in_background};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 
 /// A new file shorter than its source by more than this many seconds, or this
@@ -855,12 +855,16 @@ impl Making<'_> {
             "-read_intervals",
             "%+#4",
         ];
-        let decoded = ffprobe(path, &decoded, self.cancel).map_err(|error| match error {
+        let (decoded, made) = beside(
+            || ffprobe(path, &decoded, self.cancel),
+            || report(path, self.cancel),
+        );
+        let decoded = decoded.map_err(|error| match error {
             Error::Cancelled => error,
             Error::Failed { details, .. } => unreadable(details),
         })?;
         let frames = decoded.get("frames").and_then(Value::as_array);
-        let made = VideoSource::read(path, Identity::of(path)?, &report(path, self.cancel)?)?;
+        let made = VideoSource::read(path, Identity::of(path)?, &made?)?;
         let streams = self.streams;
         // MP4 has no place for a track in which nothing is heard or read.
         let has_sounds = made.sounds().len() == streams.sounds.len() || self.piece.is_some();

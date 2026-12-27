@@ -165,7 +165,7 @@ fn job(path: &Path, format: VideoFormat, picture: Picture) -> VideoJob {
 
 fn outcome(job: &VideoJob) -> Result<ConvertedVideo, Error> {
     let remove = |path: &Path| std::fs::remove_file(path);
-    convert_videos(job, &Cancel::default(), &|_| {}, &remove).remove(0)
+    convert_videos(job, None, &Cancel::default(), &|_| {}, &remove).remove(0)
 }
 
 fn converted(job: &VideoJob) -> ConvertedVideo {
@@ -1151,6 +1151,28 @@ fn sound_is_copied_or_told_as_lost() {
 }
 
 #[test]
+fn a_source_changed_since_opened_is_read_again() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = quarters(folder.path(), "clip.mp4", (320, 240), 0.5, &H264);
+    let opened = VideoSource::open(&path, &Cancel::default()).unwrap();
+    assert_eq!(
+        with_sound(folder.path(), "clip.mp4", "sine=d=0.5", "aac"),
+        path
+    );
+
+    let job = job(
+        &path,
+        VideoFormat::Mkv,
+        Picture::Encoded(encoded(PictureCodec::H264)),
+    );
+    let made = convert_videos(&job, Some(opened), &Cancel::default(), &|_| {}, &|_| {
+        panic!("a source was removed")
+    });
+    let made = &made[0].as_ref().unwrap().outputs[0];
+    assert_eq!(codecs(&probe(made), "audio"), ["aac"]);
+}
+
+#[test]
 fn a_still_stands_as_the_video_does() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "plain.mp4", (320, 240), 1.0, &H264);
@@ -1292,7 +1314,7 @@ fn a_cancelled_video_leaves_nothing() {
     let mut job = job(&path, VideoFormat::Mkv, Picture::Encoded(encoding));
     job.originals = Originals::Delete;
     let cancel = Cancel::default();
-    let outcomes = convert_videos(&job, &cancel, &|_| cancel.cancel(), &|_| {
+    let outcomes = convert_videos(&job, None, &cancel, &|_| cancel.cancel(), &|_| {
         panic!("nothing may be removed")
     });
     assert!(matches!(outcomes[..], [Err(Error::Cancelled)]));
@@ -1327,6 +1349,7 @@ fn a_skipped_video_stops_no_other() {
     let finished = RefCell::new(Vec::new());
     let outcomes = convert_videos(
         &job,
+        None,
         &cancel,
         &|news| match news {
             News::Progress(one) if one.fraction == 0.0 => {
@@ -1363,7 +1386,7 @@ fn a_source_waits_for_all_made_from_it() {
     job.entries[1].output.format = VideoFormat::Mov;
     job.originals = Originals::Delete;
     let removed = RefCell::new(0);
-    let outcomes = convert_videos(&job, &Cancel::default(), &|_| {}, &|path| {
+    let outcomes = convert_videos(&job, None, &Cancel::default(), &|_| {}, &|path| {
         *removed.borrow_mut() += 1;
         std::fs::remove_file(path)
     });
@@ -1408,6 +1431,7 @@ fn a_video_tells_its_rate_and_its_commands() {
     let told = RefCell::new(Vec::new());
     let outcomes = convert_videos(
         &job,
+        None,
         &Cancel::default(),
         &|news| told.borrow_mut().push(news),
         &|_| Ok(()),

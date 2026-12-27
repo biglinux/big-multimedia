@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::io::{self, ErrorKind, Read, Write};
 use std::os::fd::{AsFd, BorrowedFd};
+use std::panic::resume_unwind;
 use std::path::Path;
 use std::process::{Child, ChildStderr, ChildStdin, Command, Stdio};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -328,6 +329,19 @@ pub(crate) fn run(
 /// [`run`] one command that ends within `limit`.
 pub(crate) fn run_within(limit: Duration, cancel: &Cancel, command: Command) -> Result<Printed> {
     run_at(None, limit, cancel, vec![command], &|_| {}, |_| Ok(false))
+}
+
+/// Do `one` on a thread of its own while `other` is done here.
+pub(crate) fn beside<One: Send, Other>(
+    one: impl FnOnce() -> One + Send,
+    other: impl FnOnce() -> Other,
+) -> (One, Other) {
+    std::thread::scope(|scope| {
+        let one = scope.spawn(one);
+        let other = other();
+        let one = one.join().unwrap_or_else(|panic| resume_unwind(panic));
+        (one, other)
+    })
 }
 
 /// [`run`] below the programs the person is using, and `tell` the commands and

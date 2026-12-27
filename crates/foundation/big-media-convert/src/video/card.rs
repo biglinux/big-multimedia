@@ -181,15 +181,17 @@ impl Card {
         Ok(chosen.into_iter().min_by_key(|card| card.maker))
     }
 
-    /// The ways to encode `source` on this card, the best first. One that maps
-    /// tones where the card cannot fails before its first frame. Damage inside
-    /// the frames of the source is only sure to be told when `tells_damage`,
-    /// since cards decode them without a word.
+    /// The ways to encode `source` on this card, the best first. One that
+    /// decodes or maps tones where the card cannot fails before its first frame,
+    /// so decoding is only tried before when `is_tried`. Damage inside the frames
+    /// of the source is only sure to be told when `tells_damage`, since cards
+    /// decode them without a word.
     pub(super) fn ways(
         &self,
         source: &VideoSource,
         needs_tone_map: bool,
         tells_damage: bool,
+        is_tried: bool,
         cancel: &Cancel,
     ) -> Result<Vec<Self>> {
         let mapping = Self {
@@ -201,7 +203,10 @@ impl Card {
             ..mapping.clone()
         };
         let mut ways = Vec::with_capacity(3);
-        if !tells_damage && source.picture.is_common() && decoding.can_decode(source, cancel)? {
+        if !tells_damage
+            && source.picture.is_common()
+            && (!is_tried || decoding.can_decode(source, cancel)?)
+        {
             ways.push(decoding);
         }
         if needs_tone_map {

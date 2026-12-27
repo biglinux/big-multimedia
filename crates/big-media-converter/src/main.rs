@@ -81,6 +81,7 @@ fn answer() -> io::Result<()> {
             let remove = |path: &Path| remove(path, job.originals);
             say(&Answer::Done(convert_videos(
                 &job,
+                None,
                 &cancel,
                 &news(&cancel),
                 &remove,

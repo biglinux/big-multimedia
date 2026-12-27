@@ -689,7 +689,7 @@ fn work(path: PathBuf, settings: Settings, cancel: &Cancel) -> Status {
             eprint!("\r{}\x1b[K", told(&pace, reached.frames_per_second));
         }
     };
-    let made = convert_videos(&job, cancel, &tell, &|_| Ok(()));
+    let made = convert_videos(&job, Some(source.clone()), cancel, &tell, &|_| Ok(()));
     if progress.is_some() {
         eprint!("\r\x1b[K");
     }
