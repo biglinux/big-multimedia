@@ -91,9 +91,16 @@ fn duration_probe_spec(video_path: &str) -> BigSubprocessSpec {
 
 /// One frame of `video_path` at `seek_secs`, scaled to a card, into `output`.
 fn card_frame_spec(video_path: &str, seek_secs: f64, output: &Path) -> BigSubprocessSpec {
+    let second = format!("{seek_secs:.2}");
+    // A photo has no place to seek to.
+    let seek: &[&str] = if seek_secs > 0.0 {
+        &["-ss", &second]
+    } else {
+        &[]
+    };
     BigSubprocessSpec::builder()
         .program("ffmpeg")
-        .args(["-ss", &format!("{seek_secs:.2}")])
+        .args(seek)
         .args(input_protocols(video_path))
         .arg("-i")
         .arg(big_media_engines::url::media_path(video_path).as_os_str())
@@ -207,7 +214,9 @@ fn get_or_generate_thumbnail(video_path: &str, hash: &str) -> Option<PathBuf> {
     }
     disk_cache::trim_once(&cache, MAX_CACHE_BYTES);
     acquire_slot(&ACTIVE_THUMBS, MAX_THUMBS);
-    let published = render_card_frame(video_path, seek_position(video_path), &thumb_path);
+    // A photo, or a video that does not tell how long it is, may be over before.
+    let published = render_card_frame(video_path, seek_position(video_path), &thumb_path)
+        || render_card_frame(video_path, 0.0, &thumb_path);
     release_slot(&ACTIVE_THUMBS);
     if !published {
         log::debug!("no thumbnail: ffmpeg made no picture of the video");

@@ -22,6 +22,7 @@ use crate::edits::quarter;
 use crate::names;
 use crate::own_choices::{OwnChange, OwnChoices, OwnSize};
 use crate::pages::{say, told};
+use crate::pictures::still_of;
 use crate::presets::Listed;
 use crate::queue::{EntryState, QueueEntry};
 use crate::queue_view::actions;
@@ -133,12 +134,7 @@ pub fn show(
     if let Some(source) = entry.state().source().cloned() {
         let (parts, entry) = (Rc::downgrade(&parts), entry.downgrade());
         spawn_blocking_result(
-            move || {
-                let still = source.still(LONGEST_STILL, &Cancel::default());
-                let still = still.map_err(|error| error.to_string())?;
-                let bytes = glib::Bytes::from_owned(still);
-                gdk::Texture::from_bytes(&bytes).map_err(|error| error.to_string())
-            },
+            move || still_of(&source, LONGEST_STILL, &Cancel::default()),
             move |texture| match (texture, parts.upgrade(), entry.upgrade()) {
                 (Ok(texture), Some(parts), Some(entry)) => {
                     parts.texture.replace(Some(texture));
@@ -540,8 +536,9 @@ fn borders(state: &EntryState) -> Result<String, String> {
     }
 }
 
-/// `texture`, a picture of `size` pixels, as it will be.
-fn still(
+/// `texture`, a picture of `size` pixels, cut, turned and mirrored.
+#[must_use]
+pub fn still(
     texture: &gdk::Texture,
     size: (u32, u32),
     crop: Option<Crop>,

@@ -1,7 +1,7 @@
 //! The queue on screen: a picture of each video, what it is, what becomes of
 //! it and what may be done with it. Only the rows that show have widgets.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -11,8 +11,6 @@ use big_converter_ui::{Ordering, order_by_dragging, order_with_keys};
 use big_gtk_kit::tooltip::{icon_button, name_control};
 use big_media_convert::ConvertedVideo;
 use big_media_data::i18n::{i18n, ni18n};
-use big_media_engines::url::path_text;
-use big_media_runtime::media::thumbnail::load_texture;
 use big_relm4_components::layout::hamburger_menu::{
     BigContextMenu, BigContextMenuContent, BigMenuModelPopoverLabels, attach_context_menu,
 };
@@ -21,6 +19,7 @@ use gtk::{gdk, gio, glib, pango};
 
 use crate::conversion_details::running;
 use crate::names;
+use crate::pictures::thumbnail;
 use crate::plan::{Fate, about};
 use crate::queue::{EntryState, Queue, QueueEntry, Work};
 
@@ -212,6 +211,8 @@ impl Mark {
 
 struct Parts {
     picture: gtk::Picture,
+    /// The file the picture is of.
+    pictured: RefCell<PathBuf>,
     title: gtk::Label,
     about: gtk::Label,
     /// What becomes of it, or became.
@@ -341,6 +342,7 @@ impl QueueRow {
         ];
         let _ = row.imp().parts.set(Parts {
             picture,
+            pictured: RefCell::default(),
             title,
             about,
             told,
@@ -389,14 +391,22 @@ impl QueueRow {
             }
         });
         self.show_state(&entry.state());
-        let path = path_text(&entry.state().path).into_owned();
-        self.imp().bound.replace(Some((entry.clone(), changed)));
-        let row = self.downgrade();
+        self.imp().bound.replace(Some((entry, changed)));
+    }
+
+    /// Show the picture of the file at `path`.
+    fn show_picture(&self, parts: &Parts, path: &Path) {
+        if *parts.pictured.borrow() == path {
+            return;
+        }
+        parts.pictured.replace(path.to_path_buf());
+        let (row, path) = (self.downgrade(), path.to_path_buf());
         glib::spawn_future_local(async move {
-            let texture = load_texture(path).await;
+            let texture = thumbnail(path.clone()).await;
             // The row may show another video since.
-            if let Some(row) = row.upgrade().filter(|row| row.entry() == Some(entry))
+            if let Some(row) = row.upgrade()
                 && let Some(parts) = row.imp().parts.get()
+                && *parts.pictured.borrow() == path
             {
                 parts.picture.set_paintable(texture.as_ref());
             }
@@ -409,6 +419,7 @@ impl QueueRow {
         }
         if let Some(parts) = self.imp().parts.get() {
             parts.picture.set_paintable(gdk::Paintable::NONE);
+            parts.pictured.take();
             parts.files.remove_all();
         }
     }
@@ -417,6 +428,7 @@ impl QueueRow {
         let (Some(parts), Some(shared)) = (self.imp().parts.get(), self.imp().shared.get()) else {
             return;
         };
+        self.show_picture(parts, &state.path);
         let made = made(state);
         let videos: Vec<_> = made.map_or_default(|made| made.videos().collect());
         let title = match videos.as_slice() {

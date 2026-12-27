@@ -16,6 +16,7 @@ mod one_video;
 mod originals;
 mod own_choices;
 mod pages;
+mod pictures;
 mod plan;
 mod presets;
 mod queue;
@@ -27,5 +28,7 @@ mod welcome;
 mod window;
 
 pub use app::{edit, is_named, is_open, open, open_edited};
-pub use edits::{EditRequest, Edited, Editor, Edits};
+pub use edits::{EditRequest, Edited, Editor, Edits, title};
 pub use joined::{Joined, JoinedClip, Shape};
+pub use one_video::still;
+pub use pictures::{still_of, thumbnail};

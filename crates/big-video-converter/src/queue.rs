@@ -13,11 +13,11 @@ use big_converter_ui::Log;
 use big_media_convert::{
     ConvertedVideo, Crop, Error, Estimate, Outlook, Pace, VideoEntry, VideoSource,
 };
-use big_media_data::i18n::{i18n, ni18n};
+use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
 
 use crate::choices::Choices;
-use crate::edits::{Edited, Edits};
+use crate::edits::{Edited, Edits, title};
 use crate::estimates::MOST_ESTIMATED;
 use crate::joined::Joined;
 use crate::own_choices::OwnChoices;
@@ -164,19 +164,8 @@ impl EntryState {
     /// The file's name, and how many more there are.
     #[must_use]
     pub fn title(&self) -> String {
-        let name = self.path.file_name().unwrap_or(self.path.as_os_str());
-        let name = name.to_string_lossy();
         let more = self.joined.as_ref().map_or(0, |joined| joined.then.len());
-        if more == 0 {
-            return name.into_owned();
-        }
-        let told = ni18n(
-            "{name} and {count} more",
-            "{name} and {count} more",
-            more as u64,
-        );
-        told.replace("{count}", &more.to_string())
-            .replace("{name}", &name)
+        title(&self.path, more)
     }
 
     /// What the file it begins with holds; `None` until it was read.

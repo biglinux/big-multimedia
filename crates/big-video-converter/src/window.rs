@@ -2417,6 +2417,50 @@ mod tests {
         assert_eq!((made.size(), made.seconds()), ((180, 320), Some(2.0)));
     }
 
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn the_row_shows_the_first_file() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [old, photo] = ["old.avi", "photo.jpg"].map(|name| folder.path().join(name));
+        video(&old, "mpeg4", 1);
+        let red = "color=c=red:s=160x90";
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i", red])
+            .args(["-frames:v", "1"])
+            .arg(&photo)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+        let window = window_with(|_, request| REQUESTED.set(Some(request)));
+        let app = application();
+        window.widget().set_application(Some(&app));
+        open(&window, &[&old], 1);
+        let picture = |window: &Window| {
+            let mut pictures = descendants(&window.parts.pages)
+                .filter_map(|widget| widget.downcast::<gtk::Picture>().ok());
+            pictures.find_map(|picture| picture.paintable())
+        };
+        wait(&window, "the video", |window| picture(window).is_some());
+        let before = picture(&window.model());
+        let entry = window.model().queue.iter().next().expect("entry");
+        window.emit(Input::Entry(EntryAct::Edit, entry.id()));
+        let request = requested(&window);
+        let source = VideoSource::open(&photo, &Cancel::default()).expect("a source");
+        (request.changed)(Edited {
+            path: photo,
+            edits: Edits::NONE,
+            joined: Some(Joined {
+                shape: Shape::Wide,
+                fill: Fill::Whole,
+                then: Vec::new(),
+            }),
+            sources: vec![Arc::new(source)],
+        });
+        wait(&window, "the photo", |window| {
+            picture(window).is_some_and(|now| Some(now) != before)
+        });
+    }
+
     /// A window that opens while the conversion runs sees what one after it was
     /// killed would.
     #[test]
