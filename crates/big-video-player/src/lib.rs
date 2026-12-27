@@ -271,7 +271,7 @@ mod lifetime_tests {
         let file = std::path::Path::new(&config).join("big-video-player/settings.conf");
         let unknown: Vec<_> = (0..20_000).map(|n| format!("later-{n}=1\n")).collect();
         let damaged = unknown.concat() + "no value\n";
-        std::fs::write(file, damaged).unwrap();
+        std::fs::write(&file, damaged).unwrap();
         Settings::for_video().put_bool(keys::KEEP_OPEN_PAUSE, true);
         assert!(iterate_until(saved));
 
@@ -281,6 +281,7 @@ mod lifetime_tests {
         assert!(iterate_until(|| window.visible_dialog().is_some()));
         assert!(window.is_visible());
         player.window.destroy();
+        std::fs::remove_file(file).unwrap();
     }
 
     /// A host that still holds the window after its close hears no more sound.
