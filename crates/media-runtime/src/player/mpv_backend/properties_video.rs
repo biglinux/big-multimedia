@@ -27,7 +27,8 @@ impl MpvBackend {
         self.read_video_params("video-dec-params")
     }
 
-    /// The frames as mpv outputs them (`video-params`), after its filters.
+    /// The same with what the person told mpv of them (`video-params`), before
+    /// its filters.
     pub fn output_params(&self) -> VideoParams {
         self.read_video_params("video-params")
     }

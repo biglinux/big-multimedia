@@ -518,9 +518,22 @@ impl Changes<'_> {
         let has_memory = look.has_memory() && !look.is_steady;
         let mut watching = None;
         let pixels = self.pixels();
+        let range = track.range(clip.brightness);
+        let light = look.colors(match pixels {
+            "yuv420p" => "yuv420p10le",
+            "yuva444p10le" => "yuv444p10le",
+            deep => deep,
+        });
         let mut filters = Vec::new();
         if track.is_interlaced {
             filters.push("bwdif=mode=send_frame:deint=interlaced".to_owned());
+        }
+        let is_recolored = !look.effects.is_empty() || !light.is_empty();
+        let is_named = is_told(&track.matrix) || track.is_rgb() || range != Range::Standard;
+        if is_recolored && !is_named {
+            // Filters in RGB would take it for BT.601, which players do not in
+            // a high definition video.
+            filters.push(format!("setparams=colorspace={}", track.known_colors().0));
         }
         if has_memory {
             // Else a frame would remember what the cut took out before it.
@@ -539,7 +552,7 @@ impl Changes<'_> {
             if look.is_steady {
                 watching = Some(watched(&filters));
                 // Covers move with the picture, or they would uncover something.
-                let mut under = self.under(track.range(clip.brightness), track.size());
+                let mut under = self.under(range, track.size());
                 if under.range == Range::Standard && !track.is_rgb() {
                     // Those of a film are not of one kind yet.
                     under.matrix = track.known_colors().0;
@@ -554,17 +567,11 @@ impl Changes<'_> {
             filters.push(cropped(shape.crop));
         }
 
-        let range = track.range(clip.brightness);
         let mut size = shape.resized;
         let sized = |(width, height)| format!("w={width}:h={height}");
         let is_even = shape.crop.width % 2 == 0 && shape.crop.height % 2 == 0;
         // zscale would leave the pixels of a JPEG marked as full.
         let is_squeezed = canvas.is_some() && track.is_full && !track.is_rgb();
-        let light = look.colors(match pixels {
-            "yuv420p" => "yuv420p10le",
-            "yuva444p10le" => "yuv444p10le",
-            deep => deep,
-        });
         let is_tone_mapped = is_tone_mapped(range, encoding.codec, canvas.is_some());
         let mut standard = canvas
             .filter(|_| range == Range::Standard)

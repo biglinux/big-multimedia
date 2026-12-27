@@ -1968,6 +1968,35 @@ fn light_and_colors_change_as_the_player_shows() {
     }
 }
 
+/// Oracle: red in the numbers of BT.709, by which players show a video of this
+/// size that names no colors.
+#[test]
+fn an_unnamed_picture_is_recolored_as_players_take_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = quarters(folder.path(), "clip.mkv", (1280, 720), 0.08, &H264);
+    assert!(picture(&path)["color_space"].is_null());
+    let table = folder.path().join("red.cube");
+    std::fs::write(&table, format!("LUT_3D_SIZE 2{}", "\n1 0 0".repeat(8))).unwrap();
+    let mut job = job(
+        &path,
+        VideoFormat::Mkv,
+        Picture::Encoded(encoded(PictureCodec::H264)),
+    );
+    job.entries[0].clip.look.table = Some(table);
+    let raw = folder.path().join("red.yuv");
+    let red = output(&job);
+    let small = ["-frames:v", "1", "-vf", "scale=2:2", "-pix_fmt", "yuv444p"];
+    ffmpeg(&[&["-i", red.to_str().unwrap()][..], &small].concat(), &raw);
+    let found = std::fs::read(&raw).unwrap();
+    for (level, wanted) in found
+        .iter()
+        .zip([63, 102, 240].iter().flat_map(|level| [level; 4]))
+    {
+        assert!(level.abs_diff(*wanted) < 3, "{found:?}");
+    }
+    assert_eq!(found.len(), 12);
+}
+
 #[test]
 fn every_effect_runs_on_deep_and_cropped_pictures() {
     let folder = tempfile::tempdir().unwrap();

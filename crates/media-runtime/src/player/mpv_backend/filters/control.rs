@@ -3,12 +3,6 @@ use log::debug;
 use crate::player::mpv_backend::MpvBackend;
 use crate::player::mpv_backend::backend::MpvClient;
 
-/// The formats mpv's renderer can recolor: it applies saturation and hue to
-/// YUV frames only, and RGB effects (colortemperature, curves) hand it RGB.
-/// A frame already in one of them passes through unconverted.
-const YUV_OUT_FORMATS: &str = "yuv420p|yuvj420p|nv12|yuv422p|yuvj422p|yuv444p|yuvj444p|\
-yuv420p10le|p010le|yuv422p10le|yuv444p10le|yuv444p16le";
-
 pub(in crate::player::mpv_backend) fn software_hwdec(preference: &str) -> String {
     preference
         .split(',')
@@ -24,6 +18,16 @@ pub(in crate::player::mpv_backend) fn software_hwdec(preference: &str) -> String
 }
 
 impl MpvBackend {
+    /// Gives frames in formats mpv's renderer can recolor: it applies saturation
+    /// and hue to YUV frames only, and RGB effects (colortemperature, curves)
+    /// hand it RGB. A frame already in one of them passes through unconverted.
+    ///
+    /// The matrices keep FFmpeg from making YUV by BT.601 without a word of it,
+    /// which mpv would show by BT.709 in a high definition video.
+    pub const YUV_OUT_GRAPH: &str = "format=pix_fmts=yuv420p|yuvj420p|nv12|yuv422p|yuvj422p|\
+        yuv444p|yuvj444p|yuv420p10le|p010le|yuv422p10le|yuv444p10le|yuv444p16le:\
+        color_spaces=bt709|smpte170m|bt470bg|bt2020nc|bt2020c|smpte240m|fcc|ycgco|smpte2085|\
+        chroma-derived-nc|chroma-derived-c|ictcp|ipt-c2|ycgco-re|ycgco-ro";
     /// The `vf` label of the format filter kept last while another software
     /// effect runs, so saturation and hue still reach the picture.
     pub const YUV_OUT_VF_LABEL: &str = "big-yuv-out";
@@ -140,8 +144,9 @@ pub(in crate::player::mpv_backend) fn order_video_filters(mpv: &MpvClient) {
     };
     let entries = vf_entries(&vf);
     let new_yuv = format!(
-        "@{}:lavfi=[format=pix_fmts={YUV_OUT_FORMATS}]",
-        MpvBackend::YUV_OUT_VF_LABEL
+        "@{}:lavfi=[{}]",
+        MpvBackend::YUV_OUT_VF_LABEL,
+        MpvBackend::YUV_OUT_GRAPH
     );
     let (yuv, mut ordered): (Vec<&str>, Vec<&str>) = entries
         .iter()

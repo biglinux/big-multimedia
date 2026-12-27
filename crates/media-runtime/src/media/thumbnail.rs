@@ -31,7 +31,7 @@ fn thumbnail_cache_dir(cache_root: &Path) -> Option<PathBuf> {
     Some(dir)
 }
 
-/// Changes with what [`card_frame_spec`] draws, or caches keep serving pictures
+/// Changes with what `card_frame_spec` draws, or caches keep serving pictures
 /// drawn otherwise.
 pub const CARD_FRAME_REVISION: &[u8] = b"2";
 
