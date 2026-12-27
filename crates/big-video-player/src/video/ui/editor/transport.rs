@@ -7,8 +7,8 @@ use big_media_widgets::time::playback_time;
 use big_video_converter::Shape;
 
 use super::Input;
+use super::put_on_menu;
 use super::shapes::ShapeButton;
-use super::titles::TitleAct;
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
 
@@ -32,13 +32,7 @@ impl Transport {
             move |_: &gtk::Button| _ = input.send(Input::Cut(action.clone()))
         };
         let named = |icon: &gtk::Image, name: &str| {
-            let word = gtk::Label::new(Some(name));
-            let face = gtk::Box::builder()
-                .spacing(6)
-                .halign(gtk::Align::Center)
-                .build();
-            face.append(icon);
-            face.append(&word);
+            let (face, word) = face(icon, name);
             (gtk::Button::builder().child(&face).build(), word)
         };
         let icon = gtk::Image::new();
@@ -69,16 +63,13 @@ impl Transport {
             let input = input.clone();
             move |_| _ = input.send(Input::Music)
         });
-        let name = i18n("Title");
-        let (title, title_word) = named(&gtk::Image::from_icon_name("insert-text-symbolic"), &name);
-        name_control(&title, &name);
-        title.set_tooltip_text(Some(&i18n("Put words over the picture for a time")));
-        title.connect_clicked({
-            let input = input.clone();
-            move |_| _ = input.send(Input::Title(TitleAct::Add))
-        });
+        let (face, put_on_word) = face(
+            &gtk::Image::from_icon_name("insert-image-symbolic"),
+            &put_on_menu::name(),
+        );
+        let put_on = put_on_menu::button(face.upcast_ref(), input);
         let adding = gtk::Box::builder().spacing(8).margin_end(12).build();
-        adding.append(&title);
+        adding.append(&put_on);
         adding.append(&music);
         let root = gtk::CenterBox::builder()
             .start_widget(&adding)
@@ -88,7 +79,7 @@ impl Transport {
             .build();
         let transport = Self {
             root,
-            adding_words: [title_word, music_word],
+            adding_words: [put_on_word, music_word],
             middle_words: [watch_word, mark_word],
             watch,
             icon,
@@ -127,4 +118,16 @@ impl Transport {
         self.mark.set_sensitive(!is_photo);
         self.shape.show(shape);
     }
+}
+
+/// What a button says, and the word of it.
+fn face(icon: &gtk::Image, name: &str) -> (gtk::Box, gtk::Label) {
+    let word = gtk::Label::new(Some(name));
+    let face = gtk::Box::builder()
+        .spacing(6)
+        .halign(gtk::Align::Center)
+        .build();
+    face.append(icon);
+    face.append(&word);
+    (face, word)
 }

@@ -1,20 +1,31 @@
 //! Pictures laid over a video for a time, such as the words of a title.
 
-use std::io;
 use std::path::{Path, PathBuf};
 
-use big_media_engines::media_files::extension;
 use serde::{Deserialize, Serialize};
 
-use super::source::Range;
+use super::source::{Range, VideoSource};
 use crate::error::Result;
 use crate::filters::invalid;
 use crate::media::Cut;
+use crate::process::Cancel;
 
 /// How far an overlay may reach, in sides of the picture under it.
 const MOST: f64 = 4.0;
 /// Times this near are one, rounded differently.
 pub(super) const SAME: f64 = 0.002;
+/// The longer side of a photo that goes over a video of any size, in pixels.
+const LONGEST_PHOTO: u32 = 3840;
+
+/// What an [`Overlay`] shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum OverlayKind {
+    /// A PNG drawn for its place.
+    Drawn,
+    /// A photo, upright. It fills its place: what goes over two of the sides is
+    /// cut off alike.
+    Photo,
+}
 
 /// A picture over that of a video. Where it is transparent, the video shows.
 /// The original of a video that has one is never removed.
@@ -23,6 +34,8 @@ pub struct Overlay {
     /// Absolute path of the picture.
     #[serde(with = "crate::paths")]
     pub path: PathBuf,
+    /// What is in it.
+    pub kind: OverlayKind,
     /// When it shows, in seconds of the clip before anything is cut out of it.
     pub shown: Cut,
     /// Where its left edge is, as a part of the width of the new picture.
@@ -79,11 +92,21 @@ impl Overlay {
         if is_valid { Ok(()) } else { Err(invalid()) }
     }
 
-    /// Its copy in the folder FFmpeg runs in, where no letter of its path can
-    /// mean something in a filter.
-    fn name(&self, number: usize) -> String {
-        let kind = extension(&self.path);
-        format!("over-{number}.{}", kind.as_deref().unwrap_or("png"))
+    /// Put it into `folder`, where FFmpeg runs and [`laid`] finds it: there no
+    /// letter of its path can mean something in a filter.
+    fn place(&self, number: usize, folder: &Path, cancel: &Cancel) -> Result<()> {
+        let to = folder.join(name(number));
+        match self.kind {
+            OverlayKind::Drawn => std::fs::copy(&self.path, to).map(drop)?,
+            OverlayKind::Photo => {
+                let photo = VideoSource::open(&self.path, cancel)?;
+                let (width, height) = photo.size();
+                let longest = width.max(height).min(LONGEST_PHOTO);
+                let longest = u16::try_from(longest).unwrap_or(u16::MAX);
+                std::fs::write(to, photo.still(longest, cancel)?)?;
+            }
+        }
+        Ok(())
     }
 
     /// The filters that lay it on what `[under]` names, during `moments`.
@@ -100,13 +123,19 @@ impl Overlay {
             format!("colorchannelmixer=rr={level}:gg={level}:bb={level},")
         });
         let (transparent, together) = under.together();
+        let (across, down) = (side(self.width, width), side(self.height, height));
+        let (whole, cut) = match self.kind {
+            OverlayKind::Drawn => ("", String::new()),
+            OverlayKind::Photo => (
+                ":force_original_aspect_ratio=increase",
+                format!(",crop={across}:{down}"),
+            ),
+        };
         format!(
-            "[under{number}];movie={},{level}scale={}:{}:flags=lanczos:out_color_matrix={},\
-             format={transparent}[over{number}];[under{number}][over{number}]\
+            "[under{number}];movie={},{level}scale={across}:{down}{whole}:flags=lanczos:\
+             out_color_matrix={}{cut},format={transparent}[over{number}];[under{number}][over{number}]\
              overlay={}:{}:format={together}:enable='{}'",
-            self.name(number),
-            side(self.width, width),
-            side(self.height, height),
+            name(number),
             under.matrix,
             (self.left * width).round(),
             (self.top * height).round(),
@@ -115,12 +144,14 @@ impl Overlay {
     }
 }
 
-/// Copy `overlays` to where [`laid`] finds them in `folder`.
-pub(super) fn place(overlays: &[Overlay], folder: &Path) -> io::Result<()> {
-    for (number, overlay) in overlays.iter().enumerate() {
-        std::fs::copy(&overlay.path, folder.join(overlay.name(number)))?;
-    }
-    Ok(())
+fn name(number: usize) -> String {
+    format!("over-{number}.png")
+}
+
+/// Put `overlays` where [`laid`] finds them in `folder`.
+pub(super) fn place(overlays: &[Overlay], folder: &Path, cancel: &Cancel) -> Result<()> {
+    let mut numbered = overlays.iter().enumerate();
+    numbered.try_for_each(|(number, overlay)| overlay.place(number, folder, cancel))
 }
 
 /// The filters that lay `overlays`, in order, on a picture that shows `parts` of

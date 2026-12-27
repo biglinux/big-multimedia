@@ -30,7 +30,7 @@ pub(super) fn joined(clips: &[Clip], size: (u32, u32), rate: FrameRate) -> Video
 }
 
 /// A photo of `size` whose `Exif` says to turn it a quarter to the right.
-fn turned_photo(folder: &Path, size: (u32, u32)) -> PathBuf {
+pub(super) fn turned_photo(folder: &Path, size: (u32, u32)) -> PathBuf {
     let path = quarters(folder, "turned.jpg", size, 0.04, &["-frames:v", "1"]);
     let photo = std::fs::read(&path).unwrap();
     let orientation = b"\x01\x12\0\x03\0\0\0\x01\0\x06\0\0";

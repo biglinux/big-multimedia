@@ -6,6 +6,7 @@ mod choices;
 mod controls;
 mod conversion_details;
 mod done;
+mod drawing;
 mod edits;
 mod estimates;
 mod exchange;
@@ -13,6 +14,7 @@ mod joined;
 mod kept;
 mod layout;
 mod names;
+mod on_top;
 mod one_video;
 mod originals;
 mod own_choices;
@@ -31,9 +33,12 @@ mod welcome;
 mod window;
 
 pub use app::{edit, is_named, is_open, open, open_edited, start};
-pub use edits::{Begun, EditRequest, Edited, Editor, Edits, News, Saving, StartRequest, title};
+pub use edits::{
+    Begun, EditRequest, Edited, Editor, Edits, News, Saving, StartRequest, changed_size, title,
+};
 pub use joined::{Joined, JoinedClip, Shape};
 pub use kept::KeptEdit;
+pub use on_top::{Mark, MarkShape, OnTop, OnTopKind};
 pub use one_video::still;
 pub use pictures::{still_of, thumbnail};
-pub use title::{DrawnTitle, Title, TitleSize, changed_size};
+pub use title::{DrawnTitle, Title, TitleSize};

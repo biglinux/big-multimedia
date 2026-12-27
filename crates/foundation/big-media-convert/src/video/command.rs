@@ -356,7 +356,7 @@ impl Making<'_> {
             .prefix(&staging_prefix())
             .tempdir_in(self.wanted.parent().unwrap_or(Path::new("/")))?;
         self.entry.clip.look.place_table(folder.path())?;
-        overlay::place(&self.entry.clip.overlays, folder.path())?;
+        overlay::place(&self.entry.clip.overlays, folder.path(), self.cancel)?;
         Ok(Prepared {
             covers: self.attached_covers(folder.path())?,
             sounds: vec![None; self.streams.sounds.len()],
@@ -560,7 +560,7 @@ impl Making<'_> {
         let folder = path.parent().unwrap_or(path);
         std::fs::create_dir_all(folder)?;
         shot.shown.clip.look.place_table(folder)?;
-        overlay::place(&shot.shown.clip.overlays, folder)?;
+        overlay::place(&shot.shown.clip.overlays, folder, self.cancel)?;
         let shot = shot.with_key_frame(self.cancel)?;
         let lasts = shot.seconds();
         let mut done = self.watch(attempt, shot, folder, &(0.0..1.0))?;

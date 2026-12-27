@@ -5,13 +5,16 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
-use big_media_convert::{Brightness, Clip, Cover, Crop, Cut, Look, Music, Turn, VideoSource};
+use big_media_convert::{
+    Brightness, Clip, Cover, Crop, Cut, Look, Music, Overlay, Turn, VideoEntry, VideoSource,
+};
 use big_media_data::i18n::ni18n;
 use gtk::gio;
 use serde::{Deserialize, Serialize};
 
 use crate::joined::Joined;
 use crate::kept::KeptEdit;
+use crate::on_top::OnTop;
 use crate::title::Title;
 
 /// The window in which a person edits, one video at a time.
@@ -185,6 +188,9 @@ pub struct Edits {
     /// What is hidden in its picture.
     #[serde(default)]
     pub covers: Vec<Cover>,
+    /// The photos and marks over it, under the titles.
+    #[serde(default)]
+    pub on_top: Vec<OnTop>,
 }
 
 impl Edits {
@@ -201,6 +207,7 @@ impl Edits {
         cuts: Vec::new(),
         titles: Vec::new(),
         covers: Vec::new(),
+        on_top: Vec::new(),
     };
 
     /// Turn the picture a quarter more on screen, to the right or to the left.
@@ -217,7 +224,7 @@ impl Edits {
             }
     }
 
-    /// Change `clip`, all but the equalizer and the titles.
+    /// Change `clip`, all but the equalizer and what goes over the picture.
     pub(crate) fn apply(&self, clip: &mut Clip) {
         clip.crop = self.crop;
         clip.turn = self.turn;
@@ -228,6 +235,41 @@ impl Edits {
         clip.volume = self.volume;
         clip.cuts.clone_from(&self.cuts);
         clip.covers.clone_from(&self.covers);
+    }
+
+    /// What goes over a picture of `size` pixels.
+    fn overlays(&self, size: (u32, u32)) -> Vec<Overlay> {
+        let on_top = self.on_top.iter().filter_map(|one| one.overlay(size));
+        let titles = self.titles.iter().filter_map(|title| title.overlay(size));
+        on_top.chain(titles).collect()
+    }
+}
+
+/// Width and height of a picture of `size` once it is cropped and turned.
+#[must_use]
+pub fn changed_size(size: (u32, u32), crop: Option<Crop>, turn: Turn) -> (u32, u32) {
+    let (width, height) = crop.map_or(size, |crop| (crop.width, crop.height));
+    match turn {
+        Turn::None | Turn::Half => (width, height),
+        Turn::Right | Turn::Left => (height, width),
+    }
+}
+
+/// Put what the `edits` of each clip of `video` have over its picture there. A
+/// video alone, made of `source`, has it once that was read.
+pub(crate) fn lay_over<'a>(
+    video: &mut VideoEntry,
+    source: Option<&VideoSource>,
+    edits: impl Iterator<Item = &'a Edits>,
+) {
+    let whole = video.film.as_ref().map(|film| film.size);
+    let alone = source.map(|source| changed_size(source.size(), video.clip.crop, video.clip.turn));
+    let Some(size) = whole.or(alone) else {
+        return;
+    };
+    let then = video.film.iter_mut().flat_map(|film| &mut film.then);
+    for (clip, edits) in std::iter::once(&mut video.clip).chain(then).zip(edits) {
+        clip.overlays = edits.overlays(size);
     }
 }
 
@@ -247,12 +289,13 @@ pub(crate) fn quarter((turn, is_mirrored): (Turn, bool), is_right: bool) -> (Tur
 mod tests {
     use super::*;
 
-    /// Guards: persisted format: edits kept before there was a volume, titles or covers.
+    /// Guards: persisted format: edits kept before there was a volume, a title,
+    /// a cover or something on top.
     #[test]
     fn older_edits_are_read() {
         let mut kept = serde_json::to_value(Edits::NONE).expect("written");
         let fields = kept.as_object_mut().expect("fields");
-        for later in ["volume", "titles", "covers"] {
+        for later in ["volume", "titles", "covers", "on_top"] {
             fields.remove(later).expect("a field");
         }
         let read: Edits = serde_json::from_value(kept).expect("read");

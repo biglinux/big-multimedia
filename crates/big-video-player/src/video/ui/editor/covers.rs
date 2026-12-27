@@ -4,17 +4,14 @@
 use adw::prelude::*;
 use big_media_convert::{Cover, Place};
 use big_media_data::i18n::ni18n;
-use big_relm4_components::input::spin_row;
 use gtk::glib;
 
+use super::box_layer::{Face, Handled, LEAST_SIDE, Part, Shown};
 use super::clip_pane::LONGEST_PHOTO;
-use super::cover_layer::{Handled, LEAST_SIDE, Part};
+use super::exact_place::ExactPlace;
 use super::laid::{Laid, set_start, set_stop};
 use super::shown_times::ShownTimes;
-use super::side::{
-    boxed_list, choice, chosen, column, done_button, heading, heads, page, quietly,
-    undo_from_number,
-};
+use super::side::{choice, chosen, column, done_button, heading, heads, page, quietly};
 use super::{Editor, Input};
 use crate::i18n::i18n;
 
@@ -62,9 +59,7 @@ pub(super) struct CoverPane {
     warning: gtk::Label,
     times: ShownTimes,
     motion: Motion,
-    exact: adw::ExpanderRow,
-    /// In the order of [`Part`].
-    sides: [(adw::SpinRow, glib::SignalHandlerId); 4],
+    exact: ExactPlace,
 }
 
 /// The places between which it goes.
@@ -122,31 +117,15 @@ impl CoverPane {
         );
         let motion = Motion::new(input);
 
-        let titles = [i18n("Left"), i18n("Top"), i18n("Width"), i18n("Height")];
-        let mut side = 0..;
-        let sides = titles.map(|title| {
-            let row = spin_row::with_range(0.0, 100.0, 1.0);
-            row.set_title(&title);
-            undo_from_number(&row, input);
-            let (act, side) = (act.clone(), side.next().unwrap_or_default());
-            let told = row.connect_value_notify(move |row| {
-                act(CoverAct::Side(side, row.value() / 100.0));
-            });
-            (row, told)
+        let exact = ExactPlace::new(input, |side, share| {
+            Input::Cover(CoverAct::Side(side, share))
         });
-        let exact = adw::ExpanderRow::builder()
-            .title(i18n("Exact Place and Size"))
-            .subtitle(i18n("In percent of the picture"))
-            .build();
-        for (row, _) in &sides {
-            exact.add_row(row);
-        }
         let content = column(&[
             way.upcast_ref(),
             warning.upcast_ref(),
             times.root.upcast_ref(),
             motion.root.upcast_ref(),
-            boxed_list(&[exact.upcast_ref()]).upcast_ref(),
+            exact.root.upcast_ref(),
         ]);
         let remove = gtk::Button::with_label(&i18n("Remove Cover"));
         remove.connect_clicked(move |_| act(CoverAct::Remove));
@@ -158,7 +137,6 @@ impl CoverPane {
             times,
             motion,
             exact,
-            sides,
         }
     }
 
@@ -190,10 +168,7 @@ impl CoverPane {
         motion.before.set_sensitive(now.has_before);
         motion.next.set_sensitive(now.has_next);
         motion.remove.set_sensitive(now.is_place);
-        self.exact.set_sensitive(now.part.is_some());
-        for ((row, told), side) in self.sides.iter().zip(now.part.into_iter().flatten()) {
-            quietly(row, told, |row| row.set_value((side * 100.0).round()));
-        }
+        self.exact.show(now.part);
     }
 
     pub(super) fn focus(&self) {
@@ -288,7 +263,11 @@ impl Editor {
             .iter()
             .enumerate()
             .filter(|(_, cover)| is_now(cover) && !is_cropping)
-            .map(|(place, cover)| (place, part_of(cover)))
+            .map(|(place, cover)| Shown {
+                place,
+                part: part_of(cover),
+                face: Face::Hiding,
+            })
             .collect();
         self.parts.covers.show(boxes, chosen);
 

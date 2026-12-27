@@ -15,7 +15,7 @@ use super::clip_pane::ClipShown;
 use super::files::FileRead;
 use super::film::{Clip, Film};
 use super::photo_clock::PhotoClock;
-use super::pick_dialog::pick;
+use super::pick_dialog::{Wanted, pick};
 use super::{Editor, Input, NO_NEWS};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{MpvBackend, TargetSource};
@@ -102,6 +102,7 @@ impl Editor {
         self.song = None;
         self.side.show_music(false);
         self.files.clear();
+        self.photos.clear();
         self.adding = None;
         self.is_marking = false;
         self.beside = None;
@@ -607,15 +608,21 @@ impl Editor {
     }
 
     pub(super) fn choose_files(&mut self) {
-        if self
-            .picking
-            .as_ref()
-            .is_some_and(|open| open.upgrade().is_some())
-        {
+        if self.is_picking() {
             return;
         }
         let near = (self.film.len() > 0).then(|| self.film.open().path.parent());
-        self.picking = Some(pick(&self.root, near.flatten(), &self.input));
+        self.picking = Some(pick(
+            &self.root,
+            near.flatten(),
+            Wanted::PhotosAndVideos,
+            &self.input,
+        ));
+    }
+
+    pub(super) fn is_picking(&self) -> bool {
+        let open = self.picking.as_ref();
+        open.is_some_and(|open| open.upgrade().is_some())
     }
 
     /// Read the files at `paths` to put them into the video.

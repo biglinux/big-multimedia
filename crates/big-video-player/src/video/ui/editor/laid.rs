@@ -5,6 +5,7 @@ use big_media_convert::Cut;
 
 use super::Editor;
 use super::clip_pane::LONGEST_PHOTO;
+use super::on_top;
 use super::side::LaidRow;
 use crate::i18n::i18n;
 
@@ -16,6 +17,7 @@ pub(super) const LEAST_SECONDS: f64 = 0.5;
 pub(super) enum Laid {
     Title(usize),
     Cover(usize),
+    OnTop(usize),
 }
 
 /// Have `shown` start or end at this second, and last for a while all the same.
@@ -32,6 +34,7 @@ impl Editor {
     pub(super) fn show_laid(&mut self) {
         self.show_titles();
         self.show_covers();
+        self.show_on_top();
     }
 
     /// Say beside the picture what lies over it, and what the chosen one is.
@@ -41,6 +44,7 @@ impl Editor {
         self.chosen = self.chosen.filter(|chosen| match *chosen {
             Laid::Title(place) => place < titles.len(),
             Laid::Cover(place) => place < covers.len(),
+            Laid::OnTop(place) => place < marks.on_top().len(),
         });
         self.show_laid();
         let marks = &self.marking.marks;
@@ -59,7 +63,16 @@ impl Editor {
             },
             time: self.told(cover.shown),
         });
-        let rows = title_rows.chain(cover_rows).collect();
+        let on_top_rows = marks
+            .on_top()
+            .iter()
+            .enumerate()
+            .map(|(place, one)| LaidRow {
+                laid: Laid::OnTop(place),
+                name: on_top::name_of(one),
+                time: self.told(one.shown),
+            });
+        let rows = title_rows.chain(on_top_rows).chain(cover_rows).collect();
         match self.chosen {
             Some(Laid::Title(place)) => {
                 let title = &titles[place];
@@ -69,6 +82,7 @@ impl Editor {
                 let cover = &covers[place];
                 self.side.cover.show(cover, self.told(cover.shown));
             }
+            Some(Laid::OnTop(place)) => self.show_on_top_pane(place),
             None => {}
         }
         self.side.show_laid(rows);
@@ -121,7 +135,7 @@ impl Editor {
 
     /// The ends of `shown` as a person is told them: seconds of the whole video,
     /// where it has several clips.
-    fn told(&self, shown: Cut) -> (f64, f64) {
+    pub(super) fn told(&self, shown: Cut) -> (f64, f64) {
         if !self.is_film() {
             return (shown.start, shown.stop);
         }

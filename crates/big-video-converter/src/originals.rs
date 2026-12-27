@@ -93,6 +93,10 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
     if state.edits.as_ref().is_some_and(has_title) {
         return Some(i18n("The new one has a title over the picture"));
     }
+    let has_on_top = |edits: &Edits| !edits.on_top.is_empty();
+    if state.edits.as_ref().is_some_and(has_on_top) {
+        return Some(i18n("The new one has something over the picture"));
+    }
     let has_cover = |edits: &Edits| !edits.covers.is_empty();
     if state.edits.as_ref().is_some_and(has_cover) {
         return Some(i18n("The new one hides a part of the picture"));

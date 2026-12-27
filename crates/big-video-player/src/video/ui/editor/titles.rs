@@ -3,9 +3,10 @@
 
 use adw::prelude::*;
 use big_video_converter::{Title, TitleSize};
-use gtk::{gdk, glib, pango};
+use gtk::{glib, pango};
 
 use super::laid::{Laid, set_start, set_stop};
+use super::on_top::{rgb, rgba};
 use super::shown_times::ShownTimes;
 use super::side::{boxed_list, choice, chosen, column, done_button, heading, heads, page, quietly};
 use super::title_layer::Touched;
@@ -136,10 +137,7 @@ impl TitlePane {
         let colored = color.connect_rgba_notify({
             let act = act.clone();
             move |button| {
-                let rgba = button.rgba();
-                let parts = [rgba.red(), rgba.green(), rgba.blue()];
-                let color = parts.map(|part| (part * 255.0).round() as u8);
-                act(TitleAct::Color(color));
+                act(TitleAct::Color(rgb(button.rgba())));
             }
         });
         let row = |title: String, button: &gtk::Widget| {
@@ -214,10 +212,7 @@ impl TitlePane {
         font.set_family(named.unwrap_or("Sans"));
         quietly(family, lettered, |family| family.set_font_desc(&font));
         let (color, colored) = &self.color;
-        let [red, green, blue] = title.color.map(|part| f32::from(part) / 255.0);
-        quietly(color, colored, |color| {
-            color.set_rgba(&gdk::RGBA::new(red, green, blue, 1.0));
-        });
+        quietly(color, colored, |color| color.set_rgba(&rgba(title.color)));
         let (band, banded) = &self.band;
         quietly(band, banded, |band| band.set_active(title.has_band));
     }

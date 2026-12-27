@@ -10,9 +10,10 @@ use gtk::gio;
 
 use super::Input;
 use super::bottom::Bottom;
-use super::cover_layer::CoverLayer;
+use super::box_layer::BoxLayer;
 use super::covers::CoverAct;
 use super::crop_frame::CropFrame;
+use super::on_top::OnTopAct;
 use super::saving::Finish;
 use super::sides::Sides;
 use super::start_page::StartPage;
@@ -40,7 +41,8 @@ pub(super) struct Parts {
     pub(super) cover: gtk::Picture,
     /// What is beside a picture of another shape.
     pub(super) beside: Sides,
-    pub(super) covers: CoverLayer,
+    pub(super) covers: BoxLayer,
+    pub(super) on_top: BoxLayer,
     pub(super) titles: TitleLayer,
     pub(super) crop_frame: CropFrame,
     /// Has the tools beside the picture, or over it where there is no room.
@@ -77,17 +79,62 @@ pub(super) fn build(
         .visible(false)
         .build();
     let beside = Sides::new();
-    let covers = CoverLayer::new({
+    let covers = BoxLayer::new({
         let input = input.clone();
         move |handled| _ = input.send(Input::Cover(CoverAct::Handle(handled)))
     });
+    covers.add_css_class("hiding");
+    let on_top = BoxLayer::new({
+        let input = input.clone();
+        move |handled| _ = input.send(Input::OnTop(OnTopAct::Handle(handled)))
+    });
+    on_top.place([0.0, 0.0, 1.0, 1.0]);
     let titles = TitleLayer::new({
         let input = input.clone();
         move |touched| _ = input.send(Input::Title(TitleAct::Touch(touched)))
     });
+    // All of them are as large as the picture, so a point is the same in each.
+    titles.yield_to({
+        let (on_top, covers) = (on_top.downgrade(), covers.downgrade());
+        move |x, y| {
+            let layers = [on_top.upgrade(), covers.upgrade()];
+            layers
+                .iter()
+                .flatten()
+                .any(|layer| layer.is_chosen_at(x, y))
+        }
+    });
+    on_top.yield_to({
+        let covers = covers.downgrade();
+        move |x, y| {
+            covers
+                .upgrade()
+                .is_some_and(|covers| covers.is_chosen_at(x, y))
+        }
+    });
+    on_top.ask_above({
+        let titles = titles.downgrade();
+        move |x, y| {
+            titles
+                .upgrade()
+                .is_some_and(|titles| titles.choose_at(x, y))
+        }
+    });
+    covers.ask_above({
+        let (titles, on_top) = (titles.downgrade(), on_top.downgrade());
+        move |x, y| {
+            titles
+                .upgrade()
+                .is_some_and(|titles| titles.choose_at(x, y))
+                || on_top
+                    .upgrade()
+                    .is_some_and(|on_top| on_top.choose_at(x, y))
+        }
+    });
     layers.add_overlay(&cover);
     layers.add_overlay(&beside);
     layers.add_overlay(&covers);
+    layers.add_overlay(&on_top);
     layers.add_overlay(&titles);
     layers.add_overlay(&corners);
     layers.add_overlay(&crop_frame);
@@ -145,6 +192,7 @@ pub(super) fn build(
         cover,
         beside,
         covers,
+        on_top,
         titles,
         crop_frame,
         split,

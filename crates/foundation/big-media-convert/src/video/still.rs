@@ -49,7 +49,12 @@ impl VideoSource {
             }
         }
         command.args(["-frames:v", "1"]);
-        command.args(["-pix_fmt", "rgb24", "-c:v", "png", "-f", "image2pipe", "-"]);
+        let pixels = if self.picture.has_transparency() {
+            "rgba"
+        } else {
+            "rgb24"
+        };
+        command.args(["-pix_fmt", pixels, "-c:v", "png", "-f", "image2pipe", "-"]);
         let side = usize::from(longest);
         captured(cancel, command, side * side * MOST_BYTES.0 + MOST_BYTES.1)
     }

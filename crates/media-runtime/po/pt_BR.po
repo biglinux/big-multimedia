@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 15:28-0300\n"
+"POT-Creation-Date: 2026-12-27 16:38-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1750,8 +1750,8 @@ msgstr "Verificação da biblioteca"
 #: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
 #: crates/big-video-player/src/video/ui/editor/titles.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Title"
@@ -3481,12 +3481,14 @@ msgid "Rotate"
 msgstr "Girar"
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Left"
 msgstr "Girar à esquerda"
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Right"
@@ -3613,6 +3615,10 @@ msgstr "O novo tem uma música por cima do som"
 #: crates/big-video-converter/src/originals.rs
 msgid "The new one has a title over the picture"
 msgstr "O novo tem um título sobre a imagem"
+
+#: crates/big-video-converter/src/originals.rs
+msgid "The new one has something over the picture"
+msgstr "O novo tem algo por cima da imagem"
 
 #: crates/big-video-converter/src/originals.rs
 msgid "The new one hides a part of the picture"
@@ -5776,7 +5782,7 @@ msgid "Some Files Could Not Be Added"
 msgstr "Alguns arquivos não puderam ser adicionados"
 
 #: crates/big-video-player/src/video/ui/editor/covers.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
 msgid "Cover or Blur"
 msgstr "Cobrir ou desfocar"
 
@@ -5800,35 +5806,6 @@ msgstr "Como esconder"
 msgid "Cover passwords and addresses: what is blurred can sometimes be read."
 msgstr ""
 "Para senhas e endereços, prefira cobrir: o desfoque às vezes deixa ler."
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Left"
-msgstr "Esquerda"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Top"
-msgstr "Superior"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Width"
-msgstr "Largura"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Height"
-msgstr "Altura"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Exact Place and Size"
-msgstr "Lugar e tamanho exatos"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "In percent of the picture"
-msgstr "Em porcentagem da imagem"
 
 #: crates/big-video-player/src/video/ui/editor/covers.rs
 msgid "Remove Cover"
@@ -5874,9 +5851,21 @@ msgid "Proportions"
 msgstr "Proporção"
 
 #: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/editor/exact_place.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Top"
+msgstr "Superior"
+
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Bottom"
 msgstr "Inferior"
+
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/editor/exact_place.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Left"
+msgstr "Esquerda"
 
 #: crates/big-video-player/src/video/ui/editor/crop_pane.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -5903,6 +5892,23 @@ msgstr "%-d de %B"
 #: crates/big-video-player/src/video/ui/editor/days.rs
 msgid "%B %-d, %Y"
 msgstr "%-d de %B de %Y"
+
+#: crates/big-video-player/src/video/ui/editor/exact_place.rs
+msgid "Width"
+msgstr "Largura"
+
+#: crates/big-video-player/src/video/ui/editor/exact_place.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Height"
+msgstr "Altura"
+
+#: crates/big-video-player/src/video/ui/editor/exact_place.rs
+msgid "Exact Place and Size"
+msgstr "Lugar e tamanho exatos"
+
+#: crates/big-video-player/src/video/ui/editor/exact_place.rs
+msgid "In percent of the picture"
+msgstr "Em porcentagem da imagem"
 
 #: crates/big-video-player/src/video/ui/editor/laid.rs
 msgid "Blurred Part"
@@ -5993,6 +5999,84 @@ msgstr "Este arquivo não tem som."
 msgid "The music “{file}” cannot be read. Choose another, or remove it."
 msgstr "Não foi possível ler a música “{file}”. Escolha outra ou remova-a."
 
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "In a Corner"
+msgstr "Num canto"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Half"
+msgstr "Metade"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Whole"
+msgstr "Tela inteira"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Size"
+msgstr "Tamanho"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Arrow"
+msgstr "Seta"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Circle"
+msgstr "Círculo"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Shape"
+msgstr "Forma"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Direction"
+msgstr "Direção"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Color"
+msgstr "Cor"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "Photo on Top"
+msgstr "Foto por cima"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Drag the photo on the picture"
+msgstr "Arraste a foto na imagem"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#, rust-format
+msgid "This photo cannot be shown. {problem}"
+msgstr "Não dá para mostrar esta foto. {problem}"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Remove Photo"
+msgstr "Remover foto"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "Arrow or Circle"
+msgstr "Seta ou círculo"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Drag it to what you want to point out"
+msgstr "Arraste até o que você quer destacar"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Remove Mark"
+msgstr "Remover destaque"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#, rust-format
+msgid "{name} cannot be shown"
+msgstr "Não dá para mostrar {name}"
+
 #: crates/big-video-player/src/video/ui/editor/pauses.rs
 msgid "This video has no sound"
 msgstr "Este vídeo não tem som"
@@ -6000,6 +6084,10 @@ msgstr "Este vídeo não tem som"
 #: crates/big-video-player/src/video/ui/editor/pauses.rs
 msgid "To bring one back, choose it below and unmark it."
 msgstr "Para trazer uma de volta, escolha-a na faixa de baixo e desmarque."
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "Choose a Photo"
+msgstr "Escolher uma foto"
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
@@ -6013,6 +6101,14 @@ msgstr "Procurar fotos e vídeos em outra pasta"
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 msgid "Other Folder"
 msgstr "Outra pasta"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "Click the photo you want."
+msgstr "Clique na foto que você quer."
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "Use This Photo"
+msgstr "Usar esta foto"
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 msgid "Click the photos and videos you want."
@@ -6049,8 +6145,36 @@ msgid "No Photos or Videos Here"
 msgstr "Nenhuma foto ou vídeo aqui"
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "Looking for Photos…"
+msgstr "Procurando fotos…"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "No Photos Here"
+msgstr "Nenhuma foto aqui"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 msgid "Choose another folder."
 msgstr "Escolha outra pasta."
+
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "Put on the Picture"
+msgstr "Colocar na imagem"
+
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "Words over the picture for a time"
+msgstr "Um texto sobre a imagem por um tempo"
+
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "In a corner, in half of the picture or all over it"
+msgstr "Num canto, em metade da tela ou nela toda"
+
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "Points out a part of the picture"
+msgstr "Destaca uma parte da imagem"
+
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "Hides a face, a plate or an address"
+msgstr "Esconde um rosto, uma placa ou um endereço"
 
 #: crates/big-video-player/src/video/ui/editor/saving.rs
 msgid "Finish and Return to the List"
@@ -6162,19 +6286,6 @@ msgstr "Alterado"
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Shape of the Video"
 msgstr "Forma do vídeo"
-
-#: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Add a Title"
-msgstr "Adicionar título"
-
-#: crates/big-video-player/src/video/ui/editor/side.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Put words over the picture for a time"
-msgstr "Põe um texto sobre a imagem, por um tempo"
-
-#: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Hide a face, a plate or an address"
-msgstr "Esconde um rosto, uma placa ou um endereço"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Under the picture you mark the parts that stay or that leave."
@@ -6328,12 +6439,6 @@ msgid "Large"
 msgstr "Grande"
 
 #: crates/big-video-player/src/video/ui/editor/titles.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Size"
-msgstr "Tamanho"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
 msgid "At the Top"
 msgstr "Em cima"
 
@@ -6357,12 +6462,6 @@ msgstr "Faixa atrás do texto"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Font"
 msgstr "Fonte"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Color"
-msgstr "Cor"
 
 #: crates/big-video-player/src/video/ui/editor/titles.rs
 msgid "Remove Title"
@@ -9312,6 +9411,13 @@ msgstr "Escolha uma frequência de amostragem válida para a saída."
 #: crates/foundation/big-media-convert/src/encoding.rs
 msgid "The selected codec does not support that sample rate."
 msgstr "O codec selecionado não aceita essa frequência de amostragem."
+
+#: crates/foundation/big-media-convert/src/error.rs
+#, rust-format
+msgid "{file} is not there any more. If it is on a drive, connect the drive."
+msgstr ""
+"{file} não está mais no lugar. Se estiver em um pendrive ou HD externo, "
+"conecte-o."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid "There is not enough free disk space. Free some space and try again."

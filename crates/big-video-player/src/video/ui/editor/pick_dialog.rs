@@ -20,6 +20,7 @@ use gtk::{gio, glib, pango};
 
 use super::Input;
 use super::found::{Found, find_in, sort};
+use super::on_top::OnTopAct;
 use super::tiles::Tiles;
 use crate::i18n::{i18n, ni18n};
 
@@ -58,6 +59,7 @@ struct Picker {
     view: ItemView,
     tiles: Rc<Tiles>,
     chosen: RefCell<BTreeSet<PathBuf>>,
+    wanted: Wanted,
     told: gtk::Label,
     add: gtk::Button,
     /// Ends the search of the folders.
@@ -65,24 +67,45 @@ struct Picker {
     input: relm4::Sender<Input>,
 }
 
-/// Ask over `window` for files to put into the video, the others of which are
-/// in the folder `near`.
+/// What a person is asked for.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Wanted {
+    /// Any number of them, to put into the video.
+    PhotosAndVideos,
+    /// One, to put over a picture.
+    Photo,
+}
+
+impl Wanted {
+    fn title(self) -> String {
+        match self {
+            Self::PhotosAndVideos => i18n("Add Photos and Videos"),
+            Self::Photo => i18n("Choose a Photo"),
+        }
+    }
+}
+
+/// Ask over `window` for what is `wanted`. The files of the video are in the
+/// folder `near`.
 pub(super) fn pick(
     window: &adw::ApplicationWindow,
     near: Option<&Path>,
+    wanted: Wanted,
     input: &relm4::Sender<Input>,
 ) -> WeakDialog {
-    open(window, near, input).dialog.clone()
+    open(window, near, wanted, input).dialog.clone()
 }
 
 fn open(
     window: &adw::ApplicationWindow,
     near: Option<&Path>,
+    wanted: Wanted,
     input: &relm4::Sender<Input>,
 ) -> Rc<Picker> {
     let tiles = Rc::<Tiles>::default();
     let view = tiles.view();
-    let pages = pages(&view);
+    view.set_enable_rubberband(wanted != Wanted::Photo);
+    let pages = pages(&view, wanted);
     let list = gtk::ListBox::builder()
         .css_classes(["navigation-sidebar"])
         // The focus that a dialog gives its first row would choose it.
@@ -102,7 +125,7 @@ fn open(
         .content(&pages)
         .build();
 
-    let title = adw::WindowTitle::new(&i18n("Add Photos and Videos"), "");
+    let title = adw::WindowTitle::new(&wanted.title(), "");
     let shows_places = icon_toggle_button("sidebar-show-symbolic", &i18n("Folders"), true, &[]);
     shows_places.set_visible(false);
     split
@@ -138,7 +161,7 @@ fn open(
     content.add_bottom_bar(&foot);
 
     let dialog = Dialog::builder(Some(window))
-        .title(i18n("Add Photos and Videos"))
+        .title(wanted.title())
         .content_width(960)
         .content_height(640)
         .child(&content)
@@ -157,6 +180,7 @@ fn open(
         view,
         tiles,
         chosen: RefCell::default(),
+        wanted,
         told,
         add,
         stop: Arc::default(),
@@ -229,9 +253,16 @@ impl Picker {
 
     /// Hand over the files chosen.
     fn finish(&self) {
-        let chosen = self.chosen.take();
-        if !chosen.is_empty() {
-            let _ = self.input.send(Input::Add(chosen.into_iter().collect()));
+        let mut chosen = self.chosen.take();
+        match self.wanted {
+            _ if chosen.is_empty() => {}
+            Wanted::PhotosAndVideos => {
+                let _ = self.input.send(Input::Add(chosen.into_iter().collect()));
+            }
+            Wanted::Photo => {
+                let photo = chosen.pop_first().map(OnTopAct::AddPhoto);
+                let _ = photo.map(|act| self.input.send(Input::OnTop(act)));
+            }
         }
         if let Some(dialog) = self.dialog.upgrade() {
             dialog.close();
@@ -293,7 +324,10 @@ impl Picker {
         });
     }
 
-    fn found(self: &Rc<Self>, place: &Place, files: Vec<Found>) {
+    fn found(self: &Rc<Self>, place: &Place, mut files: Vec<Found>) {
+        if self.wanted == Wanted::Photo {
+            files.retain(|file| !file.is_video);
+        }
         place.fill(files);
         if place.is_own && self.own().all(|place| place.is_known()) {
             self.gather_whatsapp();
@@ -388,7 +422,7 @@ impl Picker {
     }
 
     /// A model of `files` by days, with those chosen before selected.
-    fn selection(self: &Rc<Self>, files: &Rc<[Found]>) -> gtk::MultiSelection {
+    fn selection(self: &Rc<Self>, files: &Rc<[Found]>) -> gtk::SelectionModel {
         let mut days = gio::ListStore::new::<glib::BoxedAnyObject>();
         days.extend(files.iter().map(|file| glib::BoxedAnyObject::new(file.day)));
         let by_day = gtk::SortListModel::new(Some(days), None::<gtk::Sorter>);
@@ -399,6 +433,9 @@ impl Picker {
         by_day.set_section_sorter(Some(&gtk::CustomSorter::new(move |one, other| {
             day(other).cmp(&day(one)).into()
         })));
+        if self.wanted == Wanted::Photo {
+            return self.one_of(by_day, files);
+        }
         let model = gtk::MultiSelection::new(Some(by_day));
         let selected = gtk::Bitset::new_empty();
         {
@@ -428,13 +465,47 @@ impl Picker {
             }
             picker.tell();
         });
-        model
+        model.upcast()
+    }
+
+    /// The same, of which one can be selected.
+    fn one_of(
+        self: &Rc<Self>,
+        by_day: gtk::SortListModel,
+        files: &Rc<[Found]>,
+    ) -> gtk::SelectionModel {
+        let chosen = self.chosen.borrow().first().cloned();
+        let at = files
+            .iter()
+            .position(|file| Some(&file.path) == chosen.as_ref());
+        let at = at.and_then(|at| u32::try_from(at).ok());
+        let model = gtk::SingleSelection::builder()
+            .model(&by_day)
+            .autoselect(false)
+            .can_unselect(true)
+            .selected(at.unwrap_or(gtk::INVALID_LIST_POSITION))
+            .build();
+        let (picker, files) = (Rc::downgrade(self), Rc::clone(files));
+        model.connect_selected_notify(move |model| {
+            if let Some(picker) = picker.upgrade() {
+                let file = files.get(model.selected() as usize);
+                let chosen = file.map(|file| file.path.clone());
+                picker.chosen.replace(chosen.into_iter().collect());
+                picker.tell();
+            }
+        });
+        model.upcast()
     }
 
     /// Say how many files are chosen.
     fn tell(&self) {
         let count = self.chosen.borrow().len();
         self.add.set_sensitive(count > 0);
+        if self.wanted == Wanted::Photo {
+            self.told.set_label(&i18n("Click the photo you want."));
+            self.add.set_label(&i18n("Use This Photo"));
+            return;
+        }
         if count == 0 {
             self.told
                 .set_label(&i18n("Click the photos and videos you want."));
@@ -552,18 +623,25 @@ fn name_of(folder: &Path) -> String {
 }
 
 /// What is shown of a place.
-fn pages(view: &ItemView) -> gtk::Stack {
+fn pages(view: &ItemView, wanted: Wanted) -> gtk::Stack {
     let files = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
         .child(view)
         .build();
+    let (looks, has_none) = match wanted {
+        Wanted::PhotosAndVideos => (
+            i18n("Looking for Photos and Videos…"),
+            i18n("No Photos or Videos Here"),
+        ),
+        Wanted::Photo => (i18n("Looking for Photos…"), i18n("No Photos Here")),
+    };
     let looking = adw::StatusPage::builder()
         .paintable(&adw::SpinnerPaintable::new(None::<&gtk::Widget>))
-        .title(i18n("Looking for Photos and Videos…"))
+        .title(looks)
         .build();
     let none = adw::StatusPage::builder()
         .icon_name("folder-symbolic")
-        .title(i18n("No Photos or Videos Here"))
+        .title(has_none)
         .description(i18n("Choose another folder."))
         .build();
     let pages = gtk::Stack::builder()
@@ -644,7 +722,12 @@ mod tests {
             }
         };
         let (input, asked) = relm4::channel();
-        let picker = open(&window, Some(&file("trip")), &input);
+        let picker = open(
+            &window,
+            Some(&file("trip")),
+            Wanted::PhotosAndVideos,
+            &input,
+        );
         let model = || picker.view.model().expect("files");
         let shows = |count: u32| {
             let model = picker.view.model();

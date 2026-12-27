@@ -365,7 +365,7 @@ impl Stream {
 /// Refuse what is no regular file: reading a pipe or a device could wait
 /// forever.
 pub(crate) fn check_is_file(path: &Path) -> Result<()> {
-    let metadata = std::fs::metadata(path)?;
+    let metadata = std::fs::metadata(path).map_err(|error| Error::reading(path, error))?;
     if metadata.is_file() {
         return Ok(());
     }

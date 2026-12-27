@@ -17,12 +17,11 @@ use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
 
 use crate::choices::Choices;
-use crate::edits::{Edited, Edits, title};
+use crate::edits::{Edited, Edits, lay_over, title};
 use crate::estimates::MOST_ESTIMATED;
 use crate::joined::Joined;
 use crate::own_choices::OwnChoices;
 use crate::plan::{Fate, Plan, is_accepted, smaller_picture};
-use crate::title::lay_titles;
 use crate::unfinished::Left;
 
 /// An entry by its [`QueueEntry::id`], and its files.
@@ -245,9 +244,8 @@ impl EntryState {
         let inside = self.inside.as_ref().and_then(|inside| inside.as_ref().ok());
         self.own.apply(&mut video, inside.copied().flatten());
         let then = self.joined.iter().flat_map(|joined| &joined.then);
-        let titles = then.map(|then| &then.edits.titles);
-        let titles = std::iter::once(&edits.titles).chain(titles);
-        lay_titles(&mut video, self.source().map(Arc::as_ref), titles);
+        let all = std::iter::once(edits).chain(then.map(|then| &then.edits));
+        lay_over(&mut video, self.source().map(Arc::as_ref), all);
         if let Some(outlook) = &self.outlook {
             video.accepted = (outlook.losses.iter().copied())
                 .filter(|loss| is_accepted(*loss))

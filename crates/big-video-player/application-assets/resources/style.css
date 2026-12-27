@@ -165,15 +165,15 @@ crop-frame > .edge {
   outline: 2px solid var(--accent-bg-color);
 }
 /* Inside, since it may lie on the edge of the picture. */
-cover-layer > .edge {
+box-layer > .edge {
   outline: 2px solid var(--accent-bg-color);
   outline-offset: -2px;
 }
 /* What is under it shows while the box looks for its place. */
-cover-layer > .edge.held {
+box-layer.hiding > .edge.held {
   background-color: rgb(0 0 0 / 40%);
 }
-cover-layer > .corner,
+box-layer > .corner,
 crop-frame > .corner {
   border-radius: 999px;
   background-color: var(--accent-bg-color);

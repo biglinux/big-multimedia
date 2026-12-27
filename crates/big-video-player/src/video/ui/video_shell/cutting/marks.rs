@@ -3,7 +3,7 @@
 
 use big_media_convert::{Cover, Cut, between};
 use big_player_ui::cut_list::Cut as Part;
-use big_video_converter::{Edits, Title};
+use big_video_converter::{Edits, OnTop, Title};
 
 use super::parts::{Edge, MIN_PART, Parts, PartsMode, kept_ranges};
 
@@ -101,6 +101,10 @@ impl Marks {
 
     pub(in crate::video::ui) fn covers(&self) -> &[Cover] {
         &self.now.edits.covers
+    }
+
+    pub(in crate::video::ui) fn on_top(&self) -> &[OnTop] {
+        &self.now.edits.on_top
     }
 
     /// Change what is no mark. `level` names the one thing moved, so that

@@ -41,7 +41,7 @@ pub use estimate::{Estimate, estimate_videos};
 pub use look::{Look, PictureEffect};
 pub use options::FfmpegOptions;
 pub use outlook::{NewPicture, Outlook};
-pub use overlay::Overlay;
+pub use overlay::{Overlay, OverlayKind};
 pub use preset::{About, Preset, PresetAudio, PresetVideo, preset_text, renamed_preset};
 pub use queue::{ConvertedVideo, EncodedBy, convert_videos, remove_sources};
 pub use source::{SubtitleTrack, VideoSource};

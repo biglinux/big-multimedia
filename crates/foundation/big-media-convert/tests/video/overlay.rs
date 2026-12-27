@@ -1,6 +1,6 @@
 //! Pictures laid over a video.
 
-use super::joined::{clip, joined, rate};
+use super::joined::{clip, joined, rate, turned_photo};
 use super::*;
 
 const SIZE: (u32, u32) = (320, 240);
@@ -18,6 +18,7 @@ fn yellow(folder: &Path) -> PathBuf {
 /// what is over the upper quarter can be seen.
 fn over(path: &Path, shown: Cut) -> Overlay {
     Overlay {
+        kind: OverlayKind::Drawn,
         path: path.to_owned(),
         shown,
         left: 0.0,
@@ -131,4 +132,34 @@ fn an_overlay_needs_a_new_picture() {
     kept.entries[0].output.picture = Picture::Encoded(encoded(PictureCodec::H264));
     kept.entries[0].clip.overlays[0].width = f64::NAN;
     refusal(&kept);
+}
+
+#[test]
+fn a_photo_fills_its_place_upright() {
+    let folder = tempfile::tempdir().unwrap();
+    let folder = folder.path();
+    let path = quarters(folder, "clip.mkv", SIZE, 0.2, &H264);
+    let mut job = job(
+        &path,
+        VideoFormat::Mp4,
+        Picture::Encoded(encoded(PictureCodec::H264)),
+    );
+    let whole = |photo: &Path| Overlay {
+        kind: OverlayKind::Photo,
+        width: 1.0,
+        ..over(photo, cut(0.0, 9.0))
+    };
+    let turned = turned_photo(folder, SIZE);
+    job.entries[0].clip.overlays = vec![whole(&turned)];
+    assert_eq!(seen(&output(&job)), ("BRWG".to_owned(), (320, 240)));
+    // In a corner, its last quarter is over the middle of the first of the video.
+    job.entries[0].clip.overlays[0].width = 0.4;
+    job.entries[0].clip.overlays[0].height = 0.4;
+    assert_eq!(seen(&output(&job)).0, "GGBW");
+
+    let half = yellow(folder);
+    job.entries[0].clip.overlays = vec![whole(&half)];
+    let (middles, _) = middles(&output(&job));
+    assert!(middles[..2].iter().all(|[_, green, _]| *green > 150));
+    assert!(middles[2][1] < 100, "{middles:?}");
 }

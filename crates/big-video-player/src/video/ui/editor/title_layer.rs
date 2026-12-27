@@ -1,6 +1,6 @@
 //! The titles over the picture, as the new video will have them. A press
-//! chooses one, and dragging puts it elsewhere; the choices beside the picture
-//! do the same from the keyboard.
+//! chooses the one above the others, and dragging puts the chosen one elsewhere;
+//! the choices beside the picture do the same from the keyboard.
 
 use std::cell::{Cell, OnceCell, RefCell};
 
@@ -8,6 +8,8 @@ use big_video_converter::{DrawnTitle, Title};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{glib, graphene};
+
+use super::box_layer::AtPoint;
 
 /// How near to the middle a title stays there, in points.
 const HOLD: f64 = 8.0;
@@ -38,6 +40,7 @@ struct Shown {
 struct Held {
     place: usize,
     from: (f64, f64),
+    pressed: (f64, f64),
     /// The hand went far enough for it to follow.
     follows: bool,
 }
@@ -51,6 +54,8 @@ mod imp {
         pub(super) chosen: Cell<Option<usize>>,
         pub(super) held: Cell<Option<Held>>,
         pub(super) touched: OnceCell<OnTouched>,
+        /// Whether what is chosen under the titles is there.
+        pub(super) chosen_below: OnceCell<AtPoint>,
         /// Around the chosen one.
         pub(super) edge: gtk::Box,
     }
@@ -82,9 +87,11 @@ mod imp {
     }
 
     impl WidgetImpl for TitleLayer {
-        /// Beside the titles a press is for what is under them.
+        /// Beside the titles, and over what is chosen under them, a press is for
+        /// what is there.
         fn contains(&self, x: f64, y: f64) -> bool {
-            self.held.get().is_some() || self.obj().at(x, y).is_some()
+            let is_below = || self.chosen_below.get().is_some_and(|below| below(x, y));
+            self.held.get().is_some() || (self.obj().at(x, y).is_some() && !is_below())
         }
 
         fn size_allocate(&self, _: i32, _: i32, _: i32) {
@@ -151,13 +158,30 @@ impl TitleLayer {
             if let Some(layer) = drag.widget().and_downcast::<Self>() {
                 let moved = layer.drag_to(x, y);
                 let held = layer.imp().held.take();
-                if let (Some(held), Some(center)) = (held, moved) {
-                    layer.tell(Touched::Moved(held.place, center));
+                match (held, moved) {
+                    (Some(held), Some(center)) => layer.tell(Touched::Moved(held.place, center)),
+                    (Some(held), None) => _ = layer.choose_at(held.pressed.0, held.pressed.1),
+                    (None, _) => {}
                 }
             }
         });
         layer.add_controller(drag);
         layer
+    }
+
+    /// Leave a press to what `chosen_below` finds.
+    pub(super) fn yield_to(&self, chosen_below: impl Fn(f64, f64) -> bool + 'static) {
+        let _ = self.imp().chosen_below.set(Box::new(chosen_below));
+    }
+
+    /// Choose the title above the others at this point. Returns whether one is
+    /// there.
+    pub(super) fn choose_at(&self, x: f64, y: f64) -> bool {
+        let found = self.top_at(x, y, |_| true);
+        if let Some(place) = found {
+            self.tell(Touched::Chosen(place));
+        }
+        found.is_some()
     }
 
     /// Show these of the `titles`, by their places, with the one at `chosen`
@@ -237,13 +261,22 @@ impl TitleLayer {
         ))
     }
 
-    /// The title that shows at this point, the one above the others.
+    /// The title at this point: the chosen one, or else the one above the others.
     fn at(&self, x: f64, y: f64) -> Option<usize> {
+        let chosen = self.imp().chosen.get();
+        self.top_at(x, y, |place| Some(place) == chosen)
+            .or_else(|| self.top_at(x, y, |_| true))
+    }
+
+    /// The one above the others at this point, of those that `counts` takes.
+    fn top_at(&self, x: f64, y: f64, counts: impl Fn(usize) -> bool) -> Option<usize> {
         let point = graphene::Point::new(x as f32, y as f32);
         let shown = self.imp().shown.try_borrow().ok()?;
         let at = |shown: &&Shown| {
-            let bounds = self.bounds_of(shown);
-            bounds.is_some_and(|bounds| bounds.contains_point(&point))
+            counts(shown.place)
+                && self
+                    .bounds_of(shown)
+                    .is_some_and(|bounds| bounds.contains_point(&point))
         };
         shown.iter().rev().find(at).map(|shown| shown.place)
     }
@@ -263,6 +296,7 @@ impl TitleLayer {
         let held = Held {
             place,
             from,
+            pressed: (x, y),
             follows: false,
         };
         self.imp().held.set(Some(held));

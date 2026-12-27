@@ -464,7 +464,8 @@ impl Batch<'_> {
     }
 
     fn open<'e>(&self, entry: &'e Entry) -> Result<Opened<'e>> {
-        let identity = Identity::of(&entry.path)?;
+        let identity =
+            Identity::of(&entry.path).map_err(|error| Error::reading(&entry.path, error))?;
         let media = Media::probe(&entry.path, self.cancel)?;
         let stream = media
             .audio(entry.track.as_ref().map(|track| track.stream))?

@@ -137,5 +137,6 @@ fn a_song_leaves_the_rest_of_a_video() {
     assert!(own[2] < music[2] * 0.01, "{own:?} {music:?}");
 
     std::fs::remove_file(&long).unwrap();
-    assert!(refusal(&job).contains("not there any more"));
+    let name = long.file_name().unwrap().to_string_lossy();
+    assert!(refusal(&job).starts_with(&format!("{name} is not there")));
 }

@@ -1,16 +1,13 @@
 //! Words over the picture of a video. They are drawn here, for the screen and
 //! for the new video alike, so that what is seen is what is saved.
 
-use std::path::PathBuf;
-
-use big_media_convert::{Crop, Cut, Overlay, Turn, VideoEntry, VideoSource};
-use big_media_data::disk_cache;
+use big_media_convert::{Cut, Overlay, OverlayKind};
 use gtk::prelude::*;
-use gtk::{cairo, gdk, glib, graphene, gsk, pango};
+use gtk::{gdk, graphene, gsk, pango};
 use serde::{Deserialize, Serialize};
 
-/// The shorter side of a picture, in the unit titles are laid out in.
-const SHORT: f64 = 1000.0;
+use crate::drawing::{SHORT, behind, drawn, kept, rgba, soften};
+
 /// How near a title comes to the edge of the picture.
 const MARGIN: f64 = 40.0;
 /// Room around the words, in parts of their size.
@@ -22,9 +19,6 @@ const LINE: f64 = 0.12;
 const SAME_WIDTH: f64 = 20.0;
 /// Words too many for the picture become no smaller than this.
 const LEAST_SIZE: f64 = 16.0;
-/// Most bytes of drawn titles kept from one run to the next.
-const MOST_KEPT: u64 = 64 * 1024 * 1024;
-
 /// How large the words are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TitleSize {
@@ -131,7 +125,7 @@ impl Title {
 
     /// The picture of it that goes over one of `size` pixels, drawn where it is
     /// not kept from before.
-    fn overlay(&self, size: (u32, u32)) -> Option<Overlay> {
+    pub(crate) fn overlay(&self, size: (u32, u32)) -> Option<Overlay> {
         let laid = self.laid(size)?;
         let pixels = laid.pixels(size);
         let place = place(pixels, size, self.center);
@@ -139,21 +133,12 @@ impl Title {
             "{:?} {:?} {} {size:?} {pixels:?} {}",
             self.size, self.color, self.has_band, self.family
         );
-        let name = big_os_kit::stable_hash::hash(&[self.text.as_bytes(), look.as_bytes()]);
-        let folder = folder();
-        let path = folder.join(format!("{name:016x}.png"));
-        if !disk_cache::mark_used(&path) {
-            disk_cache::trim_once(&folder, MOST_KEPT);
-            let bytes = self.texture(&laid, size)?.save_to_png_bytes();
-            let kept = std::fs::create_dir_all(&folder)
-                .and_then(|()| big_os_kit::storage::atomic_write(&path, &bytes));
-            // The conversion tells the person that the file is missing.
-            if let Err(error) = kept {
-                log::warn!("a title was not written: {error}");
-            }
-        }
+        let path = kept(&[self.text.as_bytes(), look.as_bytes()], || {
+            self.texture(&laid, size)
+        })?;
         Some(Overlay {
             path,
+            kind: OverlayKind::Drawn,
             shown: self.shown,
             left: place.x().into(),
             top: place.y().into(),
@@ -209,37 +194,11 @@ impl Title {
     }
 
     fn texture(&self, laid: &Laid, size: (u32, u32)) -> Option<gdk::Texture> {
-        let node = self.node(laid)?;
-        let (across, down) = laid.pixels(size);
-        let draw = || -> Result<_, cairo::Error> {
-            let surface = cairo::ImageSurface::create(cairo::Format::ARgb32, across, down)?;
-            let cairo = cairo::Context::new(&surface)?;
-            let scale = f64::from(size.0.min(size.1)) / SHORT;
-            cairo.scale(scale, scale);
-            node.draw(&cairo);
-            cairo.status()?;
-            drop(cairo);
-            surface.flush();
-            let row = surface.stride().unsigned_abs() as usize;
-            let data = surface
-                .take_data()
-                .map_err(|_| cairo::Error::SurfaceFinished)?;
-            Ok((glib::Bytes::from_owned(data), row))
-        };
-        let drawn = draw().inspect_err(|error| log::warn!("a title was not drawn: {error}"));
-        let (data, row) = drawn.ok()?;
-        let format = gdk::MemoryFormat::B8g8r8a8Premultiplied;
-        Some(gdk::MemoryTexture::new(across, down, format, &data, row).upcast())
+        let scale = f64::from(size.0.min(size.1)) / SHORT;
+        drawn(&self.node(laid)?, laid.pixels(size), scale)
     }
 
     fn node(&self, laid: &Laid) -> Option<gsk::RenderNode> {
-        let [red, green, blue] = self.color.map(|part| f32::from(part) / 255.0);
-        let color = gdk::RGBA::new(red, green, blue, 1.0);
-        let is_dark = 0.2126 * red + 0.7152 * green + 0.0722 * blue < 0.4;
-        let behind = |alpha: f32| {
-            let part = if is_dark { 1.0 } else { 0.0 };
-            gdk::RGBA::new(part, part, part, alpha)
-        };
         let snapshot = gtk::Snapshot::new();
         if self.has_band {
             let band = graphene::Rect::new(0.0, 0.0, laid.drawn.0 as f32, laid.drawn.1 as f32);
@@ -247,7 +206,7 @@ impl Title {
                 band,
                 (laid.size * AROUND) as f32,
             ));
-            snapshot.append_color(&behind(0.65), &band);
+            snapshot.append_color(&behind(self.color, 0.65), &band);
             snapshot.pop();
         }
         snapshot.translate(&graphene::Point::new(
@@ -258,49 +217,11 @@ impl Title {
             let letters = gsk::PathBuilder::new();
             letters.add_layout(&laid.layout);
             let letters = letters.to_path();
-            // The wider and fainter ones make its edge soft.
-            for (wider, alpha) in [(3.0, 0.12), (2.0, 0.2), (1.0, 0.6)] {
-                let line = gsk::Stroke::new((laid.size * LINE * wider) as f32);
-                line.set_line_join(gsk::LineJoin::Round);
-                snapshot.append_stroke(&letters, &line, &behind(alpha));
-            }
+            let line = laid.size * LINE;
+            soften(&snapshot, &letters, self.color, (line, 3.0 * line));
         }
-        snapshot.append_layout(&laid.layout, &color);
+        snapshot.append_layout(&laid.layout, &rgba(self.color));
         snapshot.to_node()
-    }
-}
-
-fn folder() -> PathBuf {
-    let cache = big_os_kit::settings::cache_home();
-    cache.join("big-video-converter").join("titles")
-}
-
-/// Width and height of a picture of `size` once it is cropped and turned.
-#[must_use]
-pub fn changed_size(size: (u32, u32), crop: Option<Crop>, turn: Turn) -> (u32, u32) {
-    let (width, height) = crop.map_or(size, |crop| (crop.width, crop.height));
-    match turn {
-        Turn::None | Turn::Half => (width, height),
-        Turn::Right | Turn::Left => (height, width),
-    }
-}
-
-/// Put the `titles` of each clip of `video` over it. A video alone, made of
-/// `source`, has them once that was read.
-pub(crate) fn lay_titles<'a>(
-    video: &mut VideoEntry,
-    source: Option<&VideoSource>,
-    titles: impl Iterator<Item = &'a Vec<Title>>,
-) {
-    let whole = video.film.as_ref().map(|film| film.size);
-    let alone = source.map(|source| changed_size(source.size(), video.clip.crop, video.clip.turn));
-    let Some(size) = whole.or(alone) else {
-        return;
-    };
-    let then = video.film.iter_mut().flat_map(|film| &mut film.then);
-    for (clip, titles) in std::iter::once(&mut video.clip).chain(then).zip(titles) {
-        let overlays = titles.iter().filter_map(|title| title.overlay(size));
-        clip.overlays = overlays.collect();
     }
 }
 

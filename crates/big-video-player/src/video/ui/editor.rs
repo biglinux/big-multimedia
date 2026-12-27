@@ -6,25 +6,28 @@
 //! screen's.
 
 mod bottom;
+mod box_layer;
 mod cards;
 mod clip_pane;
 mod clips;
-mod cover_layer;
 mod covers;
 mod crop;
 mod crop_frame;
 mod crop_pane;
 mod days;
+mod exact_place;
 mod files;
 mod film;
 mod found;
 mod laid;
 mod layout;
 mod music;
+mod on_top;
 mod pauses;
 mod photo_clock;
 mod pick_dialog;
 mod picture;
+mod put_on_menu;
 mod saving;
 mod shapes;
 mod shown_times;
@@ -70,6 +73,7 @@ use self::film::Film;
 use self::laid::Laid;
 use self::layout::Parts;
 use self::music::Song;
+use self::on_top::{OnTopAct, Photos};
 use self::pauses::Finder;
 use self::photo_clock::PhotoClock;
 use self::picture::Picture;
@@ -234,6 +238,7 @@ enum Input {
 
     Title(TitleAct),
     Cover(CoverAct),
+    OnTop(OnTopAct),
 
     /// Show the song's choices, or ask for one where there is none.
     Music,
@@ -326,6 +331,7 @@ struct Editor {
     chosen: Option<Laid>,
     /// The cover that follows the hand, and hides nothing until it is let go.
     grasped: Option<usize>,
+    photos: Photos,
     /// Plays the music along with the video.
     song: Option<Song>,
     /// The parts of one clip of several are marked.
@@ -446,6 +452,7 @@ impl Component for Editor {
             photo: None,
             chosen: None,
             grasped: None,
+            photos: Photos::default(),
             song: None,
             is_marking: false,
             beside: None,
@@ -538,6 +545,7 @@ impl Component for Editor {
             Input::Pauses(act) => self.act_on_pauses(act),
             Input::Title(act) => self.change_title(act),
             Input::Cover(act) => self.change_cover(act),
+            Input::OnTop(act) => self.change_on_top(act),
             message => {
                 if let Some(mpv) = self.mpv() {
                     self.change(message, &mpv);
@@ -1402,11 +1410,12 @@ mod tests {
     use big_converter_ui::PauseStage;
     use big_gtk_kit::widget_tree::descendants;
     use big_media_convert::Turn;
-    use big_video_converter::Begun;
+    use big_video_converter::{Begun, Mark, MarkShape, OnTopKind};
     use relm4::{ComponentController, Controller};
     use serde_json::json;
 
-    use super::cover_layer::Handled;
+    use super::box_layer::{Face, Handled};
+    use super::on_top::Size;
     use super::title_layer::Touched;
     use super::*;
 
@@ -1744,7 +1753,9 @@ mod tests {
         act(CoverAct::GoToPlace { is_next: false });
         wait("the first place", || {
             let boxes = window.model().parts.covers.boxes();
-            boxes.first().is_some_and(|(_, part)| part[0].abs() < 1e-9)
+            boxes
+                .first()
+                .is_some_and(|shown| shown.part[0].abs() < 1e-9)
         });
 
         act(CoverAct::Until(1.5));
@@ -1763,6 +1774,96 @@ mod tests {
         }
         window.emit(Input::Undo);
         wait("nothing", || covers().is_empty() && !is_hidden());
+        over.cancel();
+        wait("end", || !window.widget().is_realized());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn a_photo_and_a_mark_go_on_top() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("film.mkv");
+        video(&path);
+        let photo = folder.path().join("photo.png");
+        let pixels = [200, 60, 60].repeat(40 * 30);
+        let bytes = glib::Bytes::from_owned(pixels);
+        let texture = gdk::MemoryTexture::new(40, 30, gdk::MemoryFormat::R8g8b8, &bytes, 120);
+        texture.save_to_png(&photo).expect("a photo");
+        let (window, taken, over) = edit(path);
+        let act = |act| window.emit(Input::OnTop(act));
+        let on_top = || taken.borrow().edits.on_top.clone();
+        let boxes = || window.model().parts.on_top.boxes();
+        act(OnTopAct::AddPhoto(photo));
+        wait("a photo", || on_top().len() == 1 && boxes().len() == 1);
+        assert_eq!(window.model().chosen, Some(Laid::OnTop(0)));
+        assert!(matches!(boxes()[0].face, Face::Photo(_)));
+        let [left, top, width, _] = on_top()[0].place;
+        assert!(left > 0.5 && top < 0.1 && width < 0.4, "in a corner");
+        act(OnTopAct::Size(Size::Whole));
+        wait("all of it", || on_top()[0].place == [0.0, 0.0, 1.0, 1.0]);
+
+        act(OnTopAct::AddMark);
+        wait("a mark", || on_top().len() == 2 && boxes().len() == 2);
+        act(OnTopAct::Rotate { is_right: false });
+        act(OnTopAct::Rotate { is_right: false });
+        let arrow = |eighths| {
+            OnTopKind::Mark(Mark {
+                shape: MarkShape::Arrow { eighths },
+                color: [224, 27, 36],
+            })
+        };
+        wait("another direction", || on_top()[1].kind == arrow(7));
+        act(OnTopAct::Handle(Handled::Moved(1, [0.0, 0.5, 0.25, 0.25])));
+        act(OnTopAct::Until(1.0));
+        wait("its end", || on_top()[1].shown.stop == 1.0);
+        window.emit(Input::Cut(CutAction::Seek(1.5)));
+        wait("the photo alone", || boxes().len() == 1);
+
+        act(OnTopAct::Remove);
+        wait("one less", || on_top().len() == 1);
+        for left in [2, 2, 2, 2, 2, 1, 1, 0] {
+            window.emit(Input::Undo);
+            wait("a step back", || on_top().len() == left);
+        }
+        assert!(!window.model().film.can_undo());
+
+        // One that is not there says so, and nothing goes on the picture.
+        let gone = folder.path().join("gone.png");
+        act(OnTopAct::AddPhoto(gone.clone()));
+        wait("the problem", || {
+            window.model().photos.problem(&gone).is_some()
+        });
+        assert!(on_top().is_empty());
+        over.cancel();
+        wait("end", || !window.widget().is_realized());
+    }
+
+    /// A title over the chosen mark leaves a drag to the mark.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn the_chosen_one_is_dragged_from_under_others() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("film.mkv");
+        video(&path);
+        let (window, taken, over) = edit(path);
+        window.emit(Input::OnTop(OnTopAct::AddMark));
+        window.emit(Input::Title(TitleAct::Add));
+        wait("both", || {
+            let taken = taken.borrow();
+            taken.edits.titles.len() == 1 && taken.edits.on_top.len() == 1
+        });
+        let (across, down) = taken.borrow().edits.titles[0].center;
+        let is_titles = || {
+            let model = window.model();
+            let titles = &model.parts.titles;
+            let (width, height) = (f64::from(titles.width()), f64::from(titles.height()));
+            titles.contains(across * width, down * height)
+        };
+        wait("the chosen title", is_titles);
+        window.emit(Input::OnTop(OnTopAct::Handle(Handled::Chosen(0))));
+        wait("the mark under it", || !is_titles());
+        window.emit(Input::Title(TitleAct::Touch(Touched::Chosen(0))));
+        wait("the title again", is_titles);
         over.cancel();
         wait("end", || !window.widget().is_realized());
     }

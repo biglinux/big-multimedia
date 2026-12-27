@@ -25,7 +25,9 @@ use super::crop::Seen;
 use super::crop_pane::CropPane;
 use super::laid::Laid;
 use super::music::{MusicPane, song_name};
+use super::on_top::{OnTopAct, OnTopPane};
 use super::pauses::Finder;
+use super::put_on_menu;
 use super::shapes::ShapeButton;
 use super::titles::{TitleAct, TitlePane};
 use crate::i18n::i18n;
@@ -43,6 +45,7 @@ const TOOL: &str = "tool";
 const MUSIC: &str = "music";
 const TITLE: &str = "title";
 const COVER: &str = "cover";
+const ON_TOP: &str = "on-top";
 
 /// A tool with choices of its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -145,6 +148,7 @@ pub(super) struct Side {
     laid: (gtk::ListBox, Vec<LaidRow>),
     pub(super) title: TitlePane,
     pub(super) cover: CoverPane,
+    pub(super) on_top: OnTopPane,
     /// Tells of the marks, where the strip for them is in sight.
     hint: gtk::Label,
     clip: ClipPane,
@@ -243,18 +247,7 @@ impl Side {
             .sync_create()
             .build();
         let clip = ClipPane::new(input);
-        let title = add_row(&i18n("Add a Title"), "insert-text-symbolic", input, || {
-            Input::Title(TitleAct::Add)
-        });
-        title.set_tooltip_text(Some(&i18n("Put words over the picture for a time")));
-        let cover = add_row(
-            &i18n("Cover or Blur"),
-            "view-conceal-symbolic",
-            input,
-            || Input::Cover(CoverAct::Add),
-        );
-        cover.set_tooltip_text(Some(&i18n("Hide a face, a plate or an address")));
-        let laid = boxed_list(&[title.upcast_ref(), cover.upcast_ref()]);
+        let laid = boxed_list(&[put_on_row(input).upcast_ref()]);
         let hint = gtk::Label::builder()
             .label(i18n(
                 "Under the picture you mark the parts that stay or that leave.",
@@ -283,6 +276,8 @@ impl Side {
         root.add_named(&title.root, Some(TITLE));
         let cover = CoverPane::new(input);
         root.add_named(&cover.root, Some(COVER));
+        let on_top = OnTopPane::new(input);
+        root.add_named(&on_top.root, Some(ON_TOP));
         Self {
             root,
             name,
@@ -296,6 +291,7 @@ impl Side {
             laid: (laid, Vec::new()),
             title,
             cover,
+            on_top,
             hint,
             clip,
             open: None,
@@ -360,7 +356,8 @@ impl Side {
         let page = match chosen {
             Some(Laid::Title(_)) => TITLE,
             Some(Laid::Cover(_)) => COVER,
-            None if self.shows(TITLE) || self.shows(COVER) => LIST,
+            Some(Laid::OnTop(_)) => ON_TOP,
+            None if [TITLE, COVER, ON_TOP].iter().any(|page| self.shows(page)) => LIST,
             None => return,
         };
         if !self.shows(page) {
@@ -391,6 +388,7 @@ impl Side {
                 let _ = input.send(match laid {
                     Laid::Title(place) => Input::Title(TitleAct::Choose(place)),
                     Laid::Cover(place) => Input::Cover(CoverAct::Choose(place)),
+                    Laid::OnTop(place) => Input::OnTop(OnTopAct::Choose(place)),
                 });
             });
             list.insert(&row, i32::try_from(place).unwrap_or(-1));
@@ -401,7 +399,7 @@ impl Side {
     /// Put the keyboard on what lies over the picture, once its list is back.
     pub(super) fn focus_laid(&self) {
         if let Some(row) = self.laid.0.row_at_index(0) {
-            row.grab_focus();
+            row.child_focus(gtk::DirectionType::TabForward);
         }
     }
 
@@ -620,19 +618,25 @@ fn neighbor_buttons(input: &relm4::Sender<Input>) -> [gtk::Button; 2] {
     })
 }
 
-fn add_row(
-    title: &str,
-    icon: &str,
-    input: &relm4::Sender<Input>,
-    act: fn() -> Input,
-) -> adw::ButtonRow {
-    let add = adw::ButtonRow::builder()
-        .title(title)
-        .start_icon_name(icon)
+/// Opens the menu with what goes on the picture.
+fn put_on_row(input: &relm4::Sender<Input>) -> gtk::ListBoxRow {
+    let face = gtk::Box::builder().spacing(12).margin_start(2).build();
+    face.append(&gtk::Image::from_icon_name("insert-image-symbolic"));
+    let name = gtk::Label::builder()
+        .label(put_on_menu::name())
+        .xalign(0.0)
+        .hexpand(true)
         .build();
-    let input = input.clone();
-    add.connect_activated(move |_| _ = input.send(act()));
-    add
+    face.append(&name);
+    face.append(&gtk::Image::from_icon_name("pan-down-symbolic"));
+    let button = put_on_menu::button(face.upcast_ref(), input);
+    button.add_css_class("flat");
+    gtk::ListBoxRow::builder()
+        .child(&button)
+        .activatable(false)
+        .focusable(false)
+        .css_classes(["put-on-row"])
+        .build()
 }
 
 fn steady_group(edits: &Edits, input: &relm4::Sender<Input>) -> gtk::ListBox {

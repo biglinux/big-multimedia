@@ -1,5 +1,6 @@
 use std::fmt;
 use std::io;
+use std::path::Path;
 
 use big_media_data::i18n::i18n;
 use serde::{Deserialize, Serialize};
@@ -34,6 +35,19 @@ impl Error {
             message,
             details,
             lacks_room: false,
+        }
+    }
+
+    /// The failure to read the file at `path`, which a person is told the name of.
+    pub(crate) fn reading(path: &Path, error: io::Error) -> Self {
+        match path.file_name() {
+            Some(name) if error.kind() == io::ErrorKind::NotFound => {
+                let message =
+                    i18n("{file} is not there any more. If it is on a drive, connect the drive.");
+                let details = format!("{}: {error}", path.display());
+                Self::with_details(message.replace("{file}", &name.to_string_lossy()), details)
+            }
+            _ => error.into(),
         }
     }
 

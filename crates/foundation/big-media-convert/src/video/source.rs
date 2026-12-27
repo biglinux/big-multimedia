@@ -413,7 +413,7 @@ impl VideoSource {
     /// `path` is no regular file, ffprobe cannot read it or is not installed,
     /// it holds no picture, or `cancel` was asked for.
     pub fn open(path: &Path, cancel: &Cancel) -> Result<Self> {
-        let identity = Identity::of(path)?;
+        let identity = Identity::of(path).map_err(|error| Error::reading(path, error))?;
         let mut source = Self::read(path, identity, &report(path, cancel)?)?;
         if source.has_high_range() && !source.picture.has_scene_brightness {
             source.picture.has_scene_brightness = source.guides_scenes(cancel)?;
