@@ -371,8 +371,7 @@ impl Marks {
 
     /// The new video, when marking left one.
     pub(in crate::video::ui) fn outcome(&self) -> Option<Outcome> {
-        let kept = self.kept();
-        (!kept.is_empty()).then_some(Outcome { kept })
+        Outcome::of(self.kept())
     }
 
     /// What is left of this video, all of it without marks; `None` where that
@@ -380,10 +379,11 @@ impl Marks {
     pub(in crate::video::ui) fn left(&self) -> Option<Outcome> {
         let duration = self.duration();
         let is_whole = self.now.parts.list().is_empty() && duration > 0.0;
-        let whole = is_whole.then(|| Outcome {
-            kept: vec![(0.0, duration)],
-        });
-        whole.or_else(|| self.outcome())
+        if is_whole {
+            Outcome::of(vec![(0.0, duration)])
+        } else {
+            self.outcome()
+        }
     }
 }
 
@@ -406,6 +406,16 @@ const AT_END: f64 = 0.02;
 const BEFORE_JOINT: f64 = 3.0;
 
 impl Outcome {
+    /// The pieces between these seconds, in this order; `None` without one.
+    pub(in crate::video::ui) fn of(kept: Vec<(f64, f64)>) -> Option<Self> {
+        (!kept.is_empty()).then_some(Self { kept })
+    }
+
+    /// Where its pieces start and end in this video, in their order.
+    pub(in crate::video::ui) fn pieces(&self) -> &[(f64, f64)] {
+        &self.kept
+    }
+
     pub(in crate::video::ui) fn seconds(&self) -> f64 {
         self.kept.iter().map(|(start, end)| end - start).sum()
     }

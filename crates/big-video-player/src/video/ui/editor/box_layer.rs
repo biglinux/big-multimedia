@@ -290,6 +290,11 @@ impl BoxLayer {
     pub(super) fn take_in(&self, videos: Vec<gtk::Widget>) {
         let before = self.imp().videos.replace(videos.clone());
         for gone in before.iter().filter(|video| !videos.contains(video)) {
+            let shows_it = |shown: &Shown| matches!(&shown.face, Face::Video(of) if of == gone);
+            self.imp()
+                .boxes
+                .borrow_mut()
+                .retain(|shown| !shows_it(shown));
             gone.unparent();
         }
         for new in videos.iter().filter(|video| !before.contains(video)) {
@@ -580,6 +585,24 @@ mod tests {
         to.iter()
             .zip(expected)
             .all(|(to, so)| (to - so).abs() < 1e-9)
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn a_video_leaves_with_its_box() {
+        gtk::init().expect("GTK");
+        let layer = BoxLayer::new(|_| {});
+        let video = gtk::Label::new(None).upcast::<gtk::Widget>();
+        let shown = Shown {
+            place: 0,
+            part: [0.0, 0.0, 1.0, 1.0],
+            face: Face::Video(video.clone()),
+        };
+        layer.take_in(vec![video.clone()]);
+        layer.show(vec![shown], None);
+        layer.take_in(Vec::new());
+        assert!(video.parent().is_none());
+        assert!(layer.boxes().is_empty());
     }
 
     #[test]

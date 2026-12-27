@@ -7,6 +7,7 @@ use big_media_convert::Music;
 use super::Input;
 use super::cards::Cards;
 use super::music::SongBar;
+use super::near::Near;
 use super::transport::Transport;
 use crate::i18n::i18n;
 
@@ -14,6 +15,8 @@ pub(super) struct Bottom {
     pub(super) root: gtk::Box,
     pub(super) transport: Transport,
     pub(super) cards: Cards,
+    /// In place of the cards, where a person looks from nearer.
+    pub(super) near: Near,
     song: SongBar,
     film: gtk::Box,
     parts: gtk::Box,
@@ -35,6 +38,16 @@ impl Bottom {
         let film = vertical();
         film.append(&transport.root);
         film.append(&cards.root);
+        let near = Near::new(input);
+        film.append(&near.root);
+        let look = &transport.look_closer;
+        look.bind_property("active", &near.root, "visible")
+            .sync_create()
+            .build();
+        look.bind_property("active", &cards.root, "visible")
+            .invert_boolean()
+            .sync_create()
+            .build();
         let song = SongBar::new(input);
         film.append(&song.root);
         let title = gtk::Label::builder()
@@ -64,6 +77,7 @@ impl Bottom {
             root,
             transport,
             cards,
+            near,
             song,
             film,
             parts,
@@ -71,6 +85,24 @@ impl Bottom {
             title,
             done,
         }
+    }
+
+    /// Whether the row is seen from nearer.
+    pub(super) fn is_near(&self) -> bool {
+        self.transport.look_closer.is_active()
+    }
+
+    /// Put the keyboard on the row.
+    pub(super) fn focus(&self) {
+        if self.is_near() {
+            self.near.timeline.grab_focus();
+        } else {
+            self.cards.focus();
+        }
+    }
+
+    pub(super) fn has_focus(&self) -> bool {
+        self.cards.has_focus() || self.near.timeline.has_focus()
     }
 
     /// Show under the row the song that is heard through all of it.
@@ -82,7 +114,7 @@ impl Bottom {
     /// where `is_film`.
     pub(super) fn show(&self, name: &str, is_film: bool, is_marking: bool) {
         let shows_parts = is_marking || !is_film;
-        let had_focus = shows_parts && self.cards.has_focus();
+        let had_focus = shows_parts && self.has_focus();
         self.film.set_visible(!shows_parts);
         self.parts.set_visible(shows_parts);
         self.head.set_visible(is_film);

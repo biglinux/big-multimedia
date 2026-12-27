@@ -10,7 +10,7 @@ const UNKNOWN_FPS: f64 = 25.0;
 
 /// `secs` as `M:SS.t` or `H:MM:SS.t`, rounded to the tenth, with the decimal
 /// separator of the interface language.
-pub(in super::super) fn clock_text(secs: f64) -> String {
+pub(in crate::video::ui) fn clock_text(secs: f64) -> String {
     let tenths = if secs.is_finite() {
         (secs.max(0.0) * 10.0).round() as u64
     } else {

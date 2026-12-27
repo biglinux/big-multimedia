@@ -21,6 +21,7 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::{MpvBackend, TargetSource};
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::marks::{GoOn, Marks};
+use crate::video::ui::video_shell::cutting::pictures::Changed;
 use crate::video::ui::video_shell::dialogs::video_still;
 use crate::video::ui::video_shell::playback::toggle_play;
 
@@ -78,6 +79,7 @@ impl Editor {
     pub(super) fn put_clip_away(&mut self) {
         self.leave_tool();
         self.chosen = None;
+        self.choosing = None;
         self.grasped = None;
         self.is_loaded = false;
         self.is_ended = false;
@@ -95,6 +97,7 @@ impl Editor {
     pub(super) fn films_over(&mut self) {
         self.put_clip_away();
         self.film = Film::default();
+        self.bottom.near.timeline.start_over();
         self.reported = None;
         self.news = NO_NEWS;
         self.parts.title.set_subtitle("");
@@ -263,7 +266,12 @@ impl Editor {
         } else {
             0.0
         };
-        self.bottom.cards.show_time(place, share);
+        if self.bottom.is_near() {
+            let timeline = &self.bottom.near.timeline;
+            timeline.set_position(self.second(), self.is_playing);
+        } else {
+            self.bottom.cards.show_time(place, share);
+        }
     }
 
     /// Follow a photo, which mpv has no time for.
@@ -396,7 +404,7 @@ impl Editor {
         self.show_paused();
         self.show_bottom();
         if !is_marking {
-            self.bottom.cards.focus();
+            self.bottom.focus();
         }
         self.show_film();
     }
@@ -418,6 +426,15 @@ impl Editor {
             self.marking.show(position);
             self.fit_tray();
         }
+        self.show_strip();
+    }
+
+    /// Have the pictures of the tray as the open clip was changed.
+    pub(super) fn show_strip(&self) {
+        let source = self.film.open().source.as_ref();
+        let edits = self.marking.marks.edits();
+        let changed = source.map(|source| Changed::by(&edits, source.size()));
+        self.marking.tray.show_changed(changed);
     }
 
     /// Show what the video is called, by the person or as the first of its files.
@@ -485,6 +502,7 @@ impl Editor {
             })
             .collect();
         self.bottom.cards.show(&views, place, shape);
+        self.show_timeline();
         self.bottom.show_song(self.film.music());
         self.show_time();
     }
@@ -574,7 +592,7 @@ impl Editor {
             return;
         }
         let open = self.film.place();
-        let had_focus = self.bottom.cards.has_focus();
+        let had_focus = self.bottom.has_focus();
         self.film.remove(place, &mut self.marking.marks);
         if place == open {
             let place = place.min(self.film.len() - 1);
@@ -582,7 +600,7 @@ impl Editor {
         }
         self.arranged();
         if had_focus {
-            self.bottom.cards.focus();
+            self.bottom.focus();
         }
     }
 

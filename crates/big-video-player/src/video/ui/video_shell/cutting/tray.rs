@@ -17,6 +17,7 @@ use super::closer::{Closer, CloserView};
 use super::edge_control::EdgeStep;
 use super::marks::{Marks, Outcome};
 use super::parts::{Edge, PartsMode};
+use super::pictures::Changed;
 use super::reel::{Reel, ReelView};
 use super::time_entry::{TIME_CHARS, TimeEntry};
 use crate::i18n::{i18n, ni18n};
@@ -328,6 +329,12 @@ impl Tray {
         for play in [&self.marking.play, &self.watching.play] {
             set_play_pause(play, paused, &i18n("Play"), &i18n("Pause"));
         }
+    }
+
+    /// Show the pictures of the video as it was changed.
+    pub(in crate::video::ui) fn show_changed(&self, changed: Option<Changed>) {
+        self.reel.show_changed(changed);
+        self.closer.show_changed(changed);
     }
 
     /// The button of the next step.

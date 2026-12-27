@@ -25,6 +25,8 @@ pub(super) struct Transport {
     total: gtk::Label,
     mark: gtk::Button,
     shape: ShapeButton,
+    pub(super) look_closer: gtk::ToggleButton,
+    pub(super) closer_word: gtk::Label,
 }
 
 impl Transport {
@@ -76,7 +78,18 @@ impl Transport {
         middle.append(&times);
         middle.append(&mark);
         let shape = ShapeButton::new(false, input);
-        shape.root.set_margin_start(12);
+        let (closer_face, closer_word) = face(
+            &gtk::Image::from_icon_name("zoom-in-symbolic"),
+            &i18n("Look Closer"),
+        );
+        let look_closer = gtk::ToggleButton::builder().child(&closer_face).build();
+        name_control(&look_closer, &i18n("Look Closer"));
+        look_closer.set_tooltip_text(Some(&i18n(
+            "See the photos and videos as wide as they last, with their sound",
+        )));
+        let end = gtk::Box::builder().spacing(8).margin_start(12).build();
+        end.append(&shape.root);
+        end.append(&look_closer);
         let name = i18n("Music");
         let (music, music_word) = named(
             &gtk::Image::from_icon_name("audio-x-generic-symbolic"),
@@ -99,7 +112,7 @@ impl Transport {
         let root = gtk::CenterBox::builder()
             .start_widget(&adding)
             .center_widget(&middle)
-            .end_widget(&shape.root)
+            .end_widget(&end)
             .css_classes(["film-transport"])
             .build();
         let transport = Self {
@@ -112,6 +125,8 @@ impl Transport {
             total,
             mark,
             shape,
+            look_closer,
+            closer_word,
         };
         transport.set_paused(true);
         transport

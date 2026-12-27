@@ -23,6 +23,7 @@ mod in_step;
 mod laid;
 mod layout;
 mod music;
+mod near;
 mod on_top;
 mod pauses;
 mod photo_clock;
@@ -36,10 +37,12 @@ mod shown_times;
 mod side;
 mod sides;
 mod sound_pane;
+mod sounds_read;
 mod start_page;
 mod starting;
 mod taken;
 mod tiles;
+mod timeline;
 mod title_layer;
 mod titles;
 mod transport;
@@ -73,7 +76,7 @@ use self::covers::CoverAct;
 use self::crop::Grip;
 use self::files::{FileRead, Files};
 use self::film::Film;
-use self::laid::Laid;
+use self::laid::{Laid, LaidAct};
 use self::layout::Parts;
 use self::music::Song;
 use self::on_top::{OnTopAct, Stills};
@@ -238,6 +241,9 @@ enum Input {
     /// Have what the tool changed here in the other clips too.
     UseInAll(Tool),
 
+    /// Show the photos and videos along their time, or their cards.
+    LookCloser,
+    Laid(LaidAct),
     Title(TitleAct),
     Cover(CoverAct),
     OnTop(OnTopAct),
@@ -331,6 +337,8 @@ struct Editor {
     /// What has its choices beside the picture, of all that lies over that of
     /// the open clip.
     chosen: Option<Laid>,
+    /// What is chosen once its clip is open.
+    choosing: Option<Laid>,
     /// The cover that follows the hand, and hides nothing until it is let go.
     grasped: Option<usize>,
     stills: Stills,
@@ -410,6 +418,7 @@ impl Component for Editor {
         let start_page = StartPage::new(&input);
         let parts = layout::build(&root, &screen, &side.root, &bottom, &start_page, &input);
         bring_up(&root, &screen, &parts, &settings, &input);
+        remember_closer(&bottom.transport.look_closer, &settings, &input);
         add_actions(&root, &settings, &input);
         give_keys_back(&root);
         follow_keys(&root, &parts.column, &side.root, &settings, &input);
@@ -456,6 +465,7 @@ impl Component for Editor {
             start: Start::File(0.0),
             photo: None,
             chosen: None,
+            choosing: None,
             grasped: None,
             stills: Stills::default(),
             playing: Vec::new(),
@@ -532,6 +542,8 @@ impl Component for Editor {
             | Input::LeaveMusic) => self.change_music(message),
             Input::Reveal => self.reveal(),
             Input::Report => self.report(),
+            Input::LookCloser => self.show_film(),
+            Input::Laid(LaidAct::ChooseIn(clip, laid)) => self.choose_laid_in(clip, laid),
             Input::Cut(CutAction::Undo) | Input::Undo => self.step_back(Film::undo),
             Input::Cut(CutAction::Redo) | Input::Redo => self.step_back(Film::redo),
             Input::Cut(action) => self.cut(action),
@@ -550,6 +562,7 @@ impl Component for Editor {
                 }
             }
             Input::Pauses(act) => self.act_on_pauses(act),
+            Input::Laid(act) => self.change_laid(act),
             Input::Title(act) => self.change_title(act),
             Input::Cover(act) => self.change_cover(act),
             Input::OnTop(act) => self.change_on_top(act),
@@ -674,6 +687,13 @@ impl Editor {
         if self.film.len() == 0 {
             return;
         }
+        let path = big_media_engines::url::path_text(&self.film.open().path);
+        let tracks = mpv.get_track_list();
+        // Told of the clip before, while mpv opens this one: its length, by which
+        // its parts are taken, is not known yet.
+        if mpv.get_current_file().as_deref() != Some(&*path) || tracks.is_empty() {
+            return;
+        }
         self.parts.notice.withdraw(&unplayable_text());
         let duration = mpv.get_duration();
         let is_known = duration.is_finite() && !self.film.is_photo(self.film.place());
@@ -681,7 +701,6 @@ impl Editor {
         self.marking.marks = self.film.take_marks(duration);
         self.is_loaded = true;
         if duration > 0.0 {
-            let tracks = mpv.get_track_list();
             let sound = SoundSource::playing(&self.film.open().path, &tracks);
             self.pauses.turn_to(sound);
         }
@@ -689,6 +708,9 @@ impl Editor {
         self.show_film();
         self.begin(mpv);
         self.video_changed(mpv);
+        if let Some(laid) = self.choosing.take() {
+            self.choose_laid(laid);
+        }
         self.show_steps();
     }
 
@@ -1089,6 +1111,7 @@ impl Editor {
             };
         }
         self.picture.show(shown, &mpv);
+        self.show_strip();
         self.side.show(&edits, seen);
         self.side.show_in_all(&edits, |change| {
             self.film.is_in_all(&self.marking.marks, change)
@@ -1251,6 +1274,20 @@ fn bring_up(
         if let Some(mpv) = playing.borrow().as_ref() {
             mpv.shutdown_audio();
         }
+    });
+}
+
+/// Keep whether the row is seen from nearer from one video to the next.
+fn remember_closer(
+    look_closer: &gtk::ToggleButton,
+    settings: &Settings,
+    input: &relm4::Sender<Input>,
+) {
+    look_closer.set_active(settings.get_bool(keys::EDITOR_LOOKS_CLOSER));
+    let (settings, input) = (settings.clone(), input.clone());
+    look_closer.connect_toggled(move |look_closer| {
+        let _ = settings.put_bool(keys::EDITOR_LOOKS_CLOSER, look_closer.is_active());
+        let _ = input.send(Input::LookCloser);
     });
 }
 
@@ -1423,7 +1460,8 @@ mod tests {
     use relm4::{ComponentController, Controller};
     use serde_json::json;
 
-    use super::box_layer::{Face, Handled};
+    use super::box_layer::{Face, Handled, Shown};
+    use super::laid::Grasp;
     use super::on_top::Size;
     use super::title_layer::Touched;
     use super::*;
@@ -1775,7 +1813,7 @@ mod tests {
         );
 
         // Chosen from the list, it is gone to.
-        act(TitleAct::Choose(0));
+        window.emit(Input::Laid(LaidAct::Choose(Laid::Title(0))));
         wait("the first", || seen() == [0]);
         act(TitleAct::Touch(Touched::Moved(0, (0.25, 0.75))));
         wait("moved", || titles()[0].center == (0.25, 0.75));
@@ -1956,7 +1994,7 @@ mod tests {
         window.emit(Input::Undo);
         window.emit(Input::Undo);
         wait("two steps back", || is_at(1.0));
-        act(OnTopAct::Choose(0));
+        window.emit(Input::Laid(LaidAct::Choose(Laid::OnTop(0))));
         act(OnTopAct::Remove);
         wait("none", || {
             on_top().is_empty() && window.model().playing.is_empty()
@@ -2111,6 +2149,106 @@ mod tests {
         }
         wait("one video", || taken.borrow().joined.is_none());
         wait("its tray", || window.model().marking.is_open());
+        goes_with_all_it_has(window, &over, mpv);
+    }
+
+    /// What lies over any of the videos is there, is chosen from any of them and
+    /// is brought to when it shows.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn videos_are_seen_from_nearer() {
+        let folder = tempfile::tempdir().expect("folder");
+        let files = ["first.mkv", "later.mkv"].map(|name| folder.path().join(name));
+        video(&files[0]);
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-i"])
+            .arg(&files[0])
+            .args(["-t", "1", "-c", "copy"])
+            .arg(&files[1])
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+        let (window, taken, over) = edit(files[0].clone());
+        let mpv = window.model().mpv().expect("mpv");
+        window.emit(Input::OnTop(OnTopAct::AddFile(files[1].clone())));
+        let boxes = || window.model().parts.on_top.boxes();
+        let is_video = |shown: &Shown| matches!(shown.face, Face::Video(_));
+        wait("a video on top", || boxes().iter().any(is_video));
+        window.emit(Input::Add(vec![files[1].clone()]));
+        wait("a film", || window.model().shows_cards());
+
+        let is_near = || window.model().bottom.near.root.is_mapped();
+        assert!(!is_near());
+        let look_closer = |is_on: bool| {
+            let model = window.model();
+            model.bottom.transport.look_closer.set_active(is_on);
+        };
+        look_closer(true);
+        wait("the row", is_near);
+        let is_at = |place: usize| {
+            let model = window.model();
+            model.is_loaded && model.film.place() == place
+        };
+        let ids = [0, 1].map(|place| window.model().film.clip(place).id);
+        window.emit(Input::ChooseClip(ids[1], None));
+        // As when mpv tells of the first one too late.
+        window.emit(Input::Player(PlayerEvent::FileLoaded(String::new())));
+        wait("the second", || window.model().film.place() == 1);
+        wait("its picture", || is_at(1));
+        let duration = window.model().marking.marks.duration();
+        assert!((duration - 1.0).abs() < 0.1, "{duration}");
+        window.emit(Input::Title(TitleAct::Add));
+        window.emit(Input::Title(TitleAct::Text("Natal".to_owned())));
+        let names = || -> Vec<String> {
+            descendants(&window.model().bottom.near.timeline)
+                .filter_map(|widget| widget.downcast::<gtk::Label>().ok())
+                .map(|name| name.label().into())
+                .collect()
+        };
+        wait("all names", || {
+            let names = names();
+            names.len() == 4 && names.contains(&"Natal".to_owned())
+        });
+
+        window.emit(Input::Laid(LaidAct::ChooseIn(ids[0], Laid::OnTop(0))));
+        wait("that of the first", || {
+            is_at(0) && window.model().chosen == Some(Laid::OnTop(0))
+        });
+        window.emit(Input::Laid(LaidAct::ChooseIn(ids[1], Laid::Title(0))));
+        wait("the title", || {
+            is_at(1) && window.model().chosen == Some(Laid::Title(0))
+        });
+        let shown = || {
+            let taken = taken.borrow();
+            taken.joined.as_ref().map(|joined| {
+                let shown = joined.then[0].edits.titles[0].shown;
+                (shown.start, shown.stop)
+            })
+        };
+        // The second video begins at 2 seconds of the film.
+        for (grasp, told, expected) in [
+            (Grasp::Stop, 2.8, (0.0, 0.8)),
+            (Grasp::Start, 2.3, (0.3, 0.8)),
+            (Grasp::All, 9.0, (0.5, 1.0)),
+        ] {
+            window.emit(Input::Laid(LaidAct::Time(grasp, told)));
+            wait("its time", || {
+                shown().is_some_and(|(start, stop)| {
+                    (start - expected.0).abs() < 0.05 && (stop - expected.1).abs() < 0.05
+                })
+            });
+        }
+        look_closer(false);
+        wait("the cards", || !is_near());
+        // A test beside this one may hold the file of the settings, and the
+        // window waits for what was not written.
+        wait("the choice written", || {
+            let is_written = !Settings::any_unsaved();
+            if !is_written {
+                let _ = Settings::for_video().request_flush();
+            }
+            is_written
+        });
         goes_with_all_it_has(window, &over, mpv);
     }
 

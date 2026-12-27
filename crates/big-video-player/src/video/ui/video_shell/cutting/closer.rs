@@ -15,7 +15,7 @@ use gtk::{gdk, glib, graphene};
 use super::CutAction;
 use super::edge_control::{describe, follow_keys};
 use super::parts::Edge;
-use super::pictures::{Pictures, Stretch};
+use super::pictures::{Changed, Pictures, Stretch};
 use super::stripes;
 use crate::player::mpv_backend::{TrackMetadata, TrackStream};
 use big_media_components::time::playback_time;
@@ -238,6 +238,13 @@ impl Closer {
         if *imp.sound.source.borrow() != sound {
             imp.sound.source.replace(sound);
             imp.sound.read.take();
+        }
+    }
+
+    pub(super) fn show_changed(&self, changed: Option<Changed>) {
+        if self.imp().pictures.show_changed(changed) {
+            self.queue_allocate();
+            self.queue_draw();
         }
     }
 

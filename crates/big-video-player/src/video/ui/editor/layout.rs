@@ -268,7 +268,9 @@ impl Header {
             .bidirectional()
             .sync_create()
             .build();
-        let title = adw::WindowTitle::new("", "");
+        let title = adw::WindowTitle::builder()
+            .css_classes(["two-lines"])
+            .build();
         let bar = header_bar(
             adw::HeaderBar::builder()
                 .decoration_layout(":minimize,maximize,close")
@@ -312,14 +314,20 @@ impl Header {
             breakpoint.add_setter(&self.add_name, "visible", Some(&false.to_value()));
             breakpoint
         };
-        big_gtk_kit::breakpoint::add(root, under(1100.0));
+        let medium = under(1100.0);
+        medium.add_setter(&transport.closer_word, "visible", Some(&false.to_value()));
+        big_gtk_kit::breakpoint::add(root, medium);
         // The last one that applies is in force, alone.
         let folded = |width| {
             let narrow = under(width);
             narrow.add_setter(&self.undo_name, "visible", Some(&false.to_value()));
             narrow.add_setter(&self.finish.long, "visible", Some(&false.to_value()));
             narrow.add_setter(&self.finish.short, "visible", Some(&true.to_value()));
-            for word in &transport.adding_words {
+            for word in transport
+                .adding_words
+                .iter()
+                .chain([&transport.closer_word])
+            {
                 narrow.add_setter(word, "visible", Some(&false.to_value()));
             }
             narrow

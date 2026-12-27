@@ -113,6 +113,7 @@ crates/big-video-player/src/video/ui/editor/exact_place.rs
 crates/big-video-player/src/video/ui/editor/laid.rs
 crates/big-video-player/src/video/ui/editor/layout.rs
 crates/big-video-player/src/video/ui/editor/music.rs
+crates/big-video-player/src/video/ui/editor/near.rs
 crates/big-video-player/src/video/ui/editor/on_top.rs
 crates/big-video-player/src/video/ui/editor/pauses.rs
 crates/big-video-player/src/video/ui/editor/pick_dialog.rs
@@ -125,6 +126,7 @@ crates/big-video-player/src/video/ui/editor/sound_pane.rs
 crates/big-video-player/src/video/ui/editor/start_page.rs
 crates/big-video-player/src/video/ui/editor/starting.rs
 crates/big-video-player/src/video/ui/editor/tiles.rs
+crates/big-video-player/src/video/ui/editor/timeline.rs
 crates/big-video-player/src/video/ui/editor/titles.rs
 crates/big-video-player/src/video/ui/editor/transport.rs
 crates/big-video-player/src/video/ui/filters/groups_shader.rs

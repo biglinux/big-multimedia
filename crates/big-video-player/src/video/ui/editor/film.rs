@@ -8,7 +8,7 @@ use std::sync::Arc;
 use big_media_convert::{Cut, Fill, Music, VideoSource};
 use big_video_converter::{Edited, Edits, Joined, JoinedClip, Shape, changed_size};
 
-use crate::video::ui::video_shell::cutting::marks::Marks;
+use crate::video::ui::video_shell::cutting::marks::{Marks, Outcome};
 
 /// How long a photo is shown before a person says so, in seconds.
 pub(super) const USUAL_SECONDS: f64 = 5.0;
@@ -162,6 +162,13 @@ impl Film {
         self.clip(place).name()
     }
 
+    /// That without what tells the kind of file.
+    pub(super) fn short_name(&self, place: usize) -> String {
+        let path = &self.clip(place).path;
+        let stem = path.file_stem().unwrap_or(path.as_os_str());
+        stem.to_string_lossy().into_owned()
+    }
+
     /// The clip that is open.
     pub(super) fn open(&self) -> &Clip {
         &self.clips[self.open]
@@ -248,16 +255,29 @@ impl Film {
         if self.is_photo(place) {
             return seconds;
         }
+        self.left(clip, out).map_or(0.0, |left| left.seconds())
+    }
+
+    /// What is left of the video at `place`; `None` for a photo, and where
+    /// nothing is left or its length is not known.
+    pub(super) fn left_of(&self, place: usize, out: &Marks) -> Option<Outcome> {
+        let clip = self.now.places[place].clip;
+        let left = (!self.is_photo(place)).then(|| self.left(clip, out));
+        left.flatten()
+    }
+
+    fn left(&self, clip: usize, out: &Marks) -> Option<Outcome> {
         if let Some(marks) = self.marks(clip, out) {
-            return marks.left().map_or(0.0, |left| left.seconds());
+            return marks.left();
         }
         let clip = &self.clips[clip];
         let cuts = &clip.edits.cuts;
         if cuts.is_empty() {
             let source = clip.source.as_ref();
-            return source.and_then(|source| source.seconds()).unwrap_or(0.0);
+            let seconds = source.and_then(|source| source.seconds())?;
+            return Outcome::of(vec![(0.0, seconds)]);
         }
-        cuts.iter().map(|cut| cut.stop - cut.start).sum()
+        Outcome::of(cuts.iter().map(|cut| (cut.start, cut.stop)).collect())
     }
 
     /// The seconds before the clip at `place`; those of all before the one

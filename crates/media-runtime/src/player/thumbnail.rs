@@ -254,8 +254,8 @@ impl StripFrame {
 }
 
 struct StripRequest {
-    file: String,
-    times: Vec<f64>,
+    /// Files and the seconds asked of them.
+    wanted: Vec<(String, f64)>,
     exact: bool,
 }
 
@@ -285,22 +285,25 @@ impl StripFrames {
 
     /// Decode the key frame of `file` before each of `times`, in order.
     pub fn request(&self, file: &str, times: Vec<f64>) {
-        self.ask(file, times, false);
+        self.request_of_several(of_one(file, times), false);
     }
 
     /// As [`Self::request`], then each of `times` again at its own frame,
     /// which takes decoding every frame since the key frame.
     pub fn request_exact(&self, file: &str, times: Vec<f64>) {
-        self.ask(file, times, true);
+        self.request_of_several(of_one(file, times), true);
     }
 
-    fn ask(&self, file: &str, times: Vec<f64>, exact: bool) {
-        let _ = self.sender.force_send(StripRequest {
-            file: file.to_owned(),
-            times,
-            exact,
-        });
+    /// As [`Self::request`], or as [`Self::request_exact`] where `exact`, of
+    /// files named one by one with the time.
+    pub fn request_of_several(&self, wanted: Vec<(String, f64)>, exact: bool) {
+        let _ = self.sender.force_send(StripRequest { wanted, exact });
     }
+}
+
+fn of_one(file: &str, times: Vec<f64>) -> Vec<(String, f64)> {
+    let times = times.into_iter();
+    times.map(|time| (file.to_owned(), time)).collect()
 }
 
 impl Drop for StripFrames {
@@ -328,9 +331,6 @@ fn run_strip_worker(
                 Err(_) => break,
             },
         };
-        let modified =
-            big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(&request.file))
-                .unwrap_or(0);
         let passes: &[bool] = if request.exact {
             &[false, true]
         } else {
@@ -338,8 +338,8 @@ fn run_strip_worker(
         };
         let wanted = passes
             .iter()
-            .flat_map(|&exact| request.times.iter().map(move |&time| (time, exact)));
-        for (time, exact) in wanted {
+            .flat_map(|&exact| request.wanted.iter().map(move |wanted| (wanted, exact)));
+        for (&(ref file, time), exact) in wanted {
             if cancelled.load(Ordering::Relaxed) {
                 return;
             }
@@ -347,8 +347,10 @@ fn run_strip_worker(
                 pending = Some(newer);
                 break;
             }
+            let path = big_media_engines::url::media_path(file);
+            let modified = big_os_kit::file_io::modified_secs(&path).unwrap_or(0);
             let key = (
-                request.file.clone(),
+                file.clone(),
                 modified,
                 (time * 1000.0).round() as i64,
                 exact,
@@ -356,7 +358,7 @@ fn run_strip_worker(
             let pixels = if let Some(pixels) = cache.get(&key) {
                 pixels.clone()
             } else {
-                let spec = strip_frame_spec(&request.file, time, exact);
+                let spec = strip_frame_spec(file, time, exact);
                 let Some(pixels) = decode_frame(&spec, cancelled).and_then(StripPixels::read)
                 else {
                     continue;
@@ -371,7 +373,7 @@ fn run_strip_worker(
                 pixels
             };
             let frame = StripFrame {
-                file: request.file.clone(),
+                file: file.clone(),
                 time,
                 exact,
                 pixels,

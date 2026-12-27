@@ -2,9 +2,11 @@
 //! of it has its choices beside the picture, and when it shows.
 
 use big_media_convert::Cut;
+use big_video_converter::Edits;
 
 use super::Editor;
 use super::clip_pane::LONGEST_PHOTO;
+use super::clips::Start;
 use super::on_top;
 use super::side::LaidRow;
 use crate::i18n::i18n;
@@ -18,6 +20,52 @@ pub(super) enum Laid {
     Title(usize),
     Cover(usize),
     OnTop(usize),
+}
+
+/// What of its time follows the hand.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Grasp {
+    Start,
+    Stop,
+    All,
+}
+
+/// What is done with whatever lies over the picture, of any kind.
+#[derive(Debug)]
+pub(super) enum LaidAct {
+    /// Have its choices beside the picture, and it in sight.
+    Choose(Laid),
+    /// The same, of this clip.
+    ChooseIn(u64, Laid),
+    /// Bring this of the chosen one to this second, as a person is told it.
+    Time(Grasp, f64),
+}
+
+/// All that lies over the picture with `edits`, what it is called and when it
+/// shows, the uppermost first.
+pub(super) fn all_laid(edits: &Edits) -> Vec<(Laid, String, Cut)> {
+    let titles = edits.titles.iter().enumerate();
+    let titles = titles.map(|(place, title)| (Laid::Title(place), title.text.clone(), title.shown));
+    let on_top = edits.on_top.iter().enumerate();
+    let on_top = on_top.map(|(place, one)| (Laid::OnTop(place), on_top::name_of(one), one.shown));
+    let covers = edits.covers.iter().enumerate().map(|(place, cover)| {
+        let name = if cover.is_blur {
+            i18n("Blurred Part")
+        } else {
+            i18n("Covered Part")
+        };
+        (Laid::Cover(place), name, cover.shown)
+    });
+    titles.chain(on_top).chain(covers).collect()
+}
+
+/// When `laid` shows with `edits`, if there is such a one.
+fn time_of(edits: &mut Edits, laid: Laid) -> Option<&mut Cut> {
+    match laid {
+        Laid::Title(place) => edits.titles.get_mut(place).map(|one| &mut one.shown),
+        Laid::Cover(place) => edits.covers.get_mut(place).map(|one| &mut one.shown),
+        Laid::OnTop(place) => edits.on_top.get_mut(place).map(|one| &mut one.shown),
+    }
 }
 
 /// Have `shown` start or end at this second, and last for a while all the same.
@@ -49,30 +97,13 @@ impl Editor {
         self.show_laid();
         let marks = &self.marking.marks;
         let (titles, covers) = (marks.titles(), marks.covers());
-        let title_rows = titles.iter().enumerate().map(|(place, title)| LaidRow {
-            laid: Laid::Title(place),
-            name: title.text.clone(),
-            time: self.told(title.shown),
+        let laid = all_laid(&marks.edits()).into_iter();
+        let rows = laid.map(|(laid, name, shown)| LaidRow {
+            laid,
+            name,
+            time: self.told(shown),
         });
-        let cover_rows = covers.iter().enumerate().map(|(place, cover)| LaidRow {
-            laid: Laid::Cover(place),
-            name: if cover.is_blur {
-                i18n("Blurred Part")
-            } else {
-                i18n("Covered Part")
-            },
-            time: self.told(cover.shown),
-        });
-        let on_top_rows = marks
-            .on_top()
-            .iter()
-            .enumerate()
-            .map(|(place, one)| LaidRow {
-                laid: Laid::OnTop(place),
-                name: on_top::name_of(one),
-                time: self.told(one.shown),
-            });
-        let rows = title_rows.chain(on_top_rows).chain(cover_rows).collect();
+        let rows = rows.collect();
         match self.chosen {
             Some(Laid::Title(place)) => {
                 let title = &titles[place];
@@ -87,6 +118,68 @@ impl Editor {
         }
         self.side.show_laid(rows);
         self.side.show_chosen(self.chosen);
+        self.show_timeline();
+    }
+
+    pub(super) fn change_laid(&mut self, act: LaidAct) {
+        match act {
+            LaidAct::Choose(laid) => {
+                self.finish_rows();
+                self.choose_laid(laid);
+                if let Some(shown) = time_of(&mut self.marking.marks.edits(), laid) {
+                    self.go_to_shown(*shown);
+                }
+            }
+            LaidAct::ChooseIn(clip, laid) => self.choose_laid_in(clip, laid),
+            LaidAct::Time(grasp, told) => self.time_laid(grasp, told),
+        }
+    }
+
+    /// Open the clip first where another one is.
+    pub(super) fn choose_laid_in(&mut self, clip: u64, laid: Laid) {
+        let Some(place) = self.film.find(clip) else {
+            return;
+        };
+        if place == self.film.place() && self.is_loaded {
+            self.change_laid(LaidAct::Choose(laid));
+            return;
+        }
+        let mut edits = self.film.edits(place, &self.marking.marks);
+        let start = time_of(&mut edits, laid).map_or(0.0, |shown| shown.start);
+        self.turn_to(place, Start::File(start));
+        self.choosing = Some(laid);
+    }
+
+    fn time_laid(&mut self, grasp: Grasp, second: f64) {
+        let Some(laid) = self.chosen else {
+            return;
+        };
+        let mut edits = self.marking.marks.edits();
+        let Some(shown) = time_of(&mut edits, laid) else {
+            return;
+        };
+        match grasp {
+            Grasp::Start => set_start(shown, self.untold(second)),
+            Grasp::Stop => set_stop(shown, self.untold(second)),
+            Grasp::All => {
+                let (from, until) = self.told(*shown);
+                let place = self.film.place();
+                let first = self.film.seconds_before(place, &self.marking.marks);
+                let last = first + self.film.seconds(place, &self.marking.marks);
+                let start = second.min(last - (until - from)).max(first);
+                *shown = Cut {
+                    start: self.untold(start),
+                    stop: self.untold(start + until - from),
+                };
+            }
+        }
+        let shown = *shown;
+        self.marking.marks.edit(Some("laid-time"), |edits| {
+            if let Some(time) = time_of(edits, laid) {
+                *time = shown;
+            }
+        });
+        self.show_edits();
     }
 
     /// Put the choices of `laid` beside the picture.
@@ -136,16 +229,22 @@ impl Editor {
     /// The ends of `shown` as a person is told them: seconds of the whole video,
     /// where it has several clips.
     pub(super) fn told(&self, shown: Cut) -> (f64, f64) {
-        if !self.is_film() {
-            return (shown.start, shown.stop);
+        if self.is_film() {
+            self.told_in(self.film.place(), shown)
+        } else {
+            (shown.start, shown.stop)
         }
+    }
+
+    /// The seconds of the whole video in which `shown`, of the clip at `place`,
+    /// is.
+    pub(super) fn told_in(&self, place: usize, shown: Cut) -> (f64, f64) {
         let marks = &self.marking.marks;
-        let place = self.film.place();
         let (before, seconds) = (
             self.film.seconds_before(place, marks),
             self.film.seconds(place, marks),
         );
-        let left = marks.left().filter(|_| self.photo.is_none());
+        let left = self.film.left_of(place, marks);
         let told = |second: f64| {
             let second = left.as_ref().map_or(second, |left| left.elapsed(second));
             before + second.min(seconds)

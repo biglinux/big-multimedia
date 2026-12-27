@@ -669,7 +669,7 @@ impl Settings {
     /// Keys [`Self::reset_to_defaults`] leaves as they are: what the person
     /// collected, where they left off, how they laid out the library, and the
     /// live levels of the player's own controls, none of them a preference.
-    pub const KEPT_ON_RESTORE: [&'static str; 19] = [
+    pub const KEPT_ON_RESTORE: [&'static str; 20] = [
         keys::VIDEO_LIBRARY_FOLDERS.0,
         keys::CUSTOM_KEYBINDINGS.0,
         keys::VOLUME.0,
@@ -677,6 +677,7 @@ impl Settings {
         keys::PLAYLIST_SHUFFLE.0,
         keys::PLAYLIST_LAST_FOLDER.0,
         keys::PLAYLIST_REORDER_HINT_SEEN.0,
+        keys::EDITOR_LOOKS_CLOSER.0,
         keys::FILES_LAST_DIR.0,
         keys::NOISE_STRENGTH.0,
         keys::NOISE_MODEL.0,

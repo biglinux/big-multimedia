@@ -178,6 +178,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `playlist-reorder-hint-seen` | bool | `false` | The one-time "drag to reorder" line was closed. |
 | `playlist-column-widths` | string | empty |  |
 | `video-library-folders` | string | empty | A JSON list; empty means Videos, Downloads and the home folder. |
+| `editor-looks-closer` | bool | `false` | The editor shows the photos and videos along their time instead of on cards. |
 | `files-last-dir` | string | empty |  |
 | `library-grouping` | string | empty |  |
 | `radio-api-servers` | string | `de2.api.radio-browser.info,nl1.api.radio-browser.info,at1.api.radio-browser.info,de1.api.radio-browser.info` | Comma-separated Radio Browser hosts; empty finds them through DNS. |

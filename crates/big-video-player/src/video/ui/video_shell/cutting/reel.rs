@@ -14,7 +14,7 @@ use gtk::{gdk, glib, graphene};
 use super::CutAction;
 use super::edge_control::{describe, follow_keys};
 use super::parts::Edge;
-use super::pictures::{Pictures, Stretch};
+use super::pictures::{Changed, Pictures, Stretch};
 use super::stripes;
 use crate::i18n::i18n;
 
@@ -259,6 +259,13 @@ impl Reel {
             }
         });
         self.queue_allocate();
+    }
+
+    pub(super) fn show_changed(&self, changed: Option<Changed>) {
+        if self.imp().pictures.show_changed(changed) {
+            self.queue_allocate();
+            self.queue_draw();
+        }
     }
 
     pub(super) fn show_view(&self, view: ReelView) {

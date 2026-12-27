@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 17:58-0300\n"
+"POT-Creation-Date: 2026-12-27 18:27-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6018,6 +6018,18 @@ msgstr "Este arquivo não tem som."
 msgid "The music “{file}” cannot be read. Choose another, or remove it."
 msgstr "Não foi possível ler a música “{file}”. Escolha outra ou remova-a."
 
+#: crates/big-video-player/src/video/ui/editor/near.rs
+msgid "How near"
+msgstr "Quanto de perto"
+
+#: crates/big-video-player/src/video/ui/editor/near.rs
+msgid "Zoom Out"
+msgstr "Afastar"
+
+#: crates/big-video-player/src/video/ui/editor/near.rs
+msgid "Zoom In"
+msgstr "Aproximar"
+
 #: crates/big-video-player/src/video/ui/editor/on_top.rs
 msgid "In a Corner"
 msgstr "Num canto"
@@ -6476,6 +6488,10 @@ msgstr "Suas fotos e seus vídeos ficam onde estão."
 msgid "Video, {length}"
 msgstr "Vídeo, {length}"
 
+#: crates/big-video-player/src/video/ui/editor/timeline.rs
+msgid "Photos and videos along their time"
+msgstr "Fotos e vídeos ao longo do tempo"
+
 #: crates/big-video-player/src/video/ui/editor/titles.rs
 msgid "Drag the text on the picture"
 msgstr "Arraste o texto na imagem"
@@ -6529,6 +6545,15 @@ msgstr "Seu texto"
 #: crates/big-video-player/src/video/ui/editor/transport.rs
 msgid "Choose the parts that stay or that leave"
 msgstr "Escolha as partes que ficam ou que saem"
+
+#: crates/big-video-player/src/video/ui/editor/transport.rs
+msgid "Look Closer"
+msgstr "Ver mais de perto"
+
+#: crates/big-video-player/src/video/ui/editor/transport.rs
+msgid "See the photos and videos as wide as they last, with their sound"
+msgstr ""
+"Mostra cada foto e vídeo com a largura do tempo que dura, junto com o som"
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
 msgid "Choose a song for all of the video"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 17:58-0300\n"
+"POT-Creation-Date: 2026-12-27 18:27-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5750,6 +5750,18 @@ msgstr ""
 msgid "The music “{file}” cannot be read. Choose another, or remove it."
 msgstr ""
 
+#: crates/big-video-player/src/video/ui/editor/near.rs
+msgid "How near"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/near.rs
+msgid "Zoom Out"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/near.rs
+msgid "Zoom In"
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/editor/on_top.rs
 msgid "In a Corner"
 msgstr ""
@@ -6206,6 +6218,10 @@ msgstr ""
 msgid "Video, {length}"
 msgstr ""
 
+#: crates/big-video-player/src/video/ui/editor/timeline.rs
+msgid "Photos and videos along their time"
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/editor/titles.rs
 msgid "Drag the text on the picture"
 msgstr ""
@@ -6258,6 +6274,14 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
 msgid "Choose the parts that stay or that leave"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/transport.rs
+msgid "Look Closer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/transport.rs
+msgid "See the photos and videos as wide as they last, with their sound"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs

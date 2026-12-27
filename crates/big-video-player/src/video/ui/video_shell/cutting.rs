@@ -11,14 +11,14 @@ use std::rc::Rc;
 use big_media_convert::VideoCut;
 use gtk::prelude::*;
 
-mod clock;
+pub(in crate::video::ui) mod clock;
 pub(in crate::video::ui) mod closer;
 mod edge_control;
 mod header;
 pub(in crate::video::ui) mod marking;
 pub(in crate::video::ui) mod marks;
 pub(super) mod parts;
-mod pictures;
+pub(in crate::video::ui) mod pictures;
 mod reel;
 mod save_dialog;
 mod saving;

@@ -178,6 +178,10 @@ catalog! {
     /// Videos, Downloads and the home folder.
     VIDEO_LIBRARY_FOLDERS: StringKey("video-library-folders") = "";
 
+    // Editor
+    /// The photos and videos of a video are along their time, not on cards.
+    EDITOR_LOOKS_CLOSER: BoolKey("editor-looks-closer") = "false";
+
     // UI appearance (video); the chrome takes its colors from the video.
     /// The controls over the video: islands apart from the window's edges, or
     /// bars along them.

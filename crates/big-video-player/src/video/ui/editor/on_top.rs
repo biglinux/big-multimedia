@@ -66,8 +66,6 @@ pub(super) enum OnTopAct {
     /// From the player of a video.
     Heard(u64, PlayerEvent),
     AddMark,
-    /// This one, by its place among them.
-    Choose(usize),
     /// On the picture.
     Handle(Handled),
     Size(Size),
@@ -488,13 +486,6 @@ impl Editor {
             OnTopAct::FileRead(path, read) => self.file_read(path, read),
             OnTopAct::Heard(id, event) => self.heard_on_top(id, event),
             OnTopAct::AddMark => self.add_mark(),
-            OnTopAct::Choose(place) => {
-                self.choose_laid(Laid::OnTop(place));
-                let one = self.marking.marks.on_top().get(place);
-                if let Some(shown) = one.map(|one| one.shown) {
-                    self.go_to_shown(shown);
-                }
-            }
             OnTopAct::Handle(Handled::Chosen(place)) => {
                 if chosen != Some(place) {
                     self.choose_laid(Laid::OnTop(place));

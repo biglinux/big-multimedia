@@ -33,8 +33,6 @@ const PLACES: [(&str, f64); 3] = [("top", 0.0), ("middle", 0.5), ("bottom", 1.0)
 pub(super) enum TitleAct {
     /// Put one over what is shown.
     Add,
-    /// This one, by its place among them.
-    Choose(usize),
     /// On the picture.
     Touch(Touched),
     Text(String),
@@ -254,14 +252,6 @@ impl Editor {
                 self.add_title();
                 return;
             }
-            TitleAct::Choose(place) => {
-                self.choose_laid(Laid::Title(place));
-                let title = self.marking.marks.titles().get(place);
-                if let Some(shown) = title.map(|title| title.shown) {
-                    self.go_to_shown(shown);
-                }
-                return;
-            }
             TitleAct::Touch(Touched::Chosen(place)) => {
                 self.choose_laid(Laid::Title(place));
                 return;
@@ -348,7 +338,6 @@ fn change(title: &mut Title, act: TitleAct) {
         TitleAct::Band(has_band) => title.has_band = has_band,
         TitleAct::Touch(Touched::Chosen(_))
         | TitleAct::Add
-        | TitleAct::Choose(_)
         | TitleAct::Remove
         | TitleAct::Leave => {}
     }

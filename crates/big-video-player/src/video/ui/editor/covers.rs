@@ -29,8 +29,6 @@ const WAYS: [(&str, bool); 2] = [("cover", false), ("blur", true)];
 pub(super) enum CoverAct {
     /// Put one over what is shown.
     Add,
-    /// This one, by its place among them.
-    Choose(usize),
     /// On the picture.
     Handle(Handled),
     /// Blur what it hides, or cover it.
@@ -315,13 +313,6 @@ impl Editor {
         let chosen = self.chosen_cover();
         match act {
             CoverAct::Add => self.add_cover(),
-            CoverAct::Choose(place) => {
-                self.choose_laid(Laid::Cover(place));
-                let cover = self.marking.marks.covers().get(place);
-                if let Some(shown) = cover.map(|cover| cover.shown) {
-                    self.go_to_shown(shown);
-                }
-            }
             CoverAct::Handle(Handled::Chosen(place)) => {
                 if chosen != Some(place) {
                     self.choose_laid(Laid::Cover(place));

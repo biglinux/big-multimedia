@@ -14,17 +14,17 @@ use gtk::gdk;
 
 use super::Input;
 use super::clip_pane::{ClipPane, ClipShown};
-use super::covers::{CoverAct, CoverPane};
+use super::covers::CoverPane;
 use super::crop::Seen;
 use super::crop_pane::CropPane;
-use super::laid::Laid;
+use super::laid::{Laid, LaidAct};
 use super::music::{MusicPane, song_name};
-use super::on_top::{OnTopAct, OnTopPane};
+use super::on_top::OnTopPane;
 use super::pauses::Finder;
 use super::put_on_menu;
 use super::shapes::ShapeButton;
 use super::sound_pane::{self, equalizer_text};
-use super::titles::{TitleAct, TitlePane};
+use super::titles::TitlePane;
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::video::ui::filters::convertible_groups;
@@ -382,11 +382,7 @@ impl Side {
             row.set_title_lines(1);
             let (input, laid) = (self.input.clone(), *laid);
             row.connect_activated(move |_| {
-                let _ = input.send(match laid {
-                    Laid::Title(place) => Input::Title(TitleAct::Choose(place)),
-                    Laid::Cover(place) => Input::Cover(CoverAct::Choose(place)),
-                    Laid::OnTop(place) => Input::OnTop(OnTopAct::Choose(place)),
-                });
+                let _ = input.send(Input::Laid(LaidAct::Choose(laid)));
             });
             list.insert(&row, i32::try_from(place).unwrap_or(-1));
         }
