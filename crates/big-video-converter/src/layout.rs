@@ -406,19 +406,7 @@ fn foot(input: &relm4::Sender<Input>) -> Foot {
     told.append(&spare);
 
     let places = gio::Menu::new();
-    let place = gtk::MenuButton::builder()
-        .always_show_arrow(true)
-        .can_shrink(true)
-        .popover(&popover_menu(Some(places.upcast_ref())))
-        .build();
-    place.connect_active_notify({
-        let input = input.clone();
-        move |place| {
-            if place.is_active() {
-                let _ = input.send(Input::ListPlaces);
-            }
-        }
-    });
+    let place = place_button(&places, input);
     let name = i18n("Delete Original Files");
     let removes_originals = named_switch(false, &name);
     removes_originals.set_valign(gtk::Align::Center);
@@ -466,6 +454,24 @@ fn foot(input: &relm4::Sender<Input>) -> Foot {
         removes_originals,
         removal,
     }
+}
+
+/// Says where the new files go and offers `places`, listed again as it opens.
+pub fn place_button(places: &gio::Menu, input: &relm4::Sender<Input>) -> gtk::MenuButton {
+    let place = gtk::MenuButton::builder()
+        .always_show_arrow(true)
+        .can_shrink(true)
+        .popover(&popover_menu(Some(places.upcast_ref())))
+        .build();
+    place.connect_active_notify({
+        let input = input.clone();
+        move |place| {
+            if place.is_active() {
+                let _ = input.send(Input::ListPlaces);
+            }
+        }
+    });
+    place
 }
 
 fn foot_label(classes: &[&str]) -> gtk::Label {

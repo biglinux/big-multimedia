@@ -8,6 +8,10 @@ use relm4::{Component, ComponentController, Controller, Sender};
 
 use crate::shortcuts::Key;
 
+/// In units of text, and in pixels.
+const LEAST_WIDTH: f64 = 440.0;
+const LEAST_HEIGHT: i32 = 480;
+
 type Open<Message> = (glib::WeakRef<adw::ApplicationWindow>, Sender<Message>);
 
 /// Where a converter finds its window while it is open.
@@ -68,6 +72,18 @@ impl<Message: 'static> OnlyWindow<Message> {
         self.0.replace(Some((window.downgrade(), input.clone())));
         (window, input)
     }
+}
+
+/// A window called `title`, never so narrow that what it has is cut off, large
+/// text or not.
+#[must_use]
+pub fn least_window(title: &str) -> adw::ApplicationWindow {
+    let width = adw::LengthUnit::Sp.to_px(LEAST_WIDTH, None);
+    adw::ApplicationWindow::builder()
+        .title(title)
+        .width_request(width.ceil() as i32)
+        .height_request(LEAST_HEIGHT)
+        .build()
 }
 
 /// Let the action `name` of `window` be done, or not.

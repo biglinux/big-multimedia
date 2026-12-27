@@ -66,6 +66,8 @@ pub struct EntryState {
     pub is_forced: bool,
     /// Names it among the edits kept.
     pub kept: Option<u64>,
+    /// What the person called the new video, without an extension.
+    pub name: Option<String>,
     /// What its files hold, in order; none until they were read.
     sources: Vec<Arc<VideoSource>>,
     /// What the choices make of it.
@@ -163,11 +165,27 @@ impl QueueEntry {
 }
 
 impl EntryState {
-    /// The file's name, and how many more there are.
+    /// What the person called it, or the file's name and how many more there are.
     #[must_use]
     pub fn title(&self) -> String {
+        if let Some(name) = &self.name {
+            return name.clone();
+        }
         let more = self.joined.as_ref().map_or(0, |joined| joined.then.len());
         title(&self.path, more)
+    }
+
+    /// What the new video is called without a name of its own.
+    #[must_use]
+    pub fn own_name(&self) -> String {
+        let stem = self.path.file_stem().unwrap_or_default();
+        stem.to_string_lossy().into_owned()
+    }
+
+    /// What the new video is called, without what tells it from other files.
+    #[must_use]
+    pub fn name_or_own(&self) -> String {
+        self.name.clone().unwrap_or_else(|| self.own_name())
     }
 
     /// What the file it begins with holds; `None` until it was read.
@@ -212,6 +230,7 @@ impl EntryState {
     pub fn asked(&self, choices: &Choices) -> VideoEntry {
         let output = self.own.over(choices).output(self.is_forced);
         let mut video = VideoEntry::new(self.path.clone(), output);
+        video.output.name = self.name.as_ref().map(PathBuf::from);
         let edits = &self.edits.clone().unwrap_or(Edits::NONE);
         edits.apply(&mut video.clip);
         if let Some(joined) = &self.joined {
@@ -402,12 +421,36 @@ impl EntryState {
         outlook.seconds.filter(|_| self.has_stretch)
     }
 
+    /// What becomes of it, where it can become what was asked.
+    #[must_use]
+    pub fn outlook(&self) -> Option<&Outlook> {
+        self.outlook.as_ref()
+    }
+
     /// How many subtitles become files.
     #[must_use]
     pub fn subtitle_files(&self) -> usize {
         self.outlook
             .as_ref()
             .map_or(0, |outlook| outlook.subtitle_files)
+    }
+
+    /// About the bytes of the new video and the seconds it takes to make,
+    /// once both can be told.
+    #[must_use]
+    pub fn comes_to(&self) -> Option<(u64, f64)> {
+        let outlook = self.outlook.as_ref()?;
+        let estimate = self.estimate().and_then(|estimate| estimate.as_ref().ok());
+        let bytes = outlook.bytes.or(estimate.map(|estimate| estimate.bytes))?;
+        let has_new_picture = outlook.picture.is_some();
+        Some((
+            bytes,
+            if has_new_picture {
+                estimate?.takes
+            } else {
+                0.0
+            },
+        ))
     }
 
     /// About the size of the new video, where its picture is copied.
@@ -420,6 +463,7 @@ impl EntryState {
 /// `video` without what changes neither the size nor the time of its conversion.
 fn sized(mut video: VideoEntry) -> VideoEntry {
     video.output.folder = None;
+    video.output.name = None;
     video.accepted.clear();
     video
 }
@@ -536,6 +580,7 @@ impl Queue {
                 state.own = left.own;
                 state.is_forced = left.is_forced;
                 state.kept = left.kept;
+                state.name = left.name;
             });
             entry
         });
@@ -651,11 +696,17 @@ impl Queue {
         self.iter().find(|entry| entry.id() == id)
     }
 
-    /// The videos to estimate and how `choices` ask for them, of the first that
-    /// are encoded.
+    /// The videos to estimate and how `choices` ask for them: `awaited`, then
+    /// the first that are encoded.
     #[must_use]
-    pub fn to_estimate(&self, choices: &Choices) -> Vec<(QueueEntry, VideoEntry)> {
-        let encoded = self.iter().filter(|entry| entry.state().is_encoded());
+    pub fn to_estimate(
+        &self,
+        choices: &Choices,
+        awaited: Option<&QueueEntry>,
+    ) -> Vec<(QueueEntry, VideoEntry)> {
+        let others = self.iter().filter(|entry| Some(entry) != awaited);
+        let encoded =
+            (awaited.cloned().into_iter().chain(others)).filter(|entry| entry.state().is_encoded());
         let unknown = encoded
             .take(MOST_ESTIMATED)
             .filter(|entry| entry.state().estimate().is_none());

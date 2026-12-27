@@ -11,6 +11,7 @@ use gtk::gio;
 use super::Input;
 use super::bottom::Bottom;
 use super::crop_frame::CropFrame;
+use super::saving::Finish;
 use super::sides::Sides;
 use super::start_page::StartPage;
 use crate::i18n::i18n;
@@ -26,7 +27,7 @@ pub(super) struct Parts {
     pub(super) title: adw::WindowTitle,
     pub(super) undo: gtk::Button,
     pub(super) redo: gtk::Button,
-    pub(super) finish: gtk::Button,
+    pub(super) finish: Finish,
     pub(super) notice: MediaNotice,
     /// Keeps the shape of the picture.
     pub(super) picture: gtk::AspectFrame,
@@ -136,7 +137,7 @@ struct Header {
     undo: gtk::Button,
     undo_name: gtk::Label,
     redo: gtk::Button,
-    finish: gtk::Button,
+    finish: Finish,
     /// Shows the side where it has no room of its own.
     tools: gtk::ToggleButton,
 }
@@ -158,14 +159,10 @@ impl Header {
         home.set_action_name(Some("win.home"));
         let (undo, undo_name) = named("edit-undo-symbolic", i18n("Undo"));
         let redo = icon_button("edit-redo-symbolic", &i18n("Redo"), &["image-button"]);
-        let finish = gtk::Button::builder()
-            .label(i18n("Finish and Return to the List"))
-            .css_classes(["suggested-action"])
-            .build();
+        let finish = Finish::new(input);
         for (button, act) in [
             (&undo, (|| Input::Undo) as fn() -> Input),
             (&redo, || Input::Redo),
-            (&finish, || Input::Close { shows_list: true }),
         ] {
             let input = input.clone();
             button.connect_clicked(move |_| _ = input.send(act()));
@@ -173,6 +170,7 @@ impl Header {
         let menu = icon_menu_button("open-menu-symbolic", &i18n("Main menu"), &[]);
         menu.set_primary(true);
         let items = gio::Menu::new();
+        items.append(Some(&i18n("Save New Video…")), Some("win.save"));
         items.append(Some(&i18n("Your Edits")), Some("win.home"));
         // One of them, as there are other clips or none.
         for (name, action) in [
@@ -212,7 +210,7 @@ impl Header {
         bar.pack_start(&redo);
         bar.pack_end(&menu);
         bar.pack_end(&tools);
-        bar.pack_end(&finish);
+        bar.pack_end(&finish.button);
         Self {
             bar,
             title,
@@ -251,7 +249,8 @@ impl Header {
             narrow.add_setter(split, "collapsed", Some(&true.to_value()));
             narrow.add_setter(&self.tools, "visible", Some(&true.to_value()));
             narrow.add_setter(&self.undo_name, "visible", Some(&false.to_value()));
-            narrow.add_setter(&self.finish, "label", Some(&i18n("Done").to_value()));
+            narrow.add_setter(&self.finish.long, "visible", Some(&false.to_value()));
+            narrow.add_setter(&self.finish.short, "visible", Some(&true.to_value()));
             narrow
         };
         big_gtk_kit::breakpoint::add(root, folded(820.0));

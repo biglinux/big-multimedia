@@ -1,0 +1,117 @@
+//! What ends the work in the editor: back to the list, or a new video saved
+//! from here, and how far that one is.
+
+use adw::prelude::*;
+use big_gtk_kit::tooltip::name_control;
+use big_video_converter::Saving;
+use gtk::glib;
+
+use super::{Editor, Input};
+use crate::i18n::i18n;
+
+/// The one button in blue. What it says is `short` where the window is narrow.
+pub(super) struct Finish {
+    pub(super) button: gtk::Button,
+    pub(super) long: gtk::Label,
+    pub(super) short: gtk::Label,
+}
+
+impl Finish {
+    pub(super) fn new(input: &relm4::Sender<Input>) -> Self {
+        let word = |is_shown| {
+            gtk::Label::builder()
+                .css_classes(["numeric"])
+                .visible(is_shown)
+                .build()
+        };
+        let (long, short) = (word(true), word(false));
+        let words = gtk::Box::builder().build();
+        words.append(&long);
+        words.append(&short);
+        let button = gtk::Button::builder()
+            .child(&words)
+            .css_classes(["text-button", "suggested-action"])
+            .build();
+        let input = input.clone();
+        button.connect_clicked(move |_| _ = input.send(Input::Finish));
+        Self {
+            button,
+            long,
+            short,
+        }
+    }
+
+    fn say(&self, long: &str, short: &str) {
+        if self.long.label() != long {
+            self.long.set_label(long);
+            self.short.set_label(short);
+            name_control(&self.button, long);
+        }
+    }
+}
+
+impl Editor {
+    pub(super) fn save_or_finish(&mut self, message: Input) {
+        match message {
+            Input::News(news) => {
+                self.news = news;
+                self.show_title();
+                self.show_finish();
+            }
+            Input::Finish if self.goes_to_list() => {
+                let _ = self.input.send(Input::Close { shows_list: true });
+            }
+            Input::Finish | Input::Save if self.is_whole() => {
+                if let Some(mpv) = self.mpv() {
+                    mpv.pause();
+                }
+                let input = self.input.clone();
+                glib::timeout_add_local_once(self.rows_wait(), move || {
+                    let _ = input.send(Input::SaveNow);
+                });
+            }
+            Input::SaveNow => {
+                self.finish_changes();
+                if let Some(request) = &self.request {
+                    (request.save)(self.root.upcast_ref());
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Whether the person came from the list, which converts the video, and has
+    /// nothing being saved here.
+    fn goes_to_list(&self) -> bool {
+        let request = self.request.as_ref();
+        self.news.saving == Saving::No && request.is_some_and(|request| request.is_from_list)
+    }
+
+    /// Whether every file was read and leaves something to see.
+    fn is_whole(&self) -> bool {
+        let marks = &self.marking.marks;
+        self.adding.is_none()
+            && (0..self.film.len()).all(|place| !self.film.leaves_nothing(place, marks))
+    }
+
+    pub(super) fn show_finish(&self) {
+        let is_whole = self.is_whole();
+        self.parts.finish.button.set_sensitive(is_whole);
+        self.root.action_set_enabled("win.save", is_whole);
+        let (long, short) = match self.news.saving {
+            Saving::No if self.goes_to_list() => {
+                (i18n("Finish and Return to the List"), i18n("Done"))
+            }
+            Saving::No => (i18n("Save New Video…"), i18n("Save…")),
+            Saving::Running(part) => {
+                let percent = format!("{:.0}", (part * 100.0).floor());
+                (
+                    i18n("Saving: {percent}%").replace("{percent}", &percent),
+                    i18n("{percent}%").replace("{percent}", &percent),
+                )
+            }
+            Saving::Ready => (i18n("Video Ready"), i18n("Video Ready")),
+        };
+        self.parts.finish.say(&long, &short);
+    }
+}

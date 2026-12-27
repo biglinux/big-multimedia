@@ -20,6 +20,28 @@ pub struct Editor {
     pub edit: fn(&gtk::Application, EditRequest),
     /// Offer the edits kept to go on with, and begin others.
     pub start: fn(&gtk::Application, StartRequest),
+    /// Hear of the video it changes.
+    pub tell: fn(News),
+}
+
+/// What the list knows of the video in the editor.
+#[derive(Debug, Clone, PartialEq)]
+pub struct News {
+    /// What the person called it.
+    pub name: Option<String>,
+    /// Where the new video is.
+    pub saving: Saving,
+}
+
+/// How far the video in the editor is on its way to a file.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Saving {
+    /// It was not saved since it was last told of.
+    No,
+    /// So much of it is written, from 0 to 1.
+    Running(f64),
+    /// The file is there, and the person was not told where yet.
+    Ready,
 }
 
 /// A video of the list to change.
@@ -28,8 +50,12 @@ pub struct EditRequest {
     pub video: Edited,
     /// The second to show first.
     pub position: f64,
+    /// The person goes back to the list with it, where they chose it.
+    pub is_from_list: bool,
     /// Takes all of it again after each change.
     pub changed: Box<dyn Fn(Edited)>,
+    /// Asks over this window how to save it, or tells how that goes.
+    pub save: Box<dyn Fn(&gtk::Window)>,
     /// The person leaves it for the edits kept, which are asked for.
     pub home: Box<dyn Fn()>,
     /// Told once the editor is gone.

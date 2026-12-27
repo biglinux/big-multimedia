@@ -12,7 +12,7 @@ use gtk::gio;
 use relm4::Component;
 
 use crate::edits::{Editor, Edits};
-use crate::window::{Input, Window};
+use crate::window::{Input, SaveAct, Window};
 
 /// The command that opens the converter: a second name of the player's program.
 const COMMAND: &str = "big-video-converter-gui";
@@ -20,6 +20,8 @@ const COMMAND: &str = "big-video-converter-gui";
 const APP_ID: &CStr = c"br.com.biglinux.converter";
 /// Shows the window: what a click on a notification does.
 pub(crate) const SHOW_ACTION: &str = "show-video-converter";
+/// Shows the editor with the video that was saved from there.
+pub(crate) const SHOW_EDITOR_ACTION: &str = "show-saved-video";
 
 pub(crate) const ABOUT: AboutDialogConfig = AboutDialogConfig {
     app_name: "Big Video Converter",
@@ -132,7 +134,14 @@ fn build_window(
         let action = gio::ActionEntry::builder(SHOW_ACTION)
             .activate(move |app: &gtk::Application, _, _| open(app, editor, &[]))
             .build();
-        app.add_action_entries([action]);
+        let editor_action = gio::ActionEntry::builder(SHOW_EDITOR_ACTION)
+            .activate(|_: &gtk::Application, _, _| {
+                if let Some((_, input)) = OPEN.with(OnlyWindow::get) {
+                    let _ = input.send(Input::Save(SaveAct::Show));
+                }
+            })
+            .build();
+        app.add_action_entries([action, editor_action]);
     }
     big_gtk_kit::css::install(
         include_str!("style.css"),
@@ -168,6 +177,7 @@ mod tests {
         let editor = Editor {
             edit: |_, _| {},
             start: |_, _| {},
+            tell: |_| {},
         };
         open(app.upcast_ref(), editor, &[]);
         let window = OPEN.with(OnlyWindow::get).expect("an open window").0;

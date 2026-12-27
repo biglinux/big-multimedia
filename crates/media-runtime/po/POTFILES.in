@@ -89,6 +89,7 @@ crates/big-video-converter/src/plan.rs
 crates/big-video-converter/src/presets.rs
 crates/big-video-converter/src/queue.rs
 crates/big-video-converter/src/queue_view.rs
+crates/big-video-converter/src/save_dialog.rs
 crates/big-video-converter/src/shut_down.rs
 crates/big-video-converter/src/sidebar.rs
 crates/big-video-converter/src/welcome.rs
@@ -108,6 +109,7 @@ crates/big-video-player/src/video/ui/editor/clips.rs
 crates/big-video-player/src/video/ui/editor/crop_pane.rs
 crates/big-video-player/src/video/ui/editor/layout.rs
 crates/big-video-player/src/video/ui/editor/pauses.rs
+crates/big-video-player/src/video/ui/editor/saving.rs
 crates/big-video-player/src/video/ui/editor/shapes.rs
 crates/big-video-player/src/video/ui/editor/side.rs
 crates/big-video-player/src/video/ui/editor/start_page.rs

@@ -276,7 +276,7 @@ mod tests {
             queue.inspected(id, vec![source], &choices);
         }
         let entries: Vec<_> = queue.iter().collect();
-        let wanted = queue.to_estimate(&choices);
+        let wanted = queue.to_estimate(&choices, None);
         assert_eq!(wanted.len(), MOST_ESTIMATED);
         let old = std::fs::metadata(&path).expect("its size").len();
         let before = old * entries.len() as u64;
@@ -297,18 +297,23 @@ mod tests {
             takes: Some(2.0 * entries.len() as f64),
         };
         assert_eq!(Sum::of(&entries), told);
-        assert!(queue.to_estimate(&choices).is_empty());
+        assert!(queue.to_estimate(&choices, None).is_empty());
         let smaller = Choices {
             size: Some((32, 32)),
             ..Choices::default()
         };
         queue.plan(&smaller);
-        assert_eq!(queue.to_estimate(&smaller).len(), MOST_ESTIMATED);
+        assert_eq!(queue.to_estimate(&smaller, None).len(), MOST_ESTIMATED);
         let elsewhere = Choices {
             folder: Some("/elsewhere".into()),
             ..smaller.clone()
         };
-        let sized = |choices| queue.to_estimate(choices).into_iter().map(|(_, of)| of);
+        let sized = |choices| {
+            queue
+                .to_estimate(choices, None)
+                .into_iter()
+                .map(|(_, of)| of)
+        };
         assert!(sized(&smaller).eq(sized(&elsewhere)));
     }
 }

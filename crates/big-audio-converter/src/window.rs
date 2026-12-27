@@ -9,7 +9,7 @@ use adw::prelude::*;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_converter_ui::{
     Batch, Details, Inspection, KeepAwake, Log, Ordering, PauseAct, Refusals, Search, SearchNews,
-    SettingsFile, enable_action, notify_when_away, show_file_information, tell,
+    SettingsFile, enable_action, least_window, notify_when_away, show_file_information, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
@@ -42,9 +42,6 @@ use crate::queue_view::{Shared, actions};
 use crate::segment_editor::{self, Edited};
 use crate::sidebar::{Change, Event, Session};
 use crate::waveform::{self, Asked};
-
-/// The narrowest window: the sidebar over the queue.
-const LEAST_SIZE: (i32, i32) = (440, 480);
 
 /// What the window acts on.
 #[derive(Debug)]
@@ -211,11 +208,7 @@ impl Component for Window {
     type Widgets = ();
 
     fn init_root() -> Self::Root {
-        adw::ApplicationWindow::builder()
-            .title("Big Audio Converter")
-            .width_request(LEAST_SIZE.0)
-            .height_request(LEAST_SIZE.1)
-            .build()
+        least_window("Big Audio Converter")
     }
 
     fn init((): (), root: Self::Root, sender: ComponentSender<Self>) -> ComponentParts<Self> {

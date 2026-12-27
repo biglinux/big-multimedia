@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use crate::edits::{Edits, title};
 use crate::joined::Shape;
-use crate::pictures::edited_still;
+use crate::pictures::{LONGEST, edited_still};
 use crate::queue::EntryState;
 use crate::unfinished::{Left, state_file};
 
@@ -31,16 +31,20 @@ pub struct KeptEdit {
 }
 
 impl KeptEdit {
-    /// The name of the file it begins with, and how many more there are.
+    /// What the person called it, or the name of the file it begins with and how
+    /// many more there are.
     #[must_use]
     pub fn title(&self) -> String {
+        if let Some(name) = &self.video.name {
+            return name.clone();
+        }
         title(&self.video.path, self.files().count() - 1)
     }
 
     /// A picture of the file it begins with, as it is changed.
     pub async fn picture(&self) -> Option<gdk::Paintable> {
         let edits = self.video.edits.clone().unwrap_or(Edits::NONE);
-        edited_still(self.video.path.clone(), &edits).await
+        edited_still(self.video.path.clone(), &edits, LONGEST).await
     }
 
     /// Whether that picture fills the screen, a wide one.

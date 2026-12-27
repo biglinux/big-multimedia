@@ -26,7 +26,7 @@ use gtk::{gio, glib};
 use crate::choices::Choices;
 use crate::controls::{Change, Controls};
 use crate::names;
-use crate::pages::{assistant, say, told, trusted, window_of};
+use crate::pages::{assistant, close, say, told, trusted, window_of};
 use crate::presets::{self, Found, Listed, has_words};
 use crate::sidebar::Event;
 
@@ -154,14 +154,6 @@ pub fn fill(view: &BigDialogPage, controls: &mut Controls, emit: impl Fn(Event) 
     view.header().pack_start(&create);
     view.header().pack_end(&add_button(&page));
     page.read();
-}
-
-/// Close the dialog that holds `widget`.
-fn close(widget: &impl IsA<gtk::Widget>) {
-    let dialog = widget.ancestor(adw::Dialog::static_type());
-    if let Some(dialog) = dialog.and_downcast::<adw::Dialog>() {
-        dialog.close();
-    }
 }
 
 /// A menu whose entries run what stands beside them.

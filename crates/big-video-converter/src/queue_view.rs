@@ -297,8 +297,14 @@ impl QueueRow {
         copy.connect_clicked({
             let row = row.downgrade();
             move |_| {
-                if let Some(entry) = row.upgrade().and_then(|row| row.entry()) {
-                    copy_files(&entry.state());
+                let entry = row.upgrade().and_then(|row| row.entry());
+                if let Some(made) = entry
+                    .as_ref()
+                    .map(QueueEntry::state)
+                    .as_deref()
+                    .and_then(made)
+                {
+                    copy_files(made);
                 }
             }
         });
@@ -562,7 +568,7 @@ fn thumbnail_button() -> (gtk::Button, gtk::Picture) {
     (button, picture)
 }
 
-fn watch_button() -> gtk::Button {
+pub fn watch_button() -> gtk::Button {
     let content = adw::ButtonContent::builder()
         .icon_name("media-playback-start-symbolic")
         .label(i18n("Watch"))
@@ -610,10 +616,7 @@ fn made(state: &EntryState) -> Option<&ConvertedVideo> {
 }
 
 /// Copy the new videos or, where there is none, the files of their subtitles.
-fn copy_files(state: &EntryState) {
-    let Some(made) = made(state) else {
-        return;
-    };
+pub fn copy_files(made: &ConvertedVideo) {
     let mut files: Vec<_> = made
         .videos()
         .map(|(path, _)| gio::File::for_path(path))

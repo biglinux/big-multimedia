@@ -17,7 +17,7 @@ use super::clip_pane::ClipShown;
 use super::files::FileRead;
 use super::film::{Clip, Film};
 use super::photo_clock::PhotoClock;
-use super::{Editor, Input};
+use super::{Editor, Input, NO_NEWS};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{MpvBackend, TargetSource};
 use crate::video::ui::video_shell::cutting::CutAction;
@@ -93,6 +93,7 @@ impl Editor {
         self.put_clip_away();
         self.film = Film::default();
         self.reported = None;
+        self.news = NO_NEWS;
         self.parts.title.set_subtitle("");
         if let Some(mpv) = self.mpv() {
             mpv.pause();
@@ -393,6 +394,16 @@ impl Editor {
         }
     }
 
+    /// Show what the video is called, by the person or as the first of its files.
+    pub(super) fn show_title(&self) {
+        let count = self.film.len();
+        if count > 0 {
+            let name = self.news.name.clone();
+            let name = name.unwrap_or_else(|| title(&self.film.clip(0).path, count - 1));
+            self.parts.title.set_title(&name);
+        }
+    }
+
     /// Show the clips, how they are arranged and which one is open.
     pub(super) fn show_film(&mut self) {
         let (count, place) = (self.film.len(), self.film.place());
@@ -403,8 +414,7 @@ impl Editor {
         let is_film = self.is_film();
         self.files.ask(self.film.clips(), is_film);
         let marks = &self.marking.marks;
-        let first = self.film.clip(0);
-        self.parts.title.set_title(&title(&first.path, count - 1));
+        self.show_title();
         let shape = self.film.shape(marks);
         let is_photo = self.film.is_photo(place);
         let photos = (0..count).filter(|place| self.film.is_photo(*place));

@@ -1,4 +1,4 @@
-//! The dialogs that the rows of the sidebar open.
+//! The pages that the rows of the sidebar open.
 
 mod assistant;
 mod effects;
@@ -8,6 +8,7 @@ mod presets;
 mod size;
 mod sound;
 
+use adw::prelude::*;
 use big_gtk_kit::dialog::{Dialog, WeakDialog};
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_media_convert::VideoCard;
@@ -15,24 +16,37 @@ use big_media_data::i18n::i18n;
 use big_relm4_components::feedback::announce::announce;
 use big_relm4_components::feedback::confirm::confirm_destructive;
 use gtk::glib;
-use gtk::prelude::*;
 
 use crate::choices::Choices;
 use crate::controls::Controls;
 use crate::sidebar::{Event, Page};
 
-/// A dialog that shows some of the choices.
+/// Where a page opens.
+pub enum Place<'a> {
+    /// In a dialog over this window.
+    Over(&'a gtk::Window),
+    /// Beside the rows that open it, on the first page of this.
+    Beside(&'a adw::NavigationView),
+}
+
+/// What holds an open page.
+enum Holder {
+    Dialog(WeakDialog),
+    Page(glib::WeakRef<adw::NavigationPage>),
+}
+
+/// A page that shows some of the choices.
 pub struct OpenPage {
-    dialog: WeakDialog,
+    holder: Holder,
     controls: Controls,
 }
 
 impl OpenPage {
-    /// Show `page` over `parent`, at `choices`. `cards` are those of this
+    /// Show `page` in `place`, at `choices`. `cards` are those of this
     /// computer, each with its name.
     pub fn new(
         page: Page,
-        parent: &impl IsA<gtk::Widget>,
+        place: &Place<'_>,
         choices: &Choices,
         cards: &[(VideoCard, String)],
         emit: impl Fn(Event) + Clone + 'static,
@@ -76,27 +90,68 @@ impl OpenPage {
             Page::Extra => extra::fill(content, &mut controls, emit),
         }
         controls.show(choices);
-        let dialog = Dialog::builder(Some(parent))
-            .title(title)
-            .content_width(700)
-            .content_height(height)
-            .child(view.root())
-            .build();
-        dialog.present();
-        Self {
-            dialog: dialog.downgrade(),
-            controls,
-        }
+        let holder = match place {
+            Place::Over(parent) => {
+                let dialog = Dialog::builder(Some(*parent))
+                    .title(title)
+                    .content_width(700)
+                    .content_height(height)
+                    .child(view.root())
+                    .build();
+                dialog.present();
+                Holder::Dialog(dialog.downgrade())
+            }
+            Place::Beside(pages) => {
+                let header = view.header();
+                header.set_show_start_title_buttons(false);
+                header.set_show_end_title_buttons(false);
+                let page = adw::NavigationPage::new(view.root(), &title);
+                let row = pages.root().and_then(|root| RootExt::focus(&root));
+                let row = row.map(|row| row.downgrade());
+                page.connect_hidden(move |_| {
+                    if let Some(row) = row.as_ref().and_then(glib::WeakRef::upgrade) {
+                        row.grab_focus();
+                    }
+                });
+                match pages
+                    .visible_page()
+                    .and_then(|open| pages.previous_page(&open))
+                {
+                    Some(first) => pages.replace(&[first, page.clone()]),
+                    None => pages.push(&page),
+                }
+                // The keys go on there, and Escape leaves it alone.
+                page.child_focus(gtk::DirectionType::TabForward);
+                Holder::Page(page.downgrade())
+            }
+        };
+        Self { holder, controls }
     }
 
     /// Bring it to `choices`; false once it was closed.
     #[must_use]
     pub fn show(&self, choices: &Choices) -> bool {
-        let is_open = self.dialog.upgrade().is_some();
+        let is_open = match &self.holder {
+            Holder::Dialog(dialog) => dialog.upgrade().is_some(),
+            Holder::Page(page) => page.upgrade().is_some(),
+        };
         if is_open {
             self.controls.show(choices);
         }
         is_open
+    }
+}
+
+/// Close the page that holds `widget`.
+fn close(widget: &impl IsA<gtk::Widget>) {
+    let pages = widget.ancestor(adw::NavigationView::static_type());
+    if let Some(pages) = pages.and_downcast::<adw::NavigationView>() {
+        pages.pop();
+        return;
+    }
+    let dialog = widget.ancestor(adw::Dialog::static_type());
+    if let Some(dialog) = dialog.and_downcast::<adw::Dialog>() {
+        dialog.close();
     }
 }
 

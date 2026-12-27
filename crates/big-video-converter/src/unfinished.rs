@@ -44,6 +44,8 @@ pub struct Left {
     pub is_forced: bool,
     /// Names it among the edits kept.
     pub kept: Option<u64>,
+    /// What the person called the new video.
+    pub name: Option<String>,
 }
 
 impl Left {
@@ -55,6 +57,7 @@ impl Left {
             own: state.own.clone(),
             is_forced: state.is_forced,
             kept: state.kept,
+            name: state.name.clone(),
         }
     }
 }

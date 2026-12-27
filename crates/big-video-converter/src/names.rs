@@ -176,6 +176,11 @@ pub fn subtitle_files(count: usize) -> String {
     told.replace("{count}", &count.to_string())
 }
 
+/// "3 files".
+pub fn files(count: usize) -> String {
+    ni18n("{count} file", "{count} files", count as u64).replace("{count}", &count.to_string())
+}
+
 /// The largest file wanted, in a few words.
 pub fn limit(choices: &Choices) -> String {
     let Some(bytes) = choices.most_bytes() else {

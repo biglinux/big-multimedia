@@ -11,6 +11,7 @@ use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::time::duration_hms;
 use big_relm4_components::text::file_size;
 
+use crate::choices::Choices;
 use crate::names;
 use crate::queue::EntryState;
 
@@ -272,26 +273,55 @@ fn becomes(
     if is_changed && !is_joined {
         parts.push(i18n("with your changes"));
     }
+    let files = files_told(video, outlook, estimate);
     let bytes = outlook.bytes.or(estimate.map(|estimate| estimate.bytes));
+    let size = || Some(i18n("about {size}").replace("{size}", &file_size(bytes?)));
+    parts.extend(files.or_else(size));
+    joined(&parts)
+}
+
+/// "about 3 files of up to 16 MB", where one does not hold it.
+fn files_told(
+    video: &VideoEntry,
+    outlook: &Outlook,
+    estimate: Option<&Estimate>,
+) -> Option<String> {
     let is_split = estimate.map_or(outlook.is_split, |estimate| estimate.files > 1);
-    if let Some(limit) = video.output.limit.filter(|_| is_split) {
-        let most = names::whole_size(limit.bytes);
-        let files = match estimate {
-            Some(estimate) => Some(estimate.files),
-            None => bytes.map(|bytes| bytes.div_ceil(limit.bytes)),
-        };
-        parts.push(match files {
-            Some(files) => {
-                i18n("about {count} files of up to {size}").replace("{count}", &files.to_string())
-            }
-            None => i18n("several files of up to {size}"),
-        });
-        if let Some(last) = parts.last_mut() {
-            *last = last.replace("{size}", &most);
+    let limit = video.output.limit.filter(|_| is_split)?;
+    let files = match estimate {
+        Some(estimate) => Some(estimate.files),
+        None => outlook.bytes.map(|bytes| bytes.div_ceil(limit.bytes)),
+    };
+    let told = match files {
+        Some(files) => {
+            i18n("about {count} files of up to {size}").replace("{count}", &files.to_string())
         }
-    } else if let Some(bytes) = bytes {
-        parts.push(i18n("about {size}").replace("{size}", &file_size(bytes)));
-    }
+        None => i18n("several files of up to {size}"),
+    };
+    Some(told.replace("{size}", &names::whole_size(limit.bytes)))
+}
+
+/// "1920×1080 · H.264 · MP4 · 3:06", of the new video.
+pub fn about_new(state: &EntryState, choices: &Choices) -> String {
+    let (Some(source), Some(outlook)) = (state.source(), state.outlook()) else {
+        return String::new();
+    };
+    let video = state.asked(choices);
+    let estimate = state.estimate().and_then(|estimate| estimate.as_ref().ok());
+    let (size, codec) = match outlook.picture {
+        Some(new) => {
+            let smaller = estimate.and_then(|estimate| estimate.smaller);
+            (
+                smaller.unwrap_or(new.size),
+                names::codec(new.codec).to_owned(),
+            )
+        }
+        None => (source.size(), media_codec_display_name(source.codec())),
+    };
+    let format = names::format(video.output.format).to_owned();
+    let mut parts = vec![names::in_pixels(size), codec, format];
+    parts.extend(state.lasts().map(duration_hms));
+    parts.extend(files_told(&video, outlook, estimate));
     joined(&parts)
 }
 

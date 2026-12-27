@@ -23,7 +23,7 @@ mod shortcuts;
 mod shot;
 
 pub use away::{KeepAwake, notify_when_away};
-pub use band::{Work, WorkBand};
+pub use band::{Work, WorkBand, time_to_end};
 pub use batch::Batch;
 pub use details::{Details, Told};
 pub use drops::take_drops;
@@ -31,7 +31,7 @@ pub use file_information::show_file_information;
 pub use inspection::Inspection;
 pub use kept::{Kept, Sound};
 pub use log::Log;
-pub use only_window::{OnlyWindow, enable_action};
+pub use only_window::{OnlyWindow, enable_action, least_window};
 pub use options::{Choice, OptionCards, OptionRow, option_list};
 pub use order::{Ordering, order_by_dragging, order_with_keys};
 pub use pause_card::{PauseAct, PauseCard};

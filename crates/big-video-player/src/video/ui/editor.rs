@@ -18,6 +18,7 @@ mod layout;
 mod pauses;
 mod photo_clock;
 mod picture;
+mod saving;
 mod shapes;
 mod side;
 mod sides;
@@ -26,6 +27,7 @@ mod starting;
 mod taken;
 mod transport;
 
+use std::cell::Cell;
 use std::ops::RangeFrom;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -33,7 +35,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use adw::prelude::*;
-use big_converter_ui::{Key, Named, OnlyWindow, PauseAct, Search, SearchNews, show_keys};
+use big_converter_ui::{
+    Key, Named, OnlyWindow, PauseAct, Search, SearchNews, least_window, show_keys,
+};
 use big_gtk_kit::timer::OnceTimer;
 use big_media_convert::{Brightness, Cancel, Crop, Error, Fill, Look, VideoSource};
 use big_media_data::i18n::gettext_noop;
@@ -41,7 +45,7 @@ use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
 use big_media_runtime::playback_shortcuts::ShortcutKeys;
 use big_relm4_components::task::spawn_blocking_result;
-use big_video_converter::{EditRequest, Edited, Edits, Shape, StartRequest};
+use big_video_converter::{EditRequest, Edited, Edits, News, Saving, Shape, StartRequest};
 use gtk::{gdk, gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
@@ -74,7 +78,6 @@ use crate::video::ui::video_shell::playback::{toggle_play, unplayable_text};
 use crate::video::ui::video_shell::render::{Screen, ScreenOptions};
 
 const DEFAULT_SIZE: (i32, i32) = (1200, 760);
-const LEAST_SIZE: (i32, i32) = (440, 480);
 /// mpv takes a change of several properties one by one.
 const SETTLED: Duration = Duration::from_millis(60);
 /// A slider moved on is told to the list once it rests.
@@ -83,11 +86,12 @@ const RESTED: Duration = Duration::from_millis(300);
 const ROWS_WAIT: Duration = Duration::from_millis(450);
 
 /// What the window's keys do, beside those of the video.
-const KEYS: [Key; 4] = [
+const KEYS: [Key; 5] = [
     (
         "win.add",
         ("<Control>o", gettext_noop("Add Photos and Videos")),
     ),
+    ("win.save", ("<Control>s", gettext_noop("Save New Video"))),
     ("window.close", ("<Control>w", gettext_noop("Close"))),
     ("window.close", ("<Control>q", gettext_noop("Close"))),
     (
@@ -96,7 +100,7 @@ const KEYS: [Key; 4] = [
     ),
 ];
 
-const NAMED: [Named; 11] = [
+const NAMED: [Named; 12] = [
     ("<Control>o", gettext_noop("Add Photos and Videos")),
     ("i", gettext_noop("Mark From Here")),
     ("o", gettext_noop("Up to Here")),
@@ -109,9 +113,16 @@ const NAMED: [Named; 11] = [
     ("<Control>z", gettext_noop("Undo")),
     ("<Control><Shift>z", gettext_noop("Redo")),
     ("Escape", gettext_noop("Leave the Tool")),
+    ("<Control>s", gettext_noop("Save New Video")),
     ("<Control>w", gettext_noop("Close")),
     ("<Control>question", gettext_noop("Keyboard Shortcuts")),
 ];
+
+/// What is known of a video the list told nothing of yet.
+const NO_NEWS: News = News {
+    name: None,
+    saving: Saving::No,
+};
 
 thread_local! {
     static OPEN: OnlyWindow<Input> = const { OnlyWindow::new() };
@@ -122,6 +133,11 @@ thread_local! {
 pub(crate) const EDITOR: big_video_converter::Editor = big_video_converter::Editor {
     edit: |app, request| show(app, Input::Open(Box::new(request))),
     start: |app, request| show(app, Input::Start(Box::new(request))),
+    tell: |news| {
+        if let Some((_, input)) = OPEN.with(OnlyWindow::get) {
+            let _ = input.send(Input::News(news));
+        }
+    },
 };
 
 fn show(app: &gtk::Application, what: Input) {
@@ -216,6 +232,13 @@ enum Input {
     /// The window changed size.
     Relayout,
 
+    /// The list knows more of the video.
+    News(News),
+    /// Back to the list with it, or save it here.
+    Finish,
+    Save,
+    /// The rows of a tool told mpv the last of what they changed.
+    SaveNow,
     Close {
         shows_list: bool,
     },
@@ -243,6 +266,7 @@ struct Editor {
     /// Those kept are offered, or files of a new video read.
     starting: Option<StartRequest>,
     request: Option<EditRequest>,
+    news: News,
     /// What the list has.
     reported: Option<Edited>,
     film: Film,
@@ -293,13 +317,9 @@ impl Component for Editor {
     type Widgets = ();
 
     fn init_root() -> Self::Root {
-        adw::ApplicationWindow::builder()
-            .title(i18n("Edit Video"))
-            .default_width(DEFAULT_SIZE.0)
-            .default_height(DEFAULT_SIZE.1)
-            .width_request(LEAST_SIZE.0)
-            .height_request(LEAST_SIZE.1)
-            .build()
+        let window = least_window(&i18n("Edit Video"));
+        window.set_default_size(DEFAULT_SIZE.0, DEFAULT_SIZE.1);
+        window
     }
 
     fn init((): (), root: Self::Root, sender: ComponentSender<Self>) -> ComponentParts<Self> {
@@ -328,6 +348,7 @@ impl Component for Editor {
         let parts = layout::build(&root, &screen, &side.root, &bottom, &start_page, &input);
         bring_up(&root, &screen, &parts, &settings, &input);
         add_actions(&root, &settings, &input);
+        give_keys_back(&root);
         follow_keys(&root, &parts.column, &side.root, &settings, &input);
         for beside in [
             marking.tray.root.upcast_ref::<gtk::Widget>(),
@@ -362,6 +383,7 @@ impl Component for Editor {
             start_page,
             starting: None,
             request: None,
+            news: NO_NEWS,
             reported: None,
             film: Film::default(),
             ids: 1..,
@@ -423,6 +445,9 @@ impl Component for Editor {
             Input::ChooseFiles => self.choose_files(),
             Input::Add(paths) => self.add(paths),
             _ if self.film.len() == 0 => {}
+            message @ (Input::News(_) | Input::Finish | Input::Save | Input::SaveNow) => {
+                self.save_or_finish(message);
+            }
             Input::ChooseClip(id, share) => self.choose_clip(id, share),
             Input::LeaveParts => self.show_parts(false),
             Input::Tick => self.tick(),
@@ -495,6 +520,9 @@ impl Editor {
         self.start = Start::File(request.position);
         self.request = Some(request);
         self.load_clip();
+        // The window gave it to its first button, which Space would press
+        // instead of playing.
+        GtkWindowExt::set_focus(&self.root, None::<&gtk::Widget>);
     }
 
     /// Reflect what happens in mpv.
@@ -971,12 +999,10 @@ impl Editor {
 
     /// Whether there are steps to go back or forth and a video left to convert.
     fn show_steps(&mut self) {
-        let marks = &self.marking.marks;
-        self.film.notice(marks);
-        let is_whole = (0..self.film.len()).all(|place| !self.film.leaves_nothing(place, marks));
+        self.film.notice(&self.marking.marks);
         self.parts.undo.set_sensitive(self.film.can_undo());
         self.parts.redo.set_sensitive(self.film.can_redo());
-        self.parts.finish.set_sensitive(is_whole);
+        self.show_finish();
         self.show_pauses();
         let input = self.input.clone();
         self.resting
@@ -1020,6 +1046,7 @@ impl Editor {
             String::new()
         };
         self.parts.title.set_subtitle(&told);
+        self.show_finish();
     }
 
     /// Take what the rows of a tool changed last.
@@ -1128,6 +1155,7 @@ fn add_actions(root: &adw::ApplicationWindow, settings: &Settings, input: &relm4
     };
     root.add_action_entries([
         act("add", || Input::ChooseFiles),
+        act("save", || Input::Save),
         act("home", || Input::GoHome),
         gio::ActionEntry::builder("forget")
             .parameter_type(Some(glib::VariantTy::UINT64))
@@ -1215,6 +1243,30 @@ fn follow_keys(
     column.add_controller(focused);
 }
 
+/// Leave the focus nowhere after a dialog that found it nowhere, or the next
+/// Space would press the first button instead of playing.
+fn give_keys_back(root: &adw::ApplicationWindow) {
+    let was_free = Rc::new(Cell::new(true));
+    root.connect_focus_widget_notify({
+        let was_free = Rc::clone(&was_free);
+        move |root| {
+            if root.visible_dialog().is_none() {
+                was_free.set(GtkWindowExt::focus(root).is_none());
+            }
+        }
+    });
+    root.connect_visible_dialog_notify(move |root| {
+        if root.visible_dialog().is_none() && was_free.get() {
+            let root = root.downgrade();
+            glib::idle_add_local_once(move || {
+                if let Some(root) = root.upgrade() {
+                    GtkWindowExt::set_focus(&root, None::<&gtk::Widget>);
+                }
+            });
+        }
+    });
+}
+
 /// Alt with an arrow moves the open photo or video that way in the row.
 fn moving(key: gdk::Key, state: gdk::ModifierType) -> Option<Input> {
     let is_right = match key {
@@ -1263,6 +1315,11 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    thread_local! {
+        /// Whether the list was asked to save the video.
+        static SAVED: Cell<bool> = const { Cell::new(false) };
+    }
 
     /// Two seconds with black borders of 20 pixels above and below.
     fn video(path: &Path) {
@@ -1314,6 +1371,8 @@ mod tests {
         window.emit(Input::Open(Box::new(EditRequest {
             video,
             position: 0.0,
+            is_from_list: true,
+            save: Box::new(|_| SAVED.set(true)),
             changed: Box::new({
                 let taken = Rc::clone(&taken);
                 move |changed| _ = taken.replace(changed)
@@ -1451,6 +1510,44 @@ mod tests {
         window.emit(Input::Redo);
         wait("redoing", || taken.borrow().edits.turn == Turn::Right);
 
+        goes_with_all_it_has(window, &over, mpv);
+    }
+
+    /// The one button in blue goes back to the list, or tells of the video that
+    /// is saved here, which the list is asked for with all that was changed.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn the_blue_button_ends_the_work() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("film.mkv");
+        video(&path);
+        let (window, taken, over) = edit(path);
+        let says = || {
+            let finish = &window.model().parts.finish;
+            (finish.long.label(), finish.short.label())
+        };
+        assert_eq!(says().0, "Finish and Return to the List");
+        let focus = GtkWindowExt::focus(window.widget());
+        assert!(focus.is_none(), "Space plays");
+        window.emit(Input::Use(Tool::Colors));
+        window.emit(Input::Report);
+        let mpv = window.model().mpv().expect("mpv");
+        wait("tool", || window.model().side.open().is_some());
+        mpv.set_contrast(20);
+        WidgetExt::activate_action(window.widget(), "win.save", None).expect("the action");
+        wait("saving", || SAVED.take());
+        assert_eq!(taken.borrow().edits.look.contrast, 20);
+
+        window.emit(Input::News(News {
+            name: Some("Natal".to_owned()),
+            saving: Saving::Running(0.428),
+        }));
+        wait("news", || says().1 == "42%");
+        assert_eq!(says().0, "Saving: 42%");
+        assert_eq!(window.model().parts.title.title(), "Natal");
+        window.emit(Input::Finish);
+        wait("the dialog", || SAVED.take());
+        assert!(window.widget().is_visible());
         goes_with_all_it_has(window, &over, mpv);
     }
 

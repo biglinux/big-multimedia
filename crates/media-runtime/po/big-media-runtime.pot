@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 09:37-0300\n"
+"POT-Creation-Date: 2026-12-27 10:12-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -386,6 +386,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
 #: crates/big-video-converter/src/queue_view.rs
+#: crates/big-video-converter/src/save_dialog.rs
 msgid "Details"
 msgstr ""
 
@@ -1035,6 +1036,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/names.rs
 #, rust-format
 msgid "{count} file"
 msgid_plural "{count} files"
@@ -1676,6 +1678,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-video-converter/src/save_dialog.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save"
@@ -2126,6 +2129,7 @@ msgid "Folder"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-converter/src/save_dialog.rs
 #: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
@@ -3008,6 +3012,7 @@ msgid "The original"
 msgstr ""
 
 #: crates/big-video-converter/src/conversion_details.rs
+#: crates/big-video-converter/src/save_dialog.rs
 msgid "Checking the new video"
 msgstr ""
 
@@ -3417,7 +3422,7 @@ msgstr[1] ""
 
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-player/src/video/ui/editor/bottom.rs
-#: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/saving.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -4185,17 +4190,17 @@ msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
+msgid "about {size}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
 msgid "about {count} files of up to {size}"
 msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
 msgid "several files of up to {size}"
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-#, rust-format
-msgid "about {size}"
 msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
@@ -4417,6 +4422,7 @@ msgid "Options"
 msgstr ""
 
 #: crates/big-video-converter/src/queue_view.rs
+#: crates/big-video-converter/src/save_dialog.rs
 msgid "Copy the new file"
 msgstr ""
 
@@ -4456,6 +4462,7 @@ msgid "Looking for black borders…"
 msgstr ""
 
 #: crates/big-video-converter/src/queue_view.rs
+#: crates/big-video-converter/src/save_dialog.rs
 msgid "Reading…"
 msgstr ""
 
@@ -4478,6 +4485,78 @@ msgstr ""
 #: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-converter/src/window.rs
 msgid "Convert Anyway"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "Save New Video"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/saving.rs
+msgid "Video Ready"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "Name"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Your original files do not change."
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+#, rust-format
+msgid "About {size}, takes {time}"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+msgid "Working out the size…"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+msgid "Another video is being saved. This one can be saved after it."
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+msgid "A name cannot have a “/”"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+msgid "This name is too long"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "Saving"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+msgid "Close and Keep Saving"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+msgid "Stop Saving"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+#, rust-format
+msgid "Saving “{name}”"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+#: crates/ui/media/big-converter-ui/src/band.rs
+msgid "Cancelling…"
+msgstr ""
+
+#: crates/big-video-converter/src/save_dialog.rs
+#: crates/ui/media/big-converter-ui/src/band.rs
+msgid "Working out how long it takes…"
 msgstr ""
 
 #: crates/big-video-converter/src/shut_down.rs
@@ -4809,16 +4888,6 @@ msgstr ""
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
-msgid "About {size} more is needed on {drive}"
-msgstr ""
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "About {size} more is needed on this computer"
-msgstr ""
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
 msgid "{count} video without subtitles"
 msgid_plural "{count} videos without subtitles"
 msgstr[0] ""
@@ -4858,6 +4927,16 @@ msgid "{count} video: {before}"
 msgid_plural "{count} videos: {before}"
 msgstr[0] ""
 msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "About {size} more is needed on {drive}"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "About {size} more is needed on this computer"
+msgstr ""
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -5442,7 +5521,9 @@ msgid "Your Edits"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Finish and Return to the List"
+#: crates/big-video-player/src/video/ui/editor/saving.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
+msgid "Save New Video…"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/layout.rs
@@ -5459,6 +5540,26 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/pauses.rs
 msgid "To bring one back, choose it below and unmark it."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/saving.rs
+msgid "Finish and Return to the List"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/saving.rs
+msgid "Save…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/saving.rs
+#, rust-format
+msgid "Saving: {percent}%"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/saving.rs
+#: crates/ui/media/big-converter-ui/src/pauses.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+#, rust-format
+msgid "{percent}%"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/shapes.rs
@@ -5589,10 +5690,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Make a Video of Your Photos and Recordings"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Your original files do not change."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
@@ -6028,12 +6125,6 @@ msgstr ""
 msgid ""
 "Could not save the password in your keyring, so nothing was saved. Unlock "
 "your keyring, then save again."
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "Name"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -7662,16 +7753,8 @@ msgstr ""
 msgid "Saving… {percent}%"
 msgstr ""
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
-msgid "Save New Video…"
-msgstr ""
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
 msgid "The whole video"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "Save New Video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -7749,10 +7832,6 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "{name}, in the folder {folder}. The original did not change."
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "Saving"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -9524,14 +9603,6 @@ msgid "Converting {current} of {total}"
 msgstr ""
 
 #: crates/ui/media/big-converter-ui/src/band.rs
-msgid "Cancelling…"
-msgstr ""
-
-#: crates/ui/media/big-converter-ui/src/band.rs
-msgid "Working out how long it takes…"
-msgstr ""
-
-#: crates/ui/media/big-converter-ui/src/band.rs
 #, rust-format
 msgid "{left}, ends at {time}"
 msgstr ""
@@ -9614,12 +9685,6 @@ msgstr ""
 
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "No speech found. Nothing would change."
-msgstr ""
-
-#: crates/ui/media/big-converter-ui/src/pauses.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-#, rust-format
-msgid "{percent}%"
 msgstr ""
 
 #: crates/ui/media/big-converter-ui/src/pauses.rs

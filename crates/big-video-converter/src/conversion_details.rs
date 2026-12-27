@@ -85,7 +85,8 @@ pub fn running(state: &EntryState) -> Vec<String> {
 }
 
 /// How quick FFmpeg is, which counts none until it has something to count.
-fn quickness(state: &EntryState) -> Option<String> {
+#[must_use]
+pub fn quickness(state: &EntryState) -> Option<String> {
     let frames = state.frames_per_second.filter(|frames| *frames >= 1.0)?;
     let text = i18n("{count} frames per second");
     Some(text.replace("{count}", &format!("{frames:.0}")))

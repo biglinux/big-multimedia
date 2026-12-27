@@ -22,6 +22,7 @@ mod plan;
 mod presets;
 mod queue;
 mod queue_view;
+mod save_dialog;
 mod shut_down;
 mod sidebar;
 mod unfinished;
@@ -29,7 +30,7 @@ mod welcome;
 mod window;
 
 pub use app::{edit, is_named, is_open, open, open_edited, start};
-pub use edits::{Begun, EditRequest, Edited, Editor, Edits, StartRequest, title};
+pub use edits::{Begun, EditRequest, Edited, Editor, Edits, News, Saving, StartRequest, title};
 pub use joined::{Joined, JoinedClip, Shape};
 pub use kept::KeptEdit;
 pub use one_video::still;

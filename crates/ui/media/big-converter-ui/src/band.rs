@@ -151,7 +151,7 @@ impl WorkBand {
         }
         self.left.set_label(&match work.left {
             _ if work.is_cancelling => i18n("Cancelling…"),
-            Some(left) => ending(left),
+            Some(left) => time_to_end(left),
             None => i18n("Working out how long it takes…"),
         });
         self.progress.set_fraction(work.fraction);
@@ -161,7 +161,8 @@ impl WorkBand {
 }
 
 /// "About 12 min left, ends at 15:42"; no time of day for the last minute.
-fn ending(left: Duration) -> String {
+#[must_use]
+pub fn time_to_end(left: Duration) -> String {
     let told = time_left(left);
     let end = glib::DateTime::now_local()
         .and_then(|now| now.add_seconds(left.as_secs_f64()))
