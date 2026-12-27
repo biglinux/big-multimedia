@@ -1,9 +1,71 @@
-//! Hand the playing file to a converter GUI with the parts edit mode keeps.
-//! The player converts nothing itself.
+//! Open videos in the converter's window, and the playing file with the parts
+//! to keep. The player converts nothing itself.
 
+use big_media_convert::Cut;
+use big_video_converter::Edits;
+
+use super::edits::Frame;
 use super::*;
 
+/// Add the files at `paths` to the converter's list.
+pub(super) fn add_to_converter(paths: &[String]) {
+    let files: Vec<_> = paths.iter().map(gio::File::for_commandline_arg).collect();
+    if let Some(app) = application().filter(|_| !files.is_empty()) {
+        big_video_converter::open(&app, &files);
+    }
+}
+
+fn application() -> Option<gtk::Application> {
+    gio::Application::default().and_downcast()
+}
+
 impl VideoShell {
+    /// Open the playing file in the converter, changed as `edits` say and
+    /// keeping `ranges`, all when empty.
+    pub(in crate::video::ui::video_shell) fn open_in_converter(
+        &self,
+        ranges: &[(f64, f64)],
+        mut edits: Edits,
+    ) {
+        let Some(path) = self.playing_file() else {
+            return;
+        };
+        let cuts = ranges.iter().map(|&(start, stop)| Cut { start, stop });
+        edits.cuts = cuts.collect();
+        if let Some(app) = application() {
+            big_video_converter::open_edited(&app, path, edits);
+        }
+    }
+
+    /// Add the playing file to the converter's list as it is.
+    pub(in crate::video::ui::video_shell) fn convert_playing(&self) {
+        if let (Some(path), Some(app)) = (self.playing_file(), application()) {
+            big_video_converter::open(&app, &[gio::File::for_path(path)]);
+        }
+    }
+
+    /// The playing file of this computer. Without one the person is told why.
+    fn playing_file(&self) -> Option<std::path::PathBuf> {
+        let path = self.current_local_input();
+        if path.is_none() {
+            self.notify(&if self.current_file().is_none() {
+                i18n("No file is playing")
+            } else {
+                i18n("Cannot export a network stream")
+            });
+        }
+        path
+    }
+
+    /// How the playing file is coded; upright and without a size when no
+    /// picture plays.
+    pub(in crate::video::ui::video_shell) fn source_frame(&self) -> Frame {
+        let mpv = self.mpv.borrow();
+        mpv.as_ref()
+            .and_then(|mpv| mpv.source_frame())
+            .unwrap_or_default()
+    }
+
     /// Open the sound of the playing local file in the audio converter: `cuts`
     /// joined in one file, or all of it when there are none.
     pub(in crate::video::ui::video_shell) fn hand_sound(
@@ -11,12 +73,7 @@ impl VideoShell {
         cuts: &[(f64, f64)],
         sender: &ComponentSender<Self>,
     ) {
-        if self.current_file().is_none() {
-            self.notify(&i18n("No file is playing"));
-            return;
-        }
-        let Some(input) = self.current_local_input() else {
-            self.notify(&i18n("Cannot export a network stream"));
+        let Some(input) = self.playing_file() else {
             return;
         };
         let input = big_media_engines::url::path_text(&input).into_owned();

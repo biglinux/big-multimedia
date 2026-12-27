@@ -11,7 +11,6 @@ use adw::prelude::*;
 use big_gtk_kit::dialog::Dialog;
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_media_convert::{Cancel, Cut, Ends, Obstacle, VideoCut, plan_video_cut};
-use big_media_runtime::converter_handoff;
 use big_media_widgets::input::entry_refusal::show_refusal;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::task::spawn_blocking_result;
@@ -440,8 +439,7 @@ impl Form {
         let looked = self.looked();
         let looked = looked.as_ref().unwrap_or(&Looked::Asked);
         let by_converter = self.takes_changes() || matches!(looked, Looked::CannotCopy(_));
-        let has_converter = converter_handoff::is_installed(converter_handoff::VIDEO_CONVERTER);
-        self.show_words(looked, by_converter, has_converter);
+        self.show_words(looked);
         let seconds = match looked {
             Looked::CanCopy(cut) if !by_converter => {
                 cut.parts().iter().map(|part| part.stop - part.start).sum()
@@ -468,44 +466,30 @@ impl Form {
         } else {
             i18n("Save")
         });
-        self.save.set_sensitive(if by_converter {
-            has_converter
-        } else {
-            is_fit && matches!(looked, Looked::CanCopy(_))
-        });
+        let can_save = is_fit && matches!(looked, Looked::CanCopy(_));
+        self.save.set_sensitive(by_converter || can_save);
     }
 
-    fn show_words(&self, looked: &Looked, by_converter: bool, has_converter: bool) {
+    fn show_words(&self, looked: &Looked) {
         let converter = i18n("Big Video Converter opens with the parts ready.");
-        let ((title, line), is_warning) = if by_converter && !has_converter {
-            let title = match looked {
-                Looked::CannotCopy(_) => i18n("The whole file has to be made again"),
-                _ => i18n("The video has to be made again with your changes"),
-            };
-            let line = i18n("Install Big Video Converter to save the video.");
-            ((title, line), true)
-        } else {
-            match looked {
-                _ if self.takes_changes() => (
-                    (
-                        i18n("The video is made again with your changes"),
-                        format!("{converter} {}", i18n("It takes longer than a copy.")),
-                    ),
-                    false,
+        let ((title, line), is_warning) = match looked {
+            _ if self.takes_changes() => (
+                (
+                    i18n("The video is made again with your changes"),
+                    format!("{converter} {}", i18n("It takes longer than a copy.")),
                 ),
-                Looked::Asked => ((i18n("Looking into the video…"), String::new()), false),
-                Looked::CanCopy(cut) => (copying_words(cut, self.at_key_frames()), false),
-                Looked::CannotCopy(obstacle) => (
-                    (
-                        i18n("The whole file has to be made again"),
-                        format!("{} {converter}", obstacle_words(*obstacle)),
-                    ),
-                    true,
+                false,
+            ),
+            Looked::Asked => ((i18n("Looking into the video…"), String::new()), false),
+            Looked::CanCopy(cut) => (copying_words(cut, self.at_key_frames()), false),
+            Looked::CannotCopy(obstacle) => (
+                (
+                    i18n("The whole file has to be made again"),
+                    format!("{} {converter}", obstacle_words(*obstacle)),
                 ),
-                Looked::Failed(message) => {
-                    ((i18n("The video cannot be cut"), message.clone()), true)
-                }
-            }
+                true,
+            ),
+            Looked::Failed(message) => ((i18n("The video cannot be cut"), message.clone()), true),
         };
         self.says.show(&title, &line, is_warning);
     }

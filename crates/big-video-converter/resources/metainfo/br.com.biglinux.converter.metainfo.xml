@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>br.com.biglinux.converter</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="br.com.biglinux">
+    <name>BigLinux</name>
+  </developer>
+  <name>Big Video Converter</name>
+  <summary>Convert videos and make them smaller</summary>
+  <description>
+    <p>Convert one video or a whole list of them to MP4, MKV, MOV or WebM. A video that is already in the chosen format is copied in seconds, without losing quality.</p>
+    <ul>
+      <li>Make videos smaller, or split them into parts that fit a size limit</li>
+      <li>Convert with NVIDIA, Intel or AMD video cards, or with the processor alone</li>
+      <li>Stabilize shaky footage, sharpen the picture and reduce noise</li>
+      <li>Apply color looks and change the size and the frame rate</li>
+      <li>Keep, convert or remove the sound, and reduce the noise around a voice</li>
+      <li>Keep subtitles in the video or save them in files of their own</li>
+      <li>Delete the originals only after checking each new video</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">br.com.biglinux.converter.desktop</launchable>
+  <provides>
+    <binary>big-video-converter-gui</binary>
+  </provides>
+  <translation type="gettext">big-media-runtime</translation>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+  </categories>
+  <url type="homepage">https://github.com/biglinux/big-multimedia</url>
+  <url type="bugtracker">https://github.com/biglinux/big-multimedia/issues</url>
+  <url type="vcs-browser">https://github.com/biglinux/big-multimedia</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>List of videos, conversion options and the folder of the new videos</caption>
+      <image type="source">https://raw.githubusercontent.com/biglinux/big-video-converter/main/docs/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <releases>
+    <release version="26.12.06" date="2026-12-06"/>
+  </releases>
+</component>

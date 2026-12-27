@@ -9,21 +9,21 @@ use relm4::{Component, ComponentController, ComponentSender};
 
 use crate::i18n::i18n;
 use crate::player::mpv_backend::TrackStream;
-use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
+use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit, shader_effects};
 use crate::video::ui::media_adjust;
 use crate::video::ui::video_controls_bar::VideoControlsBarInput;
 use big_media_convert::can_find_speech;
-use big_media_runtime::converter_handoff::{self, JobAdjust, JobRange, JobSource, VideoJob};
 use big_media_runtime::settings::keys;
 
 use super::super::adjustments::Adjustment;
+use super::super::edits::edits_of;
 use super::super::{VideoShell, VideoShellInput};
 use super::bar::BarState;
 use super::clock::step_frames;
 use super::cuts_page::{CutsPage, CutsView, SilenceView};
 use super::parts::Edge;
 use super::save_dialog::{SaveRequest, present_save_dialog};
-use super::save_plan::{SaveTarget, job_adjust, left_out};
+use super::save_plan::{SaveTarget, left_out};
 use super::tools::{CardPlace, purpose_note};
 use super::{EditAction, SilenceState, Tool};
 
@@ -58,25 +58,20 @@ impl VideoShell {
             EditAction::Handoff { file, .. } if file != self.current_file() => {
                 self.notify(&i18n("The video changed before saving; nothing was sent"));
             }
-            EditAction::Handoff {
-                program, ranges, ..
-            } => {
-                if program == converter_handoff::VIDEO_CONVERTER {
-                    if let Some(mpv) = self.mpv.borrow().clone() {
-                        let colors = self.video_transform.source_colors();
-                        let adjust = job_adjust(
-                            &self.player_changes(),
-                            (colors != "auto").then_some(colors),
-                            crate::video::ui::filters::job_shader_effects(
-                                &mpv,
-                                &self.render_profile(),
-                            ),
-                            self.edit.stabilize.get(),
-                        );
-                        self.hand_video_job(&ranges, adjust, sender);
+            EditAction::Handoff { target, ranges, .. } => {
+                match target {
+                    SaveTarget::Video => {
+                        if let Some(mpv) = self.mpv.borrow().clone() {
+                            let edits = edits_of(
+                                &self.player_changes(),
+                                shader_effects(&mpv, &self.render_profile()),
+                                self.edit.stabilize.get(),
+                                self.source_frame(),
+                            );
+                            self.open_in_converter(&ranges, edits);
+                        }
                     }
-                } else {
-                    self.hand_sound(&ranges, sender);
+                    SaveTarget::Sound => self.hand_sound(&ranges, sender),
                 }
                 self.leave_edit();
             }
@@ -451,45 +446,6 @@ impl VideoShell {
         }
     }
 
-    /// Hand the playing file to Big Video Converter as a job keeping `ranges`
-    /// (all when empty), made with `adjust`.
-    pub(in crate::video::ui::video_shell) fn hand_video_job(
-        &self,
-        ranges: &[(f64, f64)],
-        adjust: JobAdjust,
-        sender: &ComponentSender<Self>,
-    ) {
-        let Some(path) = self.current_local_input() else {
-            self.notify(&i18n("Cannot export a network stream"));
-            return;
-        };
-        let size = match std::fs::metadata(&path) {
-            Ok(metadata) => metadata.len(),
-            Err(error) => {
-                log::warn!("could not read {}: {error}", path.display());
-                self.notify(&i18n("The video file could not be read"));
-                return;
-            }
-        };
-        let source = JobSource {
-            path,
-            size,
-            duration: self.edit_duration(),
-        };
-        let ranges = ranges
-            .iter()
-            .map(|&(start, end)| JobRange { start, end })
-            .collect();
-        let mut job = VideoJob::new(source, ranges);
-        job.adjust = adjust;
-        // The answer can come when the converter closes, long after this
-        // shell: through the input, nothing of the shell is held until then.
-        let input = sender.input_sender().clone();
-        converter_handoff::hand_job(&job, move |failure| {
-            let _ = input.send(VideoShellInput::Notify(failure));
-        });
-    }
-
     fn open_tool(&mut self, tool: Option<Tool>, sender: &ComponentSender<Self>) {
         let Some(tool) = tool else {
             self.put_tool_away();
@@ -762,8 +718,7 @@ impl VideoShell {
             player_only_sound: self.player_only_sound(),
             stabilize: self.edit.stabilize.get(),
             shader_effects: self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
-                let (deband, sharpness) =
-                    crate::video::ui::filters::job_shader_effects(mpv, &self.render_profile());
+                let (deband, sharpness) = shader_effects(mpv, &self.render_profile());
                 let deband = deband.map(|_| i18n("Smooth Gradients"));
                 let sharpness = sharpness.map(|_| i18n("Sharpness"));
                 deband.into_iter().chain(sharpness).collect()
@@ -773,7 +728,7 @@ impl VideoShell {
         let file = self.current_file();
         present_save_dialog(root, request, move |plan| {
             let _ = input.send(VideoShellInput::Edit(EditAction::Handoff {
-                program: plan.program,
+                target: plan.target,
                 ranges: plan.ranges,
                 file: file.clone(),
             }));

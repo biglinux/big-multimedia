@@ -219,6 +219,12 @@ pub(super) fn wire_video_input(
         playback.append(Some(&i18n("Screenshot")), Some("win.screenshot"));
         playback
     });
+    big_gtk_kit::menu::append_shared_section(&context_menu, None, "video-context-make", || {
+        let make = gio::Menu::new();
+        make.append(Some(&i18n("Cut Video")), Some("win.cut"));
+        make.append(Some(&i18n("Convert Video")), Some("win.convert"));
+        make
+    });
     big_gtk_kit::menu::append_shared_section(&context_menu, None, "video-context-av", || {
         let av = gio::Menu::new();
         av.append(Some(&i18n("HDR")), Some("win.show-hdr"));

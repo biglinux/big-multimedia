@@ -40,8 +40,14 @@ pub struct Plan {
 }
 
 impl Plan {
-    /// What `outlook` says of `source`, asked for as `video`.
-    pub fn new(source: &VideoSource, video: &VideoEntry, outlook: &Result<Outlook, Error>) -> Self {
+    /// What `outlook` says of `source`, asked for as `video`. `is_changed` tells
+    /// of changes a person made in it before.
+    pub fn new(
+        source: &VideoSource,
+        video: &VideoEntry,
+        is_changed: bool,
+        outlook: &Result<Outlook, Error>,
+    ) -> Self {
         let outlook = match outlook {
             Ok(outlook) => outlook,
             Err(error) => {
@@ -60,7 +66,7 @@ impl Plan {
             (true, false) => Fate::Stays,
         };
         let text = match fate {
-            Fate::Converts => becomes(source, video, outlook),
+            Fate::Converts => becomes(source, video, is_changed, outlook),
             Fate::IsCopied => i18n("Already {what}: it will be copied to “{folder}”")
                 .replace("{what}", &what_it_is(source, video))
                 .replace("{folder}", &folder_name(folder)),
@@ -110,7 +116,12 @@ fn in_codec(format: &str, codec: &str) -> String {
         .replace("{codec}", codec)
 }
 
-fn becomes(source: &VideoSource, video: &VideoEntry, outlook: &Outlook) -> String {
+fn becomes(
+    source: &VideoSource,
+    video: &VideoEntry,
+    is_changed: bool,
+    outlook: &Outlook,
+) -> String {
     let format = names::format(video.output.format);
     let has_new_format = !source.is_in(video.output.format);
     let mut parts = vec![match outlook.picture {
@@ -152,6 +163,9 @@ fn becomes(source: &VideoSource, video: &VideoEntry, outlook: &Outlook) -> Strin
         );
         parts.push(only.replace("{count}", &count.to_string()));
     }
+    if is_changed {
+        parts.push(i18n("with your changes"));
+    }
     if let Some(limit) = video.output.limit.filter(|_| outlook.is_split) {
         let most = names::whole_size(limit.bytes);
         parts.push(match outlook.bytes {
@@ -165,7 +179,8 @@ fn becomes(source: &VideoSource, video: &VideoEntry, outlook: &Outlook) -> Strin
     } else if let Some(bytes) = outlook.bytes {
         parts.push(i18n("about {size}").replace("{size}", &file_size(bytes)));
     }
-    parts.join(" · ")
+    // A line that wraps does so after the dot.
+    parts.join("\u{a0}· ")
 }
 
 fn area((width, height): (u32, u32)) -> u64 {
@@ -299,7 +314,7 @@ mod tests {
         let mut choices = Choices::default();
         change(&mut choices, folder.path());
         let asked = VideoEntry::new(path, choices.output(false));
-        Plan::new(&source, &asked, &source.outlook(&asked))
+        Plan::new(&source, &asked, false, &source.outlook(&asked))
     }
 
     #[test]

@@ -6,6 +6,7 @@ mod choices;
 mod controls;
 mod conversion_details;
 mod done;
+mod edits;
 mod layout;
 mod names;
 mod pages;
@@ -15,4 +16,5 @@ mod queue_view;
 mod sidebar;
 mod window;
 
-pub use app::{is_named, is_open, open};
+pub use app::{is_named, is_open, open, open_edited};
+pub use edits::Edits;

@@ -63,6 +63,15 @@ pub(crate) fn show_row_context_menu(
             }),
         );
         menu.append_button(
+            i18n("Convert Video"),
+            &[],
+            on_path(|state, path| {
+                let _ = state
+                    .sender
+                    .output(VideoBrowserSidebarOutput::SendToConverter(vec![path]));
+            }),
+        );
+        menu.append_button(
             i18n("Rename…"),
             &[],
             on_path(|state, path| fileops::rename_file(state, &path)),

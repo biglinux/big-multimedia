@@ -34,6 +34,7 @@ use crate::app::{ABOUT, SHOW_ACTION};
 use crate::choices::Choices;
 use crate::conversion_details;
 use crate::done::Done;
+use crate::edits::Edits;
 use crate::layout::{Parts, SAVE_TO, add_actions, build};
 use crate::pages::OpenPage;
 use crate::plan::Fate;
@@ -54,6 +55,8 @@ pub enum Input {
         /// Some are not.
         has_remote: bool,
     },
+    /// A video another window changed.
+    OpenEdited(PathBuf, Box<Edits>),
     /// Ask for videos.
     ChooseVideos,
     /// Ask for a folder with videos.
@@ -273,6 +276,13 @@ impl Component for Window {
                 }
                 sender.spawn_oneshot_command(move || Heard::Found(find(paths)));
             }
+            Input::OpenEdited(path, edits) => {
+                let found = Found {
+                    paths: vec![path],
+                    ..Found::default()
+                };
+                self.add(found, Some(&edits));
+            }
             Input::ChooseVideos => self.choose_videos(&sender),
             Input::ChooseSourceFolder => {
                 let request = FileRequest::select_folder().titled(i18n("Add a Folder"));
@@ -380,7 +390,7 @@ impl Component for Window {
 
     fn update_cmd(&mut self, heard: Heard, sender: ComponentSender<Self>, _: &Self::Root) {
         match heard {
-            Heard::Found(found) => self.add(found),
+            Heard::Found(found) => self.add(found, None),
             Heard::Inspected(id, source) => {
                 match *source {
                     Ok(source) => self.queue.inspected(id, source, &self.choices),
@@ -401,11 +411,12 @@ impl Component for Window {
             Heard::Progress => self.show_news(),
             Heard::Finished(outcomes) => self.finish(outcomes, &sender),
             Heard::Deleted(path, Ok(())) => {
-                let entry = self.queue.iter().find(|entry| entry.state().path == path);
-                if let Some(entry) = entry {
-                    self.queue.remove(&entry);
-                    self.queue_changed();
+                let mut gone: Vec<_> = self.queue.iter().collect();
+                gone.retain(|entry| entry.state().path == path);
+                for entry in &gone {
+                    self.queue.remove(entry);
                 }
+                self.queue_changed();
             }
             Heard::Deleted(_, Err(problem)) => {
                 tell(
@@ -420,8 +431,9 @@ impl Component for Window {
 
 /// The videos handed over and to be handed over.
 impl Window {
-    fn add(&mut self, found: Found) {
-        let (added, has_room) = self.queue.add(found.paths);
+    /// Add the videos of `found`, changed as `edits` say.
+    fn add(&mut self, found: Found, edits: Option<&Edits>) {
+        let (added, has_room) = self.queue.add(found.paths, edits);
         self.inspection.add(added);
         self.queue_changed();
         let warning = if !has_room {
@@ -1003,7 +1015,9 @@ impl Window {
         let sizes = ready.iter().map(|entry| {
             let state = entry.state();
             let before = state.source.as_ref().map_or(0, |source| source.bytes());
-            (before, state.new_bytes())
+            // One that stays is here to be encoded all the same.
+            let is_known = state.fate() != Some(Fate::Stays);
+            (before, state.new_bytes().filter(|_| is_known))
         });
         let mut before = 0;
         // Known only when that of each one is.
@@ -1086,7 +1100,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use big_gtk_kit::widget_tree::descendants;
-    use big_media_convert::Encoder;
+    use big_media_convert::{Cancel, Crop, Cut, Encoder, Turn, VideoSource};
     use relm4::{ComponentController, Controller};
 
     use super::*;
@@ -1185,10 +1199,51 @@ mod tests {
         let model = window.model();
         assert_eq!(offered(&model).len(), 1, "the folder");
         // What is left already is as wanted.
-        assert_eq!(convert_label(&model), "Convert Anyway");
+        assert!(!model.parts.convert.is_visible());
         let entry = model.queue.iter().nth(1).expect("entry");
         assert!(matches!(entry.state().outcome, Some(Ok(_))));
         assert!(entry.state().log.text().starts_with("$ "));
+    }
+
+    /// As the player hands it over.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn an_edited_video_becomes_what_was_shown() {
+        let folder = tempfile::tempdir().expect("folder");
+        let ready = folder.path().join("ready.mp4");
+        video(&ready, "libx264", 4);
+        let window = open_window();
+        let edits = Edits {
+            turn: Turn::Right,
+            cuts: vec![Cut {
+                start: 1.0,
+                stop: 2.0,
+            }],
+            crop: Some(Crop {
+                left: 0,
+                top: 0,
+                width: 160,
+                height: 180,
+            }),
+            ..Edits::NONE
+        };
+        window.emit(Input::OpenEdited(ready, Box::new(edits)));
+        wait(&window, "inspection", |window| {
+            window.queue.len() == 1 && !window.queue.is_pending()
+        });
+        let entry = window.model().queue.iter().next().expect("entry");
+        let text = entry.state().plan.as_ref().expect("a plan").text.clone();
+        assert!(
+            text.ends_with("only the marked part\u{a0}· with your changes"),
+            "{text}"
+        );
+        act(&window, "win.convert");
+        wait(&window, "start", |window| window.batch.is_some());
+        wait(&window, "end", |window| window.batch.is_none());
+        let made = folder.path().join("ready (converted).mp4");
+        let made = VideoSource::open(&made, &Cancel::default()).expect("a new video");
+        assert_eq!(made.size(), (180, 160));
+        assert!((made.seconds().expect("a length") - 1.0).abs() < 0.1);
     }
 
     #[test]

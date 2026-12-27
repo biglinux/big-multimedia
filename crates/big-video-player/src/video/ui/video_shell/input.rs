@@ -49,6 +49,8 @@ pub enum VideoShellInput {
     /// Open yt-dlp stream-quality selector (Media menu).
     ShowYtdlQuality,
     ReopenWebPage,
+    /// Add the playing file to the converter's list.
+    ConvertPlaying,
     /// Open the live media-information dialog (header button).
     ShowMediaInfo,
     /// Open the keyboard-shortcuts dialog (header button).

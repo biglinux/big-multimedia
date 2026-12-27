@@ -4,15 +4,17 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use big_media_components::text::decimal_text;
-use big_media_convert::{Cancel, Cut, LeftOut, Obstacle, VideoCut};
-use big_media_runtime::converter_handoff::{JobAdjust, JobEffect};
+use big_media_convert::{Cancel, Cut, LeftOut, Obstacle, PictureEffect, VideoCut};
 use big_os_kit::settings::{UserDir, home_dir, user_dir};
+use big_video_converter::Edits;
 use gio::prelude::*;
 
 use super::super::adjustments::Adjustment;
 use super::super::edit::parts::PartsMode;
-use super::super::edit::save_plan::{ChangedPart, changed_part, job_adjust};
+use super::super::edit::save_plan::{ChangedPart, changed_part};
+use super::super::edits::{Frame, edits_of};
 use crate::i18n::i18n;
+use crate::video::ui::filters::ShaderEffects;
 
 /// A saving under way or just over.
 #[derive(Clone, Debug)]
@@ -30,8 +32,8 @@ pub(super) enum Saving {
 #[derive(Clone, Debug)]
 pub enum Change {
     Shown(Adjustment),
-    SmoothGradients(JobEffect),
-    Sharpness(JobEffect),
+    SmoothGradients(PictureEffect),
+    Sharpness(PictureEffect),
 }
 
 impl Change {
@@ -57,7 +59,7 @@ impl Change {
 /// The changes among `shown` and the GPU `effects` that a new file takes.
 pub(super) fn takeable(
     shown: Vec<Adjustment>,
-    (smooth_gradients, sharpness): (Option<JobEffect>, Option<JobEffect>),
+    (smooth_gradients, sharpness): ShaderEffects,
 ) -> Vec<Change> {
     shown
         .into_iter()
@@ -68,9 +70,8 @@ pub(super) fn takeable(
         .collect()
 }
 
-/// `changes` as the converter takes them; `source_colors` is how the player
-/// reads the colors, sent only when that is among them.
-pub(super) fn adjust_for(changes: Vec<Change>, source_colors: &str) -> JobAdjust {
+/// `changes` to a video of `frame`, as the converter takes them.
+pub(super) fn edits_for(changes: Vec<Change>, frame: Frame) -> Edits {
     let mut shown = Vec::new();
     let mut effects = (None, None);
     for change in changes {
@@ -80,15 +81,7 @@ pub(super) fn adjust_for(changes: Vec<Change>, source_colors: &str) -> JobAdjust
             Change::Sharpness(effect) => effects.1 = Some(effect),
         }
     }
-    let is_recolored = shown
-        .iter()
-        .any(|adjustment| matches!(adjustment, Adjustment::SourceColors(_)));
-    job_adjust(
-        &shown,
-        is_recolored.then_some(source_colors),
-        effects,
-        false,
-    )
+    edits_of(&shown, effects, false, frame)
 }
 
 /// Seconds of picture made again that still take a moment.
@@ -218,6 +211,8 @@ fn can_write(folder: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use big_media_convert::{Brightness, Turn};
+
     use super::*;
 
     fn cut(start: f64, stop: f64) -> Cut {
@@ -270,18 +265,14 @@ mod tests {
             Adjustment::Speed(1.5),
             Adjustment::AudioDelay(0.25),
         ];
-        let sharpness = JobEffect {
-            id: "sharpness",
-            level: Some(50.0),
-        };
+        let sharpness = PictureEffect::Sharpness(50.0);
         let mut changes = takeable(shown, (None, Some(sharpness)));
         let parts: Vec<String> = changes.iter().map(Change::part).collect();
         assert_eq!(parts, ["Picture", "Picture", "Sound", "Picture"]);
         changes.remove(0);
-        let adjust = serde_json::to_value(adjust_for(changes, "pq")).unwrap();
-        assert_eq!(adjust["rotation"], 90);
-        assert_eq!(adjust["audio_delay"], 0.25);
-        assert_eq!(adjust["effects"][0]["id"], "sharpness");
-        assert_eq!(adjust.get("source_colors"), None);
+        let edits = edits_for(changes, (1920, 1080, 0));
+        assert_eq!((edits.turn, edits.sound_delay), (Turn::Right, 0.25));
+        assert_eq!(edits.look.effects, [sharpness]);
+        assert_eq!(edits.brightness, Brightness::AsWritten);
     }
 }

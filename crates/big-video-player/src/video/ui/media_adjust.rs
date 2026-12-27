@@ -12,6 +12,7 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use big_media_components::player_chrome::percent_text;
+use big_media_convert::Brightness;
 use big_media_widgets::input::debounce::connect_debounced_adjustment;
 use big_media_widgets::input::preference_cards::BigSpinRange;
 use big_media_widgets::input::spin_button::accessible_spin_button;
@@ -135,11 +136,6 @@ impl VideoTransformState {
         }
     }
 
-    /// "auto" unless the user said how to read this file's colors.
-    pub(crate) fn source_colors(&self) -> &'static str {
-        SOURCE_COLORS[self.source_colors.get()]
-    }
-
     /// Back to trusting the file: colors, a mirror or a crop chosen for one
     /// recording would spoil the next. mpv itself drops the rotation and crop.
     pub(crate) fn reset_for_new_file(&self, mpv: &MpvBackend) {
@@ -150,6 +146,16 @@ impl VideoTransformState {
             self.set_flip(mpv, false, false);
         }
         self.set_crop_margins(CropMargins::default());
+    }
+}
+
+/// What the choice at `index` of [`SOURCE_COLORS`] says of the picture.
+pub(crate) fn brightness_of(index: usize) -> Brightness {
+    match SOURCE_COLORS.get(index) {
+        Some(&"pq") => Brightness::Pq,
+        Some(&"hlg") => Brightness::Hlg,
+        Some(&"sdr") => Brightness::Standard,
+        _ => Brightness::AsWritten,
     }
 }
 

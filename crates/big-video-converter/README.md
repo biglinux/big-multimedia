@@ -1,0 +1,43 @@
+# Big Video Converter
+
+The window of the BigLinux video converter: a list of videos, the options of
+the new files, and what became of each one. A row says what will happen to its
+video before anything is converted: a video already in the chosen codec is
+copied without loss, and what the new file cannot hold is told there.
+The conversion itself is [`big-media-convert`](../foundation/big-media-convert/README.md),
+run by [`big-media-converter`](../big-media-converter) apart from the window: it
+goes on when the window closes, and what FFmpeg says is in the details of each video.
+
+The window is a library: [`big-video-player`](../big-video-player/README.md)
+opens it, from its own menus or when it is started as `big-video-converter-gui`,
+and its [recipe](../../big-video-player/PKGBUILD) packages both. The player gives
+a video with the changes made in it (`Edits`: the parts to keep, the frame, the
+colors and the sound), and the same video may be in the list once for each.
+`resources/` holds the desktop entry, the AppStream metadata, the icon, the
+drawings of the options and the entries of the menus of Dolphin, Nemo and Files.
+
+```sh
+cargo build --locked -p big-media-converter -p big-video-player
+ln -s big-video-player target/debug/big-video-converter-gui
+target/debug/big-video-converter-gui ~/Videos/holiday.mkv
+```
+
+## Settings
+
+`~/.config/big-video-converter/settings.json`, with the keys of the Python
+converter it replaces. Keys this program does not know are kept, and a file it
+cannot read is set aside as `settings.invalid.json`.
+
+## Validate a change
+
+```sh
+cargo nextest run --locked -p big-video-converter
+```
+
+The tests of the window are ignored there; CONTRIBUTING.md says how to run them
+without a window reaching the desktop.
+
+## License
+
+The source is MIT. The program that opens it links `big-media-runtime`, so the
+binary is distributed under GPL-3.0-or-later.

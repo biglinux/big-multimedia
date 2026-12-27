@@ -133,13 +133,13 @@ impl SaveForm {
             label.set_visible(!plan.nothing_left && !names.is_empty());
             label.set_label(&format!("{heading}\n{}", names.join("\n")));
         }
-        let (proceed, converter, missing) = if sound {
+        let (proceed, converter, is_installed) = if sound {
             (
                 i18n("Continue in Audio Converter"),
                 i18n(
                     "Big Audio Converter opens with the sound to save. Converting there keeps the original file, unless you turned on deleting originals in it. You can close it: the player keeps playing.",
                 ),
-                i18n("Install Big Audio Converter to save the sound."),
+                converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER),
             )
         } else {
             (
@@ -147,17 +147,17 @@ impl SaveForm {
                 i18n(
                     "Big Video Converter opens with the video and your edits. Converting there saves a new file and keeps the original, unless you turned on deleting originals in it. You can close it: the player keeps playing.",
                 ),
-                i18n("Install Big Video Converter to save the video."),
+                true,
             )
         };
         let problem = if plan.nothing_left {
             Some(i18n(
                 "Nothing is left to save: the cuts cover the whole video.",
             ))
-        } else if converter_handoff::is_installed(plan.program) {
+        } else if is_installed {
             None
         } else {
-            Some(missing)
+            Some(i18n("Install Big Audio Converter to save the sound."))
         };
         self.problem.set_visible(problem.is_some());
         self.problem

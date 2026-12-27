@@ -25,6 +25,7 @@ mod tool_pages;
 mod tools;
 
 pub(super) use parts::{Edge, PartsMode};
+use save_plan::SaveTarget;
 pub(super) use tools::Tool;
 
 /// What the person does in edit mode, sent to the shell.
@@ -96,10 +97,11 @@ pub enum EditAction {
     Save,
     /// The window or the controls bar holding the edit bar changed size.
     Relayout,
-    /// The Save dialog's main button: open `program` keeping `ranges` (all
-    /// when empty) of `file`, the file playing when the dialog opened.
+    /// The Save dialog's main button: save `target` in its converter, keeping
+    /// `ranges` (all when empty) of `file`, the file playing when the dialog
+    /// opened.
     Handoff {
-        program: &'static str,
+        target: SaveTarget,
         ranges: Vec<(f64, f64)>,
         file: Option<String>,
     },

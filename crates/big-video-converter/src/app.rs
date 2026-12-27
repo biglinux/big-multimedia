@@ -10,6 +10,7 @@ use big_media_runtime::app::{AboutDialogConfig, name_window, register_resource_b
 use gtk::gio;
 use relm4::Component;
 
+use crate::edits::Edits;
 use crate::window::{Input, Window};
 
 /// The command that opens the converter: a second name of the player's program.
@@ -27,10 +28,12 @@ pub(crate) const ABOUT: AboutDialogConfig = AboutDialogConfig {
 };
 
 /// The keys of the window.
-const KEYS: [(&str, &str); 3] = [
+const KEYS: [(&str, &str); 5] = [
     ("win.quit", "<Control>q"),
     ("win.add-files", "<Control>o"),
+    ("win.add-folder", "<Control><Shift>o"),
     ("win.convert", "<Control>Return"),
+    ("win.clear-queue", "<Control>Delete"),
 ];
 
 thread_local! {
@@ -52,10 +55,7 @@ pub fn is_open() -> bool {
 /// Bring the window forward, made when there is none, and add `files`, folders
 /// among them, to its list.
 pub fn open(app: &gtk::Application, files: &[gio::File]) {
-    let (window, input) = OPEN
-        .with(OnlyWindow::get)
-        .unwrap_or_else(|| build_window(app));
-    window.present();
+    let input = present(app);
     if files.is_empty() {
         return;
     }
@@ -65,6 +65,21 @@ pub fn open(app: &gtk::Application, files: &[gio::File]) {
         has_remote: paths.len() < files.len(),
         paths,
     });
+}
+
+/// Bring the window forward, made when there is none, and add the video at
+/// `path` to its list, changed as `edits` say.
+pub fn open_edited(app: &gtk::Application, path: PathBuf, edits: Edits) {
+    // A window that is closing takes nothing more.
+    let _ = present(app).send(Input::OpenEdited(path, Box::new(edits)));
+}
+
+fn present(app: &gtk::Application) -> relm4::Sender<Input> {
+    let (window, input) = OPEN
+        .with(OnlyWindow::get)
+        .unwrap_or_else(|| build_window(app));
+    window.present();
+    input
 }
 
 fn build_window(app: &gtk::Application) -> (adw::ApplicationWindow, relm4::Sender<Input>) {

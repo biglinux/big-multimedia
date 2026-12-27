@@ -28,15 +28,6 @@ pub fn parse_eq_bands(eq_str: &str) -> [f64; 10] {
     )
 }
 
-/// The filter gains that make a converted video sound as the saved bands `text`
-/// do here. The converter takes no gain past ±12 dB, which only steep curves
-/// need.
-#[must_use]
-pub fn job_gains(text: &str) -> [f64; 10] {
-    big_audio_effects::equalizer::filter_gains(&parse_eq_bands(text))
-        .map(|gain| gain.clamp(-12.0, 12.0))
-}
-
 pub(crate) use big_audio_effects::equalizer::EQ_BAND_LABELS as EQ_LABELS;
 
 #[must_use]

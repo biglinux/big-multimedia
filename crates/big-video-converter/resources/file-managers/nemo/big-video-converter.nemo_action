@@ -1,0 +1,11 @@
+[Nemo Action]
+Name=Convert Video
+Comment=Convert video files using Big Video Converter
+Exec=big-video-converter-gui %F
+Icon-Name=big-video-converter
+Selection=any
+Extensions=mp4;mkv;webm;mov;avi;wmv;mpeg;mpg;m4v;ts;m2ts;mts;flv;3gp;ogv;
+Mimetypes=video/mp4;video/matroska;video/x-matroska;video/webm;video/quicktime;video/vnd.avi;video/x-msvideo;video/x-ms-wmv;video/mpeg;video/x-m4v;video/mp2t;video/x-flv;video/3gpp;video/ogg;
+Dependencies=big-video-converter-gui;
+Quote=double
+UriScheme=file

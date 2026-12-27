@@ -7,6 +7,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use adw::prelude::*;
+use big_media_convert::PictureEffect;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use super::filter_specs::{
@@ -17,12 +18,15 @@ use super::vf_row::{VfFilterSpec, build_vf_expander_row};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use big_media_components::text::decimal_text;
-use big_media_runtime::converter_handoff::JobEffect;
 
 /// The `vf` label of the color style.
 const COLOR_STYLE_LABEL: &str = "curves_preset";
 /// ffmpeg `curves` presets, in the order the color style lists them after "None".
-const COLOR_STYLES: [&str; 3] = ["vintage", "cross_process", "color_negative"];
+const COLOR_STYLES: [(&str, PictureEffect); 3] = [
+    ("vintage", PictureEffect::Vintage),
+    ("cross_process", PictureEffect::CrossProcess),
+    ("color_negative", PictureEffect::Negative),
+];
 const MONOCHROME_LABEL: &str = "monochrome";
 const VIGNETTE_LABEL: &str = "vignette";
 const MOSAIC_LABEL: &str = "pixelize";
@@ -30,27 +34,26 @@ const BLUR_LABEL: &str = "gblur";
 const TRAIL_LABEL: &str = "lagfun";
 const GRAIN_LABEL: &str = "hqdn3d";
 
-/// The effect of one entry of mpv's `vf` as Big Video Converter names it in a
-/// job, with its level; `None` for an entry this page does not make.
-pub(crate) fn job_effect(entry: &str) -> Option<JobEffect> {
+/// The effect of one entry of mpv's `vf` that a new video can have; `None` for
+/// an entry this page does not make.
+pub(crate) fn picture_effect(entry: &str) -> Option<PictureEffect> {
     let label = entry.strip_prefix('@')?.split(':').next()?;
     let graph = active_vf_graph(entry, label)?;
     let level = |key| vf_graph_number(&graph, key);
-    let effect = |id, level| Some(JobEffect { id, level });
-    match label {
-        MONOCHROME_LABEL => effect("monochrome", None),
-        VIGNETTE_LABEL => effect("vignette", None),
+    Some(match label {
+        MONOCHROME_LABEL => PictureEffect::Monochrome,
+        VIGNETTE_LABEL => PictureEffect::Vignette,
         COLOR_STYLE_LABEL => {
             let preset = vf_graph_param(&graph, "preset")?;
-            let id = COLOR_STYLES.into_iter().find(|known| *known == preset)?;
-            effect(id, None)
+            let is_it = |(name, _): &(&str, PictureEffect)| *name == preset;
+            COLOR_STYLES.into_iter().find(is_it)?.1
         }
-        MOSAIC_LABEL => effect("mosaic", Some(level("width")?)),
-        BLUR_LABEL => effect("blur", Some(level("sigma")?)),
-        TRAIL_LABEL => effect("motion_trail", Some(level("decay")?)),
-        GRAIN_LABEL => effect("reduce_grain", Some(level("luma_spatial")?)),
-        _ => None,
-    }
+        MOSAIC_LABEL => PictureEffect::Mosaic(level("width")? as u32),
+        BLUR_LABEL => PictureEffect::Blur(level("sigma")?),
+        TRAIL_LABEL => PictureEffect::MotionTrail(level("decay")?),
+        GRAIN_LABEL => PictureEffect::ReduceGrain(level("luma_spatial")?),
+        _ => return None,
+    })
 }
 
 /// A dimmed line under a group's rows.
@@ -150,7 +153,7 @@ pub(super) fn build_color_group(mpv: &Arc<MpvBackend>, current_vf: &str) -> adw:
     let group = BigPreferencesGroupSpec::new(i18n("Color")).build();
     let selected = active_vf_graph(current_vf, COLOR_STYLE_LABEL)
         .and_then(|graph| vf_graph_param(&graph, "preset"))
-        .and_then(|id| COLOR_STYLES.iter().position(|known| *known == id))
+        .and_then(|id| COLOR_STYLES.iter().position(|(known, _)| *known == id))
         .map_or(0, |index| index + 1);
     let labels = [
         i18n("None"),
@@ -174,7 +177,7 @@ pub(super) fn build_color_group(mpv: &Arc<MpvBackend>, current_vf: &str) -> adw:
                 .checked_sub(1)
                 .and_then(|index| COLOR_STYLES.get(index));
             match preset {
-                Some(id) => mpv.vf_append(COLOR_STYLE_LABEL, &format!("curves=preset={id}")),
+                Some((id, _)) => mpv.vf_append(COLOR_STYLE_LABEL, &format!("curves=preset={id}")),
                 None => mpv.vf_remove(COLOR_STYLE_LABEL),
             }
         }

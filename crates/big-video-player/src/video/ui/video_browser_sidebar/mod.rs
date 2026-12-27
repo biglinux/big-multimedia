@@ -126,7 +126,7 @@ pub enum VideoBrowserSidebarOutput {
     RemoveEntry(String),
     /// The playlist was cleared.
     Clear,
-    /// Open these files in the video converter GUI.
+    /// Add these files to the video converter.
     SendToConverter(Vec<String>),
     /// Move these files to the trash; the shell offers an Undo.
     TrashFiles(Vec<String>),

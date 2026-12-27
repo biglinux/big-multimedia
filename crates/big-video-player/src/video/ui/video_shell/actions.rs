@@ -71,6 +71,7 @@ pub(super) fn install_window_actions(
         ("cut", || {
             VideoShellInput::Cut(super::cutting::CutAction::Toggle)
         }),
+        ("convert", || VideoShellInput::ConvertPlaying),
     ];
     for (name, message) in pairs {
         let sender = sender.clone();

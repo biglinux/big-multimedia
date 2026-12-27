@@ -282,7 +282,7 @@ impl Choices {
     pub fn read(values: &Values, cards: &[VideoCard]) -> Self {
         let number = |key, range| settings_file::number(values, key, range);
         let is_on = |key| settings_file::is_on(values, key, false);
-        let text = |key| settings_file::text(values, key);
+        let saved = |key| settings_file::text(values, key);
         let strength = |key, value, range, usual| Strength {
             is_on: is_on(key),
             value: number(value, range).unwrap_or(usual),
@@ -290,13 +290,13 @@ impl Choices {
         let size =
             |key, least, default| number(key, least..=32_768.0).map_or(default, |size| size as i32);
 
-        let codec = match text("video-codec") {
+        let codec = match saved("video-codec") {
             "copy" => None,
             _ if is_on("force-copy-video") => None,
             name => Some(named(&CODECS, name)),
         };
         // These four encoded as the usual one or quicker, which it is now.
-        let speed = match text("preset") {
+        let speed = match saved("preset") {
             "ultrafast" | "veryfast" | "faster" => "default",
             name => name,
         };
@@ -308,7 +308,7 @@ impl Choices {
             0.0..=1.0,
             1.0,
         );
-        let folder = PathBuf::from(text("output-folder"));
+        let folder = PathBuf::from(saved("output-folder"));
         let is_elsewhere = is_on("use-custom-output-folder") && folder.is_absolute();
         let index = number("output-format-index", 0.0..=3.0).unwrap_or(0.0) as usize;
         let mut choices = Self {
@@ -318,40 +318,40 @@ impl Choices {
             format: FORMATS[index],
             codec,
             is_large_in_hevc: is_on("uhd-h265"),
-            quality: named(&QUALITIES, text("video-quality")),
+            quality: named(&QUALITIES, saved("video-quality")),
             speed: named(&SPEEDS, speed),
-            size: parse_size(text("video-resolution")),
-            rate: text("video-fps")
+            size: parse_size(saved("video-resolution")),
+            rate: saved("video-fps")
                 .parse()
                 .ok()
                 .filter(|rate| RATES.contains(rate)),
             encoder: encoder(
-                text("gpu"),
+                saved("gpu"),
                 number("gpu-device-index", 0.0..=255.0).unwrap_or(0.0) as usize,
                 cards,
             ),
             is_decoded_apart: is_on("gpu-partial"),
-            sound: match text("audio-handling") {
+            sound: match saved("audio-handling") {
                 "reencode" => SoundUse::Encoded,
                 "none" => SoundUse::None,
                 _ => SoundUse::Copied,
             },
-            sound_codec: named(&SOUND_CODECS, text("audio-codec")),
-            sound_bitrate: text("audio-bitrate")
+            sound_codec: named(&SOUND_CODECS, saved("audio-codec")),
+            sound_bitrate: saved("audio-bitrate")
                 .trim_end_matches('k')
                 .parse()
                 .ok()
                 .filter(|bitrate| (8..=1536).contains(bitrate)),
-            channels: match text("audio-channels") {
+            channels: match saved("audio-channels") {
                 "1" => Some(Channels::Mono),
                 "2" => Some(Channels::Stereo),
                 _ => None,
             },
-            subtitles: match text("subtitle-extract") {
+            subtitles: match saved("subtitle-extract") {
                 "" => Subtitles::Inside,
                 name => named(&SUBTITLES, name),
             },
-            limit: match text("size-target") {
+            limit: match saved("size-target") {
                 "custom" => Limit::Custom,
                 name => TARGETS
                     .iter()
@@ -359,7 +359,7 @@ impl Choices {
                     .map_or(Limit::None, Limit::Place),
             },
             custom_megabytes: number("size-target-mb", 1.0..=1_000_000.0).unwrap_or(50.0),
-            fitting: named(&FITTINGS, text("size-strategy")),
+            fitting: named(&FITTINGS, saved("size-strategy")),
             noise_model,
             noise: Strength {
                 value: noise_model.strength(noise.value * full),

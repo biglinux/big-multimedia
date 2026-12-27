@@ -487,13 +487,14 @@ fn thumbnail_button() -> (gtk::Button, gtk::Picture) {
         .valign(gtk::Align::Center)
         .css_classes(["play-mark"])
         .build();
+    // Without a main child: the picture would ask for more width in a taller row.
     let overlay = gtk::Overlay::builder()
-        .child(&picture)
         .overflow(gtk::Overflow::Hidden)
         .css_classes(["video-picture"])
         .width_request(THUMBNAIL.0)
         .height_request(THUMBNAIL.1)
         .build();
+    overlay.add_overlay(&picture);
     overlay.add_overlay(&play);
     let button = gtk::Button::builder()
         .child(&overlay)

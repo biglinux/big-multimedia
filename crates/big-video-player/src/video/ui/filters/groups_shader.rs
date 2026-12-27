@@ -8,6 +8,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_media_convert::PictureEffect;
 use big_player_ui::preference_rows::add_combo_row;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
@@ -18,7 +19,6 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::player::mpv_backend::shader_gen::{self, ShaderParam};
 use crate::settings::{Settings, keys};
-use big_media_runtime::converter_handoff::JobEffect;
 
 /// mpv's `sharpen` at 100% strength.
 const SHARPEN_AT_FULL: f64 = 4.4;
@@ -66,30 +66,22 @@ pub(super) fn build_sharpness_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
     expander
 }
 
-/// The page's GPU effects the person turned on, as Big Video Converter names
-/// them in a job: smooth gradients first, as mpv debands the source, and
-/// sharpness last, as mpv sharpens after scaling. The deband `profile`, the
-/// saved picture quality, brings is no change to the video: sent, it would
-/// make the converter remake one it could copy.
-pub(crate) fn job_shader_effects(
-    mpv: &MpvBackend,
-    profile: &str,
-) -> (Option<JobEffect>, Option<JobEffect>) {
+/// Smooth gradients and sharpness.
+pub(crate) type ShaderEffects = (Option<PictureEffect>, Option<PictureEffect>);
+
+/// The page's GPU effects the person turned on, as a new video takes them:
+/// smooth gradients first, as mpv debands the source, and sharpness last, as
+/// mpv sharpens after scaling. The deband `profile`, the saved picture quality,
+/// brings is no change to the video: sent, it would make the converter remake
+/// one it could copy.
+pub(crate) fn shader_effects(mpv: &MpvBackend, profile: &str) -> ShaderEffects {
     let chosen = mpv.deband() && !MpvBackend::profile_debands(profile);
-    let deband = chosen.then_some(JobEffect {
-        id: "smooth_gradients",
-        level: None,
-    });
     let sharpen = mpv.sharpen();
-    let sharpness = (sharpen > 0.001).then(|| JobEffect {
-        id: "sharpness",
-        level: Some(
-            (sharpen / SHARPEN_AT_FULL * 100.0)
-                .round()
-                .clamp(10.0, 100.0),
-        ),
+    let sharpness = (sharpen > 0.001).then(|| {
+        let percent = (sharpen / SHARPEN_AT_FULL * 100.0).round();
+        PictureEffect::Sharpness(percent.clamp(10.0, 100.0))
     });
-    (deband, sharpness)
+    (chosen.then_some(PictureEffect::SmoothGradients), sharpness)
 }
 
 /// Smooth gradients: mpv's GPU deband.
@@ -361,16 +353,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn job_leaves_out_the_profile_deband() {
+    fn a_new_video_leaves_out_the_profile_deband() {
         let (sender, _events) = async_channel::unbounded();
         let mpv = MpvBackend::new_audio_only_with_output(sender, "").unwrap();
         mpv.set_deband(true);
-        assert!(job_shader_effects(&mpv, "high-quality").0.is_none());
+        assert!(shader_effects(&mpv, "high-quality").0.is_none());
         assert_eq!(
-            job_shader_effects(&mpv, "balanced")
-                .0
-                .map(|effect| effect.id),
-            Some("smooth_gradients")
+            shader_effects(&mpv, "balanced").0,
+            Some(PictureEffect::SmoothGradients)
         );
     }
 

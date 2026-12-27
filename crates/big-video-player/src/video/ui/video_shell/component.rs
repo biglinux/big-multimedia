@@ -833,6 +833,7 @@ impl Component for VideoShell {
                 }
             }
             VideoShellInput::ReopenWebPage => self.reopen_web_page(),
+            VideoShellInput::ConvertPlaying => self.convert_playing(),
             VideoShellInput::ShowMediaInfo => {
                 if let Some(root) = window_ref {
                     self.show_media_details(root);

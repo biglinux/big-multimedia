@@ -14,7 +14,7 @@ pub(super) struct CutHeader {
     back: gtk::Button,
     editor: gtk::Button,
     save: gtk::Button,
-    title: adw::WindowTitle,
+    pub(super) title: adw::WindowTitle,
     /// The player's own header content, put away while cutting.
     player: Vec<gtk::Widget>,
 }
@@ -51,6 +51,7 @@ impl CutHeader {
             let content = adw::ButtonContent::builder()
                 .icon_name(icon)
                 .label(label)
+                .can_shrink(true)
                 .build();
             button.set_child(Some(&content));
             button.add_css_class("flat");

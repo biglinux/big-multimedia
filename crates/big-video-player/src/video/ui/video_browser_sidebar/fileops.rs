@@ -53,7 +53,7 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
     actions.append(&batch_button(
         state,
         "camera-video-symbolic",
-        &i18n("Send to converter"),
+        &i18n("Convert Videos"),
         |state, sel| {
             let _ = state
                 .sender

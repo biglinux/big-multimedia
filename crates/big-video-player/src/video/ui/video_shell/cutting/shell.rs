@@ -20,12 +20,12 @@ use super::closer::SoundSource;
 use super::edge_control::EdgeStep;
 use super::marks::GoOn;
 use super::save_dialog::{SaveDialog, SaveRequest};
-use super::saving::{Change, Saving, adjust_for, takeable};
+use super::saving::{Change, Saving, edits_for, takeable};
 use super::tray::{Doing, outcome_words};
 use super::{CutAction, ProgressSteps};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::TrackStream;
-use crate::video::ui::filters::job_shader_effects;
+use crate::video::ui::filters::shader_effects;
 use crate::video::ui::video_controls_bar::{VideoControlsBarInput, VideoControlsBarOutput};
 
 /// Seconds played up to an end being adjusted.
@@ -69,7 +69,7 @@ impl VideoShell {
                 self.close_save_dialog();
                 self.open_files(&[path.to_string_lossy().into_owned()], sender);
             }
-            CutAction::HandOver { changes } => self.hand_over(changes, sender),
+            CutAction::HandOver { changes } => self.hand_over(changes),
             CutAction::Toggle if self.edit.active.get() => self.leave_edit(),
             CutAction::Toggle if !self.cut.active.get() => self.enter_cut(sender),
             _ if !self.cut.active.get() => {}
@@ -519,7 +519,7 @@ impl VideoShell {
         let (outcome, path) = (marks.outcome()?, self.current_local_input()?);
         let shown = self.player_changes();
         let effects = self.mpv.borrow().as_ref().map_or((None, None), |mpv| {
-            job_shader_effects(mpv, &self.render_profile())
+            shader_effects(mpv, &self.render_profile())
         });
         Some(SaveRequest {
             path,
@@ -543,7 +543,7 @@ impl VideoShell {
     }
 
     /// Hand the marked video to the converter, which makes it again.
-    fn hand_over(&mut self, changes: Vec<Change>, sender: &ComponentSender<Self>) {
+    fn hand_over(&mut self, changes: Vec<Change>) {
         let request = self.cut.request.clone();
         self.close_save_dialog();
         let Some(request) = request else {
@@ -558,8 +558,7 @@ impl VideoShell {
             .iter()
             .map(|part| (part.start, part.stop))
             .collect();
-        let adjust = adjust_for(changes, self.video_transform.source_colors());
-        self.hand_video_job(&ranges, adjust, sender);
+        self.open_in_converter(&ranges, edits_for(changes, self.source_frame()));
         self.leave_cut();
     }
 

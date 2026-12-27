@@ -612,7 +612,9 @@ impl VideoShell {
                 }
                 self.playlist_paths.clear();
             }
-            VideoBrowserSidebarOutput::SendToConverter(paths) => self.send_to_converter(&paths),
+            VideoBrowserSidebarOutput::SendToConverter(paths) => {
+                super::export::add_to_converter(&paths);
+            }
             VideoBrowserSidebarOutput::TrashFiles(paths) => self.trash_files(paths, sender),
             VideoBrowserSidebarOutput::Renamed(renames) => self.rename_entries(&renames),
             VideoBrowserSidebarOutput::Notify(msg) => self.notify(&msg),
@@ -685,17 +687,6 @@ impl VideoShell {
             self.notify(needed);
         }
         holds
-    }
-
-    /// Queue the chosen files in the video converter (an already-running
-    /// instance enqueues them).
-    fn send_to_converter(&self, paths: &[String]) {
-        if !paths.is_empty()
-            && let Some(failure) =
-                converter_handoff::open(converter_handoff::VIDEO_CONVERTER, paths, &[])
-        {
-            self.notify(&failure);
-        }
     }
 
     /// Move files to the trash, drop the trashed ones from the queue, refresh

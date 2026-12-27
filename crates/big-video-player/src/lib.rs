@@ -1,7 +1,8 @@
 //! `big-video-player` library crate.
 //!
-//! The video player UI built on the shared `big-media-runtime` modules. The
-//! thin binary (`src/main.rs`) calls [`run`]; multicall hosts (big-host,
+//! The video player UI built on the shared `big-media-runtime` modules, in one
+//! program with the video converter: the name it is started with chooses the
+//! window it opens. The thin binary (`src/main.rs`) calls [`run`]; multicall hosts (big-host,
 //! big-modules) embed the player through [`open_in_application`] and
 //! [`open_paths`].
 //!
@@ -104,7 +105,7 @@ pub fn open_paths(paths: Vec<String>) {
 #[must_use]
 pub fn run() -> gtk::glib::ExitCode {
     big_media_runtime::app::init_logging(
-        "big_media_runtime=info,big_media_data=warn,big_video_player=info,lofty=error,glycin=error",
+        "big_media_runtime=info,big_media_data=warn,big_video_player=info,big_video_converter=info,lofty=error,glycin=error",
     );
     // mpv renders through GL, so the GSK renderer has to be the OpenGL one.
     // Override it, since the session often exports GSK_RENDERER=cairo, which

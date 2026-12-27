@@ -617,6 +617,7 @@ dependencies = [
  "big-os-kit",
  "big-player-ui",
  "big-relm4-components",
+ "big-video-converter",
  "gdk4",
  "gio",
  "glib",

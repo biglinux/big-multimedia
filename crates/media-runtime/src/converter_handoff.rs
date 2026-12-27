@@ -1,23 +1,16 @@
-//! Hand files to the BigLinux converter GUIs. The players do no conversion of
-//! their own. A video edited in the player travels as a job file
-//! ([`VideoJob`], the format Big Video Converter's `docs/player-job.md`
-//! describes); a sound's cuts travel as `--segments=START-END,...` (seconds),
-//! which the audio converter reads into its queue before the user converts,
-//! with `--join` when they are to become one file.
+//! Hand sound to Big Audio Converter, a program of its own beside the video
+//! player, which converts none itself. The cuts travel as
+//! `--segments=START-END,...` (seconds), which the converter reads into its
+//! list before the person converts, with `--join` when they are to become one
+//! file.
 
 use std::ffi::{OsStr, OsString};
-use std::os::unix::fs::DirBuilderExt;
-use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use gdk::prelude::*;
-use serde::Serialize;
 
 use crate::i18n::i18n;
 
-/// Video converter GUI. Plain `big-video-converter` is the headless CLI, which
-/// would start converting at once with default settings.
-pub const VIDEO_CONVERTER: &str = "big-video-converter-gui";
 /// Audio converter GUI; it also takes video files and keeps only their audio.
 pub const AUDIO_CONVERTER: &str = "big-audio-converter-gui";
 
@@ -81,162 +74,6 @@ const UNKNOWN_OPTION: i32 = 1;
 /// Past this, an exit with that status is a window the person already used.
 const OPTIONS_READ_WITHIN: Duration = Duration::from_secs(30);
 
-/// A video edited in the player, as Big Video Converter takes it: the
-/// format its `docs/player-job.md` describes, version 1.
-#[derive(Debug, Serialize)]
-pub struct VideoJob {
-    version: u32,
-    pub source: JobSource,
-    /// The parts to keep, sorted and disjoint; empty keeps the whole video.
-    pub ranges: Vec<JobRange>,
-    ranges_mode: &'static str,
-    pub adjust: JobAdjust,
-}
-
-impl VideoJob {
-    /// A job keeping `ranges` of `source`, with nothing adjusted yet.
-    #[must_use]
-    pub fn new(source: JobSource, ranges: Vec<JobRange>) -> Self {
-        Self {
-            version: 1,
-            source,
-            ranges,
-            ranges_mode: "keep",
-            adjust: JobAdjust::default(),
-        }
-    }
-}
-
-/// The file the job edits, as it was when the player saved.
-#[derive(Debug, Serialize)]
-pub struct JobSource {
-    pub path: PathBuf,
-    pub size: u64,
-    /// Seconds.
-    pub duration: f64,
-}
-
-/// One part, in seconds.
-#[derive(Debug, Serialize)]
-pub struct JobRange {
-    pub start: f64,
-    pub end: f64,
-}
-
-/// What the player changed; a field left empty is not sent, so the converter
-/// leaves that part of the picture or sound as it is.
-#[derive(Debug, Default, Serialize)]
-pub struct JobAdjust {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub source_colors: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub picture: Option<JobPicture>,
-    /// Kelvin.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub temperature: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub crop: Option<JobCrop>,
-    /// Degrees clockwise: 0, 90, 180 or 270.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rotation: Option<i64>,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub flip_h: bool,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub flip_v: bool,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub effects: Vec<JobEffect>,
-    /// The gain in dB of each band's filter, 31 Hz to 16 kHz.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub equalizer: Option<[f64; 10]>,
-    /// Seconds; positive plays the sound later.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub audio_delay: Option<f64>,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub stabilize: bool,
-}
-
-/// mpv's video equalizer, each from -100 to 100.
-#[derive(Debug, Serialize)]
-pub struct JobPicture {
-    pub brightness: i64,
-    pub contrast: i64,
-    pub saturation: i64,
-    pub gamma: i64,
-    pub hue: i64,
-}
-
-/// A rectangle of the source frame, in its pixels.
-#[derive(Debug, Serialize)]
-pub struct JobCrop {
-    pub x: i64,
-    pub y: i64,
-    pub width: i64,
-    pub height: i64,
-}
-
-/// An effect by the name the converter knows, with its level when it has one.
-#[derive(Clone, Debug, Serialize)]
-pub struct JobEffect {
-    pub id: &'static str,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub level: Option<f64>,
-}
-
-/// Hand `job` to Big Video Converter: written where it reads jobs, then
-/// opened with `--job`. `on_failure` gets what to tell the person when the job
-/// could not be written or the converter turned it down: one older than the
-/// job format exits at once with an unknown option, and its window never opens.
-pub fn hand_job(job: &VideoJob, on_failure: impl FnOnce(String) + 'static) {
-    // The job is UTF-8 JSON, which cannot name any other path.
-    if job.source.path.to_str().is_none() {
-        on_failure(i18n(
-            "Big Video Converter cannot open this video: its name, or the name of a folder that holds it, uses an older text encoding. Rename it, then try again.",
-        ));
-        return;
-    }
-    let path = match write_job(job) {
-        Ok(path) => path,
-        Err(error) => {
-            log::warn!("could not write the converter's job: {error}");
-            on_failure(i18n("Could not hand the video to the converter"));
-            return;
-        }
-    };
-    let mut arg = OsString::from("--job=");
-    arg.push(&path);
-    let process = match converter_launcher().spawn(&[OsStr::new(VIDEO_CONVERTER), &arg]) {
-        Ok(process) => process,
-        Err(error) => {
-            log::warn!("could not launch {VIDEO_CONVERTER}: {error}");
-            let _ = std::fs::remove_file(&path);
-            on_failure(i18n("Could not launch the converter"));
-            return;
-        }
-    };
-    let waited = process.clone();
-    process.wait_async(None::<&gio::Cancellable>, move |result| {
-        // The converter deletes the job once it is queued. Still there when the
-        // process ends, it was never taken: refused with JOB_REFUSED, after the
-        // converter told the person why itself, or ignored by a converter that
-        // predates jobs, which exits at once without opening a window.
-        if result.is_err() || !path.exists() {
-            return;
-        }
-        let _ = std::fs::remove_file(&path);
-        if waited.has_exited() && waited.exit_status() == JOB_REFUSED {
-            return;
-        }
-        log::warn!("{VIDEO_CONVERTER} did not take the job");
-        on_failure(i18n(
-            "Big Video Converter did not take the video: update it to save edits from the player",
-        ));
-    });
-}
-
-/// The status Big Video Converter exits with when it read a job and turned it
-/// down, as its `docs/player-job.md` describes.
-const JOB_REFUSED: i32 = 2;
-
 /// A launcher for the converter with the person's environment and an
 /// activation token, so the compositor focuses its window.
 fn converter_launcher() -> gio::SubprocessLauncher {
@@ -256,22 +93,6 @@ fn converter_launcher() -> gio::SubprocessLauncher {
         launcher.setenv("DESKTOP_STARTUP_ID", &token, true);
     }
     launcher
-}
-
-/// Publish `job` under `$XDG_STATE_HOME/big-video-converter/jobs/`, readable
-/// by this user alone, and return its path.
-fn write_job(job: &VideoJob) -> std::io::Result<PathBuf> {
-    let folder = glib::user_state_dir()
-        .join("big-video-converter")
-        .join("jobs");
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(&folder)?;
-    let path = folder.join(format!("{}.json", glib::uuid_string_random()));
-    let bytes = serde_json::to_vec(job).map_err(std::io::Error::other)?;
-    big_os_kit::storage::atomic_write_private(&path, &bytes)?;
-    Ok(path)
 }
 
 /// Start `program` with `args` and `paths`; returns what to tell the person
@@ -361,10 +182,7 @@ fn converter_args(cuts: &[(f64, f64)]) -> Vec<OsString> {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        JobAdjust, JobCrop, JobEffect, JobPicture, JobRange, JobSource, VideoJob, converter_args,
-        launch, open_joined_in,
-    };
+    use super::{converter_args, launch, open_joined_in};
     use std::os::unix::fs::PermissionsExt;
     use std::time::{Duration, Instant};
 
@@ -451,66 +269,5 @@ mod tests {
         assert_eq!(lines, format!("{joined}--segments=1-2,3-4 -- /v/-a.mkv\n"));
         assert_eq!(told.len(), 1);
         assert!(told[0].contains("join the segments"), "{}", told[0]);
-    }
-
-    /// Guards: persisted format: the job reads as Big Video Converter's
-    /// docs/player-job.md spells it, unchanged fields left out.
-    #[test]
-    fn job_reads_as_the_converter_expects() {
-        let mut job = VideoJob::new(
-            JobSource {
-                path: "/v/festa.mkv".into(),
-                size: 1024,
-                duration: 312.4,
-            },
-            vec![JobRange {
-                start: 5.0,
-                end: 20.5,
-            }],
-        );
-        job.adjust = JobAdjust {
-            picture: Some(JobPicture {
-                brightness: 10,
-                contrast: -5,
-                saturation: 35,
-                gamma: 0,
-                hue: 0,
-            }),
-            crop: Some(JobCrop {
-                x: 0,
-                y: 140,
-                width: 1920,
-                height: 800,
-            }),
-            rotation: Some(90),
-            flip_v: true,
-            effects: vec![
-                JobEffect {
-                    id: "blur",
-                    level: Some(5.0),
-                },
-                JobEffect {
-                    id: "monochrome",
-                    level: None,
-                },
-            ],
-            stabilize: true,
-            ..JobAdjust::default()
-        };
-        let expected = serde_json::json!({
-            "version": 1,
-            "source": {"path": "/v/festa.mkv", "size": 1024, "duration": 312.4},
-            "ranges": [{"start": 5.0, "end": 20.5}],
-            "ranges_mode": "keep",
-            "adjust": {
-                "picture": {"brightness": 10, "contrast": -5, "saturation": 35, "gamma": 0, "hue": 0},
-                "crop": {"x": 0, "y": 140, "width": 1920, "height": 800},
-                "rotation": 90,
-                "flip_v": true,
-                "effects": [{"id": "blur", "level": 5.0}, {"id": "monochrome"}],
-                "stabilize": true
-            }
-        });
-        assert_eq!(serde_json::to_value(&job).unwrap(), expected);
     }
 }

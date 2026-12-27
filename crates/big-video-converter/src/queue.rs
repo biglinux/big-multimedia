@@ -1,7 +1,7 @@
 //! The videos to convert, in order.
 
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -11,6 +11,7 @@ use big_media_convert::{ConvertedVideo, Error, Outlook, Pace, VideoEntry, VideoS
 use gtk::{gio, glib};
 
 use crate::choices::Choices;
+use crate::edits::Edits;
 use crate::plan::{Fate, Plan, is_accepted};
 
 /// Files one batch may hold.
@@ -38,6 +39,8 @@ pub enum Work {
 pub struct EntryState {
     /// Absolute path.
     pub path: PathBuf,
+    /// What was changed in it before it came here.
+    pub edits: Option<Edits>,
     /// A picture that already is as wanted is encoded too.
     pub is_forced: bool,
     /// What the file holds; `None` until it was read.
@@ -86,10 +89,14 @@ glib::wrapper! {
 }
 
 impl QueueEntry {
-    fn new(id: u64, path: PathBuf) -> Self {
+    fn new(id: u64, path: PathBuf, edits: Option<Edits>) -> Self {
         let entry: Self = glib::Object::new();
         entry.imp().id.set(id);
-        entry.imp().state.borrow_mut().path = path;
+        entry.imp().state.replace(EntryState {
+            path,
+            edits,
+            ..EntryState::default()
+        });
         entry
     }
 
@@ -135,6 +142,9 @@ impl EntryState {
     #[must_use]
     pub fn asked(&self, choices: &Choices) -> VideoEntry {
         let mut video = VideoEntry::new(self.path.clone(), choices.output(self.is_forced));
+        if let Some(edits) = &self.edits {
+            edits.apply(&mut video);
+        }
         if let Some(outlook) = &self.outlook {
             video.accepted = (outlook.losses.iter().copied())
                 .filter(|loss| is_accepted(*loss))
@@ -151,7 +161,8 @@ impl EntryState {
         };
         let asked = self.asked(choices);
         let outlook = source.outlook(&asked);
-        self.plan = Some(Plan::new(&source, &asked, &outlook));
+        let is_changed = self.edits.as_ref().is_some_and(Edits::has_changes);
+        self.plan = Some(Plan::new(&source, &asked, is_changed, &outlook));
         self.outlook = outlook.ok();
     }
 
@@ -237,22 +248,31 @@ impl Queue {
         !self.pending.is_empty()
     }
 
-    /// Put the files at `paths` at the end, but those already here. Gives what
-    /// to inspect, and whether there was room for all.
-    pub fn add(&mut self, paths: Vec<PathBuf>) -> (Vec<(u64, PathBuf)>, bool) {
+    /// Put the files at `paths` at the end, but those already here: changed as
+    /// `edits` say, or at all when nothing says. Gives what to inspect, and
+    /// whether there was room for all.
+    pub fn add(
+        &mut self,
+        paths: Vec<PathBuf>,
+        edits: Option<&Edits>,
+    ) -> (Vec<(u64, PathBuf)>, bool) {
+        let edits = edits.filter(|edits| **edits != Edits::NONE);
         let mut added = Vec::new();
         let mut has_room = true;
         for path in paths {
-            if self.files.contains(&path) {
+            let is_new = self.files.insert(path.clone());
+            if !is_new && (edits.is_none() || self.holds(&path, edits)) {
                 continue;
             }
-            if self.files.len() >= MOST_FILES {
+            if self.len() + added.len() >= MOST_FILES {
+                if is_new {
+                    self.files.remove(&path);
+                }
                 has_room = false;
                 break;
             }
-            self.files.insert(path.clone());
             self.next_id += 1;
-            added.push(QueueEntry::new(self.next_id, path));
+            added.push(QueueEntry::new(self.next_id, path, edits.cloned()));
         }
         self.entries.extend_from_slice(&added);
         let to_inspect = added.into_iter().map(|entry| {
@@ -261,6 +281,13 @@ impl Queue {
             named
         });
         (to_inspect.collect(), has_room)
+    }
+
+    fn holds(&self, path: &Path, edits: Option<&Edits>) -> bool {
+        self.iter().any(|entry| {
+            let state = entry.state();
+            state.path == path && state.edits.as_ref() == edits
+        })
     }
 
     /// The entry `id` holds `source`, of which `choices` make something.
@@ -285,7 +312,10 @@ impl Queue {
         if let Some(position) = self.entries.find(entry) {
             self.entries.remove(position);
             self.pending.remove(&entry.id());
-            self.files.remove(&entry.state().path);
+            let path = entry.state().path.clone();
+            if !self.iter().any(|other| other.state().path == path) {
+                self.files.remove(&path);
+            }
         }
     }
 
@@ -328,8 +358,9 @@ impl Queue {
         self.iter().find(|entry| entry.id() == id)
     }
 
-    /// What Convert takes: the videos it does something with or, where every
-    /// one stays as it is, those, to be encoded all the same.
+    /// What Convert takes: the videos it does something with or, where none
+    /// was converted and every one stays as it is, those, to be encoded all the
+    /// same.
     #[must_use]
     pub fn to_convert(&self) -> ToConvert {
         let with = |wanted: &dyn Fn(Fate) -> bool| -> Vec<_> {
@@ -344,7 +375,12 @@ impl Queue {
                 is_forced: false,
             };
         }
-        let entries = with(&|fate| fate == Fate::Stays);
+        let is_done = |entry: QueueEntry| matches!(entry.state().outcome, Some(Ok(_)));
+        let entries = if self.iter().any(is_done) {
+            Vec::new()
+        } else {
+            with(&|fate| fate == Fate::Stays)
+        };
         ToConvert {
             is_forced: !entries.is_empty(),
             entries,
@@ -362,6 +398,8 @@ pub struct ToConvert {
 
 #[cfg(test)]
 mod tests {
+    use big_media_convert::Cut;
+
     use super::*;
 
     fn titles(queue: &Queue) -> Vec<String> {
@@ -370,7 +408,7 @@ mod tests {
 
     fn with(names: &[&str]) -> (Queue, Vec<(u64, PathBuf)>) {
         let mut queue = Queue::default();
-        let (added, _) = queue.add(names.iter().map(PathBuf::from).collect());
+        let (added, _) = queue.add(names.iter().map(PathBuf::from).collect(), None);
         (queue, added)
     }
 
@@ -382,7 +420,28 @@ mod tests {
         let refused = queue.refused(added[1].0).unwrap();
         assert_eq!(refused.state().title(), "b.mp4");
         assert!(queue.refused(added[1].0).is_none());
-        assert_eq!(queue.add(vec!["/b.mp4".into()]).0.len(), 1);
+        assert_eq!(queue.add(vec!["/b.mp4".into()], None).0.len(), 1);
+    }
+
+    /// One recording gives several new videos, each with parts of its own.
+    #[test]
+    fn a_video_is_queued_once_for_each_edit() {
+        let (mut queue, _) = with(&["/a.mp4"]);
+        let kept = |stop| Edits {
+            cuts: vec![Cut { start: 0.0, stop }],
+            ..Edits::NONE
+        };
+        let mut add = |edits: Option<Edits>| {
+            let (added, _) = queue.add(vec!["/a.mp4".into()], edits.as_ref());
+            added.len()
+        };
+        assert_eq!([add(Some(kept(1.0))), add(Some(kept(2.0)))], [1, 1]);
+        assert_eq!([add(Some(kept(1.0))), add(None)], [0, 0]);
+        assert_eq!(add(Some(Edits::NONE)), 0, "the whole video is here");
+        let first = queue.iter().next().expect("the whole video");
+        queue.remove(&first);
+        let (added, _) = queue.add(vec!["/a.mp4".into()], None);
+        assert!(added.is_empty(), "its parts are still here");
     }
 
     #[test]
@@ -399,7 +458,7 @@ mod tests {
     fn the_queue_has_a_limit() {
         let mut queue = Queue::default();
         let paths = (0..=MOST_FILES).map(|number| PathBuf::from(format!("/{number}")));
-        let (added, has_room) = queue.add(paths.collect());
+        let (added, has_room) = queue.add(paths.collect(), None);
         assert_eq!(added.len(), MOST_FILES);
         assert!(!has_room);
     }

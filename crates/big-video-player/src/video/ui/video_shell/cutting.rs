@@ -177,7 +177,9 @@ impl CutMode {
         header: &adw::HeaderBar,
         player: Vec<gtk::Widget>,
     ) {
-        self.header = Some(header::CutHeader::install(header, player, &self.act));
+        let header = header::CutHeader::install(header, player, &self.act);
+        self.tray.hide_with_names(&header.title);
+        self.header = Some(header);
         let (active, act) = (Rc::clone(&self.active), Rc::clone(&self.act));
         let tray = self.tray.root.downgrade();
         let placed = Cell::new(None);

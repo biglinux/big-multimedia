@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:57-0300\n"
+"POT-Creation-Date: 2026-12-26 21:41-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,6 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: crates/big-audio-converter/src/conversion_details.rs
+#: crates/big-video-converter/src/conversion_details.rs
 msgid "Technical Details"
 msgstr ""
 
@@ -31,6 +32,7 @@ msgid "Converted, original kept"
 msgstr ""
 
 #: crates/big-audio-converter/src/conversion_details.rs
+#: crates/big-video-converter/src/conversion_details.rs
 msgid "Converted"
 msgstr ""
 
@@ -50,6 +52,8 @@ msgid "Converting, {percent}%"
 msgstr ""
 
 #: crates/big-audio-converter/src/conversion_details.rs
+#: crates/big-video-converter/src/conversion_details.rs
+#: crates/big-video-converter/src/queue_view.rs
 msgid "Waiting"
 msgstr ""
 
@@ -72,10 +76,7 @@ msgid "Add Audio or Video Files"
 msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
-msgid "Drop to Add"
-msgstr ""
-
-#: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-converter/src/layout.rs
 msgid "Show settings"
 msgstr ""
 
@@ -86,6 +87,7 @@ msgid "Clear Queue"
 msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-converter/src/layout.rs
 msgid "Main menu"
 msgstr ""
 
@@ -99,15 +101,18 @@ msgid "Audio Output"
 msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-converter/src/layout.rs
 msgid "Delete Without Using the Trash"
 msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-converter/src/layout.rs
 msgid "Reset All Settings…"
 msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "About"
 msgstr ""
@@ -126,10 +131,12 @@ msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Choose Output Folder"
 msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-converter/src/layout.rs
 msgid "Delete Original Files"
 msgstr ""
 
@@ -163,6 +170,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -189,6 +197,7 @@ msgid "Finding pauses"
 msgstr ""
 
 #: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Voice Sensitivity"
 msgstr ""
@@ -203,6 +212,7 @@ msgstr ""
 #: crates/big-audio-converter/src/pause_card.rs
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/big-video-converter/src/window.rs
 #: crates/ui/media/big-player-ui/src/search_notice.rs
 msgid "Try Again"
 msgstr ""
@@ -212,6 +222,7 @@ msgid "Open a file to find its pauses"
 msgstr ""
 
 #: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-converter/src/pages/effects.rs
 #: crates/foundation/big-media-convert/src/pauses.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -337,6 +348,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-converter/src/pages/sound.rs
 msgid "Original"
 msgstr ""
 
@@ -347,6 +359,7 @@ msgstr ""
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/response_curve.rs
@@ -438,6 +451,7 @@ msgid "Play this file"
 msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-video-converter/src/queue_view.rs
 msgid "Details"
 msgstr ""
 
@@ -446,6 +460,7 @@ msgid "Show output file"
 msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Open Containing Folder"
 msgstr ""
@@ -457,6 +472,7 @@ msgstr ""
 #: crates/big-audio-converter/src/queue_view.rs
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Move to Trash"
@@ -470,6 +486,7 @@ msgstr ""
 #: crates/big-audio-converter/src/queue_view.rs
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Delete Permanently"
 msgstr ""
 
@@ -600,6 +617,7 @@ msgid "Keep the original format — no conversion, no effects"
 msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-converter/src/pages/sound.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -607,6 +625,7 @@ msgid "Mono"
 msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-converter/src/pages/sound.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Stereo"
@@ -877,14 +896,17 @@ msgid "Click where a segment starts"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Settings could not be read and were reset"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Local files only"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Some selected files are remote. Download them before adding them."
 msgstr ""
 
@@ -894,6 +916,7 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Reset all settings?"
 msgstr ""
 
@@ -904,38 +927,41 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Reset"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Stop the conversion?"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid ""
 "Quitting stops the conversion in progress. Files that already finished are "
 "kept."
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Stop and Quit"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Could not move the file to Trash"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "The file could not be deleted."
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
-msgid "OK"
-msgstr ""
-
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Keep Converting"
 msgstr ""
 
@@ -962,11 +988,13 @@ msgid "Audio and Video files"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Delete File Permanently?"
 msgstr ""
 
@@ -978,6 +1006,7 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
 msgid "Move File to Trash?"
 msgstr ""
 
@@ -1010,15 +1039,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/big-audio-converter/src/window.rs
-msgid ""
-"Other valid files remain in the queue. Check these files and add them again."
-msgstr ""
-
-#: crates/big-audio-converter/src/window.rs
-msgid "Some Files Could Not Be Added"
-msgstr ""
-
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/sidebar.rs
 #, rust-format
 msgid "{count} adjustment"
 msgid_plural "{count} adjustments"
@@ -1477,6 +1498,7 @@ msgid "Music"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
@@ -2123,6 +2145,7 @@ msgid "Folder"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Open Folder"
@@ -2967,6 +2990,1012 @@ msgstr ""
 msgid "In the playback queue"
 msgstr ""
 
+#: crates/big-video-converter/src/controls.rs
+#: crates/big-video-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Custom"
+msgstr ""
+
+#: crates/big-video-converter/src/conversion_details.rs
+msgid "Converted with"
+msgstr ""
+
+#: crates/big-video-converter/src/conversion_details.rs
+msgid "What changed"
+msgstr ""
+
+#: crates/big-video-converter/src/conversion_details.rs
+msgid "The original"
+msgstr ""
+
+#: crates/big-video-converter/src/conversion_details.rs
+msgid "Checking the new video"
+msgstr ""
+
+#: crates/big-video-converter/src/conversion_details.rs
+#, rust-format
+msgid "{count} frames per second"
+msgstr ""
+
+#: crates/big-video-converter/src/conversion_details.rs
+msgid "The video card"
+msgstr ""
+
+#: crates/big-video-converter/src/conversion_details.rs
+msgid "The processor"
+msgstr ""
+
+#: crates/big-video-converter/src/conversion_details.rs
+msgid "The processor, because the video card failed"
+msgstr ""
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
+msgid "{count} video is ready"
+msgid_plural "{count} videos are ready"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
+msgid "{count} video could not be converted"
+msgid_plural "{count} videos could not be converted"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
+msgid "{ready}, in {count} file"
+msgid_plural "{ready}, in {count} files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
+msgid "From {before} to {after}"
+msgstr ""
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
+msgid "{sizes}, in the same folder as the originals."
+msgstr ""
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
+msgid "{sizes}, in {place}."
+msgstr ""
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
+msgid "{count} original was removed."
+msgid_plural "{count} originals were removed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
+msgid "{count} original was kept."
+msgid_plural "{count} originals were kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/done.rs
+msgid "The originals did not change."
+msgstr ""
+
+#: crates/big-video-converter/src/layout.rs
+msgid "Add Videos"
+msgstr ""
+
+#: crates/big-video-converter/src/layout.rs
+msgid "Drag them here or choose the files. Whole folders work too."
+msgstr ""
+
+#: crates/big-video-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add a Folder…"
+msgstr ""
+
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Very High"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "High"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Good (recommended)"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Low"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Very Low"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Super Low"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Balanced (recommended)"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Medium"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Slow (smaller file)"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Very slow (smallest file)"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+#, rust-format
+msgid "{count} fps"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+#: crates/big-video-converter/src/pages/picture.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Automatic"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Keep the resolution"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Split into parts"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Video on WhatsApp"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Email"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Upload sites"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Telegram, or a document on WhatsApp"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Telegram Premium document"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Pen drive or card (FAT32)"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+#: crates/big-video-converter/src/pages/size.rs
+msgid "No limit"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "AI Noise Cleaning"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "Noise Gate"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "Silence Low Sounds"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Intensity"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid ""
+"Mutes audio below a threshold — great for removing faint hum or room noise "
+"between speech."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "Audio Enhancement"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "Remove Low Rumble"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "Frequency"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid ""
+"Cuts low-frequency noise like wind, air conditioning or handling vibrations."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "Uniform Volume"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid ""
+"Adjusts the volume so the entire video sounds consistent, following TV and "
+"streaming standards."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "Compressor"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid ""
+"Reduces loud peaks and raises quiet parts, making the overall volume more "
+"consistent."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "Adjust…"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid ""
+"Shape the sound spectrum: boost clarity, cut rumble or apply ready-made "
+"presets like Podcast or De-esser."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "Remove Background Noise"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Strength"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid "Only Voices"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/effects.rs
+msgid ""
+"Uses a neural network to separate voice from noise. Strength controls how "
+"aggressively noise is removed."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/mod.rs
+msgid "Video Encoding"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Audio Settings"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Maximum size"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/mod.rs
+msgid ""
+"Configure how your video will be encoded. The defaults work well for most "
+"cases."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/mod.rs
+msgid "Audio will be converted using the settings below."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/mod.rs
+msgid ""
+"Improve your audio by removing noise, controlling volume and enhancing voice "
+"clarity."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Fast Copy keeps the picture as it is"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid ""
+"Only the output format applies. Choose a video codec to change the rest."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Output Format"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid ""
+"The container that holds audio and video. MP4 is the most compatible. MKV "
+"supports all codecs."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Video Codec"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Copy — No re-encoding"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid ""
+"Choose the compression format. H.264 is the most compatible. H.265 and AV1 "
+"produce smaller files but need more processing power."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Switch 4K H.264 Output to H.265 Automatically"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid ""
+"Televisions do not play 4K video in H.264. When enabled, H.264 videos wider "
+"than 1920 px are converted to H.265 instead."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Image Quality"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid ""
+"Higher quality keeps more detail but creates larger files. 'Good' is a "
+"balanced choice for most videos."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Frame Rate"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Original (no change)"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "24 fps (cinema)"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid ""
+"Fewer frames per second make a smaller file. More frames are blended from "
+"their neighbors: smoother, with a faint trail on fast movement."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Conversion Speed"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid ""
+"Slower conversion produces smaller files. Faster presets create larger files "
+"but finish sooner."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "GPU Acceleration"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Off, use the processor"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid ""
+"Use your graphics card to speed up encoding. 'Automatic' picks the best "
+"option. Turn it off if you have problems."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Decode Using Software"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid ""
+"Decode on CPU and only encode on GPU. Enable this if GPU decoding causes "
+"errors or artifacts."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Output Resolution"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid ""
+"Reducing the resolution creates smaller files. A smaller video keeps its "
+"size, and a vertical one stays vertical."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "H.264 — Universal (recommended)"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "H.265 — More efficient"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "AV1 — Best compression"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "VP9 — Used by YouTube"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "ProRes — Professional editing"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/size.rs
+msgid "Where the Video Is Going"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/size.rs
+msgid "Every converted video comes out no bigger than this."
+msgstr ""
+
+#: crates/big-video-converter/src/pages/size.rs
+msgid "The size follows the quality"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/size.rs
+msgid "Another size"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/size.rs
+msgid "In megabytes"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/size.rs
+msgid "How to Fit It"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/size.rs
+msgid ""
+"Copies what already fits, lowers the bitrate and the resolution, and splits "
+"only when nothing else fits"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/size.rs
+msgid ""
+"Only the bitrate goes down; refuses a video that would need a smaller picture"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/size.rs
+msgid "Keeps the quality and makes several files, each under the size"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/size.rs
+msgid "Size in megabytes"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/sound.rs
+msgid "Audio Conversion"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/sound.rs
+msgid "Audio Codec"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/sound.rs
+msgid "Audio Bitrate"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/sound.rs
+msgid "Default"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/sound.rs
+msgid "Audio Channels"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/sound.rs
+msgid "AAC (recommended)"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/sound.rs
+msgid "Opus (best quality)"
+msgstr ""
+
+#: crates/big-video-converter/src/pages/sound.rs
+msgid "AC3 (Dolby Digital)"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Already {what}: it will be copied to “{folder}”"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Already {what}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "{format} in {codec}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Becomes {format}, without loss"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Becomes {format}, with the same picture"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Without loss"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "With the same picture"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Smaller picture: from {before} to {after}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Becomes {what}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Encoded again in {codec}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "only the marked part"
+msgid_plural "only the {count} marked parts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "with your changes"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "about {count} files of up to {size}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "several files of up to {size}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "about {size}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Loses its high brightness (HDR)"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Loses its transparency"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Without sound"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "{count} sound track stays behind"
+msgid_plural "{count} sound tracks stay behind"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Without its subtitles"
+msgid_plural "Without its {count} subtitles"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "{count} subtitle stays behind"
+msgid_plural "{count} subtitles stay behind"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Many TVs do not play {size} in H.264"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "The high brightness (HDR) became standard."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid ""
+"The brightness that Dolby Vision or HDR10+ ask for in each scene is gone."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "What was transparent is not any more."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Some fine shades of color are gone."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Other pictures or tracks of the video are not in it."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "There is no sound."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "A sound track was encoded again."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "A sound track was left out."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "The subtitles in {language} are not in it."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Some subtitles are not in it."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "The subtitles in {language} lost their colors, fonts and places."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Some subtitles lost their colors, fonts and places."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Attached files, such as fonts, are not in it."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Its cover is not in it."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "The camera's timecode is not in it."
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "What else the camera recorded is not in it."
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Videos to convert"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+#: crates/big-video-converter/src/window.rs
+msgid "Convert Anyway"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+#: crates/ui/media/big-converter-ui/src/band.rs
+msgid "Converting"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "New files"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Copy the new file"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Remove from the List"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+#, rust-format
+msgid "Watch {name}"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Play Video"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Watch"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Video Information"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Delete From Disk…"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Reading…"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+#, rust-format
+msgid "{size}, was {before}"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+#, rust-format
+msgid "{count} file, {size} in all"
+msgid_plural "{count} files, {size} in all"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Video mode"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Audio Encoding"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Codec, bitrate and channels…"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "Subtitles"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Customize encoding…"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "How the video is encoded."
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Choose what the converted video should contain."
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Configure how subtitles are handled during conversion."
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Copy without changes"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Disabled"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Requires Audio Encoding to be set to Re-encode audio"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Fast Copy"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "No re-encoding, fastest"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Universal"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "H.264, compatible with all devices"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Recommended"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "More Efficient"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "H.265, better compression"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Smaller File"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "AV1, best compression"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Copy without changes (fastest)"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Re-encode audio"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Remove audio"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Extract as separate file"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Keep inside the video"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Remove"
+msgstr ""
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Processor"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "Add a Folder"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid ""
+"Every option returns to its default, with the output folder and the deleting "
+"of originals. The list and your videos are kept."
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "The list holds up to {count} videos. The others were left out."
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "Only the first {count} files of the folder were looked at."
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "There are no videos in “{folder}”"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "Select Videos"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+msgid "Videos"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid ""
+"“{name}” will be deleted without going to the Trash and cannot be recovered."
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "“{name}” also leaves the list."
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "{drive}, {size} free"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "Save in the same folder as the original"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "Save to {place}"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "In the same folder as the original"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "Other Folder…"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "Without the Trash, only after checking each new video"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "Only after checking each new video"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "Converting videos"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "Copy {count} video"
+msgid_plural "Copy {count} videos"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "Convert {count} video"
+msgid_plural "Convert {count} videos"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "{count} video stays as it is"
+msgid_plural "{count} videos stay as they are"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "{count} video: from {before} to about {after}"
+msgid_plural "{count} videos: from {before} to about {after}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "{count} video: {before}"
+msgid_plural "{count} videos: {before}"
+msgstr[0] ""
+msgstr[1] ""
+
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
@@ -3083,13 +4112,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Toggle Secondary Subtitles"
-msgstr ""
-
-#: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/preferences/mod.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Subtitles"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -3236,6 +4258,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Cut Video"
 msgstr ""
 
@@ -3371,11 +4394,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Crisper edges and fine detail"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Strength"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -3708,11 +4726,6 @@ msgid "Edit"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Remove"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #, rust-format
 msgid "Remove “{provider}”?"
 msgstr ""
@@ -3829,13 +4842,6 @@ msgstr ""
 msgid ""
 "This program cannot keep a username and password written in the server "
 "address. Take them out, then save."
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Automatic"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -4047,11 +5053,6 @@ msgstr ""
 #: crates/media-runtime/src/cast/tv.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Resolution"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Frame Rate"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -4867,12 +5868,6 @@ msgid "Larger windows show larger subtitles"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Custom"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Size"
 msgstr ""
@@ -4919,6 +5914,14 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Play Next"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-converter/resources/file-managers/kio/big-video-converter.desktop
+#: crates/big-video-converter/resources/file-managers/nemo/big-video-converter.nemo_action
+#: crates/big-video-converter/resources/file-managers/nautilus/big_video_converter_extension.py
+msgid "Convert Video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -5027,10 +6030,6 @@ msgid "Folders"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-msgid "Videos"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Your folders"
 msgstr ""
 
@@ -5057,7 +6056,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Send to converter"
+msgid "Convert Videos"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -5149,10 +6148,6 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 #, rust-format
 msgid "Remove {}"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a Folder…"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -5507,19 +6502,6 @@ msgid "Big Video Converter opens with the parts ready."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "The whole file has to be made again"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "The video has to be made again with your changes"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Install Big Video Converter to save the video."
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video is made again with your changes"
 msgstr ""
 
@@ -5529,6 +6511,10 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Looking into the video…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "The whole file has to be made again"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -6274,14 +7260,14 @@ msgid ""
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Install Big Audio Converter to save the sound."
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
 "Big Video Converter opens with the video and your edits. Converting there "
 "saves a new file and keeps the original, unless you turned on deleting "
 "originals in it. You can close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Audio Converter to save the sound."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -6375,15 +7361,6 @@ msgid "This video has no length to edit"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-#: crates/big-video-player/src/video/ui/video_shell/export.rs
-msgid "Cannot export a network stream"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-msgid "The video file could not be read"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "How to read the colors"
 msgstr ""
 
@@ -6452,6 +7429,10 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "No file is playing"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/export.rs
+msgid "Cannot export a network stream"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
@@ -6950,6 +7931,15 @@ msgid ""
 "become several files."
 msgstr ""
 
+#: crates/foundation/big-media-convert/src/video/queue.rs
+#, rust-format
+msgid "part {number} of {count}"
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "converted"
+msgstr ""
+
 #: crates/foundation/big-media-convert/src/video/source.rs
 msgid "This file has no picture to convert."
 msgstr ""
@@ -7312,22 +8302,6 @@ msgid ""
 "there to join the segments, or update it."
 msgstr ""
 
-#: crates/media-runtime/src/converter_handoff.rs
-msgid ""
-"Big Video Converter cannot open this video: its name, or the name of a "
-"folder that holds it, uses an older text encoding. Rename it, then try again."
-msgstr ""
-
-#: crates/media-runtime/src/converter_handoff.rs
-msgid "Could not hand the video to the converter"
-msgstr ""
-
-#: crates/media-runtime/src/converter_handoff.rs
-msgid ""
-"Big Video Converter did not take the video: update it to save edits from the "
-"player"
-msgstr ""
-
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
 msgid "Only the first {} entries of the playlist were loaded."
@@ -7639,10 +8613,6 @@ msgid "Cancel All"
 msgstr ""
 
 #: crates/ui/media/big-converter-ui/src/band.rs
-msgid "Converting"
-msgstr ""
-
-#: crates/ui/media/big-converter-ui/src/band.rs
 msgid "You can close the window: you will be told when it is done."
 msgstr ""
 
@@ -7709,6 +8679,23 @@ msgstr ""
 msgid "Log saved"
 msgstr ""
 
+#: crates/ui/media/big-converter-ui/src/drops.rs
+msgid "Drop to Add"
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/refusals.rs
+msgid ""
+"Other valid files remain in the queue. Check these files and add them again."
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/refusals.rs
+msgid "Some Files Could Not Be Added"
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/refusals.rs
+msgid "OK"
+msgstr ""
+
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Information"
 msgstr ""
@@ -7747,19 +8734,11 @@ msgid "Language"
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Low"
-msgstr ""
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Studio"
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Playback speed"
-msgstr ""
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Intensity"
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
@@ -8486,6 +9465,28 @@ msgstr ""
 msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
 msgstr ""
 
+#: crates/big-video-converter/resources/applications/br.com.biglinux.converter.desktop
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Big Video Converter"
+msgstr ""
+
+#: crates/big-video-converter/resources/applications/br.com.biglinux.converter.desktop
+msgid "Video Converter"
+msgstr ""
+
+#: crates/big-video-converter/resources/applications/br.com.biglinux.converter.desktop
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Convert videos and make them smaller"
+msgstr ""
+
+#: crates/big-video-converter/resources/applications/br.com.biglinux.converter.desktop
+msgid "video;converter;mkv;mp4;compress;ffmpeg;"
+msgstr ""
+
+#: crates/big-video-converter/resources/applications/br.com.biglinux.converter.desktop
+msgid "Software Render"
+msgstr ""
+
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "Video Player"
 msgstr ""
@@ -8511,6 +9512,10 @@ msgstr ""
 msgid "Extract audio from video files using Big Audio Converter"
 msgstr ""
 
+#: crates/big-video-converter/resources/file-managers/nemo/big-video-converter.nemo_action
+msgid "Convert video files using Big Video Converter"
+msgstr ""
+
 #: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
 msgid "No local media files"
 msgstr ""
@@ -8520,6 +9525,7 @@ msgid "Download remote files before converting them."
 msgstr ""
 
 #: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+#: crates/big-video-converter/resources/file-managers/nautilus/big_video_converter_extension.py
 msgid "Application Launch Error"
 msgstr ""
 
@@ -8527,8 +9533,13 @@ msgstr ""
 msgid "Big Audio Converter could not be started. Check that it is installed."
 msgstr ""
 
+#: crates/big-video-converter/resources/file-managers/nautilus/big_video_converter_extension.py
+msgid "Big Video Converter could not be started. Check that it is installed."
+msgstr ""
+
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "BigLinux"
 msgstr ""
@@ -8599,6 +9610,46 @@ msgstr ""
 msgid ""
 "Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop "
 "integration."
+msgstr ""
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid ""
+"Convert one video or a whole list of them to MP4, MKV, MOV or WebM. A video "
+"that is already in the chosen format is copied in seconds, without losing "
+"quality."
+msgstr ""
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Make videos smaller, or split them into parts that fit a size limit"
+msgstr ""
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid ""
+"Convert with NVIDIA, Intel or AMD video cards, or with the processor alone"
+msgstr ""
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Stabilize shaky footage, sharpen the picture and reduce noise"
+msgstr ""
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Apply color looks and change the size and the frame rate"
+msgstr ""
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Keep, convert or remove the sound, and reduce the noise around a voice"
+msgstr ""
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Keep subtitles in the video or save them in files of their own"
+msgstr ""
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Delete the originals only after checking each new video"
+msgstr ""
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "List of videos, conversion options and the folder of the new videos"
 msgstr ""
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml

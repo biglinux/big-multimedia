@@ -3,7 +3,6 @@
 //! the ranges.
 
 use big_media_components::time::playback_time;
-use big_media_runtime::converter_handoff::{self, JobAdjust, JobCrop, JobEffect, JobPicture};
 
 use super::super::adjustments::Adjustment;
 use super::clock::clock_text;
@@ -12,7 +11,7 @@ use crate::i18n::{i18n, ni18n};
 
 /// What the person saves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in super::super) enum SaveTarget {
+pub enum SaveTarget {
     Video,
     Sound,
 }
@@ -42,8 +41,8 @@ pub(super) struct SaveCase<'a> {
 /// The rows the dialog shows and what Save hands over.
 #[derive(Debug, PartialEq)]
 pub(super) struct SavePlan {
-    /// The converter that opens.
-    pub(super) program: &'static str,
+    /// What is saved, which names the converter that opens.
+    pub(super) target: SaveTarget,
     /// The pieces the converter keeps; empty keeps the whole file.
     pub(super) ranges: Vec<(f64, f64)>,
     /// Sound with parts marked: from the whole video or the parts.
@@ -107,7 +106,7 @@ fn leaves_out(change: &Adjustment, target: SaveTarget) -> bool {
             target == SaveTarget::Video
                 && entries
                     .iter()
-                    .any(|entry| crate::video::ui::filters::job_effect(entry).is_none())
+                    .any(|entry| crate::video::ui::filters::picture_effect(entry).is_none())
         }
     }
 }
@@ -132,7 +131,7 @@ pub(in super::super) fn changed_part(change: &Adjustment) -> Option<ChangedPart>
         // One effect the converter takes is enough, whatever else it leaves out.
         Adjustment::VideoEffects(entries) => entries
             .iter()
-            .any(|entry| crate::video::ui::filters::job_effect(entry).is_some())
+            .any(|entry| crate::video::ui::filters::picture_effect(entry).is_some())
             .then_some(ChangedPart::Picture),
         Adjustment::Zoom { .. }
         | Adjustment::Speed(_)
@@ -144,87 +143,7 @@ pub(in super::super) fn changed_part(change: &Adjustment) -> Option<ChangedPart>
     }
 }
 
-/// The player's `changes` and the Stabilize tool's choice as a video job
-/// carries them; `shader` holds the GPU effects (smooth gradients, sharpness), which
-/// mpv runs before and after its filter chain.
-pub(in super::super) fn job_adjust(
-    changes: &[Adjustment],
-    source_colors: Option<&str>,
-    shader: (Option<JobEffect>, Option<JobEffect>),
-    stabilize: bool,
-) -> JobAdjust {
-    let (deband, sharpness) = shader;
-    let mut adjust = JobAdjust {
-        source_colors: source_colors.map(str::to_owned),
-        stabilize,
-        ..JobAdjust::default()
-    };
-    adjust.effects.extend(deband);
-    for change in changes {
-        match change {
-            Adjustment::Picture([contrast, brightness, gamma, saturation, hue]) => {
-                adjust.picture = Some(JobPicture {
-                    brightness: *brightness,
-                    contrast: *contrast,
-                    saturation: *saturation,
-                    gamma: *gamma,
-                    hue: *hue,
-                });
-            }
-            Adjustment::Temperature(entry) => {
-                use crate::video::ui::filters::{temperature_kelvin, temperature_position};
-                adjust.temperature = Some(temperature_kelvin(temperature_position(entry)));
-            }
-            Adjustment::Crop { crop, .. } => adjust.crop = job_crop(crop),
-            Adjustment::Rotation(degrees) => adjust.rotation = Some(degrees.rem_euclid(360)),
-            Adjustment::Flip {
-                horizontal,
-                vertical,
-            } => {
-                adjust.flip_h = *horizontal;
-                adjust.flip_v = *vertical;
-            }
-            Adjustment::VideoEffects(entries) => adjust.effects.extend(
-                entries
-                    .iter()
-                    .filter_map(|entry| crate::video::ui::filters::job_effect(entry)),
-            ),
-            Adjustment::Equalizer { bands, .. } => {
-                adjust.equalizer = Some(big_media_runtime::audio_effects::job_gains(bands));
-            }
-            Adjustment::AudioDelay(seconds) => adjust.audio_delay = Some(*seconds),
-            Adjustment::SourceColors(_)
-            | Adjustment::Zoom { .. }
-            | Adjustment::Speed(_)
-            | Adjustment::SubtitleDelay(_)
-            | Adjustment::ImageEnhancement(_)
-            | Adjustment::Sharpness(_)
-            | Adjustment::SmoothGradients(_)
-            | Adjustment::SleepTimer(_) => {}
-        }
-    }
-    adjust.effects.extend(sharpness);
-    adjust
-}
-
-/// mpv's `video-crop`, `WxH+X+Y` in source pixels, as a job's rectangle.
-fn job_crop(crop: &str) -> Option<JobCrop> {
-    let (size, offset) = crop.split_once('+')?;
-    let (width, height) = size.split_once('x')?;
-    let (x, y) = offset.split_once('+')?;
-    Some(JobCrop {
-        x: x.parse().ok()?,
-        y: y.parse().ok()?,
-        width: width.parse().ok()?,
-        height: height.parse().ok()?,
-    })
-}
-
 pub(super) fn offer(case: &SaveCase) -> SavePlan {
-    let program = match case.target {
-        SaveTarget::Video => converter_handoff::VIDEO_CONVERTER,
-        SaveTarget::Sound => converter_handoff::AUDIO_CONVERTER,
-    };
     let use_parts =
         !case.parts.is_empty() && (case.target == SaveTarget::Video || case.sound_from_parts);
     let ranges = if use_parts {
@@ -247,7 +166,7 @@ pub(super) fn offer(case: &SaveCase) -> SavePlan {
         }
     }
     SavePlan {
-        program,
+        target: case.target,
         nothing_left: use_parts && ranges.is_empty(),
         source_choice: case.target == SaveTarget::Sound && !case.parts.is_empty(),
         summary: summary(case, use_parts.then_some(ranges.as_slice())),
@@ -332,12 +251,11 @@ mod tests {
         })
     }
 
-    /// What the dialog offers in each case: the converter, the pieces it
-    /// keeps, the "From" row and the summary line.
-    type Offered = (&'static str, Vec<(f64, f64)>, bool, String);
+    /// What the dialog offers in each case: the pieces the converter keeps, the "From" row and the summary line.
+    type Offered = (Vec<(f64, f64)>, bool, String);
 
     fn offered(plan: SavePlan) -> Offered {
-        (plan.program, plan.ranges, plan.source_choice, plan.summary)
+        (plan.ranges, plan.source_choice, plan.summary)
     }
 
     /// The dialog's cases, from the approved mockup's save states; ranges
@@ -346,8 +264,6 @@ mod tests {
     fn each_case_offers_its_rows() {
         use PartsMode::{Keep, Remove};
         use SaveTarget::{Sound, Video};
-        let video = converter_handoff::VIDEO_CONVERTER;
-        let audio = converter_handoff::AUDIO_CONVERTER;
         let line = str::to_owned;
         type Row<'a> = (SaveTarget, PartsMode, &'a [(f64, f64)], bool, Offered);
         let table: [Row; 10] = [
@@ -357,12 +273,7 @@ mod tests {
                 Keep,
                 &[],
                 false,
-                (
-                    video,
-                    vec![],
-                    false,
-                    line("New video: 1:00, the whole video"),
-                ),
+                (vec![], false, line("New video: 1:00, the whole video")),
             ),
             // One part kept.
             (
@@ -371,7 +282,6 @@ mod tests {
                 &TWO[..1],
                 false,
                 (
-                    video,
                     vec![(11.0, 16.0)],
                     false,
                     line("New video: 0:05, from 0:11.0–0:16.0"),
@@ -385,7 +295,6 @@ mod tests {
                 &[(11.9, 20.0)],
                 false,
                 (
-                    video,
                     vec![(11.9, 20.0)],
                     false,
                     line("New video: 0:08, from 0:11.9–0:20.0"),
@@ -397,12 +306,7 @@ mod tests {
                 Keep,
                 &TWO,
                 false,
-                (
-                    video,
-                    TWO.to_vec(),
-                    false,
-                    line("New video: 0:12, 2 cuts joined"),
-                ),
+                (TWO.to_vec(), false, line("New video: 0:12, 2 cuts joined")),
             ),
             // One part removed.
             (
@@ -411,7 +315,6 @@ mod tests {
                 &TWO[..1],
                 false,
                 (
-                    video,
                     vec![(0.0, 11.0), (16.0, 60.0)],
                     false,
                     line("New video: 0:55, without 0:11.0–0:16.0"),
@@ -424,7 +327,6 @@ mod tests {
                 &TWO,
                 false,
                 (
-                    video,
                     vec![(0.0, 11.0), (16.0, 40.0), (47.0, 60.0)],
                     false,
                     line("New video: 0:48, without 2 cuts"),
@@ -437,7 +339,6 @@ mod tests {
                 &TWO[..1],
                 true,
                 (
-                    audio,
                     vec![(11.0, 16.0)],
                     true,
                     line("Sound only: 0:05, from 0:11.0–0:16.0"),
@@ -448,12 +349,7 @@ mod tests {
                 Keep,
                 &TWO,
                 true,
-                (
-                    audio,
-                    TWO.to_vec(),
-                    true,
-                    line("Sound only: 0:12, 2 cuts joined"),
-                ),
+                (TWO.to_vec(), true, line("Sound only: 0:12, 2 cuts joined")),
             ),
             // Sound of the whole video, parts marked.
             (
@@ -461,12 +357,7 @@ mod tests {
                 Remove,
                 &TWO,
                 false,
-                (
-                    audio,
-                    vec![],
-                    true,
-                    line("Sound only: 1:00, the whole video"),
-                ),
+                (vec![], true, line("Sound only: 1:00, the whole video")),
             ),
             // Sound, nothing marked: no choice of where from.
             (
@@ -474,12 +365,7 @@ mod tests {
                 Keep,
                 &[],
                 true,
-                (
-                    audio,
-                    vec![],
-                    false,
-                    line("Sound only: 1:00, the whole video"),
-                ),
+                (vec![], false, line("Sound only: 1:00, the whole video")),
             ),
         ];
         for (target, mode, parts, from_parts, expected) in table {
@@ -539,7 +425,7 @@ mod tests {
         assert!(!remade(&[], &[]));
     }
 
-    /// The names are what the job of the same changes carries, so nothing goes
+    /// The names are of what the converter gets, so nothing goes
     /// into the file unsaid.
     #[test]
     fn changes_taken_are_named() {
@@ -580,9 +466,8 @@ mod tests {
         assert_eq!(taken(SaveTarget::Sound), (vec![], vec![]));
     }
 
-    /// Oracle: Big Video Converter's docs/player-job.md lists what a video
-    /// job carries; the audio converter takes the parts alone, and sound
-    /// alone has no picture.
+    /// The audio converter takes the parts alone, and sound alone has no
+    /// picture.
     #[test]
     fn player_changes_left_out() {
         let effects = Adjustment::VideoEffects(vec!["@monochrome:lavfi=[monochrome]".into()]);
@@ -643,52 +528,5 @@ mod tests {
         assert!(sound.nothing_left);
         let whole_sound = plan(SaveTarget::Sound, PartsMode::Remove, &whole, false);
         assert!(!whole_sound.nothing_left);
-    }
-
-    /// Oracle: docs/player-job.md's fields, from the player's own values:
-    /// mpv's equalizer order (contrast, brightness, gamma, saturation, hue),
-    /// `video-crop` as `WxH+X+Y`, and the effects in mpv's order, smooth
-    /// gradients before the filter chain and sharpness after it.
-    #[test]
-    fn job_carries_the_player_changes() {
-        let changes = [
-            Adjustment::Picture([-5, 10, 20, 35, 0]),
-            Adjustment::Crop {
-                margins: crate::video::ui::media_adjust::CropMargins::default(),
-                crop: "1920x800+0+140".into(),
-            },
-            Adjustment::Rotation(-90),
-            Adjustment::VideoEffects(vec![
-                "@gblur:lavfi=[gblur=sigma=5.0]".into(),
-                "@colorize:lavfi=[colorize=hue=120]".into(),
-            ]),
-            Adjustment::AudioDelay(0.25),
-            Adjustment::Speed(1.5),
-        ];
-        let deband = JobEffect {
-            id: "smooth_gradients",
-            level: None,
-        };
-        let sharpness = JobEffect {
-            id: "sharpness",
-            level: Some(50.0),
-        };
-        let adjust = job_adjust(&changes, Some("pq"), (Some(deband), Some(sharpness)), true);
-        assert_eq!(
-            serde_json::to_value(&adjust).unwrap(),
-            serde_json::json!({
-                "source_colors": "pq",
-                "picture": {"brightness": 10, "contrast": -5, "saturation": 35, "gamma": 20, "hue": 0},
-                "crop": {"x": 0, "y": 140, "width": 1920, "height": 800},
-                "rotation": 270,
-                "effects": [
-                    {"id": "smooth_gradients"},
-                    {"id": "blur", "level": 5.0},
-                    {"id": "sharpness", "level": 50.0}
-                ],
-                "audio_delay": 0.25,
-                "stabilize": true
-            })
-        );
     }
 }

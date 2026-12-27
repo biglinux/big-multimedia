@@ -53,6 +53,7 @@ mod component;
 mod cutting;
 mod dialogs;
 mod edit;
+mod edits;
 mod export;
 mod idle_wallpaper;
 mod input;

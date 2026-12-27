@@ -222,6 +222,12 @@ impl Tray {
         }
     }
 
+    /// Hide `widget` too where the names have no room.
+    pub(super) fn hide_with_names(&self, widget: &adw::WindowTitle) {
+        self.narrow
+            .add_setter(widget, "visible", Some(&false.to_value()));
+    }
+
     /// Hide the names beside icons under the width all of them need, in this
     /// language and at this text size.
     pub(super) fn measure_names(&self) {

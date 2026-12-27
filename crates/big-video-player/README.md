@@ -9,9 +9,11 @@ It is built on libmpv with a GL render path, and plays on a TV through the
 BigNetScreen daemon. A member of the big-multimedia workspace; see the root
 [README](../../README.md).
 
-The player converts nothing itself. Edit mode's Save hands the file and the
-parts to keep to `big-video-converter-gui`, or to `big-audio-converter-gui` for
-the sound only, through `big_media_runtime::converter_handoff`.
+The player converts nothing itself. The same program holds Big Video Converter
+([`big-video-converter`](../big-video-converter/README.md)), which it opens when
+started as `big-video-converter-gui`, and which takes a video from the player
+with what was changed in it. Sound alone goes to `big-audio-converter-gui`,
+through `big_media_runtime::converter_handoff`.
 
 ## Install
 
@@ -66,7 +68,7 @@ Shortcuts, in the main menu, lists every shortcut and changes it.
 - **Edit mode**: the scissors button marks the parts to keep or remove on a
   thumbnail strip (I and O at the playhead, or the handles), and Save hands
   the video, or its sound only, to Big Video Converter or Big Audio Converter.
-  The edit tools that the converter cannot take from the player yet say so.
+  The edit tools that the converter cannot take from the player say so.
 - **Desktop integration**: MPRIS for media keys and the desktop's player
   controls, a sleep timer, screenshots, and configurable keyboard shortcuts.
 
