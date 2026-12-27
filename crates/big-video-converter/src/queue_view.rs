@@ -32,6 +32,8 @@ pub mod actions {
     pub const PLAY: &str = "play-entry";
     /// Convert it even though it already is as wanted.
     pub const CONVERT_ANYWAY: &str = "convert-anyway";
+    /// Choose for it alone.
+    pub const SHOW_OPTIONS: &str = "show-options";
     /// Tell how its conversion goes, or went.
     pub const SHOW_DETAILS: &str = "show-details";
     /// Tell all about the file.
@@ -214,6 +216,7 @@ struct Parts {
     progress: gtk::ProgressBar,
     /// The files made, when they are several.
     files: gtk::ListBox,
+    options: gtk::Button,
     watch: gtk::Button,
     details: gtk::Button,
     copy: gtk::Button,
@@ -272,6 +275,10 @@ impl QueueRow {
             words.append(part);
         }
 
+        let options = gtk::Button::builder()
+            .label(i18n("Options"))
+            .action_name(format!("win.{}", actions::SHOW_OPTIONS))
+            .build();
         let watch = watch_button();
         watch.set_action_name(Some(&format!("win.{}", actions::PLAY)));
         let details = gtk::Button::builder()
@@ -298,7 +305,7 @@ impl QueueRow {
             .spacing(6)
             .valign(gtk::Align::Center)
             .build();
-        for button in [&watch, &details, &copy] {
+        for button in [&options, &watch, &details, &copy] {
             offers.append(button);
         }
         // Under the words where the window leaves them little room.
@@ -320,6 +327,7 @@ impl QueueRow {
         let acting = vec![
             thumbnail,
             anyway.clone(),
+            options.clone(),
             watch.clone(),
             details.clone(),
             remove.clone(),
@@ -333,6 +341,7 @@ impl QueueRow {
             anyway,
             progress,
             files,
+            options,
             watch,
             details,
             copy,
@@ -425,6 +434,8 @@ impl QueueRow {
         };
         parts.progress.set_visible(fraction.is_some());
         parts.progress.set_fraction(fraction.unwrap_or(0.0));
+        let is_open = matches!(state.fate(), Some(fate) if fate != Fate::HasNone);
+        parts.options.set_visible(is_open && !is_working);
         parts.watch.set_visible(videos.len() == 1);
         parts.copy.set_visible(made.is_some());
         let has_details = state.outcome.is_some() || fraction.is_some();
@@ -536,6 +547,7 @@ fn entry_menu(id: u64) -> gio::Menu {
         (
             "video-entry-file",
             vec![
+                (i18n("Options"), actions::SHOW_OPTIONS),
                 (i18n("Play Video"), actions::PLAY),
                 (i18n("Video Information"), actions::DESCRIBE),
                 (i18n("Open Containing Folder"), actions::SHOW_SOURCE),
@@ -594,6 +606,7 @@ fn told(state: &EntryState) -> (String, Option<Mark>) {
         (Some(Err(error)), _) => (error.to_string(), Some(Mark::Bad)),
         (None, Some(Work::Running { .. })) => (running(state).join(" · "), None),
         (None, Some(Work::Waiting)) => (i18n("Waiting"), None),
+        (None, None) if state.waits_for_borders() => (i18n("Looking for black borders…"), None),
         (None, None) => match &state.plan {
             Some(plan) => {
                 let mark = (plan.fate == Fate::Refused).then_some(Mark::Bad);

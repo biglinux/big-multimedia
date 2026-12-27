@@ -173,7 +173,7 @@ pub struct Window {
     /// without being saved.
     is_one_piece: bool,
     queue: Queue,
-    inspection: Inspection<Result<Vec<AudioTrack>, Error>>,
+    inspection: Inspection<PathBuf, Result<Vec<AudioTrack>, Error>>,
     shared: Rc<Shared>,
     /// The entry whose sound is drawn and heard.
     active: Option<QueueEntry>,
@@ -261,9 +261,12 @@ impl Component for Window {
             joins_files: false,
             is_one_piece: false,
             queue,
-            inspection: Inspection::new(audio_tracks, move |id, tracks| {
-                let _ = heard.send(Heard::Inspected(id, tracks));
-            }),
+            inspection: Inspection::new(
+                |path: &PathBuf, cancel| audio_tracks(path, cancel),
+                move |id, tracks| {
+                    let _ = heard.send(Heard::Inspected(id, tracks));
+                },
+            ),
             shared,
             active: None,
             levels: Levels::default(),

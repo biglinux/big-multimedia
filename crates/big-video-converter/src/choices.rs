@@ -43,6 +43,15 @@ pub const FORMATS: [VideoFormat; 4] = [
     VideoFormat::Mov,
     VideoFormat::Webm,
 ];
+/// Sizes offered, by the longer and shorter side of the largest picture. A
+/// picture that stands gets them standing.
+pub const SIZES: [((u32, u32), &str); 5] = [
+    ((3840, 2160), "4K UHD (3840×2160)"),
+    ((2560, 1440), "2K QHD (2560×1440)"),
+    ((1920, 1080), "Full HD (1920×1080)"),
+    ((1280, 720), "HD (1280×720)"),
+    ((854, 480), "SD (854×480)"),
+];
 /// Qualities in the order they are offered; the first is the usual one.
 pub const QUALITIES: [(Quality, &str); 6] = [
     (Quality::Medium, "default"),

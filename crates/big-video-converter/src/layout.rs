@@ -119,6 +119,7 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
         on_entry(actions::REMOVE, EntryAct::Remove),
         on_entry(actions::PLAY, EntryAct::Play),
         on_entry(actions::CONVERT_ANYWAY, EntryAct::ConvertAnyway),
+        on_entry(actions::SHOW_OPTIONS, EntryAct::ShowOptions),
         on_entry(actions::SHOW_DETAILS, EntryAct::ShowDetails),
         on_entry(actions::DESCRIBE, EntryAct::Describe),
         on_entry(actions::SHOW_SOURCE, EntryAct::ShowSource),

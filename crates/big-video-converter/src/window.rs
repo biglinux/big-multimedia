@@ -3,6 +3,7 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use adw::prelude::*;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
@@ -38,11 +39,13 @@ use crate::done::Done;
 use crate::edits::Edits;
 use crate::layout::{Parts, SAVE_TO, add_actions, build};
 use crate::names;
+use crate::one_video;
 use crate::originals;
+use crate::own_choices::{OwnChange, OwnChoices};
 use crate::pages::OpenPage;
 use crate::plan::Fate;
-use crate::presets;
-use crate::queue::{MOST_FILES, Outcome, Queue, QueueEntry, Work};
+use crate::presets::{self, Listed};
+use crate::queue::{Inside, MOST_FILES, Outcome, Queue, QueueEntry, Work};
 use crate::queue_view::{Shared, actions};
 use crate::sidebar::{Event, Page};
 
@@ -67,6 +70,10 @@ pub enum Input {
     ChooseSourceFolder,
     /// The entry with this id, and what to do with it.
     Entry(EntryAct, u64),
+    /// Choose something for this one alone.
+    ChooseFor(QueueEntry, OwnChange),
+    /// The others get what was chosen for this one.
+    ShareChoices(QueueEntry),
     /// Put the first where the second is.
     Move(QueueEntry, QueueEntry),
     /// Take everything out of the queue.
@@ -118,6 +125,8 @@ pub enum EntryAct {
     Play,
     /// Convert it now, though it already is as wanted.
     ConvertAnyway,
+    /// Show what may be chosen for it alone.
+    ShowOptions,
     /// Tell how its conversion goes, or went.
     ShowDetails,
     /// Tell all about its file.
@@ -135,6 +144,10 @@ pub enum Heard {
     Found(Found),
     /// The file of the entry with this id was read.
     Inspected(u64, Box<Result<VideoSource, Error>>),
+    /// The borders of the entry with this id were looked for.
+    Borders(u64, Inside),
+    /// The presets there are, for the options of the entry with this id.
+    Presets(u64, Vec<Listed>),
     /// The video cards and their names, for the dialog that lists them.
     Cards(Vec<(VideoCard, String)>),
     /// The drives there are, with the room left in each where it is known.
@@ -167,7 +180,8 @@ pub struct Window {
     file: SettingsFile,
     cards: Vec<VideoCard>,
     queue: Queue,
-    inspection: Inspection<Result<VideoSource, Error>>,
+    inspection: Inspection<PathBuf, Result<VideoSource, Error>>,
+    borders: Inspection<Arc<VideoSource>, Inside>,
     shared: Rc<Shared>,
     /// The dialog a row of the sidebar opened.
     page: Option<OpenPage>,
@@ -254,6 +268,7 @@ impl Component for Window {
         });
 
         let heard = sender.command_sender().clone();
+        let looked = heard.clone();
         let mut model = Self {
             root,
             parts,
@@ -261,9 +276,18 @@ impl Component for Window {
             file,
             cards,
             queue,
-            inspection: Inspection::new(VideoSource::open, move |id, source| {
-                let _ = heard.send(Heard::Inspected(id, Box::new(source)));
-            }),
+            inspection: Inspection::new(
+                |path: &PathBuf, cancel| VideoSource::open(path, cancel),
+                move |id, source| {
+                    let _ = heard.send(Heard::Inspected(id, Box::new(source)));
+                },
+            ),
+            borders: Inspection::new(
+                |source: &Arc<VideoSource>, cancel| source.without_borders(cancel),
+                move |id, inside| {
+                    let _ = looked.send(Heard::Borders(id, inside));
+                },
+            ),
             shared,
             page: None,
             equalizer: glib::WeakRef::new(),
@@ -331,6 +355,8 @@ impl Component for Window {
             Input::ListPlaces => sender.spawn_oneshot_command(|| Heard::Drives(drives())),
             // What converts was decided when it began.
             Input::Move(..)
+            | Input::ChooseFor(..)
+            | Input::ShareChoices(_)
             | Input::Clear
             | Input::Sidebar(_)
             | Input::Equalizer(_)
@@ -343,7 +369,24 @@ impl Component for Window {
             Input::Move(entry, target) => self.queue.move_to(&entry, &target),
             Input::Clear => {
                 self.inspection.clear();
+                self.borders.clear();
                 self.queue.clear();
+                self.queue_changed();
+            }
+            Input::ChooseFor(entry, change) => {
+                let mut own = entry.state().own.clone();
+                change.apply(&mut own);
+                if own != entry.state().own {
+                    self.give(&entry, own);
+                    self.queue_changed();
+                }
+            }
+            Input::ShareChoices(from) => {
+                let own = from.state().own.clone();
+                for entry in self.queue.others_to_convert(&from) {
+                    let own = own.shared_with(&entry.state().own);
+                    self.give(&entry, own);
+                }
                 self.queue_changed();
             }
             Input::Sidebar(Event::Change(change)) => self.choose(|choices| change.apply(choices)),
@@ -446,6 +489,18 @@ impl Component for Window {
                 }
                 self.show_queue();
             }
+            Heard::Borders(id, inside) => {
+                if let Some(entry) = self.queue.find(id) {
+                    entry.update(|state| {
+                        state.inside = Some(inside);
+                        if state.own.is_trimmed {
+                            state.plan(&self.choices);
+                        }
+                    });
+                }
+                self.show_queue();
+            }
+            Heard::Presets(id, presets) => self.show_options(id, presets, &sender),
             Heard::Cards(cards) => self.open_page(Page::Picture, &cards, &sender),
             Heard::Drives(drives) => {
                 self.drives = drives;
@@ -564,6 +619,10 @@ impl Window {
                 self.force(&entries);
                 self.convert(entries, sender);
             }
+            EntryAct::ShowOptions => sender.spawn_oneshot_command(move || {
+                // The page of the presets tells of the files that are none.
+                Heard::Presets(id, presets::list(&presets::folder()).presets)
+            }),
             EntryAct::ShowDetails => {
                 let details = conversion_details::show(&self.root, &entry);
                 self.details = Some((entry, details));
@@ -575,6 +634,53 @@ impl Window {
             }
             EntryAct::ShowSource => reveal_in_file_manager(&entry.state().path),
             EntryAct::Delete => self.ask_to_delete(&entry, sender),
+        }
+    }
+
+    fn show_options(&self, id: u64, presets: Vec<Listed>, sender: &ComponentSender<Self>) {
+        let entry = self.queue.find(id).filter(|_| self.batch.is_none());
+        let Some(entry) = entry.filter(|entry| entry.state().source.is_some()) else {
+            return;
+        };
+        self.look_for_borders(&entry);
+        let choose = {
+            let (input, entry) = (sender.input_sender().clone(), entry.clone());
+            move |change| _ = input.send(Input::ChooseFor(entry.clone(), change))
+        };
+        let share = {
+            let (input, entry) = (sender.input_sender().clone(), entry.clone());
+            move || _ = input.send(Input::ShareChoices(entry.clone()))
+        };
+        let presets = presets.into_iter().map(Rc::new).collect();
+        let others = self.queue.others_to_convert(&entry).len();
+        one_video::show(
+            &self.root,
+            &entry,
+            &self.choices,
+            presets,
+            others,
+            choose,
+            share,
+        );
+    }
+
+    /// Choose `own` for `entry` alone.
+    fn give(&self, entry: &QueueEntry, own: OwnChoices) {
+        entry.update(|state| {
+            state.own = own;
+            state.plan(&self.choices);
+        });
+        if entry.state().own.is_trimmed {
+            self.look_for_borders(entry);
+        }
+    }
+
+    /// Look for the borders of `entry`, once.
+    fn look_for_borders(&self, entry: &QueueEntry) {
+        let state = entry.state();
+        let is_new = state.inside.is_none() && !state.looks_for_borders.replace(true);
+        if let Some(source) = state.source.as_ref().filter(|_| is_new) {
+            self.borders.add(vec![(entry.id(), Arc::clone(source))]);
         }
     }
 
@@ -1038,6 +1144,7 @@ impl Window {
             "add-folder",
             "reset-settings",
             actions::CONVERT_ANYWAY,
+            actions::SHOW_OPTIONS,
             actions::DELETE,
         ] {
             enable_action(&self.root, name, !is_converting);
@@ -1393,6 +1500,72 @@ mod tests {
             !model.parts.foot.spare.is_visible(),
             "the film is still needed"
         );
+    }
+
+    /// Its own options, from the dialog to the new video.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn one_video_has_options_of_its_own() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [plain, film] = ["plain.mp4", "film.mkv"].map(|name| folder.path().join(name));
+        video(&plain, "libx264", 1);
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-i"])
+            .arg(&plain)
+            .args(["-f", "lavfi", "-i", "sine=d=1", "-map", "0", "-map", "1"])
+            .args(["-map", "1", "-vf", "pad=320:240:0:30:black"])
+            .arg(&film)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+        let window = open_window();
+        open(&window, &[&film, &plain], 2);
+        let entries: Vec<_> = window.model().queue.iter().collect();
+        window.emit(Input::Entry(EntryAct::ShowOptions, entries[0].id()));
+        let root = window.widget().clone();
+        wait(&window, "dialog", |_| root.visible_dialog().is_some());
+        let dialog = root.visible_dialog().expect("a dialog");
+        let press = |text: &str| {
+            let button = descendants(&dialog)
+                .filter_map(|widget| widget.downcast::<gtk::Button>().ok())
+                .find(|button| {
+                    let tip = button.tooltip_text();
+                    tip.or_else(|| button.label())
+                        .is_some_and(|name| name == text)
+                });
+            button.expect(text).emit_clicked();
+        };
+        let trim = descendants(&dialog).find_map(|widget| widget.downcast::<adw::SwitchRow>().ok());
+        let trim = trim.expect("the switch");
+        wait(&window, "borders", |_| trim.is_sensitive());
+        assert_eq!(trim.subtitle(), Some("From 320×240 to 320×180".into()));
+        trim.set_active(true);
+        press("Rotate Right");
+        wait(&window, "turn", |_| entries[0].state().own.turn.is_some());
+        press("Use on the Other Videos");
+        wait(&window, "sharing", |window| {
+            entries[1].state().inside.is_some() && !window.queue.is_pending()
+        });
+        let checks = descendants(&dialog).filter_map(|widget| widget.downcast().ok());
+        let checks: Vec<gtk::CheckButton> = checks.collect();
+        assert_eq!(checks.len(), 2, "one for each sound");
+        checks[1].set_active(false);
+        wait(&window, "sound", |_| {
+            !entries[0].state().own.left_out.is_empty()
+        });
+        press("Done");
+        wait(&window, "closing", |_| root.visible_dialog().is_none());
+
+        act(&window, "win.convert");
+        wait(&window, "start", |window| window.batch.is_some());
+        wait(&window, "end", |window| window.batch.is_none());
+        let opened = |name: &str| {
+            let path = folder.path().join(name);
+            VideoSource::open(&path, &Cancel::default()).expect("a new video")
+        };
+        let film = opened("film.mp4");
+        assert_eq!((film.size(), film.sounds().len()), ((180, 320), 1));
+        assert_eq!(opened("plain (converted).mp4").size(), (180, 320));
     }
 
     /// The typed options, the choices and what is told of the field.

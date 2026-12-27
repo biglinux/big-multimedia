@@ -46,6 +46,18 @@ pub fn sound_codec(codec: SoundCodec) -> &'static str {
     }
 }
 
+/// "Stereo", "5.1", or how many there are.
+pub fn channels(count: u32) -> String {
+    match count {
+        1 => i18n("Mono"),
+        2 => i18n("Stereo"),
+        6 => "5.1".to_owned(),
+        8 => "7.1".to_owned(),
+        _ => ni18n("{count} channel", "{count} channels", u64::from(count))
+            .replace("{count}", &count.to_string()),
+    }
+}
+
 pub fn quality(quality: Quality) -> String {
     match quality {
         Quality::Highest => i18n("Very High"),
@@ -110,7 +122,7 @@ pub fn two_sizes(before: (u32, u32), after: (u32, u32)) -> (String, String) {
     }
 }
 
-fn in_pixels((width, height): (u32, u32)) -> String {
+pub fn in_pixels((width, height): (u32, u32)) -> String {
     format!("{width}×{height}")
 }
 

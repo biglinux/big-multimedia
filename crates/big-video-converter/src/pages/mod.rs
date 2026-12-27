@@ -105,7 +105,7 @@ fn window_of(widget: &impl IsA<gtk::Widget>) -> Option<gtk::Window> {
 }
 
 /// Where [`say`] says something.
-fn told() -> gtk::Label {
+pub fn told() -> gtk::Label {
     gtk::Label::builder()
         .wrap(true)
         .wrap_mode(gtk::pango::WrapMode::WordChar)
@@ -115,7 +115,7 @@ fn told() -> gtk::Label {
 }
 
 /// Say `text` beside the buttons that were pressed.
-fn say(told: &glib::WeakRef<gtk::Label>, text: &str) {
+pub fn say(told: &glib::WeakRef<gtk::Label>, text: &str) {
     if let Some(told) = told.upgrade() {
         told.set_label(text);
         told.set_visible(true);

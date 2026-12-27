@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:27-0300\n"
+"POT-Creation-Date: 2026-12-26 23:54-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -446,6 +446,7 @@ msgstr[0] "{count} trecho"
 msgstr[1] "{count} trechos"
 
 #: crates/big-audio-converter/src/queue.rs
+#: crates/big-video-converter/src/one_video.rs
 #, rust-format
 msgid "Track {number}"
 msgstr "Faixa {number}"
@@ -637,6 +638,7 @@ msgid "Keep the original format — no conversion, no effects"
 msgstr "Manter o formato original — sem conversão nem efeitos"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-converter/src/names.rs
 #: crates/big-video-converter/src/pages/sound.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
@@ -645,6 +647,7 @@ msgid "Mono"
 msgstr "Mono"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-converter/src/names.rs
 #: crates/big-video-converter/src/pages/sound.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -3233,6 +3236,7 @@ msgid "In {place}."
 msgstr "Em {place}."
 
 #: crates/big-video-converter/src/done.rs
+#: crates/big-video-converter/src/one_video.rs
 #, rust-format
 msgid "From {before} to {after}"
 msgstr "De {before} para {after}"
@@ -3289,6 +3293,13 @@ msgstr "Adicionar pasta…"
 #: crates/big-video-converter/src/layout.rs
 msgid "Remove All from the List"
 msgstr "Tirar tudo da lista"
+
+#: crates/big-video-converter/src/names.rs
+#, rust-format
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} canal"
+msgstr[1] "{count} canais"
 
 #: crates/big-video-converter/src/names.rs
 msgid "Very High"
@@ -3385,9 +3396,154 @@ msgstr[0] "{count} legenda, em arquivo .srt"
 msgstr[1] "{count} legendas, em arquivos .srt"
 
 #: crates/big-video-converter/src/names.rs
+#: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/pages/size.rs
 msgid "No limit"
 msgstr "Sem limite"
+
+#: crates/big-video-converter/src/one_video.rs
+msgctxt "preset"
+msgid "As for all videos"
+msgstr "Usar o geral"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Preset"
+msgstr "Perfil"
+
+#: crates/big-video-converter/src/one_video.rs
+msgctxt "resolution"
+msgid "As for all videos"
+msgstr "Usar a geral"
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-converter/src/pages/picture.rs
+msgid "Original (no change)"
+msgstr "Original (sem alteração)"
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/media-runtime/src/cast/tv.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Resolution"
+msgstr "Resolução"
+
+#: crates/big-video-converter/src/one_video.rs
+msgctxt "maximum size"
+msgid "As for all videos"
+msgstr "Usar o geral"
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Maximum size"
+msgstr "Tamanho máximo"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Remove Black Borders"
+msgstr "Remover bordas pretas"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "A picture of the video"
+msgstr "Uma imagem do vídeo"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Rotate"
+msgstr "Girar"
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Rotate Left"
+msgstr "Girar à esquerda"
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Rotate Right"
+msgstr "Girar à direita"
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Flip"
+msgstr "Espelhar"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Only in This Video"
+msgstr "Só neste vídeo"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Fast Copy keeps the picture as it is. It only turns."
+msgstr "A Cópia rápida mantém a imagem como está. Só dá para girar."
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Only the subtitles are extracted"
+msgstr "Só as legendas serão extraídas"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "The sound is off for all videos"
+msgstr "O som está desligado em todos os vídeos"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Sounds"
+msgstr "Sons"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Only for what is said in another language"
+msgstr "Só para o que é dito em outra língua"
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "Subtitles"
+msgstr "Legendas"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Subtitles are off for all videos"
+msgstr "As legendas estão desligadas em todos os vídeos"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Only fits in an MKV file"
+msgstr "Só cabe em arquivo MKV"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "It is a picture and cannot become text"
+msgstr "É uma imagem e não pode virar texto"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Its picture was already cropped"
+msgstr "A imagem já foi recortada"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "This video has none"
+msgstr "Este vídeo não tem"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Looking for them…"
+msgstr "Procurando…"
+
+#: crates/big-video-converter/src/one_video.rs
+msgid "Use on the Other Videos"
+msgstr "Usar nos outros vídeos"
+
+#: crates/big-video-converter/src/one_video.rs
+#, rust-format
+msgid ""
+"{count} other video gets the same. Its sounds and subtitles stay as they "
+"were."
+msgid_plural ""
+"{count} other videos get the same. Their sounds and subtitles stay as they "
+"were."
+msgstr[0] ""
+"{count} outro vídeo fica igual. Os sons e as legendas dele não mudam."
+msgstr[1] ""
+"{count} outros vídeos ficam iguais. Os sons e as legendas deles não mudam."
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "Done"
+msgstr "Pronto"
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
@@ -3722,11 +3878,6 @@ msgstr "Configurações de áudio"
 
 #: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Maximum size"
-msgstr "Tamanho máximo"
-
-#: crates/big-video-converter/src/pages/mod.rs
-#: crates/big-video-converter/src/sidebar.rs
 msgid "Extra"
 msgstr "Extra"
 
@@ -3828,10 +3979,6 @@ msgstr ""
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Frame Rate"
 msgstr "Taxa de quadros"
-
-#: crates/big-video-converter/src/pages/picture.rs
-msgid "Original (no change)"
-msgstr "Original (sem alteração)"
 
 #: crates/big-video-converter/src/pages/picture.rs
 msgid "24 fps (cinema)"
@@ -4502,6 +4649,11 @@ msgstr "chat"
 msgid "upload"
 msgstr "upload"
 
+#: crates/big-video-converter/src/queue.rs
+#, rust-format
+msgid "Its black borders could not be found: {problem}"
+msgstr "Não foi possível achar as bordas pretas: {problem}"
+
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Videos to convert"
 msgstr "Vídeos para converter"
@@ -4519,6 +4671,12 @@ msgstr "Convertendo"
 #: crates/big-video-converter/src/queue_view.rs
 msgid "New files"
 msgstr "Arquivos novos"
+
+#: crates/big-video-converter/src/queue_view.rs
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Options"
+msgstr "Opções"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Copy the new file"
@@ -4554,6 +4712,10 @@ msgid "Delete From Disk…"
 msgstr "Excluir do disco…"
 
 #: crates/big-video-converter/src/queue_view.rs
+msgid "Looking for black borders…"
+msgstr "Procurando bordas pretas…"
+
+#: crates/big-video-converter/src/queue_view.rs
 msgid "Reading…"
 msgstr "Lendo…"
 
@@ -4580,14 +4742,6 @@ msgstr "Codificação de áudio"
 #: crates/big-video-converter/src/sidebar.rs
 msgid "Codec, bitrate and channels…"
 msgstr "Codec, taxa de bits e canais…"
-
-#: crates/big-video-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/preferences/mod.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Subtitles"
-msgstr "Legendas"
 
 #: crates/big-video-converter/src/sidebar.rs
 msgid "Customize encoding…"
@@ -5770,20 +5924,8 @@ msgid "Rotation"
 msgstr "Rotação"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Rotate Left"
-msgstr "Girar à esquerda"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Reset Rotation"
 msgstr "Desfazer rotação"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Rotate Right"
-msgstr "Girar à direita"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Flip"
-msgstr "Espelhar"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Horizontal"
@@ -5925,12 +6067,6 @@ msgstr "Faixa"
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Codec"
 msgstr "Codec"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Resolution"
-msgstr "Resolução"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Software"
@@ -6284,11 +6420,6 @@ msgstr ""
 "Opções extras no formato chave=valor, separadas por vírgulas. Coloque entre "
 "aspas um valor que tenha vírgula. Passam a valer depois de reabrir o "
 "reprodutor."
-
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Options"
-msgstr "Opções"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Current video"
@@ -6972,11 +7103,6 @@ msgstr "Converter vídeos"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Move to folder…"
 msgstr "Mover para pasta…"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Done"
-msgstr "Pronto"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Move to Folder"
@@ -11782,9 +11908,6 @@ msgstr ""
 
 #~ msgid "Predefined color grading looks"
 #~ msgstr "Aparências de gradação de cor predefinidas"
-
-#~ msgid "Preset"
-#~ msgstr "Estilo"
 
 #~ msgid "Darker"
 #~ msgstr "Mais escuro"

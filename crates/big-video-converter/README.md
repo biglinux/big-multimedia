@@ -3,7 +3,8 @@
 The window of the BigLinux video converter: a list of videos, the options of
 the new files, and what became of each one. A row says what will happen to its
 video before anything is converted: a video already in the chosen codec is
-copied without loss, and what the new file cannot hold is told there.
+copied without loss, and what the new file cannot hold is told there. Each video
+can also differ from the others in its preset, size, turn, black borders and tracks.
 The conversion itself is [`big-media-convert`](../foundation/big-media-convert/README.md),
 run by [`big-media-converter`](../big-media-converter) apart from the window: it
 goes on when the window closes, and what FFmpeg says is in the details of each video.

@@ -5,19 +5,11 @@ use big_media_convert::{Encoder, FrameRate, PictureCodec, VideoCard};
 use big_media_data::i18n::i18n;
 use gtk::prelude::*;
 
-use crate::choices::{CODECS, Choices, FORMATS, QUALITIES, RATES, SPEEDS, parse_rate, parse_size};
+use crate::choices::{
+    CODECS, Choices, FORMATS, QUALITIES, RATES, SIZES, SPEEDS, parse_rate, parse_size,
+};
 use crate::controls::{Bound, Controls, Typed, column, explained};
 use crate::names;
-
-/// Sizes offered, by the longer and shorter side of the largest picture. A
-/// picture that stands gets them standing.
-const SIZES: [((u32, u32), &str); 5] = [
-    ((3840, 2160), "4K UHD (3840×2160)"),
-    ((2560, 1440), "2K QHD (2560×1440)"),
-    ((1920, 1080), "Full HD (1920×1080)"),
-    ((1280, 720), "HD (1280×720)"),
-    ((854, 480), "SD (854×480)"),
-];
 
 pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, String)]) {
     let is_encoded: fn(&Choices) -> bool = |choices| choices.codec.is_some();

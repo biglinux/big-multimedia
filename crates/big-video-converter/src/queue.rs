@@ -1,17 +1,21 @@
 //! The videos to convert, in order.
 
+use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_converter_ui::Log;
-use big_media_convert::{ConvertedVideo, Error, Outlook, Pace, VideoEntry, VideoSource};
+use big_media_convert::{ConvertedVideo, Crop, Error, Outlook, Pace, VideoEntry, VideoSource};
+use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
 
 use crate::choices::Choices;
 use crate::edits::Edits;
+use crate::own_choices::OwnChoices;
 use crate::plan::{Fate, Plan, is_accepted, smaller_picture};
 
 /// Files one batch may hold.
@@ -19,6 +23,9 @@ pub const MOST_FILES: usize = 10_000;
 
 /// What became of a video.
 pub type Outcome = Result<ConvertedVideo, Error>;
+
+/// The picture of a video without its black borders, where it has some.
+pub type Inside = Result<Option<Crop>, Error>;
 
 /// Where a video is in the conversion that runs.
 #[derive(Debug)]
@@ -41,10 +48,16 @@ pub struct EntryState {
     pub path: PathBuf,
     /// What was changed in it before it came here.
     pub edits: Option<Edits>,
+    /// What was chosen for it alone.
+    pub own: OwnChoices,
+    /// `None` until its borders were looked for.
+    pub inside: Option<Inside>,
+    /// They are being looked for, or were.
+    pub looks_for_borders: Cell<bool>,
     /// A picture that already is as wanted is encoded too.
     pub is_forced: bool,
     /// What the file holds; `None` until it was read.
-    pub source: Option<Rc<VideoSource>>,
+    pub source: Option<Arc<VideoSource>>,
     /// What the choices make of it.
     pub plan: Option<Plan>,
     /// Told by the plan, and what the engine is asked with.
@@ -143,10 +156,13 @@ impl EntryState {
     /// The video as `choices` and its own changes ask for it.
     #[must_use]
     pub fn asked(&self, choices: &Choices) -> VideoEntry {
-        let mut video = VideoEntry::new(self.path.clone(), choices.output(self.is_forced));
+        let output = self.own.over(choices).output(self.is_forced);
+        let mut video = VideoEntry::new(self.path.clone(), output);
         if let Some(edits) = &self.edits {
             edits.apply(&mut video);
         }
+        let inside = self.inside.as_ref().and_then(|inside| inside.as_ref().ok());
+        self.own.apply(&mut video, inside.copied().flatten());
         if let Some(outlook) = &self.outlook {
             video.accepted = (outlook.losses.iter().copied())
                 .filter(|loss| is_accepted(*loss))
@@ -163,10 +179,25 @@ impl EntryState {
         };
         let asked = self.asked(choices);
         let outlook = source.outlook(&asked);
-        let is_changed = self.edits.as_ref().is_some_and(Edits::has_changes);
-        self.plan = Some(Plan::new(&source, &asked, is_changed, &outlook));
+        let is_changed = self.edits.as_ref().is_some_and(Edits::has_changes)
+            || self.own != OwnChoices::default();
+        let mut plan = Plan::new(&source, &asked, is_changed, &outlook);
+        if let Some(Err(problem)) = &self.inside
+            && self.own.is_trimmed
+        {
+            let told = i18n("Its black borders could not be found: {problem}");
+            let told = told.replace("{problem}", &problem.to_string());
+            plan.warnings.push(told);
+        }
+        self.plan = Some(plan);
         self.outlook = outlook.ok();
         self.has_stretch = choices.options.has_stretch();
+    }
+
+    /// Whether its borders go, once they are found.
+    #[must_use]
+    pub fn waits_for_borders(&self) -> bool {
+        self.own.is_trimmed && self.inside.is_none()
     }
 
     /// What Convert does with it now; `None` until its file was read, and once
@@ -267,10 +298,10 @@ impl Queue {
         self.len() == 0
     }
 
-    /// Whether some file is still being read.
+    /// Whether something of a video that Convert takes is not known yet.
     #[must_use]
     pub fn is_pending(&self) -> bool {
-        !self.pending.is_empty()
+        !self.pending.is_empty() || self.iter().any(|entry| entry.state().waits_for_borders())
     }
 
     /// Put the files at `paths` at the end, but those already here: changed as
@@ -319,7 +350,7 @@ impl Queue {
     pub fn inspected(&mut self, id: u64, source: VideoSource, choices: &Choices) {
         if let Some(entry) = self.pending.remove(&id) {
             entry.update(|state| {
-                state.source = Some(Rc::new(source));
+                state.source = Some(Arc::new(source));
                 state.plan(choices);
             });
         }
@@ -381,6 +412,15 @@ impl Queue {
     #[must_use]
     pub fn find(&self, id: u64) -> Option<QueueEntry> {
         self.iter().find(|entry| entry.id() == id)
+    }
+
+    /// The videos but `entry` that were read and not converted.
+    #[must_use]
+    pub fn others_to_convert(&self, entry: &QueueEntry) -> Vec<QueueEntry> {
+        let others = self.iter().filter(|other| other != entry);
+        others
+            .filter(|other| other.state().fate().is_some())
+            .collect()
     }
 
     /// What Convert takes: the videos it does something with or, where none
