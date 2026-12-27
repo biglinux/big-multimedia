@@ -23,8 +23,9 @@ const PROGRAM: &str = "big-media-converter";
 /// Its argument for a [`Request`] on its standard input.
 pub const TAKES_REQUEST: &str = "--request";
 
-/// What the program is asked, as a line of JSON. It works until its input
-/// closes, which stops it.
+/// What the program is asked, as a line of JSON. Each line after it is the
+/// place of an entry to leave out. It works until its input closes, which stops
+/// it.
 #[derive(Debug, Serialize, Deserialize)]
 pub enum Request {
     /// For [`crate::run`].
@@ -186,6 +187,11 @@ impl Running<ConvertedVideo> {
         Self::start(entries, call, |converter, cancel, report| {
             converter.convert_videos(job, cancel, report)
         })
+    }
+
+    /// Leave out the video at `entry`, also when it is being converted.
+    pub fn skip(&self, entry: usize) {
+        self.cancel.skip(entry);
     }
 }
 

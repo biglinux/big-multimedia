@@ -12,7 +12,7 @@ use gtk::{gio, glib};
 
 use crate::choices::Choices;
 use crate::edits::Edits;
-use crate::plan::{Fate, Plan, is_accepted};
+use crate::plan::{Fate, Plan, is_accepted, smaller_picture};
 
 /// Files one batch may hold.
 pub const MOST_FILES: usize = 10_000;
@@ -189,6 +189,12 @@ impl EntryState {
             .and_then(|outcome| outcome.as_ref().ok());
         let original = made.and_then(|made| made.original.as_ref());
         original.is_some_and(|original| !original.is_kept)
+    }
+
+    /// How much smaller the new picture is, in words.
+    #[must_use]
+    pub fn smaller_picture(&self) -> Option<String> {
+        smaller_picture(self.source.as_ref()?, self.outlook.as_ref()?.picture?)
     }
 
     /// About the size of the new video, when that is known before it is made.

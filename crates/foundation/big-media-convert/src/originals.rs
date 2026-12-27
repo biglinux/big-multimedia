@@ -31,43 +31,9 @@ pub(crate) fn remove_originals(
     permanently: bool,
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<Option<Original>> {
-    // One file can be in the queue through a link as well.
-    let mut sources = BTreeMap::<PathBuf, Vec<usize>>::new();
-    for (index, path) in entries.iter().map(AsRef::as_ref).enumerate() {
-        sources
-            .entry(path.canonicalize().unwrap_or_else(|_| path.to_owned()))
-            .or_default()
-            .push(index);
-    }
     let mut originals = vec![None; entries.len()];
-    for (path, indexes) in &sources {
-        let paths = indexes
-            .iter()
-            .filter_map(|&index| Some(entries.get(index)?.as_ref()));
-        let kept = reason_to_keep(
-            path,
-            paths,
-            indexes.iter().filter_map(|&index| reads.get(index)),
-        )
-        .or_else(|| {
-            let error = remove(path).err()?;
-            log::warn!("original kept: {error}");
-            Some(if permanently {
-                i18n("The original could not be deleted and was kept.")
-            } else {
-                i18n("The original could not be moved to the Trash and was kept.")
-            })
-        });
-        let original = Original {
-            is_kept: kept.is_some(),
-            message: kept.unwrap_or_else(|| {
-                if permanently {
-                    i18n("The original was deleted.")
-                } else {
-                    i18n("The original was moved to the Trash.")
-                }
-            }),
-        };
+    for (path, indexes) in &sources(entries) {
+        let original = remove_original((path, indexes), entries, reads, permanently, remove);
         for &index in indexes {
             if matches!(reads.get(index), Some(Some(_))) {
                 originals[index] = Some(original.clone());
@@ -75,6 +41,53 @@ pub(crate) fn remove_originals(
         }
     }
     originals
+}
+
+/// Each source, and the places of the `entries` made from it. One file can be
+/// in the queue through a link as well.
+pub(crate) fn sources(entries: &[impl AsRef<Path>]) -> BTreeMap<PathBuf, Vec<usize>> {
+    let mut sources = BTreeMap::<PathBuf, Vec<usize>>::new();
+    for (index, path) in entries.iter().map(AsRef::as_ref).enumerate() {
+        sources
+            .entry(path.canonicalize().unwrap_or_else(|_| path.to_owned()))
+            .or_default()
+            .push(index);
+    }
+    sources
+}
+
+/// [`remove_originals`] for one of the [`sources`] of `entries`, all of them
+/// over.
+pub(crate) fn remove_original(
+    (path, indexes): (&Path, &[usize]),
+    entries: &[impl AsRef<Path>],
+    reads: &[Option<Read>],
+    permanently: bool,
+    remove: &dyn Fn(&Path) -> io::Result<()>,
+) -> Original {
+    let paths = indexes
+        .iter()
+        .filter_map(|&index| Some(entries.get(index)?.as_ref()));
+    let reads = indexes.iter().filter_map(|&index| reads.get(index));
+    let kept = reason_to_keep(path, paths, reads).or_else(|| {
+        let error = remove(path).err()?;
+        log::warn!("original kept: {error}");
+        Some(if permanently {
+            i18n("The original could not be deleted and was kept.")
+        } else {
+            i18n("The original could not be moved to the Trash and was kept.")
+        })
+    });
+    Original {
+        is_kept: kept.is_some(),
+        message: kept.unwrap_or_else(|| {
+            if permanently {
+                i18n("The original was deleted.")
+            } else {
+                i18n("The original was moved to the Trash.")
+            }
+        }),
+    }
 }
 
 /// Why the source at `path`, in the queue as `paths`, has to stay.

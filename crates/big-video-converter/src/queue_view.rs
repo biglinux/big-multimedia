@@ -1,6 +1,7 @@
 //! The queue on screen: a picture of each video, what it is, what becomes of
 //! it and what may be done with it. Only the rows that show have widgets.
 
+use std::cell::Cell;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -216,6 +217,9 @@ struct Parts {
     watch: gtk::Button,
     details: gtk::Button,
     copy: gtk::Button,
+    /// Takes it out of the queue, or stops its conversion.
+    remove: gtk::Button,
+    is_stopping: Cell<bool>,
     /// The buttons that act on the entry.
     acting: Vec<gtk::Button>,
 }
@@ -318,7 +322,7 @@ impl QueueRow {
             anyway.clone(),
             watch.clone(),
             details.clone(),
-            remove,
+            remove.clone(),
         ];
         let _ = row.imp().parts.set(Parts {
             picture,
@@ -332,6 +336,8 @@ impl QueueRow {
             watch,
             details,
             copy,
+            remove,
+            is_stopping: Cell::new(false),
             acting,
         });
         let _ = row.imp().shared.set(Rc::clone(shared));
@@ -424,6 +430,15 @@ impl QueueRow {
         let has_details = state.outcome.is_some() || fraction.is_some();
         parts.details.set_visible(has_details);
         parts.show_files(&videos, shared);
+        let stops = matches!(state.work, Some(Work::Running { .. }));
+        if parts.is_stopping.replace(stops) != stops {
+            let name = if stops {
+                i18n("Cancel This Video")
+            } else {
+                i18n("Remove from the List")
+            };
+            name_control(&parts.remove, &name);
+        }
     }
 }
 

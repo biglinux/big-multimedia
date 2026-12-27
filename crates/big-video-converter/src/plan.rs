@@ -4,7 +4,7 @@ use std::path::Path;
 
 use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_convert::{
-    Error, Loss, Outlook, PictureCodec, Sound, SubtitleTrack, VideoEntry, VideoSource,
+    Error, Loss, NewPicture, Outlook, PictureCodec, Sound, SubtitleTrack, VideoEntry, VideoSource,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::time::duration_hms;
@@ -137,14 +137,9 @@ fn becomes(
             told.replace("{format}", format)
         }
         Some(new) => {
-            let (before, after) = names::two_sizes(source.size(), new.size);
-            // A codec takes a line or a column off an odd size.
-            let is_smaller = area(new.size) * 10 < area(source.size()) * 9;
             let codec = names::codec(new.codec);
-            if is_smaller {
-                i18n("Smaller picture: from {before} to {after}")
-                    .replace("{before}", &before)
-                    .replace("{after}", &after)
+            if let Some(told) = smaller_picture(source, new) {
+                told
             } else if has_new_format {
                 i18n("Becomes {what}").replace("{what}", &in_codec(format, codec))
             } else if media_codec_display_name(source.codec()) != codec {
@@ -181,6 +176,18 @@ fn becomes(
     }
     // A line that wraps does so after the dot.
     parts.join("\u{a0}· ")
+}
+
+/// "Smaller picture: from 4K to Full HD", when `new` is.
+pub fn smaller_picture(source: &VideoSource, new: NewPicture) -> Option<String> {
+    let (before, after) = names::two_sizes(source.size(), new.size);
+    // A codec takes a line or a column off an odd size.
+    let is_smaller = area(new.size) * 10 < area(source.size()) * 9;
+    is_smaller.then(|| {
+        i18n("Smaller picture: from {before} to {after}")
+            .replace("{before}", &before)
+            .replace("{after}", &after)
+    })
 }
 
 fn area((width, height): (u32, u32)) -> u64 {

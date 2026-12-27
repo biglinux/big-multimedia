@@ -24,7 +24,7 @@ use crate::filters::invalid;
 use crate::job::{CutUse, Originals};
 use crate::media::{Cut, Identity};
 use crate::news::{News, Step};
-use crate::originals::{Read, remove_originals};
+use crate::originals::{Read, remove_original, remove_originals, sources};
 use crate::output::{Placed, name_beside, with_addition};
 use crate::process::{Cancel, Tell};
 
@@ -43,8 +43,29 @@ pub struct ConvertedVideo {
     pub is_complete: bool,
     /// What encoded the picture; `None` where it was copied.
     pub encoded_by: Option<EncodedBy>,
-    /// What became of the source, when the job asked to remove it.
+    /// What became of the source, when it was to be removed.
     pub original: Option<Original>,
+    source: Identity,
+    /// Why the outputs cannot take the place of the source.
+    missing: Option<String>,
+}
+
+impl ConvertedVideo {
+    /// Whether the outputs hold all of the source, but for what was accepted.
+    #[must_use]
+    pub fn replaces_source(&self) -> bool {
+        self.missing.is_none()
+    }
+
+    fn read(&self) -> Read {
+        Read {
+            identity: self.source,
+            stream: 0,
+            tracks: 1,
+            loss: self.missing.clone(),
+            outputs: self.outputs.clone(),
+        }
+    }
 }
 
 /// What encoded a picture.
@@ -60,39 +81,68 @@ pub enum EncodedBy {
 
 /// Convert every video of `job` and give each one's outcome, in order. A
 /// failure stops only its own video. `remove` takes a source to where
-/// [`VideoJob::originals`] says.
+/// [`VideoJob::originals`] says, as soon as all made from it is ready.
 pub fn convert_videos(
     job: &VideoJob,
     cancel: &Cancel,
     report: &dyn Fn(News<ConvertedVideo>),
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<std::result::Result<ConvertedVideo, Error>> {
+    let paths: Vec<_> = job.entries.iter().map(|entry| &*entry.path).collect();
+    let sources = sources(&paths);
     let mut cards = Cards::default();
-    let (mut outcomes, reads): (Vec<_>, Vec<_>) = job
-        .entries
-        .iter()
-        .enumerate()
-        .map(|(number, entry)| {
-            let tell = |step: Step<'_>| report(step.news(number));
-            let (made, read) = match convert(entry, job.originals, &mut cards, cancel, &tell) {
-                Ok((converted, read)) => (Ok(converted), Some(read)),
-                Err(error) => (Err(error), None),
-            };
-            report(News::Finished(number, made.clone()));
-            (made, read)
-        })
-        .unzip();
-    if job.originals != Originals::Keep && !cancel.is_cancelled() {
-        let sources: Vec<_> = job.entries.iter().map(|entry| &*entry.path).collect();
-        let permanently = job.originals == Originals::Delete;
-        let originals = remove_originals(&sources, &reads, permanently, remove);
-        for (outcome, original) in outcomes.iter_mut().zip(originals) {
-            if let Ok(converted) = outcome {
-                converted.original = original;
+    let mut outcomes = Vec::with_capacity(paths.len());
+    let mut reads = Vec::with_capacity(paths.len());
+    for (number, entry) in job.entries.iter().enumerate() {
+        cancel.begin(number);
+        let tell = |step: Step<'_>| report(step.news(number));
+        if !cancel.is_cancelled() {
+            tell(Step::at(0.0));
+        }
+        let made = convert(entry, job.originals, &mut cards, cancel, &tell);
+        reads.push(made.as_ref().ok().map(ConvertedVideo::read));
+        outcomes.push(made);
+        let is_last = |places: &Vec<usize>| places.last() == Some(&number);
+        if job.originals != Originals::Keep
+            && !cancel.is_cancelled()
+            && let Some((path, places)) = sources.iter().find(|(_, places)| is_last(places))
+        {
+            let permanently = job.originals == Originals::Delete;
+            let original = remove_original((path, places), &paths, &reads, permanently, remove);
+            for &place in places {
+                if let Ok(converted) = &mut outcomes[place] {
+                    converted.original = Some(original.clone());
+                }
             }
         }
+        report(News::Finished(number, outcomes[number].clone()));
     }
     outcomes
+}
+
+/// Take the sources of `videos`, converted before, out with `remove`, as a
+/// person asks who knows what the outputs lack. One that changed since then, or
+/// whose outputs did, is kept.
+pub fn remove_sources(
+    videos: &[(PathBuf, ConvertedVideo)],
+    permanently: bool,
+    remove: &dyn Fn(&Path) -> io::Result<()>,
+) -> Vec<Original> {
+    let (paths, reads): (Vec<_>, Vec<_>) = videos
+        .iter()
+        .map(|(path, converted)| {
+            let mut outputs = converted.outputs.iter().zip(&converted.sizes);
+            let is_as_made = outputs
+                .all(|(path, size)| std::fs::metadata(path).is_ok_and(|file| file.len() == *size));
+            let read = Read {
+                loss: (!is_as_made).then(unverified),
+                ..converted.read()
+            };
+            (path, Some(read))
+        })
+        .unzip();
+    let originals = remove_originals(&paths, &reads, permanently, remove);
+    originals.into_iter().flatten().collect()
 }
 
 /// The card for each codec asked for so far.
@@ -100,16 +150,24 @@ pub fn convert_videos(
 struct Cards(Vec<(Encoder, PictureCodec, Option<Card>)>);
 
 impl Cards {
-    fn best(&mut self, encoder: &Encoder, codec: PictureCodec, cancel: &Cancel) -> Option<Card> {
+    fn best(
+        &mut self,
+        encoder: &Encoder,
+        codec: PictureCodec,
+        cancel: &Cancel,
+    ) -> Result<Option<Card>> {
         let known =
             |(one, other, _): &&(Encoder, PictureCodec, _)| one == encoder && *other == codec;
         if let Some((.., card)) = self.0.iter().find(known) {
-            return card.clone();
+            return Ok(card.clone());
         }
-        // Once cancelled, no video begins.
-        let card = Card::choose(encoder, codec, cancel).unwrap_or_default();
+        let card = match Card::choose(encoder, codec, cancel) {
+            // Says nothing of the card, which the next video may take.
+            Err(Error::Cancelled) => return Err(Error::Cancelled),
+            chosen => chosen.unwrap_or_default(),
+        };
         self.0.push((encoder.clone(), codec, card.clone()));
-        card
+        Ok(card)
     }
 }
 
@@ -119,7 +177,7 @@ fn convert(
     cards: &mut Cards,
     cancel: &Cancel,
     tell: Tell<'_>,
-) -> Result<(ConvertedVideo, Read)> {
+) -> Result<ConvertedVideo> {
     if !(-10.0..=10.0).contains(&entry.sound_delay) {
         return Err(invalid());
     }
@@ -145,7 +203,7 @@ fn convert(
     });
     let ways = match encoding {
         Some(PictureEncoding { codec, .. })
-            if let Some(card) = cards.best(&entry.output.encoder, codec, cancel) =>
+            if let Some(card) = cards.best(&entry.output.encoder, codec, cancel)? =>
         {
             let needs_tone_map = is_tone_mapped(source.picture.range(entry.brightness), codec);
             // Else the original could leave for a file that lost part of it.
@@ -184,7 +242,7 @@ fn convert(
     let (outputs, is_durable) = publish(&written, &entry.path, cancel)?;
     tell(Step::at(1.0));
     let is_complete = written.iter().all(|(one, _)| one.is_complete);
-    let reason = if !is_complete {
+    let missing = if !is_complete {
         Some(i18n(
             "Part of the original may not have been read, so the original was kept.",
         ))
@@ -193,29 +251,25 @@ fn convert(
             "The converted file holds only part of the original, so the original was kept.",
         ))
     } else if !is_durable {
-        Some(i18n(
-            "The converted file could not be verified, so the original was kept.",
-        ))
+        Some(unverified())
     } else {
         None
     };
-    let read = Read {
-        identity: source.identity,
-        stream: source.picture.index,
-        tracks: 1,
-        loss: reason,
-        outputs: outputs.clone(),
-    };
     let sizes = outputs.iter().map(|output| Ok(output.metadata()?.len()));
-    let converted = ConvertedVideo {
+    Ok(ConvertedVideo {
         sizes: sizes.collect::<Result<_>>()?,
         outputs,
         losses,
         is_complete,
         encoded_by: is_encoded.then_some(encoded_by),
         original: None,
-    };
-    Ok((converted, read))
+        source: source.identity,
+        missing,
+    })
+}
+
+fn unverified() -> String {
+    i18n("The converted file could not be verified, so the original was kept.")
 }
 
 /// The files made of a video, before they have their names.

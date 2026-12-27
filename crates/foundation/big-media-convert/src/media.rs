@@ -185,7 +185,7 @@ pub(crate) fn rest(cuts: &[Cut], media: &Media, stream: &Stream) -> Result<Vec<C
 }
 
 /// What changes when a file is replaced or rewritten.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Identity {
     device: u64,
     inode: u64,

@@ -15,7 +15,7 @@ use big_media_convert::{
     Encoder, Error, Fitting, FrameRate, Look, Loss, NewPicture, News, Originals, Picture,
     PictureCodec, PictureEffect, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec,
     SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput,
-    VideoSource, convert_videos,
+    VideoSource, convert_videos, remove_sources,
 };
 use serde_json::Value;
 
@@ -1069,6 +1069,102 @@ fn a_cancelled_video_leaves_nothing() {
     });
     assert!(matches!(outcomes[..], [Err(Error::Cancelled)]));
     assert_eq!(names(folder.path()), ["long.mkv"]);
+}
+
+#[test]
+fn a_skipped_video_stops_no_other() {
+    let folder = tempfile::tempdir().unwrap();
+    let encoding = encoded(PictureCodec::H264);
+    let mut jobs = ["first.mkv", "second.mkv", "third.mkv", "fourth.mkv"].map(|name| {
+        let path = quarters(folder.path(), name, (320, 240), 2.0, &H264);
+        let encoding = Picture::Encoded(PictureEncoding {
+            is_forced: true,
+            ..encoding
+        });
+        job(&path, VideoFormat::Mp4, encoding).entries.remove(0)
+    });
+    // Would last for as long as the test.
+    let Picture::Encoded(slow) = &mut jobs[1].output.picture else {
+        unreachable!()
+    };
+    slow.codec = PictureCodec::Av1;
+    slow.speed = Speed::Slowest;
+    let job = VideoJob {
+        entries: jobs.to_vec(),
+        originals: Originals::Delete,
+    };
+    let cancel = Cancel::default();
+    cancel.skip(2);
+    let begun = RefCell::new(BTreeSet::new());
+    let finished = RefCell::new(Vec::new());
+    let outcomes = convert_videos(
+        &job,
+        &cancel,
+        &|news| match news {
+            News::Progress(one) if one.fraction == 0.0 => {
+                begun.borrow_mut().insert(one.entry);
+            }
+            News::Log { entry, .. } if !begun.borrow().contains(&entry) => {
+                panic!("{entry} is said to wait while FFmpeg reads it")
+            }
+            News::Log { entry: 1, .. } => cancel.skip(1),
+            News::Finished(entry, made) => finished
+                .borrow_mut()
+                .push((entry, made.ok().map(|made| !made.original.unwrap().is_kept))),
+            News::Log { .. } | News::Progress(_) => {}
+        },
+        &|path| std::fs::remove_file(path),
+    );
+    let is_made = outcomes.iter().map(Result::is_ok);
+    assert_eq!(is_made.collect::<Vec<_>>(), [true, false, false, true]);
+    assert_eq!(outcomes[1], Err(Error::Cancelled));
+    // An original leaves as soon as its video is ready.
+    let told = [(0, Some(true)), (1, None), (2, None), (3, Some(true))];
+    assert_eq!(finished.into_inner(), told);
+    assert_eq!(begun.into_inner(), BTreeSet::from([0, 1, 3]));
+    let left = ["first.mp4", "fourth.mp4", "second.mkv", "third.mkv"];
+    assert_eq!(names(folder.path()), left);
+}
+
+#[test]
+fn a_source_waits_for_all_made_from_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = quarters(folder.path(), "talk.mkv", (320, 240), 2.0, &H264);
+    let mut job = job(&path, VideoFormat::Mp4, Picture::Kept);
+    job.entries.push(job.entries[0].clone());
+    job.entries[1].output.format = VideoFormat::Mov;
+    job.originals = Originals::Delete;
+    let removed = RefCell::new(0);
+    let outcomes = convert_videos(&job, &Cancel::default(), &|_| {}, &|path| {
+        *removed.borrow_mut() += 1;
+        std::fs::remove_file(path)
+    });
+    let gone = |made: &Result<ConvertedVideo, Error>| {
+        !made.as_ref().unwrap().original.as_ref().unwrap().is_kept
+    };
+    assert!(outcomes.iter().all(gone));
+    assert_eq!((removed.into_inner(), path.exists()), (1, false));
+}
+
+#[test]
+fn a_person_removes_the_source_of_a_part() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = counted(folder.path(), "talk.mov", 6.0, 6.0, &[]);
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let mut job = job(&path, VideoFormat::Mkv, h264);
+    job.entries[0].cuts = vec![cut(1.0, 2.0)];
+    let made = converted(&job);
+    assert!(!made.replaces_source() && made.original.is_none());
+
+    let output = made.outputs[0].clone();
+    let videos = [(path.clone(), made)];
+    let remove = |path: &Path| std::fs::remove_file(path);
+    // Not while what was made of it is another file now.
+    let whole = std::fs::read(&output).unwrap();
+    std::fs::write(&output, "x").unwrap();
+    assert!(remove_sources(&videos, true, &remove)[0].is_kept && path.exists());
+    std::fs::write(&output, whole).unwrap();
+    assert!(!remove_sources(&videos, true, &remove)[0].is_kept && !path.exists());
 }
 
 #[test]

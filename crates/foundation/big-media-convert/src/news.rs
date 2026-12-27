@@ -21,7 +21,7 @@ pub enum News<Made> {
         line: String,
     },
     /// Its file has its name, or there will be none. What became of its
-    /// original comes with the end of the job.
+    /// original may come only with the end of the job.
     Finished(usize, Result<Made, Error>),
 }
 
@@ -123,6 +123,13 @@ impl Pace {
     pub fn reached(&mut self, entry: usize, fraction: f64) {
         if let Some(share) = self.entries.get_mut(entry) {
             share.fraction = fraction;
+        }
+    }
+
+    /// The entry at `entry` is left out: it takes no more time.
+    pub fn leave_out(&mut self, entry: usize) {
+        if let Some(share) = self.entries.get_mut(entry) {
+            share.work = 0.0;
         }
     }
 

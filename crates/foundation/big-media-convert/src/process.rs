@@ -2,8 +2,9 @@
 //! output the next one's input.
 
 use std::borrow::Cow;
+use std::collections::BTreeSet;
 use std::ffi::OsStr;
-use std::io::{self, ErrorKind, Read};
+use std::io::{self, ErrorKind, Read, Write};
 use std::os::fd::{AsFd, BorrowedFd};
 use std::path::Path;
 use std::process::{Child, ChildStderr, ChildStdin, Command, Stdio};
@@ -129,11 +130,34 @@ pub struct Cancel(Mutex<Running>);
 #[derive(Debug, Default)]
 struct Running {
     cancelled: bool,
+    /// The place in the queue of what is being converted, once one is told.
+    entry: Option<usize>,
+    /// Entries to leave out.
+    skipped: BTreeSet<usize>,
     /// Children not reaped yet, so each PID is still theirs.
     children: Vec<Pid>,
     /// What keeps a program that runs a job of ours at it: it stops when this
     /// closes, after ending its own children.
     leash: Option<ChildStdin>,
+}
+
+impl Running {
+    /// Whether what is being converted has to end.
+    fn is_over(&self) -> bool {
+        self.cancelled
+            || self
+                .entry
+                .is_some_and(|entry| self.skipped.contains(&entry))
+    }
+
+    /// Have the program that runs the job leave out `entry` too.
+    fn pass_on(&mut self, entry: usize) {
+        if let Some(leash) = &mut self.leash
+            && let Err(error) = writeln!(leash, "{entry}")
+        {
+            log::debug!("the converter no longer listens: {error}");
+        }
+    }
 }
 
 impl Cancel {
@@ -147,12 +171,33 @@ impl Cancel {
         running.leash = None;
     }
 
+    /// Leave out the entry at `entry` of a [`crate::VideoJob`], also when it is
+    /// being converted. The others go on.
+    pub fn skip(&self, entry: usize) {
+        let mut running = self.lock();
+        running.skipped.insert(entry);
+        if running.entry == Some(entry) {
+            for &child in &running.children {
+                end(child);
+            }
+        }
+        running.pass_on(entry);
+    }
+
+    /// The entry at `entry` is converted from now on.
+    pub(crate) fn begin(&self, entry: usize) {
+        self.lock().entry = Some(entry);
+    }
+
     /// Keep `leash` open until [`Self::cancel`], or close it now if that came
     /// first.
     pub(crate) fn hold(&self, leash: ChildStdin) {
         let mut running = self.lock();
         if !running.cancelled {
             running.leash = Some(leash);
+            for entry in running.skipped.clone() {
+                running.pass_on(entry);
+            }
         }
     }
 
@@ -161,10 +206,11 @@ impl Cancel {
         self.lock().leash = None;
     }
 
-    /// Whether [`Self::cancel`] was called.
+    /// Whether [`Self::cancel`] was called, or [`Self::skip`] for the entry that
+    /// is being converted.
     #[must_use]
     pub fn is_cancelled(&self) -> bool {
-        self.lock().cancelled
+        self.lock().is_over()
     }
 
     pub(crate) fn check(&self) -> Result<()> {
@@ -196,7 +242,7 @@ impl Children<'_> {
     fn start(&mut self, mut command: Command) -> Result<()> {
         // Under the lock, so a cancel either comes first or finds the child.
         let mut running = self.cancel.lock();
-        if running.cancelled {
+        if running.is_over() {
             return Err(Error::Cancelled);
         }
         let child = command.spawn().map_err(|error| {

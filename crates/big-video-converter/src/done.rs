@@ -19,8 +19,8 @@ pub struct Done {
     after: u64,
     pub failed: Vec<QueueEntry>,
     /// Originals that left, and those that were to and did not.
-    gone: usize,
-    kept: usize,
+    pub gone: usize,
+    pub kept: usize,
 }
 
 impl Done {

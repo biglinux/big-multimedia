@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 pub use card::{CardMaker, VideoCard, video_cards};
 pub use look::{Look, PictureEffect};
 pub use outlook::{NewPicture, Outlook};
-pub use queue::{ConvertedVideo, EncodedBy, convert_videos};
+pub use queue::{ConvertedVideo, EncodedBy, convert_videos, remove_sources};
 pub use source::{SubtitleTrack, VideoSource};
 
 use crate::error::Result;

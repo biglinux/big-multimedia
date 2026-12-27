@@ -16,7 +16,8 @@ use big_gtk_kit::notice::{Kind, build as build_notice};
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::{abbreviate_home, mounted_drives};
 use big_media_convert::{
-    Call, ConvertedVideo, Error, News, Pace, Running, VideoCard, VideoJob, VideoSource, video_cards,
+    Call, ConvertedVideo, Error, News, Original, Pace, Running, VideoCard, VideoJob, VideoSource,
+    remove_sources, video_cards,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{VIDEO_EXTENSIONS, is_video_file};
@@ -36,6 +37,7 @@ use crate::conversion_details;
 use crate::done::Done;
 use crate::edits::Edits;
 use crate::layout::{Parts, SAVE_TO, add_actions, build};
+use crate::originals;
 use crate::pages::OpenPage;
 use crate::plan::Fate;
 use crate::queue::{MOST_FILES, Outcome, Queue, QueueEntry, Work};
@@ -91,6 +93,10 @@ pub enum Input {
     Cancel,
     /// Convert these again.
     TryAgain(Vec<QueueEntry>),
+    /// Ask which originals of converted videos leave.
+    AskForOriginals,
+    /// The originals of these leave, as the person confirmed.
+    RemoveOriginals(Vec<QueueEntry>),
     /// The file at this path goes, as the person confirmed.
     DeleteFile(PathBuf),
     /// The person closed the window. A conversion goes on without it.
@@ -135,6 +141,8 @@ pub enum Heard {
     Progress,
     /// The conversion is over.
     Finished(Vec<Outcome>),
+    /// What became of the originals of these entries, one for each.
+    OriginalsRemoved(Vec<u64>, Vec<Original>),
     /// A file was deleted, or was not.
     Deleted(PathBuf, Result<(), String>),
 }
@@ -167,6 +175,9 @@ pub struct Window {
     /// The entries it converts, in the order of its job.
     converting: Vec<QueueEntry>,
     awake: Option<KeepAwake>,
+    /// What the notice over the queue tells of.
+    done: Option<Done>,
+    is_removing: bool,
     refusals: Refusals,
     closes_when_done: bool,
     /// Open details, and the entry they are of.
@@ -251,6 +262,8 @@ impl Component for Window {
             batch: None,
             converting: Vec::new(),
             awake: None,
+            done: None,
+            is_removing: false,
             refusals: Refusals::default(),
             closes_when_done: false,
             details: None,
@@ -369,6 +382,14 @@ impl Component for Window {
                 let entries = entries.into_iter().filter(queued).collect();
                 self.convert(entries, &sender);
             }
+            Input::AskForOriginals => {
+                let input = sender.input_sender().clone();
+                let spares = originals::spare(&self.queue);
+                originals::ask(&self.root, spares, self.choices.skips_trash, move |entries| {
+                    let _ = input.send(Input::RemoveOriginals(entries));
+                });
+            }
+            Input::RemoveOriginals(entries) => self.remove_originals(&entries, &sender),
             Input::DeleteFile(path) => self.delete(path, &sender),
             Input::Close if self.batch.is_some() => self.root.set_visible(false),
             Input::Quit if self.batch.is_some() => self.ask(
@@ -410,6 +431,25 @@ impl Component for Window {
             }
             Heard::Progress => self.show_news(),
             Heard::Finished(outcomes) => self.finish(outcomes, &sender),
+            Heard::OriginalsRemoved(ids, originals) => {
+                self.is_removing = false;
+                if let Some(done) = &mut self.done {
+                    let gone = originals.iter().filter(|original| !original.is_kept);
+                    done.gone += gone.count();
+                    done.kept += originals.iter().filter(|original| original.is_kept).count();
+                }
+                for (id, original) in ids.into_iter().zip(originals) {
+                    if let Some(entry) = self.queue.find(id) {
+                        entry.update(|state| {
+                            if let Some(Ok(made)) = &mut state.outcome {
+                                made.original = Some(original);
+                            }
+                        });
+                    }
+                }
+                self.show_queue();
+                self.show_outcome(&sender);
+            }
             Heard::Deleted(path, Ok(())) => {
                 let mut gone: Vec<_> = self.queue.iter().collect();
                 gone.retain(|entry| entry.state().path == path);
@@ -475,8 +515,15 @@ impl Window {
         };
         match act {
             EntryAct::Remove => {
-                // One that is being converted stays until that is over.
-                if entry.state().work.is_none() {
+                let is_running = matches!(entry.state().work, Some(Work::Running { .. }));
+                if entry.state().work.is_some()
+                    && let Some(batch) = &mut self.batch
+                    && let Some(place) = self.converting.iter().position(|one| *one == entry)
+                {
+                    batch.skip(place);
+                }
+                // One that was being converted can be again.
+                if !is_running {
                     self.queue.remove(&entry);
                     self.queue_changed();
                 }
@@ -527,6 +574,28 @@ impl Window {
         };
         let body = body.replace("{name}", &entry.state().title());
         self.ask(&heading, &body, &verb, Input::DeleteFile(path), sender);
+    }
+
+    fn remove_originals(&mut self, entries: &[QueueEntry], sender: &ComponentSender<Self>) {
+        let made = entries.iter().filter_map(|entry| {
+            let state = entry.state();
+            let made = state.outcome.as_ref()?.as_ref().ok()?;
+            Some((entry.id(), (state.path.clone(), made.clone())))
+        });
+        let (ids, videos): (Vec<_>, Vec<_>) = made.unzip();
+        let permanently = self.choices.skips_trash;
+        self.is_removing = true;
+        self.show_queue();
+        sender.spawn_oneshot_command(move || {
+            let originals = remove_sources(&videos, permanently, &|path| {
+                if permanently {
+                    std::fs::remove_file(path)
+                } else {
+                    trash_file(path).map_err(std::io::Error::other)
+                }
+            });
+            Heard::OriginalsRemoved(ids, originals)
+        });
     }
 
     fn delete(&self, path: PathBuf, sender: &ComponentSender<Self>) {
@@ -708,6 +777,7 @@ impl Window {
             i18n("Only after checking each new video")
         };
         foot.removal.set_label(&told);
+        self.show_spare();
     }
 }
 
@@ -819,7 +889,12 @@ impl Window {
         self.show_running();
         self.show_queue();
         let went_well = done.failed.is_empty();
-        self.show_outcome(done, sender);
+        let title = done.title();
+        self.done = Some(done);
+        self.show_outcome(sender);
+        if let Some(title) = title {
+            notify_when_away(&self.root, &title, ABOUT.app_icon, SHOW_ACTION);
+        }
         if !self.root.is_visible() {
             if went_well {
                 self.close();
@@ -829,8 +904,13 @@ impl Window {
         }
     }
 
-    fn show_outcome(&self, done: Done, sender: &ComponentSender<Self>) {
-        let Some(title) = done.title() else {
+    /// Say what the last conversion came to.
+    fn show_outcome(&self, sender: &ComponentSender<Self>) {
+        let Some((done, title)) = self
+            .done
+            .as_ref()
+            .and_then(|done| Some((done, done.title()?)))
+        else {
             return;
         };
         let folder = self.choices.folder.as_deref();
@@ -841,13 +921,13 @@ impl Window {
         if failed > 0 {
             let again = gtk::Button::with_label(&i18n("Try Again"));
             let input = sender.input_sender().clone();
-            let entries = done.failed;
+            let entries = done.failed.clone();
             again.connect_clicked(move |_| {
                 let _ = input.send(Input::TryAgain(entries.clone()));
             });
             buttons.push(again);
         }
-        if let Some(file) = done.files.into_iter().next() {
+        if let Some(file) = done.files.first().cloned() {
             let show = gtk::Button::with_label(&i18n("Open Folder"));
             if failed == 0 {
                 show.add_css_class("suggested-action");
@@ -856,7 +936,6 @@ impl Window {
             buttons.push(show);
         }
         self.say(kind, &title, Some(&told), &buttons);
-        notify_when_away(&self.root, &title, ABOUT.app_icon, SHOW_ACTION);
     }
 }
 
@@ -913,8 +992,9 @@ impl Window {
     }
 
     /// The queue is not what the last notice told of.
-    fn queue_changed(&self) {
+    fn queue_changed(&mut self) {
         if self.batch.is_none() {
+            self.done = None;
             self.parts.say(None);
         }
         self.show_queue();
@@ -934,7 +1014,6 @@ impl Window {
             "add-files",
             "add-folder",
             "reset-settings",
-            actions::REMOVE,
             actions::CONVERT_ANYWAY,
             actions::DELETE,
         ] {
@@ -990,8 +1069,24 @@ impl Window {
         };
         let label = label.replace("{count}", &count.to_string());
         self.parts.convert.set_label(&label);
+        self.show_spare();
         let ready = if can_convert { &*ready.entries } else { &[] };
         self.show_sum(ready);
+    }
+
+    /// Offer the room of the originals that no longer serve, unless they leave
+    /// by themselves.
+    fn show_spare(&self) {
+        let is_idle = self.batch.is_none() && !self.is_removing;
+        let is_offered =
+            is_idle && !self.choices.removes_originals && !originals::spare(&self.queue).is_empty();
+        let foot = &self.parts.foot;
+        foot.spare.set_visible(is_offered);
+        foot.spare.set_label(&if self.choices.skips_trash {
+            i18n("Delete Originals…")
+        } else {
+            i18n("Move Originals to the Trash…")
+        });
     }
 
     /// Say what the videos to convert come to, `ready`, and how many stay.
@@ -1289,6 +1384,80 @@ mod tests {
         assert!(!model.parts.notices.is_visible());
         assert!(model.parts.sidebar.widget().is_sensitive());
         assert!(entry.state().work.is_none());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn one_video_stops_and_the_others_go_on() {
+        let folder = tempfile::tempdir().expect("folder");
+        let paths = ["long.avi", "waits.avi", "old.avi"].map(|name| folder.path().join(name));
+        video(&paths[0], "mpeg4", 600);
+        video(&paths[1], "mpeg4", 1);
+        video(&paths[2], "mpeg4", 1);
+        let window = open_window();
+        open(&window, &[&paths[0], &paths[1], &paths[2]], 3);
+        act(&window, "win.convert");
+        let entries: Vec<_> = window.model().queue.iter().collect();
+        wait(&window, "progress", |_| {
+            matches!(entries[0].state().work, Some(Work::Running { .. }))
+        });
+        for entry in [&entries[1], &entries[0]] {
+            window.emit(Input::Entry(EntryAct::Remove, entry.id()));
+        }
+        wait(&window, "end", |window| window.batch.is_none());
+        let made = ["long.avi", "old.avi", "old.mp4", "waits.avi"];
+        assert_eq!(names(folder.path()), made);
+        let model = window.model();
+        assert_eq!(model.queue.len(), 2, "the one that waited is gone");
+        assert_eq!(entries[0].state().fate(), Some(Fate::Converts));
+        assert_eq!(convert_label(&model), "Convert 1 video");
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn originals_leave_when_a_person_says_so() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [part, old] = ["part.avi", "old.avi"].map(|name| folder.path().join(name));
+        video(&part, "mpeg4", 2);
+        video(&old, "mpeg4", 1);
+        let window = open_window();
+        // Tests have no Trash.
+        window.emit(Input::SkipsTrash(true));
+        open(&window, &[&old], 1);
+        let edits = Edits {
+            cuts: vec![Cut {
+                start: 0.0,
+                stop: 1.0,
+            }],
+            ..Edits::NONE
+        };
+        window.emit(Input::OpenEdited(part, Box::new(edits)));
+        wait(&window, "inspection", |window| {
+            window.queue.len() == 2 && !window.queue.is_pending()
+        });
+        assert!(!window.model().parts.foot.spare.is_visible());
+        act(&window, "win.convert");
+        wait(&window, "start", |window| window.batch.is_some());
+        wait(&window, "end", |window| window.batch.is_none());
+        assert!(window.model().parts.foot.spare.is_visible());
+
+        act(&window, "win.remove-originals");
+        let root = window.widget().clone();
+        let dialog = || root.visible_dialog().and_downcast::<adw::AlertDialog>();
+        wait(&window, "question", |_| dialog().is_some());
+        let dialog = dialog().expect("a dialog");
+        let checks = descendants(&dialog).filter_map(|widget| widget.downcast().ok());
+        let checks: Vec<gtk::CheckButton> = checks.collect();
+        let is_active: Vec<_> = checks.iter().map(CheckButtonExt::is_active).collect();
+        assert_eq!(is_active, [true, false], "the part is not all of it");
+        assert_eq!(dialog.response_label("go"), "Delete 1 original");
+        dialog.emit_by_name_with_details::<()>("response", glib::Quark::from_str("go"), &[&"go"]);
+        wait(&window, "removal", |_| names(folder.path()).len() == 3);
+        assert_eq!(names(folder.path()), ["old.mp4", "part.avi", "part.mp4"]);
+        wait(&window, "the other", |window| {
+            !window.is_removing && window.parts.foot.spare.is_visible()
+        });
+        window.emit(Input::SkipsTrash(false));
     }
 
     #[test]

@@ -1,0 +1,205 @@
+//! The originals of videos that were converted, for a person who wants the space
+//! they take.
+
+use std::cell::Cell;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::rc::Rc;
+
+use adw::prelude::*;
+use big_media_convert::ConvertedVideo;
+use big_media_data::i18n::{i18n, ni18n};
+use big_relm4_components::feedback::confirm::{confirm_destructive, confirm_suggested};
+use big_relm4_components::text::file_size;
+
+use crate::plan::{is_accepted, loss_told};
+use crate::queue::{EntryState, Queue, QueueEntry};
+
+/// An original that nothing in the queue needs any more.
+pub struct Spare {
+    name: String,
+    /// The videos made of it.
+    pub entries: Vec<QueueEntry>,
+    /// What the new videos have of it, or do not.
+    told: String,
+    /// They have all that a person would look for.
+    is_whole: bool,
+}
+
+/// The originals of `queue` whose every entry was converted and that nobody
+/// asked to remove yet.
+pub fn spare(queue: &Queue) -> Vec<Spare> {
+    let mut spares: Vec<Spare> = Vec::new();
+    let mut places: HashMap<PathBuf, usize> = HashMap::new();
+    for entry in queue.iter() {
+        let state = entry.state();
+        let Some(made) = replaceable(&state) else {
+            continue;
+        };
+        let lacks = lacks(&state, made);
+        let place = *places.entry(state.path.clone()).or_insert(spares.len());
+        if let Some(spare) = spares.get_mut(place) {
+            if let Some(lacks) = lacks.filter(|_| spare.is_whole) {
+                spare.told = lacks;
+                spare.is_whole = false;
+            }
+            spare.entries.push(entry.clone());
+            continue;
+        }
+        let size = file_size(made.sizes.iter().sum());
+        spares.push(Spare {
+            name: state.title(),
+            entries: vec![entry.clone()],
+            is_whole: lacks.is_none(),
+            told: lacks.unwrap_or_else(|| {
+                i18n("The new one has all of the video, in {size}").replace("{size}", &size)
+            }),
+        });
+    }
+    for entry in queue.iter() {
+        let state = entry.state();
+        if replaceable(&state).is_none()
+            && let Some(place) = places.get(&state.path)
+        {
+            spares[*place].entries.clear();
+        }
+    }
+    spares.retain(|spare| !spare.entries.is_empty());
+    spares
+}
+
+/// What was made of the video in `state`, while its original waits for a
+/// person to decide.
+fn replaceable(state: &EntryState) -> Option<&ConvertedVideo> {
+    let made = state.outcome.as_ref()?.as_ref().ok()?;
+    made.original.is_none().then_some(made)
+}
+
+/// What a person would miss in `made`, of the video in `state`.
+fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
+    if !made.is_complete {
+        return Some(i18n("Part of it may not have been read"));
+    }
+    let cuts = state.edits.as_ref().map_or(0, |edits| edits.cuts.len());
+    if cuts > 0 {
+        let told = ni18n(
+            "The new one has only the marked part",
+            "The new one has only the {count} marked parts",
+            cuts as u64,
+        );
+        return Some(told.replace("{count}", &cuts.to_string()));
+    }
+    let subtitles = state.source.as_ref().map(|source| source.subtitles());
+    let mut losses: Vec<_> = (made.losses.iter())
+        .filter(|loss| !is_accepted(**loss))
+        .map(|loss| loss_told(*loss, subtitles.unwrap_or_default()))
+        .collect();
+    losses.extend(state.smaller_picture());
+    if !losses.is_empty() {
+        return Some(losses.join("\n"));
+    }
+    (!made.replaces_source()).then(|| i18n("The new one could not be checked in full"))
+}
+
+/// Ask over `parent` which of `spares` leave, those with a whole new video
+/// first, and give the chosen ones to `remove`.
+pub fn ask(
+    parent: &impl IsA<gtk::Widget>,
+    spares: Vec<Spare>,
+    permanently: bool,
+    remove: impl FnOnce(Vec<QueueEntry>) + 'static,
+) {
+    let (heading, body) = if permanently {
+        (
+            i18n("Delete originals permanently?"),
+            i18n("The new videos were checked. What is deleted cannot be recovered."),
+        )
+    } else {
+        (
+            i18n("Move originals to the Trash?"),
+            i18n("The new videos were checked. The space is freed only when you empty the Trash."),
+        )
+    };
+    let list = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+    let (whole, other): (Vec<_>, Vec<_>) = spares.into_iter().partition(|spare| spare.is_whole);
+    let rows: Vec<_> = whole
+        .into_iter()
+        .chain(other)
+        .map(|spare| {
+            let check = gtk::CheckButton::builder()
+                .active(spare.is_whole)
+                .valign(gtk::Align::Center)
+                .build();
+            let row = adw::ActionRow::builder()
+                .use_markup(false)
+                .title(&spare.name)
+                .subtitle(&spare.told)
+                .activatable_widget(&check)
+                .build();
+            row.add_prefix(&check);
+            list.append(&row);
+            (check, spare.entries)
+        })
+        .collect();
+    let scrolled = gtk::ScrolledWindow::builder()
+        .child(&list)
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_height(true)
+        .max_content_height(320)
+        .build();
+
+    let rows = Rc::new(rows);
+    let ask = if permanently {
+        confirm_destructive
+    } else {
+        confirm_suggested
+    };
+    let alert = ask(Some(parent), &heading, &body, "", &i18n("Cancel"), {
+        let rows = Rc::clone(&rows);
+        move |is_sure| {
+            if is_sure {
+                let chosen = rows.iter().filter(|(check, _)| check.is_active());
+                remove(chosen.flat_map(|(_, entries)| entries.clone()).collect());
+            }
+        }
+    });
+    alert.set_extra_child(Some(&scrolled));
+    let show_count = {
+        let alert = alert.downgrade();
+        let rows = Rc::downgrade(&rows);
+        let shown = Cell::new(usize::MAX);
+        move || {
+            let (Some(alert), Some(rows)) = (alert.upgrade(), rows.upgrade()) else {
+                return;
+            };
+            let count = rows.iter().filter(|(check, _)| check.is_active()).count();
+            if shown.replace(count) == count {
+                return;
+            }
+            let told = if permanently {
+                ni18n(
+                    "Delete {count} original",
+                    "Delete {count} originals",
+                    count as u64,
+                )
+            } else {
+                ni18n(
+                    "Move {count} original",
+                    "Move {count} originals",
+                    count as u64,
+                )
+            };
+            alert.set_response_label("go", &told.replace("{count}", &count.to_string()));
+            alert.set_response_enabled("go", count > 0);
+        }
+    };
+    show_count();
+    let show_count = Rc::new(show_count);
+    for (check, _) in rows.iter() {
+        let show_count = Rc::clone(&show_count);
+        check.connect_active_notify(move |_| show_count());
+    }
+}

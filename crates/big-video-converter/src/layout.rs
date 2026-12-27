@@ -43,6 +43,8 @@ pub struct Foot {
     pub sum: gtk::Label,
     /// What is left out of it.
     pub rest: gtk::Label,
+    /// Removes the originals of what was converted.
+    pub spare: gtk::Button,
     /// What waits while videos are converted.
     pub options: adw::WrapBox,
     pub place: gtk::MenuButton,
@@ -111,6 +113,7 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
         simple("convert", || Input::Convert),
         simple("cancel-conversion", || Input::Cancel),
         simple("clear-queue", || Input::Clear),
+        simple("remove-originals", || Input::AskForOriginals),
         simple("reset-settings", || Input::AskToReset),
         simple("quit", || Input::Quit),
         on_entry(actions::REMOVE, EntryAct::Remove),
@@ -344,6 +347,13 @@ fn foot(input: &relm4::Sender<Input>) -> Foot {
         .build();
     told.append(&sum);
     told.append(&rest);
+    let spare = gtk::Button::builder()
+        .action_name("win.remove-originals")
+        .halign(gtk::Align::End)
+        .hexpand(true)
+        .visible(false)
+        .build();
+    told.append(&spare);
 
     let places = gio::Menu::new();
     let place = gtk::MenuButton::builder()
@@ -398,6 +408,7 @@ fn foot(input: &relm4::Sender<Input>) -> Foot {
         widget,
         sum,
         rest,
+        spare,
         options,
         place,
         places,

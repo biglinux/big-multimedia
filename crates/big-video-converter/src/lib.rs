@@ -9,6 +9,7 @@ mod done;
 mod edits;
 mod layout;
 mod names;
+mod originals;
 mod pages;
 mod plan;
 mod queue;

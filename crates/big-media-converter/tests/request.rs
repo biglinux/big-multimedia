@@ -12,8 +12,9 @@ use std::process::Command;
 use std::sync::Mutex;
 
 use big_media_convert::{
-    Cancel, Converted, Converter, CutUse, Cuts, Effects, Entry, Error, Format, Job, News,
-    Originals, Output,
+    Cancel, Converted, Converter, CutUse, Cuts, Effects, Encoder, Entry, Error, Format, Job, News,
+    Originals, Output, Picture, PictureCodec, PictureEncoding, Quality, Sound, Speed, Subtitles,
+    VideoEntry, VideoFormat, VideoJob, VideoOutput,
 };
 
 fn converter() -> Converter {
@@ -104,6 +105,62 @@ fn letting_go_stops_the_program() {
     });
     assert_eq!(outcomes, [Err(Error::Cancelled)]);
     assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 1);
+}
+
+#[test]
+fn a_skipped_video_stops_no_other() {
+    let folder = tempfile::tempdir().unwrap();
+    let video = |name: &str| {
+        let path = folder.path().join(name);
+        let status = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i"])
+            .args(["testsrc2=s=320x240:d=1", "-c:v", "mpeg4"])
+            .arg(&path)
+            .status()
+            .unwrap();
+        assert!(status.success());
+        path
+    };
+    let output = VideoOutput {
+        format: VideoFormat::Mkv,
+        picture: Picture::Kept,
+        encoder: Encoder::Processor,
+        is_decoded_apart: false,
+        sound: Sound::Kept,
+        effects: Effects::NONE,
+        subtitles: Subtitles::Inside,
+        marked: Cuts {
+            used_for: CutUse::Together,
+            in_marked_order: false,
+        },
+        folder: None,
+        limit: None,
+    };
+    let entry = |name| VideoEntry::new(video(name), output.clone());
+    let mut job = VideoJob {
+        entries: ["one.avi", "two.avi", "three.avi"].map(entry).to_vec(),
+        originals: Originals::Keep,
+    };
+    job.entries[1].output.picture = Picture::Encoded(PictureEncoding {
+        codec: PictureCodec::Av1,
+        is_large_in_hevc: false,
+        is_forced: false,
+        quality: Quality::Highest,
+        speed: Speed::Slowest,
+        fit: None,
+        rate: None,
+    });
+    let cancel = Cancel::default();
+    // Known before the program listens, and told while it works.
+    cancel.skip(0);
+    let outcomes = converter().convert_videos(job, &cancel, &|news| {
+        if matches!(news, News::Log { entry: 1, .. }) {
+            cancel.skip(1);
+        }
+    });
+    let is_made: Vec<_> = outcomes.iter().map(Result::is_ok).collect();
+    assert_eq!(is_made, [false, false, true]);
+    assert_eq!(outcomes[1], Err(Error::Cancelled));
 }
 
 #[test]

@@ -57,8 +57,12 @@ fn answer() -> io::Result<()> {
     let cancel = Arc::new(Cancel::default());
     let leash = Arc::clone(&cancel);
     std::thread::spawn(move || {
-        // Nothing more comes: this ends as the window lets go, or is gone.
-        let _ = io::copy(&mut io::stdin(), &mut io::sink());
+        // Ends as the window lets go, or is gone.
+        for line in io::stdin().lines().map_while(Result::ok) {
+            if let Ok(entry) = line.parse() {
+                leash.skip(entry);
+            }
+        }
         leash.cancel();
     });
     match request {

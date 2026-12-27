@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 21:41-0300\n"
+"POT-Creation-Date: 2026-12-26 22:04-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -170,6 +170,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-converter/src/originals.rs
 #: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -3194,6 +3195,58 @@ msgstr ""
 msgid "No limit"
 msgstr ""
 
+#: crates/big-video-converter/src/originals.rs
+#, rust-format
+msgid "The new one has all of the video, in {size}"
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
+msgid "Part of it may not have been read"
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
+#, rust-format
+msgid "The new one has only the marked part"
+msgid_plural "The new one has only the {count} marked parts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/originals.rs
+msgid "The new one could not be checked in full"
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
+msgid "Delete originals permanently?"
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
+msgid "The new videos were checked. What is deleted cannot be recovered."
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
+msgid "Move originals to the Trash?"
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
+msgid ""
+"The new videos were checked. The space is freed only when you empty the "
+"Trash."
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
+#, rust-format
+msgid "Delete {count} original"
+msgid_plural "Delete {count} originals"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/originals.rs
+#, rust-format
+msgid "Move {count} original"
+msgid_plural "Move {count} originals"
+msgstr[0] ""
+msgstr[1] ""
+
 #: crates/big-video-converter/src/pages/effects.rs
 msgid "AI Noise Cleaning"
 msgstr ""
@@ -3561,11 +3614,6 @@ msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
-msgid "Smaller picture: from {before} to {after}"
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-#, rust-format
 msgid "Becomes {what}"
 msgstr ""
 
@@ -3598,6 +3646,11 @@ msgstr ""
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
 msgid "about {size}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Smaller picture: from {before} to {after}"
 msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
@@ -3729,6 +3782,10 @@ msgstr ""
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Remove from the List"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Cancel This Video"
 msgstr ""
 
 #: crates/big-video-converter/src/queue_view.rs
@@ -3974,6 +4031,14 @@ msgid "Convert {count} video"
 msgid_plural "Convert {count} videos"
 msgstr[0] ""
 msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "Delete Originals…"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "Move Originals to the Trash…"
+msgstr ""
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
