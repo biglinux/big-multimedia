@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::Duration;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
@@ -36,13 +37,8 @@ pub type Inside = Result<Option<Crop>, Error>;
 pub enum Work {
     /// Others come first.
     Waiting,
-    /// It is being converted.
-    Running {
-        /// How far it got.
-        pace: Pace,
-        /// How quick FFmpeg is, once it says so.
-        frames_per_second: Option<f64>,
-    },
+    /// It is being converted, and got so far.
+    Running(Pace),
 }
 
 /// What a row shows of its video.
@@ -74,6 +70,10 @@ pub struct EntryState {
     pub work: Option<Work>,
     /// What the last conversion made of it.
     pub outcome: Option<Outcome>,
+    /// How long that took.
+    pub took: Option<Duration>,
+    /// Pictures the last conversion encoded in each second, as last told.
+    pub frames_per_second: Option<f64>,
     /// What FFmpeg said during the last conversion.
     pub log: Rc<Log>,
 }
@@ -256,7 +256,9 @@ impl EntryState {
 
     /// Its conversion is over. One that was cancelled may start again.
     pub fn finish(&mut self, outcome: Outcome) {
-        self.work = None;
+        if let Some(Work::Running(pace)) = self.work.take() {
+            self.took = Some(pace.elapsed());
+        }
         self.outcome = Some(outcome).filter(|outcome| *outcome != Err(Error::Cancelled));
     }
 

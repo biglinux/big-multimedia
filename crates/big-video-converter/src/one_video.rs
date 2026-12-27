@@ -113,6 +113,8 @@ pub fn show(
     let under = gtk::Orientation::Vertical.to_value();
     narrow.add_setter(&halves, "orientation", Some(&under));
     narrow.add_setter(&halves, "homogeneous", Some(&false.to_value()));
+    // Libadwaita asks for the least size of what has a breakpoint.
+    dialog.dialog().set_size_request(320, 240);
     big_gtk_kit::breakpoint::add(dialog.dialog(), narrow);
 
     parts.show(&entry.state());

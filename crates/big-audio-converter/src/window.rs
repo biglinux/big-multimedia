@@ -15,7 +15,8 @@ use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multipl
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::abbreviate_home;
 use big_media_convert::{
-    AudioTrack, Call, Converted, Cut, Effects, Error, News, Outcome, Running, audio_tracks, between,
+    AudioTrack, Call, Converted, Cut, Effects, Error, News, Outcome, Pace, Running, audio_tracks,
+    between,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
@@ -767,18 +768,15 @@ impl Window {
         let heard = sender.command_sender().clone();
         // One file: its progress is told of the first entry alone.
         let files = if job.join { 1 } else { entries.len() };
-        let seconds: Vec<_> = entries
-            .iter()
-            .take(files)
-            .map(|entry| entry.state().seconds)
-            .collect();
+        let seconds = entries.iter().map(|entry| entry.state().seconds);
+        let pace = Pace::new(seconds.take(files));
         let running = Running::sound(job, move |call| {
             let _ = heard.send(match call {
                 Call::News => Heard::Progress,
                 Call::Done(outcomes) => Heard::Finished(outcomes),
             });
         });
-        self.batch = Some(Batch::new(running, &seconds));
+        self.batch = Some(Batch::new(running, pace));
         self.converting = entries;
         self.awake = KeepAwake::new(&self.root, &i18n("Converting audio"));
         self.parts.banner.set_revealed(false);

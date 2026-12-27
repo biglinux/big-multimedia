@@ -96,6 +96,8 @@ const LEAST_DONE: f64 = 0.01;
 pub struct Pace {
     started: Instant,
     entries: Vec<Share>,
+    /// The work is in seconds the entries are expected to take.
+    is_expected: bool,
 }
 
 #[derive(Debug)]
@@ -106,17 +108,40 @@ struct Share {
 
 impl Pace {
     /// A job that begins now. `work` is how much each entry takes, in any unit
-    /// they share.
+    /// they share, and counts as 1 at least.
     #[must_use]
     pub fn new(work: impl IntoIterator<Item = f64>) -> Self {
-        let share = |work| Share {
-            work,
+        let share = |work: f64| Share {
+            work: work.max(1.0),
             fraction: 0.0,
         };
         Self {
             started: Instant::now(),
             entries: work.into_iter().map(share).collect(),
+            is_expected: false,
         }
+    }
+
+    /// A job that begins now and whose entries are expected to take `seconds`
+    /// each, so that the rest can be told from its start.
+    #[must_use]
+    pub fn expecting(seconds: impl IntoIterator<Item = f64>) -> Self {
+        Self {
+            is_expected: true,
+            ..Self::new(seconds)
+        }
+    }
+
+    /// How many entries the job has, those left out too.
+    #[must_use]
+    pub fn entries(&self) -> usize {
+        self.entries.len()
+    }
+
+    /// How long the job runs.
+    #[must_use]
+    pub fn elapsed(&self) -> Duration {
+        self.started.elapsed()
     }
 
     /// The entry at `entry` got to `fraction`. One that failed is at 1.
@@ -145,10 +170,16 @@ impl Pace {
         }
     }
 
-    /// How long the rest takes at the rate so far; `None` until there is one.
+    /// How long the rest takes at the rate so far, and as expected until there
+    /// is one.
     #[must_use]
     pub fn left(&self) -> Option<Duration> {
-        left(self.started.elapsed(), self.fraction())
+        let rest = |share: &Share| share.work * (1.0 - share.fraction);
+        left(self.elapsed(), self.fraction()).or_else(|| {
+            let seconds = self.entries.iter().map(rest).sum();
+            self.is_expected
+                .then(|| Duration::try_from_secs_f64(seconds).ok())?
+        })
     }
 }
 
@@ -180,5 +211,15 @@ mod tests {
         pace.reached(2, 1.0);
         assert!((pace.fraction() - 0.625).abs() < 1e-9);
         assert_eq!(Pace::new([0.0]).fraction().to_bits(), 0.0_f64.to_bits());
+    }
+
+    #[test]
+    fn expected_time_told_from_start() {
+        let mut pace = Pace::expecting([30.0, 90.0]);
+        pace.reached(0, 0.5);
+        assert_eq!(pace.left(), Some(Duration::from_secs(105)));
+        pace.leave_out(1);
+        assert_eq!(pace.left(), Some(Duration::from_secs(15)));
+        assert_eq!(Pace::new([30.0]).left(), None);
     }
 }

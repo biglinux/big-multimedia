@@ -434,7 +434,7 @@ impl QueueRow {
         }
 
         let fraction = match &state.work {
-            Some(Work::Running { pace, .. }) => Some(pace.fraction()),
+            Some(Work::Running(pace)) => Some(pace.fraction()),
             Some(Work::Waiting) | None => None,
         };
         parts.progress.set_visible(fraction.is_some());
@@ -446,7 +446,7 @@ impl QueueRow {
         let has_details = state.outcome.is_some() || fraction.is_some();
         parts.details.set_visible(has_details);
         parts.show_files(&videos, shared);
-        let stops = matches!(state.work, Some(Work::Running { .. }));
+        let stops = matches!(state.work, Some(Work::Running(_)));
         if parts.is_stopping.replace(stops) != stops {
             let name = if stops {
                 i18n("Cancel This Video")
@@ -609,7 +609,7 @@ fn told(state: &EntryState) -> (String, Option<Mark>) {
     match (&state.outcome, &state.work) {
         (Some(Ok(made)), _) => (made_of(state, made), Some(Mark::Good)),
         (Some(Err(error)), _) => (error.to_string(), Some(Mark::Bad)),
-        (None, Some(Work::Running { .. })) => (running(state).join(" · "), None),
+        (None, Some(Work::Running(_))) => (running(state).join(" · "), None),
         (None, Some(Work::Waiting)) => (i18n("Waiting"), None),
         (None, None) if state.waits_for_borders() => (i18n("Looking for black borders…"), None),
         (None, None) => match &state.plan {

@@ -18,11 +18,11 @@ pub struct Batch<Made> {
 }
 
 impl<Made: Send + 'static> Batch<Made> {
-    /// Follow `running`, whose files last these `seconds`; 0 when unknown.
-    pub fn new(running: Running<Made>, seconds: &[f64]) -> Self {
+    /// Follow `running`, whose files are the entries of `pace`.
+    pub fn new(running: Running<Made>, pace: Pace) -> Self {
         Self {
-            pace: Pace::new(seconds.iter().map(|seconds| seconds.max(1.0))),
-            files: seconds.len(),
+            files: pace.entries(),
+            pace,
             finished: 0,
             skipped: BTreeSet::new(),
             is_cancelling: false,

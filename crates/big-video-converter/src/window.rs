@@ -724,7 +724,7 @@ impl Window {
         };
         match act {
             EntryAct::Remove => {
-                let is_running = matches!(entry.state().work, Some(Work::Running { .. }));
+                let is_running = matches!(entry.state().work, Some(Work::Running(_)));
                 if entry.state().work.is_some()
                     && let Some(batch) = &mut self.batch
                     && let Some(place) = self.converting.iter().position(|one| *one == entry)
@@ -1099,6 +1099,8 @@ impl Window {
             entry.update(|state| {
                 state.outcome = None;
                 state.work = Some(Work::Waiting);
+                state.took = None;
+                state.frames_per_second = None;
                 state.log = Rc::new(Log::default());
             });
         }
@@ -1110,9 +1112,7 @@ impl Window {
             originals: self.choices.originals(),
         };
         self.estimates.stop();
-        let takes = entries.iter().map(|entry| entry.state().takes());
-        let takes = takes.collect::<Option<Vec<_>>>();
-        let takes = takes.unwrap_or_else(|| entries.iter().map(seconds_of).collect());
+        let pace = pace_of(&entries);
         let heard = sender.command_sender().clone();
         let running = Running::videos(job, move |call| {
             let _ = heard.send(match call {
@@ -1120,7 +1120,7 @@ impl Window {
                 Call::Done(outcomes) => Heard::Finished(outcomes),
             });
         });
-        self.batch = Some(Batch::new(running, &takes));
+        self.batch = Some(Batch::new(running, pace));
         self.converting = entries;
         self.is_resumed = false;
         self.keep_rest();
@@ -1147,17 +1147,17 @@ impl Window {
             match news {
                 News::Progress(progress) => {
                     if let Some(entry) = self.converting.get(progress.entry) {
-                        let seconds = seconds_of(entry);
+                        let begun = pace_of(std::slice::from_ref(entry));
                         entry.update(|state| {
                             let mut pace = match state.work.take() {
-                                Some(Work::Running { pace, .. }) => pace,
-                                Some(Work::Waiting) | None => Pace::new([seconds]),
+                                Some(Work::Running(pace)) => pace,
+                                Some(Work::Waiting) | None => begun,
                             };
                             pace.reached(0, progress.fraction);
-                            state.work = Some(Work::Running {
-                                pace,
-                                frames_per_second: progress.frames_per_second,
-                            });
+                            state.work = Some(Work::Running(pace));
+                            if progress.frames_per_second.is_some() {
+                                state.frames_per_second = progress.frames_per_second;
+                            }
                         });
                     }
                 }
@@ -1529,10 +1529,19 @@ impl Window {
 }
 
 /// How long the video of `entry` is; 0 when that is not known.
-fn seconds_of(entry: &QueueEntry) -> f64 {
-    let state = entry.state();
-    let seconds = state.source.as_ref().and_then(|source| source.seconds());
-    seconds.unwrap_or(0.0)
+/// `entries` that begin now, by the seconds encoding them is expected to take or,
+/// where that is not known of all, by how long they last.
+fn pace_of(entries: &[QueueEntry]) -> Pace {
+    let takes = entries.iter().map(|entry| entry.state().takes());
+    let takes: Option<Vec<_>> = takes.collect();
+    match takes.filter(|takes| takes.iter().any(|seconds| *seconds > 0.0)) {
+        Some(takes) => Pace::expecting(takes),
+        None => Pace::new(entries.iter().map(|entry| {
+            let state = entry.state();
+            let seconds = state.source.as_ref().and_then(|source| source.seconds());
+            seconds.unwrap_or(0.0)
+        })),
+    }
 }
 
 /// Files a person picked or dropped.
@@ -1688,6 +1697,7 @@ mod tests {
         assert!(!model.parts.convert.is_visible());
         let entry = model.queue.iter().nth(1).expect("entry");
         assert!(matches!(entry.state().outcome, Some(Ok(_))));
+        assert!(entry.state().took.is_some());
         assert!(entry.state().log.text().starts_with("$ "));
     }
 
@@ -2005,7 +2015,7 @@ mod tests {
         act(&window, "win.convert");
         let entry = window.model().queue.iter().next().expect("entry");
         wait(&window, "progress", |_| {
-            matches!(entry.state().work, Some(Work::Running { .. }))
+            matches!(entry.state().work, Some(Work::Running(_)))
         });
         act(&window, "win.cancel-conversion");
         wait(&window, "end", |window| window.batch.is_none());
@@ -2030,7 +2040,7 @@ mod tests {
         act(&window, "win.convert");
         let entries: Vec<_> = window.model().queue.iter().collect();
         wait(&window, "progress", |_| {
-            matches!(entries[0].state().work, Some(Work::Running { .. }))
+            matches!(entries[0].state().work, Some(Work::Running(_)))
         });
         for entry in [&entries[1], &entries[0]] {
             window.emit(Input::Entry(EntryAct::Remove, entry.id()));
@@ -2132,7 +2142,7 @@ mod tests {
         window.emit(Input::ChooseFor(entries[1].clone(), turned));
         act(&window, "win.convert");
         wait(&window, "the first video", |_| {
-            matches!(entries[1].state().work, Some(Work::Running { .. }))
+            matches!(entries[1].state().work, Some(Work::Running(_)))
         });
         wait(&window, "saving", |_| {
             let rest = Unfinished::open().rest();

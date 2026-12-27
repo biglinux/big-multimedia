@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:09-0300\n"
+"POT-Creation-Date: 2026-12-27 02:19-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3211,6 +3211,10 @@ msgstr "Personalizado"
 #: crates/big-video-converter/src/conversion_details.rs
 msgid "Converted with"
 msgstr "Convertido com"
+
+#: crates/big-video-converter/src/conversion_details.rs
+msgid "Time taken"
+msgstr "Tempo gasto"
 
 #: crates/big-video-converter/src/conversion_details.rs
 msgid "What changed"

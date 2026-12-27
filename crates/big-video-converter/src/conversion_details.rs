@@ -1,10 +1,12 @@
 //! How the conversion of a video goes, or went.
 
+use std::iter::once;
+
 use adw::prelude::*;
 use big_converter_ui::{Details, Told};
 use big_media_convert::{EncodedBy, Error};
 use big_media_data::i18n::i18n;
-use big_media_widgets::time::time_left;
+use big_media_widgets::time::{duration_hm, time_left};
 
 use crate::queue::{EntryState, QueueEntry, Work};
 
@@ -24,6 +26,11 @@ pub fn show(parent: &impl IsA<gtk::Widget>, entry: &QueueEntry) -> Details {
         Some(Ok(made)) => {
             if let Some(by) = &made.encoded_by {
                 tell(i18n("Converted with"), encoder(by));
+            }
+            if let Some(took) = state.took {
+                let time = duration_hm(took.as_secs_f64().max(1.0));
+                let told: Vec<_> = once(time).chain(quickness(&state)).collect();
+                tell(i18n("Time taken"), told.join(", "));
             }
             let subtitles = state.source.as_ref().map(|source| source.subtitles());
             let losses: Vec<_> = (made.losses.iter())
@@ -55,7 +62,7 @@ pub fn text(state: &EntryState) -> String {
     match (&state.outcome, &state.work) {
         (Some(Ok(_)), _) => i18n("Converted"),
         (Some(Err(error)), _) => error.to_string(),
-        (None, Some(Work::Running { .. })) => running(state).join(", "),
+        (None, Some(Work::Running(_))) => running(state).join(", "),
         (None, _) => i18n("Waiting"),
     }
 }
@@ -64,11 +71,7 @@ pub fn text(state: &EntryState) -> String {
 /// is, as far as each can be told.
 #[must_use]
 pub fn running(state: &EntryState) -> Vec<String> {
-    let Some(Work::Running {
-        pace,
-        frames_per_second,
-    }) = &state.work
-    else {
+    let Some(Work::Running(pace)) = &state.work else {
         return Vec::new();
     };
     let fraction = pace.fraction();
@@ -77,12 +80,15 @@ pub fn running(state: &EntryState) -> Vec<String> {
     }
     let mut told = vec![format!("{}%", (fraction * 100.0) as u32)];
     told.extend(pace.left().map(time_left));
-    // FFmpeg counts none until it has something to count.
-    if let Some(frames) = frames_per_second.filter(|frames| *frames >= 1.0) {
-        let text = i18n("{count} frames per second");
-        told.push(text.replace("{count}", &format!("{frames:.0}")));
-    }
+    told.extend(quickness(state));
     told
+}
+
+/// How quick FFmpeg is, which counts none until it has something to count.
+fn quickness(state: &EntryState) -> Option<String> {
+    let frames = state.frames_per_second.filter(|frames| *frames >= 1.0)?;
+    let text = i18n("{count} frames per second");
+    Some(text.replace("{count}", &format!("{frames:.0}")))
 }
 
 fn encoder(by: &EncodedBy) -> String {
