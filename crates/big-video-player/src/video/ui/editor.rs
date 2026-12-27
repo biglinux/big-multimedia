@@ -918,9 +918,10 @@ impl Editor {
             }
             Input::UseInAll(tool) => {
                 let edits = marks.edits();
+                let seen = self.picture.seen(&edits);
                 self.film
-                    .change_all(&mut self.marking.marks, |other, is_photo| {
-                        tool.copy(&edits, other, is_photo);
+                    .change_all(&mut self.marking.marks, |other, source| {
+                        tool.copy((&edits, seen), (other, source));
                     });
                 self.show_film();
             }
@@ -1164,7 +1165,7 @@ impl Editor {
             .iter()
             .any(|track| edits.left_out.contains(&track.stream));
         self.side.show(&edits, seen, is_silenced);
-        self.side.show_in_all(&edits, |change| {
+        self.side.show_in_all(&edits, seen, |change| {
             self.film.is_in_all(&self.marking.marks, change)
         });
         self.parts.crop_frame.set_visible(is_cropping);
@@ -2333,6 +2334,40 @@ mod tests {
         }
         wait("one video", || taken.borrow().joined.is_none());
         wait("its tray", || window.model().marking.is_open());
+        goes_with_all_it_has(window, &over, mpv);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn a_crop_goes_to_all_the_videos() {
+        let folder = tempfile::tempdir().expect("folder");
+        let files = ["first.mkv", "later.mkv"].map(|name| folder.path().join(name));
+        for file in &files {
+            video(file);
+        }
+        let (window, taken, over) = edit(files[0].clone());
+        let mpv = window.model().mpv().expect("mpv");
+        window.emit(Input::Add(vec![files[1].clone()]));
+        wait("a film", || window.model().shows_cards());
+        let crops = || {
+            let taken = taken.borrow();
+            let then = taken.joined.as_ref().map(|joined| &joined.then[0]);
+            (taken.edits.crop, then.and_then(|then| then.edits.crop))
+        };
+        window.emit(Input::Use(Tool::Crop));
+        window.emit(Input::Shape(Some(1.0)));
+        wait("a square", || {
+            crops()
+                .0
+                .is_some_and(|crop| (crop.width, crop.height) == (200, 200))
+        });
+        assert_eq!(crops().1, None);
+        window.emit(Input::UseInAll(Tool::Crop));
+        wait("two squares", || {
+            crops().1.is_some() && crops().0 == crops().1
+        });
+        window.emit(Input::Undo);
+        wait("one square", || crops().1.is_none());
         goes_with_all_it_has(window, &over, mpv);
     }
 

@@ -493,7 +493,11 @@ impl Film {
 
     /// Make `change`, which is told whether it is given a photo, in every clip
     /// but the open one, as one step.
-    pub(super) fn change_all(&mut self, out: &mut Marks, change: impl Fn(&mut Edits, bool)) {
+    pub(super) fn change_all(
+        &mut self,
+        out: &mut Marks,
+        change: impl Fn(&mut Edits, Option<&VideoSource>),
+    ) {
         self.notice(out);
         out.end_step();
         self.is_music_moving = false;
@@ -503,7 +507,6 @@ impl Film {
             if index == self.open {
                 continue;
             }
-            let is_photo = self.is_photo(place);
             let clip = &mut self.clips[index];
             let marks = clip.marks.get_or_insert_with(|| {
                 let source = clip.source.as_ref();
@@ -511,7 +514,7 @@ impl Film {
                 Marks::of(clip.edits.clone(), duration.unwrap_or(0.0))
             });
             let steps = marks.steps();
-            marks.edit(None, |edits| change(edits, is_photo));
+            marks.edit(None, |edits| change(edits, clip.source.as_deref()));
             if marks.steps() > steps {
                 changed.push(index);
             }
@@ -523,12 +526,17 @@ impl Film {
     }
 
     /// Whether `change` leaves every clip but the open one as it is.
-    pub(super) fn is_in_all(&self, out: &Marks, change: &dyn Fn(&mut Edits, bool)) -> bool {
+    pub(super) fn is_in_all(
+        &self,
+        out: &Marks,
+        change: &dyn Fn(&mut Edits, Option<&VideoSource>),
+    ) -> bool {
         (0..self.len()).all(|place| {
             let edits = self.edits(place, out);
             let mut changed = edits.clone();
-            change(&mut changed, self.is_photo(place));
-            self.now.places[place].clip == self.open || changed == edits
+            let clip = self.now.places[place].clip;
+            change(&mut changed, self.clips[clip].source.as_deref());
+            clip == self.open || changed == edits
         })
     }
 
@@ -782,8 +790,8 @@ mod tests {
         let mut out = film.take_marks(2.0);
         out.edit(None, |edits| edits.volume = 0.5);
         let from = out.edits();
-        let quieter = |edits: &mut Edits, is_photo: bool| {
-            if !is_photo {
+        let quieter = |edits: &mut Edits, source: Option<&VideoSource>| {
+            if !source.is_some_and(VideoSource::is_photo) {
                 edits.volume = from.volume;
             }
         };

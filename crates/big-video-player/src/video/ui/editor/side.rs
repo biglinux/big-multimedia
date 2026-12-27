@@ -6,7 +6,7 @@ use std::sync::Arc;
 use adw::prelude::*;
 use big_converter_ui::PauseCard;
 use big_gtk_kit::tooltip::icon_button;
-use big_media_convert::{AudioTrack, Brightness, Effects, Look, Music};
+use big_media_convert::{AudioTrack, Brightness, Effects, Look, Music, VideoSource};
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 use big_media_widgets::time::playback_time;
 use big_video_converter::{Edits, Shape};
@@ -63,7 +63,7 @@ impl Tool {
 
     /// Whether other clips may have what it changes in one.
     fn is_for_all(self) -> bool {
-        matches!(self, Self::Colors | Self::Effects | Self::Sound)
+        self != Self::Pauses
     }
 
     fn title(self) -> String {
@@ -104,9 +104,20 @@ impl Tool {
     }
 
     /// Have what it changed in `from` in `to` too, all but what is of that one
-    /// recording: how its colors were written, and a sound out of step.
-    pub(super) fn copy(self, from: &Edits, to: &mut Edits, is_photo: bool) {
+    /// recording: how its colors were written, and a sound out of step. `seen`
+    /// is the picture of `from`, and `source` that of `to`, once they are known.
+    pub(super) fn copy(
+        self,
+        (from, seen): (&Edits, Option<Seen>),
+        (to, source): (&mut Edits, Option<&VideoSource>),
+    ) {
+        let is_photo = source.is_some_and(VideoSource::is_photo);
         match self {
+            Self::Crop => {
+                if let (Some(seen), Some(source)) = (seen, source) {
+                    to.crop = Seen::of(source, to).cropped_as(&seen, from.crop);
+                }
+            }
             Self::Colors => {
                 to.look = Look {
                     effects: std::mem::take(&mut to.look.effects),
@@ -125,7 +136,7 @@ impl Tool {
                 to.compressor = from.compressor;
                 to.equalizer = from.equalizer;
             }
-            Self::Sound | Self::Crop | Self::Pauses => {}
+            Self::Sound | Self::Pauses => {}
         }
     }
 }
@@ -438,16 +449,17 @@ impl Side {
     pub(super) fn show_in_all(
         &self,
         edits: &Edits,
-        is_in_all: impl Fn(&dyn Fn(&mut Edits, bool)) -> bool,
+        seen: Option<Seen>,
+        is_in_all: impl Fn(&dyn Fn(&mut Edits, Option<&VideoSource>)) -> bool,
     ) {
         let open = self.open.as_ref();
         let Some((tool, button)) = open.and_then(|open| Some((open.tool, open.in_all.as_ref()?)))
         else {
             return;
         };
-        let is_there = is_in_all(&|other, is_photo| tool.copy(edits, other, is_photo));
+        let is_there = is_in_all(&|other, source| tool.copy((edits, seen), (other, source)));
         button.set_sensitive(!is_there);
-        button.set_label(&if is_there && tool.changed(edits, None).is_some() {
+        button.set_label(&if is_there && tool.changed(edits, seen).is_some() {
             i18n("Used in All")
         } else {
             i18n("Use in All")

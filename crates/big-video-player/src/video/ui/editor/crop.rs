@@ -2,12 +2,15 @@
 
 use std::ops::Sub;
 
-use big_media_convert::{Crop, Turn};
+use big_media_convert::{Crop, Turn, VideoSource};
+use big_video_converter::Edits;
 
 use crate::video::ui::video_shell::edits::{Frame, Rectangle, degrees_of, turned};
 
 /// The least side of what is left of a picture, in pixels.
 const LEAST_SIDE: f64 = 16.0;
+/// How far apart two pictures of one shape may be, as 1080 and 1088 lines are.
+const SAME_SHAPE: f64 = 0.02;
 
 /// The whole picture as it shows, turned by its file and by the person, and
 /// mirrored.
@@ -51,6 +54,17 @@ impl Seen {
                 pixel_aspect
             },
         }
+    }
+
+    /// The picture of `source` as `edits` turn it.
+    pub(super) fn of(source: &VideoSource, edits: &Edits) -> Self {
+        let (width, height) = source.size();
+        Self::new(
+            (width.into(), height.into(), 0),
+            source.pixel_aspect(),
+            edits.turn,
+            edits.is_mirrored,
+        )
     }
 
     pub(super) fn whole(&self) -> Rectangle {
@@ -162,6 +176,29 @@ impl Seen {
             width,
             height,
         ]
+    }
+
+    /// The crop of this picture that is as `crop` of `other`: the same part of
+    /// it, or what has the same shape there where the pictures have not.
+    pub(super) fn cropped_as(&self, other: &Self, crop: Option<Crop>) -> Option<Crop> {
+        crop?;
+        let (all_across, all_down) = self.size;
+        let along = |from: f64, share: f64, all: i64| {
+            let length = (share * all as f64).max(LEAST_SIDE.min(all as f64));
+            let length = even(length, all as f64);
+            let start = (from * all as f64).round() as i64;
+            (start.min(all - length), length)
+        };
+        let [left, top, across, down] = other.left(crop);
+        let (left, across) = along(left, across, all_across);
+        let (top, down) = along(top, down, all_down);
+        let part = [left, top, across, down];
+        let shape = self.ratio(self.whole()) / other.ratio(other.whole());
+        self.crop(if (shape - 1.0).abs() < SAME_SHAPE {
+            part
+        } else {
+            self.shaped(other.ratio(other.shown(crop)), part, None)
+        })
     }
 
     /// How far to drag the side `grip` of `shown` for `taken` pixels of the
@@ -393,6 +430,51 @@ mod tests {
         let seen = Seen::new((1920, 1080, 90), 1.0, Turn::None, false);
         assert_eq!(seen.size, (1080, 1920));
         assert_eq!(seen.shown(Some(crop)), [100, 40, 600, 500]);
+    }
+
+    #[test]
+    fn another_picture_is_cropped_the_same() {
+        let crop = |left, top, width, height| {
+            Some(Crop {
+                left,
+                top,
+                width,
+                height,
+            })
+        };
+        let seen = |width, height, turn| Seen::new((width, height, 0), 1.0, turn, false);
+        let from = seen(1920, 1080, Turn::None);
+        let tall = crop(960, 0, 608, 1080);
+        for (what, other, taken, expected) in [
+            (
+                "smaller",
+                seen(1280, 720, Turn::None),
+                tall,
+                crop(640, 0, 404, 720),
+            ),
+            // The same shape, near the same place, as large as it can be.
+            (
+                "upright",
+                seen(1080, 1920, Turn::None),
+                tall,
+                crop(0, 1, 1080, 1918),
+            ),
+            (
+                "turned",
+                seen(1080, 1920, Turn::Right),
+                tall,
+                crop(0, 352, 1080, 608),
+            ),
+            (
+                "tiny",
+                seen(32, 18, Turn::None),
+                crop(1900, 0, 20, 20),
+                crop(16, 0, 16, 16),
+            ),
+            ("whole", seen(1280, 720, Turn::None), None, None),
+        ] {
+            assert_eq!(other.cropped_as(&from, taken), expected, "{what}");
+        }
     }
 
     #[test]

@@ -588,6 +588,12 @@ impl VideoSource {
         self.picture.size()
     }
 
+    /// How much wider than tall a pixel of [`Self::size`] is shown.
+    #[must_use]
+    pub fn pixel_aspect(&self) -> f64 {
+        self.picture.pixel_width
+    }
+
     /// Whether the file says its picture has high dynamic range.
     #[must_use]
     pub fn has_high_range(&self) -> bool {
