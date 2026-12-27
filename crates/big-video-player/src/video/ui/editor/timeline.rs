@@ -706,27 +706,33 @@ impl Timeline {
         let middle = self.row_top() + PICTURE_HEIGHT + half;
         // One line each so many seconds of a piece, so they slide with it.
         let step = SOUND_STEP * (stretch.end - stretch.start) / stretch.width;
-        self.imp().sounds.borrow().with(&video.path, |peaks| {
-            let mut elapsed = 0.0;
-            for &(from, until) in video.left.pieces() {
-                let start = elapsed;
-                elapsed += until - from;
-                let first = ((stretch.start - start) / step).floor().max(0.0);
-                let last = ((stretch.end.min(elapsed) - start) / step).ceil();
-                if last <= first {
-                    continue;
+        let Some(sound) = &video.sound else {
+            return;
+        };
+        self.imp()
+            .sounds
+            .borrow()
+            .with(&video.path, sound, |peaks| {
+                let mut elapsed = 0.0;
+                for &(from, until) in video.left.pieces() {
+                    let start = elapsed;
+                    elapsed += until - from;
+                    let first = ((stretch.start - start) / step).floor().max(0.0);
+                    let last = ((stretch.end.min(elapsed) - start) / step).ceil();
+                    if last <= first {
+                        continue;
+                    }
+                    let heard = (from + first * step, from + last * step);
+                    let levels = peaks.levels(heard.0, heard.1, (last - first) as usize);
+                    for (index, level) in levels.into_iter().enumerate() {
+                        let time = start + (first + index as f64) * step;
+                        let reach = (level * (half - 3.0)).max(0.5);
+                        let x = stretch.x_of(time) as f32;
+                        let line = graphene::Rect::new(x, middle - reach, 2.0, 2.0 * reach);
+                        snapshot.append_color(&color, &line);
+                    }
                 }
-                let heard = (from + first * step, from + last * step);
-                let levels = peaks.levels(heard.0, heard.1, (last - first) as usize);
-                for (index, level) in levels.into_iter().enumerate() {
-                    let time = start + (first + index as f64) * step;
-                    let reach = (level * (half - 3.0)).max(0.5);
-                    let x = stretch.x_of(time) as f32;
-                    let line = graphene::Rect::new(x, middle - reach, 2.0, 2.0 * reach);
-                    snapshot.append_color(&color, &line);
-                }
-            }
-        });
+            });
     }
 
     fn send(&self, message: Input) {

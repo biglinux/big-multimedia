@@ -1,7 +1,7 @@
 //! How loud the videos of the row are, read one after the other.
 
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -9,11 +9,11 @@ use std::sync::Arc;
 use big_media_convert::{AudioTrack, Cancel, Error, Peaks, peaks};
 use gtk::glib;
 
-/// What is known of the sound of each file: up to 256 KiB, or nothing where it
-/// cannot be read.
+/// What is known of each sound of each file, by its stream: up to 256 KiB, or
+/// nothing where it cannot be read.
 #[derive(Default)]
 pub(super) struct SoundsRead {
-    known: RefCell<HashMap<PathBuf, Option<Peaks>>>,
+    known: RefCell<HashMap<PathBuf, BTreeMap<u32, Option<Peaks>>>>,
     is_reading: Cell<bool>,
     cancel: Arc<Cancel>,
 }
@@ -37,12 +37,15 @@ impl SoundsRead {
             return;
         }
         let known = self.known.borrow();
-        let Some((path, track)) = wanted.find(|(path, _)| !known.contains_key(*path)) else {
+        let Some((path, track)) = wanted.find(|(path, track)| {
+            let sounds = known.get(*path);
+            sounds.is_none_or(|sounds| !sounds.contains_key(&track.stream))
+        }) else {
             return;
         };
         drop(known);
         self.is_reading.set(true);
-        let (path, track) = (path.to_owned(), track.clone());
+        let (path, track, stream) = (path.to_owned(), track.clone(), track.stream);
         let (sender, read) = async_channel::unbounded::<(Result<Peaks, Error>, bool)>();
         std::thread::spawn({
             let (path, cancel) = (path.clone(), Arc::clone(&self.cancel));
@@ -60,7 +63,10 @@ impl SoundsRead {
                 };
                 let read = read
                     .inspect_err(|problem| log::warn!("no sound of {}: {problem}", path.display()));
-                sounds.known.borrow_mut().insert(path.clone(), read.ok());
+                let mut known = sounds.known.borrow_mut();
+                let of_file = known.entry(path.clone()).or_default();
+                of_file.insert(stream, read.ok());
+                drop(known);
                 if is_all {
                     sounds.is_reading.set(false);
                 }
@@ -69,9 +75,11 @@ impl SoundsRead {
         });
     }
 
-    /// Give `draw` what is known of the sound of the file at `path`.
-    pub(super) fn with(&self, path: &Path, draw: impl FnOnce(&Peaks)) {
-        if let Some(Some(peaks)) = self.known.borrow().get(path) {
+    /// Give `draw` what is known of the sound `track` of the file at `path`.
+    pub(super) fn with(&self, path: &Path, track: &AudioTrack, draw: impl FnOnce(&Peaks)) {
+        let known = self.known.borrow();
+        let sounds = known.get(path);
+        if let Some(Some(peaks)) = sounds.and_then(|sounds| sounds.get(&track.stream)) {
             draw(peaks);
         }
     }

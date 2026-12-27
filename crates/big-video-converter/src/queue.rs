@@ -260,6 +260,9 @@ impl EntryState {
         let mut edits = self.edits.clone().unwrap_or(Edits::NONE);
         if self.joined.is_none() {
             (edits.turn, edits.is_mirrored) = self.own.turned(self.edits.as_ref());
+            if let Some(left_out) = &self.own.left_out {
+                edits.left_out.clone_from(left_out);
+            }
             if self.own.is_trimmed
                 && let Some(Ok(inside)) = self.inside
             {
@@ -279,9 +282,9 @@ impl EntryState {
     fn change(&mut self, changed: Edited) {
         self.own.turn = None;
         self.own.is_trimmed = false;
+        self.own.left_out = None;
         if self.path != changed.path {
-            // What was found in the other file, and chosen of it.
-            self.own.left_out.clear();
+            // What was found in the other file.
             self.inside = None;
             self.looks_for_borders.set(false);
             self.path = changed.path;
@@ -857,6 +860,23 @@ mod tests {
         queue.change(&entry, turned, &choices);
         assert_eq!(titles(&queue), ["b.jpg", "a.mp4"]);
         assert!(queue.add(vec!["/b.jpg".into()], None).0.is_empty());
+    }
+
+    /// What was left out in the list goes to the editor, and what comes back from
+    /// there is what stays behind.
+    #[test]
+    fn left_out_tracks_go_and_come_back() {
+        let (mut queue, _) = with(&["/a.mkv"]);
+        let entry = queue.iter().next().expect("a video");
+        let choices = Choices::default();
+        entry.update(|state| state.own.left_out = Some([1, 3].into()));
+        let left_out = || entry.state().asked(&choices).clip.left_out;
+        assert_eq!(left_out(), [1, 3].into());
+        let mut changed = entry.state().changes();
+        assert_eq!(changed.edits.left_out, [1, 3].into());
+        changed.edits.left_out = [2, 3].into();
+        queue.change(&entry, changed, &choices);
+        assert_eq!(left_out(), [2, 3].into());
     }
 
     #[test]

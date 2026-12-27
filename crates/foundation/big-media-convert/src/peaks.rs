@@ -270,6 +270,7 @@ mod tests {
             sample_rate: 1000,
             channels,
             language: String::new(),
+            title: String::new(),
             seconds,
         }
     }

@@ -51,11 +51,17 @@ impl Marking {
     /// Show the tray for the video at `path`, which `mpv` plays.
     pub(in crate::video::ui) fn open(&mut self, path: &Path, mpv: Option<&MpvBackend>) {
         self.rest();
+        self.tray.root.set_visible(true);
+        let file = big_media_engines::url::path_text(path);
+        self.tray.reel.set_file(Some(file.into_owned()));
+        self.hear(path, mpv);
+    }
+
+    /// Look closer at the sound that `mpv` plays of the video at `path`.
+    pub(in crate::video::ui) fn hear(&self, path: &Path, mpv: Option<&MpvBackend>) {
         let file = big_media_engines::url::path_text(path).into_owned();
         let tracks = mpv.map_or_default(MpvBackend::get_track_list);
         let sound = SoundSource::playing(path, &tracks);
-        self.tray.root.set_visible(true);
-        self.tray.reel.set_file(Some(file.clone()));
         self.tray.closer.set_source(Some(file), sound);
     }
 

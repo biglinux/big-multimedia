@@ -416,6 +416,7 @@ mod tests {
             sample_rate: 44_100,
             channels: 2,
             language: language.into(),
+            title: String::new(),
             seconds: Some(61.0),
         }
     }

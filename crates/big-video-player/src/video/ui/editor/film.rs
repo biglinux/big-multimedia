@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use big_media_convert::{Cut, Fill, Music, VideoSource};
+use big_media_convert::{AudioTrack, Cut, Fill, Music, VideoSource};
 use big_video_converter::{Edited, Edits, Joined, JoinedClip, Shape, changed_size};
 
 use crate::video::ui::video_shell::cutting::marks::{Marks, Outcome};
@@ -31,6 +31,12 @@ impl Clip {
     pub(super) fn name(&self) -> String {
         let name = self.path.file_name().unwrap_or(self.path.as_os_str());
         name.to_string_lossy().into_owned()
+    }
+
+    /// None until its file was read.
+    pub(super) fn sounds(&self) -> Vec<AudioTrack> {
+        let source = self.source.as_ref();
+        source.map_or_default(|source| source.sounds())
     }
 }
 

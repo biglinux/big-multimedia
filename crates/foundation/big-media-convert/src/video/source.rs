@@ -1,6 +1,6 @@
 //! What a video holds, track by track.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use big_media_data::i18n::i18n;
@@ -549,6 +549,13 @@ impl VideoSource {
     #[must_use]
     pub fn sounds(&self) -> Vec<AudioTrack> {
         self.media.tracks()
+    }
+
+    /// The one heard where there is place for one, without those `left_out`.
+    #[must_use]
+    pub fn first_sound(&self, left_out: &BTreeSet<u32>) -> Option<AudioTrack> {
+        let mut sounds = self.sounds().into_iter();
+        sounds.find(|track| !left_out.contains(&track.stream))
     }
 
     /// The subtitles.

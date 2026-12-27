@@ -38,6 +38,7 @@ pub use edits::{
 };
 pub use joined::{Joined, JoinedClip, Shape};
 pub use kept::KeptEdit;
+pub use names::sound_names;
 pub use on_top::{Mark, MarkShape, OnTop, OnTopKind};
 pub use one_video::still;
 pub use pictures::{still_of, thumbnail};

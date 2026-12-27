@@ -125,7 +125,7 @@ impl Editor {
                 file: big_media_engines::url::path_text(&clip.path).into_owned(),
                 left,
                 changed: Changed::by(&edits, source.size()),
-                sound: source.sounds().into_iter().next(),
+                sound: source.first_sound(&edits.left_out),
             });
             let over = all_laid(&edits).into_iter();
             laid.extend(over.map(|(what, name, shown)| LaidSpan {

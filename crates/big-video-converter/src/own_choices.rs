@@ -35,8 +35,8 @@ pub struct OwnChoices {
     pub turn: Option<(Turn, bool)>,
     /// Its black borders go.
     pub is_trimmed: bool,
-    /// Indexes of the sounds and subtitles that stay behind.
-    pub left_out: BTreeSet<u32>,
+    /// Indexes of the sounds and subtitles that stay behind. `None` is as it came.
+    pub left_out: Option<BTreeSet<u32>>,
 }
 
 fn write_id<S: Serializer>(preset: &Option<Rc<Listed>>, to: S) -> Result<S::Ok, S::Error> {
@@ -86,13 +86,23 @@ impl OwnChoices {
         self.turn.unwrap_or(came)
     }
 
+    /// The sounds and subtitles that stay behind of a video that came with
+    /// `edits`.
+    pub fn left_out<'a>(&'a self, edits: Option<&'a Edits>) -> &'a BTreeSet<u32> {
+        static NONE: BTreeSet<u32> = BTreeSet::new();
+        let came = edits.map_or(&NONE, |edits| &edits.left_out);
+        self.left_out.as_ref().unwrap_or(came)
+    }
+
     /// Change `video`, which has the changes it came with. `inside` is its
     /// picture without borders, where it has some.
     pub fn apply(&self, video: &mut VideoEntry, inside: Option<Crop>) {
-        video.clip.left_out.clone_from(&self.left_out);
-        // Each clip of several is turned and cropped by itself.
+        // Each clip of several is changed by itself.
         if video.film.is_some() {
             return;
+        }
+        if let Some(left_out) = &self.left_out {
+            video.clip.left_out.clone_from(left_out);
         }
         if let Some((turn, is_mirrored)) = self.turn {
             (video.clip.turn, video.clip.is_mirrored) = (turn, is_mirrored);

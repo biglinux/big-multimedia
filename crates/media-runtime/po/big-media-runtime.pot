@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:27-0300\n"
+"POT-Creation-Date: 2026-12-27 19:08-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -370,7 +370,7 @@ msgid "Unknown duration"
 msgstr ""
 
 #: crates/big-audio-converter/src/queue.rs
-#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-converter/src/names.rs
 #, rust-format
 msgid "Track {number}"
 msgstr ""
@@ -3436,7 +3436,6 @@ msgstr[1] ""
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-player/src/video/ui/editor/bottom.rs
 #: crates/big-video-player/src/video/ui/editor/music.rs
-#: crates/big-video-player/src/video/ui/editor/saving.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -5964,6 +5963,10 @@ msgid "Finish and Return to the List"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/saving.rs
+msgid "Finish"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/saving.rs
 msgid "Save…"
 msgstr ""
 
@@ -6133,6 +6136,14 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "Improve the Sound"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+msgid "Track Heard"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+msgid "Tracks That Stay"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs

@@ -1,13 +1,13 @@
 //! The options of one video, in a dialog over the queue.
 
 use std::cell::RefCell;
+use std::collections::BTreeSet;
 use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::dialog::Dialog;
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_gtk_kit::tooltip::name_control;
-use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_convert::names::TARGETS;
 use big_media_convert::{
@@ -98,7 +98,7 @@ pub fn show(
     page.header()
         .set_title_widget(Some(&adw::WindowTitle::new(&title, "")));
 
-    let parts = Rc::new(Parts::new(&entry.state(), choices, presets, &choose));
+    let parts = Rc::new(Parts::new(entry, choices, presets, &choose));
     let halves = gtk::Box::builder().spacing(24).homogeneous(true).build();
     halves.append(&parts.picture_half(&dialog, entry, &choose));
     if parts.sounds.is_some() || parts.subtitles.is_some() {
@@ -150,11 +150,12 @@ pub fn show(
 
 impl Parts {
     fn new(
-        state: &EntryState,
+        entry: &QueueEntry,
         choices: &Choices,
         presets: Vec<Rc<Listed>>,
         choose: &Choose,
     ) -> Self {
+        let state = entry.state();
         let is_joined = state.joined.is_some();
         let mut offered = vec![(None, pi18n("preset", "As for all videos"))];
         // One in use may have left the folder since.
@@ -236,8 +237,8 @@ impl Parts {
             limit,
             fitting,
             trim: (trim, trimmed),
-            sounds: sounds(state, choose).filter(|_| !is_joined),
-            subtitles: subtitles(state, choose).filter(|_| !is_joined),
+            sounds: sounds(entry, choose).filter(|_| !is_joined),
+            subtitles: subtitles(entry, choose).filter(|_| !is_joined),
         }
     }
 
@@ -330,6 +331,7 @@ impl Parts {
         self.group.set_description(copied.as_deref());
 
         let own = &state.own;
+        let left_out = own.left_out(state.edits.as_ref());
         self.preset.show(&own.preset, has_picture);
         self.size.show(&own.size, is_encoded);
         self.limit.show(&own.limit, has_picture);
@@ -346,14 +348,14 @@ impl Parts {
         trim.set_subtitle(&borders.unwrap_or_else(|reason| reason));
 
         if let Some(sounds) = &self.sounds {
-            sounds.show(own, |_| match asked.output.sound {
+            sounds.show(left_out, |_| match asked.output.sound {
                 _ if !has_picture => Err(i18n("Only the subtitles are extracted")),
                 Sound::None => Err(i18n("The sound is off for all videos")),
                 Sound::Kept | Sound::Encoded(_) => Ok(()),
             });
         }
         if let (Some(subtitles), Some(source)) = (&self.subtitles, state.source()) {
-            subtitles.show(own, |stream| {
+            subtitles.show(left_out, |stream| {
                 let track = (source.subtitles().iter()).find(|track| track.stream == stream);
                 track.map_or(Ok(()), |track| goes_along(track.is_text(), &asked))
             });
@@ -411,8 +413,14 @@ impl<T: Clone + PartialEq + 'static> Choice<T> {
 }
 
 impl Tracks {
-    /// `tracks`, each with its stream, its name and what tells it apart.
-    fn new(title: &str, tracks: Vec<(u32, String, String)>, choose: &Choose) -> Option<Self> {
+    /// `tracks` of `entry`, each with its stream, its name and what tells it
+    /// apart.
+    fn new(
+        title: &str,
+        tracks: Vec<(u32, String, String)>,
+        entry: &QueueEntry,
+        choose: &Choose,
+    ) -> Option<Self> {
         if tracks.is_empty() {
             return None;
         }
@@ -429,15 +437,18 @@ impl Tracks {
                 .activatable_widget(&check)
                 .build();
             row.add_prefix(&check);
-            let choose = Rc::clone(choose);
+            let (entry, choose) = (entry.clone(), Rc::clone(choose));
             let chosen = check.connect_toggled(move |check| {
-                let goes = check.is_active();
+                let state = entry.state();
+                let mut left_out = state.own.left_out(state.edits.as_ref()).clone();
+                drop(state);
+                if check.is_active() {
+                    left_out.remove(&stream);
+                } else {
+                    left_out.insert(stream);
+                }
                 choose(OwnChange::new(move |own| {
-                    if goes {
-                        own.left_out.remove(&stream);
-                    } else {
-                        own.left_out.insert(stream);
-                    }
+                    own.left_out = Some(left_out.clone());
                 }));
             });
             group.add(&row);
@@ -454,10 +465,10 @@ impl Tracks {
     }
 
     /// Check those that go along. `applies` says why one cannot.
-    fn show(&self, own: &OwnChoices, applies: impl Fn(u32) -> Result<(), String>) {
+    fn show(&self, left_out: &BTreeSet<u32>, applies: impl Fn(u32) -> Result<(), String>) {
         for track in &self.rows {
             let applies = applies(track.stream);
-            let goes = applies.is_ok() && !own.left_out.contains(&track.stream);
+            let goes = applies.is_ok() && !left_out.contains(&track.stream);
             // One that cannot go is not left out by the person.
             track.check.block_signal(&track.chosen);
             track.check.set_active(goes);
@@ -471,32 +482,24 @@ impl Tracks {
     }
 }
 
-fn sounds(state: &EntryState, choose: &Choose) -> Option<Tracks> {
-    let sounds = state.source()?.sounds();
-    let tracks = (1_usize..).zip(sounds).map(|(number, track)| {
-        let codec = media_codec_display_name(&track.codec);
-        let detail = format!("{codec}, {}", names::channels(track.channels));
-        (track.stream, track_name(&track.language, number), detail)
-    });
-    Tracks::new(&i18n("Sounds"), tracks.collect(), choose)
+fn sounds(entry: &QueueEntry, choose: &Choose) -> Option<Tracks> {
+    let sounds = entry.state().source()?.sounds();
+    let named = sounds.iter().zip(names::sound_names(&sounds));
+    let tracks = named.map(|(track, (name, detail))| (track.stream, name, detail));
+    Tracks::new(&i18n("Sounds"), tracks.collect(), entry, choose)
 }
 
-fn subtitles(state: &EntryState, choose: &Choose) -> Option<Tracks> {
+fn subtitles(entry: &QueueEntry, choose: &Choose) -> Option<Tracks> {
+    let state = entry.state();
     let subtitles = state.source()?.subtitles();
     let tracks = (1_usize..).zip(subtitles).map(|(number, track)| {
         let detail = track
             .is_forced
             .then(|| i18n("Only for what is said in another language"));
-        let name = track_name(&track.language, number);
+        let name = language_name(&track.language).unwrap_or_else(|| names::numbered(number));
         (track.stream, name, detail.unwrap_or_default())
     });
-    Tracks::new(&i18n("Subtitles"), tracks.collect(), choose)
-}
-
-/// The language `tag` names, or the place of the track among its kind.
-fn track_name(tag: &str, number: usize) -> String {
-    language_name(tag)
-        .unwrap_or_else(|| i18n("Track {number}").replace("{number}", &number.to_string()))
+    Tracks::new(&i18n("Subtitles"), tracks.collect(), entry, choose)
 }
 
 /// Whether a subtitle has a place in what is `asked`, or why not.

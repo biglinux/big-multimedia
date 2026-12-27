@@ -1,19 +1,20 @@
 //! What can be changed in the sound of one video of the editor.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeSet;
 use std::rc::Rc;
 
 use adw::prelude::*;
 use big_media_components::player_chrome::volume_readout;
 use big_media_components::preference_rows::use_language_decimals;
-use big_media_convert::Noise;
+use big_media_convert::{AudioTrack, Noise};
 use big_media_runtime::audio_effects::{
     bands_text, equalizer_preset_matching, equalizer_preset_names, has_noise_reduction_backend,
     noise_model_choice,
 };
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 use big_relm4_components::input::spin_row;
-use big_video_converter::Edits;
+use big_video_converter::{Edits, sound_names};
 use gtk::glib;
 
 use super::Input;
@@ -26,7 +27,7 @@ use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec, level_list}
 const VOICE_SENSITIVITY: u8 = 3;
 
 /// A change to the sound.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(super) enum SoundAct {
     /// 1 is as it was recorded.
     Volume(f64),
@@ -37,6 +38,8 @@ pub(super) enum SoundAct {
     Equalizer([f64; 10]),
     /// Seconds.
     Delay(f64),
+    /// What stays behind of the sounds and subtitles.
+    LeaveOut(BTreeSet<u32>),
 }
 
 impl SoundAct {
@@ -47,12 +50,13 @@ impl SoundAct {
             Self::Noise(noise) => edits.noise = noise,
             Self::Compressor(intensity) => edits.compressor = intensity,
             Self::Equalizer(gains) => edits.equalizer = (gains != [0.0; 10]).then_some(gains),
+            Self::LeaveOut(streams) => edits.left_out = streams,
             Self::Delay(seconds) => edits.sound_delay = (seconds * 100.0).round() / 100.0,
         }
     }
 
     /// Names what moves on with a slider, all of whose way is one step.
-    pub(super) fn level(self, edits: &Edits) -> Option<&'static str> {
+    pub(super) fn level(&self, edits: &Edits) -> Option<&'static str> {
         match self {
             Self::Volume(_) => Some("volume"),
             Self::Equalizer(_) => Some("equalizer"),
@@ -64,14 +68,23 @@ impl SoundAct {
                 is_level.then_some("noise")
             }),
             Self::Compressor(Some(_)) => edits.compressor.map(|_| "compressor"),
-            Self::StandardVolume(_) | Self::Noise(None) | Self::Compressor(None) => None,
+            Self::StandardVolume(_)
+            | Self::Noise(None)
+            | Self::Compressor(None)
+            | Self::LeaveOut(_) => None,
         }
     }
 }
 
 /// The rows for the sound as `edits` have it, and the one that leads to the
-/// equalizer.
-pub(super) fn build(edits: &Edits, input: &relm4::Sender<Input>) -> (gtk::Box, adw::ActionRow) {
+/// equalizer. Of the `tracks` of a clip that `has_others` beside it, one is
+/// heard.
+pub(super) fn build(
+    edits: &Edits,
+    tracks: &[AudioTrack],
+    has_others: bool,
+    input: &relm4::Sender<Input>,
+) -> (gtk::Box, adw::ActionRow) {
     let volume = level_list([&volume_row(edits.volume, input)]);
     volume.append(&standard_volume_row(edits.standard_volume, input));
     let (noise, voices) = noise_rows(edits.noise, input);
@@ -96,11 +109,75 @@ pub(super) fn build(edits: &Edits, input: &relm4::Sender<Input>) -> (gtk::Box, a
         better.upcast_ref(),
         delay.upcast_ref(),
     ]);
+    if tracks.len() > 1 {
+        let title = if has_others {
+            i18n("Track Heard")
+        } else {
+            i18n("Tracks That Stay")
+        };
+        content.prepend(&track_list(edits, tracks, has_others, input));
+        content.prepend(&heading(&title));
+    }
     (content, equalizer)
 }
 
 fn send(input: &relm4::Sender<Input>, act: SoundAct) {
     let _ = input.send(Input::Sound(act));
+}
+
+/// What stays of `tracks`: one of them where `is_one`, or any.
+fn track_list(
+    edits: &Edits,
+    tracks: &[AudioTrack],
+    is_one: bool,
+    input: &relm4::Sender<Input>,
+) -> gtk::ListBox {
+    let list = boxed_list(&[]);
+    let streams: Rc<[u32]> = tracks.iter().map(|track| track.stream).collect();
+    let heard = streams
+        .iter()
+        .find(|stream| !edits.left_out.contains(stream));
+    let left_out = Rc::new(RefCell::new(edits.left_out.clone()));
+    let mut first: Option<gtk::CheckButton> = None;
+    for (&stream, (name, detail)) in streams.iter().zip(sound_names(tracks)) {
+        let check = gtk::CheckButton::builder()
+            .active(if is_one {
+                heard == Some(&stream)
+            } else {
+                !edits.left_out.contains(&stream)
+            })
+            .valign(gtk::Align::Center)
+            .build();
+        if is_one {
+            check.set_group(first.as_ref());
+            first.get_or_insert_with(|| check.clone());
+        }
+        let row = adw::ActionRow::builder()
+            .use_markup(false)
+            .title(&name)
+            .title_lines(2)
+            .subtitle(&detail)
+            .activatable_widget(&check)
+            .build();
+        row.add_prefix(&check);
+        let (input, streams, left_out) = (input.clone(), Rc::clone(&streams), Rc::clone(&left_out));
+        check.connect_toggled(move |check| {
+            let mut left_out = left_out.borrow_mut();
+            match (is_one, check.is_active()) {
+                // The one chosen in its place tells.
+                (true, false) => return,
+                (true, true) => left_out.extend(&*streams),
+                (false, false) => _ = left_out.insert(stream),
+                (false, true) => {}
+            }
+            if check.is_active() {
+                left_out.remove(&stream);
+            }
+            send(&input, SoundAct::LeaveOut(left_out.clone()));
+        });
+        list.append(&row);
+    }
+    list
 }
 
 fn volume_row(volume: f64, input: &relm4::Sender<Input>) -> LevelRow {

@@ -2156,7 +2156,7 @@ mod tests {
         assert_eq!(checks.len(), 2, "one for each sound");
         checks[1].set_active(false);
         wait(&window, "sound", |_| {
-            !entries[0].state().own.left_out.is_empty()
+            entries[0].state().own.left_out.is_some()
         });
         press("Done");
         wait(&window, "closing", |_| root.visible_dialog().is_none());

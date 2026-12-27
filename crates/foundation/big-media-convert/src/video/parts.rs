@@ -126,8 +126,7 @@ impl<'a> Shown<'a> {
 
     /// The first sound of it that was not left out, the one a film has.
     pub(super) fn sound(&self) -> Option<AudioTrack> {
-        let mut sounds = self.source.sounds().into_iter();
-        sounds.find(|track| !self.clip.left_out.contains(&track.stream))
+        self.source.first_sound(&self.clip.left_out)
     }
 
     /// The same clip with nothing but `parts` of it.

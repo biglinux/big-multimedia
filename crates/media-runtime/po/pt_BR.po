@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:27-0300\n"
+"POT-Creation-Date: 2026-12-27 19:08-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -376,7 +376,7 @@ msgid "Unknown duration"
 msgstr "Duração desconhecida"
 
 #: crates/big-audio-converter/src/queue.rs
-#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-converter/src/names.rs
 #, rust-format
 msgid "Track {number}"
 msgstr "Faixa {number}"
@@ -3595,7 +3595,6 @@ msgstr[1] ""
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-player/src/video/ui/editor/bottom.rs
 #: crates/big-video-player/src/video/ui/editor/music.rs
-#: crates/big-video-player/src/video/ui/editor/saving.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -6232,6 +6231,10 @@ msgid "Finish and Return to the List"
 msgstr "Concluir e voltar à lista"
 
 #: crates/big-video-player/src/video/ui/editor/saving.rs
+msgid "Finish"
+msgstr "Concluir"
+
+#: crates/big-video-player/src/video/ui/editor/saving.rs
 msgid "Save…"
 msgstr "Salvar…"
 
@@ -6402,6 +6405,14 @@ msgstr "Aparece só no vídeo novo"
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "Improve the Sound"
 msgstr "Melhorar o som"
+
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+msgid "Track Heard"
+msgstr "Faixa ouvida"
+
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+msgid "Tracks That Stay"
+msgstr "Faixas que ficam"
 
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "The same volume in all videos"

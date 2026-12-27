@@ -1,10 +1,11 @@
 //! What formats, codecs and sizes are called on screen.
 
+use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_convert::names::Target;
 use big_media_convert::{
-    Fitting, FrameRate, PictureCodec, Quality, SoundCodec, Speed, VideoFormat,
+    AudioTrack, Fitting, FrameRate, PictureCodec, Quality, SoundCodec, Speed, VideoFormat,
 };
-use big_media_data::i18n::{i18n, ni18n};
+use big_media_data::i18n::{i18n, language_name, ni18n};
 use big_media_widgets::time::duration_hm;
 use big_relm4_components::text::file_size;
 
@@ -58,6 +59,27 @@ pub fn channels(count: u32) -> String {
         _ => ni18n("{count} channel", "{count} channels", u64::from(count))
             .replace("{count}", &count.to_string()),
     }
+}
+
+/// What `sounds` are called, and what more tells one from the others.
+#[must_use]
+pub fn sound_names(sounds: &[AudioTrack]) -> Vec<(String, String)> {
+    let named = |(number, track): (usize, &AudioTrack)| {
+        let language = language_name(&track.language);
+        let codec = media_codec_display_name(&track.codec);
+        let kind = format!("{codec}, {}", channels(track.channels));
+        match (track.title.trim(), language) {
+            ("", language) => (language.unwrap_or_else(|| numbered(number)), kind),
+            (title, None) => (title.to_owned(), kind),
+            (title, Some(language)) => (title.to_owned(), format!("{language}, {kind}")),
+        }
+    };
+    (1..).zip(sounds).map(named).collect()
+}
+
+/// A track that says nothing of itself, by its place among its kind.
+pub fn numbered(number: usize) -> String {
+    i18n("Track {number}").replace("{number}", &number.to_string())
 }
 
 pub fn quality(quality: Quality) -> String {

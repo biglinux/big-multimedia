@@ -6,7 +6,7 @@ use std::sync::Arc;
 use adw::prelude::*;
 use big_converter_ui::PauseCard;
 use big_gtk_kit::tooltip::icon_button;
-use big_media_convert::{Brightness, Effects, Look, Music};
+use big_media_convert::{AudioTrack, Brightness, Effects, Look, Music};
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 use big_media_widgets::time::playback_time;
 use big_video_converter::{Edits, Shape};
@@ -59,6 +59,11 @@ impl Tool {
         Self::Sound,
         Self::Pauses,
     ];
+
+    /// Whether other clips may have what it changes in one.
+    fn is_for_all(self) -> bool {
+        matches!(self, Self::Colors | Self::Effects | Self::Sound)
+    }
 
     fn title(self) -> String {
         match self {
@@ -175,6 +180,13 @@ pub(super) struct OpenTool {
     in_all: Option<gtk::Button>,
 }
 
+impl OpenTool {
+    /// Whether its rows are those for a clip that `has_others` beside it.
+    pub(super) fn is_made_for(&self, has_others: bool) -> bool {
+        !self.tool.is_for_all() || self.in_all.is_some() == has_others
+    }
+}
+
 /// What a tool starts from.
 pub(super) struct Shown<'video> {
     pub(super) mpv: &'video Arc<MpvBackend>,
@@ -183,6 +195,8 @@ pub(super) struct Shown<'video> {
     /// The picture as it is now, for the looks to be shown on.
     pub(super) still: Option<gdk::Paintable>,
     pub(super) is_photo: bool,
+    /// Its sounds.
+    pub(super) tracks: Vec<AudioTrack>,
     /// The video is made of more than this clip.
     pub(super) has_others: bool,
 }
@@ -396,8 +410,8 @@ impl Side {
         }
     }
 
-    /// Say what is changed.
-    pub(super) fn show(&self, edits: &Edits, seen: Option<Seen>) {
+    /// Say what is changed; `is_silenced` where one of its sounds stays behind.
+    pub(super) fn show(&self, edits: &Edits, seen: Option<Seen>, is_silenced: bool) {
         self.tools.set_sensitive(seen.is_some());
         self.laid.0.set_sensitive(seen.is_some());
         let (mirror, mirrored) = &self.mirror;
@@ -405,7 +419,9 @@ impl Side {
         mirror.set_active(edits.is_mirrored);
         mirror.unblock_signal(mirrored);
         for (tool, row) in self.rows.iter().filter(|(tool, _)| *tool != Tool::Pauses) {
-            row.set_subtitle(&tool.changed(edits, seen).unwrap_or_default());
+            let other = (*tool == Tool::Sound && is_silenced).then(|| i18n("Changed"));
+            let changed = tool.changed(edits, seen).or(other);
+            row.set_subtitle(&changed.unwrap_or_default());
         }
         if let Some(row) = self.open.as_ref().and_then(|open| open.equalizer.as_ref()) {
             row.set_subtitle(&equalizer_text(edits));
@@ -491,7 +507,8 @@ impl Side {
                 content
             }
             Tool::Sound => {
-                let (content, equalizer) = sound_pane::build(shown.edits, &self.input);
+                let (content, equalizer) =
+                    sound_pane::build(shown.edits, &shown.tracks, shown.has_others, &self.input);
                 open.equalizer = Some(equalizer);
                 content
             }
@@ -507,7 +524,7 @@ impl Side {
                 content
             }
         };
-        if shown.has_others && matches!(tool, Tool::Colors | Tool::Effects | Tool::Sound) {
+        if shown.has_others && tool.is_for_all() {
             let in_all = in_all_button(tool, &self.input);
             foot.push(in_all.clone().upcast());
             open.in_all = Some(in_all);

@@ -151,6 +151,8 @@ reel > edge.held {
 windowtitle.two-lines {
   margin-top: 0;
   margin-bottom: 0;
+  /* The second line comes with the first change: the picture stays in place. */
+  min-height: 2.6em;
 }
 .picture-stage {
   padding: 8px;

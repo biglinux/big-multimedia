@@ -367,6 +367,8 @@ struct Editor {
     /// Stops looking for black borders.
     looking: Option<Arc<Cancel>>,
     pauses: Finder,
+    /// The stream heard of the open clip, -1 for none, once it was chosen.
+    heard_track: Option<i64>,
     equalizer: glib::WeakRef<gtk::Window>,
     settling: OnceTimer,
     resting: OnceTimer,
@@ -482,6 +484,7 @@ impl Component for Editor {
             borderless: None,
             looking: None,
             pauses: Finder::default(),
+            heard_track: None,
             equalizer: glib::WeakRef::new(),
             settling: OnceTimer::new(),
             resting: OnceTimer::new(),
@@ -700,9 +703,9 @@ impl Editor {
         let duration = if is_known { duration } else { 0.0 };
         self.marking.marks = self.film.take_marks(duration);
         self.is_loaded = true;
-        if duration > 0.0 {
-            let sound = SoundSource::playing(&self.film.open().path, &tracks);
-            self.pauses.turn_to(sound);
+        self.heard_track = None;
+        if !self.choose_track(mpv) {
+            self.turn_to_track(mpv);
         }
         self.show_song();
         self.show_film();
@@ -712,6 +715,39 @@ impl Editor {
             self.choose_laid(laid);
         }
         self.show_steps();
+    }
+
+    /// Play the first sound of the open clip that stays. Returns whether it is
+    /// not the one before.
+    fn choose_track(&mut self, mpv: &MpvBackend) -> bool {
+        let Some(source) = self.film.open().source.as_ref() else {
+            return false;
+        };
+        let left_out = self.marking.marks.edits().left_out;
+        let track = source.first_sound(&left_out);
+        let stream = track.map_or(-1, |track| i64::from(track.stream));
+        if self.heard_track == Some(stream) {
+            return false;
+        }
+        self.heard_track = Some(stream);
+        match u32::try_from(stream) {
+            Ok(stream) => _ = mpv.select_audio_stream(stream),
+            Err(_) => mpv.set_audio_track(-1),
+        }
+        self.turn_to_track(mpv);
+        true
+    }
+
+    /// Look for pauses in the sound that plays, and look closer at it.
+    fn turn_to_track(&mut self, mpv: &MpvBackend) {
+        let path = &self.film.open().path;
+        if self.marking.marks.duration() > 0.0 {
+            let sound = SoundSource::playing(path, &mpv.get_track_list());
+            self.pauses.turn_to(sound);
+        }
+        if self.marking.is_open() {
+            self.marking.hear(path, Some(mpv));
+        }
     }
 
     fn ended(&mut self, reason: EndReason, mpv: &MpvBackend) {
@@ -830,6 +866,7 @@ impl Editor {
             edits: &self.marking.marks.edits(),
             still: video_still(self.screen.stack.overlay(), TILE_STILL),
             is_photo: self.photo.is_some(),
+            tracks: self.film.open().sounds(),
             has_others: self.film.len() > 1,
         };
         self.side.use_tool(tool, &shown);
@@ -1111,8 +1148,15 @@ impl Editor {
             };
         }
         self.picture.show(shown, &mpv);
+        if self.is_loaded && self.choose_track(&mpv) {
+            self.show_pauses();
+        }
         self.show_strip();
-        self.side.show(&edits, seen);
+        let tracks = self.film.open().sounds();
+        let is_silenced = tracks
+            .iter()
+            .any(|track| edits.left_out.contains(&track.stream));
+        self.side.show(&edits, seen, is_silenced);
         self.side.show_in_all(&edits, |change| {
             self.film.is_in_all(&self.marking.marks, change)
         });
@@ -1727,6 +1771,84 @@ mod tests {
         }
         assert_eq!(edits(), Edits::NONE);
         wait("the sound as it was", || !goes_through(PREVIEW_VOLUME));
+        goes_with_all_it_has(window, &over, mpv);
+    }
+
+    /// Any of the sounds of a video goes to the new file, and one of those of a
+    /// clip in a film; the first is heard.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn the_tracks_of_a_video_are_chosen() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [path, other] = ["talk.mkv", "other.mkv"].map(|name| folder.path().join(name));
+        video(&other);
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-i"])
+            .arg(&other)
+            .args(["-f", "lavfi", "-i", "sine=d=2"])
+            .args(["-f", "lavfi", "-i", "sine=f=900:d=2"])
+            .args(["-map", "0", "-map", "1", "-map", "2", "-c:v", "copy"])
+            .args(["-metadata:s:a:0", "title=Microphone"])
+            .args(["-metadata:s:a:0", "language=eng", "-c:a", "flac"])
+            // Players begin with this one.
+            .args(["-disposition:a:0", "0", "-disposition:a:1", "default"])
+            .arg(&path)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+        Settings::for_video().put_string(keys::AUDIO_OUTPUT, "null");
+        let (window, taken, over) = edit(path);
+        let left_out = || taken.borrow().edits.left_out.clone();
+        let mpv = window.model().mpv().expect("mpv");
+        let heard = || {
+            let tracks = mpv.get_track_list();
+            let mut sounds = tracks.iter().filter(|track| track.track_type == "audio");
+            sounds.position(|track| track.selected)
+        };
+        wait("the first track", || heard() == Some(0));
+
+        window.emit(Input::Use(Tool::Sound));
+        wait("the tool", || window.model().side.open().is_some());
+        let row = |title: &str| {
+            let side = window.model().side.root.clone();
+            let mut rows =
+                descendants(&side).filter_map(|row| row.downcast::<adw::ActionRow>().ok());
+            rows.find(|row| row.title() == title)
+        };
+        let press = |title: &str| {
+            let row = row(title).expect("a track");
+            adw::prelude::ActionRowExt::activate(&row);
+        };
+        wait("the tracks", || row("Microphone").is_some());
+        let first = row("Microphone").expect("the first track");
+        let subtitle = first.subtitle().unwrap_or_default();
+        assert!(subtitle.starts_with("English, "), "{subtitle}");
+        drop(first);
+        press("Microphone");
+        wait("the other track", || heard() == Some(1));
+        wait("the list", || left_out() == [1].into());
+        press("Track 2");
+        wait("silence", || heard().is_none());
+        wait("neither", || left_out() == [1, 2].into());
+        for _ in 0..2 {
+            window.emit(Input::Undo);
+        }
+        wait("both tracks", || {
+            left_out().is_empty() && heard() == Some(0)
+        });
+
+        window.emit(Input::Add(vec![other]));
+        wait("a film", || taken.borrow().joined.is_some());
+        wait("the tool of a film", || {
+            let model = window.model();
+            model.side.open().is_some_and(|open| open.is_made_for(true))
+        });
+        press("Track 2");
+        wait("only the second", || left_out() == [1].into());
+        wait("the second", || heard() == Some(1));
+        press("Microphone");
+        wait("only the first", || left_out() == [2].into());
+        wait("the first", || heard() == Some(0));
         goes_with_all_it_has(window, &over, mpv);
     }
 

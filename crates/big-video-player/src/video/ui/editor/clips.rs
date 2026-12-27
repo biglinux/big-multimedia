@@ -118,7 +118,7 @@ impl Editor {
 
     /// Have mpv load the open clip.
     pub(super) fn load_clip(&mut self) {
-        self.side.show(&Edits::NONE, None);
+        self.side.show(&Edits::NONE, None, false);
         if let Some(mpv) = self.mpv() {
             self.picture.clear(&mpv);
             if let Some(start) = self.screen.start.take() {
@@ -607,7 +607,13 @@ impl Editor {
     pub(super) fn arranged(&mut self) {
         self.show_song();
         self.show_film();
-        self.show_edits();
+        let has_others = self.film.len() > 1;
+        let open = self.side.open();
+        let is_other_tool = open.is_some_and(|open| !open.is_made_for(has_others));
+        match self.mpv().filter(|_| is_other_tool && self.is_loaded) {
+            Some(mpv) => self.show_other_edits(&mpv),
+            None => self.show_edits(),
+        }
         self.show_steps();
     }
 
@@ -692,6 +698,11 @@ impl Editor {
                 self.begin(&mpv);
             }
             self.show_edits();
+        } else if self.is_loaded && id == self.film.open().id && self.heard_track.is_none() {
+            // Only its file tells which sounds there are to choose from.
+            if let Some(mpv) = self.mpv() {
+                self.show_other_edits(&mpv);
+            }
         }
         self.show_film();
         self.show_steps();

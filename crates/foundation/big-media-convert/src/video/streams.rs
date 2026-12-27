@@ -293,6 +293,7 @@ fn made_sound(chosen: SoundEncoding, common: Channels) -> (AudioTrack, SoundAs) 
         sample_rate: FILM_SOUND_RATE,
         channels: channels as u32,
         language: String::new(),
+        title: String::new(),
         seconds: None,
     };
     let sound = SoundEncoding {

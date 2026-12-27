@@ -1,5 +1,6 @@
 //! What a person changed in a video outside the list, before it came or since.
 
+use std::collections::BTreeSet;
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -190,6 +191,10 @@ pub struct Edits {
     /// Level in dB wanted at each band, in the place of the converter's own
     /// equalizer.
     pub equalizer: Option<[f64; EQ_BAND_COUNT]>,
+    /// Indexes of the sounds and subtitles that stay behind. Of the sounds of a
+    /// clip in a film, the first of the others is heard.
+    #[serde(default)]
+    pub left_out: BTreeSet<u32>,
     /// The parts to keep, joined. Empty keeps all of it.
     pub cuts: Vec<Cut>,
     /// The words over its picture; the last ones are above the others.
@@ -217,6 +222,7 @@ impl Edits {
         standard_volume: false,
         volume: 1.0,
         equalizer: None,
+        left_out: BTreeSet::new(),
         cuts: Vec::new(),
         titles: Vec::new(),
         covers: Vec::new(),
@@ -245,6 +251,7 @@ impl Edits {
         clip.brightness = self.brightness;
         clip.look = self.look.clone();
         clip.sound_delay = self.sound_delay;
+        clip.left_out.clone_from(&self.left_out);
         clip.cuts.clone_from(&self.cuts);
         clip.covers.clone_from(&self.covers);
     }
@@ -397,6 +404,7 @@ mod tests {
             "noise",
             "compressor",
             "standard_volume",
+            "left_out",
         ] {
             fields.remove(later).expect("a field");
         }

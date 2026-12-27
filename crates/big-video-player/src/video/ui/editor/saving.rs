@@ -100,7 +100,7 @@ impl Editor {
         self.root.action_set_enabled("win.save", is_whole);
         let (long, short) = match self.news.saving {
             Saving::No if self.goes_to_list() => {
-                (i18n("Finish and Return to the List"), i18n("Done"))
+                (i18n("Finish and Return to the List"), i18n("Finish"))
             }
             Saving::No => (i18n("Save New Video…"), i18n("Save…")),
             Saving::Running(part) => {

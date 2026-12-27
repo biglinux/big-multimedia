@@ -255,6 +255,7 @@ pub(crate) struct Stream {
     pub(crate) bitrate: Option<f64>,
     /// The tag as the file has it, empty for none.
     language: String,
+    title: String,
     duration: Option<f64>,
 }
 
@@ -271,6 +272,8 @@ pub struct AudioTrack {
     pub channels: u32,
     /// The language its tag names, as the file writes it; often empty.
     pub language: String,
+    /// What the file calls it; often empty.
+    pub title: String,
     /// In seconds; `None` when the file does not say.
     pub seconds: Option<f64>,
 }
@@ -317,6 +320,10 @@ impl Stream {
                 .unwrap_or_default()
                 .to_owned()
         };
+        let named = |tag| {
+            let name = stream.pointer(tag).and_then(Value::as_str);
+            name.unwrap_or_default().to_owned()
+        };
         let cover = stream
             .pointer("/disposition/attached_pic")
             .and_then(Value::as_i64)
@@ -352,11 +359,8 @@ impl Stream {
             bitrate: number(stream, "bit_rate")
                 .or(told)
                 .filter(|&bits: &f64| bits.is_finite() && bits > 0.0),
-            language: stream
-                .pointer("/tags/language")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned(),
+            language: named("/tags/language"),
+            title: named("/tags/title"),
             duration: seconds(stream, "duration").filter(|&seconds| seconds > 0.0),
         })
     }
@@ -419,6 +423,7 @@ impl Media {
                 sample_rate: stream.rate,
                 channels: stream.channels,
                 language: stream.language.clone(),
+                title: stream.title.clone(),
                 seconds: stream.duration.or(self.duration),
             })
             .collect()
