@@ -6,15 +6,9 @@ use std::sync::Arc;
 use adw::prelude::*;
 use big_converter_ui::PauseCard;
 use big_gtk_kit::tooltip::icon_button;
-use big_media_components::player_chrome::volume_readout;
-use big_media_components::preference_rows::use_language_decimals;
-use big_media_convert::{Brightness, Look, Music};
-use big_media_runtime::audio_effects::{
-    bands_text, equalizer_preset_matching, equalizer_preset_names,
-};
+use big_media_convert::{Brightness, Effects, Look, Music};
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 use big_media_widgets::time::playback_time;
-use big_relm4_components::input::spin_row;
 use big_video_converter::{Edits, Shape};
 use gtk::gdk;
 
@@ -29,11 +23,11 @@ use super::on_top::{OnTopAct, OnTopPane};
 use super::pauses::Finder;
 use super::put_on_menu;
 use super::shapes::ShapeButton;
+use super::sound_pane::{self, equalizer_text};
 use super::titles::{TitleAct, TitlePane};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::video::ui::filters::convertible_groups;
-use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec, level_list};
 use crate::video::ui::media_adjust::{
     VideoTransformState, build_hdr_section, build_picture_section,
 };
@@ -95,7 +89,7 @@ impl Tool {
             }
             Self::Effects => look.is_steady || !look.effects.is_empty(),
             Self::Sound => {
-                edits.equalizer.is_some() || edits.sound_delay != 0.0 || edits.volume != 1.0
+                edits.sound_over(&Effects::NONE) != Effects::NONE || edits.sound_delay != 0.0
             }
             // Told by the search for them.
             Self::Pauses => return None,
@@ -120,6 +114,9 @@ impl Tool {
             }
             Self::Sound if !is_photo => {
                 to.volume = from.volume;
+                to.standard_volume = from.standard_volume;
+                to.noise = from.noise;
+                to.compressor = from.compressor;
                 to.equalizer = from.equalizer;
             }
             Self::Sound | Self::Crop | Self::Pauses => {}
@@ -498,21 +495,9 @@ impl Side {
                 content
             }
             Tool::Sound => {
-                let equalizer = BigNavigationRow::new(
-                    BigNavigationRowSpec::new(i18n("Equalizer"))
-                        .subtitle(equalizer_text(shown.edits)),
-                );
-                let equalizer = equalizer.root().clone();
-                equalizer.connect_activated({
-                    let input = self.input.clone();
-                    move |_| _ = input.send(Input::ChooseEqualizer)
-                });
-                let delay = delay_row(shown.edits.sound_delay, &self.input);
-                let volume = volume_row(shown.edits.volume, &self.input);
-                let volume = level_list([&volume]);
-                let list = boxed_list(&[equalizer.upcast_ref(), delay.upcast_ref()]);
+                let (content, equalizer) = sound_pane::build(shown.edits, &self.input);
                 open.equalizer = Some(equalizer);
-                column(&[volume.upcast_ref(), list.upcast_ref()])
+                content
             }
             Tool::Pauses => {
                 let card = PauseCard::new({
@@ -648,44 +633,6 @@ fn steady_group(edits: &Edits, input: &relm4::Sender<Input>) -> gtk::ListBox {
     let input = input.clone();
     steady.connect_active_notify(move |steady| _ = input.send(Input::Steady(steady.is_active())));
     boxed_list(&[steady.upcast_ref()])
-}
-
-fn volume_row(volume: f64, input: &relm4::Sender<Input>) -> LevelRow {
-    let row = LevelRow::new(LevelSpec {
-        title: i18n("Volume"),
-        subtitle: None,
-        range: (0.0, 200.0, 5.0),
-        normal: 100.0,
-        initial: volume * 100.0,
-        value_text: |percent| volume_readout(percent, false),
-    });
-    let input = input.clone();
-    row.adjustment.connect_value_changed(move |percent| {
-        let _ = input.send(Input::Volume(percent.value().round() / 100.0));
-    });
-    row
-}
-
-fn delay_row(seconds: f64, input: &relm4::Sender<Input>) -> adw::SpinRow {
-    let delay = spin_row::with_range(-10.0, 10.0, 0.05);
-    delay.set_title(&i18n("Sound delay"));
-    delay.set_subtitle(&i18n("In seconds; less than 0 makes it earlier"));
-    use_language_decimals(&delay);
-    delay.set_value(seconds);
-    undo_from_number(&delay, input);
-    let input = input.clone();
-    delay.connect_value_notify(move |delay| _ = input.send(Input::SoundDelay(delay.value())));
-    delay
-}
-
-/// The equalizer's profile, or that it is the person's own.
-fn equalizer_text(edits: &Edits) -> String {
-    let Some(gains) = &edits.equalizer else {
-        return String::new();
-    };
-    let preset = equalizer_preset_matching(&bands_text(gains))
-        .and_then(|index| equalizer_preset_names().get(index).copied());
-    preset.map_or_else(|| i18n("Custom"), i18n)
 }
 
 /// A row of choices, one of which is made, called `title` for who hears it.

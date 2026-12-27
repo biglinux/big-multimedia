@@ -121,6 +121,7 @@ crates/big-video-player/src/video/ui/editor/saving.rs
 crates/big-video-player/src/video/ui/editor/shapes.rs
 crates/big-video-player/src/video/ui/editor/shown_times.rs
 crates/big-video-player/src/video/ui/editor/side.rs
+crates/big-video-player/src/video/ui/editor/sound_pane.rs
 crates/big-video-player/src/video/ui/editor/start_page.rs
 crates/big-video-player/src/video/ui/editor/starting.rs
 crates/big-video-player/src/video/ui/editor/tiles.rs

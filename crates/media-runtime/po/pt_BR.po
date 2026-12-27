@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 17:37-0300\n"
+"POT-Creation-Date: 2026-12-27 17:58-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -234,7 +234,7 @@ msgstr "Acima de 100%, o som pode distorcer. O volume padrão evita isso."
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
@@ -252,6 +252,8 @@ msgstr "Velocidade"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise"
@@ -304,7 +306,7 @@ msgstr "Ouvir com ou sem os ajustes"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/response_curve.rs
@@ -750,6 +752,7 @@ msgstr ""
 "específica."
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "Standard Volume"
 msgstr "Volume padrão"
 
@@ -3150,7 +3153,7 @@ msgstr "Tirar tudo da lista"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
@@ -3752,6 +3755,7 @@ msgid "Silence Low Sounds"
 msgstr "Cortar sons baixos"
 
 #: crates/big-video-converter/src/pages/effects.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "Intensidade"
@@ -3824,6 +3828,7 @@ msgid "Remove Background Noise"
 msgstr "Remover ruído de fundo"
 
 #: crates/big-video-converter/src/pages/effects.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
@@ -3847,6 +3852,7 @@ msgstr ""
 "agressivamente o ruído é removido."
 
 #: crates/big-video-converter/src/pages/effects.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/foundation/big-media-convert/src/pauses.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
@@ -5669,6 +5675,18 @@ msgstr "Lendo os arquivos adicionados…"
 msgid "Changes saved"
 msgstr "Alterações guardadas"
 
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Even Volume"
+msgstr "Volume uniforme"
+
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mute When No One Speaks"
+msgstr "Silenciar sem voz"
+
 #: crates/big-video-player/src/video/ui/editor/bottom.rs
 #, rust-format
 msgid "Parts of {name}"
@@ -6369,12 +6387,28 @@ msgstr "Estabilizar a imagem"
 msgid "Shows only in the new video"
 msgstr "Aparece só no vídeo novo"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+msgid "Improve the Sound"
+msgstr "Melhorar o som"
+
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+msgid "The same volume in all videos"
+msgstr "O mesmo volume em todos os vídeos"
+
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+msgid "Cleans wind, fans and hiss"
+msgstr "Limpa vento, ventilador e chiado"
+
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+msgid "Quiet speech is easier to hear"
+msgstr "Fala baixa mais fácil de ouvir"
+
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Sound delay"
 msgstr "Atraso do som"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "In seconds; less than 0 makes it earlier"
 msgstr "Em segundos; menos que 0 adianta o som"
 
@@ -9976,10 +10010,6 @@ msgid "Cleans the voice better"
 msgstr "Limpa melhor a voz"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mute When No One Speaks"
-msgstr "Silenciar sem voz"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
@@ -10861,10 +10891,6 @@ msgstr "Sombra de ícones e texto"
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Helps read the controls over bright scenes"
 msgstr "Ajuda a ler os controles sobre cenas claras"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Volume"
-msgstr "Volume uniforme"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Brings quiet speech and loud scenes to a similar volume"

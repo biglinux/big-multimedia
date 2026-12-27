@@ -38,7 +38,11 @@ pub(super) struct VfFilterSpec {
 /// An expander turned on and off by its switch. libadwaita names the switch
 /// after the expander, which without a name of its own reads out every row
 /// inside it once open.
-pub(super) fn filter_expander(title: &str, subtitle: &str, enabled: bool) -> adw::ExpanderRow {
+pub(in crate::video::ui) fn filter_expander(
+    title: &str,
+    subtitle: &str,
+    enabled: bool,
+) -> adw::ExpanderRow {
     let expander = adw::ExpanderRow::builder()
         .title(title)
         .subtitle(subtitle)
@@ -54,7 +58,7 @@ pub(super) fn filter_expander(title: &str, subtitle: &str, enabled: bool) -> adw
 
 /// Room after a switch row's switch for the arrow an expander row draws
 /// there, so the switches of a list mixing both stand in one column.
-pub(super) fn align_with_expanders(row: &adw::SwitchRow) {
+pub(in crate::video::ui) fn align_with_expanders(row: &adw::SwitchRow) {
     row.add_suffix(
         &gtk::Box::builder()
             .width_request(EXPANDER_ARROW_ROOM)

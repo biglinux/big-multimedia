@@ -21,6 +21,7 @@ pub(crate) use groups_shader::{
     sharpen_at,
 };
 pub(crate) use groups_vf::{effect_entry, picture_effect};
+pub(super) use vf_row::{align_with_expanders, filter_expander};
 
 use std::sync::Arc;
 

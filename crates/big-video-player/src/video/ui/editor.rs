@@ -35,6 +35,7 @@ mod shapes;
 mod shown_times;
 mod side;
 mod sides;
+mod sound_pane;
 mod start_page;
 mod starting;
 mod taken;
@@ -81,6 +82,7 @@ use self::photo_clock::PhotoClock;
 use self::picture::Picture;
 use self::playing_on_top::Playing;
 use self::side::{Shown, Side, Tool};
+use self::sound_pane::SoundAct;
 use self::start_page::StartPage;
 use self::titles::TitleAct;
 use crate::i18n::i18n;
@@ -232,10 +234,7 @@ enum Input {
     Compare(bool),
     Steady(bool),
     ChooseEqualizer,
-    Equalizer([f64; 10]),
-    SoundDelay(f64),
-    /// 1 is as it was recorded.
-    Volume(f64),
+    Sound(SoundAct),
     /// Have what the tool changed here in the other clips too.
     UseInAll(Tool),
 
@@ -847,11 +846,9 @@ impl Editor {
             Input::Steady(is_steady) => {
                 marks.edit(None, |edits| edits.look.is_steady = is_steady);
             }
-            Input::SoundDelay(seconds) => marks.edit(Some("delay"), |edits| {
-                edits.sound_delay = (seconds * 100.0).round() / 100.0;
-            }),
-            Input::Volume(volume) => {
-                marks.edit(Some("volume"), |edits| edits.volume = volume);
+            Input::Sound(act) => {
+                let level = act.level(&marks.edits());
+                marks.edit(level, |edits| act.apply(edits));
             }
             Input::UseInAll(tool) => {
                 let edits = marks.edits();
@@ -861,9 +858,6 @@ impl Editor {
                     });
                 self.show_film();
             }
-            Input::Equalizer(gains) => marks.edit(Some("equalizer"), |edits| {
-                edits.equalizer = (gains != [0.0; 10]).then_some(gains);
-            }),
             Input::Clear => {
                 marks.clear();
                 if !self.is_film() {
@@ -899,7 +893,7 @@ impl Editor {
     fn choose_equalizer(&self, gains: [f64; 10]) {
         let input = self.input.clone();
         let window = present_equalizer(&self.root, gains, move |gains| {
-            let _ = input.send(Input::Equalizer(gains));
+            let _ = input.send(Input::Sound(SoundAct::Equalizer(gains)));
         });
         if let Some(window) = window {
             self.equalizer.set(Some(&window));
@@ -1084,9 +1078,15 @@ impl Editor {
         if self.is_plain {
             shown.look = Look::NONE;
             shown.brightness = Brightness::AsWritten;
-            shown.sound_delay = 0.0;
-            shown.volume = 1.0;
-            shown.equalizer = None;
+            shown = Edits {
+                sound_delay: 0.0,
+                volume: 1.0,
+                standard_volume: false,
+                noise: None,
+                compressor: None,
+                equalizer: None,
+                ..shown
+            };
         }
         self.picture.show(shown, &mpv);
         self.side.show(&edits, seen);
@@ -1418,7 +1418,7 @@ mod tests {
 
     use big_converter_ui::PauseStage;
     use big_gtk_kit::widget_tree::descendants;
-    use big_media_convert::Turn;
+    use big_media_convert::{PREVIEW_VOLUME, Turn};
     use big_video_converter::{Begun, Mark, MarkShape, OnTopKind};
     use relm4::{ComponentController, Controller};
     use serde_json::json;
@@ -1623,6 +1623,72 @@ mod tests {
         window.emit(Input::Redo);
         wait("redoing", || taken.borrow().edits.turn == Turn::Right);
 
+        goes_with_all_it_has(window, &over, mpv);
+    }
+
+    /// Each choice reaches the list and what is heard, and the way of a slider
+    /// is one step.
+    #[test]
+    #[ignore = "requires an isolated GTK session, dpdfnet-native and alsa-utils"]
+    fn the_sound_is_made_better() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("words.mkv");
+        speech(&path);
+        let (window, taken, over) = edit(path);
+        let edits = || taken.borrow().edits.clone();
+        window.emit(Input::Use(Tool::Sound));
+        let is_open = || window.model().side.open().is_some();
+        wait("the tool", is_open);
+
+        let row = |title: &str| {
+            let side = window.model().side.root.clone();
+            let mut rows =
+                descendants(&side).filter_map(|row| row.downcast::<adw::PreferencesRow>().ok());
+            rows.find(|row| row.title() == title).expect("a row")
+        };
+        let turn = |title: &str, is_on: bool| match row(title).downcast::<adw::ExpanderRow>() {
+            Ok(row) => row.set_enable_expansion(is_on),
+            Err(row) => row.set_property("active", is_on),
+        };
+        let noise = i18n("Reduce Background Noise");
+        let level = || {
+            let row = row(&noise);
+            let scale = descendants(&row).find_map(|part| part.downcast::<gtk::Scale>().ok());
+            scale.expect("a slider").adjustment()
+        };
+        turn(&noise, true);
+        wait("clean voice", || edits().noise.is_some());
+        level().set_value(60.0);
+        level().set_value(40.0);
+        let strength = || {
+            edits()
+                .noise
+                .map(|noise| (noise.strength, noise.voice_only))
+        };
+        wait("some noise", || strength() == Some((0.4, None)));
+        turn(&i18n("Even Volume"), true);
+        wait("quiet words lifted", || edits().compressor == Some(1.0));
+        let mpv = window.model().mpv().expect("mpv");
+        let goes_through = |name: &str| mpv.command_audio_filter(name, "volume", "1");
+        wait("better sound", || goes_through(PREVIEW_VOLUME));
+
+        // Silence between words needs no cleaner voice.
+        turn(&noise, false);
+        turn(&i18n("Mute When No One Speaks"), true);
+        wait("silence", || strength() == Some((0.0, Some(3))));
+
+        for expected in [
+            None,
+            Some((0.4, None)),
+            Some((0.4, None)),
+            Some((1.0, None)),
+            None,
+        ] {
+            window.emit(Input::Undo);
+            wait("undoing", || strength() == expected);
+        }
+        assert_eq!(edits(), Edits::NONE);
+        wait("the sound as it was", || !goes_through(PREVIEW_VOLUME));
         goes_with_all_it_has(window, &over, mpv);
     }
 

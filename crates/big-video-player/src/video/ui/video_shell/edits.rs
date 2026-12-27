@@ -4,7 +4,7 @@
 use std::ops::Sub;
 
 use big_media_convert::{Crop, Look, PictureEffect, Turn};
-use big_media_runtime::audio_effects::{bands_text, parse_eq_bands};
+use big_media_runtime::audio_effects::parse_eq_bands;
 use big_video_converter::Edits;
 
 use super::adjustments::Adjustment;
@@ -85,8 +85,8 @@ pub(in crate::video::ui) fn edits_of(
 }
 
 /// What makes the player show `edits` of a video of `frame`, all but the parts
-/// to keep, the volume and a steadier picture: [`edits_of`] backwards. The crop
-/// comes last, since turning the picture sets it again.
+/// to keep, a steadier picture and the sound beside its delay: [`edits_of`]
+/// backwards. The crop comes last, since turning the picture sets it again.
 pub(in crate::video::ui) fn changes_of(edits: &Edits, frame: Frame) -> Vec<Adjustment> {
     let look = &edits.look;
     let mut changes = Vec::new();
@@ -124,12 +124,6 @@ pub(in crate::video::ui) fn changes_of(edits: &Edits, frame: Frame) -> Vec<Adjus
     }
     if edits.sound_delay != 0.0 {
         changes.push(Adjustment::AudioDelay(edits.sound_delay));
-    }
-    if let Some(gains) = &edits.equalizer {
-        changes.push(Adjustment::Equalizer {
-            bands: bands_text(gains),
-            preset: String::new(),
-        });
     }
     let drawn = Drawn::showing(edits, frame);
     if drawn.is_mirrored || drawn.is_upside_down {
@@ -308,6 +302,10 @@ mod tests {
                 "@colorize:lavfi=[colorize=hue=120]".into(),
             ]),
             Adjustment::AudioDelay(0.25),
+            Adjustment::Equalizer {
+                bands: "1;-2.5;0;0;0;0;0;0;0;12".into(),
+                preset: String::new(),
+            },
             Adjustment::Speed(1.5),
         ];
         let shader = (
@@ -337,6 +335,7 @@ mod tests {
                 ..Look::NONE
             },
             sound_delay: 0.25,
+            equalizer: Some([1.0, -2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.0]),
             ..Edits::NONE
         };
         assert_eq!(edits_of(&changes, shader, true, (1920, 1080, 0)), expected);
@@ -381,7 +380,6 @@ mod tests {
                     ..Look::NONE
                 },
                 sound_delay: -0.5,
-                equalizer: Some([1.0, -2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.0]),
                 ..Edits::NONE
             };
             let frame = (1920, 1080, if case & 16 == 0 { 0 } else { 90 });

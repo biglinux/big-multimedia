@@ -1,7 +1,13 @@
 //! Making mpv show the changes to a video, and reading back what the side's
 //! rows, which drive mpv themselves, changed there.
 
-use big_media_convert::{Brightness, Cover, Look, PictureEffect, cover_filters};
+use std::sync::Arc;
+use std::time::Duration;
+
+use big_gtk_kit::timer::OnceTimer;
+use big_media_convert::{
+    Brightness, Cover, Effects, Look, Noise, PictureEffect, cover_filters, preview_filters,
+};
 use big_video_converter::Edits;
 
 use super::crop::Seen;
@@ -14,6 +20,10 @@ use crate::video::ui::video_shell::edits::{Frame, changes_of, edits_of, turned};
 
 /// The least that mpv adds to a volume, in dB.
 const SILENT: f64 = -96.0;
+
+/// How long a level of the sound rests before mpv makes its filters again,
+/// which can be heard.
+const LEVEL_RESTED: Duration = Duration::from_millis(300);
 
 /// What mpv adds to a volume to have it be `level` times as loud, in dB.
 pub(super) fn decibels(level: f64) -> f64 {
@@ -33,6 +43,9 @@ pub(super) struct Picture {
     hidden: Vec<Cover>,
     /// The light and the colors as mpv told them right after that.
     told: (Look, Brightness),
+    /// What the sound goes through, or will once its levels rest.
+    heard: Effects,
+    level_rests: OnceTimer,
 }
 
 impl Picture {
@@ -51,11 +64,13 @@ impl Picture {
             shown: Edits::NONE,
             hidden: Vec::new(),
             told: (Look::NONE, Brightness::AsWritten),
+            heard: Effects::NONE,
+            level_rests: OnceTimer::new(),
         }
     }
 
     /// Forget the video, which shows as it came from here on.
-    pub(super) fn clear(&mut self, mpv: &MpvBackend) {
+    pub(super) fn clear(&mut self, mpv: &Arc<MpvBackend>) {
         self.show(Edits::NONE, mpv);
         self.hide(Vec::new(), mpv);
         self.frame = None;
@@ -85,7 +100,7 @@ impl Picture {
     }
 
     /// Show `edits`.
-    pub(super) fn show(&mut self, edits: Edits, mpv: &MpvBackend) {
+    pub(super) fn show(&mut self, edits: Edits, mpv: &Arc<MpvBackend>) {
         let Some(frame) = self.frame else {
             return;
         };
@@ -117,7 +132,40 @@ impl Picture {
         if edits.volume != self.shown.volume {
             mpv.set_volume_gain(decibels(edits.volume));
         }
+        // mpv has the volume apart, after what the sound goes through.
+        self.hear(
+            Effects {
+                volume: 1.0,
+                ..edits.sound_over(&Effects::NONE)
+            },
+            mpv,
+        );
         self.shown = edits;
+    }
+
+    /// Let the sound go through `effects`.
+    fn hear(&mut self, effects: Effects, mpv: &Arc<MpvBackend>) {
+        if self.heard == effects {
+            return;
+        }
+        let is_level =
+            effects != Effects::NONE && without_levels(&self.heard) == without_levels(&effects);
+        let filters = filters_for(&effects);
+        if let Some(noise) = effects.noise.filter(|_| is_level) {
+            mpv.set_noise_strength(noise.model, noise.strength);
+        }
+        self.heard = effects;
+        if is_level {
+            let mpv = Arc::downgrade(mpv);
+            self.level_rests.arm(LEVEL_RESTED, move || {
+                if let Some(mpv) = mpv.upgrade() {
+                    mpv.set_audio_filters(&filters);
+                }
+            });
+        } else {
+            self.level_rests.cancel();
+            mpv.set_audio_filters(&filters);
+        }
     }
 
     /// Hide what is under `covers`, and nothing else.
@@ -173,6 +221,36 @@ impl Picture {
         let edits = edits_of(&changes, shader_effects(mpv, &profile), false, frame);
         (edits.look, edits.brightness)
     }
+}
+
+/// `effects` with every level the same, so that two of them differ in which
+/// filters they take.
+fn without_levels(effects: &Effects) -> Effects {
+    Effects {
+        noise: effects.noise.map(|noise| Noise {
+            strength: 1.0,
+            ..noise
+        }),
+        compressor: effects.compressor.map(|_| 1.0),
+        equalizer: [0.0; 10],
+        ..effects.clone()
+    }
+}
+
+/// mpv's audio filters for `effects`. Without the filter for the noise, all
+/// else is heard.
+fn filters_for(effects: &Effects) -> Vec<String> {
+    if *effects == Effects::NONE {
+        return Vec::new();
+    }
+    let filters = preview_filters(effects).or_else(|error| {
+        log::warn!("the noise stays in what is heard: {error}");
+        preview_filters(&Effects {
+            noise: None,
+            ..effects.clone()
+        })
+    });
+    filters.unwrap_or_default()
 }
 
 /// `cover` on the picture before its file turns it by so many `degrees`.
