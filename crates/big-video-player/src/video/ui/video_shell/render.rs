@@ -257,8 +257,8 @@ fn wire_render(
         return;
     }
 
-    // GLArea fallback: drive the frame loop manually.
-    gl_area.set_auto_render(false);
+    // GLArea fallback. It keeps drawing at every snapshot: without that a paused
+    // picture that GTK snapshots again shows an older texture of its pool.
     gl_area.set_has_depth_buffer(false);
     gl_area.set_has_stencil_buffer(false);
 
