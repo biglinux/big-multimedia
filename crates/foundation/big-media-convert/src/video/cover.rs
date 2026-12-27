@@ -269,6 +269,7 @@ pub fn cover_filters(covers: &[Cover], size: (u32, u32), pixels: &str) -> Option
         size,
         pixels,
         matrix: "",
+        is_limited: false,
         range: Range::Standard,
     };
     let filters = filters(covers, &under, &Area::whole(size), &[])?;

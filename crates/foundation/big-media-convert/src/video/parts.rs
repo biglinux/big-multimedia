@@ -108,6 +108,8 @@ pub(super) fn seconds(parts: &[Cut]) -> f64 {
 pub(super) struct Shown<'a> {
     pub(super) clip: &'a Clip,
     pub(super) source: &'a VideoSource,
+    /// The files of its overlays, where they are not drawn ones.
+    pub(super) over: &'a [Option<VideoSource>],
     /// What to keep of it, in order. Empty for all of it.
     pub(super) parts: Vec<Cut>,
 }

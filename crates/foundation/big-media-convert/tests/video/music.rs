@@ -4,8 +4,8 @@ use super::joined::{clip, joined, loudest, rate};
 use super::*;
 
 /// In Hz, of the sound of a clip and of a song.
-const VOICE: u32 = 1000;
-const SONG: u32 = 5000;
+pub(super) const VOICE: u32 = 1000;
+pub(super) const SONG: u32 = 5000;
 
 fn tone(folder: &Path, name: &str, hertz: u32, seconds: f64) -> PathBuf {
     let path = folder.join(name);
@@ -25,7 +25,7 @@ fn song(path: &Path) -> Music {
 
 /// How loud the tone of `hertz` is in each tenth of a second of the file at
 /// `path`.
-fn heard_at(path: &Path, hertz: u32) -> Vec<f64> {
+pub(super) fn heard_at(path: &Path, hertz: u32) -> Vec<f64> {
     let alone = path.with_extension(format!("{hertz}.wav"));
     let band = format!("bandpass=f={hertz}:width_type=h:w=300,").repeat(2);
     let options = [

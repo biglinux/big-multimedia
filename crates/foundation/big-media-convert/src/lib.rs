@@ -8,8 +8,8 @@
 
 #![warn(missing_docs)]
 
+mod added;
 mod apart;
-mod backing;
 mod batch;
 mod encoding;
 mod error;

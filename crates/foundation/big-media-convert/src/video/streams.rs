@@ -28,8 +28,8 @@ const FILM_SOUND_RATE: u32 = 48_000;
 pub(super) struct Streams<'a> {
     pub(super) picture: Picture,
     pub(super) sounds: Vec<(AudioTrack, SoundAs)>,
-    /// The one sound is a song, and nothing of the source is heard.
-    pub(super) is_only_music: bool,
+    /// The one sound is made of what is added, and nothing of the source is heard.
+    pub(super) is_only_added: bool,
     /// Each with FFmpeg's name of the codec it goes in, `copy` for its own.
     pub(super) subtitles: Vec<(&'a SubtitleTrack, &'static str)>,
     /// Subtitles for files beside the video.
@@ -232,14 +232,14 @@ impl<'a> Streams<'a> {
         let most = tracks.iter().map(|track| track.channels).max();
         let own = most.zip(output.film_sound()?);
         if let Some((most, chosen)) = own {
-            let common = if most == 1 && entry.music.is_none() {
+            let common = if most == 1 && !entry.adds_sound() {
                 Channels::Mono
             } else {
                 Channels::Stereo
             };
             sounds.push(made_sound(chosen, common));
-        } else if entry.music.is_some() {
-            sounds.push(output.only_music()?);
+        } else if entry.adds_sound() {
+            sounds.push(output.only_added()?);
         }
         let seconds = clips.iter().map(Shown::seconds).sum();
         if let Some(limit) = output.limit.filter(|_| way == Way::One)
@@ -252,7 +252,7 @@ impl<'a> Streams<'a> {
         Ok(Self {
             picture: Picture::Encoded(encoding),
             sounds,
-            is_only_music: own.is_none() && entry.music.is_some(),
+            is_only_added: own.is_none() && entry.adds_sound(),
             subtitles: Vec::new(),
             beside: Vec::new(),
             covers: Vec::new(),
@@ -275,8 +275,8 @@ impl VideoOutput {
         }
     }
 
-    /// The sound of a video of which nothing but a song is heard.
-    fn only_music(&self) -> Result<(AudioTrack, SoundAs)> {
+    /// The sound of a video of which nothing but what is added is heard.
+    fn only_added(&self) -> Result<(AudioTrack, SoundAs)> {
         let chosen = self.film_sound()?;
         let chosen = chosen.unwrap_or(self.format.own_encoding());
         Ok(made_sound(chosen, Channels::Stereo))
@@ -349,11 +349,11 @@ impl VideoSource {
             };
             sounds.push((track, sound));
         }
-        let is_only_music = sounds.is_empty() && entry.music.is_some();
-        if is_only_music {
-            sounds.push(output.only_music()?);
-        } else if entry.music.is_some() {
-            // The song has two.
+        let is_only_added = sounds.is_empty() && entry.adds_sound();
+        if is_only_added {
+            sounds.push(output.only_added()?);
+        } else if entry.adds_sound() {
+            // What is added has two.
             let first = &mut sounds[0].0;
             first.channels = first.channels.max(2);
         }
@@ -404,7 +404,7 @@ impl VideoSource {
         Ok(Streams {
             picture,
             sounds,
-            is_only_music,
+            is_only_added,
             subtitles,
             beside,
             covers,

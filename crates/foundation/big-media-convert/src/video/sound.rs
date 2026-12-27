@@ -9,7 +9,7 @@ use super::film::Silence;
 use super::parts::Shown;
 use super::streams::{SoundAs, Streams};
 use super::{FfmpegOptions, Music, SoundCodec, SoundEncoding};
-use crate::backing::Backing;
+use crate::added::{Added, Insert, Song};
 use crate::encoding::{Encoding, FLAC_BLOCK, OPUS_LAYOUTS};
 use crate::error::{Error, Result};
 use crate::filters::Chain;
@@ -164,18 +164,19 @@ impl Changed<'_> {
         folder: &Path,
         is_film: bool,
     ) -> Result<(Vec<Option<PathBuf>>, bool)> {
-        if is_film || self.streams.is_only_music {
+        if is_film || self.streams.is_only_added {
             return self.write_joined(folder);
         }
         let Shown {
             clip,
             source,
             parts,
+            ..
         } = &self.clips[0];
         // Without parts the sound may still begin after the picture.
         let whole = [whole(source.seconds().unwrap_or(LONGEST))];
         let cuts = if parts.is_empty() { &whole } else { &**parts };
-        let backing = self.backing(cuts)?;
+        let added = self.added(cuts)?;
         let sounds = &self.streams.sounds;
         let mut paths = Vec::with_capacity(sounds.len());
         let mut is_complete = true;
@@ -187,19 +188,18 @@ impl Changed<'_> {
             let mut encoding = sound.alone(track.channels);
             encoding.arguments.extend(self.options.sound(number, 0));
             let path = folder.join(format!("sound-{number}.{}", encoding.extension));
-            let backing = backing.as_ref().filter(|_| number == 0);
+            let added = added.as_ref().filter(|_| number == 0);
             let piece = Piece {
                 path: &source.path,
                 media: &source.media,
                 stream: source.media.audio(Some(track.stream))?,
                 cuts,
-                // A song goes on where the sound ends before the picture.
-                is_filled: !parts.is_empty()
-                    || backing.is_some_and(|backing| backing.seconds > 0.0),
+                // What is added goes on where the sound ends before the picture.
+                is_filled: !parts.is_empty() || added.is_some_and(|added| added.seconds > 0.0),
                 delay: clip.sound_delay,
                 filters: clip.sound_filters()?,
             };
-            is_complete &= self.render(&[piece], backing, &encoding, &path, &|step| {
+            is_complete &= self.render(&[piece], added, &encoding, &path, &|step| {
                 let share = 1.0 / sounds.len() as f64;
                 let begin = number as f64 * share;
                 (self.tell)(step.within(&(begin..begin + share)));
@@ -209,37 +209,71 @@ impl Changed<'_> {
         Ok((paths, is_complete))
     }
 
-    /// The song, beside a sound that is made of `cuts`.
-    fn backing<'c>(
-        &'c self,
-        cuts: impl IntoIterator<Item = &'c Cut>,
-    ) -> Result<Option<Backing<'c>>> {
-        let Some((music, (track, _))) = self.music.zip(self.streams.sounds.first()) else {
+    /// What goes along with a sound that is made of `cuts`, if anything does.
+    fn added<'c>(&'c self, cuts: impl IntoIterator<Item = &'c Cut>) -> Result<Option<Added<'c>>> {
+        let Some((track, _)) = self.streams.sounds.first() else {
             return Ok(None);
         };
+        let inserts = self.inserts();
+        let has_voices = !self.streams.is_only_added || !inserts.is_empty();
+        let song = self.music.map(|music| -> Result<_> {
+            let song = Media::probe(&music.path, self.cancel)?;
+            Ok(Song {
+                path: &music.path,
+                stream: song.audio(None)?.index,
+                volume: music.volume,
+                is_lower_under_voices: music.is_lower_under_voices && has_voices,
+                repeats: music.repeats,
+            })
+        });
         let seconds: f64 = cuts.into_iter().map(|cut| cut.seconds()).sum();
-        let song = Media::probe(&music.path, self.cancel)?;
-        Ok(Some(Backing {
-            path: &music.path,
-            stream: song.audio(None)?.index,
-            volume: music.volume,
-            is_lower_under_voices: music.is_lower_under_voices && !self.streams.is_only_music,
-            repeats: music.repeats,
+        let added = Added {
+            inserts,
+            song: song.transpose()?,
             seconds: if seconds < LONGEST { seconds } else { 0.0 },
             rate: track.sample_rate,
             channels: track.channels.max(2),
-        }))
+        };
+        Ok(Some(added).filter(|added| !added.is_empty()))
+    }
+
+    /// What is heard of the videos over the picture.
+    fn inserts(&self) -> Vec<Insert<'_>> {
+        let mut before = 0.0;
+        let mut inserts = Vec::new();
+        for shown in self.clips {
+            for (overlay, video) in shown.clip.overlays.iter().zip(shown.over) {
+                let volume = overlay.volume();
+                let Some(video) = video.as_ref().filter(|_| volume > 0.0) else {
+                    continue;
+                };
+                let Some(track) = video.sounds().into_iter().next() else {
+                    continue;
+                };
+                let played = overlay.played(video, &shown.parts);
+                inserts.extend(played.into_iter().map(|moment| Insert {
+                    path: &video.path,
+                    stream: track.stream,
+                    from: moment.from,
+                    lasts: moment.made.seconds(),
+                    at: before + moment.made.start,
+                    volume,
+                }));
+            }
+            before += shown.seconds();
+        }
+        inserts
     }
 
     /// Write the one sound of a film to a file in `folder`: the first sound kept
-    /// of each clip, and silence for those without. A song alone has silence
-    /// for all.
+    /// of each clip, and silence for those without. What is only added has
+    /// silence for all.
     fn write_joined(&self, folder: &Path) -> Result<(Vec<Option<PathBuf>>, bool)> {
         let Some((track, sound)) = self.streams.sounds.first() else {
             return Ok((Vec::new(), true));
         };
         let silence = Silence::new(folder, self.cancel)?;
-        let is_only_music = self.streams.is_only_music;
+        let is_only_added = self.streams.is_only_added;
         let first = &self.clips[0];
         let whole = match first.source.seconds() {
             _ if !first.parts.is_empty() => Vec::new(),
@@ -251,14 +285,15 @@ impl Changed<'_> {
             }
         };
         let cuts = self.clips.iter().flat_map(|shown| &shown.parts);
-        let backing = self.backing(cuts.chain(&whole))?;
+        let added = self.added(cuts.chain(&whole))?;
         let pieces = self.clips.iter().map(|shown| {
             let Shown {
                 clip,
                 source,
                 parts,
+                ..
             } = shown;
-            let Some(track) = shown.sound().filter(|_| !is_only_music) else {
+            let Some(track) = shown.sound().filter(|_| !is_only_added) else {
                 return silence.piece(if parts.is_empty() { &whole } else { parts });
             };
             Ok(Piece {
@@ -279,7 +314,7 @@ impl Changed<'_> {
             .extend(["-ar".to_owned(), track.sample_rate.to_string()]);
         encoding.arguments.extend(self.options.sound(0, 0));
         let path = folder.join(format!("sound-0.{}", encoding.extension));
-        let is_complete = self.render(&pieces, backing.as_ref(), &encoding, &path, self.tell)?;
+        let is_complete = self.render(&pieces, added.as_ref(), &encoding, &path, self.tell)?;
         Ok((vec![Some(path)], is_complete))
     }
 
@@ -287,25 +322,25 @@ impl Changed<'_> {
     fn render(
         &self,
         pieces: &[Piece<'_>],
-        backing: Option<&Backing<'_>>,
+        added: Option<&Added<'_>>,
         encoding: &Encoding,
         path: &Path,
         tell: Tell<'_>,
     ) -> Result<bool> {
         // No effect is heard in silence.
         let without_effects = Chain::default();
-        let is_only_music = self.streams.is_only_music;
+        let is_only_added = self.streams.is_only_added;
         let rendered = Render {
             cancel: self.cancel,
             pieces,
-            chain: if is_only_music {
+            chain: if is_only_added {
                 &without_effects
             } else {
                 self.chain
             },
             speed: 1.0,
-            standard_volume: self.standard_volume && !is_only_music,
-            backing,
+            standard_volume: self.standard_volume && !is_only_added,
+            added,
             encoding,
             is_joined: pieces.len() > 1,
             denoiser_threads: None,

@@ -356,7 +356,8 @@ impl Making<'_> {
             .prefix(&staging_prefix())
             .tempdir_in(self.wanted.parent().unwrap_or(Path::new("/")))?;
         self.entry.clip.look.place_table(folder.path())?;
-        overlay::place(&self.entry.clip.overlays, folder.path(), self.cancel)?;
+        let first = self.first();
+        overlay::place(&first.clip.overlays, first.over, folder.path(), self.cancel)?;
         Ok(Prepared {
             covers: self.attached_covers(folder.path())?,
             sounds: vec![None; self.streams.sounds.len()],
@@ -560,7 +561,8 @@ impl Making<'_> {
         let folder = path.parent().unwrap_or(path);
         std::fs::create_dir_all(folder)?;
         shot.shown.clip.look.place_table(folder)?;
-        overlay::place(&shot.shown.clip.overlays, folder, self.cancel)?;
+        let Shown { clip, over, .. } = shot.shown;
+        overlay::place(&clip.overlays, over, folder, self.cancel)?;
         let shot = shot.with_key_frame(self.cancel)?;
         let lasts = shot.seconds();
         let mut done = self.watch(attempt, shot, folder, &(0.0..1.0))?;
@@ -778,7 +780,7 @@ impl Making<'_> {
         }
         for (number, (track, sound)) in streams.sounds.iter().enumerate() {
             let input = sounds.get(number).copied().flatten();
-            if let Some(input) = input.filter(|_| streams.is_only_music) {
+            if let Some(input) = input.filter(|_| streams.is_only_added) {
                 writer.write_new(input);
                 writer.command.args([&format!("-c:a:{number}"), "copy"]);
             } else if let Some(input) = input {
@@ -804,7 +806,7 @@ impl Making<'_> {
                     .command
                     .args([&format!("-bsf:a:{number}"), &piece.of(later).filters(false)]);
             }
-            if (input.is_some() || piece.is_some() || !sound.is_copy()) && !streams.is_only_music {
+            if (input.is_some() || piece.is_some() || !sound.is_copy()) && !streams.is_only_added {
                 self.forget_measures(&mut writer.command, 'a', number, track.stream);
             }
         }

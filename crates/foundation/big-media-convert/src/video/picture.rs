@@ -1,5 +1,7 @@
 //! The filters a picture goes through and the encoder it ends in.
 
+use std::path::PathBuf;
+
 use big_media_data::i18n::i18n;
 
 use super::card::Card;
@@ -7,9 +9,9 @@ use super::cover::{Area, Cover, come_and_go, hidden};
 use super::film::{Canvas, standard_colors};
 use super::overlay::{Under, laid};
 use super::parts::{Run, Shot, Shown};
-use super::source::{PictureTrack, Range};
+use super::source::{PictureTrack, Range, VideoSource};
 use super::{
-    Clip, Crop, FrameRate, Look, Overlay, PictureCodec, PictureEncoding, Quality, Turn, VideoEntry,
+    Clip, Crop, Fill, FrameRate, Look, PictureCodec, PictureEncoding, Quality, Turn, VideoEntry,
     VideoOutput,
 };
 use crate::error::{Error, Result};
@@ -334,7 +336,9 @@ impl<'a> Drawing<'a> {
         attempt: &Attempt<'a>,
         canvas: Option<&Canvas>,
     ) -> Result<Self> {
-        let Shown { clip, source, .. } = shot.shown;
+        let Shown {
+            clip, source, over, ..
+        } = shot.shown;
         let track = &source.picture;
         let encoding = &attempt.encoding;
         let shape = match canvas {
@@ -343,7 +347,6 @@ impl<'a> Drawing<'a> {
         };
         clip.look.check()?;
         clip.covers.iter().try_for_each(Cover::check)?;
-        clip.overlays.iter().try_for_each(Overlay::check)?;
         let own = own_rate(track);
         let rate = canvas.map(|canvas| canvas.rate).or(encoding.rate);
         let rate = rate.unwrap_or(own);
@@ -368,6 +371,8 @@ impl<'a> Drawing<'a> {
         let changes = Changes {
             track,
             clip,
+            over,
+            rate,
             encoding,
             own: output.options.picture_filters(),
             parts: shot.picked(),
@@ -383,7 +388,7 @@ impl<'a> Drawing<'a> {
             drawing.turns_upright = (track.rotation != 0).then_some(track.index);
             drawing.filters = filters;
         } else {
-            let (watching, mut filters) = changes.filters(first, attempt.card);
+            let (watching, mut filters) = changes.filters(first, attempt.card)?;
             if let Some(card) = attempt.card {
                 filters.extend(card.given());
             } else {
@@ -411,6 +416,10 @@ impl<'a> Drawing<'a> {
 struct Changes<'a> {
     track: &'a PictureTrack,
     clip: &'a Clip,
+    /// The files of its overlays.
+    over: &'a [Option<VideoSource>],
+    /// The one its pictures come at in the end.
+    rate: FrameRate,
     encoding: &'a PictureEncoding,
     /// The filters a person wrote.
     own: Vec<String>,
@@ -489,7 +498,11 @@ impl Changes<'_> {
     /// make the picture, but for the last, which arranges its pixels. Fewer frames
     /// and fewer pixels come first, so that every filter after them has less to
     /// do. `rate` is that of the frames they get.
-    fn filters(&self, rate: FrameRate, card: Option<&Card>) -> (Option<String>, Vec<String>) {
+    fn filters(
+        &self,
+        rate: FrameRate,
+        card: Option<&Card>,
+    ) -> Result<(Option<String>, Vec<String>)> {
         let Self {
             track,
             clip,
@@ -611,7 +624,7 @@ impl Changes<'_> {
         }
         filters.extend(direction(clip.turn, clip.is_mirrored).map(turned));
         filters.extend(more);
-        let overlaid = self.overlaid(made);
+        let overlaid = self.overlaid(made)?;
         if let Some(canvas) = canvas {
             filters.extend(self.own.iter().cloned());
             filters.extend(canvas.filters(shape.shown(clip.turn)));
@@ -620,7 +633,7 @@ impl Changes<'_> {
             filters.extend(overlaid);
             filters.extend(self.own.iter().cloned());
         }
-        (watching, filters)
+        Ok((watching, filters))
     }
 
     /// The filters that hide parts of the picture, of which `area` is left.
@@ -636,11 +649,15 @@ impl Changes<'_> {
     }
 
     /// The filters for what is laid over the picture, which is in `range`.
-    fn overlaid(&self, range: Range) -> Option<String> {
+    fn overlaid(&self, range: Range) -> Result<Option<String>> {
         let size = self
             .canvas
             .map_or_else(|| self.shape.shown(self.clip.turn), |canvas| canvas.size);
-        laid(&self.clip.overlays, &self.under(range, size), self.shows)
+        let filling = |video: &VideoSource, size: (u32, u32), seconds: f64| {
+            filling(video, size, self.rate, seconds, self.encoding)
+        };
+        let under = self.under(range, size);
+        laid(&self.clip.overlays, self.over, &under, self.shows, &filling)
     }
 
     /// The picture that something goes on, which is in `range` and of `size`.
@@ -668,6 +685,7 @@ impl Changes<'_> {
             size,
             pixels: self.pixels(),
             matrix,
+            is_limited: !track.is_full && !track.is_rgb(),
             range,
         }
     }
@@ -758,6 +776,63 @@ impl PictureTrack {
         if !is_told(&self.primaries) {
             self.primaries = "bt709".into();
         }
+    }
+}
+
+/// The filters that make a standard picture that fills `size` of `video`, as its
+/// file has it, at no more than `rate` and for `seconds`.
+fn filling(
+    video: &VideoSource,
+    (width, height): (u32, u32),
+    rate: FrameRate,
+    seconds: f64,
+    encoding: &PictureEncoding,
+) -> Result<String> {
+    let track = &video.picture;
+    let own = own_rate(track);
+    let rate = if rate.per_second() < own.per_second() {
+        rate
+    } else {
+        own
+    };
+    let even = |side: u32| side.next_multiple_of(2);
+    let canvas = Canvas {
+        size: (even(width), even(height)),
+        rate,
+        fill: Fill::Covering,
+        frames: (seconds * rate.per_second()).ceil() as u64,
+    };
+    let clip = Clip {
+        fill: Fill::Covering,
+        ..Clip::new(PathBuf::new())
+    };
+    let changes = Changes {
+        track,
+        clip: &clip,
+        over: &[],
+        rate,
+        encoding,
+        own: Vec::new(),
+        parts: None,
+        shows: &[],
+        is_photo: false,
+        shape: Shape::on(&canvas, track, &clip)?,
+        canvas: Some(&canvas),
+    };
+    let (_, filters) = changes.filters(rate, None)?;
+    let mut upright = Vec::from_iter(stored_turn(track).map(turned));
+    upright.extend(filters);
+    Ok(upright.join(","))
+}
+
+/// Where the picture of `track` is turned to by a player, as FFmpeg names it.
+fn stored_turn(track: &PictureTrack) -> Option<&'static str> {
+    match (track.rotation.rem_euclid(360), track.is_mirrored) {
+        (0, true) => Some("vflip"),
+        (90, true) => Some("clock_flip"),
+        (180, true) => Some("hflip"),
+        (270, true) => Some("cclock_flip"),
+        (rotation, _) => upright(rotation),
     }
 }
 

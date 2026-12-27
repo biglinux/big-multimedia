@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use super::command::Making;
 use super::limit::{CLOSE, Squeezed, Way};
+use super::overlay;
 use super::queue::{Cards, for_each_file, on_the_best, open, shown};
 use super::{Picture, Subtitles, VideoEntry, VideoJob};
 use crate::error::{Error, Result};
@@ -70,7 +71,8 @@ fn estimate(
     for source in &mut sources {
         source.measure(cancel)?;
     }
-    let clips = shown(entry, &sources)?;
+    let over = overlay::open(entry, cancel)?;
+    let clips = shown(entry, &sources, &over)?;
     let folder = tempfile::tempdir()?;
     let ways = cards.ways(entry, &sources[0], originals, cancel)?;
     let (files, _) = on_the_best(ways, |card| {

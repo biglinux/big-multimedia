@@ -93,9 +93,15 @@ impl VideoEntry {
         std::iter::once(&self.clip).chain(self.film.iter().flat_map(|film| &film.then))
     }
 
+    /// Whether other sound goes along with its own.
+    fn adds_sound(&self) -> bool {
+        let mut overlays = self.clips().flat_map(|clip| &clip.overlays);
+        self.music.is_some() || overlays.any(|overlay| overlay.volume() > 0.0)
+    }
+
     /// Whether something runs over a sound before it is encoded.
     fn changes_sound(&self) -> bool {
-        self.music.is_some()
+        self.adds_sound()
             || self.output.changes_sound()
             || self.clips().any(|clip| clip.effects() != Effects::NONE)
     }

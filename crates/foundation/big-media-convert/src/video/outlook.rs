@@ -59,7 +59,7 @@ impl VideoEntry {
         }
         let source = sources[0].borrow();
         let entry = &*source.with_options(self)?;
-        let clips = &shown(entry, sources)?;
+        let clips = &shown(entry, sources, &[])?;
         let parts = &clips[0].parts;
         let is_known = |shown: &Shown<'_>| {
             let Shown { clip, source, .. } = shown;

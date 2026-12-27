@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use super::card::Card;
 use super::command::{Making, Written};
 use super::limit::Way;
+use super::overlay;
 use super::parts::{Shown, placed};
 use super::picture::{becomes_deep, is_tone_mapped};
 use super::source::VideoSource;
@@ -109,10 +110,14 @@ pub fn convert_videos(
     let mut sources = sources(&paths);
     let films = job.entries.iter().filter(|entry| entry.film.is_some());
     let songs = job.entries.iter().filter_map(|entry| entry.music.as_ref());
-    // Neither a film nor a song in a video holds all of what it is made from,
-    // which others may need.
+    // No film holds all of what it is made from, nor a video all of what was
+    // added to it, which others may need.
     let clips = films.flat_map(VideoEntry::clips).map(|clip| &clip.path);
-    for path in clips.chain(songs.map(|song| &song.path)) {
+    let overlays = job.entries.iter().flat_map(VideoEntry::clips);
+    let overlays = overlays.flat_map(|clip| &clip.overlays);
+    let added = songs.map(|song| &song.path);
+    let added = added.chain(overlays.map(|overlay| &overlay.path));
+    for path in clips.chain(added) {
         sources.remove(&path.canonicalize().unwrap_or_else(|_| path.clone()));
     }
     let mut cards = Cards::default();
@@ -262,7 +267,8 @@ fn convert(
             source.measure(cancel)?;
         }
     }
-    let clips = shown(entry, &sources)?;
+    let over = overlay::open(entry, cancel)?;
+    let clips = shown(entry, &sources, &over)?;
     let furthest = Mutex::new(0.0);
     let tell = |mut step: Step<'_>| {
         if let Step::Reached { fraction, .. } = &mut step {
@@ -344,17 +350,21 @@ pub(super) fn open(
     opened.map(Ok).into_iter().chain(others).collect()
 }
 
-/// What `entry` shows of `sources`, its clips.
+/// What `entry` shows of `sources`, its clips, with the files `over` them where
+/// it is drawn or heard.
 pub(super) fn shown<'a, Source: Borrow<VideoSource>>(
     entry: &'a VideoEntry,
     sources: &'a [Source],
+    over: &'a [overlay::Files],
 ) -> Result<Vec<Shown<'a>>> {
-    let shown = entry.clips().zip(sources).map(|(clip, source)| {
+    let shown = entry.clips().zip(sources).enumerate();
+    let shown = shown.map(|(number, (clip, source))| {
         let source = source.borrow();
         let parts = placed(source, &clip.cuts, entry.output.marked)?;
         Ok(Shown {
             clip,
             source,
+            over: over.get(number).map_or(&[], Vec::as_slice),
             parts: match &entry.film {
                 Some(film) => film.parts(source, parts),
                 None => parts,
@@ -393,7 +403,7 @@ fn only_subtitles(
     if entry.film.is_some() {
         return Err(invalid());
     }
-    let clips = shown(entry, sources)?;
+    let clips = shown(entry, sources, &[])?;
     let Shown { source, parts, .. } = &clips[0];
     let mut losses = BTreeSet::new();
     let kept = source.subtitles_kept(entry, parts, &mut losses);

@@ -257,7 +257,7 @@ impl Batch<'_> {
                 chain: &self.chain,
                 speed: self.job.effects.speed,
                 standard_volume: self.job.effects.standard_volume,
-                backing: None,
+                added: None,
                 encoding: &encoding,
                 is_joined,
                 // Alone, the denoiser picks the fastest cores itself.
