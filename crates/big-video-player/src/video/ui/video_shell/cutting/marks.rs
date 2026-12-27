@@ -21,7 +21,7 @@ impl Marked {
 
 /// The marks of one video with the steps that led to them.
 #[derive(Debug)]
-pub(super) struct Marks {
+pub(in crate::video::ui) struct Marks {
     now: Marked,
     before: Vec<Marked>,
     undone: Vec<Marked>,

@@ -4,7 +4,6 @@
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
 
 use adw::prelude::*;
 use big_media_convert::{Cancel, Cut, Error, VideoCut};
@@ -12,27 +11,18 @@ use big_relm4_components::task::spawn_blocking_result;
 use relm4::{ComponentController, ComponentSender};
 
 use super::super::VideoShell;
-use super::super::edit::clock::step_frames;
+use super::super::edit::EditAction;
 use super::super::edit::save_plan::{SaveTarget, left_out};
 use super::super::edit::shell::apply_video_inset;
-use super::super::edit::{Edge, EditAction};
 use super::closer::SoundSource;
-use super::edge_control::EdgeStep;
-use super::marks::GoOn;
 use super::save_dialog::{SaveDialog, SaveRequest};
 use super::saving::{Change, Saving, edits_for, takeable};
-use super::tray::{Doing, outcome_words};
+use super::tray::outcome_words;
 use super::{CutAction, ProgressSteps};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::TrackStream;
 use crate::video::ui::filters::shader_effects;
 use crate::video::ui::video_controls_bar::{VideoControlsBarInput, VideoControlsBarOutput};
-
-/// Seconds played up to an end being adjusted.
-const BEFORE_END: f64 = 3.0;
-/// The end of a piece this near, in seconds, gets a timer of its own: mpv's
-/// position is told only ten times a second.
-const NEAR: f64 = 0.15;
 
 impl VideoShell {
     /// Act on what the person did on the cutting screen.
@@ -76,8 +66,10 @@ impl VideoShell {
             CutAction::Toggle | CutAction::Leave => self.leave_cut(),
             CutAction::OpenEditor => {
                 self.leave_cut();
-                self.edit
-                    .take_marks(self.cut.marks.parts(), self.cut.marks.mode());
+                self.edit.take_marks(
+                    self.cut.marking.marks.parts(),
+                    self.cut.marking.marks.mode(),
+                );
                 self.on_edit(EditAction::Toggle, root, sender);
             }
             CutAction::Save => self.present_cut_save(root),
@@ -86,292 +78,49 @@ impl VideoShell {
                 self.on_controls(VideoControlsBarOutput::TogglePlay, root);
             }
             CutAction::Reached => self.feed_cut_position(self.edit_position()),
-            CutAction::Seek(time) => self.seek_cut(time),
+            CutAction::Seek(time) => {
+                let mpv = self.mpv.borrow().clone();
+                self.cut.marking.seek(time, mpv.as_deref());
+            }
             action => {
                 let may_hide_strip = !matches!(action, CutAction::MoveEdge { .. });
-                let at = self.change_marks(action);
-                if self.cut.active.get() {
-                    self.cut.show(at);
-                    if may_hide_strip {
-                        self.fit_tray();
-                    }
-                }
-            }
-        }
-    }
-
-    /// Change the marks or what is being done with them. Returns where the
-    /// playhead is, or is on its way to.
-    fn change_marks(&mut self, action: CutAction) -> f64 {
-        let position = self.edit_position();
-        match action {
-            CutAction::Escape => match self.cut.doing {
-                Doing::Watching => self.stop_watching(),
-                Doing::Adjusting(_) => self.stop_adjusting(),
-                Doing::Marking if self.cut.marks.parts().pending().is_some() => {
-                    self.cut.marks.give_up();
-                }
-                Doing::Marking => self.leave_cut(),
-            },
-            CutAction::Point(time) => {
-                self.seek_cut(time);
-                if self.cut.doing == Doing::Marking {
-                    let parts = self.cut.marks.parts().list();
-                    let under = parts
-                        .iter()
-                        .find(|part| (part.start..=part.end).contains(&time))
-                        .map(|part| part.id);
-                    if let Some(id) = under {
-                        self.cut.marks.choose(id);
-                    }
-                }
-                return time;
-            }
-            CutAction::Frame { forward } => {
-                self.cut.play_until = None;
-                if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    if forward {
-                        mpv.frame_step();
-                    } else {
-                        mpv.frame_back_step();
-                    }
-                }
-            }
-            CutAction::Begin | CutAction::Finish | CutAction::Mark => {
-                self.cut.doing = Doing::Marking;
-                self.cut.play_until = None;
-                let is_begun = self.cut.marks.parts().pending().is_some();
-                match action {
-                    CutAction::Mark if is_begun => self.cut.marks.finish(position),
-                    CutAction::Finish => self.cut.marks.finish(position),
-                    _ => self.cut.marks.begin(position),
-                }
-            }
-            CutAction::GiveUp => self.cut.marks.give_up(),
-            CutAction::SetMode(mode) => self.cut.marks.set_mode(mode),
-            CutAction::Undo => self.cut.marks.undo(),
-            CutAction::Redo => self.cut.marks.redo(),
-            CutAction::Unmark => {
-                if let Some(part) = self.cut.marks.parts().selected() {
-                    self.cut.marks.unmark(part.id);
-                }
-            }
-            CutAction::PlayPart => {
-                if let Some(part) = self.cut.marks.parts().selected() {
-                    self.play_from(part.start, Some(part.end));
-                    return part.start;
-                }
-            }
-            CutAction::Watch => {
-                if let Some(outcome) = self.cut.marks.outcome() {
-                    self.cut.doing = Doing::Watching;
-                    self.play_from(outcome.start(), None);
-                    return outcome.start();
-                }
-            }
-            CutAction::StopWatching => self.stop_watching(),
-            CutAction::Joint { forward } => {
-                let outcome = self.cut.marks.outcome();
-                if let Some(at) = outcome.and_then(|it| it.beside_joint(position, forward)) {
-                    self.play_from(at, None);
-                    return at;
-                }
-            }
-            action => return self.change_edge(action).unwrap_or(position),
-        }
-        position
-    }
-
-    /// Place an end of a part. Returns where it is when the playhead goes
-    /// there.
-    fn change_edge(&mut self, action: CutAction) -> Option<f64> {
-        let chosen = self.cut.marks.parts().selected();
-        let held = match self.cut.doing {
-            Doing::Adjusting(edge) => chosen.map(|part| (part.id, edge)),
-            _ => None,
-        };
-        let (id, edge, time) = match action {
-            CutAction::MoveEdge { id, edge, time } => (id, edge, Some(time)),
-            CutAction::StepEdge { id, edge, step } => (id, edge, self.stepped(id, edge, step)),
-            CutAction::Adjust { id, edge } => (id, edge, None),
-            CutAction::AdjustChosen => (chosen?.id, Edge::Start, None),
-            CutAction::AdjustEnd(edge) => (held?.0, edge, None),
-            CutAction::StepHeld(step) => {
-                let (id, edge) = held?;
-                (id, edge, self.stepped(id, edge, step))
-            }
-            CutAction::PlaceHeld(time) => {
-                let (id, edge) = held?;
-                (id, edge, Some(time))
-            }
-            CutAction::PlayEdge => {
-                let (part, (_, edge)) = (chosen?, held?);
-                let from = match edge {
-                    Edge::Start => part.start,
-                    Edge::End => part.start.max(part.end - BEFORE_END),
+                let mpv = self.mpv.borrow().clone();
+                let Some(at) = self.cut.marking.change(action, mpv.as_deref()) else {
+                    self.leave_cut();
+                    return;
                 };
-                self.play_from(from, Some(part.end));
-                return Some(from);
-            }
-            CutAction::Done => {
-                self.stop_adjusting();
-                return None;
-            }
-            _ => return None,
-        };
-        self.cut.marks.choose(id);
-        let at = match time {
-            Some(time) => self.cut.marks.move_edge(id, edge, time)?,
-            None => self.cut.marks.edge(id, edge)?,
-        };
-        if self.cut.doing != Doing::Adjusting(edge) {
-            self.cut.doing = Doing::Adjusting(edge);
-            self.pause_cut();
-        }
-        self.seek_cut(at);
-        if matches!(action, CutAction::Adjust { .. } | CutAction::AdjustChosen) {
-            // Shown once the marks are; the focus waits for it.
-            let tray = self.cut.tray.closer.downgrade();
-            gtk::glib::idle_add_local_once(move || {
-                if let Some(closer) = tray.upgrade() {
-                    closer.grab_focus();
+                self.cut.show(at);
+                if may_hide_strip {
+                    self.fit_tray();
                 }
-            });
-        }
-        Some(at)
-    }
-
-    /// Where an end of part `id` goes with `step`.
-    fn stepped(&self, id: u64, edge: Edge, step: EdgeStep) -> Option<f64> {
-        let from = self.cut.marks.edge(id, edge)?;
-        Some(match step {
-            EdgeStep::Seconds(seconds) => from + f64::from(seconds),
-            EdgeStep::Frames(frames) => {
-                let fps = self
-                    .mpv
-                    .borrow()
-                    .as_ref()
-                    .map_or(0.0, |mpv| mpv.estimated_fps());
-                step_frames(
-                    from,
-                    i64::from(frames),
-                    fps,
-                    self.cut.marks.parts().duration(),
-                )
             }
-        })
-    }
-
-    fn stop_adjusting(&mut self) {
-        self.cut.doing = Doing::Marking;
-        self.cut.play_until = None;
-        if self.cut.tray.has_focus() {
-            self.cut.tray.focus_step();
         }
-    }
-
-    fn stop_watching(&mut self) {
-        self.cut.doing = Doing::Marking;
-        self.pause_cut();
-        if self.cut.tray.has_focus() {
-            self.cut.tray.focus_step();
-        }
-    }
-
-    fn pause_cut(&mut self) {
-        self.cut.play_until = None;
-        if let Some(mpv) = self.mpv.borrow().as_ref() {
-            mpv.pause();
-        }
-    }
-
-    fn seek_cut(&mut self, time: f64) {
-        self.cut.play_until = None;
-        if let Some(mpv) = self.mpv.borrow().as_ref() {
-            self.cut.is_seeking = true;
-            mpv.seek_absolute(time);
-        }
-        self.show_cut_position(time);
-    }
-
-    fn play_from(&mut self, start: f64, until: Option<f64>) {
-        self.seek_cut(start);
-        self.cut.play_until = until;
-        if let Some(mpv) = self.mpv.borrow().as_ref() {
-            mpv.play();
-        }
-    }
-
-    fn show_cut_position(&self, position: f64) {
-        let outcome = (self.cut.doing == Doing::Watching)
-            .then(|| self.cut.marks.outcome())
-            .flatten();
-        self.cut.tray.set_position(position, outcome.as_ref());
     }
 
     /// A seek ended at `position`: from here on it is of the place asked for.
     pub(in crate::video::ui::video_shell) fn cut_seek_landed(&mut self, position: f64) {
-        self.cut.is_seeking = false;
+        self.cut.marking.seek_landed();
         self.feed_cut_position(position);
     }
 
-    /// Follow playback: the playhead, the end of a part being played, and
-    /// what the new video leaves out while it is shown.
+    /// Follow playback, at `position`.
     pub(in crate::video::ui::video_shell) fn feed_cut_position(&mut self, position: f64) {
-        if !self.cut.active.get() || self.cut.is_seeking {
-            return;
-        }
-        let mut stop = self.cut.play_until;
-        if self.cut.doing == Doing::Watching
-            && let Some(outcome) = self.cut.marks.outcome()
-        {
-            match outcome.go_on(position) {
-                GoOn::Play => stop = outcome.piece_end(position),
-                GoOn::Skip(time) => {
-                    self.seek_cut(time);
-                    return;
-                }
-                GoOn::End => {
-                    self.end_cut_playback();
-                    return;
-                }
-            }
-        } else if stop.is_some_and(|stop| position >= stop) {
-            self.pause_cut();
-            stop = None;
-        }
-        self.show_cut_position(position);
-        if let Some(stop) = stop {
-            self.wait_for_piece_end(stop - position);
-        }
-    }
-
-    /// Look again when playback should be at the end of a piece, `seconds` of
-    /// the video ahead, if that comes before mpv tells its position.
-    fn wait_for_piece_end(&self, seconds: f64) {
-        let Some(speed) = self.mpv.borrow().as_ref().map(|mpv| mpv.get_speed()) else {
-            return;
-        };
-        let wait = seconds / speed;
-        if self.playing && (0.0..NEAR).contains(&wait) {
-            let act = Rc::clone(&self.cut.act);
-            gtk::glib::timeout_add_local_once(Duration::from_secs_f64(wait), move || {
-                act(CutAction::Reached);
-            });
+        if self.cut.active.get() {
+            let mpv = self.mpv.borrow().clone();
+            self.cut
+                .marking
+                .follow(position, self.playing, mpv.as_deref());
         }
     }
 
     /// The new video, or this one, played to its end.
     pub(in crate::video::ui::video_shell) fn end_cut_playback(&mut self) {
-        self.cut.is_seeking = false;
-        if !self.cut.active.get() {
-            return;
-        }
-        if self.cut.doing == Doing::Watching {
-            self.stop_watching();
-            self.cut.show(self.edit_position());
-        } else {
-            self.cut.play_until = None;
+        self.cut.marking.seek_landed();
+        if self.cut.active.get() {
+            let mpv = self.mpv.borrow().clone();
+            self.cut
+                .marking
+                .end_playback(self.edit_position(), mpv.as_deref());
         }
     }
 
@@ -394,26 +143,26 @@ impl VideoShell {
             mpv.is_paused()
         });
         self.cut.show_file(self.current_file());
-        self.cut.marks.set_duration(duration);
-        self.cut.doing = Doing::Marking;
-        self.cut.is_seeking = false;
+        self.cut.marking.marks.set_duration(duration);
+        self.cut.marking.rest();
         if let Some(header) = &self.cut.header {
             header.set_cutting(true);
         }
         self.controls.emit(VideoControlsBarInput::SetCutting(true));
-        self.cut.tray.root.set_visible(true);
-        self.cut.tray.set_paused(is_paused || self.ended);
+        self.cut.marking.tray.root.set_visible(true);
+        self.cut.marking.tray.set_paused(is_paused || self.ended);
         let file = big_media_engines::url::path_text(&path).into_owned();
-        self.cut.tray.reel.set_file(Some(file.clone()));
+        self.cut.marking.tray.reel.set_file(Some(file.clone()));
         self.cut
+            .marking
             .tray
             .closer
             .set_source(Some(file), self.playing_sound());
         self.osd.show_and_schedule_hide();
         self.cut.show(self.edit_position());
-        self.cut.tray.measure_names();
+        self.cut.marking.tray.measure_names();
         self.relayout_cut();
-        self.cut.tray.focus_step();
+        self.cut.marking.tray.focus_step();
     }
 
     /// The audio track playing, or the video's first with the sound off.
@@ -441,16 +190,15 @@ impl VideoShell {
             return;
         }
         self.bars_pinned.set(false);
-        self.cut.play_until = None;
-        self.cut.doing = Doing::Marking;
+        self.cut.marking.rest();
         self.release_held_end();
         let refocus = self.cut.has_focus();
         if let Some(header) = &self.cut.header {
             header.set_cutting(false);
         }
-        self.cut.tray.root.set_visible(false);
-        self.cut.tray.reel.set_file(None);
-        self.cut.tray.closer.set_source(None, None);
+        self.cut.marking.tray.root.set_visible(false);
+        self.cut.marking.tray.reel.set_file(None);
+        self.cut.marking.tray.closer.set_source(None, None);
         self.controls.emit(VideoControlsBarInput::SetCutting(false));
         if refocus {
             self.controls.emit(VideoControlsBarInput::FocusEditButton);
@@ -467,15 +215,16 @@ impl VideoShell {
 
     fn fit_tray(&self) {
         self.cut
+            .marking
             .tray
-            .fit(self.cut.doing, self.main_overlay.height());
+            .fit(self.cut.marking.doing, self.main_overlay.height());
     }
 
     /// The length of the file shown is known, or changed.
     pub(in crate::video::ui::video_shell) fn feed_cut_duration(&mut self, duration: f64) {
         // The next file's length can come before it has loaded.
         if duration > 0.0 && self.cut.file == self.current_file() {
-            self.cut.marks.set_duration(duration);
+            self.cut.marking.marks.set_duration(duration);
             if self.cut.active.get() {
                 self.cut.show(self.edit_position());
             }
@@ -502,7 +251,8 @@ impl VideoShell {
         let Some(request) = self.cut.request.clone() else {
             return;
         };
-        self.pause_cut();
+        let mpv = self.mpv.borrow().clone();
+        self.cut.marking.pause(mpv.as_deref());
         let act = Rc::clone(&self.cut.act);
         let dialog = SaveDialog::present(root, request, &self.cut.act, move || {
             act(CutAction::DialogClosed);
@@ -515,7 +265,7 @@ impl VideoShell {
     }
 
     fn cut_save_request(&self) -> Option<SaveRequest> {
-        let marks = &self.cut.marks;
+        let marks = &self.cut.marking.marks;
         let (outcome, path) = (marks.outcome()?, self.current_local_input()?);
         let shown = self.player_changes();
         let effects = self.mpv.borrow().as_ref().map_or((None, None), |mpv| {

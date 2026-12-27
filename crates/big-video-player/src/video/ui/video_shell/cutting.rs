@@ -14,6 +14,7 @@ use gtk::prelude::*;
 mod closer;
 mod edge_control;
 mod header;
+pub(in crate::video::ui) mod marking;
 mod marks;
 mod pictures;
 mod reel;
@@ -25,10 +26,10 @@ mod tray;
 
 use super::edit::{Edge, PartsMode};
 use edge_control::EdgeStep;
+use marking::Marking;
 use marks::Marks;
 use save_dialog::{SaveDialog, SaveRequest};
 use saving::{Change, Saving};
-use tray::{Doing, Tray};
 
 /// What the person does on the cutting screen, sent to the shell.
 #[derive(Clone, Debug)]
@@ -122,19 +123,12 @@ pub(super) struct CutMode {
     /// Shared with the cutting keys.
     pub(super) active: Rc<Cell<bool>>,
     act: Rc<dyn Fn(CutAction)>,
-    marks: Marks,
-    doing: Doing,
-    tray: Tray,
+    marking: Marking,
     header: Option<header::CutHeader>,
-    /// The file `marks` belongs to.
+    /// The file the marks belong to.
     file: Option<String>,
     /// The marks of the videos shown before, lost when the program ends.
     other_files: HashMap<String, Marks>,
-    /// Pause when playback reaches this time.
-    play_until: Option<f64>,
-    /// A seek was asked for and playback is not there yet: until then the
-    /// position told is the one it leaves.
-    is_seeking: bool,
     /// The new video being saved, or just saved while its dialog says so.
     saving: Option<Saving>,
     /// What the notice row says about the last video saved.
@@ -149,14 +143,10 @@ impl CutMode {
     pub(super) fn new(act: Rc<dyn Fn(CutAction)>) -> Self {
         Self {
             active: Rc::default(),
-            marks: Marks::default(),
-            doing: Doing::default(),
-            tray: Tray::new(&act),
+            marking: Marking::new(&act),
             header: None,
             file: None,
             other_files: HashMap::new(),
-            play_until: None,
-            is_seeking: false,
             saving: None,
             told: None,
             request: None,
@@ -166,7 +156,7 @@ impl CutMode {
     }
 
     pub(super) fn tray_widget(&self) -> gtk::Widget {
-        self.tray.root.clone().upcast()
+        self.marking.tray.root.clone().upcast()
     }
 
     /// Put the buttons in `header` in place of `player`'s, and ask for
@@ -178,10 +168,10 @@ impl CutMode {
         player: Vec<gtk::Widget>,
     ) {
         let header = header::CutHeader::install(header, player, &self.act);
-        self.tray.hide_with_names(&header.title);
+        self.marking.tray.hide_with_names(&header.title);
         self.header = Some(header);
         let (active, act) = (Rc::clone(&self.active), Rc::clone(&self.act));
-        let tray = self.tray.root.downgrade();
+        let tray = self.marking.tray.root.downgrade();
         let placed = Cell::new(None);
         // The overlay places its children on every change of size.
         overlay.connect_get_child_position(move |overlay, child| {
@@ -208,7 +198,7 @@ impl CutMode {
             return;
         }
         let marks = file.as_ref().and_then(|file| self.other_files.remove(file));
-        let left = std::mem::replace(&mut self.marks, marks.unwrap_or_default());
+        let left = std::mem::replace(&mut self.marking.marks, marks.unwrap_or_default());
         if let Some(left_file) = std::mem::replace(&mut self.file, file)
             && !left.is_untouched()
         {
@@ -224,12 +214,12 @@ impl CutMode {
     }
 
     pub(super) fn set_paused(&self, paused: bool) {
-        self.tray.set_paused(paused);
+        self.marking.tray.set_paused(paused);
     }
 
     /// Whether the keyboard focus is in one of the widgets that go away.
     fn has_focus(&self) -> bool {
-        self.tray.has_focus()
+        self.marking.tray.has_focus()
             || self
                 .header
                 .as_ref()
@@ -242,16 +232,14 @@ impl CutMode {
 
     /// Show the marks and what is being done with them.
     fn show(&mut self, position: f64) {
-        if matches!(self.doing, Doing::Adjusting(_)) && self.marks.parts().selected().is_none() {
-            self.doing = Doing::Marking;
-        }
-        self.tray.show(&self.marks, self.doing, position);
+        self.marking.show(position);
         self.show_header();
     }
 
     fn show_header(&self) {
         if let Some(header) = &self.header {
-            let can_save = self.marks.parts().pending().is_none() && self.marks.outcome().is_some();
+            let can_save = self.marking.marks.parts().pending().is_none()
+                && self.marking.marks.outcome().is_some();
             header.show(can_save, self.saving.as_ref());
         }
     }
@@ -286,24 +274,24 @@ mod tests {
         let mut cut = CutMode::new(Rc::new(|_| {}));
         let show = |cut: &mut CutMode, file: Option<&str>| {
             cut.show_file(file.map(str::to_owned));
-            cut.marks.set_duration(60.0);
+            cut.marking.marks.set_duration(60.0);
         };
         show(&mut cut, Some("/a.mkv"));
-        cut.marks.begin(5.0);
-        cut.marks.finish(10.0);
-        cut.marks.set_mode(PartsMode::Remove);
+        cut.marking.marks.begin(5.0);
+        cut.marking.marks.finish(10.0);
+        cut.marking.marks.set_mode(PartsMode::Remove);
 
         show(&mut cut, Some("/b.mkv"));
-        assert_eq!(cut.marks.parts().ranges(), []);
-        assert_eq!(cut.marks.mode(), PartsMode::Keep);
+        assert_eq!(cut.marking.marks.parts().ranges(), []);
+        assert_eq!(cut.marking.marks.mode(), PartsMode::Keep);
         show(&mut cut, None);
         show(&mut cut, Some("/a.mkv"));
-        assert_eq!(cut.marks.parts().ranges(), [(5.0, 10.0)]);
-        assert_eq!(cut.marks.mode(), PartsMode::Remove);
-        assert!(cut.marks.can_undo(), "its steps come back too");
+        assert_eq!(cut.marking.marks.parts().ranges(), [(5.0, 10.0)]);
+        assert_eq!(cut.marking.marks.mode(), PartsMode::Remove);
+        assert!(cut.marking.marks.can_undo(), "its steps come back too");
 
         cut.follow_rename("/a.mkv", "/c.mkv");
         show(&mut cut, Some("/c.mkv"));
-        assert_eq!(cut.marks.parts().ranges(), [(5.0, 10.0)]);
+        assert_eq!(cut.marking.marks.parts().ranges(), [(5.0, 10.0)]);
     }
 }

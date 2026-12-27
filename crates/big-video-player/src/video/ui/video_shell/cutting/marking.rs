@@ -1,0 +1,339 @@
+//! Marking parts while the video plays: the marks, what is being done with
+//! them, the tray that shows it and where playback goes meanwhile. The cutting
+//! screen and the editor's window each have one.
+
+use std::rc::Rc;
+use std::time::Duration;
+
+use gtk::glib;
+use gtk::prelude::*;
+
+use super::super::edit::Edge;
+use super::super::edit::clock::step_frames;
+use super::CutAction;
+use super::edge_control::EdgeStep;
+use super::marks::{GoOn, Marks};
+use super::tray::{Doing, Tray};
+use crate::player::mpv_backend::MpvBackend;
+
+/// Seconds played up to an end being adjusted.
+const BEFORE_END: f64 = 3.0;
+/// The end of a piece this near, in seconds, gets a timer of its own: mpv's
+/// position is told only ten times a second.
+const NEAR: f64 = 0.15;
+
+pub(in crate::video::ui) struct Marking {
+    act: Rc<dyn Fn(CutAction)>,
+    pub(in crate::video::ui) marks: Marks,
+    pub(in crate::video::ui) doing: Doing,
+    pub(in crate::video::ui) tray: Tray,
+    /// Pause when playback reaches this time.
+    play_until: Option<f64>,
+    /// A seek was asked for and playback is not there yet: until then the
+    /// position told is the one it leaves.
+    is_seeking: bool,
+}
+
+impl Marking {
+    pub(in crate::video::ui) fn new(act: &Rc<dyn Fn(CutAction)>) -> Self {
+        Self {
+            act: Rc::clone(act),
+            marks: Marks::default(),
+            doing: Doing::default(),
+            tray: Tray::new(act),
+            play_until: None,
+            is_seeking: false,
+        }
+    }
+
+    /// Back to marking, with nothing waited for.
+    pub(in crate::video::ui) fn rest(&mut self) {
+        self.doing = Doing::Marking;
+        self.play_until = None;
+        self.is_seeking = false;
+    }
+
+    /// Show the marks and what is being done with them, playback at `position`.
+    pub(in crate::video::ui) fn show(&mut self, position: f64) {
+        if matches!(self.doing, Doing::Adjusting(_)) && self.marks.parts().selected().is_none() {
+            self.doing = Doing::Marking;
+        }
+        self.tray.show(&self.marks, self.doing, position);
+    }
+
+    /// Change the marks or what is being done with them. Returns where the
+    /// playhead is, or is on its way to; nothing when Escape finds no step to
+    /// go back from.
+    pub(in crate::video::ui) fn change(
+        &mut self,
+        action: CutAction,
+        mpv: Option<&MpvBackend>,
+    ) -> Option<f64> {
+        let position = mpv.map_or(0.0, MpvBackend::get_position);
+        match action {
+            CutAction::Escape => match self.doing {
+                Doing::Watching => self.stop_watching(mpv),
+                Doing::Adjusting(_) => self.stop_adjusting(),
+                Doing::Marking if self.marks.parts().pending().is_some() => {
+                    self.marks.give_up();
+                }
+                Doing::Marking => return None,
+            },
+            CutAction::Point(time) => {
+                self.seek(time, mpv);
+                if self.doing == Doing::Marking {
+                    let parts = self.marks.parts().list();
+                    let under = parts
+                        .iter()
+                        .find(|part| (part.start..=part.end).contains(&time))
+                        .map(|part| part.id);
+                    if let Some(id) = under {
+                        self.marks.choose(id);
+                    }
+                }
+                return Some(time);
+            }
+            CutAction::Frame { forward } => {
+                self.play_until = None;
+                if let Some(mpv) = mpv {
+                    if forward {
+                        mpv.frame_step();
+                    } else {
+                        mpv.frame_back_step();
+                    }
+                }
+            }
+            CutAction::Begin | CutAction::Finish | CutAction::Mark => {
+                self.doing = Doing::Marking;
+                self.play_until = None;
+                let is_begun = self.marks.parts().pending().is_some();
+                match action {
+                    CutAction::Mark if is_begun => self.marks.finish(position),
+                    CutAction::Finish => self.marks.finish(position),
+                    _ => self.marks.begin(position),
+                }
+            }
+            CutAction::GiveUp => self.marks.give_up(),
+            CutAction::SetMode(mode) => self.marks.set_mode(mode),
+            CutAction::Undo => self.marks.undo(),
+            CutAction::Redo => self.marks.redo(),
+            CutAction::Unmark => {
+                if let Some(part) = self.marks.parts().selected() {
+                    self.marks.unmark(part.id);
+                }
+            }
+            CutAction::PlayPart => {
+                if let Some(part) = self.marks.parts().selected() {
+                    self.play_from(part.start, Some(part.end), mpv);
+                    return Some(part.start);
+                }
+            }
+            CutAction::Watch => {
+                if let Some(outcome) = self.marks.outcome() {
+                    self.doing = Doing::Watching;
+                    self.play_from(outcome.start(), None, mpv);
+                    return Some(outcome.start());
+                }
+            }
+            CutAction::StopWatching => self.stop_watching(mpv),
+            CutAction::Joint { forward } => {
+                let outcome = self.marks.outcome();
+                if let Some(at) = outcome.and_then(|it| it.beside_joint(position, forward)) {
+                    self.play_from(at, None, mpv);
+                    return Some(at);
+                }
+            }
+            action => return Some(self.change_edge(action, mpv).unwrap_or(position)),
+        }
+        Some(position)
+    }
+
+    /// Place an end of a part. Returns where it is when the playhead goes
+    /// there.
+    fn change_edge(&mut self, action: CutAction, mpv: Option<&MpvBackend>) -> Option<f64> {
+        let chosen = self.marks.parts().selected();
+        let held = match self.doing {
+            Doing::Adjusting(edge) => chosen.map(|part| (part.id, edge)),
+            _ => None,
+        };
+        let (id, edge, time) = match action {
+            CutAction::MoveEdge { id, edge, time } => (id, edge, Some(time)),
+            CutAction::StepEdge { id, edge, step } => (id, edge, self.stepped(id, edge, step, mpv)),
+            CutAction::Adjust { id, edge } => (id, edge, None),
+            CutAction::AdjustChosen => (chosen?.id, Edge::Start, None),
+            CutAction::AdjustEnd(edge) => (held?.0, edge, None),
+            CutAction::StepHeld(step) => {
+                let (id, edge) = held?;
+                (id, edge, self.stepped(id, edge, step, mpv))
+            }
+            CutAction::PlaceHeld(time) => {
+                let (id, edge) = held?;
+                (id, edge, Some(time))
+            }
+            CutAction::PlayEdge => {
+                let (part, (_, edge)) = (chosen?, held?);
+                let from = match edge {
+                    Edge::Start => part.start,
+                    Edge::End => part.start.max(part.end - BEFORE_END),
+                };
+                self.play_from(from, Some(part.end), mpv);
+                return Some(from);
+            }
+            CutAction::Done => {
+                self.stop_adjusting();
+                return None;
+            }
+            _ => return None,
+        };
+        self.marks.choose(id);
+        let at = match time {
+            Some(time) => self.marks.move_edge(id, edge, time)?,
+            None => self.marks.edge(id, edge)?,
+        };
+        if self.doing != Doing::Adjusting(edge) {
+            self.doing = Doing::Adjusting(edge);
+            self.pause(mpv);
+        }
+        self.seek(at, mpv);
+        if matches!(action, CutAction::Adjust { .. } | CutAction::AdjustChosen) {
+            // Shown once the marks are; the focus waits for it.
+            let closer = self.tray.closer.downgrade();
+            glib::idle_add_local_once(move || {
+                if let Some(closer) = closer.upgrade() {
+                    closer.grab_focus();
+                }
+            });
+        }
+        Some(at)
+    }
+
+    /// Where an end of part `id` goes with `step`.
+    fn stepped(
+        &self,
+        id: u64,
+        edge: Edge,
+        step: EdgeStep,
+        mpv: Option<&MpvBackend>,
+    ) -> Option<f64> {
+        let from = self.marks.edge(id, edge)?;
+        Some(match step {
+            EdgeStep::Seconds(seconds) => from + f64::from(seconds),
+            EdgeStep::Frames(frames) => step_frames(
+                from,
+                i64::from(frames),
+                mpv.map_or(0.0, MpvBackend::estimated_fps),
+                self.marks.parts().duration(),
+            ),
+        })
+    }
+
+    fn stop_adjusting(&mut self) {
+        self.doing = Doing::Marking;
+        self.play_until = None;
+        if self.tray.has_focus() {
+            self.tray.focus_step();
+        }
+    }
+
+    fn stop_watching(&mut self, mpv: Option<&MpvBackend>) {
+        self.doing = Doing::Marking;
+        self.pause(mpv);
+        if self.tray.has_focus() {
+            self.tray.focus_step();
+        }
+    }
+
+    pub(in crate::video::ui) fn pause(&mut self, mpv: Option<&MpvBackend>) {
+        self.play_until = None;
+        if let Some(mpv) = mpv {
+            mpv.pause();
+        }
+    }
+
+    pub(in crate::video::ui) fn seek(&mut self, time: f64, mpv: Option<&MpvBackend>) {
+        self.play_until = None;
+        if let Some(mpv) = mpv {
+            self.is_seeking = true;
+            mpv.seek_absolute(time);
+        }
+        self.show_position(time);
+    }
+
+    fn play_from(&mut self, start: f64, until: Option<f64>, mpv: Option<&MpvBackend>) {
+        self.seek(start, mpv);
+        self.play_until = until;
+        if let Some(mpv) = mpv {
+            mpv.play();
+        }
+    }
+
+    fn show_position(&self, position: f64) {
+        let outcome = (self.doing == Doing::Watching)
+            .then(|| self.marks.outcome())
+            .flatten();
+        self.tray.set_position(position, outcome.as_ref());
+    }
+
+    /// A seek ended: from here on the position told is of the place asked for.
+    pub(in crate::video::ui) fn seek_landed(&mut self) {
+        self.is_seeking = false;
+    }
+
+    /// Follow playback: the playhead, the end of a part being played, and
+    /// what the new video leaves out while it is shown.
+    pub(in crate::video::ui) fn follow(
+        &mut self,
+        position: f64,
+        is_playing: bool,
+        mpv: Option<&MpvBackend>,
+    ) {
+        if self.is_seeking {
+            return;
+        }
+        let mut stop = self.play_until;
+        if self.doing == Doing::Watching
+            && let Some(outcome) = self.marks.outcome()
+        {
+            match outcome.go_on(position) {
+                GoOn::Play => stop = outcome.piece_end(position),
+                GoOn::Skip(time) => {
+                    self.seek(time, mpv);
+                    return;
+                }
+                GoOn::End => {
+                    self.end_playback(position, mpv);
+                    return;
+                }
+            }
+        } else if stop.is_some_and(|stop| position >= stop) {
+            self.pause(mpv);
+            stop = None;
+        }
+        self.show_position(position);
+        if let (true, Some(stop), Some(mpv)) = (is_playing, stop, mpv) {
+            self.wait_for_piece_end((stop - position) / mpv.get_speed());
+        }
+    }
+
+    /// Look again when playback should be at the end of a piece, `seconds`
+    /// from here, if that comes before mpv tells its position.
+    fn wait_for_piece_end(&self, seconds: f64) {
+        if (0.0..NEAR).contains(&seconds) {
+            let act = Rc::clone(&self.act);
+            glib::timeout_add_local_once(Duration::from_secs_f64(seconds), move || {
+                act(CutAction::Reached);
+            });
+        }
+    }
+
+    /// The new video, or this one, played to its end, which is at `position`.
+    pub(in crate::video::ui) fn end_playback(&mut self, position: f64, mpv: Option<&MpvBackend>) {
+        self.is_seeking = false;
+        if self.doing == Doing::Watching {
+            self.stop_watching(mpv);
+            self.show(position);
+        } else {
+            self.play_until = None;
+        }
+    }
+}

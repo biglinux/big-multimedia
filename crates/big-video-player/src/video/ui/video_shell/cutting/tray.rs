@@ -33,7 +33,7 @@ const MARK_BUTTON: [&str; 2] = ["mark-button", "flat"];
 
 /// What the person is doing with the marks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(super) enum Doing {
+pub(in crate::video::ui) enum Doing {
     #[default]
     Marking,
     /// Placing this end of the chosen part.
@@ -46,7 +46,7 @@ pub(super) enum Doing {
 #[derive(Default)]
 struct Names(Vec<gtk::Label>);
 
-pub(super) struct Tray {
+pub(in crate::video::ui) struct Tray {
     pub(super) root: adw::BreakpointBin,
     rows: gtk::Box,
     strip: gtk::Box,

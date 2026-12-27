@@ -1,8 +1,8 @@
 use super::*;
-use big_media_components::surface::MediaNotice;
+use big_media_components::surface::{BigMediaOverlayStack, MediaNotice};
 
 /// Shared, interior-mutable handle to the live mpv render context.
-pub(super) type FastRenderContextSlot = Rc<RefCell<Option<FastRenderContext>>>;
+type FastRenderContextSlot = Rc<RefCell<Option<FastRenderContext>>>;
 
 /// Interior-mutable handle to the software (no-GL) render context.
 type SoftwareRenderContextSlot = Rc<RefCell<Option<SoftwareRenderContext>>>;
@@ -12,105 +12,110 @@ type SoftwareRenderContextSlot = Rc<RefCell<Option<SoftwareRenderContext>>>;
 /// `gpu-hwdec-interop=auto` means all of them): on NVIDIA that starts CUDA,
 /// ~100 MiB and hundreds of wakeups a second that a window with nothing to
 /// play must not pay.
-pub(super) type VideoStart = Rc<RefCell<Option<Box<dyn FnOnce()>>>>;
+pub(in crate::video::ui) type VideoStart = Rc<RefCell<Option<Box<dyn FnOnce()>>>>;
 
-pub(super) struct VideoRealizeOptions {
-    pub(super) custom_mpv_options: String,
-    pub(super) audio_output: String,
-    pub(super) initial_volume: f64,
-    pub(super) volume_max: i64,
+/// Where mpv draws: the widgets that can show its picture, one of them at a
+/// time, and mpv itself once the content is realized.
+pub(in crate::video::ui) struct Screen {
+    /// Black, under the picture.
+    pub(in crate::video::ui) background: gtk::Box,
+    pub(in crate::video::ui) stack: BigMediaOverlayStack,
+    pub(in crate::video::ui) gl_area: gtk::GLArea,
+    /// Hidden until the GL render context fails to come up (a software
+    /// compositor, a machine without GL): frames show here as textures.
+    pub(in crate::video::ui) software_picture: gtk::Picture,
+    pub(in crate::video::ui) mpv: Rc<RefCell<Option<Arc<MpvBackend>>>>,
+    pub(in crate::video::ui) backend: Rc<RefCell<Option<VideoBackend>>>,
+    pub(in crate::video::ui) start: VideoStart,
+}
+
+/// How mpv comes up on a [`Screen`].
+pub(in crate::video::ui) struct ScreenOptions {
+    pub(in crate::video::ui) custom_mpv_options: String,
+    pub(in crate::video::ui) audio_output: String,
     /// Video output mode (settings `render-mode`): `"auto"` (default: best GL
     /// backend + software fallback on failure), `"gl"` (force GL/offload), `"sw"`
     /// (force the software/no-GL render path).
-    pub(super) render_mode: String,
-    /// Playback preferences mpv must start with (repeat, resume, end of file).
-    pub(super) settings: Settings,
+    pub(in crate::video::ui) render_mode: String,
     /// Where a video that cannot be drawn says so.
-    pub(super) notice: MediaNotice,
+    pub(in crate::video::ui) notice: MediaNotice,
+    pub(in crate::video::ui) events: async_channel::Sender<PlayerEvent>,
+    /// What mpv must be told before it plays anything.
+    pub(in crate::video::ui) prepare: Box<dyn Fn(&MpvBackend)>,
+    /// Told why mpv did not come up.
+    pub(in crate::video::ui) failed: Box<dyn Fn(String)>,
 }
 
-/// On content realize, pick the best video backend, bring up mpv, and wire the
-/// render path.
-///
-/// `realize_host` is the mountable content, not a window: the GL
-/// backend needs only a `gdk::Display` (per-screen, identical for any widget) +
-/// the overlay/gl_area, so mpv comes up whenever the content realizes in
-/// whatever window hosts it.
-// Unrelated GTK widgets, render-context slots, sender, and options: no
-// cohesive group to fold into a param struct without hiding the wiring.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "each argument is a widget or state the wiring reaches"
-)]
-pub(super) fn wire_realize(
-    realize_host: &impl IsA<gtk::Widget>,
-    main_overlay: &gtk::Overlay,
-    gl_area: &gtk::GLArea,
-    software_picture: &gtk::Picture,
-    mpv: &Rc<RefCell<Option<Arc<MpvBackend>>>>,
-    fast_render_context_slot: &FastRenderContextSlot,
-    video_backend: &Rc<RefCell<Option<VideoBackend>>>,
-    video_start: &VideoStart,
-    sender: &ComponentSender<VideoShell>,
-    realize_options: VideoRealizeOptions,
-) {
-    let main_overlay = main_overlay.clone();
-    let gl_area = gl_area.clone();
-    let software_picture = software_picture.clone();
-    let software_render_context_slot: SoftwareRenderContextSlot = Rc::new(RefCell::new(None));
-    let mpv = mpv.clone();
-    let fast_render_context_slot = fast_render_context_slot.clone();
-    let video_backend = video_backend.clone();
-    let video_start = video_start.clone();
-    let sender = sender.clone();
-    let realize_options = Rc::new(realize_options);
-
-    realize_host.connect_realize(move |realized_widget| {
-        // Realize can fire again after an unrealize; bring mpv up only once.
-        if mpv.borrow().is_some() {
-            return;
+impl Screen {
+    pub(in crate::video::ui) fn new() -> Self {
+        let background = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .hexpand(true)
+            .vexpand(true)
+            .css_classes(["background"])
+            .build();
+        let gl_area = gtk::GLArea::new();
+        let stack = BigMediaOverlayStack::new(&background);
+        // The offload path hides it and stacks a GraphicsOffload widget.
+        stack.add_primary_media_surface(&gl_area);
+        let software_picture = gtk::Picture::builder()
+            .content_fit(gtk::ContentFit::Contain)
+            .hexpand(true)
+            .vexpand(true)
+            .visible(false)
+            .build();
+        stack.add_fallback_media_surface(&software_picture);
+        Self {
+            background,
+            stack,
+            gl_area,
+            software_picture,
+            mpv: Rc::default(),
+            backend: Rc::default(),
+            start: VideoStart::default(),
         }
-        let (player_event_sender, player_event_receiver) =
-            async_channel::bounded::<PlayerEvent>(32);
-        let mpv_backend = match MpvBackend::new(
-            player_event_sender,
-            &realize_options.custom_mpv_options,
-            &realize_options.audio_output,
-        ) {
-            Ok(backend) => Arc::new(backend),
-            Err(e) => {
-                error!("video: failed to init mpv: {e}");
-                let message = i18n(
-                    "The playback engine could not start. Check mpv Options in Settings → Advanced, then reopen the player.",
-                );
-                let _ = sender.input_sender().send(VideoShellInput::EngineFailed(message));
+    }
+
+    /// When `host` realizes, pick the best video backend, bring up mpv and
+    /// wire the render path. `host` is the mountable content, not a window:
+    /// the GL backend needs only a `gdk::Display` and the widgets here.
+    pub(in crate::video::ui) fn wire(&self, host: &impl IsA<gtk::Widget>, options: ScreenOptions) {
+        let main_overlay = self.stack.overlay().clone();
+        let gl_area = self.gl_area.clone();
+        let software_picture = self.software_picture.clone();
+        let software_render_context_slot = SoftwareRenderContextSlot::default();
+        let fast_render_context_slot = FastRenderContextSlot::default();
+        let mpv = self.mpv.clone();
+        let video_backend = self.backend.clone();
+        let video_start = self.start.clone();
+        host.connect_realize(move |realized_widget| {
+            // Realize can fire again after an unrealize; bring mpv up only once.
+            if mpv.borrow().is_some() {
                 return;
             }
-        };
-        mpv_backend.set_volume_max(realize_options.volume_max);
-        mpv_backend.set_volume(realize_options.initial_volume);
-        crate::video::ui::preferences::apply_saved_preferences(
-            &mpv_backend,
-            &realize_options.settings,
-        );
-        mpv.replace(Some(mpv_backend.clone()));
-
-        // mpv events → shell input.
-        let input = sender.input_sender().clone();
-        glib::spawn_future_local(async move {
-            while let Ok(event) = player_event_receiver.recv().await {
-                if input.send(VideoShellInput::Player(event)).is_err() {
-                    break;
+            let mpv_backend = match MpvBackend::new(
+                options.events.clone(),
+                &options.custom_mpv_options,
+                &options.audio_output,
+            ) {
+                Ok(backend) => Arc::new(backend),
+                Err(e) => {
+                    error!("video: failed to init mpv: {e}");
+                    (options.failed)(i18n(
+                        "The playback engine could not start. Check mpv Options in Settings → Advanced, then reopen the player.",
+                    ));
+                    return;
                 }
-            }
-        });
+            };
+            (options.prepare)(&mpv_backend);
+            mpv.replace(Some(mpv_backend.clone()));
 
         // Render path by mode (settings `render-mode`, default "auto"). "sw"
         // forces the software/no-GL path directly, never touching GL/offload,
         // so video plays where GL is not viable (e.g. a GL-less VM). "gl"/"auto"
         // install the best GL backend; the GL paths fall back to software on a
         // render-context error (see `wire_render`).
-        let render_mode = match realize_options.render_mode.as_str() {
+        let render_mode = match options.render_mode.as_str() {
             "" => "auto",
             other => other,
         };
@@ -122,7 +127,7 @@ pub(super) fn wire_realize(
                 &gl_area,
                 &software_picture,
                 &software_render_context_slot,
-                &realize_options.notice,
+                &options.notice,
             );
             return;
         }
@@ -146,7 +151,7 @@ pub(super) fn wire_realize(
             let fast_render_context_slot = fast_render_context_slot.clone();
             let software_render_context_slot = software_render_context_slot.clone();
             let video_backend = video_backend.clone();
-            let notice = realize_options.notice.clone();
+            let notice = options.notice.clone();
             move || {
                 let (Some(mpv_backend), Some(gl_area), Some(software_picture), Some(main_overlay)) = (
                     mpv_backend.upgrade(),
@@ -171,6 +176,7 @@ pub(super) fn wire_realize(
         };
         video_start.replace(Some(Box::new(start)));
     });
+    }
 }
 
 /// Wire the mpv render path: offload (DMA-BUF/GraphicsOffload) when available,

@@ -5,16 +5,14 @@ use super::input::SHELL_INPUT;
 use super::input_gestures::{
     wire_osd_autohide, wire_osd_focus_out, wire_osd_in_use, wire_video_input,
 };
-use super::render::{
-    FastRenderContextSlot, VideoRealizeOptions, VideoStart, wire_close, wire_realize,
-};
+use super::render::{Screen, ScreenOptions, wire_close};
 use super::*;
 use crate::video::ui::appearance::{Appearance, OSD_BUTTON};
 use crate::video::ui::video_controls_bar::named_buttons::ButtonFace;
 use big_gtk_kit::immersion::BIG_MEDIA_CHROME_IDLE_CSS_CLASS;
 use big_gtk_kit::tooltip;
 use big_media_components::surface::{
-    BigMediaChrome, BigMediaChromePlacement, BigMediaOverlayStack, MediaNotice, create_media_root,
+    BigMediaChrome, BigMediaChromePlacement, MediaNotice, create_media_root,
     toggle_surface_fullscreened,
 };
 #[cfg(test)]
@@ -64,7 +62,8 @@ impl Component for VideoShell {
 
         // Shared mpv handle: created here so the controls-bar popovers can read
         // it at call time, and so the realize handler can fill it.
-        let mpv: Rc<RefCell<Option<Arc<MpvBackend>>>> = Rc::new(RefCell::new(None));
+        let screen = Screen::new();
+        let mpv = screen.mpv.clone();
         let video_transform = media_adjust::VideoTransformState::default();
 
         // Edit mode, built first so its bar can ride in the controls bar.
@@ -109,32 +108,7 @@ impl Component for VideoShell {
             .launch(())
             .forward(sender.input_sender(), VideoShellInput::Iptv);
 
-        // Video surface: a black bg box is the overlay's main child; the GLArea
-        // is an overlay child (the offload path hides it and stacks a
-        // GraphicsOffload widget). The transport rides as a bottom overlay.
-        let video_bg = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .hexpand(true)
-            .vexpand(true)
-            .build();
-        video_bg.add_css_class("background");
-
-        let gl_area = gtk::GLArea::new();
-
-        let media_stack = BigMediaOverlayStack::new(&video_bg);
-        let main_overlay = media_stack.overlay().clone();
-        media_stack.add_primary_media_surface(&gl_area);
-
-        // Software (no-GL) video surface: hidden until the GL render context
-        // fails to come up (headless software compositor, GL-less VM). The SW
-        // render path paints mpv frames here as memory textures (cairo path).
-        let sw_picture = gtk::Picture::builder()
-            .content_fit(gtk::ContentFit::Contain)
-            .hexpand(true)
-            .vexpand(true)
-            .visible(false)
-            .build();
-        media_stack.add_fallback_media_surface(&sw_picture);
+        let main_overlay = screen.stack.overlay().clone();
 
         // Keep-Above toggle. Wayland has no keep-above request, so it goes
         // through the compositor's shortcut or wmctrl, and stays hidden where
@@ -363,7 +337,9 @@ impl Component for VideoShell {
                 *watched = Some((window.downgrade(), handler));
             }
         });
-        media_stack.install_chrome(&chrome, BigMediaChromePlacement::Bottom);
+        screen
+            .stack
+            .install_chrome(&chrome, BigMediaChromePlacement::Bottom);
 
         // Welcome screen: shown until the first file loads (hidden on
         // `FileLoaded`). A launch that opens files starts without it, on the
@@ -371,7 +347,7 @@ impl Component for VideoShell {
         let opening_files = super::input::take_opening_files();
         let welcome = build_welcome_screen(&sender);
         welcome.set_visible(!opening_files);
-        media_stack.add_welcome_overlay(&welcome);
+        screen.stack.add_welcome_overlay(&welcome);
 
         let waiting_overlay = gtk::Box::builder()
             .halign(gtk::Align::Center)
@@ -385,7 +361,7 @@ impl Component for VideoShell {
             .build();
         spinner.update_property(&[gtk::accessible::Property::Label(&i18n("Loading…"))]);
         waiting_overlay.append(&spinner);
-        media_stack.add_status_overlay(&waiting_overlay);
+        screen.stack.add_status_overlay(&waiting_overlay);
 
         // Drag-and-drop a file onto the window → open it (old `setup_drag_drop`).
         {
@@ -457,7 +433,9 @@ impl Component for VideoShell {
         // app-owned `apply_appearance` CSS styles `.osd-header headerbar` with
         // theme-aware colors (the `.osd-btn` header buttons get
         // `@player_icon_color`), so both light and dark themes stay readable.
-        media_stack.install_chrome(&chrome, BigMediaChromePlacement::Header);
+        screen
+            .stack
+            .install_chrome(&chrome, BigMediaChromePlacement::Header);
 
         // OSD auto-hide: reveal on pointer motion over the window, hide after
         // `OSD_HIDE_DELAY_MS` without it, wherever the pointer rests. The welcome
@@ -586,13 +564,12 @@ impl Component for VideoShell {
         // so it shows through). Shown below once the display is known; restored on
         // the first `FileLoaded`. The blurred desktop wallpaper is fetched off
         // the main loop (idle_wallpaper::spawn_apply) and swapped in when ready.
-        let video_backend: Rc<RefCell<Option<VideoBackend>>> = Rc::new(RefCell::new(None));
         let idle_bg = Rc::new(IdleBackground {
-            video_bg: video_bg.clone(),
-            gl_area: gl_area.clone(),
-            sw_picture: sw_picture.clone(),
-            video_backend: video_backend.clone(),
-            background: CssSlot::new(&video_bg, gtk::STYLE_PROVIDER_PRIORITY_USER + 2),
+            video_bg: screen.background.clone(),
+            gl_area: screen.gl_area.clone(),
+            sw_picture: screen.software_picture.clone(),
+            video_backend: screen.backend.clone(),
+            background: CssSlot::new(&screen.background, gtk::STYLE_PROVIDER_PRIORITY_USER + 2),
             blurred_path: RefCell::new(None),
             is_shown: Cell::new(false),
             tv_source: RefCell::new(None),
@@ -623,29 +600,39 @@ impl Component for VideoShell {
         let audio_output = settings.get_string(keys::AUDIO_OUTPUT);
         let initial_volume = settings.video_volume_percent();
 
-        let fast_render_context_slot: FastRenderContextSlot = Rc::new(RefCell::new(None));
-        let video_start = VideoStart::default();
-
-        // mpv/GL comes up when the CONTENT realizes (it needs only the display +
-        // overlay/gl_area, not a window), so it works in any mount point.
-        wire_realize(
+        // mpv events → shell input.
+        let (events, player_events) = async_channel::bounded::<PlayerEvent>(32);
+        let input = sender.input_sender().clone();
+        glib::spawn_future_local(async move {
+            while let Ok(event) = player_events.recv().await {
+                if input.send(VideoShellInput::Player(event)).is_err() {
+                    break;
+                }
+            }
+        });
+        let volume_max = i64::from(settings.volume_max_percent());
+        screen.wire(
             &root,
-            &main_overlay,
-            &gl_area,
-            &sw_picture,
-            &mpv,
-            &fast_render_context_slot,
-            &video_backend,
-            &video_start,
-            &sender,
-            VideoRealizeOptions {
+            ScreenOptions {
                 custom_mpv_options,
                 audio_output,
-                initial_volume,
-                volume_max: i64::from(settings.volume_max_percent()),
                 render_mode: settings.get_string(keys::RENDER_MODE),
-                settings: settings.clone(),
                 notice: notice.clone(),
+                events,
+                prepare: {
+                    let settings = settings.clone();
+                    Box::new(move |mpv| {
+                        mpv.set_volume_max(volume_max);
+                        mpv.set_volume(initial_volume);
+                        crate::video::ui::preferences::apply_saved_preferences(mpv, &settings);
+                    })
+                },
+                failed: {
+                    let input = sender.input_sender().clone();
+                    Box::new(move |message| {
+                        let _ = input.send(VideoShellInput::EngineFailed(message));
+                    })
+                },
             },
         );
 
@@ -669,7 +656,7 @@ impl Component for VideoShell {
             content: root.downgrade(),
             settings: settings.clone(),
             mpv: mpv.clone(),
-            gl_area,
+            gl_area: screen.gl_area,
             playlist_panel: playlist_panel.revealer.downgrade(),
             chosen: Cell::new((0, 0)),
             fitted: Cell::new((0, 0)),
@@ -737,7 +724,7 @@ impl Component for VideoShell {
                 playlist_second: -1,
                 mpv,
                 engine_failure: None,
-                video_start,
+                video_start: screen.start,
                 duration_secs: 0.0,
                 settings,
                 volume_save: big_gtk_kit::timer::OnceTimer::new(),
