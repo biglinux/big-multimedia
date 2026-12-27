@@ -19,7 +19,7 @@ use crate::news::{News, Step};
 use crate::originals::{Read, remove_originals};
 use crate::output::{publish, wanted_name, wanted_path, with_addition};
 use crate::process::Cancel;
-use crate::render::{Piece, Render, State};
+use crate::render::{Own, Piece, Render, State};
 
 /// More files at once would wait for the disk, not for a core.
 const MOST_AT_ONCE: usize = 8;
@@ -496,7 +496,7 @@ impl Opened<'_> {
             cuts,
             is_filled: false,
             delay: 0.0,
-            filters: Vec::new(),
+            own: Own::default(),
         }
     }
 }

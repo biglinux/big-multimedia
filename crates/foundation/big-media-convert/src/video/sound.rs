@@ -15,7 +15,7 @@ use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::media::{AudioTrack, Cut, Media};
 use crate::process::{Cancel, Tell};
-use crate::render::{Piece, Render, State};
+use crate::render::{Own, Piece, Render, State};
 
 /// Seconds no video lasts.
 const LONGEST: f64 = 1e6;
@@ -189,6 +189,16 @@ impl Changed<'_> {
             encoding.arguments.extend(self.options.sound(number, 0));
             let path = folder.join(format!("sound-{number}.{}", encoding.extension));
             let added = added.as_ref().filter(|_| number == 0);
+            let mut own = Own::new(&clip.effects)?;
+            let mut whole = Own {
+                chain: self.chain.clone(),
+                standard_volume: self.standard_volume,
+                last: Vec::new(),
+            };
+            if whole == Own::default() && own.last.is_empty() {
+                // With nothing to join, one pass does for both.
+                std::mem::swap(&mut whole, &mut own);
+            }
             let piece = Piece {
                 path: &source.path,
                 media: &source.media,
@@ -197,9 +207,9 @@ impl Changed<'_> {
                 // What is added goes on where the sound ends before the picture.
                 is_filled: !parts.is_empty() || added.is_some_and(|added| added.seconds > 0.0),
                 delay: clip.sound_delay,
-                filters: clip.sound_filters()?,
+                own,
             };
-            is_complete &= self.render(&[piece], added, &encoding, &path, &|step| {
+            is_complete &= self.render(&[piece], &whole, added, &encoding, &path, &|step| {
                 let share = 1.0 / sounds.len() as f64;
                 let begin = number as f64 * share;
                 (self.tell)(step.within(&(begin..begin + share)));
@@ -303,7 +313,7 @@ impl Changed<'_> {
                 cuts: parts,
                 is_filled: true,
                 delay: clip.sound_delay,
-                filters: clip.sound_filters()?,
+                own: Own::new(&clip.effects)?,
             })
         });
         let pieces = pieces.collect::<Result<Vec<_>>>()?;
@@ -314,32 +324,34 @@ impl Changed<'_> {
             .extend(["-ar".to_owned(), track.sample_rate.to_string()]);
         encoding.arguments.extend(self.options.sound(0, 0));
         let path = folder.join(format!("sound-0.{}", encoding.extension));
-        let is_complete = self.render(&pieces, added.as_ref(), &encoding, &path, self.tell)?;
+        let mut whole = Own::default();
+        if !is_only_added {
+            // No effect is heard in silence.
+            whole.chain.clone_from(self.chain);
+            whole.standard_volume = self.standard_volume;
+        }
+        let added = added.as_ref();
+        let is_complete = self.render(&pieces, &whole, added, &encoding, &path, self.tell)?;
         Ok((vec![Some(path)], is_complete))
     }
 
-    /// Whether all of `pieces` was read on the way to the file at `path`.
+    /// Whether all of `pieces` was read on the way to the file at `path`, with
+    /// what changes in the `whole` of them.
     fn render(
         &self,
         pieces: &[Piece<'_>],
+        whole: &Own,
         added: Option<&Added<'_>>,
         encoding: &Encoding,
         path: &Path,
         tell: Tell<'_>,
     ) -> Result<bool> {
-        // No effect is heard in silence.
-        let without_effects = Chain::default();
-        let is_only_added = self.streams.is_only_added;
         let rendered = Render {
             cancel: self.cancel,
             pieces,
-            chain: if is_only_added {
-                &without_effects
-            } else {
-                self.chain
-            },
+            chain: &whole.chain,
             speed: 1.0,
-            standard_volume: self.standard_volume && !is_only_added,
+            standard_volume: whole.standard_volume,
             added,
             encoding,
             is_joined: pieces.len() > 1,

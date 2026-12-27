@@ -104,22 +104,11 @@ impl Joined {
             clip
         });
         video.clip.fill = self.fill;
-        let mut film = Film {
+        video.film = Some(Film {
             then: then.collect(),
             size: self.size(first, sources),
             rate: rate(sources),
-        };
-        let edits: Vec<_> = self.edits(first).collect();
-        if edits.iter().any(|edits| edits.equalizer.is_some()) {
-            // One of its own is in the place of that for the whole video.
-            let whole = &mut video.output.effects.equalizer;
-            let clips = std::iter::once(&mut video.clip).chain(&mut film.then);
-            for (clip, edits) in clips.zip(edits) {
-                clip.equalizer = edits.equalizer.unwrap_or(*whole);
-            }
-            whole.fill(0.0);
-        }
-        video.film = Some(film);
+        });
     }
 
     /// What is changed in each clip, in order.
@@ -254,8 +243,6 @@ mod tests {
                 start: 0.0,
                 stop: 3.0,
             }],
-            equalizer: Some([3.0; 10]),
-            volume: 0.5,
             ..Edits::NONE
         };
         let joined = Joined {
@@ -267,18 +254,11 @@ mod tests {
                 fill: Fill::Whole,
             }],
         };
-        let mut output = Choices::default().output(false);
-        output.effects.equalizer = [-2.0; 10];
-        let mut entry = VideoEntry::new(video, output);
+        let mut entry = VideoEntry::new(video, Choices::default().output(false));
         joined.apply(&mut entry, &cropped, &sources);
         assert_eq!(entry.clip.fill, Fill::Covering);
-        // Each has one, so that of the whole video has nothing left to do.
-        assert_eq!(entry.output.effects.equalizer, [0.0; 10]);
-        assert_eq!(entry.clip.equalizer, [-2.0; 10]);
         let film = entry.film.expect("a film");
         assert_eq!((film.size, film.rate.per_second()), ((1920, 1080), 25.0));
-        assert_eq!(film.then[0].equalizer, [3.0; 10]);
-        assert_eq!((entry.clip.volume, film.then[0].volume), (1.0, 0.5));
         assert_eq!(
             (&film.then[0].path, &film.then[0].cuts),
             (&photo, &shown.cuts)

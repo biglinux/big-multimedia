@@ -1,5 +1,8 @@
 //! Clips and photos that become one video.
 
+use big_audio_effects::noise_reduction::NoiseModel;
+use big_media_convert::Noise;
+
 use super::*;
 
 const FULL_HEIGHT: (u32, u32) = (320, 240);
@@ -300,13 +303,11 @@ fn each_clip_has_its_own_sound() {
         "pcm_s16le",
     );
     let whole = clip(&tone, &[cut(0.0, 0.4)]);
-    let halved = Clip {
-        volume: 0.5,
-        ..whole.clone()
-    };
+    let mut halved = whole.clone();
+    halved.effects.volume = 0.5;
     let mut lowered = whole.clone();
     // The band at 1 kHz.
-    lowered.equalizer[5] = -12.0;
+    lowered.effects.equalizer[5] = -12.0;
     let film = output(&joined(&[whole, halved, lowered], (64, 64), rate(25)));
     let levels = loudest(&film);
     let as_first = |tenth: usize| f64::from(levels[tenth]) / f64::from(levels[2]);
@@ -314,8 +315,77 @@ fn each_clip_has_its_own_sound() {
     assert!((as_first(10) - 0.25).abs() < 0.03, "{levels:?}");
 
     let mut alone = job(&tone, VideoFormat::Mov, Picture::Kept);
-    alone.entries[0].clip.volume = 0.5;
+    alone.entries[0].clip.effects.volume = 0.5;
     let halved = loudest(&output(&alone))[2];
     let share = f64::from(halved) / f64::from(loudest(&tone)[2]);
     assert!((share - 0.5).abs() < 0.01, "{share}");
+}
+
+/// A quiet clip and a loud one come out as loud as each other, before what the
+/// person changes in the volume of one.
+#[test]
+fn each_clip_comes_to_the_standard_volume() {
+    let folder = tempfile::tempdir().unwrap();
+    let [quiet, loud] = [0.05, 1.0].map(|volume| {
+        let tone = format!("sine=frequency=1000:sample_rate=48000:duration=1,volume={volume}");
+        let name = format!("{volume}.mov");
+        let tone = with_sound(folder.path(), &name, &tone, "pcm_s16le");
+        let mut clip = clip(&tone, &[cut(0.0, 1.0)]);
+        clip.effects.standard_volume = true;
+        clip
+    });
+    let mut halved = loud.clone();
+    halved.effects.volume = 0.5;
+    let film = output(&joined(&[quiet, loud, halved], (64, 64), rate(25)));
+    let levels = loudest(&film);
+    let as_first = |tenth: usize| f64::from(levels[tenth]) / f64::from(levels[4]);
+    assert!((as_first(14) - 1.0).abs() < 0.03, "{levels:?}");
+    assert!((as_first(24) - 0.5).abs() < 0.03, "{levels:?}");
+}
+
+/// The program is another package, which not every computer has.
+#[test]
+fn one_clip_loses_its_noise() {
+    if Command::new("dpdfnet-enhance")
+        .arg("--help")
+        .output()
+        .is_err()
+    {
+        return;
+    }
+    let folder = tempfile::tempdir().unwrap();
+    let hiss = with_sound(
+        folder.path(),
+        "hiss.mov",
+        "anoisesrc=color=pink:amplitude=0.3:sample_rate=48000:duration=2",
+        "pcm_s16le",
+    );
+    let as_it_is = clip(&hiss, &[cut(0.0, 1.0)]);
+    let mut cleaned = as_it_is.clone();
+    cleaned.cuts = vec![cut(0.0, 0.5), cut(1.0, 1.5)];
+    cleaned.effects.noise = Some(Noise {
+        model: NoiseModel::DpdfNet2,
+        strength: 1.0,
+        voice_only: None,
+    });
+    let film = output(&joined(
+        &[cleaned.clone(), as_it_is, cleaned.clone()],
+        (64, 64),
+        rate(25),
+    ));
+    let levels = loudest(&film);
+    let mean = |tenths: std::ops::Range<usize>| {
+        let count = tenths.len() as f64;
+        levels[tenths].iter().copied().map(f64::from).sum::<f64>() / count
+    };
+    let hiss = mean(10..20);
+    assert!(mean(2..10) < hiss / 4.0, "{levels:?}");
+    assert!(mean(22..30) < hiss / 4.0, "{levels:?}");
+
+    let mut alone = job(&cleaned.path, VideoFormat::Mov, Picture::Kept);
+    alone.entries[0].clip.effects = cleaned.effects;
+    let levels = loudest(&output(&alone));
+    assert_eq!(levels.len(), 20);
+    let mean = levels[2..].iter().copied().map(f64::from).sum::<f64>() / 18.0;
+    assert!(mean < hiss / 4.0, "{levels:?}");
 }

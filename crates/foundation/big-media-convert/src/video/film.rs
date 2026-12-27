@@ -8,7 +8,7 @@ use super::{Fill, Film, FrameRate};
 use crate::error::Result;
 use crate::media::{Cut, Media, report};
 use crate::process::{Cancel, run_in_background};
-use crate::render::{Piece, ffmpeg};
+use crate::render::{Own, Piece, ffmpeg};
 
 /// Seconds a photo is shown that does not say how long.
 const PHOTO_LASTS: f64 = 5.0;
@@ -211,7 +211,7 @@ impl Silence {
             cuts,
             is_filled: true,
             delay: 0.0,
-            filters: Vec::new(),
+            own: Own::default(),
         })
     }
 }

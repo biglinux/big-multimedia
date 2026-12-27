@@ -17,7 +17,7 @@ use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
 
 use crate::choices::Choices;
-use crate::edits::{Edited, Edits, lay_over, title};
+use crate::edits::{Edited, Edits, change_sound, lay_over, title};
 use crate::estimates::MOST_ESTIMATED;
 use crate::joined::Joined;
 use crate::own_choices::OwnChoices;
@@ -237,14 +237,13 @@ impl EntryState {
         edits.apply(&mut video.clip);
         if let Some(joined) = &self.joined {
             joined.apply(&mut video, edits, &self.sources);
-        } else if let Some(equalizer) = edits.equalizer {
-            video.output.effects.equalizer = equalizer;
         }
         video.music.clone_from(&self.music);
         let inside = self.inside.as_ref().and_then(|inside| inside.as_ref().ok());
         self.own.apply(&mut video, inside.copied().flatten());
         let then = self.joined.iter().flat_map(|joined| &joined.then);
         let all = std::iter::once(edits).chain(then.map(|then| &then.edits));
+        change_sound(&mut video, all.clone());
         lay_over(&mut video, self.source().map(Arc::as_ref), all);
         if let Some(outlook) = &self.outlook {
             video.accepted = (outlook.losses.iter().copied())

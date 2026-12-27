@@ -19,7 +19,8 @@ use tempfile::TempDir;
 use crate::added::Added;
 use crate::encoding::{Encoding, keeps_chapters, pcm_codec, takes_cover};
 use crate::error::{Error, Result};
-use crate::filters::{Chain, MEASURE, OFFLINE_DENOISER, OfflineDenoiser, standard_gain};
+use crate::filters::{Chain, MEASURE, OFFLINE_DENOISER, OfflineDenoiser, invalid, standard_gain};
+use crate::job::Effects;
 use crate::media::{Cut, Media, Stream, ffprobe};
 use crate::news::Step;
 use crate::process::{Cancel, Printed, Tell, program, run_in_background};
@@ -67,8 +68,39 @@ pub(crate) struct Piece<'a> {
     pub(crate) is_filled: bool,
     /// Seconds after its own time at which `cuts` find the sound.
     pub(crate) delay: f64,
-    /// What changes in it alone, before it is joined to others.
-    pub(crate) filters: Vec<String>,
+    pub(crate) own: Own,
+}
+
+/// What changes in a [`Piece`] alone, before it is joined to others.
+#[derive(Debug, Default, PartialEq)]
+pub(crate) struct Own {
+    pub(crate) chain: Chain,
+    pub(crate) standard_volume: bool,
+    /// The filters after that.
+    pub(crate) last: Vec<String>,
+}
+
+impl Own {
+    pub(crate) fn new(effects: &Effects) -> Result<Self> {
+        if effects.speed != 1.0 {
+            return Err(invalid());
+        }
+        let mut first = effects.clone();
+        let mut last = Effects::NONE;
+        if first.standard_volume {
+            std::mem::swap(&mut first.volume, &mut last.volume);
+        }
+        Ok(Self {
+            chain: Chain::new(&first)?,
+            standard_volume: effects.standard_volume,
+            last: Chain::new(&last)?.first,
+        })
+    }
+
+    /// Whether all of the sound goes through it before it can be joined.
+    pub(crate) fn takes_a_pass(&self) -> bool {
+        self.chain.is_slow || self.standard_volume
+    }
 }
 
 impl Piece<'_> {
@@ -81,7 +113,7 @@ impl Piece<'_> {
         }
     }
 
-    fn inputs(&self) -> Vec<Input<'_>> {
+    fn inputs(&self) -> Vec<Input> {
         // Only a lossless codec tells the precision of its samples.
         let preroll = if self.stream.bits > 0 { 0.0 } else { PREROLL };
         let mut inputs = self.inputs_from(self.path, self.stream.index, preroll);
@@ -94,8 +126,13 @@ impl Piece<'_> {
     /// The parts of the sound in the stream `stream` of the file at `path`, in
     /// order; all of it when there are none. Decoding starts `preroll` seconds
     /// before a part.
-    fn inputs_from(&self, path: &Path, stream: u32, preroll: f64) -> Vec<Input<'_>> {
+    fn inputs_from(&self, path: &Path, stream: u32, preroll: f64) -> Vec<Input> {
         let rate = self.stream.rate;
+        let filters = if self.own.takes_a_pass() {
+            &[]
+        } else {
+            &*self.own.chain.first
+        };
         let input = |part| Input {
             path: path.to_owned(),
             stream,
@@ -103,7 +140,7 @@ impl Piece<'_> {
             options: &[],
             is_on_clock: false,
             is_filled: self.is_filled,
-            filters: &self.filters,
+            filters: filters.to_vec(),
         };
         if self.cuts.is_empty() {
             return vec![input(Part::All)];
@@ -166,7 +203,7 @@ impl Piece<'_> {
 }
 
 /// One file FFmpeg opens.
-struct Input<'a> {
+struct Input {
     path: PathBuf,
     stream: u32,
     part: Part,
@@ -177,8 +214,8 @@ struct Input<'a> {
     is_on_clock: bool,
     /// See [`Piece::is_filled`].
     is_filled: bool,
-    /// See [`Piece::filters`].
-    filters: &'a [String],
+    /// What changes in it before it is joined to others.
+    filters: Vec<String>,
 }
 
 enum Part {
@@ -194,7 +231,20 @@ enum Part {
     },
 }
 
-impl Input<'_> {
+impl Input {
+    /// All of a file of ours.
+    fn ours(path: PathBuf, filters: Vec<String>) -> Self {
+        Self {
+            path,
+            stream: 0,
+            part: Part::All,
+            options: &[],
+            is_on_clock: false,
+            is_filled: false,
+            filters,
+        }
+    }
+
     /// Sounds it gives to join.
     fn count(&self) -> usize {
         match &self.part {
@@ -205,7 +255,7 @@ impl Input<'_> {
 }
 
 /// `inputs` in groups of at most [`PARTS_PER_RUN`] parts.
-fn runs<'a, 'b>(inputs: &'a [Input<'b>]) -> Vec<&'a [Input<'b>]> {
+fn runs(inputs: &[Input]) -> Vec<&[Input]> {
     let mut runs = Vec::new();
     let mut rest = inputs;
     while !rest.is_empty() {
@@ -264,7 +314,7 @@ pub(crate) struct Rendered {
 
 /// Where the sound of a command comes from.
 enum Feed<'a> {
-    Inputs(&'a [Input<'a>]),
+    Inputs(&'a [Input]),
     /// The denoiser's output, in this many channels.
     Denoised(u32),
 }
@@ -276,7 +326,11 @@ enum Target<'a> {
         channels: u32,
     },
     /// Floating-point samples in a file of ours.
-    Samples(&'a Path),
+    Samples {
+        path: &'a Path,
+        is_measured: bool,
+    },
+    /// Only the measure.
     Nothing,
     Output,
 }
@@ -306,7 +360,7 @@ impl Render<'_> {
     }
 
     fn encode(&self) -> Result<()> {
-        self.encode_from(self.pieces.iter().flat_map(Piece::inputs).collect())?;
+        self.encode_from(self.pieces.iter().map(Piece::inputs).collect())?;
         if self.state.changes_format.get() {
             // FFmpeg started the filters over there: parts were counted from
             // that point again, and the measure forgot what came before.
@@ -315,51 +369,116 @@ impl Render<'_> {
         Ok(())
     }
 
-    fn encode_from<'a>(&'a self, mut inputs: Vec<Input<'a>>) -> Result<()> {
-        let runs = runs(&inputs);
-        if runs.len() > 1 {
-            inputs = self.in_parts(&runs)?;
-        }
+    /// Encode the `inputs` of each piece.
+    fn encode_from(&self, inputs: Vec<Vec<Input>>) -> Result<()> {
+        let (inputs, begin) = self.changed_alone(inputs)?;
+        let within = |from: f64, to: f64| {
+            let of_all = |share: f64| begin + share * (1.0 - begin);
+            of_all(from)..of_all(to)
+        };
+        let inputs = self.in_one_run("part", inputs)?;
         let feed = Feed::Inputs(&inputs);
         let chain = self.chain;
         let first = self.with_layout(&chain.first);
         if !self.standard_volume {
             return match &chain.denoiser {
-                None => self.stage(&feed, &first, &Target::Output, 0.0..1.0),
-                Some(denoiser) => self.denoise(&feed, denoiser, &Target::Output, 0.0..1.0),
+                None => self.stage(&feed, &first, &Target::Output, within(0.0, 1.0)),
+                Some(denoiser) => {
+                    self.denoise_all(&feed, denoiser, &Target::Output, within(0.0, 1.0))
+                }
             }
             .map(drop);
         }
         if chain.is_slow {
             // The measure is of what goes into the file, so its result is kept.
             let samples = self.work()?.join("cleaned.nut");
-            let target = Target::Samples(&samples);
-            let printed = match &chain.denoiser {
-                None => self.stage(&feed, &first, &target, 0.0..0.9)?,
-                Some(denoiser) => self.denoise(&feed, denoiser, &target, 0.0..0.9)?,
+            let target = Target::Samples {
+                path: &samples,
+                is_measured: true,
             };
-            let cleaned = [Input {
-                path: samples,
-                stream: 0,
-                part: Part::All,
-                options: &[],
-                is_on_clock: false,
-                is_filled: false,
-                filters: &[],
-            }];
+            let span = within(0.0, 0.9);
+            let printed = match &chain.denoiser {
+                None => self.stage(&feed, &first, &target, span)?,
+                Some(denoiser) => self.denoise_all(&feed, denoiser, &target, span)?,
+            };
             let gain = standard_gain(&printed.text);
-            self.stage(&Feed::Inputs(&cleaned), &gain, &Target::Output, 0.9..1.0)?;
+            let cleaned = [Input::ours(samples, Vec::new())];
+            let feed = Feed::Inputs(&cleaned);
+            self.stage(&feed, &gain, &Target::Output, within(0.9, 1.0))?;
         } else {
-            let printed = self.stage(&feed, &first, &Target::Nothing, 0.0..0.2)?;
+            let printed = self.stage(&feed, &first, &Target::Nothing, within(0.0, 0.2))?;
             let mut filters = first;
             filters.extend(standard_gain(&printed.text));
-            self.stage(&feed, &filters, &Target::Output, 0.2..1.0)?;
+            self.stage(&feed, &filters, &Target::Output, within(0.2, 1.0))?;
         }
         Ok(())
     }
 
+    /// `inputs` once each piece that takes a pass of its own went through it,
+    /// and how much of the work that was.
+    fn changed_alone(&self, inputs: Vec<Vec<Input>>) -> Result<(Vec<Input>, f64)> {
+        const MOST_OF_IT: f64 = 0.9;
+        let all: f64 = self.pieces.iter().map(Piece::seconds).sum();
+        let mut slow = 0.0;
+        for piece in self.pieces.iter().filter(|it| it.own.takes_a_pass()) {
+            slow += piece.seconds();
+        }
+        // A pass tells which part of `all` it reached.
+        let share = |seconds: f64| {
+            if slow > 0.0 {
+                MOST_OF_IT * seconds / slow
+            } else {
+                0.0
+            }
+        };
+        let (mut changed, mut done) = (Vec::new(), 0.0);
+        for (number, (piece, inputs)) in self.pieces.iter().zip(inputs).enumerate() {
+            if piece.own.takes_a_pass() {
+                let span = share(done)..share(done + all);
+                changed.push(self.pass(number, piece, inputs, span)?);
+                done += piece.seconds();
+            } else {
+                changed.extend(inputs);
+            }
+        }
+        Ok((changed, share(slow)))
+    }
+
+    /// The sound of `piece`, which is number `number`, with all that changes in
+    /// it alone.
+    fn pass(
+        &self,
+        number: usize,
+        piece: &Piece<'_>,
+        inputs: Vec<Input>,
+        span: std::ops::Range<f64>,
+    ) -> Result<Input> {
+        let own = &piece.own;
+        let inputs = self.in_one_run(&format!("alone-{number}"), inputs)?;
+        let feed = Feed::Inputs(&inputs);
+        let path = self.work()?.join(format!("alone-{number}.nut"));
+        let target = Target::Samples {
+            path: &path,
+            is_measured: own.standard_volume,
+        };
+        let printed = match &own.chain.denoiser {
+            None => self.stage(&feed, &own.chain.first, &target, span)?,
+            Some(denoiser) => {
+                let channels = piece.stream.channels;
+                let around = (&*own.chain.first, &*own.chain.last);
+                self.denoise(&feed, denoiser, channels, around, &target, span)?
+            }
+        };
+        let mut filters = Vec::new();
+        if own.standard_volume {
+            filters.extend(standard_gain(&printed.text));
+        }
+        filters.extend_from_slice(&own.last);
+        Ok(Input::ours(path, filters))
+    }
+
     /// The pieces decoded to files of ours, each in one format throughout.
-    fn steady(&self) -> Result<Vec<Input<'_>>> {
+    fn steady(&self) -> Result<Vec<Vec<Input>>> {
         let mut steady = Vec::new();
         for (number, piece) in self.pieces.iter().enumerate() {
             let path = self.work()?.join(format!("steady-{number}.nut"));
@@ -378,10 +497,11 @@ impl Render<'_> {
                 .arg(&path);
             self.ffmpeg_run(vec![command], 0.0..0.0)?;
             let inputs = piece.inputs_from(&path, 0, 0.0);
-            steady.extend(inputs.into_iter().map(|input| Input {
+            let inputs = inputs.into_iter().map(|input| Input {
                 is_on_clock: !piece.cuts.is_empty(),
                 ..input
-            }));
+            });
+            steady.push(inputs.collect());
         }
         Ok(steady)
     }
@@ -425,20 +545,32 @@ impl Render<'_> {
         self.ffmpeg_run(vec![command], span)
     }
 
-    /// Clean `feed` with the program outside FFmpeg on the way to `target`.
-    fn denoise(
+    /// [`Self::denoise`] for all the pieces together.
+    fn denoise_all(
         &self,
         feed: &Feed<'_>,
         denoiser: &OfflineDenoiser,
         target: &Target<'_>,
         span: std::ops::Range<f64>,
     ) -> Result<Printed> {
-        let channels = self
-            .encoding
-            .channels
-            .filter(|_| self.is_joined)
-            .unwrap_or(self.first()?.stream.channels);
-        let mut filters = self.chain.first.clone();
+        let joined = self.encoding.channels.filter(|_| self.is_joined);
+        let channels = joined.unwrap_or(self.first()?.stream.channels);
+        let around = (&*self.chain.first, &*self.with_layout(&self.chain.last));
+        self.denoise(feed, denoiser, channels, around, target, span)
+    }
+
+    /// Clean `feed` with the program outside FFmpeg on the way to `target`,
+    /// between the filters `first` and `last`.
+    fn denoise(
+        &self,
+        feed: &Feed<'_>,
+        denoiser: &OfflineDenoiser,
+        channels: u32,
+        (first, last): (&[String], &[String]),
+        target: &Target<'_>,
+        span: std::ops::Range<f64>,
+    ) -> Result<Printed> {
+        let mut filters = first.to_vec();
         filters.push(format!("aresample={DENOISER_RATE}"));
         let decode = self.command(feed, &filters, &Target::Denoiser { channels })?;
         let mut clean = program(OFFLINE_DENOISER)?;
@@ -452,15 +584,22 @@ impl Render<'_> {
             clean.args(["--speech-only", "--voice-sensitivity"]);
             clean.arg(sensitivity.to_string());
         }
-        let last = self.with_layout(&self.chain.last);
-        let finish = self.command(&Feed::Denoised(channels), &last, target)?;
+        let finish = self.command(&Feed::Denoised(channels), last, target)?;
         self.ffmpeg_run(vec![decode, clean, finish], span)
     }
 
     fn command(&self, feed: &Feed<'_>, filters: &[String], target: &Target<'_>) -> Result<Command> {
         let mut command = ffmpeg()?;
         let mut filters = filters.to_vec();
-        if self.standard_volume && matches!(target, Target::Nothing | Target::Samples(_)) {
+        let is_measured = matches!(
+            target,
+            Target::Nothing
+                | Target::Samples {
+                    is_measured: true,
+                    ..
+                }
+        );
+        if is_measured {
             filters.push(MEASURE.to_owned());
         }
         let (mut graph, labels) = match feed {
@@ -534,7 +673,7 @@ impl Render<'_> {
                 command.args(["-c:a", "pcm_f32le", "-f", "f32le", "pipe:1"]);
                 return Ok(command);
             }
-            Target::Samples(path) => {
+            Target::Samples { path, .. } => {
                 command.args(["-map_metadata", "-1", "-c:a", "pcm_f32le", "-f", "nut"]);
                 command.args(PROGRESS).arg(path);
             }
@@ -554,7 +693,7 @@ impl Render<'_> {
 
     /// Joined sounds take the output's format before `concat`, which would
     /// fold all of them to the format of the first.
-    fn shape(&self, inputs: &[Input<'_>]) -> Option<String> {
+    fn shape(&self, inputs: &[Input]) -> Option<String> {
         if !self.is_joined || inputs.len() < 2 {
             return None;
         }
@@ -595,7 +734,7 @@ impl Render<'_> {
             without.extend(["title=", "track="]);
         }
         let chain = self.chain;
-        let is_same_level = chain.first.is_empty() && chain.denoiser.is_none();
+        let is_same_level = *chain == Chain::default() && first.own == Own::default();
         if self.is_joined || self.standard_volume || self.added.is_some() || !is_same_level {
             without.extend(LEVEL_TAGS);
         }
@@ -607,8 +746,13 @@ impl Render<'_> {
         command.args(["-map_chapters", chapters.as_deref().unwrap_or("-1")]);
     }
 
-    /// Each of `runs` as one file of ours, without loss.
-    fn in_parts(&self, runs: &[&[Input<'_>]]) -> Result<Vec<Input<'_>>> {
+    /// `inputs`, or files of ours called after `name` with their sound, without
+    /// loss, where one FFmpeg cannot open them all.
+    fn in_one_run(&self, name: &str, inputs: Vec<Input>) -> Result<Vec<Input>> {
+        let runs = runs(&inputs);
+        if runs.len() < 2 {
+            return Ok(inputs);
+        }
         let codec = if self.is_joined {
             "pcm_f32le"
         } else {
@@ -616,7 +760,7 @@ impl Render<'_> {
         };
         let mut parts = Vec::new();
         for (number, inputs) in runs.iter().enumerate() {
-            let path = self.work()?.join(format!("part-{number}.nut"));
+            let path = self.work()?.join(format!("{name}-{number}.nut"));
             let mut command = ffmpeg()?;
             let shape = self.shape(inputs);
             let (mut graph, labels) = open(&mut command, inputs, shape.as_deref());
@@ -632,15 +776,7 @@ impl Render<'_> {
                 .args(PROGRESS)
                 .arg(&path);
             self.ffmpeg_run(vec![command], 0.0..0.0)?;
-            parts.push(Input {
-                path,
-                stream: 0,
-                part: Part::All,
-                options: &[],
-                is_on_clock: false,
-                is_filled: false,
-                filters: &[],
-            });
+            parts.push(Input::ours(path, Vec::new()));
         }
         Ok(parts)
     }
@@ -785,7 +921,7 @@ fn opens(inputs: &[Input], path: &Path) -> bool {
 
 /// Add `inputs` to `command`. Returns the start of its filter graph and the
 /// label of each sound to join, all in the format `shape` where there is one.
-fn open(command: &mut Command, inputs: &[Input<'_>], shape: Option<&str>) -> (String, Vec<String>) {
+fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String, Vec<String>) {
     let mut graph = String::new();
     let mut labels = Vec::with_capacity(inputs.len());
     for (number, input) in inputs.iter().enumerate() {

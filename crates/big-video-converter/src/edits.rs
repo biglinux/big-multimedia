@@ -6,7 +6,8 @@ use std::sync::Arc;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_media_convert::{
-    Brightness, Clip, Cover, Crop, Cut, Look, Music, Overlay, Turn, VideoEntry, VideoSource,
+    Brightness, Clip, Cover, Crop, Cut, Effects, Look, Music, Noise, Overlay, Turn, VideoEntry,
+    VideoSource,
 };
 use big_media_data::i18n::ni18n;
 use gtk::gio;
@@ -174,6 +175,15 @@ pub struct Edits {
     pub look: Look,
     /// Seconds after its own time at which the sound is wanted, -10 to 10.
     pub sound_delay: f64,
+    /// Clean the voice, in the place of what the converter does for all videos.
+    #[serde(default)]
+    pub noise: Option<Noise>,
+    /// Lift quiet parts, by 0 to 1, in the place of what the converter does.
+    #[serde(default)]
+    pub compressor: Option<f64>,
+    /// Bring the sound to the volume of the other videos.
+    #[serde(default)]
+    pub standard_volume: bool,
     /// 1 leaves the volume of the sound as it is, 0 takes the sound away.
     #[serde(default = "volume_as_it_is")]
     pub volume: f64,
@@ -202,6 +212,9 @@ impl Edits {
         brightness: Brightness::AsWritten,
         look: Look::NONE,
         sound_delay: 0.0,
+        noise: None,
+        compressor: None,
+        standard_volume: false,
         volume: 1.0,
         equalizer: None,
         cuts: Vec::new(),
@@ -224,7 +237,7 @@ impl Edits {
             }
     }
 
-    /// Change `clip`, all but the equalizer and what goes over the picture.
+    /// Change `clip`, all but its sound and what goes over the picture.
     pub(crate) fn apply(&self, clip: &mut Clip) {
         clip.crop = self.crop;
         clip.turn = self.turn;
@@ -232,9 +245,21 @@ impl Edits {
         clip.brightness = self.brightness;
         clip.look = self.look.clone();
         clip.sound_delay = self.sound_delay;
-        clip.volume = self.volume;
         clip.cuts.clone_from(&self.cuts);
         clip.covers.clone_from(&self.covers);
+    }
+
+    /// What is changed in the sound, all but its delay, over `converter`'s own.
+    #[must_use]
+    pub fn sound_over(&self, converter: &Effects) -> Effects {
+        Effects {
+            volume: self.volume,
+            standard_volume: self.standard_volume,
+            compressor: self.compressor.or(converter.compressor),
+            noise: self.noise.or(converter.noise),
+            equalizer: self.equalizer.unwrap_or(converter.equalizer),
+            ..converter.clone()
+        }
     }
 
     /// What goes over a picture of `size` pixels.
@@ -273,6 +298,25 @@ pub(crate) fn lay_over<'a>(
     }
 }
 
+/// Change the sound of each clip of `video` as its `edits` say. Where one has
+/// something of its own in the place of what the whole video has, each has all.
+pub(crate) fn change_sound<'a>(
+    video: &mut VideoEntry,
+    edits: impl Iterator<Item = &'a Edits> + Clone,
+) {
+    let mut whole = Effects::NONE;
+    if edits.clone().any(|edits| {
+        edits.equalizer.is_some() || edits.noise.is_some() || edits.compressor.is_some()
+    }) {
+        whole = std::mem::replace(&mut video.output.effects, whole);
+        video.output.effects.standard_volume = whole.standard_volume;
+    }
+    let then = video.film.iter_mut().flat_map(|film| &mut film.then);
+    for (clip, edits) in std::iter::once(&mut video.clip).chain(then).zip(edits) {
+        clip.effects = edits.sound_over(&whole);
+    }
+}
+
 /// `turn` and a quarter more on screen, to the right or to the left. The mirror
 /// comes after the turn, so it swaps the two.
 pub(crate) fn quarter((turn, is_mirrored): (Turn, bool), is_right: bool) -> (Turn, bool) {
@@ -287,7 +331,57 @@ pub(crate) fn quarter((turn, is_mirrored): (Turn, bool), is_right: bool) -> (Tur
 
 #[cfg(test)]
 mod tests {
+    use big_media_convert::{Film, FrameRate};
+
     use super::*;
+    use crate::choices::Choices;
+
+    /// What one clip has in the place of the converter's own leaves it to the
+    /// other, and the volume of the whole video stays with the whole.
+    #[test]
+    fn each_clip_changes_its_sound() {
+        let mut output = Choices::default().output(false);
+        output.effects.equalizer = [-2.0; 10];
+        output.effects.gate = Some(0.5);
+        output.effects.standard_volume = true;
+        let converter = output.effects.clone();
+        let mut video = VideoEntry::new("beach.mp4".into(), output);
+        video.film = Some(Film {
+            then: vec![Clip::new("party.mp4".into())],
+            size: (1920, 1080),
+            rate: FrameRate {
+                frames: 25,
+                seconds: 1,
+            },
+        });
+        let mut louder = Edits {
+            volume: 1.5,
+            ..Edits::NONE
+        };
+        change_sound(&mut video, [&Edits::NONE, &louder].into_iter());
+        assert_eq!(video.output.effects, converter);
+        assert_eq!(video.clip.effects, Effects::NONE);
+        let then =
+            |video: &VideoEntry| video.film.as_ref().expect("a film").then[0].effects.clone();
+        assert_eq!(then(&video).volume, 1.5);
+
+        louder.equalizer = Some([3.0; 10]);
+        louder.compressor = Some(1.0);
+        change_sound(&mut video, [&Edits::NONE, &louder].into_iter());
+        let whole = Effects {
+            standard_volume: true,
+            ..Effects::NONE
+        };
+        assert_eq!(video.output.effects, whole);
+        let first = Effects {
+            standard_volume: false,
+            ..converter
+        };
+        assert_eq!(video.clip.effects, first);
+        let then = then(&video);
+        assert_eq!((then.gate, then.compressor), (Some(0.5), Some(1.0)));
+        assert_eq!((then.equalizer, then.volume), ([3.0; 10], 1.5));
+    }
 
     /// Guards: persisted format: edits kept before there was a volume, a title,
     /// a cover or something on top.
@@ -295,7 +389,15 @@ mod tests {
     fn older_edits_are_read() {
         let mut kept = serde_json::to_value(Edits::NONE).expect("written");
         let fields = kept.as_object_mut().expect("fields");
-        for later in ["volume", "titles", "covers", "on_top"] {
+        for later in [
+            "volume",
+            "titles",
+            "covers",
+            "on_top",
+            "noise",
+            "compressor",
+            "standard_volume",
+        ] {
             fields.remove(later).expect("a field");
         }
         let read: Edits = serde_json::from_value(kept).expect("read");
