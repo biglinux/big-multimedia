@@ -355,6 +355,18 @@ pub fn explained(
     didactic_card(spec, control)
 }
 
+/// [`explained`] with its `control` across the card, under the rest.
+pub fn explained_wide(
+    picture: &str,
+    title: &str,
+    text: &str,
+    control: &impl IsA<gtk::Widget>,
+) -> gtk::Box {
+    let picture = format!("{picture}.svg");
+    let spec = BigDidacticCardSpec::new(ILLUSTRATIONS, picture, title, text);
+    didactic_card(spec.full_width(), control)
+}
+
 /// [`explained`] with a switch, and `more` under it while that is on.
 pub fn explained_switch(
     picture: &str,

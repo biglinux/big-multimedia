@@ -16,8 +16,8 @@ use big_gtk_kit::notice::{Kind, build as build_notice};
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::{abbreviate_home, mounted_drives};
 use big_media_convert::{
-    Call, ConvertedVideo, Error, News, Original, Pace, Running, VideoCard, VideoJob, VideoSource,
-    remove_sources, video_cards,
+    Call, ConvertedVideo, Error, FfmpegOptions, News, Original, Pace, Running, VideoCard, VideoJob,
+    VideoSource, remove_sources, video_cards,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{VIDEO_EXTENSIONS, is_video_file};
@@ -32,11 +32,12 @@ use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::app::{ABOUT, SHOW_ACTION};
-use crate::choices::Choices;
+use crate::choices::{Choices, OPTIONS};
 use crate::conversion_details;
 use crate::done::Done;
 use crate::edits::Edits;
 use crate::layout::{Parts, SAVE_TO, add_actions, build};
+use crate::names;
 use crate::originals;
 use crate::pages::OpenPage;
 use crate::plan::Fate;
@@ -270,7 +271,12 @@ impl Component for Window {
         };
         if model.file.was_unreadable {
             let told = i18n("Settings could not be read and were reset");
-            model.say(Kind::Warn, &told, None, &[]);
+            tell(&model.root, &told, "");
+        }
+        let options = text(model.file.values(), OPTIONS);
+        if let Err(error) = FfmpegOptions::parse(options) {
+            let title = i18n("The additional FFmpeg options are not in use");
+            tell(&model.root, &title, &format!("{options}\n\n{error}"));
         }
         model.show_choices();
         model.show_queue();
@@ -358,7 +364,7 @@ impl Component for Window {
                 self.save();
                 self.show_removal();
             }
-            Input::AskToReset => self.ask(
+            Input::Sidebar(Event::Reset) | Input::AskToReset => self.ask(
                 &i18n("Reset all settings?"),
                 &i18n(
                     "Every option returns to its default, with the output folder and the deleting of originals. The list and your videos are kept.",
@@ -531,10 +537,11 @@ impl Window {
             EntryAct::Play => {
                 let state = entry.state();
                 let made = match &state.outcome {
-                    Some(Ok(made)) => made.outputs.first(),
+                    Some(Ok(made)) => made.videos().next(),
                     _ => None,
                 };
-                (self.shared.play)(made.unwrap_or(&state.path).clone());
+                let path = made.map_or(state.path.as_path(), |(path, _)| path);
+                (self.shared.play)(path.to_owned());
             }
             EntryAct::ConvertAnyway => {
                 let entries = vec![entry];
@@ -1056,7 +1063,9 @@ impl Window {
         );
         let is_only_copied =
             (ready.entries.iter()).all(|entry| entry.state().fate() == Some(Fate::IsCopied));
-        let label = if ready.is_forced {
+        let label = if self.choices.only_subtitles {
+            i18n("Extract Subtitles")
+        } else if ready.is_forced {
             i18n("Convert Anyway")
         } else if is_only_copied {
             ni18n("Copy {count} video", "Copy {count} videos", count as u64)
@@ -1094,18 +1103,32 @@ impl Window {
         let foot = &self.parts.foot;
         foot.sum.set_visible(!ready.is_empty());
         let stay = self.queue.iter().filter(|entry| {
-            !ready.is_empty() && entry.state().fate() == Some(Fate::Stays) && !ready.contains(entry)
+            let fate = entry.state().fate();
+            matches!(fate, Some(Fate::Stays | Fate::HasNone)) && !ready.contains(entry)
         });
-        let stay = stay.count();
+        let stay = if ready.is_empty() { 0 } else { stay.count() };
         foot.rest.set_visible(stay > 0);
         if stay > 0 {
-            let told = ni18n(
-                "{count} video stays as it is",
-                "{count} videos stay as they are",
-                stay as u64,
-            );
+            let told = if self.choices.only_subtitles {
+                ni18n(
+                    "{count} video without subtitles",
+                    "{count} videos without subtitles",
+                    stay as u64,
+                )
+            } else {
+                ni18n(
+                    "{count} video stays as it is",
+                    "{count} videos stay as they are",
+                    stay as u64,
+                )
+            };
             foot.rest
                 .set_label(&told.replace("{count}", &stay.to_string()));
+        }
+        if self.choices.only_subtitles {
+            let files = ready.iter().map(|entry| entry.state().subtitle_files());
+            foot.sum.set_label(&names::subtitle_files(files.sum()));
+            return;
         }
         let sizes = ready.iter().map(|entry| {
             let state = entry.state();
@@ -1298,6 +1321,91 @@ mod tests {
         let entry = model.queue.iter().nth(1).expect("entry");
         assert!(matches!(entry.state().outcome, Some(Ok(_))));
         assert!(entry.state().log.text().starts_with("$ "));
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn subtitles_alone_leave_the_video_as_it_was() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [film, silent] = ["film.mkv", "silent.mp4"].map(|name| folder.path().join(name));
+        video(&silent, "libx264", 2);
+        let text = folder.path().join("text.srt");
+        std::fs::write(&text, "1\n00:00:00,100 --> 00:00:01,000\nHello\n").expect("written");
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-i"])
+            .arg(&silent)
+            .arg("-i")
+            .arg(&text)
+            .args(["-c", "copy"])
+            .arg(&film)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+        std::fs::remove_file(&text).expect("removed");
+        let window = open_window();
+        open(&window, &[&film, &silent], 2);
+        let only = Change::new(|choices| choices.only_subtitles = true);
+        window.emit(Input::Sidebar(Event::Change(only)));
+        wait(&window, "plan", |window| {
+            convert_label(window) == "Extract Subtitles"
+        });
+        let foot = |label: fn(&Parts) -> gtk::Label| label(&window.model().parts).label();
+        assert_eq!(
+            foot(|parts| parts.foot.sum.clone()),
+            "1 subtitle, as an .srt file"
+        );
+        assert_eq!(
+            foot(|parts| parts.foot.rest.clone()),
+            "1 video without subtitles"
+        );
+        act(&window, "win.convert");
+        wait(&window, "start", |window| window.batch.is_some());
+        wait(&window, "end", |window| window.batch.is_none());
+        assert_eq!(
+            names(folder.path()),
+            ["film.mkv", "film.und.srt", "silent.mp4"]
+        );
+        let model = window.model();
+        let title = model.done.as_ref().and_then(Done::title);
+        assert_eq!(title.as_deref(), Some("1 subtitle file is ready"));
+        assert!(
+            !model.parts.foot.spare.is_visible(),
+            "the film is still needed"
+        );
+    }
+
+    /// The typed options, the choices and what is told of the field.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn only_options_that_can_be_used_are_chosen() {
+        let window = open_window();
+        window.emit(Input::Sidebar(Event::Open(Page::Extra)));
+        let root = window.widget().clone();
+        let entry = || {
+            let dialog = root.visible_dialog()?;
+            descendants(&dialog).find_map(|widget| widget.downcast::<gtk::Entry>().ok())
+        };
+        wait(&window, "dialog", |_| entry().is_some());
+        let entry = entry().expect("the field");
+        let chosen = |window: &Window| window.choices.options.to_string();
+        entry.set_text("-ss 60 -t 30");
+        wait(&window, "options", |window| {
+            chosen(window) == "-ss 60 -t 30"
+        });
+        let mut end = entry.text_length().into();
+        entry.insert_text(" -i x", &mut end);
+        wait(&window, "refusal", |_| entry.has_css_class("error"));
+        assert_eq!(chosen(&window.model()), "-ss 60 -t 30");
+        // A paste over all of it takes the old text out first.
+        entry.set_text("-threads 2");
+        wait(&window, "options", |window| chosen(window) == "-threads 2");
+        assert_eq!(entry.text(), "-threads 2");
+        let other = Change::new(|choices| {
+            choices.options = FfmpegOptions::parse("-threads 1").expect("options");
+        });
+        window.emit(Input::Sidebar(Event::Change(other)));
+        wait(&window, "field", |_| entry.text() == "-threads 1");
+        assert!(!entry.has_css_class("error"));
     }
 
     /// As the player hands it over.

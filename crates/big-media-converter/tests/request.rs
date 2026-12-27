@@ -12,9 +12,9 @@ use std::process::Command;
 use std::sync::Mutex;
 
 use big_media_convert::{
-    Cancel, Converted, Converter, CutUse, Cuts, Effects, Encoder, Entry, Error, Format, Job, News,
-    Originals, Output, Picture, PictureCodec, PictureEncoding, Quality, Sound, Speed, Subtitles,
-    VideoEntry, VideoFormat, VideoJob, VideoOutput,
+    Cancel, Converted, Converter, CutUse, Cuts, Effects, Encoder, Entry, Error, FfmpegOptions,
+    Format, Job, News, Originals, Output, Picture, PictureCodec, PictureEncoding, Quality, Sound,
+    Speed, Subtitles, VideoEntry, VideoFormat, VideoJob, VideoOutput,
 };
 
 fn converter() -> Converter {
@@ -135,6 +135,7 @@ fn a_skipped_video_stops_no_other() {
         },
         folder: None,
         limit: None,
+        options: FfmpegOptions::default(),
     };
     let entry = |name| VideoEntry::new(video(name), output.clone());
     let mut job = VideoJob {

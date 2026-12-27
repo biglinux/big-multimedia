@@ -2,7 +2,6 @@
 //! it and what may be done with it. Only the rows that show have widgets.
 
 use std::cell::Cell;
-use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -21,6 +20,7 @@ use big_relm4_components::text::file_size;
 use gtk::{gdk, gio, glib, pango};
 
 use crate::conversion_details::running;
+use crate::names;
 use crate::plan::{Fate, about};
 use crate::queue::{EntryState, Queue, QueueEntry, Work};
 
@@ -284,7 +284,7 @@ impl QueueRow {
             let row = row.downgrade();
             move |_| {
                 if let Some(entry) = row.upgrade().and_then(|row| row.entry()) {
-                    copy_files(&new_videos(&entry.state()));
+                    copy_files(&entry.state());
                 }
             }
         });
@@ -399,14 +399,14 @@ impl QueueRow {
         let (Some(parts), Some(shared)) = (self.imp().parts.get(), self.imp().shared.get()) else {
             return;
         };
-        let videos = new_videos(state);
+        let made = made(state);
+        let videos: Vec<_> = made.map_or_default(|made| made.videos().collect());
         let title = match videos.as_slice() {
             [(video, _)] => name_of(video),
             _ => state.title(),
         };
         parts.title.set_label(&title);
         parts.title.set_tooltip_text(Some(&title));
-        let is_done = !videos.is_empty();
         let source = state.source.as_ref().filter(|_| videos.len() != 1);
         let source = source.map_or_default(|source| about(source));
         parts.about.set_label(&source);
@@ -426,7 +426,7 @@ impl QueueRow {
         parts.progress.set_visible(fraction.is_some());
         parts.progress.set_fraction(fraction.unwrap_or(0.0));
         parts.watch.set_visible(videos.len() == 1);
-        parts.copy.set_visible(is_done);
+        parts.copy.set_visible(made.is_some());
         let has_details = state.outcome.is_some() || fraction.is_some();
         parts.details.set_visible(has_details);
         parts.show_files(&videos, shared);
@@ -444,7 +444,7 @@ impl QueueRow {
 
 impl Parts {
     /// List `videos` when they are several.
-    fn show_files(&self, videos: &[(PathBuf, u64)], shared: &Rc<Shared>) {
+    fn show_files(&self, videos: &[(&Path, u64)], shared: &Rc<Shared>) {
         let is_listed = videos.len() > 1;
         self.files.set_visible(is_listed);
         // They change only with a new conversion.
@@ -472,7 +472,7 @@ impl Parts {
                 &["flat", "circular", "image-button"],
             );
             watch.connect_clicked({
-                let (shared, path) = (Rc::clone(shared), path.clone());
+                let (shared, path) = (Rc::clone(shared), path.to_path_buf());
                 move |_| (shared.play)(path.clone())
             });
             let line = gtk::Box::builder().spacing(12).build();
@@ -566,20 +566,22 @@ fn name_of(path: &Path) -> String {
     name.to_string_lossy().into_owned()
 }
 
-/// The videos made, each with its size, without the subtitles beside them.
-fn new_videos(state: &EntryState) -> Vec<(PathBuf, u64)> {
-    let Some(Ok(made)) = &state.outcome else {
-        return Vec::new();
-    };
-    let is_video = |(path, _): &(&PathBuf, &u64)| path.extension() != Some(OsStr::new("srt"));
-    let files = made.outputs.iter().zip(&made.sizes).filter(is_video);
-    files.map(|(path, size)| (path.clone(), *size)).collect()
+fn made(state: &EntryState) -> Option<&ConvertedVideo> {
+    state.outcome.as_ref()?.as_ref().ok()
 }
 
-fn copy_files(videos: &[(PathBuf, u64)]) {
-    let files: Vec<_> = (videos.iter())
+/// Copy the new videos or, where there is none, the files of their subtitles.
+fn copy_files(state: &EntryState) {
+    let Some(made) = made(state) else {
+        return;
+    };
+    let mut files: Vec<_> = made
+        .videos()
         .map(|(path, _)| gio::File::for_path(path))
         .collect();
+    if files.is_empty() {
+        files.extend(made.outputs.iter().map(gio::File::for_path));
+    }
     if let Some(display) = gdk::Display::default() {
         display.clipboard().set(&gdk::FileList::from_array(&files));
     }
@@ -604,24 +606,21 @@ fn told(state: &EntryState) -> (String, Option<Mark>) {
 
 /// "110 MB, was 380 MB"; the files of a split video are listed under it.
 fn made_of(state: &EntryState, made: &ConvertedVideo) -> String {
-    let videos = new_videos(state);
-    let new = file_size(videos.iter().map(|(_, size)| size).sum());
-    let mut text = if let [_] = videos.as_slice() {
-        match &state.source {
-            Some(source) => i18n("{size}, was {before}")
-                .replace("{size}", &new)
-                .replace("{before}", &file_size(source.bytes())),
-            None => new,
-        }
-    } else {
-        let count = videos.len();
-        ni18n(
+    let count = made.videos().count();
+    let new = file_size(made.videos().map(|(_, size)| size).sum());
+    let mut text = match (count, &state.source) {
+        (0, _) => names::subtitle_files(made.outputs.len()),
+        (1, Some(source)) => i18n("{size}, was {before}")
+            .replace("{size}", &new)
+            .replace("{before}", &file_size(source.bytes())),
+        (1, None) => new,
+        _ => ni18n(
             "{count} file, {size} in all",
             "{count} files, {size} in all",
             count as u64,
         )
         .replace("{count}", &count.to_string())
-        .replace("{size}", &new)
+        .replace("{size}", &new),
     };
     if let Some(original) = &made.original {
         text = format!("{text}\n{}", original.message);

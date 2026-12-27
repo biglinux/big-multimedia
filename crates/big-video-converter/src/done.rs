@@ -13,6 +13,8 @@ use crate::queue::{Outcome, QueueEntry};
 pub struct Done {
     /// How many videos were converted.
     videos: usize,
+    /// How many new videos came of them; none when only subtitles were wanted.
+    new_videos: usize,
     pub files: Vec<PathBuf>,
     /// Bytes of those videos before and after.
     before: u64,
@@ -30,6 +32,7 @@ impl Done {
             match outcome {
                 Ok(made) => {
                     done.videos += 1;
+                    done.new_videos += made.videos().count();
                     done.files.extend(made.outputs.iter().cloned());
                     let state = entry.state();
                     done.before += state.source.as_ref().map_or(0, |source| source.bytes());
@@ -50,13 +53,23 @@ impl Done {
     /// How many are ready and how many are not; `None` where the person
     /// cancelled it before any was.
     pub fn title(&self) -> Option<String> {
-        let (made, failed, files) = (self.videos, self.failed.len(), self.files.len());
-        let ready = ni18n(
-            "{count} video is ready",
-            "{count} videos are ready",
-            made as u64,
-        )
-        .replace("{count}", &made.to_string());
+        let (made, failed, files) = (self.videos, self.failed.len(), self.new_videos);
+        let ready = if files == 0 {
+            let subtitles = self.files.len();
+            ni18n(
+                "{count} subtitle file is ready",
+                "{count} subtitle files are ready",
+                subtitles as u64,
+            )
+            .replace("{count}", &subtitles.to_string())
+        } else {
+            ni18n(
+                "{count} video is ready",
+                "{count} videos are ready",
+                made as u64,
+            )
+            .replace("{count}", &made.to_string())
+        };
         let not_ready = ni18n(
             "{count} video could not be converted",
             "{count} videos could not be converted",
@@ -86,7 +99,12 @@ impl Done {
     /// beside the originals.
     pub fn told(&self, place: Option<String>) -> String {
         let mut told = Vec::new();
-        if self.videos > 0 {
+        if self.videos > 0 && self.new_videos == 0 {
+            told.push(match place {
+                None => i18n("In the same folder as the videos."),
+                Some(place) => i18n("In {place}.").replace("{place}", &place),
+            });
+        } else if self.videos > 0 {
             let sizes = i18n("From {before} to {after}")
                 .replace("{before}", &file_size(self.before))
                 .replace("{after}", &file_size(self.after));

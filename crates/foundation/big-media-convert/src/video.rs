@@ -9,6 +9,7 @@ mod card;
 mod command;
 mod limit;
 mod look;
+mod options;
 mod outlook;
 mod parts;
 mod picture;
@@ -16,6 +17,7 @@ mod queue;
 mod sound;
 mod source;
 mod streams;
+mod subtitles;
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -24,6 +26,7 @@ use serde::{Deserialize, Serialize};
 
 pub use card::{CardMaker, VideoCard, video_cards};
 pub use look::{Look, PictureEffect};
+pub use options::FfmpegOptions;
 pub use outlook::{NewPicture, Outlook};
 pub use queue::{ConvertedVideo, EncodedBy, convert_videos, remove_sources};
 pub use source::{SubtitleTrack, VideoSource};
@@ -155,6 +158,8 @@ pub struct VideoOutput {
     pub folder: Option<PathBuf>,
     /// The size that no new file may pass.
     pub limit: Option<SizeLimit>,
+    /// More for FFmpeg. They win over all of the above but the size.
+    pub options: FfmpegOptions,
 }
 
 impl VideoOutput {
@@ -162,11 +167,19 @@ impl VideoOutput {
         if self.effects.speed != 1.0 {
             return Err(invalid());
         }
-        Chain::new(&self.effects)
+        let mut chain = Chain::new(&self.effects)?;
+        let filters = if chain.denoiser.is_some() {
+            &mut chain.last
+        } else {
+            &mut chain.first
+        };
+        filters.extend(self.options.sound_filters());
+        Ok(chain)
     }
 
+    /// Whether something runs over the sound before it is encoded.
     fn changes_sound(&self) -> bool {
-        self.effects != Effects::NONE
+        self.effects != Effects::NONE || !self.options.sound_filters().is_empty()
     }
 }
 
@@ -353,6 +366,8 @@ pub enum Subtitles {
     Inside,
     /// Text files beside it.
     Beside,
+    /// Text files, and no video.
+    Alone,
     /// Left out.
     None,
 }

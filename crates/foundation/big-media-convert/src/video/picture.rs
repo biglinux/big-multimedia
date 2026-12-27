@@ -234,6 +234,8 @@ impl<'a> Drawing<'a> {
             filters: String::new(),
             encoder: encoder(attempt, shape.size(), rate),
         };
+        let options = &entry.output.options;
+        options.add_picture(&mut drawing.encoder, attempt.bitrate.is_some());
         if let Some(card) = attempt.card
             && let Some(filters) = filters_in_card(track, entry, encoding, parts, shape, card)
         {
@@ -284,6 +286,7 @@ fn filters_in_card(
         || turned == Some(None)
         || track.is_rgb()
         || entry.look != Look::NONE
+        || !entry.output.options.picture_filters().is_empty()
         || more.is_some()
         || is_cropped && !card.crops()
         || is_tone_mapped(range, encoding.codec);
@@ -405,9 +408,12 @@ fn filters(
     }
     filters.extend(direction(entry.turn, entry.is_mirrored).map(turned));
     filters.extend(more);
-    match card {
-        Some(card) => filters.extend(card.given()),
-        None => filters.push(format!("format={pixels}")),
+    filters.extend(entry.output.options.picture_filters());
+    if let Some(card) = card {
+        filters.extend(card.given());
+    } else {
+        let pixels = entry.output.options.pixels().unwrap_or(pixels);
+        filters.push(format!("format={pixels}"));
     }
     (watching, filters.join(","))
 }

@@ -9,6 +9,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_media_convert::ConvertedVideo;
 use big_media_data::i18n::{i18n, ni18n};
+use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::confirm::{confirm_destructive, confirm_suggested};
 use big_relm4_components::text::file_size;
 
@@ -72,7 +73,8 @@ pub fn spare(queue: &Queue) -> Vec<Spare> {
 /// person to decide.
 fn replaceable(state: &EntryState) -> Option<&ConvertedVideo> {
     let made = state.outcome.as_ref()?.as_ref().ok()?;
-    made.original.is_none().then_some(made)
+    let has_video = made.videos().next().is_some();
+    (made.original.is_none() && has_video).then_some(made)
 }
 
 /// What a person would miss in `made`, of the video in `state`.
@@ -88,6 +90,10 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
             cuts as u64,
         );
         return Some(told.replace("{count}", &cuts.to_string()));
+    }
+    if let Some(seconds) = state.only_seconds() {
+        let told = i18n("The new one has only {length} of it");
+        return Some(told.replace("{length}", &duration_hms(seconds)));
     }
     let subtitles = state.source.as_ref().map(|source| source.subtitles());
     let mut losses: Vec<_> = (made.losses.iter())

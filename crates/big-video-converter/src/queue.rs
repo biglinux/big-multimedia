@@ -49,6 +49,8 @@ pub struct EntryState {
     pub plan: Option<Plan>,
     /// Told by the plan, and what the engine is asked with.
     outlook: Option<Outlook>,
+    /// The additional options take only a stretch of it.
+    has_stretch: bool,
     /// Where it is while a conversion with it runs.
     pub work: Option<Work>,
     /// What the last conversion made of it.
@@ -164,6 +166,7 @@ impl EntryState {
         let is_changed = self.edits.as_ref().is_some_and(Edits::has_changes);
         self.plan = Some(Plan::new(&source, &asked, is_changed, &outlook));
         self.outlook = outlook.ok();
+        self.has_stretch = choices.options.has_stretch();
     }
 
     /// What Convert does with it now; `None` until its file was read, and once
@@ -195,6 +198,22 @@ impl EntryState {
     #[must_use]
     pub fn smaller_picture(&self) -> Option<String> {
         smaller_picture(self.source.as_ref()?, self.outlook.as_ref()?.picture?)
+    }
+
+    /// How long the new video lasts, when the options choose a stretch of the
+    /// video.
+    #[must_use]
+    pub fn only_seconds(&self) -> Option<f64> {
+        let outlook = self.outlook.as_ref()?;
+        outlook.seconds.filter(|_| self.has_stretch)
+    }
+
+    /// How many subtitles become files.
+    #[must_use]
+    pub fn subtitle_files(&self) -> usize {
+        self.outlook
+            .as_ref()
+            .map_or(0, |outlook| outlook.subtitle_files)
     }
 
     /// About the size of the new video, when that is known before it is made.

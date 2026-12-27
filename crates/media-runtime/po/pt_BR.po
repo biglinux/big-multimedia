@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 22:04-0300\n"
+"POT-Creation-Date: 2026-12-26 22:46-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -175,6 +175,7 @@ msgstr "Encontrar pausas"
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-converter/src/originals.rs
+#: crates/big-video-converter/src/pages/extra.rs
 #: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -1514,6 +1515,7 @@ msgid "Playback controls in a small icon near the clock"
 msgstr "Controles de reprodução num pequeno ícone perto do relógio"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-converter/src/pages/extra.rs
 msgid "Reset…"
 msgstr "Voltar ao padrão…"
 
@@ -3192,6 +3194,13 @@ msgstr "O processador, porque a placa de vídeo falhou"
 
 #: crates/big-video-converter/src/done.rs
 #, rust-format
+msgid "{count} subtitle file is ready"
+msgid_plural "{count} subtitle files are ready"
+msgstr[0] "{count} arquivo de legenda pronto"
+msgstr[1] "{count} arquivos de legenda prontos"
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
 msgid "{count} video is ready"
 msgid_plural "{count} videos are ready"
 msgstr[0] "{count} vídeo pronto"
@@ -3210,6 +3219,15 @@ msgid "{ready}, in {count} file"
 msgid_plural "{ready}, in {count} files"
 msgstr[0] "{ready}, em {count} arquivo"
 msgstr[1] "{ready}, em {count} arquivos"
+
+#: crates/big-video-converter/src/done.rs
+msgid "In the same folder as the videos."
+msgstr "Na mesma pasta dos vídeos."
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
+msgid "In {place}."
+msgstr "Em {place}."
 
 #: crates/big-video-converter/src/done.rs
 #, rust-format
@@ -3243,6 +3261,14 @@ msgstr[1] "{count} originais foram mantidos."
 #: crates/big-video-converter/src/done.rs
 msgid "The originals did not change."
 msgstr "Os originais não mudaram."
+
+#: crates/big-video-converter/src/exchange.rs
+msgid "This file has no settings of the video converter."
+msgstr "Este arquivo não tem configurações do conversor de vídeo."
+
+#: crates/big-video-converter/src/exchange.rs
+msgid "Another version of the program wrote this file."
+msgstr "Este arquivo foi escrito por outra versão do programa."
 
 #: crates/big-video-converter/src/layout.rs
 msgid "Add Videos"
@@ -3349,6 +3375,13 @@ msgid "Pen drive or card (FAT32)"
 msgstr "Pen drive ou cartão (FAT32)"
 
 #: crates/big-video-converter/src/names.rs
+#, rust-format
+msgid "{count} subtitle, as an .srt file"
+msgid_plural "{count} subtitles, as .srt files"
+msgstr[0] "{count} legenda, em arquivo .srt"
+msgstr[1] "{count} legendas, em arquivos .srt"
+
+#: crates/big-video-converter/src/names.rs
 #: crates/big-video-converter/src/pages/size.rs
 msgid "No limit"
 msgstr "Sem limite"
@@ -3368,6 +3401,11 @@ msgid "The new one has only the marked part"
 msgid_plural "The new one has only the {count} marked parts"
 msgstr[0] "O novo tem só a parte marcada"
 msgstr[1] "O novo tem só as {count} partes marcadas"
+
+#: crates/big-video-converter/src/originals.rs
+#, rust-format
+msgid "The new one has only {length} of it"
+msgstr "O novo tem só {length} dele"
 
 #: crates/big-video-converter/src/originals.rs
 msgid "The new one could not be checked in full"
@@ -3511,6 +3549,99 @@ msgstr ""
 "Usa uma rede neural para separar a voz do ruído. A força controla quão "
 "agressivamente o ruído é removido."
 
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Additional FFmpeg Options"
+msgstr "Opções adicionais do FFmpeg"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid ""
+"For people who know FFmpeg: these win over the other options. Example: “-ss "
+"60 -t 30” converts only 30 seconds, starting at 1 minute."
+msgstr ""
+"Para quem conhece o FFmpeg: elas valem mais que as outras opções. Exemplo: “-"
+"ss 60 -t 30” converte só 30 segundos, a partir de 1 minuto."
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Export…"
+msgstr "Exportar…"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Import…"
+msgstr "Importar…"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Export or Import Settings"
+msgstr "Exportar ou importar configurações"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid ""
+"Save your conversion settings to a file, or load settings exported before."
+msgstr ""
+"Salve suas configurações de conversão em um arquivo ou carregue "
+"configurações exportadas antes."
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Reset All Settings"
+msgstr "Voltar tudo ao padrão"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Every option returns to its default. The list and your videos are kept."
+msgstr ""
+"Todas as opções voltam ao padrão. A lista e seus vídeos continuam como estão."
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "e.g.: -ss 60 -t 30"
+msgstr "Ex.: -ss 60 -t 30"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Settings files (*.json)"
+msgstr "Arquivos de configurações (*.json)"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Export Settings"
+msgstr "Exportar configurações"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Settings exported"
+msgstr "Configurações exportadas"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "The settings could not be saved."
+msgstr "Não foi possível salvar as configurações."
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Import Settings"
+msgstr "Importar configurações"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Settings imported"
+msgstr "Configurações importadas"
+
+#: crates/big-video-converter/src/pages/extra.rs
+#, rust-format
+msgid ""
+"They have FFmpeg settings that can open, create or overwrite files on this "
+"computer, or reach the network:\n"
+"\n"
+"{settings}\n"
+"\n"
+"Import them only if you trust where they came from."
+msgstr ""
+"Elas têm opções do FFmpeg que podem abrir, criar ou substituir arquivos "
+"neste computador, ou acessar a rede:\n"
+"\n"
+"{settings}\n"
+"\n"
+"Importe só se você confia em quem as enviou."
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "These settings can read or write files"
+msgstr "Estas configurações podem ler ou gravar arquivos"
+
+#: crates/big-video-converter/src/pages/extra.rs
+msgid "Import Anyway"
+msgstr "Importar mesmo assim"
+
 #: crates/big-video-converter/src/pages/mod.rs
 msgid "Video Encoding"
 msgstr "Codificação de vídeo"
@@ -3524,6 +3655,11 @@ msgstr "Configurações de áudio"
 #: crates/big-video-converter/src/sidebar.rs
 msgid "Maximum size"
 msgstr "Tamanho máximo"
+
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/sidebar.rs
+msgid "Extra"
+msgstr "Extra"
 
 #: crates/big-video-converter/src/pages/mod.rs
 msgid ""
@@ -3544,6 +3680,13 @@ msgid ""
 msgstr ""
 "Melhore seu áudio removendo ruídos, controlando o volume e aprimorando a "
 "clareza da voz."
+
+#: crates/big-video-converter/src/pages/mod.rs
+msgid ""
+"Additional options for advanced users. The defaults work well for most cases."
+msgstr ""
+"Opções adicionais para usuários avançados. As configurações padrão funcionam "
+"bem para a maioria dos casos."
 
 #: crates/big-video-converter/src/pages/picture.rs
 msgid "Fast Copy keeps the picture as it is"
@@ -3792,6 +3935,33 @@ msgstr "Já é {what}"
 
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
+msgid "{count} subtitle is a picture and cannot become text"
+msgid_plural "{count} subtitles are pictures and cannot become text"
+msgstr[0] "{count} legenda é imagem e não vira texto"
+msgstr[1] "{count} legendas são imagens e não viram texto"
+
+#: crates/big-video-converter/src/plan.rs
+msgid "No subtitles"
+msgstr "Sem legendas"
+
+#: crates/big-video-converter/src/plan.rs
+msgid "No subtitles as text"
+msgstr "Sem legendas em texto"
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "only the marked part"
+msgid_plural "only the {count} marked parts"
+msgstr[0] "só a parte marcada"
+msgstr[1] "só as {count} partes marcadas"
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "only {length}"
+msgstr "só {length}"
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
 msgid "{format} in {codec}"
 msgstr "{format} em {codec}"
 
@@ -3822,13 +3992,6 @@ msgstr "Vira {what}"
 #, rust-format
 msgid "Encoded again in {codec}"
 msgstr "Será convertido de novo em {codec}"
-
-#: crates/big-video-converter/src/plan.rs
-#, rust-format
-msgid "only the marked part"
-msgid_plural "only the {count} marked parts"
-msgstr[0] "só a parte marcada"
-msgstr[1] "só as {count} partes marcadas"
 
 #: crates/big-video-converter/src/plan.rs
 msgid "with your changes"
@@ -3891,6 +4054,10 @@ msgstr[1] "{count} legendas ficam de fora"
 #, rust-format
 msgid "Many TVs do not play {size} in H.264"
 msgstr "Muitas TVs não reproduzem {size} em H.264"
+
+#: crates/big-video-converter/src/plan.rs
+msgid "The picture is copied, so the additional options for it do nothing"
+msgstr "A imagem é copiada, então as opções adicionais para ela não têm efeito"
 
 #: crates/big-video-converter/src/plan.rs
 msgid "The high brightness (HDR) became standard."
@@ -4063,6 +4230,10 @@ msgid "Configure how subtitles are handled during conversion."
 msgstr "Configure como as legendas são tratadas durante a conversão."
 
 #: crates/big-video-converter/src/sidebar.rs
+msgid "Off while only extracting subtitles"
+msgstr "Desligado ao extrair somente legendas"
+
+#: crates/big-video-converter/src/sidebar.rs
 msgid "Copy without changes"
 msgstr "Copiar sem alterações"
 
@@ -4073,6 +4244,10 @@ msgstr "Desligado"
 #: crates/big-video-converter/src/sidebar.rs
 msgid "Requires Audio Encoding to be set to Re-encode audio"
 msgstr "Para usar, escolha Recodificar áudio"
+
+#: crates/big-video-converter/src/sidebar.rs
+msgid "No customizations"
+msgstr "Sem personalizações"
 
 #: crates/big-video-converter/src/sidebar.rs
 msgid "Fast Copy"
@@ -4137,8 +4312,16 @@ msgid "Remove"
 msgstr "Remover"
 
 #: crates/big-video-converter/src/sidebar.rs
+msgid "Only Extract Subtitles"
+msgstr "Só extrair legendas"
+
+#: crates/big-video-converter/src/sidebar.rs
 msgid "Processor"
 msgstr "Processador"
+
+#: crates/big-video-converter/src/window.rs
+msgid "The additional FFmpeg options are not in use"
+msgstr "As opções adicionais do FFmpeg não estão em uso"
 
 #: crates/big-video-converter/src/window.rs
 msgid "Add a Folder"
@@ -4223,6 +4406,10 @@ msgid "Converting videos"
 msgstr "Convertendo vídeos"
 
 #: crates/big-video-converter/src/window.rs
+msgid "Extract Subtitles"
+msgstr "Extrair legendas"
+
+#: crates/big-video-converter/src/window.rs
 #, rust-format
 msgid "Copy {count} video"
 msgid_plural "Copy {count} videos"
@@ -4243,6 +4430,13 @@ msgstr "Excluir originais…"
 #: crates/big-video-converter/src/window.rs
 msgid "Move Originals to the Trash…"
 msgstr "Mover originais para a lixeira…"
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "{count} video without subtitles"
+msgid_plural "{count} videos without subtitles"
+msgstr[0] "{count} vídeo sem legendas"
+msgstr[1] "{count} vídeos sem legendas"
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -8347,6 +8541,67 @@ msgstr "O resultado não contém áudio legível. Nenhum arquivo foi salvo."
 msgid "The new video cannot be played. No file was published."
 msgstr "O vídeo novo não pode ser reproduzido. Nenhum arquivo foi salvo."
 
+#: crates/foundation/big-media-convert/src/video/options.rs
+msgid ""
+"The length of this video is unknown. Remove “-ss”, “-sseof”, “-t” and “-to” "
+"from the additional options."
+msgstr ""
+"A duração deste vídeo é desconhecida. Remova “-ss”, “-sseof”, “-t” e “-to” "
+"das opções adicionais."
+
+#: crates/foundation/big-media-convert/src/video/options.rs
+msgid ""
+"The additional options leave nothing of this video. Check “-ss”, “-sseof”, “-"
+"t” and “-to”."
+msgstr ""
+"As opções adicionais não deixam nada deste vídeo. Confira “-ss”, “-sseof”, “-"
+"t” e “-to”."
+
+#: crates/foundation/big-media-convert/src/video/options.rs
+msgid ""
+"This video has marked parts. Remove “-ss”, “-sseof”, “-t” and “-to” from the "
+"additional options."
+msgstr ""
+"Este vídeo tem partes marcadas. Remova “-ss”, “-sseof”, “-t” e “-to” das "
+"opções adicionais."
+
+#: crates/foundation/big-media-convert/src/video/options.rs
+#, rust-format
+msgid "“{option}” needs a value."
+msgstr "“{option}” precisa de um valor."
+
+#: crates/foundation/big-media-convert/src/video/options.rs
+#, rust-format
+msgid "The value of “{option}” has a character that is not allowed."
+msgstr "O valor de “{option}” tem um caractere que não é permitido."
+
+#: crates/foundation/big-media-convert/src/video/options.rs
+#, rust-format
+msgid "The value of “{option}” is not one that FFmpeg takes."
+msgstr "O FFmpeg não aceita o valor de “{option}”."
+
+#: crates/foundation/big-media-convert/src/video/options.rs
+#, rust-format
+msgid ""
+"The other options of the program already choose “{option}”. Remove it from "
+"the additional options."
+msgstr ""
+"As outras opções do programa já escolhem “{option}”. Remova-a das opções "
+"adicionais."
+
+#: crates/foundation/big-media-convert/src/video/options.rs
+#, rust-format
+msgid "The FFmpeg option “{option}” is not allowed. Remove it to continue."
+msgstr "A opção “{option}” do FFmpeg não é permitida. Remova-a para continuar."
+
+#: crates/foundation/big-media-convert/src/video/options.rs
+msgid "The additional options are too long."
+msgstr "As opções adicionais são longas demais."
+
+#: crates/foundation/big-media-convert/src/video/options.rs
+msgid "A quote in the additional options has no end."
+msgstr "Uma aspa das opções adicionais não foi fechada."
+
 #: crates/foundation/big-media-convert/src/video/parts.rs
 msgid "A segment extends beyond the end of the video. Adjust its end time."
 msgstr "Um trecho passa do fim do vídeo. Ajuste o fim dele."
@@ -8358,6 +8613,14 @@ msgstr "Um trecho precisa ter pelo menos uma imagem."
 #: crates/foundation/big-media-convert/src/video/picture.rs
 msgid "The crop does not fit in the picture. Check its numbers."
 msgstr "O recorte não cabe na imagem. Confira os números."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "This video has no subtitles that can become text."
+msgstr "Este vídeo não tem legendas que possam virar texto."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "The subtitles of this video are empty."
+msgstr "As legendas deste vídeo estão vazias."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
 msgid ""

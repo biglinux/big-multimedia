@@ -12,7 +12,7 @@ use super::streams::Streams;
 use super::{Loss, Picture, PictureCodec, Sound, Subtitles, Turn, VideoEntry, VideoFormat};
 use crate::error::Result;
 
-/// What a video would become.
+/// What a video would become, or the files of its subtitles alone.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Outlook {
     /// The new picture; `None` where it is copied.
@@ -28,6 +28,8 @@ pub struct Outlook {
     /// About how many bytes it takes. An encoder tells that of a picture only
     /// by encoding it.
     pub bytes: Option<u64>,
+    /// How many subtitles become text files.
+    pub subtitle_files: usize,
 }
 
 /// A picture that is encoded.
@@ -47,7 +49,25 @@ impl VideoSource {
     /// The format cannot hold the picture, or the picture cannot be encoded or
     /// cut as `entry` asks.
     pub fn outlook(&self, entry: &VideoEntry) -> Result<Outlook> {
+        let entry = &*self.with_options(entry)?;
         let parts = placed(self, &entry.cuts, entry.output.marked)?;
+        let lasts = if parts.is_empty() {
+            self.seconds()
+        } else {
+            Some(seconds(&parts))
+        };
+        if entry.output.subtitles == Subtitles::Alone {
+            let mut losses = BTreeSet::new();
+            return Ok(Outlook {
+                picture: None,
+                is_same: false,
+                is_split: false,
+                seconds: lasts,
+                bytes: None,
+                subtitle_files: self.subtitles_kept(entry, &parts, &mut losses).len(),
+                losses,
+            });
+        }
         let way = self.ways(entry).first().copied().unwrap_or(Way::One);
         let streams = self.streams(entry, &parts, way)?;
         let picture = match streams.picture {
@@ -66,11 +86,8 @@ impl VideoSource {
         Ok(Outlook {
             is_same: way == Way::One && self.is_already(entry, &streams),
             is_split: way != Way::One,
-            seconds: if parts.is_empty() {
-                self.seconds()
-            } else {
-                Some(seconds(&parts))
-            },
+            seconds: lasts,
+            subtitle_files: streams.beside.len(),
             bytes: match picture {
                 Some(_) => None,
                 None => self.copied_bytes(&streams),
@@ -90,6 +107,7 @@ impl VideoSource {
                     .iter()
                     .all(|track| !entry.left_out.contains(&track.stream));
         self.is_in(output.format)
+            && output.options.is_empty()
             && streams.picture == Picture::Kept
             && entry.turn == Turn::None
             && output.sound == Sound::Kept

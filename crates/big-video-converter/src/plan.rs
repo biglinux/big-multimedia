@@ -4,7 +4,8 @@ use std::path::Path;
 
 use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_convert::{
-    Error, Loss, NewPicture, Outlook, PictureCodec, Sound, SubtitleTrack, VideoEntry, VideoSource,
+    Error, Loss, NewPicture, Outlook, Picture, PictureCodec, Sound, SubtitleTrack, Subtitles,
+    VideoEntry, VideoSource,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::time::duration_hms;
@@ -24,6 +25,8 @@ pub enum Fate {
     IsCopied,
     /// It already is as wanted, where it is wanted.
     Stays,
+    /// Only subtitles are wanted, and it has none that become text.
+    HasNone,
     /// It cannot become what was asked.
     Refused,
 }
@@ -58,6 +61,9 @@ impl Plan {
                 };
             }
         };
+        if video.output.subtitles == Subtitles::Alone {
+            return Self::of_subtitles(video, outlook);
+        }
         let folder = video.output.folder.as_deref();
         let is_elsewhere = folder.is_some_and(|folder| video.path.parent() != Some(folder));
         let fate = match (outlook.is_same, is_elsewhere) {
@@ -70,16 +76,71 @@ impl Plan {
             Fate::IsCopied => i18n("Already {what}: it will be copied to “{folder}”")
                 .replace("{what}", &what_it_is(source, video))
                 .replace("{folder}", &folder_name(folder)),
-            Fate::Stays | Fate::Refused => {
+            Fate::Stays | Fate::HasNone | Fate::Refused => {
                 i18n("Already {what}").replace("{what}", &what_it_is(source, video))
             }
         };
         Self {
             fate,
             text,
-            warnings: warnings(source, outlook),
+            warnings: warnings(source, video, outlook),
         }
     }
+
+    fn of_subtitles(video: &VideoEntry, outlook: &Outlook) -> Self {
+        let pictures = subtitles_left(outlook);
+        let mut warnings = Vec::new();
+        if pictures > 0 {
+            let told = ni18n(
+                "{count} subtitle is a picture and cannot become text",
+                "{count} subtitles are pictures and cannot become text",
+                pictures as u64,
+            );
+            warnings.push(told.replace("{count}", &pictures.to_string()));
+        }
+        let files = outlook.subtitle_files;
+        let (fate, text) = match (files, pictures) {
+            (0, 0) => (Fate::HasNone, i18n("No subtitles")),
+            (0, _) => (Fate::HasNone, i18n("No subtitles as text")),
+            _ => {
+                let mut parts = vec![names::subtitle_files(files)];
+                parts.extend(only(video, outlook));
+                (Fate::Converts, joined(&parts))
+            }
+        };
+        Self {
+            fate,
+            text,
+            warnings,
+        }
+    }
+}
+
+/// `parts` in a line, which wraps after a dot.
+fn joined(parts: &[String]) -> String {
+    parts.join("\u{a0}· ")
+}
+
+/// "only 0:30", where not all of the video is wanted.
+fn only(video: &VideoEntry, outlook: &Outlook) -> Option<String> {
+    let count = video.cuts.len();
+    if count > 0 {
+        let only = ni18n(
+            "only the marked part",
+            "only the {count} marked parts",
+            count as u64,
+        );
+        return Some(only.replace("{count}", &count.to_string()));
+    }
+    let seconds = outlook.seconds?;
+    let has_stretch = video.output.options.has_stretch();
+    has_stretch.then(|| i18n("only {length}").replace("{length}", &duration_hms(seconds)))
+}
+
+/// How many subtitles do not go along.
+fn subtitles_left(outlook: &Outlook) -> usize {
+    let is_one = |loss: &&Loss| matches!(loss, Loss::Subtitles(_));
+    outlook.losses.iter().filter(is_one).count()
 }
 
 /// "0:42 · 4K · H.265 · 380 MB".
@@ -104,7 +165,7 @@ fn folder_name(folder: Option<&Path>) -> String {
 /// "MP4 in H.264"; the format alone when any codec will do.
 fn what_it_is(source: &VideoSource, video: &VideoEntry) -> String {
     let format = names::format(video.output.format);
-    if matches!(video.output.picture, big_media_convert::Picture::Kept) {
+    if matches!(video.output.picture, Picture::Kept) {
         return format.to_owned();
     }
     in_codec(format, &media_codec_display_name(source.codec()))
@@ -149,15 +210,7 @@ fn becomes(
             }
         }
     }];
-    if !video.cuts.is_empty() {
-        let count = video.cuts.len();
-        let only = ni18n(
-            "only the marked part",
-            "only the {count} marked parts",
-            count as u64,
-        );
-        parts.push(only.replace("{count}", &count.to_string()));
-    }
+    parts.extend(only(video, outlook));
     if is_changed {
         parts.push(i18n("with your changes"));
     }
@@ -174,8 +227,7 @@ fn becomes(
     } else if let Some(bytes) = outlook.bytes {
         parts.push(i18n("about {size}").replace("{size}", &file_size(bytes)));
     }
-    // A line that wraps does so after the dot.
-    parts.join("\u{a0}· ")
+    joined(&parts)
 }
 
 /// "Smaller picture: from 4K to Full HD", when `new` is.
@@ -195,7 +247,7 @@ fn area((width, height): (u32, u32)) -> u64 {
 }
 
 /// What a person would miss while watching. The rest is told in the details.
-fn warnings(source: &VideoSource, outlook: &Outlook) -> Vec<String> {
+fn warnings(source: &VideoSource, video: &VideoEntry, outlook: &Outlook) -> Vec<String> {
     let losses = &outlook.losses;
     let mut warnings = Vec::new();
     if losses.contains(&Loss::HighDynamicRange) {
@@ -217,7 +269,7 @@ fn warnings(source: &VideoSource, outlook: &Outlook) -> Vec<String> {
         );
         warnings.push(told.replace("{count}", &sounds.to_string()));
     }
-    let subtitles = count(|loss| matches!(loss, Loss::Subtitles(_)));
+    let subtitles = subtitles_left(outlook);
     if subtitles > 0 {
         let told = if subtitles == source.subtitles().len() {
             ni18n(
@@ -240,6 +292,11 @@ fn warnings(source: &VideoSource, outlook: &Outlook) -> Vec<String> {
     {
         let told = i18n("Many TVs do not play {size} in H.264");
         warnings.push(told.replace("{size}", &names::size(new.size)));
+    }
+    if outlook.picture.is_none() && video.output.options.changes_picture() {
+        warnings.push(i18n(
+            "The picture is copied, so the additional options for it do nothing",
+        ));
     }
     warnings
 }
@@ -299,7 +356,7 @@ pub fn is_accepted(loss: Loss) -> bool {
 mod tests {
     use std::process::Command;
 
-    use big_media_convert::VideoFormat;
+    use big_media_convert::{FfmpegOptions, VideoFormat};
 
     use super::*;
     use crate::choices::Choices;
@@ -364,5 +421,30 @@ mod tests {
             assert!(plan.text.starts_with(text), "{plan:?}");
             assert!(plan.warnings.is_empty(), "{plan:?}");
         }
+    }
+
+    #[test]
+    fn additional_options_show_in_the_plan() {
+        let with = |text: &str, is_copied: bool| {
+            plan("film.mp4", "libx264", |choices, _| {
+                choices.options = FfmpegOptions::parse(text).expect("options");
+                if is_copied {
+                    choices.set_codec(None);
+                }
+            })
+        };
+        let part = with("-ss 0.5 -t 1 -crf 30", false);
+        assert_eq!(part.text, "Encoded again in H.264\u{a0}· only 0:01");
+        assert!(part.warnings.is_empty());
+        assert_eq!(with("-crf 30", true).warnings.len(), 1);
+        assert_eq!(with("-metadata title=x", true).warnings, [""; 0]);
+    }
+
+    #[test]
+    fn a_video_without_subtitles_has_none_to_give() {
+        let none = plan("film.mp4", "libx264", |choices, _| {
+            choices.only_subtitles = true;
+        });
+        assert_eq!((none.fate, &*none.text), (Fate::HasNone, "No subtitles"));
     }
 }

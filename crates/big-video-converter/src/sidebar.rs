@@ -24,6 +24,8 @@ pub enum Page {
     Effects,
     /// The largest file wanted.
     Size,
+    /// What few people need.
+    Extra,
 }
 
 /// What the sidebar asks of the window.
@@ -35,6 +37,8 @@ pub enum Event {
     Open(Page),
     /// Show the equalizer.
     Equalizer,
+    /// Every option is to go back to its first value.
+    Reset,
     /// Pass it to [`Sidebar::handle`].
     Card(CardEvent),
 }
@@ -49,9 +53,12 @@ pub struct Sidebar {
     /// In the card of the sound, while it is encoded.
     sound_encoding: adw::ButtonRow,
     subtitles: OptionRow,
+    /// In the card of the subtitles: nothing else is made.
+    only_subtitles: adw::SwitchRow,
     picture: OptionRow,
     effects: OptionRow,
     size: OptionRow,
+    extra: OptionRow,
     cards: OptionCards,
 }
 
@@ -94,11 +101,19 @@ impl Sidebar {
                 Change::new(move |choices| choices.subtitles = kept),
             )
         });
-        subtitles.offer(kept.collect(), 1, &[], chosen);
+        subtitles.offer(kept.collect(), 1, &[], chosen.clone());
+        let only_subtitles = adw::SwitchRow::builder()
+            .title(subtitles_name(Subtitles::Alone))
+            .build();
+        only_subtitles.connect_active_notify(move |row| {
+            let only = row.is_active();
+            chosen(Change::new(move |choices| choices.only_subtitles = only));
+        });
 
         let picture = OptionRow::new("emblem-system-symbolic", &i18n("Customize encoding…"));
         let effects = OptionRow::new("audio-volume-high-symbolic", &i18n("Audio Settings"));
         let size = OptionRow::new("drive-harddisk-symbolic", &i18n("Maximum size"));
+        let extra = OptionRow::new("preferences-system-symbolic", &i18n("Extra"));
         let opens = |page| {
             let emit = Rc::clone(&emit);
             move || emit(Event::Open(page))
@@ -107,6 +122,7 @@ impl Sidebar {
             (&picture, Page::Picture),
             (&effects, Page::Effects),
             (&size, Page::Size),
+            (&extra, Page::Extra),
         ] {
             let open = opens(page);
             row.row().connect_activated(move |_| open());
@@ -122,7 +138,10 @@ impl Sidebar {
             .margin_top(12)
             .margin_bottom(12)
             .build();
-        for rows in [[&mode, &sound, &subtitles], [&picture, &effects, &size]] {
+        for rows in [
+            &[&mode, &sound, &subtitles][..],
+            &[&picture, &effects, &size, &extra],
+        ] {
             let list = option_list();
             for row in rows {
                 list.append(row.row());
@@ -145,7 +164,7 @@ impl Sidebar {
                 subtitles.row().clone(),
                 subtitles.card(
                     &i18n("Configure how subtitles are handled during conversion."),
-                    &[],
+                    &[only_subtitles.upcast_ref()],
                 ),
             ),
         ];
@@ -157,9 +176,11 @@ impl Sidebar {
             sound,
             sound_encoding,
             subtitles,
+            only_subtitles,
             picture,
             effects,
             size,
+            extra,
             cards,
         }
     }
@@ -182,10 +203,15 @@ impl Sidebar {
 
     /// Show `choices` on the rows and in their cards.
     pub fn show(&self, choices: &Choices) {
+        // Files of text have none of the rest.
+        let is_off = choices
+            .only_subtitles
+            .then(|| i18n("Off while only extracting subtitles"));
+        let is_off = is_off.as_deref();
         let mode = choices.mode();
         let place = MODES.iter().position(|(other, _)| Some(*other) == mode);
         let told = mode.map_or_else(|| i18n("Custom"), |mode| mode_names(mode).0);
-        self.mode.show(place, &told, None);
+        self.mode.show(place, &told, is_off);
 
         let place = SOUNDS.iter().position(|used| *used == choices.sound);
         let told = match choices.sound {
@@ -196,15 +222,17 @@ impl Sidebar {
             }
             SoundUse::None => sound_name(choices.sound),
         };
-        self.sound.show(place, &told, None);
+        self.sound.show(place, &told, is_off);
         let is_encoded = choices.sound == SoundUse::Encoded;
         self.sound_encoding.set_visible(is_encoded);
 
         let place = SUBTITLES.iter().position(|kept| *kept == choices.subtitles);
-        let told = subtitles_name(choices.subtitles);
+        let told = subtitles_name(choices.made_of_subtitles());
         self.subtitles.show(place, &told, None);
+        self.subtitles.grid().set_sensitive(is_off.is_none());
+        self.only_subtitles.set_active(choices.only_subtitles);
 
-        self.picture.show(None, &picture_told(choices), None);
+        self.picture.show(None, &picture_told(choices), is_off);
         let count = applied(&choices.effects());
         let told = if count == 0 {
             i18n("Disabled")
@@ -214,15 +242,25 @@ impl Sidebar {
         };
         let unavailable =
             (!is_encoded).then(|| i18n("Requires Audio Encoding to be set to Re-encode audio"));
-        self.effects.show(None, &told, unavailable.as_deref());
-        self.effects.mark_applied(count > 0);
+        self.effects
+            .show(None, &told, is_off.or(unavailable.as_deref()));
+        self.effects.mark_applied(count > 0 && is_off.is_none());
         let mut told = names::limit(choices);
         let is_limited = choices.most_bytes().is_some();
         if is_limited && choices.fitting != Fitting::Automatic {
             told = format!("{told} · {}", names::fitting(choices.fitting));
         }
-        self.size.show(None, &told, None);
-        self.size.mark_applied(is_limited);
+        self.size.show(None, &told, is_off);
+        self.size.mark_applied(is_limited && is_off.is_none());
+
+        let has_options = !choices.options.is_empty();
+        let told = if has_options {
+            choices.options.to_string()
+        } else {
+            i18n("No customizations")
+        };
+        self.extra.show(None, &told, None);
+        self.extra.mark_applied(has_options);
     }
 }
 
@@ -256,6 +294,7 @@ fn subtitles_name(kept: Subtitles) -> String {
         Subtitles::Beside => i18n("Extract as separate file"),
         Subtitles::Inside => i18n("Keep inside the video"),
         Subtitles::None => i18n("Remove"),
+        Subtitles::Alone => i18n("Only Extract Subtitles"),
     }
 }
 

@@ -15,6 +15,7 @@
     <file preprocess="xml-stripblanks">illustrations/preset_speed.svg</file>
     <file preprocess="xml-stripblanks">illustrations/reset_settings.svg</file>
     <file preprocess="xml-stripblanks">illustrations/resolution.svg</file>
+    <file preprocess="xml-stripblanks">illustrations/settings_file.svg</file>
     <file preprocess="xml-stripblanks">illustrations/sw_decode.svg</file>
     <file preprocess="xml-stripblanks">illustrations/uniform_volume.svg</file>
   </gresource>

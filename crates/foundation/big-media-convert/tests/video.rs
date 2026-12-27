@@ -12,8 +12,8 @@ use std::process::Command;
 
 use big_media_convert::{
     Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, EncodedBy,
-    Encoder, Error, Fitting, FrameRate, Look, Loss, NewPicture, News, Originals, Picture,
-    PictureCodec, PictureEffect, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec,
+    Encoder, Error, FfmpegOptions, Fitting, FrameRate, Look, Loss, NewPicture, News, Originals,
+    Picture, PictureCodec, PictureEffect, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec,
     SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput,
     VideoSource, convert_videos, remove_sources,
 };
@@ -153,6 +153,7 @@ fn job(path: &Path, format: VideoFormat, picture: Picture) -> VideoJob {
         },
         folder: None,
         limit: None,
+        options: FfmpegOptions::default(),
     };
     VideoJob {
         entries: vec![VideoEntry::new(path.to_owned(), output)],
@@ -435,6 +436,94 @@ fn subtitles_beside_follow_the_name_of_the_video() {
     let text = |name: &str| std::fs::read_to_string(folder.path().join(name)).unwrap();
     assert!(text("film.por.srt").contains("Oi"));
     assert!(text("film-1.por2.srt").contains("Placa"));
+}
+
+#[test]
+fn additional_options_reach_what_they_are_for() {
+    let folder = tempfile::tempdir().unwrap();
+    let title = ["-metadata", "title=Old"];
+    let with_sound = [&["-f", "lavfi", "-i", "sine=d=2"], &H264[..], &title].concat();
+    let path = quarters(folder.path(), "plain.mp4", (160, 120), 2.0, &with_sound);
+    let with = |text: &str, change: &dyn Fn(&mut VideoOutput)| {
+        let mut job = job(
+            &path,
+            VideoFormat::Mp4,
+            Picture::Encoded(encoded(PictureCodec::H264)),
+        );
+        job.entries[0].output.options = FfmpegOptions::parse(text).unwrap();
+        change(&mut job.entries[0].output);
+        converted(&job)
+    };
+    let as_is = |_: &mut VideoOutput| {};
+
+    let part = with(
+        "-ss 0.5 -t 1 -vf hflip -pix_fmt yuv444p -ac 1 -metadata title='My film'",
+        &as_is,
+    );
+    assert!(part.is_complete && !part.replaces_source());
+    let report = probe(&part.outputs[0]);
+    let seconds = report["format"]["duration"].as_str().unwrap();
+    assert!(
+        (seconds.parse::<f64>().unwrap() - 1.0).abs() < 0.05,
+        "{seconds}"
+    );
+    assert_eq!(report["format"]["tags"]["title"], "My film");
+    let streams = report["streams"].as_array().unwrap();
+    assert_eq!(streams[0]["pix_fmt"], "yuv444p");
+    assert_eq!(streams[1]["channels"], 1);
+    assert_eq!(seen(&part.outputs[0]).0, "GRWB");
+
+    let whole = with("-crf 40 -b:a 48k -af volume=0.5", &as_is);
+    assert!(whole.is_complete && whole.replaces_source());
+    assert!(whole.sizes[0] < with("-crf 10", &as_is).sizes[0]);
+
+    let kept = with("-crf 40", &|output| output.picture = Picture::Kept);
+    assert_eq!(kept.encoded_by, None);
+    assert!(kept.is_complete, "an option without a use is no damage");
+
+    let limited = with("-crf 1", &|output| {
+        output.limit = Some(SizeLimit {
+            bytes: 100_000,
+            fitting: Fitting::Detail,
+        });
+    });
+    assert!(limited.sizes[0] <= 100_000);
+    assert!(with("-an", &as_is).losses.contains(&Loss::Sound));
+    let bare = with("-map_metadata -1", &|output| output.picture = Picture::Kept);
+    let tags = probe(&bare.outputs[0])["format"]["tags"].clone();
+    assert!(tags["major_brand"].is_string() && tags["title"].is_null());
+}
+
+/// Guards: recovery: the original outlives files that hold a small part of it.
+#[test]
+fn subtitles_come_out_alone() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = film(folder.path());
+    let mut job = job(&path, VideoFormat::Mp4, Picture::Kept);
+    job.entries[0].output.subtitles = Subtitles::Alone;
+    job.originals = Originals::Delete;
+    let source = VideoSource::open(&path, &Cancel::default()).unwrap();
+    let outlook = source.outlook(&job.entries[0]).unwrap();
+    assert_eq!(outlook.subtitle_files, 2);
+
+    let made = converted(&job);
+    assert_eq!(made.videos().count(), 0);
+    assert_eq!(made.losses, BTreeSet::from([Loss::SubtitleStyle(4)]));
+    assert!(made.original.unwrap().is_kept);
+    let files = ["film.mkv", "film.por.srt", "film.por2.srt"];
+    assert_eq!(names(folder.path()), files);
+
+    job.entries[0].cuts = vec![Cut {
+        start: 0.4,
+        stop: 1.0,
+    }];
+    let text = std::fs::read_to_string(output(&job)).unwrap();
+    assert!(text.contains("00:00:00,000 --> 00:00:00,500"), "{text}");
+
+    let silent = quarters(folder.path(), "plain.mp4", (160, 120), 0.2, &H264);
+    job.entries[0].cuts.clear();
+    job.entries[0].path = silent;
+    assert!(refusal(&job).contains("no subtitles"));
 }
 
 #[test]

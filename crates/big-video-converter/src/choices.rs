@@ -6,11 +6,13 @@ use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_audio_effects::noise_reduction::NoiseModel;
 use big_converter_ui::settings_file::{self, Values};
 use big_media_convert::{
-    CardMaker, Channels, CutUse, Cuts, Effects, Encoder, Fitting, FrameRate, Noise, Originals,
-    Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding,
-    Speed, Subtitles, VideoCard, VideoFormat, VideoOutput,
+    CardMaker, Channels, CutUse, Cuts, Effects, Encoder, FfmpegOptions, Fitting, FrameRate, Noise,
+    Originals, Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec,
+    SoundEncoding, Speed, Subtitles, VideoCard, VideoFormat, VideoOutput,
 };
 
+/// The key of [`Choices::options`].
+pub const OPTIONS: &str = "additional-options";
 /// The gains the equalizer's sliders reach, in dB.
 const MOST_GAIN: f64 = 12.0;
 /// The noise models by their number in the file, and the attenuation in dB that
@@ -208,6 +210,8 @@ pub struct Choices {
     pub sound_bitrate: Option<u32>,
     pub channels: Option<Channels>,
     pub subtitles: Subtitles,
+    /// The subtitles become files, and nothing else is made.
+    pub only_subtitles: bool,
     pub limit: Limit,
     /// From 1 to a million.
     pub custom_megabytes: f64,
@@ -226,6 +230,8 @@ pub struct Choices {
     /// In dB.
     pub equalizer: Strength<[f64; EQ_BAND_COUNT]>,
     pub standard_volume: bool,
+    /// More for FFmpeg.
+    pub options: FfmpegOptions,
     pub window_size: (i32, i32),
     pub is_maximized: bool,
 }
@@ -351,6 +357,7 @@ impl Choices {
                 "" => Subtitles::Inside,
                 name => named(&SUBTITLES, name),
             },
+            only_subtitles: is_on("only-extract-subtitles"),
             limit: match saved("size-target") {
                 "custom" => Limit::Custom,
                 name => TARGETS
@@ -377,6 +384,7 @@ impl Choices {
                 value: settings_file::gains(values, "eq-bands", MOST_GAIN).unwrap_or_default(),
             },
             standard_volume: is_on("normalize-enabled"),
+            options: FfmpegOptions::parse(saved(OPTIONS)).unwrap_or_default(),
             window_size: (
                 size("window-width", 320.0, 1100),
                 size("window-height", 240.0, 720),
@@ -455,6 +463,7 @@ impl Choices {
                 "subtitle-extract",
                 name_of(&SUBTITLES, &self.subtitles).into(),
             ),
+            ("only-extract-subtitles", self.only_subtitles.into()),
             ("size-target", limit.into()),
             ("size-target-mb", self.custom_megabytes.into()),
             ("size-strategy", name_of(&FITTINGS, &self.fitting).into()),
@@ -472,6 +481,7 @@ impl Choices {
             ("eq-enabled", self.equalizer.is_on.into()),
             ("eq-bands", gains.join(",").into()),
             ("normalize-enabled", self.standard_volume.into()),
+            (OPTIONS, self.options.to_string().into()),
             ("window-width", self.window_size.0.into()),
             ("window-height", self.window_size.1.into()),
             ("window-maximized", self.is_maximized.into()),
@@ -530,6 +540,16 @@ impl Choices {
                 .iter()
                 .map(|(codec, _)| *codec)
                 .find(|codec| format.takes(*codec));
+        }
+    }
+
+    /// What becomes of the subtitles.
+    #[must_use]
+    pub fn made_of_subtitles(&self) -> Subtitles {
+        if self.only_subtitles {
+            Subtitles::Alone
+        } else {
+            self.subtitles
         }
     }
 
@@ -597,7 +617,7 @@ impl Choices {
                 }),
             },
             effects: self.effects(),
-            subtitles: self.subtitles,
+            subtitles: self.made_of_subtitles(),
             marked: Cuts {
                 used_for: CutUse::Together,
                 in_marked_order: false,
@@ -607,6 +627,7 @@ impl Choices {
                 bytes,
                 fitting: self.fitting,
             }),
+            options: self.options.clone(),
         }
     }
 
@@ -708,7 +729,7 @@ mod tests {
             "output-format-index": 9, "audio-bitrate": "-5k", "size-target": "nowhere",
             "size-target-mb": 1e99, "noise-model": -1, "hpf-frequency": 9000,
             "use-custom-output-folder": true, "output-folder": "relative",
-            "voice-only-sensitivity": 77, "window-width": 1e12
+            "voice-only-sensitivity": 77, "window-width": 1e12, "additional-options": "-i x"
         }));
         assert_eq!(choices, Choices::default());
     }
@@ -730,7 +751,9 @@ mod tests {
             rate: Some(30),
             sound: SoundUse::Encoded,
             sound_bitrate: Some(128),
+            only_subtitles: true,
             limit: Limit::Place(&TARGETS[6]),
+            options: FfmpegOptions::parse("-metadata title='My film' -t 30").unwrap(),
             ..Choices::default()
         };
         for choices in [Choices::default(), changed, software] {

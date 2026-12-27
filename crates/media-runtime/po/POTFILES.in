@@ -69,10 +69,12 @@ crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo
 crates/big-video-converter/src/controls.rs
 crates/big-video-converter/src/conversion_details.rs
 crates/big-video-converter/src/done.rs
+crates/big-video-converter/src/exchange.rs
 crates/big-video-converter/src/layout.rs
 crates/big-video-converter/src/names.rs
 crates/big-video-converter/src/originals.rs
 crates/big-video-converter/src/pages/effects.rs
+crates/big-video-converter/src/pages/extra.rs
 crates/big-video-converter/src/pages/mod.rs
 crates/big-video-converter/src/pages/picture.rs
 crates/big-video-converter/src/pages/size.rs
@@ -163,6 +165,7 @@ crates/foundation/big-media-convert/src/pauses.rs
 crates/foundation/big-media-convert/src/process.rs
 crates/foundation/big-media-convert/src/render.rs
 crates/foundation/big-media-convert/src/video/command.rs
+crates/foundation/big-media-convert/src/video/options.rs
 crates/foundation/big-media-convert/src/video/parts.rs
 crates/foundation/big-media-convert/src/video/picture.rs
 crates/foundation/big-media-convert/src/video/queue.rs

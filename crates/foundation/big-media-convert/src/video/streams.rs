@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use big_media_data::i18n::i18n;
 
 use super::limit::Way;
-use super::parts::{is_in_order, seconds};
+use super::parts::seconds;
 use super::picture::{is_deep, is_tone_mapped};
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::{
@@ -160,7 +160,7 @@ impl VideoFormat {
     }
 
     /// The codec `track` goes in, if it has a place for it.
-    fn subtitles(self, track: &SubtitleTrack) -> Option<&'static str> {
+    pub(super) fn subtitles(self, track: &SubtitleTrack) -> Option<&'static str> {
         let drawn = [
             "hdmv_pgs_subtitle",
             "hdmv_text_subtitle",
@@ -192,7 +192,7 @@ impl VideoSource {
         let output = &entry.output;
         let format = output.format;
         let is_cut = !parts.is_empty();
-        let is_changed = is_cut || entry.output.changes_sound();
+        let is_changed = is_cut || output.changes_sound() || output.options.changes_sound();
         let picture = self.picture_on(way, entry);
         let mut losses = self.picture_losses(entry, picture, format)?;
         if is_cut && picture == Picture::Kept {
@@ -252,30 +252,13 @@ impl VideoSource {
             }
         }
 
-        let (mut subtitles, mut beside) = (Vec::new(), Vec::new());
-        let can_follow = is_in_order(parts);
-        for track in &self.subtitles {
-            let codec = match output.subtitles {
-                _ if entry.left_out.contains(&track.stream) => None,
-                // Pictures do not say how long they are shown.
-                _ if is_cut && !(can_follow && track.is_text()) => None,
-                Subtitles::Inside => format.subtitles(track),
-                Subtitles::Beside => track.is_text().then_some("subrip"),
-                Subtitles::None => None,
-            };
-            let Some(codec) = codec else {
-                losses.insert(Loss::Subtitles(track.stream));
-                continue;
-            };
-            if track.has_style() && codec != "copy" {
-                losses.insert(Loss::SubtitleStyle(track.stream));
-            }
-            if output.subtitles == Subtitles::Beside {
-                beside.push(track);
-            } else {
-                subtitles.push((track, codec));
-            }
-        }
+        let kept = self.subtitles_kept(entry, parts, &mut losses);
+        let (subtitles, beside) = if output.subtitles == Subtitles::Beside {
+            let tracks = kept.into_iter().map(|(track, _)| track);
+            (Vec::new(), tracks.collect())
+        } else {
+            (kept, Vec::new())
+        };
 
         let covers: Vec<_> = self
             .covers

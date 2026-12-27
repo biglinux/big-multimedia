@@ -1,7 +1,7 @@
 //! What formats, codecs and sizes are called on screen.
 
 use big_media_convert::{Fitting, PictureCodec, Quality, SoundCodec, Speed, VideoFormat};
-use big_media_data::i18n::i18n;
+use big_media_data::i18n::{i18n, ni18n};
 use big_relm4_components::text::file_size;
 
 use crate::choices::{Choices, Limit, Target};
@@ -124,6 +124,16 @@ pub fn whole_size(bytes: u64) -> String {
         Some(format!("{whole} {unit}"))
     });
     round.unwrap_or(size)
+}
+
+/// "2 subtitles, as .srt files".
+pub fn subtitle_files(count: usize) -> String {
+    let told = ni18n(
+        "{count} subtitle, as an .srt file",
+        "{count} subtitles, as .srt files",
+        count as u64,
+    );
+    told.replace("{count}", &count.to_string())
 }
 
 /// The largest file wanted, in a few words.

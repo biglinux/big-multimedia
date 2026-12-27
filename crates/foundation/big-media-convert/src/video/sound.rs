@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use super::source::VideoSource;
 use super::streams::{SoundAs, Streams};
-use super::{SoundCodec, SoundEncoding};
+use super::{FfmpegOptions, SoundCodec, SoundEncoding};
 use crate::encoding::{Encoding, FLAC_BLOCK, OPUS_LAYOUTS};
 use crate::error::Result;
 use crate::filters::Chain;
@@ -135,6 +135,7 @@ pub(super) struct Changed<'a> {
     /// Empty for all of it.
     pub(super) parts: &'a [Cut],
     pub(super) chain: &'a Chain,
+    pub(super) options: &'a FfmpegOptions,
     pub(super) standard_volume: bool,
     /// Seconds after its own time at which the sound is wanted.
     pub(super) delay: f64,
@@ -166,7 +167,8 @@ impl Changed<'_> {
                 paths.push(None);
                 continue;
             }
-            let encoding = sound.alone(track.channels);
+            let mut encoding = sound.alone(track.channels);
+            encoding.arguments.extend(self.options.sound(number, 0));
             let path = folder.join(format!("sound-{number}.{}", encoding.extension));
             let piece = Piece {
                 path: &self.source.path,

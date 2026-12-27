@@ -18,11 +18,12 @@ use serde_json::Value;
 
 use super::card::Card;
 use super::limit::Way;
-use super::parts::{Copied, Piece, Run, chapters, runs, seconds, subtitle_filters};
+use super::parts::{Copied, Piece, Run, chapters, runs, seconds};
 use super::picture::{Attempt, Drawing};
 use super::sound::Changed;
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::streams::Streams;
+use super::subtitles::{as_text, cut_subtitle};
 use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat};
 use crate::error::{Error, Result};
 use crate::filters::Chain;
@@ -154,7 +155,12 @@ impl Writer {
 
 /// Give FFmpeg the option `name` through the file `path`: filters for many parts
 /// are longer than an argument can be.
-fn read_option(command: &mut Command, name: &str, path: &Path, value: &str) -> Result<()> {
+pub(super) fn read_option(
+    command: &mut Command,
+    name: &str,
+    path: &Path,
+    value: &str,
+) -> Result<()> {
     std::fs::write(path, value)?;
     command.arg(format!("-/{name}")).arg(path);
     Ok(())
@@ -220,6 +226,7 @@ impl Making<'_> {
                 streams: self.streams,
                 parts: self.parts,
                 chain: self.chain,
+                options: &self.entry.output.options,
                 standard_volume: self.entry.output.effects.standard_volume,
                 delay: self.entry.sound_delay,
                 cancel: self.cancel,
@@ -420,6 +427,7 @@ impl Making<'_> {
             card.prepare(&mut writer.command);
         }
         let mut options = drawing.input();
+        options.extend(self.entry.output.options.source());
         options.extend(run.into_iter().flat_map(Run::input));
         writer.open(&options, &self.source.path)
     }
@@ -513,6 +521,7 @@ impl Making<'_> {
             ..
         } = self;
         let format = entry.output.format;
+        let options = &entry.output.options;
         let is_quicktime = matches!(format, VideoFormat::Mp4 | VideoFormat::Mov);
         let picture = &source.picture;
 
@@ -559,8 +568,10 @@ impl Making<'_> {
         } else {
             0
         };
-        // Named, since FFmpeg leaves the date out by itself.
-        writer.command.args(["-map_metadata", "0"]);
+        if !options.replace_tags() {
+            // Named, since FFmpeg leaves the date out by itself.
+            writer.command.args(["-map_metadata", "0"]);
+        }
         writer
             .command
             .args(["-map_chapters", &chapters_from.to_string()]);
@@ -582,6 +593,9 @@ impl Making<'_> {
                 writer
                     .command
                     .args(sound.options_alone(number, track.channels));
+                if !sound.is_copy() {
+                    writer.command.args(options.sound(number, number));
+                }
             }
             if let Some(piece) = piece {
                 let later = if input.is_some() {
@@ -615,7 +629,8 @@ impl Making<'_> {
             let command = &mut writer.command;
             command.args(["-metadata", "timecode=", "-metadata:s:v:0", "timecode="]);
         }
-        if let Some(place) = source.apple_place.as_ref().filter(|_| is_quicktime) {
+        let takes_place = is_quicktime && !options.replace_tags();
+        if let Some(place) = source.apple_place.as_ref().filter(|_| takes_place) {
             // FFmpeg drops Apple's own tags from these formats.
             writer
                 .command
@@ -630,11 +645,13 @@ impl Making<'_> {
             // Else the sound goes on after the picture.
             command.args(["-t", &format!("{:.6}", self.seconds())]);
         }
-        command.args(PROGRESS).arg("-y").arg(path);
+        command
+            .args(options.file())
+            .args(PROGRESS)
+            .arg("-y")
+            .arg(path);
         for (track, file) in streams.beside.iter().zip(beside) {
-            command
-                .args(["-map", &format!("{subtitles_from}:{}", track.stream)])
-                .args(["-c:s", "subrip", "-f", "srt"]);
+            command.args(as_text(subtitles_from, track));
             self.cut_subtitle(&mut command, prepared, (0, track), subtitles_start)?;
             command.arg("-y").arg(file.path());
         }
@@ -643,11 +660,12 @@ impl Making<'_> {
 
     /// The options of the input a picture is copied from.
     fn kept_options(&self) -> Vec<String> {
+        let mut options = self.entry.output.options.source();
         if self.streams.picture != Picture::Kept {
-            return Vec::new();
+            return options;
         }
         // AVI and raw streams tell no time for some frames.
-        let mut options = vec!["-fflags".to_owned(), "+genpts".to_owned()];
+        options.extend(["-fflags".to_owned(), "+genpts".to_owned()]);
         if let Some(turn) = self.written_turn() {
             options.push(format!("-display_rotation:{}", self.source.picture.index));
             options.push(turn.to_string());
@@ -774,11 +792,7 @@ impl Making<'_> {
                 command.args([&format!("-bsf:s:{number}"), &filters]);
                 Ok(())
             }
-            _ if self.is_cut() => {
-                let path = prepared.path().join("subtitle.filters");
-                let filters = subtitle_filters(self.parts, from);
-                read_option(command, &format!("bsf:s:{number}"), &path, &filters)
-            }
+            _ if self.is_cut() => cut_subtitle(command, number, self.parts, from, prepared.path()),
             _ => Ok(()),
         }
     }

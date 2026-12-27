@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 use std::collections::BTreeSet;
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -13,10 +13,12 @@ use super::card::Card;
 use super::command::{Making, Written};
 use super::parts::placed;
 use super::picture::is_tone_mapped;
-use super::source::{SubtitleTrack, VideoSource};
+use super::source::VideoSource;
 use super::streams::Streams;
+use super::subtitles::{extract, place, subtitle_ends};
 use super::{
-    Encoder, Loss, Picture, PictureCodec, PictureEncoding, VideoEntry, VideoJob, VideoOutput,
+    Encoder, Loss, Picture, PictureCodec, PictureEncoding, Subtitles, VideoEntry, VideoJob,
+    VideoOutput,
 };
 use crate::batch::Original;
 use crate::error::{Error, Result};
@@ -31,8 +33,8 @@ use crate::process::{Cancel, Tell};
 /// A video that was converted.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ConvertedVideo {
-    /// The video, then the subtitles beside it; for parts that are files of
-    /// their own, one after the other.
+    /// The video, unless only its subtitles were wanted, then the subtitles
+    /// beside it; for parts that are files of their own, one after the other.
     #[serde(with = "crate::paths::list")]
     pub outputs: Vec<PathBuf>,
     /// In bytes, of each of [`Self::outputs`].
@@ -51,6 +53,14 @@ pub struct ConvertedVideo {
 }
 
 impl ConvertedVideo {
+    /// The new videos, each with its size.
+    pub fn videos(&self) -> impl Iterator<Item = (&Path, u64)> {
+        let files = self.outputs.iter().zip(&self.sizes);
+        files
+            .filter(|(path, _)| path.extension() != Some(OsStr::new("srt")))
+            .map(|(path, size)| (path.as_path(), *size))
+    }
+
     /// Whether the outputs hold all of the source, but for what was accepted.
     #[must_use]
     pub fn replaces_source(&self) -> bool {
@@ -182,6 +192,10 @@ fn convert(
         return Err(invalid());
     }
     let mut source = VideoSource::open(&entry.path, cancel)?;
+    let entry = &*source.with_options(entry)?;
+    if entry.output.subtitles == Subtitles::Alone {
+        return only_subtitles(entry, &source, cancel, tell);
+    }
     if entry.output.limit.is_some() {
         source.measure(cancel)?;
     }
@@ -234,11 +248,7 @@ fn convert(
         losses,
         is_encoded,
     } = made;
-    if Identity::of(&entry.path).ok() != Some(source.identity) {
-        return Err(Error::new(i18n(
-            "The source changed during conversion. No output was published; add the file again.",
-        )));
-    }
+    check_unchanged(&source)?;
     let (outputs, is_durable) = publish(&written, &entry.path, cancel)?;
     tell(Step::at(1.0));
     let is_complete = written.iter().all(|(one, _)| one.is_complete);
@@ -247,17 +257,14 @@ fn convert(
             "Part of the original may not have been read, so the original was kept.",
         ))
     } else if !parts.is_empty() || !losses.is_subset(&entry.accepted) {
-        Some(i18n(
-            "The converted file holds only part of the original, so the original was kept.",
-        ))
+        Some(only_part())
     } else if !is_durable {
         Some(unverified())
     } else {
         None
     };
-    let sizes = outputs.iter().map(|output| Ok(output.metadata()?.len()));
     Ok(ConvertedVideo {
-        sizes: sizes.collect::<Result<_>>()?,
+        sizes: sizes(&outputs)?,
         outputs,
         losses,
         is_complete,
@@ -266,6 +273,73 @@ fn convert(
         source: source.identity,
         missing,
     })
+}
+
+/// Take the subtitles of `source` out as text files, and leave the rest.
+fn only_subtitles(
+    entry: &VideoEntry,
+    source: &VideoSource,
+    cancel: &Cancel,
+    tell: Tell<'_>,
+) -> Result<ConvertedVideo> {
+    let parts = placed(source, &entry.cuts, entry.output.marked)?;
+    let mut losses = BTreeSet::new();
+    let kept = source.subtitles_kept(entry, &parts, &mut losses);
+    let tracks: Vec<_> = kept.into_iter().map(|(track, _)| track).collect();
+    if tracks.is_empty() {
+        return Err(Error::new(i18n(
+            "This video has no subtitles that can become text.",
+        )));
+    }
+    let ends = subtitle_ends(&tracks);
+    let files = files_of(entry, &parts, wanted_path(entry, &entry.output)?);
+    let share = 1.0 / files.len() as f64;
+    let mut written = Vec::with_capacity(files.len());
+    let mut is_complete = true;
+    for (number, (parts, wanted)) in files.into_iter().enumerate() {
+        let begin = number as f64 * share;
+        let tell = |step: Step<'_>| tell(step.within(&(begin..begin + share)));
+        let (files, is_whole) = extract(source, &tracks, parts, &wanted, cancel, &tell)?;
+        is_complete &= is_whole;
+        written.push((files, wanted));
+    }
+    check_unchanged(source)?;
+    let mut placed = Placed::default();
+    for (files, wanted) in &written {
+        place(&mut placed, files, &ends, wanted, cancel)?;
+    }
+    let (outputs, _) = placed.keep(cancel)?;
+    if outputs.is_empty() {
+        return Err(Error::new(i18n("The subtitles of this video are empty.")));
+    }
+    Ok(ConvertedVideo {
+        sizes: sizes(&outputs)?,
+        outputs,
+        losses,
+        is_complete,
+        encoded_by: None,
+        original: None,
+        source: source.identity,
+        missing: Some(only_part()),
+    })
+}
+
+fn check_unchanged(source: &VideoSource) -> Result<()> {
+    if Identity::of(&source.path).ok() == Some(source.identity) {
+        return Ok(());
+    }
+    Err(Error::new(i18n(
+        "The source changed during conversion. No output was published; add the file again.",
+    )))
+}
+
+fn sizes(outputs: &[PathBuf]) -> Result<Vec<u64>> {
+    let sizes = outputs.iter().map(|output| Ok(output.metadata()?.len()));
+    sizes.collect()
+}
+
+fn only_part() -> String {
+    i18n("The converted file holds only part of the original, so the original was kept.")
 }
 
 fn unverified() -> String {
@@ -302,17 +376,7 @@ fn make(
     tell: Tell<'_>,
 ) -> Result<Made> {
     let chain = entry.output.chain()?;
-    let wanted = wanted_path(entry, &entry.output)?;
-    let files: Vec<(&[Cut], PathBuf)> =
-        if entry.output.marked.used_for == CutUse::Separate && parts.len() > 1 {
-            let file = |(place, part)| {
-                let wanted = part_path(&wanted, place, parts.len());
-                (std::slice::from_ref(part), wanted)
-            };
-            parts.iter().enumerate().map(file).collect()
-        } else {
-            vec![(parts, wanted)]
-        };
+    let files = files_of(entry, parts, wanted_path(entry, &entry.output)?);
     let mut written = Vec::with_capacity(files.len());
     let mut losses = BTreeSet::new();
     let mut is_encoded = false;
@@ -360,6 +424,19 @@ fn make(
     })
 }
 
+/// The files that `parts` of `entry` become, each with its parts and the name
+/// wanted for it, which is `whole` for one with all of them.
+fn files_of<'a>(entry: &VideoEntry, parts: &'a [Cut], whole: PathBuf) -> Vec<(&'a [Cut], PathBuf)> {
+    if entry.output.marked.used_for != CutUse::Separate || parts.len() < 2 {
+        return vec![(parts, whole)];
+    }
+    let file = |(place, part)| {
+        let wanted = part_path(&whole, place, parts.len());
+        (std::slice::from_ref(part), wanted)
+    };
+    parts.iter().enumerate().map(file).collect()
+}
+
 /// Give the files of `written`, made of `source`, their names, all or none. With each go the ends
 /// of the names of its subtitles. Also tells whether all would outlive a power
 /// cut.
@@ -372,15 +449,7 @@ fn publish(
     for (one, ends) in written {
         let wanted = told_apart(&one.wanted, source)?;
         let video = placed.add(&one.file, &wanted, cancel)?;
-        for (file, end) in one.beside.iter().zip(ends) {
-            if std::fs::metadata(file.path())?.len() == 0 {
-                // A track can hold no line at all.
-                continue;
-            }
-            let mut name = video.file_stem().unwrap_or_default().to_owned();
-            name.push(end);
-            placed.add(file, &video.with_file_name(name), cancel)?;
-        }
+        place(&mut placed, &one.beside, ends, &video, cancel)?;
     }
     placed.keep(cancel)
 }
@@ -409,36 +478,4 @@ fn told_apart(wanted: &Path, path: &Path) -> io::Result<PathBuf> {
     } else {
         wanted.to_owned()
     })
-}
-
-/// What follows the name of the video in the name of each of `tracks`, as
-/// players look for it: `.por.srt`, `.por2.srt` and `.por.forced.srt`.
-fn subtitle_ends(tracks: &[&SubtitleTrack]) -> Vec<OsString> {
-    let mark = |track: &SubtitleTrack| {
-        let is_code = (2..=3).contains(&track.language.len())
-            && track
-                .language
-                .bytes()
-                .all(|byte| byte.is_ascii_alphabetic());
-        let language = if is_code { &track.language } else { "und" };
-        (language.to_owned(), track.is_forced)
-    };
-    let marks: Vec<_> = tracks.iter().map(|track| mark(track)).collect();
-    marks
-        .iter()
-        .enumerate()
-        .map(|(place, (language, is_forced))| {
-            let before = marks[..place]
-                .iter()
-                .filter(|other| **other == (language.clone(), *is_forced))
-                .count();
-            let number = if before > 0 {
-                (before + 1).to_string()
-            } else {
-                String::new()
-            };
-            let forced = if *is_forced { ".forced" } else { "" };
-            format!(".{language}{number}{forced}.srt").into()
-        })
-        .collect()
 }

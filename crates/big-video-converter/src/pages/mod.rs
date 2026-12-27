@@ -1,6 +1,7 @@
 //! The dialogs that the rows of the sidebar open.
 
 mod effects;
+mod extra;
 mod picture;
 mod size;
 mod sound;
@@ -42,6 +43,7 @@ impl OpenPage {
             Page::Sound => (i18n("Audio"), 360),
             Page::Effects => (i18n("Audio Settings"), 640),
             Page::Size => (i18n("Maximum size"), 640),
+            Page::Extra => (i18n("Extra"), 520),
         };
         let about = match page {
             Page::Picture => Some(i18n(
@@ -52,6 +54,9 @@ impl OpenPage {
                 "Improve your audio by removing noise, controlling volume and enhancing voice clarity.",
             )),
             Page::Size => None,
+            Page::Extra => Some(i18n(
+                "Additional options for advanced users. The defaults work well for most cases.",
+            )),
         };
         if let Some(about) = about {
             view.append_description(&about);
@@ -61,6 +66,7 @@ impl OpenPage {
             Page::Sound => sound::fill(content, &mut controls, choices.format),
             Page::Effects => effects::fill(content, &mut controls, choices, emit),
             Page::Size => size::fill(content, &mut controls),
+            Page::Extra => extra::fill(content, &mut controls, emit),
         }
         controls.show(choices);
         let dialog = Dialog::builder(Some(parent))
