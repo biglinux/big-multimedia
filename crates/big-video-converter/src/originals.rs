@@ -13,7 +13,7 @@ use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::confirm::{confirm_destructive, confirm_suggested};
 use big_relm4_components::text::file_size;
 
-use crate::plan::{is_accepted, loss_told};
+use crate::plan::is_accepted;
 use crate::queue::{EntryState, Queue, QueueEntry};
 
 /// An original that nothing in the queue needs any more.
@@ -98,7 +98,7 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
     let subtitles = state.source.as_ref().map(|source| source.subtitles());
     let mut losses: Vec<_> = (made.losses.iter())
         .filter(|loss| !is_accepted(**loss))
-        .map(|loss| loss_told(*loss, subtitles.unwrap_or_default()))
+        .map(|loss| loss.told(subtitles.unwrap_or_default()))
         .collect();
     losses.extend(state.smaller_picture());
     if !losses.is_empty() {

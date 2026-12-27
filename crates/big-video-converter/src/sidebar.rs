@@ -6,6 +6,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_converter_ui::{Choice, OptionCards, OptionRow, option_list};
 use big_gtk_kit::hover_card::CardEvent;
+use big_media_convert::names::SUBTITLES;
 use big_media_convert::{Effects, Encoder, Fitting, Subtitles};
 use big_media_data::i18n::{i18n, ni18n};
 
@@ -49,7 +50,6 @@ pub enum Event {
 }
 
 const SOUNDS: [SoundUse; 3] = [SoundUse::Copied, SoundUse::Encoded, SoundUse::None];
-const SUBTITLES: [Subtitles; 3] = [Subtitles::Beside, Subtitles::Inside, Subtitles::None];
 
 /// The rows, and the cards of those that have one.
 pub struct Sidebar {
@@ -101,7 +101,7 @@ impl Sidebar {
             .end_icon_name("go-next-symbolic")
             .build();
         let subtitles = OptionRow::new("insert-text-symbolic", &i18n("Subtitles"));
-        let kept = SUBTITLES.iter().map(|&kept| {
+        let kept = SUBTITLES.iter().map(|&(kept, _)| {
             Choice::plain(
                 subtitles_name(kept),
                 Change::new(move |choices| choices.subtitles = kept),
@@ -244,7 +244,9 @@ impl Sidebar {
         let is_encoded = choices.sound == SoundUse::Encoded;
         self.sound_encoding.set_visible(is_encoded);
 
-        let place = SUBTITLES.iter().position(|kept| *kept == choices.subtitles);
+        let place = SUBTITLES
+            .iter()
+            .position(|(kept, _)| *kept == choices.subtitles);
         let told = subtitles_name(choices.made_of_subtitles());
         self.subtitles.show(place, &told, None);
         self.subtitles.grid().set_sensitive(is_off.is_none());

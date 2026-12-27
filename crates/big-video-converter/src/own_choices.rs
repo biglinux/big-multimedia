@@ -147,7 +147,7 @@ mod tests {
     use big_media_convert::PictureCodec;
 
     use super::*;
-    use crate::choices::TARGETS;
+    use big_media_convert::names::TARGETS;
 
     #[test]
     fn a_video_has_what_it_says_and_the_rest_as_for_all() {

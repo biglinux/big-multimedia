@@ -1,13 +1,12 @@
 //! How the picture is encoded.
 
 use big_gtk_kit::notice::{self, Kind};
+use big_media_convert::names::{CODECS, FORMATS, QUALITIES, SPEEDS, parse_rate, parse_size};
 use big_media_convert::{Encoder, FrameRate, PictureCodec, VideoCard};
 use big_media_data::i18n::i18n;
 use gtk::prelude::*;
 
-use crate::choices::{
-    CODECS, Choices, FORMATS, QUALITIES, RATES, SIZES, SPEEDS, parse_rate, parse_size,
-};
+use crate::choices::{Choices, RATES, SIZES};
 use crate::controls::{Bound, Controls, Typed, column, explained};
 use crate::names;
 
@@ -35,7 +34,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
         },
         FORMATS
             .iter()
-            .map(|format| (*format, names::format(*format).to_owned()))
+            .map(|(format, _)| (*format, names::format(*format).to_owned()))
             .collect(),
     );
     content.append(&explained(

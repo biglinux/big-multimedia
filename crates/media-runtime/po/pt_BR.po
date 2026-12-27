@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:31-0300\n"
+"POT-Creation-Date: 2026-12-27 02:09-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4480,92 +4480,10 @@ msgstr "Muitas TVs não reproduzem {size} em H.264"
 msgid "The picture is copied, so the additional options for it do nothing"
 msgstr "A imagem é copiada, então as opções adicionais para ela não têm efeito"
 
-#: crates/big-video-converter/src/plan.rs
-msgid "The high brightness (HDR) became standard."
-msgstr "O brilho alto (HDR) virou brilho comum."
-
-#: crates/big-video-converter/src/plan.rs
-msgid ""
-"The brightness that Dolby Vision or HDR10+ ask for in each scene is gone."
-msgstr "O brilho que o Dolby Vision ou o HDR10+ pedem em cada cena se perdeu."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "What was transparent is not any more."
-msgstr "O que era transparente deixou de ser."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Some fine shades of color are gone."
-msgstr "Alguns tons finos de cor se perderam."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Other pictures or tracks of the video are not in it."
-msgstr "Outras imagens ou faixas do vídeo ficaram de fora."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "There is no sound."
-msgstr "Ficou sem som."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "A sound track was encoded again."
-msgstr "Uma faixa de áudio foi convertida de novo."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "A sound track was left out."
-msgstr "Uma faixa de áudio ficou de fora."
-
-#: crates/big-video-converter/src/plan.rs
-#, rust-format
-msgid "The subtitles in {language} are not in it."
-msgstr "A legenda em {language} ficou de fora."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Some subtitles are not in it."
-msgstr "Algumas legendas ficaram de fora."
-
-#: crates/big-video-converter/src/plan.rs
-#, rust-format
-msgid "The subtitles in {language} lost their colors, fonts and places."
-msgstr "A legenda em {language} perdeu cores, fontes e posições."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Some subtitles lost their colors, fonts and places."
-msgstr "Algumas legendas perderam cores, fontes e posições."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Attached files, such as fonts, are not in it."
-msgstr "Arquivos anexados, como fontes, ficaram de fora."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Its cover is not in it."
-msgstr "A capa ficou de fora."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "The camera's timecode is not in it."
-msgstr "O código de tempo da câmera ficou de fora."
-
-#: crates/big-video-converter/src/plan.rs
-msgid "What else the camera recorded is not in it."
-msgstr "Outros dados gravados pela câmera ficaram de fora."
-
 #: crates/big-video-converter/src/presets.rs
 #, rust-format
 msgid "Invalid preset identifier: {0}"
 msgstr "Identificador de perfil inválido: {0}"
-
-#: crates/big-video-converter/src/presets.rs
-#: crates/foundation/big-media-convert/src/video/preset.rs
-#, rust-format
-msgid "“{key}” has a value that cannot be used."
-msgstr "“{key}” tem um valor que não pode ser usado."
-
-#: crates/big-video-converter/src/presets.rs
-#, rust-format
-msgid "Could not read the preset: {0}"
-msgstr "Não foi possível ler o perfil: {0}"
-
-#: crates/big-video-converter/src/presets.rs
-msgid "The preset is not UTF-8 text."
-msgstr "O perfil não é um texto em UTF-8."
 
 #: crates/big-video-converter/src/presets.rs
 #, rust-format
@@ -9234,6 +9152,73 @@ msgstr ""
 msgid "The output contains no readable audio. No file was published."
 msgstr "O resultado não contém áudio legível. Nenhum arquivo foi salvo."
 
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "The high brightness (HDR) became standard."
+msgstr "O brilho alto (HDR) virou brilho comum."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid ""
+"The brightness that Dolby Vision or HDR10+ ask for in each scene is gone."
+msgstr "O brilho que o Dolby Vision ou o HDR10+ pedem em cada cena se perdeu."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "What was transparent is not any more."
+msgstr "O que era transparente deixou de ser."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Some fine shades of color are gone."
+msgstr "Alguns tons finos de cor se perderam."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Other pictures or tracks of the video are not in it."
+msgstr "Outras imagens ou faixas do vídeo ficaram de fora."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "There is no sound."
+msgstr "Ficou sem som."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "A sound track was encoded again."
+msgstr "Uma faixa de áudio foi convertida de novo."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "A sound track was left out."
+msgstr "Uma faixa de áudio ficou de fora."
+
+#: crates/foundation/big-media-convert/src/video.rs
+#, rust-format
+msgid "The subtitles in {language} are not in it."
+msgstr "A legenda em {language} ficou de fora."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Some subtitles are not in it."
+msgstr "Algumas legendas ficaram de fora."
+
+#: crates/foundation/big-media-convert/src/video.rs
+#, rust-format
+msgid "The subtitles in {language} lost their colors, fonts and places."
+msgstr "A legenda em {language} perdeu cores, fontes e posições."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Some subtitles lost their colors, fonts and places."
+msgstr "Algumas legendas perderam cores, fontes e posições."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Attached files, such as fonts, are not in it."
+msgstr "Arquivos anexados, como fontes, ficaram de fora."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Its cover is not in it."
+msgstr "A capa ficou de fora."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "The camera's timecode is not in it."
+msgstr "O código de tempo da câmera ficou de fora."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "What else the camera recorded is not in it."
+msgstr "Outros dados gravados pela câmera ficaram de fora."
+
 #: crates/foundation/big-media-convert/src/video/command.rs
 msgid "The new video cannot be played. No file was published."
 msgstr "O vídeo novo não pode ser reproduzido. Nenhum arquivo foi salvo."
@@ -9317,6 +9302,15 @@ msgid "The preset is not valid TOML: {0}"
 msgstr "O perfil não é um TOML válido: {0}"
 
 #: crates/foundation/big-media-convert/src/video/preset.rs
+#, rust-format
+msgid "Could not read the preset: {0}"
+msgstr "Não foi possível ler o perfil: {0}"
+
+#: crates/foundation/big-media-convert/src/video/preset.rs
+msgid "The preset is not UTF-8 text."
+msgstr "O perfil não é um texto em UTF-8."
+
+#: crates/foundation/big-media-convert/src/video/preset.rs
 msgid "The preset text is empty or too large."
 msgstr "O texto do perfil está vazio ou é grande demais."
 
@@ -9324,6 +9318,11 @@ msgstr "O texto do perfil está vazio ou é grande demais."
 #, rust-format
 msgid "Unsupported preset format {0}; this version reads format {1}."
 msgstr "Formato de perfil {0} não compatível; esta versão lê o formato {1}."
+
+#: crates/foundation/big-media-convert/src/video/preset.rs
+#, rust-format
+msgid "“{key}” has a value that cannot be used."
+msgstr "“{key}” tem um valor que não pode ser usado."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "This video has no subtitles that can become text."

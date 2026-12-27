@@ -14,6 +14,7 @@ use big_gtk_kit::tooltip::icon_menu_button;
 use big_media_app::desktop::open_file;
 use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_convert::Preset;
+use big_media_convert::names::{CODECS, target};
 use big_media_data::i18n::i18n;
 use big_os_kit::file_io::create_dir_all;
 use big_os_kit::storage::atomic_save_document;
@@ -22,7 +23,7 @@ use big_relm4_components::feedback::empty_state;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use gtk::{gio, glib};
 
-use crate::choices::{CODECS, Choices, TARGETS};
+use crate::choices::Choices;
 use crate::controls::{Change, Controls};
 use crate::names;
 use crate::pages::{assistant, say, told, trusted, window_of};
@@ -603,7 +604,6 @@ fn facts_of(preset: &Listed) -> Vec<String> {
     }
     facts.extend(video.resolution.as_ref().map(|size| size.replace('x', "×")));
     facts.extend(preset.preset.format().map(str::to_uppercase));
-    let target = |key| TARGETS.iter().find(|target| target.key == key);
     if let Some(target) = preset.preset.target().and_then(target) {
         let size = names::whole_size(target.bytes);
         facts.push(i18n("up to {size}").replace("{size}", &size));

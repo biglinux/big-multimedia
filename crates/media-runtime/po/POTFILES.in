@@ -173,6 +173,7 @@ crates/foundation/big-media-convert/src/originals.rs
 crates/foundation/big-media-convert/src/pauses.rs
 crates/foundation/big-media-convert/src/process.rs
 crates/foundation/big-media-convert/src/render.rs
+crates/foundation/big-media-convert/src/video.rs
 crates/foundation/big-media-convert/src/video/command.rs
 crates/foundation/big-media-convert/src/video/estimate.rs
 crates/foundation/big-media-convert/src/video/options.rs

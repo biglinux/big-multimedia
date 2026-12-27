@@ -1,5 +1,6 @@
 //! What formats, codecs and sizes are called on screen.
 
+use big_media_convert::names::Target;
 use big_media_convert::{
     Fitting, FrameRate, PictureCodec, Quality, SoundCodec, Speed, VideoFormat,
 };
@@ -7,7 +8,7 @@ use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::time::duration_hm;
 use big_relm4_components::text::file_size;
 
-use crate::choices::{Choices, Limit, Target};
+use crate::choices::{Choices, Limit};
 
 /// Names of the usual picture sizes, each with the longer and shorter side of
 /// the largest picture called so.

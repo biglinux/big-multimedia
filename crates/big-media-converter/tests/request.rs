@@ -135,6 +135,7 @@ fn a_skipped_video_stops_no_other() {
             in_marked_order: false,
         },
         folder: None,
+        name: None,
         limit: None,
         options: FfmpegOptions::default(),
         encoder_options: BTreeMap::new(),

@@ -152,6 +152,7 @@ fn job(path: &Path, format: VideoFormat, picture: Picture) -> VideoJob {
             in_marked_order: false,
         },
         folder: None,
+        name: None,
         limit: None,
         options: FfmpegOptions::default(),
         encoder_options: BTreeMap::new(),

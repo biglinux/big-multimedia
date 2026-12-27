@@ -1,10 +1,11 @@
 //! How the sound is encoded.
 
 use adw::prelude::*;
+use big_media_convert::names::SOUND_CODECS;
 use big_media_convert::{Channels, SoundCodec, VideoFormat};
 use big_media_data::i18n::i18n;
 
-use crate::choices::{SOUND_BITRATES, SOUND_CODECS};
+use crate::choices::SOUND_BITRATES;
 use crate::controls::{Bound, Controls, Typed};
 
 pub fn fill(content: &gtk::Box, controls: &mut Controls, format: VideoFormat) {

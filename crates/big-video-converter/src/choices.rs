@@ -7,10 +7,14 @@ use std::rc::Rc;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_audio_effects::noise_reduction::NoiseModel;
 use big_converter_ui::settings_file::{self, Values};
+use big_media_convert::names::{
+    self, CODECS, FORMATS, MAKERS, NOISE_MODELS, QUALITIES, SOUND_CODECS, SPEEDS, SUBTITLES,
+    Target, name_of, parse_kilobits, parse_rate, parse_size,
+};
 use big_media_convert::{
-    CardMaker, Channels, CutUse, Cuts, Effects, Encoder, FfmpegOptions, Fitting, FrameRate, Noise,
-    Originals, Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec,
-    SoundEncoding, Speed, Subtitles, VideoCard, VideoFormat, VideoOutput,
+    Channels, CutUse, Cuts, Effects, Encoder, FfmpegOptions, Fitting, FrameRate, Noise, Originals,
+    Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding,
+    Speed, Subtitles, VideoCard, VideoFormat, VideoOutput,
 };
 
 use serde::{Deserialize, Serialize};
@@ -23,28 +27,6 @@ pub const PRESET: &str = "active-preset";
 pub const OPTIONS: &str = "additional-options";
 /// The gains the equalizer's sliders reach, in dB.
 const MOST_GAIN: f64 = 12.0;
-/// The noise models by their number in the file, and the attenuation in dB that
-/// is all of the strength in it.
-const NOISE_MODELS: [(NoiseModel, f64); 2] = [
-    (NoiseModel::DeepFilterNet3, 24.0),
-    (NoiseModel::DpdfNet2, 48.0),
-];
-
-/// Codecs in the order they are offered, under the names of the file.
-pub const CODECS: [(PictureCodec, &str); 5] = [
-    (PictureCodec::H264, "h264"),
-    (PictureCodec::Hevc, "h265"),
-    (PictureCodec::Av1, "av1"),
-    (PictureCodec::Vp9, "vp9"),
-    (PictureCodec::ProRes, "prores"),
-];
-/// Formats in the order they are offered, which is their number in the file.
-pub const FORMATS: [VideoFormat; 4] = [
-    VideoFormat::Mp4,
-    VideoFormat::Mkv,
-    VideoFormat::Mov,
-    VideoFormat::Webm,
-];
 /// Sizes offered, by the longer and shorter side of the largest picture. A
 /// picture that stands gets them standing.
 pub const SIZES: [((u32, u32), &str); 5] = [
@@ -54,44 +36,10 @@ pub const SIZES: [((u32, u32), &str); 5] = [
     ((1280, 720), "HD (1280×720)"),
     ((854, 480), "SD (854×480)"),
 ];
-/// Qualities in the order they are offered; the first is the usual one.
-pub const QUALITIES: [(Quality, &str); 6] = [
-    (Quality::Medium, "default"),
-    (Quality::Highest, "veryhigh"),
-    (Quality::High, "high"),
-    (Quality::Low, "low"),
-    (Quality::Lower, "verylow"),
-    (Quality::Lowest, "superlow"),
-];
-/// Speeds in the order they are offered; the first is the usual one.
-pub const SPEEDS: [(Speed, &str); 4] = [
-    (Speed::Fast, "default"),
-    (Speed::Medium, "medium"),
-    (Speed::Slow, "slow"),
-    (Speed::Slowest, "veryslow"),
-];
-/// Sound codecs in the order they are offered.
-pub const SOUND_CODECS: [(SoundCodec, &str); 3] = [
-    (SoundCodec::Aac, "aac"),
-    (SoundCodec::Opus, "opus"),
-    (SoundCodec::Ac3, "ac3"),
-];
-/// The formats of [`FORMATS`] as presets name them.
-const FORMAT_NAMES: [(VideoFormat, &str); 4] = [
-    (VideoFormat::Mp4, "mp4"),
-    (VideoFormat::Mkv, "mkv"),
-    (VideoFormat::Mov, "mov"),
-    (VideoFormat::Webm, "webm"),
-];
 const SOUND_USES: [(SoundUse, &str); 3] = [
     (SoundUse::Copied, "copy"),
     (SoundUse::Encoded, "reencode"),
     (SoundUse::None, "none"),
-];
-const SUBTITLES: [(Subtitles, &str); 3] = [
-    (Subtitles::Beside, "extract"),
-    (Subtitles::Inside, "embedded"),
-    (Subtitles::None, "none"),
 ];
 /// Ways to fit in a size in the order they are offered; the first is the usual
 /// one.
@@ -100,59 +48,10 @@ pub const FITTINGS: [(Fitting, &str); 3] = [
     (Fitting::Detail, "keep_resolution"),
     (Fitting::Files, "split"),
 ];
-const MAKERS: [(CardMaker, &str); 3] = [
-    (CardMaker::Nvidia, "nvidia"),
-    (CardMaker::Amd, "amd"),
-    (CardMaker::Intel, "intel"),
-];
 /// In kbit/s, as offered for each sound track.
 pub const SOUND_BITRATES: [u32; 5] = [96, 128, 192, 256, 320];
 /// Whole frames per second, as offered.
 pub const RATES: [u32; 6] = [60, 50, 30, 25, 24, 15];
-
-/// A place videos are sent to, which takes files up to a size.
-#[derive(Debug, PartialEq, Eq)]
-pub struct Target {
-    /// Its name in the file.
-    pub key: &'static str,
-    /// The largest file it takes.
-    pub bytes: u64,
-}
-
-/// The places offered. A megabyte is a million bytes, which is on the safe side
-/// of every service.
-pub const TARGETS: [Target; 7] = [
-    Target {
-        key: "whatsapp",
-        bytes: 64_000_000,
-    },
-    Target {
-        key: "discord",
-        bytes: 20_000_000,
-    },
-    // Gmail counts 25 MB with the message.
-    Target {
-        key: "email",
-        bytes: 23_000_000,
-    },
-    Target {
-        key: "100mb",
-        bytes: 100_000_000,
-    },
-    Target {
-        key: "telegram",
-        bytes: 2_000_000_000,
-    },
-    Target {
-        key: "telegram-premium",
-        bytes: 4_000_000_000,
-    },
-    // The largest file FAT32 can hold.
-    Target {
-        key: "fat32",
-        bytes: 4 * 1024 * 1024 * 1024 - 1,
-    },
-];
 
 /// The largest a new video may be.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -296,23 +195,18 @@ impl Default for Choices {
 }
 
 /// The entry of `names` with this name, or its first.
-fn named<T: Clone, const COUNT: usize>(names: &[(T, &str); COUNT], name: &str) -> T {
-    let found = names.iter().find(|(_, other)| *other == name);
-    found.unwrap_or(&names[0]).0.clone()
+fn named<T: Copy>(names: &[(T, &str)], name: &str) -> T {
+    names::named(names, name).unwrap_or(names[0].0)
 }
 
-fn name_of<T: PartialEq>(names: &[(T, &'static str)], value: &T) -> &'static str {
-    let found = names.iter().find(|(other, _)| other == value);
-    found.map_or("", |(_, name)| name)
+/// A quality by its name in the file, or the usual one.
+fn quality(name: &str) -> Quality {
+    names::quality(name).unwrap_or(QUALITIES[0].0)
 }
 
-/// A speed by its name in the file.
+/// A speed by its name in the file, or the usual one.
 fn speed(name: &str) -> Speed {
-    match name {
-        // These encoded as the usual one or quicker, which it is now.
-        "ultrafast" | "veryfast" | "faster" => SPEEDS[0].0,
-        name => named(&SPEEDS, name),
-    }
+    names::speed(name).unwrap_or(SPEEDS[0].0)
 }
 
 /// The limit that is the largest file of a place, or a size of one's own, by
@@ -321,58 +215,7 @@ fn limit(name: &str) -> Limit {
     if name == "custom" {
         return Limit::Custom;
     }
-    let found = TARGETS.iter().find(|target| target.key == name);
-    found.map_or(Limit::None, Limit::Place)
-}
-
-fn channels(count: u32) -> Option<Channels> {
-    match count {
-        1 => Some(Channels::Mono),
-        2 => Some(Channels::Stereo),
-        _ => None,
-    }
-}
-
-/// What encodes, as the file names it: the maker of a card and its place among
-/// all `cards`.
-fn encoder(name: &str, place: usize, cards: &[VideoCard]) -> Encoder {
-    if name == "software" {
-        return Encoder::Processor;
-    }
-    let Some((maker, _)) = MAKERS.iter().find(|(_, other)| *other == name) else {
-        return Encoder::Automatic;
-    };
-    let is_its = |card: &&VideoCard| card.maker == *maker;
-    let card = cards.get(place).filter(is_its);
-    match card.or_else(|| cards.iter().find(is_its)) {
-        Some(card) => Encoder::Card(card.node.clone()),
-        None => Encoder::Automatic,
-    }
-}
-
-/// The size `text` names, such as `1280x720`, when a picture can have it.
-#[must_use]
-pub fn parse_size(text: &str) -> Option<(u32, u32)> {
-    let (width, height) = text.trim().split_once(['x', 'X', '×'])?;
-    let side = |text: &str| {
-        let side = text.trim().parse().ok()?;
-        (16..=16_384).contains(&side).then_some(side)
-    };
-    Some((side(width)?, side(height)?))
-}
-
-/// The frames per second in `text`, such as `23.976`, or the fraction of them
-/// the file has.
-#[must_use]
-pub fn parse_rate(text: &str) -> Option<FrameRate> {
-    let Some((frames, seconds)) = text.split_once('/') else {
-        return FrameRate::from_decimal(text.trim().replace(',', ".").parse().ok()?);
-    };
-    let rate = FrameRate {
-        frames: frames.parse().ok()?,
-        seconds: seconds.parse().ok()?,
-    };
-    (1.0..=240.0).contains(&rate.per_second()).then_some(rate)
+    names::target(name).map_or(Limit::None, Limit::Place)
 }
 
 impl Choices {
@@ -411,14 +254,14 @@ impl Choices {
             removes_originals: is_on("delete-original"),
             skips_trash: is_on("skip-trash"),
             greets: settings_file::is_on(values, "show-welcome-dialog", true),
-            format: FORMATS[index],
+            format: FORMATS[index].0,
             codec,
             is_large_in_hevc: is_on("uhd-h265"),
-            quality: named(&QUALITIES, saved("video-quality")),
+            quality: quality(saved("video-quality")),
             speed: speed(saved("preset")),
             size: parse_size(saved("video-resolution")),
             rate: parse_rate(saved("video-fps")),
-            encoder: encoder(
+            encoder: names::encoder(
                 saved("gpu"),
                 number("gpu-device-index", 0.0..=255.0).unwrap_or(0.0) as usize,
                 cards,
@@ -426,12 +269,11 @@ impl Choices {
             is_decoded_apart: is_on("gpu-partial"),
             sound: named(&SOUND_USES, saved("audio-handling")),
             sound_codec: named(&SOUND_CODECS, saved("audio-codec")),
-            sound_bitrate: saved("audio-bitrate")
-                .trim_end_matches('k')
+            sound_bitrate: parse_kilobits(saved("audio-bitrate")),
+            channels: saved("audio-channels")
                 .parse()
                 .ok()
-                .filter(|bitrate| (8..=1536).contains(bitrate)),
-            channels: saved("audio-channels").parse().ok().and_then(channels),
+                .and_then(names::channels),
             subtitles: match saved("subtitle-extract") {
                 "" => Subtitles::Inside,
                 name => named(&SUBTITLES, name),
@@ -477,7 +319,9 @@ impl Choices {
             1 => rate.frames.to_string(),
             seconds => format!("{}/{seconds}", rate.frames),
         });
-        let format = FORMATS.iter().position(|format| *format == self.format);
+        let format = FORMATS
+            .iter()
+            .position(|(format, _)| *format == self.format);
         let place = match &self.encoder {
             Encoder::Card(node) => cards.iter().position(|card| card.node == *node),
             Encoder::Automatic | Encoder::Processor => None,
@@ -601,13 +445,13 @@ impl Choices {
             (self.size, self.rate) = (None, None);
         }
         if let Some(name) = &video.quality {
-            self.quality = named(&QUALITIES, name);
+            self.quality = quality(name);
         }
         if let Some(name) = &video.speed {
             self.speed = speed(name);
         }
         if let Some(name) = &video.gpu {
-            self.encoder = encoder(name, 0, cards);
+            self.encoder = names::encoder(name, 0, cards);
         }
         if let Some(name) = &audio.mode {
             self.sound = named(&SOUND_USES, name);
@@ -616,7 +460,7 @@ impl Choices {
             self.sound_codec = named(&SOUND_CODECS, name);
         }
         if let Some(count) = audio.channels {
-            self.channels = channels(count);
+            self.channels = names::channels(count);
         }
         self.sound_bitrate = preset.kilobits().or(self.sound_bitrate);
         self.standard_volume = audio.normalize.unwrap_or(self.standard_volume);
@@ -627,7 +471,7 @@ impl Choices {
         self.set_format(
             preset
                 .format()
-                .map_or(self.format, |name| named(&FORMAT_NAMES, name)),
+                .map_or(self.format, |name| named(&FORMATS, name)),
         );
         // Last, for a format that does not take it gives way.
         if let Some(name) = &video.codec {
@@ -753,6 +597,7 @@ impl Choices {
                 in_marked_order: false,
             },
             folder: self.folder.clone(),
+            name: None,
             limit: self.most_bytes().map(|bytes| SizeLimit {
                 bytes,
                 fitting: self.fitting,
@@ -780,6 +625,9 @@ impl Choices {
 #[cfg(test)]
 mod tests {
     use serde_json::json;
+
+    use big_media_convert::CardMaker;
+    use big_media_convert::names::TARGETS;
 
     use super::*;
 

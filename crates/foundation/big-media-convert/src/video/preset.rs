@@ -1,11 +1,17 @@
 //! Presets: choices for new videos in a TOML file that people share.
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use big_media_data::i18n::i18n;
+use big_os_kit::file_io::read_bounded;
 use serde::Deserialize;
 use toml::Spanned;
 
+use super::names::{
+    CODECS, FORMATS, MAKERS, SOUND_CODECS, SUBTITLES, named, parse_kilobits, parse_size, quality,
+    speed, target,
+};
 use super::{FfmpegOptions, FrameRate, VideoOutput};
 use crate::error::{Error, Result};
 
@@ -199,6 +205,19 @@ impl Preset {
     /// The most bytes one has.
     pub const MOST_BYTES: usize = 65_536;
 
+    /// The text of the preset in `file`, for [`Self::parse`].
+    ///
+    /// # Errors
+    ///
+    /// It cannot be read, is larger than [`Self::MOST_BYTES`] or no text.
+    pub fn text_of(file: &Path) -> Result<String> {
+        let bytes = read_bounded(file, Self::MOST_BYTES as u64).map_err(|error| {
+            let told = i18n("Could not read the preset: {0}");
+            Error::new(told.replace("{0}", &error.to_string()))
+        })?;
+        String::from_utf8(bytes).map_err(|_| Error::new(i18n("The preset is not UTF-8 text.")))
+    }
+
     /// The preset in `text`.
     ///
     /// # Errors
@@ -247,45 +266,27 @@ impl Preset {
             ),
             (
                 "[video] codec",
-                is_one(
-                    &video.codec,
-                    &["copy", "h264", "h265", "av1", "vp9", "prores"],
-                ),
+                is_usable(&video.codec, |name| {
+                    name == "copy" || named(&CODECS, name).is_some()
+                }),
             ),
             (
                 "[video] quality",
-                is_one(
-                    &video.quality,
-                    &[
-                        "default", "veryhigh", "high", "medium", "low", "verylow", "superlow",
-                    ],
-                ),
+                is_usable(&video.quality, |name| quality(name).is_some()),
             ),
             (
                 "[video] speed",
-                is_one(
-                    &video.speed,
-                    &[
-                        "default",
-                        "ultrafast",
-                        "veryfast",
-                        "faster",
-                        "medium",
-                        "slow",
-                        "veryslow",
-                    ],
-                ),
+                is_usable(&video.speed, |name| speed(name).is_some()),
             ),
             (
                 "[video] gpu",
-                is_one(
-                    &video.gpu,
-                    &["auto", "software", "nvidia", "amd", "intel", "vulkan"],
-                ),
+                is_usable(&video.gpu, |name| {
+                    matches!(name, "auto" | "software" | "vulkan") || named(&MAKERS, name).is_some()
+                }),
             ),
             (
                 "[video] resolution",
-                video.resolution.as_deref().is_none_or(is_size),
+                is_usable(&video.resolution, |size| parse_size(size).is_some()),
             ),
             ("[video] fps", video.fps.is_none() || self.rate().is_some()),
             (
@@ -294,18 +295,17 @@ impl Preset {
             ),
             (
                 "[audio] mode",
-                is_one(&audio.mode, &["copy", "reencode", "none"]),
+                is_usable(&audio.mode, |name| {
+                    matches!(name, "copy" | "reencode" | "none")
+                }),
             ),
             (
                 "[audio] codec",
-                is_one(&audio.codec, &["aac", "opus", "ac3"]),
+                is_usable(&audio.codec, |name| named(&SOUND_CODECS, name).is_some()),
             ),
             (
                 "[audio] bitrate",
-                audio.bitrate.is_none()
-                    || self
-                        .kilobits()
-                        .is_some_and(|rate| (8..=1536).contains(&rate)),
+                audio.bitrate.is_none() || self.kilobits().is_some(),
             ),
             (
                 "[audio] channels",
@@ -319,11 +319,19 @@ impl Preset {
             ),
             (
                 "[subtitles] mode",
-                is_one(&self.subtitles.mode, &["extract", "embedded", "none"]),
+                is_usable(&self.subtitles.mode, |name| {
+                    named(&SUBTITLES, name).is_some()
+                }),
             ),
             (
                 "[container] format",
-                is_one(&self.container.format, &["mp4", "mkv", "mov", "webm"]),
+                is_usable(&self.container.format, |name| {
+                    named(&FORMATS, name).is_some()
+                }),
+            ),
+            (
+                "[size] target",
+                is_usable(&self.size.target, |key| target(key).is_some()),
             ),
             (
                 "[encoder]",
@@ -350,15 +358,7 @@ impl Preset {
     /// Its bitrate for each sound track, in kbit/s.
     #[must_use]
     pub fn kilobits(&self) -> Option<u32> {
-        let text = self.audio.bitrate.as_deref()?;
-        let digits = text.trim_end_matches(['k', 'K', 'm', 'M']);
-        let number: u32 = digits.parse().ok()?;
-        match &text[digits.len()..] {
-            "" => Some(number / 1000),
-            "k" | "K" => Some(number),
-            "m" | "M" => number.checked_mul(1000),
-            _ => None,
-        }
+        parse_kilobits(self.audio.bitrate.as_deref()?)
     }
 
     /// What becomes of the subtitles: `extract`, `embedded` or `none`.
@@ -429,17 +429,8 @@ impl Preset {
     }
 }
 
-fn is_one(value: &Option<String>, names: &[&str]) -> bool {
-    value.as_deref().is_none_or(|value| names.contains(&value))
-}
-
-fn is_size(text: &str) -> bool {
-    let is_side = |side: &str| {
-        side.parse()
-            .is_ok_and(|side: u32| (16..=16_384).contains(&side))
-    };
-    text.split_once('x')
-        .is_some_and(|(width, height)| is_side(width) && is_side(height))
+fn is_usable(value: &Option<String>, knows: impl Fn(&str) -> bool) -> bool {
+    value.as_deref().is_none_or(knows)
 }
 
 #[cfg(test)]

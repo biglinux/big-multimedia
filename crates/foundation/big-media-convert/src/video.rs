@@ -11,6 +11,7 @@ mod command;
 mod estimate;
 mod limit;
 mod look;
+pub mod names;
 mod options;
 mod outlook;
 mod parts;
@@ -26,6 +27,7 @@ mod subtitles;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
+use big_media_data::i18n::{i18n, language_name};
 use serde::{Deserialize, Serialize};
 
 pub use card::{CardMaker, VideoCard, video_cards};
@@ -162,6 +164,9 @@ pub struct VideoOutput {
     /// An existing folder; `None` writes beside each source.
     #[serde(with = "crate::paths::optional")]
     pub folder: Option<PathBuf>,
+    /// The new file's name without its extension; `None` takes the source's.
+    #[serde(with = "crate::paths::optional")]
+    pub name: Option<PathBuf>,
     /// The size that no new file may pass.
     pub limit: Option<SizeLimit>,
     /// More for FFmpeg. They win over all of the above but the size.
@@ -441,4 +446,45 @@ pub enum Loss {
     Timecode,
     /// What else a camera recorded, such as where it was and how it moved.
     CameraData,
+}
+
+impl Loss {
+    /// What it is in words, for a video with these `subtitles`.
+    #[must_use]
+    pub fn told(self, subtitles: &[SubtitleTrack]) -> String {
+        let language = |stream: u32| {
+            let track = subtitles.iter().find(|track| track.stream == stream);
+            track.and_then(|track| language_name(&track.language))
+        };
+        let of_subtitles = |stream, named: String, unnamed: String| match language(stream) {
+            Some(language) => named.replace("{language}", &language),
+            None => unnamed,
+        };
+        match self {
+            Self::HighDynamicRange => i18n("The high brightness (HDR) became standard."),
+            Self::SceneBrightness => {
+                i18n("The brightness that Dolby Vision or HDR10+ ask for in each scene is gone.")
+            }
+            Self::Transparency => i18n("What was transparent is not any more."),
+            Self::FineShades => i18n("Some fine shades of color are gone."),
+            Self::OtherTracks => i18n("Other pictures or tracks of the video are not in it."),
+            Self::Sound => i18n("There is no sound."),
+            Self::SoundAsItWas(_) => i18n("A sound track was encoded again."),
+            Self::SoundTrack(_) => i18n("A sound track was left out."),
+            Self::Subtitles(stream) => of_subtitles(
+                stream,
+                i18n("The subtitles in {language} are not in it."),
+                i18n("Some subtitles are not in it."),
+            ),
+            Self::SubtitleStyle(stream) => of_subtitles(
+                stream,
+                i18n("The subtitles in {language} lost their colors, fonts and places."),
+                i18n("Some subtitles lost their colors, fonts and places."),
+            ),
+            Self::Attachments => i18n("Attached files, such as fonts, are not in it."),
+            Self::Covers => i18n("Its cover is not in it."),
+            Self::Timecode => i18n("The camera's timecode is not in it."),
+            Self::CameraData => i18n("What else the camera recorded is not in it."),
+        }
+    }
 }

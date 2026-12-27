@@ -5,12 +5,10 @@ use std::path::{Path, PathBuf};
 
 use big_media_convert::{Preset, preset_text, renamed_preset};
 use big_media_data::i18n::i18n;
-use big_os_kit::file_io::{create_dir_all, directory_file_paths_with_extension, read_bounded};
+use big_os_kit::file_io::{create_dir_all, directory_file_paths_with_extension};
 use big_os_kit::file_name::is_hidden;
 use big_os_kit::storage::atomic_create_document;
 use big_os_kit::text_fold::{fold, words};
-
-use crate::choices::TARGETS;
 
 /// Those of the program by their id, in the order they are listed.
 const BUNDLED: [(&str, &str); 10] = [
@@ -72,12 +70,6 @@ impl Listed {
             return Err(i18n("Invalid preset identifier: {0}").replace("{0}", id));
         }
         let preset = Preset::parse(text).map_err(|error| error.to_string())?;
-        let is_known = |key: &str| TARGETS.iter().any(|target| target.key == key);
-        if !preset.target().is_none_or(is_known) {
-            return Err(
-                i18n("“{key}” has a value that cannot be used.").replace("{key}", "[size] target")
-            );
-        }
         Ok(Self {
             id: id.to_owned(),
             preset,
@@ -152,12 +144,9 @@ pub fn folder() -> PathBuf {
     big_os_kit::settings::config_home().join("big-video-converter/presets")
 }
 
-/// What `file` says. Blocks while it is read.
+/// The text of the preset in `file`.
 pub fn read(file: &Path) -> Result<String, String> {
-    let refused = |error: String| i18n("Could not read the preset: {0}").replace("{0}", &error);
-    let bytes = read_bounded(file, Preset::MOST_BYTES as u64)
-        .map_err(|error| refused(error.to_string()))?;
-    String::from_utf8(bytes).map_err(|_| i18n("The preset is not UTF-8 text."))
+    Preset::text_of(file).map_err(|error| error.to_string())
 }
 
 /// Every preset. Blocks while files are read.

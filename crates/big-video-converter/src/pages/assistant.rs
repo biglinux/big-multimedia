@@ -8,10 +8,10 @@ use big_gtk_kit::accessible::relate;
 use big_gtk_kit::dialog::Dialog;
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_media_convert::FfmpegOptions;
+use big_media_convert::names::TARGETS;
 use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
 
-use crate::choices::TARGETS;
 use crate::controls::line;
 use crate::pages::presets::keep;
 use crate::pages::{say, told, window_of};

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:31-0300\n"
+"POT-Creation-Date: 2026-12-27 02:09-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4251,91 +4251,9 @@ msgstr ""
 msgid "The picture is copied, so the additional options for it do nothing"
 msgstr ""
 
-#: crates/big-video-converter/src/plan.rs
-msgid "The high brightness (HDR) became standard."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid ""
-"The brightness that Dolby Vision or HDR10+ ask for in each scene is gone."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "What was transparent is not any more."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Some fine shades of color are gone."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Other pictures or tracks of the video are not in it."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "There is no sound."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "A sound track was encoded again."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "A sound track was left out."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-#, rust-format
-msgid "The subtitles in {language} are not in it."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Some subtitles are not in it."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-#, rust-format
-msgid "The subtitles in {language} lost their colors, fonts and places."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Some subtitles lost their colors, fonts and places."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Attached files, such as fonts, are not in it."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "Its cover is not in it."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "The camera's timecode is not in it."
-msgstr ""
-
-#: crates/big-video-converter/src/plan.rs
-msgid "What else the camera recorded is not in it."
-msgstr ""
-
 #: crates/big-video-converter/src/presets.rs
 #, rust-format
 msgid "Invalid preset identifier: {0}"
-msgstr ""
-
-#: crates/big-video-converter/src/presets.rs
-#: crates/foundation/big-media-convert/src/video/preset.rs
-#, rust-format
-msgid "“{key}” has a value that cannot be used."
-msgstr ""
-
-#: crates/big-video-converter/src/presets.rs
-#, rust-format
-msgid "Could not read the preset: {0}"
-msgstr ""
-
-#: crates/big-video-converter/src/presets.rs
-msgid "The preset is not UTF-8 text."
 msgstr ""
 
 #: crates/big-video-converter/src/presets.rs
@@ -8807,6 +8725,73 @@ msgstr ""
 msgid "The output contains no readable audio. No file was published."
 msgstr ""
 
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "The high brightness (HDR) became standard."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid ""
+"The brightness that Dolby Vision or HDR10+ ask for in each scene is gone."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "What was transparent is not any more."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Some fine shades of color are gone."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Other pictures or tracks of the video are not in it."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "There is no sound."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "A sound track was encoded again."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "A sound track was left out."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+#, rust-format
+msgid "The subtitles in {language} are not in it."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Some subtitles are not in it."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+#, rust-format
+msgid "The subtitles in {language} lost their colors, fonts and places."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Some subtitles lost their colors, fonts and places."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Attached files, such as fonts, are not in it."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Its cover is not in it."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "The camera's timecode is not in it."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "What else the camera recorded is not in it."
+msgstr ""
+
 #: crates/foundation/big-media-convert/src/video/command.rs
 msgid "The new video cannot be played. No file was published."
 msgstr ""
@@ -8882,12 +8867,26 @@ msgid "The preset is not valid TOML: {0}"
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/preset.rs
+#, rust-format
+msgid "Could not read the preset: {0}"
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/preset.rs
+msgid "The preset is not UTF-8 text."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/preset.rs
 msgid "The preset text is empty or too large."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/preset.rs
 #, rust-format
 msgid "Unsupported preset format {0}; this version reads format {1}."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/preset.rs
+#, rust-format
+msgid "“{key}” has a value that cannot be used."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/queue.rs

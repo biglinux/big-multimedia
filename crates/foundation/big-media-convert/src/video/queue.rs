@@ -497,7 +497,11 @@ fn publish(
 
 /// Where the file made from `entry` is wanted, which may be where `entry` is.
 fn wanted_path(entry: &VideoEntry, output: &VideoOutput) -> io::Result<PathBuf> {
-    let stem = entry.path.file_stem().unwrap_or_default();
+    let of_source = || entry.path.file_stem().unwrap_or_default();
+    let stem = output
+        .name
+        .as_deref()
+        .map_or_else(of_source, Path::as_os_str);
     let mut name = name_beside(&entry.path, output.folder.as_deref(), stem).into_os_string();
     name.push(format!(".{}", output.format.extension()));
     std::path::absolute(name)

@@ -6,7 +6,6 @@ use big_media_convert::{EncodedBy, Error};
 use big_media_data::i18n::i18n;
 use big_media_widgets::time::time_left;
 
-use crate::plan::loss_told;
 use crate::queue::{EntryState, QueueEntry, Work};
 
 /// Bytes of the technical words shown apart from the log, which has them all.
@@ -28,7 +27,7 @@ pub fn show(parent: &impl IsA<gtk::Widget>, entry: &QueueEntry) -> Details {
             }
             let subtitles = state.source.as_ref().map(|source| source.subtitles());
             let losses: Vec<_> = (made.losses.iter())
-                .map(|loss| loss_told(*loss, subtitles.unwrap_or_default()))
+                .map(|loss| loss.told(subtitles.unwrap_or_default()))
                 .collect();
             tell(i18n("What changed"), losses.join("\n"));
             if let Some(original) = &made.original {

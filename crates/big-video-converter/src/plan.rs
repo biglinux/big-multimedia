@@ -4,8 +4,8 @@ use std::path::Path;
 
 use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_convert::{
-    Error, Estimate, Fitting, Loss, Outlook, Picture, PictureCodec, Sound, SubtitleTrack,
-    Subtitles, VideoEntry, VideoSource,
+    Error, Estimate, Fitting, Loss, Outlook, Picture, PictureCodec, Sound, Subtitles, VideoEntry,
+    VideoSource,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::time::duration_hms;
@@ -355,44 +355,6 @@ fn warnings(source: &VideoSource, video: &VideoEntry, outlook: &Outlook) -> Vec<
         ));
     }
     warnings
-}
-
-/// What `loss` is, for the details of a video with these `subtitles`.
-pub fn loss_told(loss: Loss, subtitles: &[SubtitleTrack]) -> String {
-    let language = |stream: u32| {
-        let track = subtitles.iter().find(|track| track.stream == stream);
-        track.and_then(|track| big_media_data::i18n::language_name(&track.language))
-    };
-    let of_subtitles = |stream, named: String, unnamed: String| match language(stream) {
-        Some(language) => named.replace("{language}", &language),
-        None => unnamed,
-    };
-    match loss {
-        Loss::HighDynamicRange => i18n("The high brightness (HDR) became standard."),
-        Loss::SceneBrightness => {
-            i18n("The brightness that Dolby Vision or HDR10+ ask for in each scene is gone.")
-        }
-        Loss::Transparency => i18n("What was transparent is not any more."),
-        Loss::FineShades => i18n("Some fine shades of color are gone."),
-        Loss::OtherTracks => i18n("Other pictures or tracks of the video are not in it."),
-        Loss::Sound => i18n("There is no sound."),
-        Loss::SoundAsItWas(_) => i18n("A sound track was encoded again."),
-        Loss::SoundTrack(_) => i18n("A sound track was left out."),
-        Loss::Subtitles(stream) => of_subtitles(
-            stream,
-            i18n("The subtitles in {language} are not in it."),
-            i18n("Some subtitles are not in it."),
-        ),
-        Loss::SubtitleStyle(stream) => of_subtitles(
-            stream,
-            i18n("The subtitles in {language} lost their colors, fonts and places."),
-            i18n("Some subtitles lost their colors, fonts and places."),
-        ),
-        Loss::Attachments => i18n("Attached files, such as fonts, are not in it."),
-        Loss::Covers => i18n("Its cover is not in it."),
-        Loss::Timecode => i18n("The camera's timecode is not in it."),
-        Loss::CameraData => i18n("What else the camera recorded is not in it."),
-    }
 }
 
 /// Whether the window agrees to `loss` for the person, whom a row or the

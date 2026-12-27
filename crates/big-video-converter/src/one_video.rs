@@ -9,6 +9,7 @@ use big_gtk_kit::dialog_page::BigDialogPage;
 use big_gtk_kit::tooltip::name_control;
 use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_components::player_chrome::spawn_blocking_result;
+use big_media_convert::names::TARGETS;
 use big_media_convert::{
     Cancel, Crop, Fitting, Picture, Sound, Subtitles, Turn, VideoEntry, VideoFormat,
 };
@@ -16,7 +17,7 @@ use big_media_data::i18n::{i18n, language_name, ni18n, pi18n};
 use big_relm4_components::input::dropdown::choice_row;
 use gtk::{gdk, glib, graphene, gsk};
 
-use crate::choices::{Choices, FITTINGS, Limit, SIZES, TARGETS};
+use crate::choices::{Choices, FITTINGS, Limit, SIZES};
 use crate::names;
 use crate::own_choices::{OwnChange, OwnChoices, OwnSize, quarter};
 use crate::pages::{say, told};
