@@ -645,6 +645,7 @@ mod tests {
         adw::init().unwrap();
         let app = adw::Application::builder()
             .application_id("br.com.biglinux.QuitHiddenTest")
+            .flags(gio::ApplicationFlags::NON_UNIQUE)
             .build();
         app.register(gio::Cancellable::NONE).unwrap();
         let content = gtk::Box::default();
