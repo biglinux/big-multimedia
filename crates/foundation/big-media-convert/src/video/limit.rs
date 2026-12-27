@@ -10,6 +10,7 @@ use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 use super::command::{Making, Prepared, Written};
 use super::parts::{Piece, during, runs};
 use super::picture::{Attempt, USUAL_RATE, h264_level, new_size, own_rate, short_side};
+use super::queue::part_path;
 use super::source::VideoSource;
 use super::{
     Fitting, Look, Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Turn, VideoEntry,
@@ -570,8 +571,7 @@ impl Making<'_> {
                 };
                 let parts = self.during(piece.stretch);
                 let start = share.mul_add(number as f64, writing.start);
-                let wanted =
-                    crate::output::with_addition(self.wanted, &format!("_part{}", number + 1));
+                let wanted = part_path(self.wanted, number, begins.len());
                 let making = Making {
                     parts: &parts,
                     piece: Some(piece),

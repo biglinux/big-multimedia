@@ -7,7 +7,6 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use big_media_data::i18n::i18n;
-use big_media_engines::media_files::extension;
 use serde::{Deserialize, Serialize};
 
 use super::card::Card;
@@ -182,7 +181,7 @@ fn convert(
             "The source changed during conversion. No output was published; add the file again.",
         )));
     }
-    let (outputs, is_durable) = publish(&written, cancel)?;
+    let (outputs, is_durable) = publish(&written, &entry.path, cancel)?;
     tell(Step::at(1.0));
     let is_complete = written.iter().all(|(one, _)| one.is_complete);
     let reason = if !is_complete {
@@ -252,8 +251,8 @@ fn make(
     let wanted = wanted_path(entry, &entry.output)?;
     let files: Vec<(&[Cut], PathBuf)> =
         if entry.output.marked.used_for == CutUse::Separate && parts.len() > 1 {
-            let file = |(number, part)| {
-                let wanted = with_addition(&wanted, &format!("_segment{}", number + 1));
+            let file = |(place, part)| {
+                let wanted = part_path(&wanted, place, parts.len());
                 (std::slice::from_ref(part), wanted)
             };
             parts.iter().enumerate().map(file).collect()
@@ -307,13 +306,18 @@ fn make(
     })
 }
 
-/// Give the files of `written` their names, all or none. With each go the ends
+/// Give the files of `written`, made of `source`, their names, all or none. With each go the ends
 /// of the names of its subtitles. Also tells whether all would outlive a power
 /// cut.
-fn publish(written: &[(Written, Vec<OsString>)], cancel: &Cancel) -> Result<(Vec<PathBuf>, bool)> {
+fn publish(
+    written: &[(Written, Vec<OsString>)],
+    source: &Path,
+    cancel: &Cancel,
+) -> Result<(Vec<PathBuf>, bool)> {
     let mut placed = Placed::default();
     for (one, ends) in written {
-        let video = placed.add(&one.file, &one.wanted, cancel)?;
+        let wanted = told_apart(&one.wanted, source)?;
+        let video = placed.add(&one.file, &wanted, cancel)?;
         for (file, end) in one.beside.iter().zip(ends) {
             if std::fs::metadata(file.path())?.len() == 0 {
                 // A track can hold no line at all.
@@ -327,18 +331,30 @@ fn publish(written: &[(Written, Vec<OsString>)], cancel: &Cancel) -> Result<(Vec
     placed.keep(cancel)
 }
 
-/// Where the file made from `entry` is wanted.
+/// Where the file made from `entry` is wanted, which may be where `entry` is.
 fn wanted_path(entry: &VideoEntry, output: &VideoOutput) -> io::Result<PathBuf> {
-    let made = output.format.extension();
-    let mark = if extension(&entry.path).as_deref() == Some(made) {
-        "-converted"
-    } else {
-        ""
-    };
     let stem = entry.path.file_stem().unwrap_or_default();
     let mut name = name_beside(&entry.path, output.folder.as_deref(), stem).into_os_string();
-    name.push(format!("{mark}.{made}"));
+    name.push(format!(".{}", output.format.extension()));
     std::path::absolute(name)
+}
+
+/// The path of the file at `place` of `count` that would be at `whole` as one.
+pub(super) fn part_path(whole: &Path, place: usize, count: usize) -> PathBuf {
+    let told = i18n("part {number} of {count}")
+        .replace("{number}", &(place + 1).to_string())
+        .replace("{count}", &count.to_string());
+    with_addition(whole, &format!(", {told}"))
+}
+
+/// `wanted`, unless the source at `path` has that name.
+fn told_apart(wanted: &Path, path: &Path) -> io::Result<PathBuf> {
+    let source = std::path::absolute(path)?;
+    Ok(if wanted.as_os_str().eq_ignore_ascii_case(source) {
+        with_addition(wanted, &format!(" ({})", i18n("converted")))
+    } else {
+        wanted.to_owned()
+    })
 }
 
 /// What follows the name of the video in the name of each of `tracks`, as

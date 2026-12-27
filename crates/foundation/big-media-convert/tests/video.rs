@@ -290,7 +290,7 @@ fn a_film_keeps_every_track_in_matroska() {
         assert_eq!(chapters.len(), 2);
         assert_eq!(chapters[1]["tags"]["title"], "Two");
     }
-    let films = ["film-converted-1.mkv", "film-converted.mkv", "film.mkv"];
+    let films = ["film (converted)-1.mkv", "film (converted).mkv", "film.mkv"];
     assert_eq!(names(folder.path()), films);
 }
 
@@ -1264,7 +1264,7 @@ fn parts_become_files_of_their_own() {
     job.originals = Originals::Delete;
     let converted = converted(&job);
     assert!(converted.original.unwrap().is_kept);
-    let names = ["talk-converted_segment1.mov", "talk-converted_segment2.mov"];
+    let names = ["talk, part 1 of 2.mov", "talk, part 2 of 2.mov"];
     for ((path, name), part) in converted.outputs.iter().zip(names).zip(parts) {
         assert_eq!(path.file_name().unwrap(), name);
         assert_holds(path, &[part]);
@@ -1776,7 +1776,8 @@ fn several_files_hold_every_frame_and_sample() {
         let converted = converted(&job);
         assert!(converted.is_complete && converted.outputs.len() > 3);
         let second = converted.outputs[1].to_str().unwrap();
-        assert!(second.contains("long-converted_part2"), "{second}");
+        let named = format!("long, part 2 of {}", converted.outputs.len());
+        assert!(second.contains(&named), "{second}");
         let (frames, sound) = expected(if cuts.is_empty() { &whole } else { cuts });
         let (mut found, mut heard) = (Vec::new(), Vec::new());
         for output in &converted.outputs {
@@ -1900,9 +1901,15 @@ fn files_of_a_film_have_their_own_chapters_and_subtitles() {
             paths.find(|path| path.to_str().unwrap().ends_with(end))
         };
         let (first, second) = if format == VideoFormat::Mkv {
-            (ends("part1.mkv").unwrap(), ends("part2.mkv").unwrap())
+            (
+                ends("part 1 of 2.mkv").unwrap(),
+                ends("part 2 of 2.mkv").unwrap(),
+            )
         } else {
-            (ends("part1.mp4").unwrap(), ends("part2.mp4").unwrap())
+            (
+                ends("part 1 of 2.mp4").unwrap(),
+                ends("part 2 of 2.mp4").unwrap(),
+            )
         };
         let lasts = time(&probe(first)["format"]["duration"]);
         assert!((34.0..=38.0).contains(&lasts.round()), "{lasts}");
@@ -1925,7 +1932,7 @@ fn files_of_a_film_have_their_own_chapters_and_subtitles() {
         let (one, two) = if subtitles == Subtitles::Inside {
             (shown(first), shown(second))
         } else {
-            let (one, two) = (ends("part1.por.srt"), ends("part2.por.srt"));
+            let (one, two) = (ends("part 1 of 2.por.srt"), ends("part 2 of 2.por.srt"));
             (shown(one.unwrap()), shown(two.unwrap()))
         };
         let is_near = |line: (f64, f64), wanted: (f64, f64)| {
