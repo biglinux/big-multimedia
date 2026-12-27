@@ -170,6 +170,53 @@ crop-frame > .corner {
   box-shadow: 0 0 0 2px white;
 }
 
+/* The row of photos and videos. */
+.film-transport {
+  padding: 4px 12px;
+}
+.watch {
+  min-width: 116px;
+}
+.clip-cards {
+  padding: 4px 12px 12px;
+}
+.clip-card {
+  padding: 4px;
+  font-weight: normal;
+}
+/* Its text color draws the playhead. */
+shot {
+  border-radius: 12px;
+  background-color: var(--card-bg-color);
+  color: var(--accent-bg-color);
+}
+.clip-card:checked {
+  background: none;
+}
+.clip-card:checked shot {
+  box-shadow: 0 0 0 3px var(--accent-bg-color);
+}
+.clip-badge {
+  margin: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: var(--popover-bg-color);
+  color: var(--popover-fg-color);
+}
+.parts-head {
+  padding: 8px 12px 0;
+}
+.shape {
+  min-width: 112px;
+}
+.shape-outline {
+  border: 2px solid currentColor;
+  border-radius: 4px;
+}
+.shape-outline.recorded {
+  border-style: dashed;
+}
+
 /* Sidebar resizable drag handle */
 .sidebar-drag-handle {
   background: alpha(@borders, 0.3);

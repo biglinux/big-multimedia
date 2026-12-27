@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 07:35-0300\n"
+"POT-Creation-Date: 2026-12-27 08:54-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -338,6 +338,7 @@ msgstr ""
 #: crates/big-audio-converter/src/queue_view.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-video-player/src/video/ui/editor/transport.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -940,6 +941,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/editor/clips.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr ""
@@ -1381,6 +1383,7 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/editor/cards.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #, rust-format
 msgid "{seconds} s"
@@ -3092,6 +3095,13 @@ msgstr[1] ""
 msgid "The originals did not change."
 msgstr ""
 
+#: crates/big-video-converter/src/edits.rs
+#, rust-format
+msgid "{name} and {count} more"
+msgid_plural "{name} and {count} more"
+msgstr[0] ""
+msgstr[1] ""
+
 #: crates/big-video-converter/src/exchange.rs
 msgid "This file has no settings of the video converter."
 msgstr ""
@@ -3398,6 +3408,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-player/src/video/ui/editor/bottom.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -4147,6 +4158,11 @@ msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
+msgid "One video in {size}, {what}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
 msgid "Becomes {what}"
 msgstr ""
 
@@ -4415,6 +4431,7 @@ msgid "Play Video"
 msgstr ""
 
 #: crates/big-video-converter/src/queue_view.rs
+#: crates/big-video-player/src/video/ui/editor/transport.rs
 msgid "Watch"
 msgstr ""
 
@@ -4565,6 +4582,7 @@ msgid "Keep inside the video"
 msgstr ""
 
 #: crates/big-video-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Remove"
@@ -5219,6 +5237,13 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
+msgid "Add Photos and Videos"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/transport.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Mark From Here"
 msgstr ""
@@ -5233,6 +5258,14 @@ msgid "Unmark the Chosen Part"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs
+msgid "Remove the Photo or Video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
+msgid "Move the Photo or Video in the Row"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
 msgid "Leave the Tool"
 msgstr ""
 
@@ -5242,7 +5275,117 @@ msgid "Edit Video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs
+msgid "Reading the files added…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
 msgid "Changes saved"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/bottom.rs
+#, rust-format
+msgid "Parts of {name}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/cards.rs
+msgid "Photos and videos, in order"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/cards.rs
+msgid "Nothing left"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/cards.rs
+#, rust-format
+msgid "{name}, photo, {length}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/cards.rs
+#, rust-format
+msgid "{name}, video, {length}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Short, 3 s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Normal, 5 s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Long, 10 s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Time on the screen"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Use This Time for All Photos"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Whole, over a Blurred Copy"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Nothing is cut"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Fill the Screen"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Cuts the edges"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "How to fill the screen"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Before"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Put one place before"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "After"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Put one place after"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Take it out of the video; the file stays"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+#, rust-format
+msgid "Photo of {date}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+#, rust-format
+msgid "Video of {date}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+msgid "Photo"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+msgid "Photos and videos"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+#: crates/ui/media/big-converter-ui/src/refusals.rs
+msgid "Some Files Could Not Be Added"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/crop_pane.rs
@@ -5290,12 +5433,55 @@ msgstr ""
 msgid "Undo All Changes"
 msgstr ""
 
+#: crates/big-video-player/src/video/ui/editor/layout.rs
+msgid "Undo the Changes of This Clip"
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/editor/pauses.rs
 msgid "This video has no sound"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/pauses.rs
 msgid "To bring one back, choose it below and unmark it."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#, rust-format
+msgid "Shape of the video: {shape}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/shapes.rs
+msgid "As Recorded"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/shapes.rs
+msgid "Nothing changes"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Horizontal"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/shapes.rs
+msgid "TV and computer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Vertical"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/shapes.rs
+msgid "Phone held upright"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/shapes.rs
+msgid "Square"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/shapes.rs
+msgid "Posts"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
@@ -5326,6 +5512,10 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Shape of the Video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
@@ -5379,6 +5569,15 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "In seconds; less than 0 makes it earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/transport.rs
+msgid "Choose the parts that stay or that leave"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/transport.rs
+#, rust-format
+msgid "{time} of {total}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -5879,14 +6078,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Reset Rotation"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Horizontal"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Vertical"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -9360,10 +9551,6 @@ msgstr[1] ""
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid ""
 "Other valid files remain in the queue. Check these files and add them again."
-msgstr ""
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Some Files Could Not Be Added"
 msgstr ""
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs

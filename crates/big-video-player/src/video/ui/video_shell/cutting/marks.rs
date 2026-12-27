@@ -156,14 +156,24 @@ impl Marks {
         !self.undone.is_empty()
     }
 
-    pub(super) fn undo(&mut self) {
+    /// How many steps there are to go back.
+    pub(in crate::video::ui) fn steps(&self) -> usize {
+        self.before.len()
+    }
+
+    /// Have what is moved next be a step of its own.
+    pub(in crate::video::ui) fn end_step(&mut self) {
+        self.moving = None;
+    }
+
+    pub(in crate::video::ui) fn undo(&mut self) {
         if let Some(earlier) = self.before.pop() {
             let left = self.replace(earlier);
             self.undone.push(left);
         }
     }
 
-    pub(super) fn redo(&mut self) {
+    pub(in crate::video::ui) fn redo(&mut self) {
         if let Some(later) = self.undone.pop() {
             let left = self.replace(later);
             self.before.push(left);
@@ -352,6 +362,17 @@ impl Marks {
         let kept = self.kept();
         (!kept.is_empty()).then_some(Outcome { kept })
     }
+
+    /// What is left of this video, all of it without marks; `None` where that
+    /// is nothing or the length is not known.
+    pub(in crate::video::ui) fn left(&self) -> Option<Outcome> {
+        let duration = self.duration();
+        let is_whole = self.now.parts.list().is_empty() && duration > 0.0;
+        let whole = is_whole.then(|| Outcome {
+            kept: vec![(0.0, duration)],
+        });
+        whole.or_else(|| self.outcome())
+    }
 }
 
 /// What `parts`, in any order, do not cover of `duration` seconds.
@@ -373,7 +394,7 @@ const AT_END: f64 = 0.02;
 const BEFORE_JOINT: f64 = 3.0;
 
 impl Outcome {
-    pub(super) fn seconds(&self) -> f64 {
+    pub(in crate::video::ui) fn seconds(&self) -> f64 {
         self.kept.iter().map(|(start, end)| end - start).sum()
     }
 
@@ -382,7 +403,7 @@ impl Outcome {
     }
 
     /// How much of the new video is over when this one is at `position`.
-    pub(super) fn elapsed(&self, position: f64) -> f64 {
+    pub(in crate::video::ui) fn elapsed(&self, position: f64) -> f64 {
         self.kept
             .iter()
             .map(|(start, end)| (position.min(*end) - start).max(0.0))
@@ -390,7 +411,7 @@ impl Outcome {
     }
 
     /// Where this video shows the second `elapsed` of the new one.
-    fn position(&self, mut elapsed: f64) -> f64 {
+    pub(in crate::video::ui) fn position(&self, mut elapsed: f64) -> f64 {
         for &(start, end) in &self.kept {
             if elapsed < end - start {
                 return start + elapsed;
@@ -436,7 +457,7 @@ impl Outcome {
     }
 
     /// What playing the new video does at `position` of this one.
-    pub(super) fn go_on(&self, position: f64) -> GoOn {
+    pub(in crate::video::ui) fn go_on(&self, position: f64) -> GoOn {
         for &(start, end) in &self.kept {
             if position < start - AT_END {
                 return GoOn::Skip(start);
@@ -449,7 +470,7 @@ impl Outcome {
     }
 
     /// Where the piece playing at `position` ends.
-    pub(super) fn piece_end(&self, position: f64) -> Option<f64> {
+    pub(in crate::video::ui) fn piece_end(&self, position: f64) -> Option<f64> {
         let ends = self.kept.iter().map(|(_, end)| *end);
         ends.into_iter().find(|end| position < *end)
     }
@@ -461,7 +482,7 @@ impl Outcome {
 
 /// The next move while the new video is shown from this one.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) enum GoOn {
+pub(in crate::video::ui) enum GoOn {
     Play,
     /// Go to this second: what lies between leaves.
     Skip(f64),

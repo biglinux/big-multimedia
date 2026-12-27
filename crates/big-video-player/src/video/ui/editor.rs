@@ -1,42 +1,61 @@
 //! The editor: one video of the converter's list in a window of its own,
 //! changed while it plays. The list takes every change at once, so there is
-//! nothing to save. `crop` is where the picture is cut, `picture` makes mpv
-//! show the changes, and `side` has the tools beside it; marking the parts is
-//! the cutting screen's.
+//! nothing to save. `film` knows the files it is made of and `clips` shows them
+//! as one, `crop` is where the picture is cut, `picture` makes mpv show the
+//! changes, and `side` has the tools beside it; marking the parts is the cutting
+//! screen's.
 
+mod bottom;
+mod cards;
+mod clip_pane;
+mod clips;
 mod crop;
 mod crop_frame;
 mod crop_pane;
+mod files;
+mod film;
 mod layout;
 mod pauses;
+mod photo_clock;
 mod picture;
+mod shapes;
+mod shot;
 mod side;
+mod sides;
+mod taken;
+mod transport;
 
+use std::ops::RangeFrom;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use big_converter_ui::{Key, Named, OnlyWindow, PauseAct, Search, SearchNews, show_keys};
 use big_gtk_kit::timer::OnceTimer;
-use big_media_convert::{Brightness, Cancel, Crop, Error, Look, VideoSource};
+use big_media_convert::{Brightness, Cancel, Crop, Error, Fill, Look, VideoSource};
 use big_media_data::i18n::gettext_noop;
 use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
 use big_media_runtime::playback_shortcuts::ShortcutKeys;
-use big_media_widgets::time::playback_time;
 use big_relm4_components::task::spawn_blocking_result;
-use big_video_converter::{EditRequest, Edited, Edits};
+use big_video_converter::{EditRequest, Edited, Edits, Shape};
 use gtk::{gdk, gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
+use self::bottom::Bottom;
+use self::clips::{Adding, Start};
 use self::crop::Grip;
+use self::files::{FileRead, Files};
+use self::film::Film;
 use self::layout::Parts;
 use self::pauses::Finder;
+use self::photo_clock::PhotoClock;
 use self::picture::Picture;
 use self::side::{Shown, Side, Tool};
 use crate::i18n::i18n;
-use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent, TargetSource};
+use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
 use crate::settings::{Settings, keys};
 use crate::video::keybindings::{SHORTCUTS, build_single_key_map, resolve_accels};
 use crate::video::ui::preferences::{apply_picture_preferences, mpv_options};
@@ -44,7 +63,7 @@ use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::closer::SoundSource;
 use crate::video::ui::video_shell::cutting::marking::Marking;
 use crate::video::ui::video_shell::cutting::marks::Marks;
-use crate::video::ui::video_shell::dialogs::video_still;
+use crate::video::ui::video_shell::dialogs::{TILE_STILL, video_still};
 use crate::video::ui::video_shell::edits::Rectangle;
 use crate::video::ui::video_shell::keyboard::{
     activate_on_space, arrow_direction, cutting_action, playback_action,
@@ -62,7 +81,11 @@ const RESTED: Duration = Duration::from_millis(300);
 const ROWS_WAIT: Duration = Duration::from_millis(450);
 
 /// What the window's keys do, beside those of the video.
-const KEYS: [Key; 3] = [
+const KEYS: [Key; 4] = [
+    (
+        "win.add",
+        ("<Control>o", gettext_noop("Add Photos and Videos")),
+    ),
     ("window.close", ("<Control>w", gettext_noop("Close"))),
     ("window.close", ("<Control>q", gettext_noop("Close"))),
     (
@@ -71,10 +94,16 @@ const KEYS: [Key; 3] = [
     ),
 ];
 
-const NAMED: [Named; 8] = [
+const NAMED: [Named; 11] = [
+    ("<Control>o", gettext_noop("Add Photos and Videos")),
     ("i", gettext_noop("Mark From Here")),
     ("o", gettext_noop("Up to Here")),
     ("Delete", gettext_noop("Unmark the Chosen Part")),
+    ("Delete", gettext_noop("Remove the Photo or Video")),
+    (
+        "<Alt>Left <Alt>Right",
+        gettext_noop("Move the Photo or Video in the Row"),
+    ),
     ("<Control>z", gettext_noop("Undo")),
     ("<Control><Shift>z", gettext_noop("Redo")),
     ("Escape", gettext_noop("Leave the Tool")),
@@ -104,6 +133,32 @@ enum Input {
     Player(PlayerEvent),
     EngineFailed(String),
     Cut(CutAction),
+
+    /// Ask for files to put into the video.
+    ChooseFiles,
+    Add(Vec<PathBuf>),
+    /// Open this clip, or go this far through it where it is open.
+    ChooseClip(u64, Option<f64>),
+    /// Put this clip where the one at this place is.
+    MoveClip(u64, usize),
+    RemoveClip(u64),
+    MoveOpen {
+        is_after: bool,
+    },
+    RemoveOpen,
+    /// Show the photo for so many seconds.
+    ShowFor(f64),
+    /// Show every photo for as long as this one.
+    ShowAllFor,
+    Fill(Fill),
+    /// The shape of the whole video; that of its only clip without one.
+    Form(Option<Shape>),
+    /// From the parts of one clip to all of them.
+    LeaveParts,
+    /// Time passes for a photo.
+    Tick,
+    /// mpv drew the picture of the clip it was given.
+    Reveal,
 
     Turn {
         is_right: bool,
@@ -149,16 +204,39 @@ enum Input {
     Over,
 }
 
+/// What comes from other threads.
+#[derive(Debug)]
+enum Heard {
+    Search(Search, SearchNews),
+    Read(u64, Result<FileRead, Error>),
+}
+
 struct Editor {
     root: adw::ApplicationWindow,
     parts: Parts,
+    bottom: Bottom,
     screen: Screen,
     picture: Picture,
     marking: Marking,
     side: Side,
     request: Option<EditRequest>,
     /// What the list has.
-    reported: Edits,
+    reported: Option<Edited>,
+    film: Film,
+    /// Names clips; one that was read late is never taken for another.
+    ids: RangeFrom<u64>,
+    files: Files,
+    adding: Option<Adding>,
+    /// Where to start in the clip that mpv loads.
+    start: Start,
+    /// Runs while a photo is open.
+    photo: Option<PhotoClock>,
+    /// The parts of one clip of several are marked.
+    is_marking: bool,
+    /// The shape of the picture that leaves something beside it empty.
+    beside: Option<f64>,
+    /// When what is beside the picture last followed it.
+    beside_at: Option<Instant>,
     /// The marks are those of the video that plays.
     is_loaded: bool,
     is_playing: bool,
@@ -177,16 +255,17 @@ struct Editor {
     settling: OnceTimer,
     resting: OnceTimer,
     closing: OnceTimer,
+    ticking: OnceTimer,
+    revealing: OnceTimer,
     input: relm4::Sender<Input>,
-    /// Takes what a search for pauses tells from its own thread.
-    searched: relm4::Sender<(Search, SearchNews)>,
+    heard: relm4::Sender<Heard>,
 }
 
 impl Component for Editor {
     type Init = ();
     type Input = Input;
     type Output = ();
-    type CommandOutput = (Search, SearchNews);
+    type CommandOutput = Heard;
     type Root = adw::ApplicationWindow;
     type Widgets = ();
 
@@ -221,7 +300,8 @@ impl Component for Editor {
         marking.tray.hide_steps_back();
         let side = Side::new(&input);
         let screen = Screen::new();
-        let parts = layout::build(&root, &screen, &side.root, &marking.tray.root, &input);
+        let bottom = Bottom::new(&marking.tray.root, &input);
+        let parts = layout::build(&root, &screen, &side.root, &bottom, &input);
         bring_up(&root, &screen, &parts, &settings, &input);
         add_actions(&root, &settings, &input);
         follow_keys(&root, &side.root, &settings, &input);
@@ -242,15 +322,30 @@ impl Component for Editor {
             let input = input.clone();
             move |_| _ = input.send(Input::Relayout)
         });
+        let heard = sender.command_sender().clone();
+        let files = Files::new({
+            let heard = heard.clone();
+            move |id, read| _ = heard.send(Heard::Read(id, read))
+        });
         let model = Self {
             root,
             parts,
+            bottom,
             screen,
             picture: Picture::new(&settings),
             marking,
             side,
             request: None,
-            reported: Edits::NONE,
+            reported: None,
+            film: Film::default(),
+            ids: 1..,
+            files,
+            adding: None,
+            start: Start::File(0.0),
+            photo: None,
+            is_marking: false,
+            beside: None,
+            beside_at: None,
             is_loaded: false,
             is_playing: false,
             is_ended: false,
@@ -263,8 +358,10 @@ impl Component for Editor {
             settling: OnceTimer::new(),
             resting: OnceTimer::new(),
             closing: OnceTimer::new(),
+            ticking: OnceTimer::new(),
+            revealing: OnceTimer::new(),
             input,
-            searched: sender.command_sender().clone(),
+            heard,
         };
         ComponentParts { model, widgets: () }
     }
@@ -288,16 +385,31 @@ impl Component for Editor {
                 }
             }
             Input::Relayout => self.fit_tray(),
-            _ if !self.is_loaded => {}
-            Input::Cut(CutAction::Undo) | Input::Undo => self.step_back(CutAction::Undo),
-            Input::Cut(CutAction::Redo) | Input::Redo => self.step_back(CutAction::Redo),
+            _ if self.film.len() == 0 => {}
+            Input::ChooseFiles => self.choose_files(),
+            Input::Add(paths) => self.add(paths),
+            Input::ChooseClip(id, share) => self.choose_clip(id, share),
+            Input::LeaveParts => self.show_parts(false),
+            Input::Tick => self.tick(),
+            Input::Reveal => self.reveal(),
+            Input::Report => self.report(),
+            Input::Cut(CutAction::Undo) | Input::Undo => self.step_back(Film::undo),
+            Input::Cut(CutAction::Redo) | Input::Redo => self.step_back(Film::redo),
             Input::Cut(action) => self.cut(action),
+            message @ (Input::MoveClip(..)
+            | Input::RemoveClip(_)
+            | Input::MoveOpen { .. }
+            | Input::RemoveOpen
+            | Input::ShowFor(_)
+            | Input::ShowAllFor
+            | Input::Fill(_)
+            | Input::Form(_)) => self.arrange(message),
+            _ if !self.is_loaded => {}
             Input::Settled => {
                 if self.take_rows() {
                     self.show_edits();
                 }
             }
-            Input::Report => self.report(),
             Input::Pauses(act) => self.act_on_pauses(act),
             message => {
                 if let Some(mpv) = self.mpv() {
@@ -307,16 +419,16 @@ impl Component for Editor {
         }
     }
 
-    fn update_cmd(
-        &mut self,
-        (search, news): Self::CommandOutput,
-        _: ComponentSender<Self>,
-        _: &Self::Root,
-    ) {
-        if self.pauses.search.hear(search, news) {
-            self.take_pauses_out();
+    fn update_cmd(&mut self, heard: Heard, _: ComponentSender<Self>, _: &Self::Root) {
+        match heard {
+            Heard::Search(search, news) => {
+                if self.pauses.search.hear(search, news) {
+                    self.take_pauses_out();
+                }
+                self.show_pauses();
+            }
+            Heard::Read(id, read) => self.read(id, read),
         }
-        self.show_pauses();
     }
 }
 
@@ -331,36 +443,27 @@ impl Editor {
         request
             .over
             .connect_cancelled_local(move |_| _ = input.send(Input::Over));
-        let is_same = self.request.as_ref().is_some_and(|open| {
-            open.video.path == request.video.path && self.reported == request.video.edits
-        });
+        let is_same = self.request.is_some()
+            && self
+                .reported
+                .as_ref()
+                .is_some_and(|reported| is_same(reported, &request.video));
         if is_same {
             self.request = Some(request);
             return;
         }
         self.finish_changes();
-        self.leave_tool();
-        self.is_loaded = false;
-        self.borderless = None;
-        self.pauses.turn_to(None);
-        self.marking.close();
-        let name = request.video.path.file_name().unwrap_or_default();
-        let name = name.to_string_lossy().into_owned();
-        self.parts.title.set_title(&name);
+        self.put_clip_away();
+        self.films_over();
+        self.film = Film::of(&request.video, self.ids.by_ref());
+        self.reported = None;
         self.parts.title.set_subtitle("");
-        self.side.name(&name, "");
-        self.side.show(&Edits::NONE, None);
-        self.show_steps();
         if let Some(mpv) = self.mpv() {
-            self.picture.clear(&mpv);
-            if let Some(start) = self.screen.start.take() {
-                start();
-            }
             mpv.pause();
-            let path = big_media_engines::url::path_text(&request.video.path);
-            mpv.load_file(&path, TargetSource::Person);
         }
+        self.start = Start::File(request.position);
         self.request = Some(request);
+        self.load_clip();
     }
 
     /// Reflect what happens in mpv.
@@ -371,63 +474,87 @@ impl Editor {
         match event {
             PlayerEvent::FileLoaded(_) => self.loaded(&mpv),
             PlayerEvent::VideoChanged if self.is_loaded => self.video_changed(&mpv),
-            PlayerEvent::DurationChanged(seconds) if self.is_loaded => {
+            PlayerEvent::DurationChanged(seconds) if self.is_loaded && self.photo.is_none() => {
                 self.marking.marks.set_duration(seconds);
-                self.marking.show(mpv.get_position());
-            }
-            PlayerEvent::PositionChanged(position) => {
-                if self.is_ended && !mpv.eof_reached() {
-                    self.is_ended = false;
-                    self.marking.tray.set_paused(!self.is_playing);
+                if self.marking.is_open() {
+                    self.marking.show(mpv.get_position());
                 }
-                self.marking.follow(position, self.is_playing, Some(&mpv));
             }
-            PlayerEvent::Seeked(position) => {
+            // Until the file is there, they are told of the one before it.
+            PlayerEvent::PositionChanged(position) if self.is_loaded => {
+                self.follow_position(position, &mpv);
+            }
+            PlayerEvent::Seeked(position) if self.is_loaded => {
                 self.marking.seek_landed();
-                self.marking.follow(position, self.is_playing, Some(&mpv));
+                self.follow_position(position, &mpv);
+                if self.beside.is_some() {
+                    self.wait_for_picture();
+                }
             }
             PlayerEvent::PauseChanged(is_paused) => {
                 self.is_playing = !is_paused;
-                self.marking.tray.set_paused(is_paused || self.is_ended);
+                self.show_paused();
+                self.tick();
             }
             PlayerEvent::EndFile(reason) => self.ended(reason, &mpv),
             _ => {}
         }
     }
 
+    fn follow_position(&mut self, position: f64, mpv: &MpvBackend) {
+        if self.shows_cards() {
+            self.follow_film(position, mpv);
+        } else {
+            if self.is_ended && !mpv.eof_reached() {
+                self.is_ended = false;
+                self.show_paused();
+            }
+            self.marking.follow(position, self.is_playing, Some(mpv));
+        }
+        self.follow_beside();
+    }
+
+    fn show_paused(&self) {
+        let is_paused = !self.is_playing || self.is_ended;
+        self.marking.tray.set_paused(is_paused);
+        self.bottom.transport.set_paused(is_paused);
+    }
+
     fn loaded(&mut self, mpv: &MpvBackend) {
-        let Some(request) = &self.request else {
+        // One given to mpv twice in a row is told twice.
+        if self.is_loaded {
+            self.begin(mpv);
             return;
-        };
+        }
+        if self.film.len() == 0 {
+            return;
+        }
         self.parts.notice.withdraw(&unplayable_text());
         let duration = mpv.get_duration();
-        let duration = if duration.is_finite() { duration } else { 0.0 };
-        self.marking.marks = Marks::of(request.video.edits.clone(), duration);
-        self.reported = self.marking.marks.edits();
-        self.is_ended = false;
+        let is_known = duration.is_finite() && !self.film.is_photo(self.film.place());
+        let duration = if is_known { duration } else { 0.0 };
+        self.marking.marks = self.film.take_marks(duration);
         self.is_loaded = true;
         if duration > 0.0 {
-            self.side
-                .name(&self.parts.title.title(), &playback_time(duration));
             let tracks = mpv.get_track_list();
-            self.pauses
-                .turn_to(SoundSource::playing(&request.video.path, &tracks));
-            self.marking.open(&request.video.path, Some(mpv));
-            self.marking.tray.set_paused(!self.is_playing);
-            self.marking.tray.measure_names();
-            self.marking.show(0.0);
-            if request.position > 0.0 {
-                self.marking.seek(request.position.min(duration), Some(mpv));
-            }
+            let sound = SoundSource::playing(&self.film.open().path, &tracks);
+            self.pauses.turn_to(sound);
         }
+        self.show_film();
+        self.begin(mpv);
         self.video_changed(mpv);
+        self.show_steps();
     }
 
     fn ended(&mut self, reason: EndReason, mpv: &MpvBackend) {
-        if mpv.eof_reached() {
-            self.is_ended = true;
-            self.marking.end_playback(mpv.get_position(), Some(mpv));
-            self.marking.tray.set_paused(true);
+        if self.is_loaded && mpv.eof_reached() {
+            if self.shows_cards() {
+                self.clip_over();
+            } else {
+                self.is_ended = true;
+                self.marking.end_playback(mpv.get_position(), Some(mpv));
+                self.show_paused();
+            }
         }
         match reason {
             EndReason::Error => self.parts.notice.show(&unplayable_text()),
@@ -453,6 +580,9 @@ impl Editor {
 
     /// Mark parts, or play.
     fn cut(&mut self, action: CutAction) {
+        if self.shows_cards() && self.cut_film(&action) || !self.is_loaded {
+            return;
+        }
         let mpv = self.mpv();
         let mpv = mpv.as_deref();
         match action {
@@ -476,6 +606,8 @@ impl Editor {
                     if !is_dragging {
                         self.fit_tray();
                     }
+                } else if self.is_marking && self.side.open().is_none() {
+                    self.show_parts(false);
                 } else {
                     self.leave_tool();
                     self.show_edits();
@@ -489,16 +621,19 @@ impl Editor {
         self.marking.tray.fit(self.marking.doing, height);
     }
 
-    /// Undo a step, or do it again.
-    fn step_back(&mut self, action: CutAction) {
-        let Some(mpv) = self.mpv() else {
-            return;
-        };
-        self.take_rows();
-        if let Some(position) = self.marking.change(action, Some(&mpv)) {
-            self.marking.show(position);
+    /// Undo a step, or do it again, as `step` does.
+    fn step_back(&mut self, step: fn(&mut Film, &mut Marks) -> Option<usize>) {
+        self.finish_rows();
+        if let Some(place) = step(&mut self.film, &mut self.marking.marks) {
+            self.turn_to(place, Start::Left(0.0));
+        } else if let Some(mpv) = self.mpv().filter(|_| self.is_loaded) {
+            if self.marking.is_open() {
+                self.marking
+                    .show(self.marking.heading_to(mpv.get_position()));
+            }
+            self.show_other_edits(&mpv);
         }
-        self.show_other_edits(&mpv);
+        self.arranged();
     }
 
     /// Show edits that the open tool did not make.
@@ -521,7 +656,8 @@ impl Editor {
             mpv,
             transform: &self.picture.transform,
             edits: &self.marking.marks.edits(),
-            still: video_still(self.screen.stack.overlay()),
+            still: video_still(self.screen.stack.overlay(), TILE_STILL),
+            is_photo: self.photo.is_some(),
         };
         self.side.use_tool(tool, &shown);
     }
@@ -567,7 +703,13 @@ impl Editor {
             }),
             Input::Clear => {
                 marks.clear();
-                self.marking.show(mpv.get_position());
+                if !self.is_film() {
+                    self.film.set_shape(None, &mut self.marking.marks);
+                }
+                if self.marking.is_open() {
+                    self.marking.show(mpv.get_position());
+                }
+                self.show_film();
                 self.show_other_edits(mpv);
                 return;
             }
@@ -641,11 +783,12 @@ impl Editor {
     }
 
     fn find_borders(&mut self) {
-        let (Some(request), Some(pane)) = (&self.request, self.side.crop_pane()) else {
+        let Some(pane) = self.side.crop_pane() else {
             return;
         };
         pane.tell_borders(&i18n("Looking for them…"), true);
-        let (path, cancel) = (request.video.path.clone(), Arc::new(Cancel::default()));
+        let path = self.film.open().path.clone();
+        let cancel = Arc::new(Cancel::default());
         self.looking = Some(Arc::clone(&cancel));
         let input = self.input.clone();
         spawn_blocking_result(
@@ -705,13 +848,13 @@ impl Editor {
             return;
         };
         let seconds = Some(self.marking.marks.duration());
-        let searched = self.searched.clone();
+        let heard = self.heard.clone();
         self.pauses.search.find(
             sound.path.clone(),
             format!("a:{}", sound.track),
             seconds.filter(|seconds| *seconds > 0.0),
             self.pauses.sensitivity,
-            move |search, news| _ = searched.send((search, news)),
+            move |search, news| _ = heard.send(Heard::Search(search, news)),
         );
     }
 
@@ -730,8 +873,10 @@ impl Editor {
 
     /// Show marks that the tray did not make.
     fn show_marks(&mut self) {
-        let position = self.mpv().map_or(0.0, |mpv| mpv.get_position());
-        self.marking.show(position);
+        if self.marking.is_open() {
+            let position = self.mpv().map_or(0.0, |mpv| mpv.get_position());
+            self.marking.show(position);
+        }
         self.show_steps();
         self.fit_tray();
     }
@@ -784,7 +929,7 @@ impl Editor {
         if let Some(seen) = seen {
             let inside = seen.shown(edits.crop);
             let around = if is_cropping { seen.whole() } else { inside };
-            self.parts.picture.set_ratio(seen.ratio(around) as f32);
+            self.place_picture(seen.ratio(around), is_cropping, &mpv);
             if let Some(pane) = self.side.crop_pane() {
                 self.parts.crop_frame.show(seen, inside, self.ratio);
                 pane.show(seen, inside, self.ratio);
@@ -794,52 +939,68 @@ impl Editor {
     }
 
     /// Whether there are steps to go back or forth and a video left to convert.
-    fn show_steps(&self) {
+    fn show_steps(&mut self) {
         let marks = &self.marking.marks;
-        let parts = &self.parts;
-        parts.undo.set_sensitive(self.is_loaded && marks.can_undo());
-        parts.redo.set_sensitive(self.is_loaded && marks.can_redo());
-        parts
-            .finish
-            .set_sensitive(!self.is_loaded || !marks.leave_nothing());
+        self.film.notice(marks);
+        let is_whole = (0..self.film.len()).all(|place| !self.film.leaves_nothing(place, marks));
+        self.parts.undo.set_sensitive(self.film.can_undo());
+        self.parts.redo.set_sensitive(self.film.can_redo());
+        self.parts.finish.set_sensitive(is_whole);
         self.show_pauses();
-        if self.is_loaded {
-            let input = self.input.clone();
-            self.resting
-                .arm(RESTED, move || _ = input.send(Input::Report));
-        }
+        let input = self.input.clone();
+        self.resting
+            .arm(RESTED, move || _ = input.send(Input::Report));
     }
 
     /// Tell the list what changed. Marks that leave no video wait until they
-    /// leave one.
+    /// leave one, and files until they were read.
     fn report(&mut self) {
         self.resting.cancel();
-        if self.marking.marks.leave_nothing() {
+        if self.film.len() == 0 {
             return;
         }
-        let edits = self.marking.marks.edits();
-        if edits != self.reported
-            && let Some(request) = &self.request
-        {
-            (request.changed)(Edited {
-                edits: edits.clone(),
-                ..request.video.clone()
-            });
-            self.reported = edits;
+        if self.shows_cards() {
+            self.show_film();
         }
-        let told = if self.reported == Edits::NONE {
-            String::new()
-        } else {
+        let Some(video) = self.film.edited(&self.marking.marks) else {
+            return;
+        };
+        let reported = self.reported.as_ref();
+        let is_new = reported.is_none_or(|reported| !is_same(reported, &video));
+        let has_steps = self.film.can_undo() || self.film.can_redo();
+        if let Some(request) = self.request.as_ref().filter(|_| is_new && has_steps) {
+            (request.changed)(video.clone());
+        }
+        self.reported = Some(video);
+        self.show_saved();
+    }
+
+    /// Say that the list has the changes, unless files are being read.
+    fn show_saved(&self) {
+        let is_changed = self
+            .reported
+            .as_ref()
+            .is_some_and(|video| video.edits != Edits::NONE || video.joined.is_some());
+        let told = if self.adding.is_some() {
+            i18n("Reading the files added…")
+        } else if is_changed {
             i18n("Changes saved")
+        } else {
+            String::new()
         };
         self.parts.title.set_subtitle(&told);
     }
 
-    fn finish_changes(&mut self) {
+    /// Take what the rows of a tool changed last.
+    fn finish_rows(&mut self) {
         if self.is_loaded {
             self.take_rows();
-            self.report();
         }
+    }
+
+    fn finish_changes(&mut self) {
+        self.finish_rows();
+        self.report();
     }
 
     fn close(&mut self) {
@@ -869,6 +1030,10 @@ impl Editor {
         }
         close_after_writes(&self.root);
     }
+}
+
+fn is_same(video: &Edited, other: &Edited) -> bool {
+    video.path == other.path && video.edits == other.edits && video.joined == other.joined
 }
 
 /// Have mpv come up on `screen` once `root` is realized, and go with it.
@@ -905,6 +1070,7 @@ fn bring_up(
                 mpv.set_save_position(false);
                 mpv.set_sub_visibility(false);
                 mpv.hold_at_end(true);
+                mpv.hold_images();
                 mpv.follow_changes();
             }),
             failed: Box::new(move |message| _ = failed.send(Input::EngineFailed(message))),
@@ -919,11 +1085,17 @@ fn bring_up(
 }
 
 fn add_actions(root: &adw::ApplicationWindow, settings: &Settings, input: &relm4::Sender<Input>) {
-    let (settings, input) = (settings.clone(), input.clone());
+    let settings = settings.clone();
+    let act = |name: &str, message: fn() -> Input| {
+        let input = input.clone();
+        gio::ActionEntry::builder(name)
+            .activate(move |_: &adw::ApplicationWindow, _, _| _ = input.send(message()))
+            .build()
+    };
     root.add_action_entries([
-        gio::ActionEntry::builder("clear")
-            .activate(move |_: &adw::ApplicationWindow, _, _| _ = input.send(Input::Clear))
-            .build(),
+        act("add", || Input::ChooseFiles),
+        act("clear", || Input::Clear),
+        act("clear-clip", || Input::Clear),
         gio::ActionEntry::builder("show-shortcuts")
             .activate(move |root: &adw::ApplicationWindow, _, _| {
                 let playback =
@@ -959,7 +1131,8 @@ fn follow_keys(
             let is_in_tools = side
                 .upgrade()
                 .is_some_and(|side| focus.is_some_and(|focus| focus.is_ancestor(&side)));
-            let message = cutting_action(key, state).map(Input::Cut).or_else(|| {
+            let message = cutting_action(key, state).map(Input::Cut);
+            let message = message.or_else(|| moving(key, state)).or_else(|| {
                 let is_free = arrow_direction(key).is_none() || !is_in_tools;
                 let action = shortcuts.action_for(key, state).filter(|_| is_free)?;
                 playback_action(&action).map(Input::Cut)
@@ -990,6 +1163,20 @@ fn follow_keys(
         });
         content.add_controller(focused);
     }
+}
+
+/// Alt with an arrow moves the open photo or video that way in the row.
+fn moving(key: gdk::Key, state: gdk::ModifierType) -> Option<Input> {
+    let is_right = match key {
+        gdk::Key::Right | gdk::Key::KP_Right => true,
+        gdk::Key::Left | gdk::Key::KP_Left => false,
+        _ => return None,
+    };
+    let is_mirrored = gtk::Widget::default_direction() == gtk::TextDirection::Rtl;
+    let is_alone = state & gtk::accelerator_get_default_mod_mask() == gdk::ModifierType::ALT_MASK;
+    is_alone.then_some(Input::MoveOpen {
+        is_after: is_right != is_mirrored,
+    })
 }
 
 /// What has the focus in the window of `keys`.
@@ -1054,26 +1241,27 @@ mod tests {
 
     /// The editor of the video at `path`, once its picture is there, what the
     /// list took of its changes and what ends them.
-    fn edit(path: PathBuf) -> (Controller<Editor>, Rc<RefCell<Edits>>, gio::Cancellable) {
+    fn edit(path: PathBuf) -> (Controller<Editor>, Rc<RefCell<Edited>>, gio::Cancellable) {
         // mpv needs the C locale of the test.
         gtk::disable_setlocale();
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         big_media_runtime::app::register_resource_bytes(crate::resources::VIDEO_PLAYER_SHELL);
-        let taken = Rc::new(RefCell::new(Edits::NONE));
+        let video = Edited {
+            path,
+            edits: Edits::NONE,
+            joined: None,
+            sources: Vec::new(),
+        };
+        let taken = Rc::new(RefCell::new(video.clone()));
         let over = gio::Cancellable::new();
         let window: Controller<Editor> = Editor::builder().launch(()).detach();
         window.emit(Input::Open(Box::new(EditRequest {
-            video: Edited {
-                path,
-                edits: Edits::NONE,
-                joined: None,
-                sources: Vec::new(),
-            },
+            video,
             position: 0.0,
             changed: Box::new({
                 let taken = Rc::clone(&taken);
-                move |changed| _ = taken.replace(changed.edits)
+                move |changed| _ = taken.replace(changed)
             }),
             closed: Box::new(|| {}),
             over: over.clone(),
@@ -1102,7 +1290,7 @@ mod tests {
         let path = folder.path().join("words.mkv");
         speech(&path);
         let (window, taken, over) = edit(path);
-        let cuts = || taken.borrow().cuts.clone();
+        let cuts = || taken.borrow().edits.cuts.clone();
         window.emit(Input::Use(Tool::Pauses));
         window.emit(Input::Pauses(PauseAct::Find));
         wait("pause", || cuts().len() == 2);
@@ -1146,7 +1334,7 @@ mod tests {
         wait("seek", || (mpv.get_position() - 1.0).abs() < 0.05);
 
         window.emit(Input::Turn { is_right: true });
-        wait("turn", || taken.borrow().turn == Turn::Right);
+        wait("turn", || taken.borrow().edits.turn == Turn::Right);
         window.emit(Input::Use(Tool::Crop));
         window.emit(Input::FindBorders);
         let inside = Some(Crop {
@@ -1155,7 +1343,7 @@ mod tests {
             width: 320,
             height: 160,
         });
-        wait("borders", || taken.borrow().crop == inside);
+        wait("borders", || taken.borrow().edits.crop == inside);
         window.emit(Input::Use(Tool::Colors));
         window.emit(Input::Report);
         wait("tool", || {
@@ -1166,17 +1354,97 @@ mod tests {
                 .is_some_and(|open| open.tool == Tool::Colors)
         });
         mpv.set_contrast(20);
-        wait("contrast", || taken.borrow().look.contrast == 20);
-        assert_eq!(taken.borrow().crop, inside);
+        wait("contrast", || taken.borrow().edits.look.contrast == 20);
+        assert_eq!(taken.borrow().edits.crop, inside);
         for _ in 0..3 {
             window.emit(Input::Undo);
         }
-        wait("undoing", || *taken.borrow() == Edits::NONE);
+        wait("undoing", || taken.borrow().edits == Edits::NONE);
         wait("video as it came", || mpv.get_contrast() == 0);
         window.emit(Input::Clear);
         window.emit(Input::Redo);
-        wait("redoing", || taken.borrow().turn == Turn::Right);
+        wait("redoing", || taken.borrow().edits.turn == Turn::Right);
 
+        goes_with_all_it_has(window, &over, mpv);
+    }
+
+    /// Files of a camera come in the order they were made, play as one video and
+    /// leave in one step.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn several_files_become_one_video() {
+        let folder = tempfile::tempdir().expect("folder");
+        let named = |name: &str| folder.path().join(name);
+        let (first, later) = (named("first.mkv"), named("VID_20240102_101010.mkv"));
+        let photo = named("IMG_20240103_101010.png");
+        video(&first);
+        video(&later);
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i"])
+            .args(["color=c=red:s=90x160", "-frames:v", "1"])
+            .arg(&photo)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+        let (window, taken, over) = edit(first);
+        let mpv = window.model().mpv().expect("mpv");
+        let then = || -> Vec<PathBuf> {
+            let taken = taken.borrow();
+            let joined = taken.joined.iter().flat_map(|joined| &joined.then);
+            joined.map(|clip| clip.path.clone()).collect()
+        };
+        let is_at = |place: usize| {
+            let model = window.model();
+            model.is_loaded && model.film.place() == place
+        };
+
+        window.emit(Input::Add(vec![
+            photo.clone(),
+            later.clone(),
+            named("none"),
+        ]));
+        wait("files", || then() == [later.clone(), photo.clone()]);
+        assert_eq!(taken.borrow().sources.len(), 3);
+        assert!(window.model().shows_cards());
+
+        window.emit(Input::Cut(CutAction::SeekBy(1.7)));
+        window.emit(Input::Cut(CutAction::TogglePlay));
+        wait("second clip", || is_at(1));
+        wait("its picture", || !window.model().parts.cover.is_visible());
+        window.emit(Input::Cut(CutAction::SeekBy(1.7)));
+        wait("photo", || is_at(2));
+        assert!(window.model().is_playing);
+        wait("sides of the photo", || {
+            window.model().parts.beside.is_drawn()
+        });
+        window.emit(Input::ShowFor(3.0));
+        window.emit(Input::Cut(CutAction::SeekBy(2.8)));
+        wait("last end", || window.model().is_ended);
+        window.emit(Input::Cut(CutAction::TogglePlay));
+        wait("beginning", || is_at(0) && !mpv.is_paused());
+
+        let id = window.model().film.clip(2).id;
+        window.emit(Input::MoveClip(id, 0));
+        wait("photo first", || taken.borrow().path == photo);
+        assert_eq!(taken.borrow().edits.cuts[0].stop, 3.0);
+        window.emit(Input::ChooseClip(id, None));
+        wait("photo", || is_at(0));
+        window.emit(Input::Cut(CutAction::Unmark));
+        wait("photo gone", || then() == [later.clone()]);
+        for _ in 0..4 {
+            window.emit(Input::Undo);
+        }
+        wait("one video", || taken.borrow().joined.is_none());
+        wait("its tray", || window.model().marking.is_open());
+        goes_with_all_it_has(window, &over, mpv);
+    }
+
+    /// The list takes no more, and every widget of the window goes.
+    fn goes_with_all_it_has(
+        window: Controller<Editor>,
+        over: &gio::Cancellable,
+        mpv: Arc<MpvBackend>,
+    ) {
         let root = window.widget().clone();
         let widgets: Vec<_> = std::iter::once(root.clone().upcast())
             .chain(descendants(&root))

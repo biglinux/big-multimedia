@@ -59,6 +59,21 @@ impl Marking {
         self.tray.closer.set_source(Some(file), sound);
     }
 
+    /// Whether the tray shows a video.
+    pub(in crate::video::ui) fn is_open(&self) -> bool {
+        self.tray.root.get_visible()
+    }
+
+    /// Whether playback is on its way to another place.
+    pub(in crate::video::ui) fn is_seeking(&self) -> bool {
+        self.seeking_to.is_some()
+    }
+
+    /// Where playback is on its way to, or `position`, where it is.
+    pub(in crate::video::ui) fn heading_to(&self, position: f64) -> f64 {
+        self.seeking_to.unwrap_or(position)
+    }
+
     /// Hide the tray and free its pictures.
     pub(in crate::video::ui) fn close(&mut self) {
         self.rest();
@@ -350,7 +365,7 @@ impl Marking {
 
     /// Look again when playback should be at the end of a piece, `seconds`
     /// from here, if that comes before mpv tells its position.
-    fn wait_for_piece_end(&self, seconds: f64) {
+    pub(in crate::video::ui) fn wait_for_piece_end(&self, seconds: f64) {
         if (0.0..NEAR).contains(&seconds) {
             let act = Rc::clone(&self.act);
             glib::timeout_add_local_once(Duration::from_secs_f64(seconds), move || {

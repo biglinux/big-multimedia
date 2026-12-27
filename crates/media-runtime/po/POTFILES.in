@@ -71,6 +71,7 @@ crates/big-video-converter/src/app.rs
 crates/big-video-converter/src/controls.rs
 crates/big-video-converter/src/conversion_details.rs
 crates/big-video-converter/src/done.rs
+crates/big-video-converter/src/edits.rs
 crates/big-video-converter/src/exchange.rs
 crates/big-video-converter/src/layout.rs
 crates/big-video-converter/src/names.rs
@@ -100,10 +101,16 @@ crates/big-video-player/src/video/keybindings.rs
 crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 crates/big-video-player/src/video/ui/editor.rs
+crates/big-video-player/src/video/ui/editor/bottom.rs
+crates/big-video-player/src/video/ui/editor/cards.rs
+crates/big-video-player/src/video/ui/editor/clip_pane.rs
+crates/big-video-player/src/video/ui/editor/clips.rs
 crates/big-video-player/src/video/ui/editor/crop_pane.rs
 crates/big-video-player/src/video/ui/editor/layout.rs
 crates/big-video-player/src/video/ui/editor/pauses.rs
+crates/big-video-player/src/video/ui/editor/shapes.rs
 crates/big-video-player/src/video/ui/editor/side.rs
+crates/big-video-player/src/video/ui/editor/transport.rs
 crates/big-video-player/src/video/ui/filters/groups_shader.rs
 crates/big-video-player/src/video/ui/filters/groups_vf.rs
 crates/big-video-player/src/video/ui/iptv/channel_list.rs

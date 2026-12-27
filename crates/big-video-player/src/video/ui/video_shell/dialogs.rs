@@ -15,10 +15,18 @@ use big_relm4_components::layout::{
 /// yt-dlp's `ytdl-format` for the best picture and sound a page has.
 const BEST_QUALITY: &str = "bestvideo*+bestaudio/best";
 
-/// The playing video as a paintable that follows each frame: the first
-/// video layer shown over the overlay's background, or the picture inside
-/// the offload backend's `GraphicsOffload`, drawn without its subsurface.
-pub(in crate::video::ui) fn video_paintable(overlay: &gtk::Overlay) -> Option<gtk::gdk::Paintable> {
+/// The width of a still for the tiles of styles and looks on a scale-2 screen.
+pub(in crate::video::ui) const TILE_STILL: f64 = 480.0;
+
+/// The playing video as a paintable that follows each frame.
+fn video_paintable(overlay: &gtk::Overlay) -> Option<gtk::gdk::Paintable> {
+    video_surface(overlay).map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast())
+}
+
+/// What draws the video: the first video layer shown over the overlay's
+/// background, or the picture inside the offload backend's `GraphicsOffload`,
+/// without its subsurface.
+fn video_surface(overlay: &gtk::Overlay) -> Option<gtk::Widget> {
     big_gtk_kit::widget_tree::children(overlay)
         .filter(gtk::prelude::WidgetExt::is_visible)
         .find_map(|layer| {
@@ -29,16 +37,29 @@ pub(in crate::video::ui) fn video_paintable(overlay: &gtk::Overlay) -> Option<gt
                 .find_map(|widget| widget.downcast::<gtk::GraphicsOffload>().ok())
                 .and_then(|offload| offload.child())
         })
-        .map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast())
+}
+
+/// What the video shows now. Drawn for this: what the surface drew last is gone
+/// as soon as a new picture waits to be drawn.
+pub(in crate::video::ui) fn video_frame(overlay: &gtk::Overlay) -> Option<gtk::gdk::Paintable> {
+    let surface = video_surface(overlay)?;
+    let parent = surface.parent()?;
+    let bounds = surface.compute_bounds(&parent)?;
+    let snapshot = gtk::Snapshot::new();
+    snapshot.translate(&gtk::graphene::Point::new(-bounds.x(), -bounds.y()));
+    parent.snapshot_child(&surface, &snapshot);
+    let size = gtk::graphene::Size::new(bounds.width(), bounds.height());
+    snapshot.to_paintable(Some(&size))
 }
 
 /// A still of the playing video, rendered now into a texture of its own:
 /// a snapshot that only refers to the offload backend's frame drew black
-/// when taken while the video played.
-pub(in crate::video::ui) fn video_still(overlay: &gtk::Overlay) -> Option<gtk::gdk::Paintable> {
-    // Wide enough for the style and look tiles on a scale-2 screen.
-    const STILL_WIDTH: f64 = 480.0;
-    let video = video_paintable(overlay)?;
+/// when taken while the video played. No wider than `most` pixels.
+pub(in crate::video::ui) fn video_still(
+    overlay: &gtk::Overlay,
+    most: f64,
+) -> Option<gtk::gdk::Paintable> {
+    let video = video_frame(overlay)?;
     let (width, height) = (
         f64::from(video.intrinsic_width()),
         f64::from(video.intrinsic_height()),
@@ -46,7 +67,7 @@ pub(in crate::video::ui) fn video_still(overlay: &gtk::Overlay) -> Option<gtk::g
     if width <= 0.0 || height <= 0.0 {
         return None;
     }
-    let scale = (STILL_WIDTH / width).min(1.0);
+    let scale = (most / width).min(1.0);
     let snapshot = gtk::Snapshot::new();
     video.snapshot(&snapshot, width * scale, height * scale);
     let frame = snapshot.to_node()?;
@@ -73,7 +94,7 @@ impl VideoShell {
             &mpv,
             &self.settings,
             video_paintable(&self.main_overlay),
-            video_still(&self.main_overlay),
+            video_still(&self.main_overlay, TILE_STILL),
             page,
             Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
         );

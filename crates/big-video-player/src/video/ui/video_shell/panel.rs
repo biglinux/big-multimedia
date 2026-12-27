@@ -510,7 +510,7 @@ impl VideoShell {
             }
             (PanelPage::Picture, Some(mpv)) => media_adjust::build_picture_section(
                 mpv,
-                super::dialogs::video_still(&self.main_overlay),
+                super::dialogs::video_still(&self.main_overlay, super::dialogs::TILE_STILL),
             ),
             (PanelPage::Framing, Some(mpv)) => {
                 media_adjust::build_framing_section(mpv, &self.video_transform)

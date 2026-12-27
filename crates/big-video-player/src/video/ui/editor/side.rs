@@ -13,13 +13,15 @@ use big_media_runtime::audio_effects::{
 };
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 use big_relm4_components::input::spin_row;
-use big_video_converter::Edits;
+use big_video_converter::{Edits, Shape};
 use gtk::gdk;
 
 use super::Input;
+use super::clip_pane::{ClipPane, ClipShown};
 use super::crop::Seen;
 use super::crop_pane::CropPane;
 use super::pauses::Finder;
+use super::shapes::ShapeButton;
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::video::ui::filters::convertible_groups;
@@ -98,6 +100,11 @@ pub(super) struct Side {
     tools: gtk::ListBox,
     mirror: (adw::SwitchRow, gtk::glib::SignalHandlerId),
     rows: [(Tool, adw::ActionRow); 5],
+    /// The shape of a video that is alone.
+    shape: (adw::ActionRow, ShapeButton),
+    /// Tells of the marks, where the strip for them is in sight.
+    hint: gtk::Label,
+    clip: ClipPane,
     open: Option<OpenTool>,
     input: relm4::Sender<Input>,
 }
@@ -120,6 +127,7 @@ pub(super) struct Shown<'video> {
     pub(super) edits: &'video Edits,
     /// The picture as it is now, for the looks to be shown on.
     pub(super) still: Option<gdk::Paintable>,
+    pub(super) is_photo: bool,
 }
 
 impl Side {
@@ -161,6 +169,18 @@ impl Side {
             tools.append(&row);
             (tool, row)
         });
+        let shape_button = ShapeButton::new(true, input);
+        let shape = adw::ActionRow::builder()
+            .title(i18n("Shape of the Video"))
+            .activatable_widget(&shape_button.root)
+            .build();
+        shape.add_suffix(&shape_button.root);
+        let whole = boxed_list(&[shape.upcast_ref()]);
+        shape
+            .bind_property("visible", &whole, "visible")
+            .sync_create()
+            .build();
+        let clip = ClipPane::new(input);
         let hint = gtk::Label::builder()
             .label(i18n(
                 "Under the picture you mark the parts that stay or that leave.",
@@ -169,12 +189,19 @@ impl Side {
             .wrap(true)
             .css_classes(["dimmed"])
             .build();
-        let content = column(&[tools.upcast_ref(), hint.upcast_ref()]);
+        let content = column(&[
+            clip.root.upcast_ref(),
+            tools.upcast_ref(),
+            whole.upcast_ref(),
+            hint.upcast_ref(),
+        ]);
         let (head, title, length) = heads("", "");
         let root = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::SlideLeftRight)
             .build();
-        root.add_named(&page(&head, &content, &[]), Some(LIST));
+        let list = page(&head, &content, &[]);
+        list.append(&clip.foot);
+        root.add_named(&list, Some(LIST));
         Self {
             root,
             title,
@@ -182,6 +209,9 @@ impl Side {
             tools,
             mirror: (mirror, mirrored),
             rows,
+            shape: (shape, shape_button),
+            hint,
+            clip,
             open: None,
             input: input.clone(),
         }
@@ -191,6 +221,21 @@ impl Side {
     pub(super) fn name(&self, title: &str, length: &str) {
         self.title.set_label(title);
         self.length.set_label(length);
+    }
+
+    /// Offer what can be done with `clip`, one of several where `is_film`, in a
+    /// video of this `shape`.
+    pub(super) fn show_clip(&self, clip: &ClipShown, is_film: bool, shape: Option<Shape>) {
+        self.clip.show(clip);
+        let (row, button) = &self.shape;
+        row.set_visible(!is_film);
+        row.set_sensitive(clip.is_known);
+        button.show(shape);
+        self.hint.set_visible(!is_film);
+        let is_photo = clip.seconds.is_some();
+        for (tool, row) in &self.rows {
+            row.set_visible(!is_photo || !matches!(tool, Tool::Sound | Tool::Pauses));
+        }
     }
 
     /// Say what is changed.
@@ -259,7 +304,9 @@ impl Side {
             Tool::Effects => {
                 let groups = convertible_groups(shown.mpv);
                 let content = column(&groups.each_ref().map(Cast::upcast_ref));
-                content.append(&steady_group(shown.edits, &self.input));
+                if !shown.is_photo {
+                    content.append(&steady_group(shown.edits, &self.input));
+                }
                 content
             }
             Tool::Sound => {
@@ -460,6 +507,17 @@ fn heads(title: &str, line: &str) -> (gtk::Box, gtk::Label, gtk::Label) {
     (head, title, line)
 }
 
+/// Holds buttons under what scrolls.
+pub(super) fn foot_box() -> gtk::Box {
+    gtk::Box::builder()
+        .spacing(8)
+        .margin_start(12)
+        .margin_end(12)
+        .margin_top(8)
+        .margin_bottom(12)
+        .build()
+}
+
 /// `head` and `foot` stay in sight while `content` scrolls between them.
 fn page(head: &gtk::Box, content: &gtk::Box, foot: &[gtk::Widget]) -> gtk::Box {
     let page = gtk::Box::builder()
@@ -479,14 +537,8 @@ fn page(head: &gtk::Box, content: &gtk::Box, foot: &[gtk::Widget]) -> gtk::Box {
     page.append(head);
     page.append(&scrolled);
     if !foot.is_empty() {
-        let buttons = gtk::Box::builder()
-            .spacing(8)
-            .homogeneous(true)
-            .margin_start(12)
-            .margin_end(12)
-            .margin_top(8)
-            .margin_bottom(12)
-            .build();
+        let buttons = foot_box();
+        buttons.set_homogeneous(true);
         for button in foot {
             buttons.append(button);
         }

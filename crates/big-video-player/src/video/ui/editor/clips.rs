@@ -1,0 +1,666 @@
+//! The editor's part for a video made of several files: opening one after the
+//! other, watching them as one, and putting them in order.
+
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+
+use adw::prelude::*;
+use big_converter_ui::tell;
+use big_gtk_kit::file_dialog::{FileRequest, local_paths, present_multiple};
+use big_media_convert::{Error, Fill};
+use big_media_engines::media_files::{IMAGE_EXTENSIONS, VIDEO_EXTENSIONS};
+use big_media_widgets::time::playback_time;
+use big_video_converter::{Edits, Shape, title};
+
+use super::cards::CardView;
+use super::clip_pane::ClipShown;
+use super::files::FileRead;
+use super::film::Clip;
+use super::photo_clock::PhotoClock;
+use super::{Editor, Input};
+use crate::i18n::i18n;
+use crate::player::mpv_backend::{MpvBackend, TargetSource};
+use crate::video::ui::video_shell::cutting::CutAction;
+use crate::video::ui::video_shell::cutting::marks::{GoOn, Marks};
+use crate::video::ui::video_shell::dialogs::video_still;
+use crate::video::ui::video_shell::playback::toggle_play;
+
+/// How often a photo's time is told: as often as mpv tells that of a video.
+const TOLD: Duration = Duration::from_millis(100);
+/// mpv draws a picture this long after it was told of it.
+const DRAWN: Duration = Duration::from_millis(80);
+/// How often what is beside the picture follows it.
+const FOLLOWED: Duration = Duration::from_millis(250);
+/// Files named in one message.
+const MOST_NAMED: usize = 5;
+
+/// Where to start in a clip.
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Start {
+    /// At this second of its file.
+    File(f64),
+    /// At this second of what its marks leave of it.
+    Left(f64),
+}
+
+/// Files that join the video together once all of them were read.
+#[derive(Debug, Default)]
+pub(super) struct Adding {
+    clips: Vec<u64>,
+    waiting: usize,
+    refused: Vec<(String, String)>,
+}
+
+impl Editor {
+    /// Whether it is made of more than one video.
+    pub(super) fn is_film(&self) -> bool {
+        self.film.len() > 1 || self.film.is_photo(0)
+    }
+
+    /// The row of clips is under the picture, which shows the whole video.
+    pub(super) fn shows_cards(&self) -> bool {
+        self.is_film() && !self.is_marking
+    }
+
+    /// Open the clip at `place`. Playback goes on there if it was going on.
+    pub(super) fn turn_to(&mut self, place: usize, start: Start) {
+        self.finish_rows();
+        if self.is_loaded {
+            self.cover_picture();
+        }
+        self.put_clip_away();
+        self.film.turn_to(place, &mut self.marking.marks);
+        self.start = start;
+        self.is_marking &= !self.film.is_photo(place);
+        self.load_clip();
+    }
+
+    /// Be done with what is open: nothing of it can change from here on.
+    pub(super) fn put_clip_away(&mut self) {
+        self.leave_tool();
+        self.is_loaded = false;
+        self.is_ended = false;
+        self.borderless = None;
+        self.photo = None;
+        self.ticking.cancel();
+        self.revealing.cancel();
+        self.pauses.turn_to(None);
+        self.marking.close();
+    }
+
+    /// Forget all that is of the video shown until now.
+    pub(super) fn films_over(&mut self) {
+        self.files.clear();
+        self.adding = None;
+        self.is_marking = false;
+        self.beside = None;
+        self.parts.beside.show(None);
+        self.marking.marks = Marks::default();
+        self.uncover_picture();
+    }
+
+    /// Have mpv load the open clip.
+    pub(super) fn load_clip(&mut self) {
+        self.side.show(&Edits::NONE, None);
+        if let Some(mpv) = self.mpv() {
+            self.picture.clear(&mpv);
+            if let Some(start) = self.screen.start.take() {
+                start();
+            }
+            let path = big_media_engines::url::path_text(&self.film.open().path);
+            mpv.load_file(&path, TargetSource::Person);
+        }
+        self.show_paused();
+        self.show_film();
+        self.show_steps();
+    }
+
+    /// Keep the last picture in sight while the next one comes up.
+    fn cover_picture(&self) {
+        let stage = self.screen.stack.overlay();
+        let width = f64::from(stage.width() * stage.scale_factor());
+        let still = video_still(stage, width);
+        self.parts.cover.set_visible(still.is_some());
+        self.parts.cover.set_paintable(still.as_ref());
+    }
+
+    fn uncover_picture(&self) {
+        self.parts.cover.set_visible(false);
+        self.parts.cover.set_paintable(gtk::gdk::Paintable::NONE);
+    }
+
+    /// Put the picture, `ratio` times as wide as high, into the shape of the
+    /// video, or see all of it while it `is_cropping`.
+    pub(super) fn place_picture(&mut self, ratio: f64, is_cropping: bool, mpv: &MpvBackend) {
+        let (marks, place) = (&self.marking.marks, self.film.place());
+        let shape = self.film.shape(marks).filter(|_| !is_cropping);
+        let is_whole = self.film.fill(place) == Fill::Whole && self.film.has_sides(place, marks);
+        self.beside = shape.is_some_and(|_| is_whole).then_some(ratio);
+        let is_covering = shape.is_some() && !is_whole;
+        mpv.set_panscan(if is_covering { 1.0 } else { 0.0 });
+        let stage = shape.map(|shape| {
+            let (width, height) = shape.size(1080);
+            f64::from(width) / f64::from(height)
+        });
+        self.parts.picture.set_ratio(stage.unwrap_or(ratio) as f32);
+        self.wait_for_picture();
+    }
+
+    /// Show the picture again, and what is beside it, once mpv drew it.
+    pub(super) fn wait_for_picture(&self) {
+        let input = self.input.clone();
+        self.revealing
+            .arm(DRAWN, move || _ = input.send(Input::Reveal));
+    }
+
+    pub(super) fn reveal(&mut self) {
+        if self.marking.is_seeking() {
+            self.wait_for_picture();
+            return;
+        }
+        self.uncover_picture();
+        self.parts.beside.show(self.beside);
+        self.refresh_beside();
+    }
+
+    /// Have what is beside the picture follow it while it plays.
+    pub(super) fn follow_beside(&mut self) {
+        let is_due = self.beside_at.is_none_or(|at| at.elapsed() >= FOLLOWED);
+        if self.is_playing && is_due && !self.revealing.is_pending() {
+            self.refresh_beside();
+        }
+    }
+
+    fn refresh_beside(&mut self) {
+        self.beside_at = Some(Instant::now());
+        self.parts.beside.refresh(self.screen.stack.overlay());
+    }
+
+    /// Go to where the open clip starts, which `mpv` just loaded.
+    pub(super) fn begin(&mut self, mpv: &MpvBackend) {
+        let left = self.marking.marks.left();
+        let start = match (self.start, left) {
+            (Start::Left(second), Some(left)) => left.position(second),
+            (Start::File(second) | Start::Left(second), _) => {
+                second.min(self.marking.marks.duration())
+            }
+        };
+        if self.film.is_photo(self.film.place()) {
+            self.photo = Some(PhotoClock::at(start, self.is_playing));
+            self.tick();
+        } else if start > 0.0 {
+            self.marking.seek(start, Some(mpv));
+        }
+        self.show_time();
+    }
+
+    /// The second of the whole video that is shown.
+    fn second(&self) -> f64 {
+        let marks = &self.marking.marks;
+        let before = self.film.seconds_before(self.film.place(), marks);
+        before + self.second_of_clip()
+    }
+
+    /// The second shown of what is left of the open clip.
+    fn second_of_clip(&self) -> f64 {
+        if let Some(photo) = &self.photo {
+            return photo.second();
+        }
+        if !self.is_loaded {
+            return match self.start {
+                Start::File(_) => 0.0,
+                Start::Left(second) => second,
+            };
+        }
+        let position = self.mpv().map_or(0.0, |mpv| mpv.get_position());
+        let position = self.marking.heading_to(position);
+        let left = self.marking.marks.left();
+        left.map_or(position, |left| left.elapsed(position))
+    }
+
+    pub(super) fn show_time(&self) {
+        if !self.shows_cards() {
+            return;
+        }
+        let (marks, place) = (&self.marking.marks, self.film.place());
+        let total = self.film.seconds_before(self.film.len(), marks);
+        self.bottom.transport.set_time(self.second(), total);
+        let seconds = self.film.seconds(place, marks);
+        let share = if seconds > 0.0 {
+            self.second_of_clip() / seconds
+        } else {
+            0.0
+        };
+        self.bottom.cards.show_time(place, share);
+    }
+
+    /// Follow a photo, which mpv has no time for.
+    pub(super) fn tick(&mut self) {
+        let Some(photo) = &mut self.photo else {
+            return;
+        };
+        photo.run(self.is_playing);
+        let left = self.film.seconds(self.film.place(), &self.marking.marks) - photo.second();
+        if self.is_playing && left <= 0.0 {
+            self.clip_over();
+            return;
+        }
+        if self.is_playing {
+            let input = self.input.clone();
+            let wait = TOLD.min(Duration::from_secs_f64(left));
+            self.ticking.arm(wait, move || _ = input.send(Input::Tick));
+        }
+        self.show_time();
+    }
+
+    /// Follow the video that plays as part of the whole, where `position` is:
+    /// what its marks leave out is not shown.
+    pub(super) fn follow_film(&mut self, position: f64, mpv: &MpvBackend) {
+        if self.marking.is_seeking() {
+            return;
+        }
+        if let Some(left) = self.marking.marks.left().filter(|_| self.is_playing) {
+            match left.go_on(position) {
+                GoOn::Play => {
+                    if let Some(end) = left.piece_end(position) {
+                        self.marking
+                            .wait_for_piece_end((end - position) / mpv.get_speed());
+                    }
+                }
+                GoOn::Skip(time) => self.marking.seek(time, Some(mpv)),
+                GoOn::End => {
+                    self.clip_over();
+                    return;
+                }
+            }
+        }
+        self.show_time();
+    }
+
+    /// The open clip played to its end: the next one follows.
+    pub(super) fn clip_over(&mut self) {
+        let next = self.film.place() + 1;
+        if next < self.film.len() {
+            self.turn_to(next, Start::Left(0.0));
+            return;
+        }
+        self.is_ended = true;
+        if let Some(mpv) = self.mpv() {
+            self.marking.pause(Some(&mpv));
+        }
+        self.show_paused();
+    }
+
+    /// Do what `action` asks while the whole video is shown. Returns whether
+    /// that is all there is to do.
+    pub(super) fn cut_film(&mut self, action: &CutAction) -> bool {
+        let Some(mpv) = self.mpv() else {
+            return true;
+        };
+        match action {
+            CutAction::TogglePlay if self.is_ended => {
+                self.turn_to(0, Start::Left(0.0));
+                mpv.play();
+            }
+            CutAction::TogglePlay => toggle_play(&mpv),
+            CutAction::Reached => self.follow_film(mpv.get_position(), &mpv),
+            CutAction::SeekBy(seconds) => self.go_to(self.second() + seconds),
+            CutAction::Neighbor { forward } => {
+                let place = self.film.place();
+                let place = if *forward {
+                    Some(place + 1).filter(|place| *place < self.film.len())
+                } else {
+                    place.checked_sub(1)
+                };
+                if let Some(place) = place {
+                    self.turn_to(place, Start::Left(0.0));
+                }
+            }
+            CutAction::Begin | CutAction::Finish | CutAction::Mark
+                if self.is_loaded && self.photo.is_none() =>
+            {
+                self.show_parts(true);
+                return false;
+            }
+            CutAction::Unmark => self.arrange(Input::RemoveOpen),
+            CutAction::Frame { .. } => return self.photo.is_some(),
+            CutAction::Escape => return false,
+            _ => {}
+        }
+        true
+    }
+
+    /// Go to this second of the whole video.
+    fn go_to(&mut self, second: f64) {
+        let marks = &self.marking.marks;
+        let (place, second) = self.film.at(second, marks);
+        if place == self.film.place() {
+            self.go_to_in_clip(second);
+        } else {
+            self.turn_to(place, Start::Left(second));
+        }
+    }
+
+    fn go_to_in_clip(&mut self, second: f64) {
+        self.is_ended = false;
+        if !self.is_loaded {
+            self.start = Start::Left(second);
+        } else if let Some(photo) = &mut self.photo {
+            *photo = PhotoClock::at(second, self.is_playing);
+            self.tick();
+        } else if let (Some(left), Some(mpv)) = (self.marking.marks.left(), self.mpv()) {
+            self.marking.seek(left.position(second), Some(&mpv));
+        }
+        self.show_paused();
+        self.show_time();
+    }
+
+    /// Show the parts of the open clip under the picture, or the row again.
+    pub(super) fn show_parts(&mut self, is_marking: bool) {
+        self.is_marking = is_marking;
+        self.is_ended = self.mpv().is_some_and(|mpv| mpv.eof_reached());
+        self.show_paused();
+        self.show_bottom();
+        if !is_marking {
+            self.bottom.cards.focus();
+        }
+        self.show_film();
+    }
+
+    /// Have under the picture what goes with what is open.
+    pub(super) fn show_bottom(&mut self) {
+        let name = self.film.name(self.film.place());
+        self.bottom.show(&name, self.is_film(), self.is_marking);
+        let is_open = self.marking.is_open();
+        let wants_tray = self.is_loaded && !self.shows_cards() && self.photo.is_none();
+        if !wants_tray && is_open {
+            self.marking.close();
+        } else if wants_tray && !is_open && self.marking.marks.duration() > 0.0 {
+            let mpv = self.mpv();
+            let position = mpv.as_ref().map_or(0.0, |mpv| mpv.get_position());
+            let position = self.marking.heading_to(position);
+            self.marking.open(&self.film.open().path, mpv.as_deref());
+            self.marking.tray.measure_names();
+            self.marking.show(position);
+            self.fit_tray();
+        }
+    }
+
+    /// Show the clips, how they are arranged and which one is open.
+    pub(super) fn show_film(&mut self) {
+        let (count, place) = (self.film.len(), self.film.place());
+        if count == 0 {
+            return;
+        }
+        self.show_bottom();
+        let is_film = self.is_film();
+        self.files.ask(self.film.clips(), is_film);
+        let marks = &self.marking.marks;
+        let first = self.film.clip(0);
+        self.parts.title.set_title(&title(&first.path, count - 1));
+        let shape = self.film.shape(marks);
+        let is_photo = self.film.is_photo(place);
+        let photos = (0..count).filter(|place| self.film.is_photo(*place));
+        self.side.show_clip(
+            &ClipShown {
+                id: self.film.open().id,
+                place,
+                count,
+                is_known: self.film.open().source.is_some(),
+                seconds: is_photo.then(|| self.film.seconds(place, marks)),
+                has_photos: is_photo && photos.count() > 1,
+                fill: self
+                    .film
+                    .has_sides(place, marks)
+                    .then(|| self.film.fill(place)),
+            },
+            is_film,
+            shape,
+        );
+        self.side.name(&self.film.name(place), &self.line_of(place));
+        self.root.action_set_enabled("win.clear-clip", is_film);
+        self.root.action_set_enabled("win.clear", !is_film);
+        let Some(shape) = shape.filter(|_| is_film) else {
+            return;
+        };
+        self.bottom.transport.show(is_photo, Some(shape));
+        let views: Vec<_> = (0..count)
+            .map(|place| {
+                let clip = self.film.clip(place);
+                CardView {
+                    id: clip.id,
+                    name: self.film.name(place),
+                    is_photo: self.film.is_photo(place),
+                    seconds: self.film.seconds(place, marks),
+                    is_empty: self.film.leaves_nothing(place, marks),
+                    picture: self.files.picture(clip, &self.film.edits(place, marks)),
+                    is_covering: self.film.fill(place) == Fill::Covering
+                        || !self.film.has_sides(place, marks),
+                }
+            })
+            .collect();
+        self.bottom.cards.show(&views, place, shape);
+        self.show_time();
+    }
+
+    /// What there is to say of the clip at `place` under its name.
+    fn line_of(&self, place: usize) -> String {
+        let is_photo = self.film.is_photo(place);
+        let made = self.files.made(self.film.clip(place).id);
+        // The date as this language writes it.
+        let made = made.and_then(|made| made.format("%x, %H:%M").ok());
+        if let Some(made) = made.filter(|_| self.is_film()) {
+            let told = if is_photo {
+                i18n("Photo of {date}")
+            } else {
+                i18n("Video of {date}")
+            };
+            return told.replace("{date}", &made);
+        }
+        let source = self.film.clip(place).source.as_ref();
+        let known = source.and_then(|source| source.seconds());
+        let duration = self.marking.marks.duration();
+        let seconds = Some(duration).filter(|seconds| self.is_loaded && *seconds > 0.0);
+        let seconds = seconds.or(known);
+        if is_photo {
+            i18n("Photo")
+        } else {
+            seconds.map_or_else(String::new, playback_time)
+        }
+    }
+
+    /// Do what is asked of the clips.
+    pub(super) fn arrange(&mut self, message: Input) {
+        self.finish_rows();
+        let place = self.film.place();
+        let marks = &mut self.marking.marks;
+        match message {
+            Input::MoveClip(id, to) => {
+                if let Some(from) = self.film.find(id) {
+                    self.film.move_to(from, to, marks);
+                }
+            }
+            Input::MoveOpen { is_after } => {
+                let to = if is_after {
+                    Some(place + 1).filter(|to| *to < self.film.len())
+                } else {
+                    place.checked_sub(1)
+                };
+                if let Some(to) = to {
+                    self.film.move_to(place, to, marks);
+                }
+            }
+            Input::RemoveClip(id) => {
+                if let Some(place) = self.film.find(id) {
+                    self.remove(place);
+                    return;
+                }
+            }
+            Input::RemoveOpen => {
+                self.remove(place);
+                return;
+            }
+            Input::ShowFor(seconds) => {
+                self.film.show_for(seconds, Some(place), marks);
+                self.tick();
+            }
+            Input::ShowAllFor => {
+                let seconds = self.film.seconds(place, marks);
+                self.film.show_for(seconds, None, marks);
+            }
+            Input::Fill(fill) => self.film.set_fill(place, fill, marks),
+            Input::Form(shape) => self.set_shape(shape),
+            _ => {}
+        }
+        self.arranged();
+    }
+
+    fn set_shape(&mut self, shape: Option<Shape>) {
+        let marks = &mut self.marking.marks;
+        // One that has to have a shape does not change by choosing it.
+        if self.film.shape(marks) != shape {
+            self.film.set_shape(shape, marks);
+        }
+    }
+
+    fn remove(&mut self, place: usize) {
+        if self.film.len() == 1 {
+            return;
+        }
+        let open = self.film.place();
+        let had_focus = self.bottom.cards.has_focus();
+        self.film.remove(place, &mut self.marking.marks);
+        if place == open {
+            let place = place.min(self.film.len() - 1);
+            self.turn_to(place, Start::Left(0.0));
+        }
+        self.arranged();
+        if had_focus {
+            self.bottom.cards.focus();
+        }
+    }
+
+    pub(super) fn arranged(&mut self) {
+        self.show_film();
+        self.show_edits();
+        self.show_steps();
+    }
+
+    /// Open the clip `id`, or go to where it is this far through where it is
+    /// open already.
+    pub(super) fn choose_clip(&mut self, id: u64, share: Option<f64>) {
+        let Some(place) = self.film.find(id) else {
+            return;
+        };
+        if place != self.film.place() || !self.is_loaded {
+            self.turn_to(place, Start::Left(0.0));
+        } else if let Some(share) = share {
+            let seconds = self.film.seconds(place, &self.marking.marks);
+            self.go_to_in_clip(share * seconds);
+        }
+    }
+
+    pub(super) fn choose_files(&self) {
+        let media: Vec<_> = VIDEO_EXTENSIONS
+            .iter()
+            .chain(IMAGE_EXTENSIONS)
+            .copied()
+            // Drawn, not photographed: FFmpeg cannot read it.
+            .filter(|suffix| *suffix != "svg")
+            .collect();
+        let folder = self.film.open().path.parent().unwrap_or(Path::new("/"));
+        let request = FileRequest::open_files()
+            .titled(i18n("Add Photos and Videos"))
+            .starting_in(folder)
+            .offering_suffixes(i18n("Photos and videos"), &media)
+            .offering(i18n("All files"), &["*"]);
+        let input = self.input.clone();
+        present_multiple(Some(self.root.upcast_ref()), request, move |answer| {
+            let _ = input.send(Input::Add(local_paths(answer)));
+        });
+    }
+
+    /// Read the files at `paths` to put them into the video.
+    pub(super) fn add(&mut self, paths: Vec<PathBuf>) {
+        if self.film.len() == 0 || paths.is_empty() {
+            return;
+        }
+        let ids: Vec<_> = self.ids.by_ref().take(paths.len()).collect();
+        for (id, path) in ids.iter().zip(&paths) {
+            self.film.expect(*id, path);
+        }
+        let added = ids.iter().filter_map(|id| self.film.expected(*id));
+        self.files.ask(added, true);
+        let adding = self.adding.get_or_insert_default();
+        adding.waiting += ids.len();
+        adding.clips.extend(ids);
+        self.show_saved();
+    }
+
+    /// Take what was read of the clip `id`.
+    pub(super) fn read(&mut self, id: u64, read: Result<FileRead, Error>) {
+        let is_new = self.film.find(id).is_none();
+        let problem = match read {
+            Ok(read) => {
+                if !self.film.read(id, std::sync::Arc::clone(&read.source)) {
+                    return;
+                }
+                self.files.keep(id, read);
+                None
+            }
+            Err(error) => Some(error.to_string()),
+        };
+        if is_new {
+            self.read_of_added(id, problem);
+            return;
+        }
+        // Until now it was taken for a video.
+        let place = self.film.place();
+        if self.is_loaded && self.photo.is_none() && self.film.is_photo(place) {
+            if let Some(mpv) = self.mpv() {
+                self.begin(&mpv);
+            }
+            self.show_edits();
+        }
+        self.show_film();
+        self.show_steps();
+    }
+
+    fn read_of_added(&mut self, id: u64, problem: Option<String>) {
+        let Some(adding) = self
+            .adding
+            .as_mut()
+            .filter(|adding| adding.clips.contains(&id))
+        else {
+            return;
+        };
+        adding.waiting -= 1;
+        if let Some(problem) = problem {
+            adding.clips.retain(|clip| *clip != id);
+            let name = self.film.expected(id).map(Clip::name);
+            adding.refused.push((name.unwrap_or_default(), problem));
+        }
+        if adding.waiting > 0 {
+            return;
+        }
+        let Adding {
+            mut clips, refused, ..
+        } = self.adding.take().unwrap_or_default();
+        clips.sort_by_cached_key(|id| {
+            let name = self.film.expected(*id).map(Clip::name);
+            (self.files.order(*id), name)
+        });
+        self.show_saved();
+        if !clips.is_empty() {
+            self.finish_rows();
+            self.film.add(&clips, &mut self.marking.marks);
+            self.arranged();
+        }
+        if !refused.is_empty() {
+            let told = refused.iter().take(MOST_NAMED);
+            let told: Vec<_> = told.map(|(name, why)| format!("{name}\n{why}")).collect();
+            let heading = i18n("Some Files Could Not Be Added");
+            tell(&self.root, &heading, &told.join("\n\n"));
+        }
+    }
+}

@@ -350,6 +350,11 @@ impl MpvBackend {
         }
     }
 
+    /// Show an image until another file takes its place.
+    pub fn hold_images(&self) {
+        self.with_mpv(|m| m.set_property_logged("image-display-duration", "inf"));
+    }
+
     pub fn holds_at_end(&self) -> bool {
         self.keep_open
             .lock()

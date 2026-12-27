@@ -1,6 +1,7 @@
 //! The widgets of the window around the picture and the tray.
 
 use adw::prelude::*;
+use big_converter_ui::take_drops;
 use big_gtk_kit::tooltip::{icon_button, icon_menu_button, icon_toggle_button, name_control};
 use big_media_components::surface::MediaNotice;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
@@ -8,7 +9,9 @@ use big_relm4_components::layout::window_handle::header_bar;
 use gtk::gio;
 
 use super::Input;
+use super::bottom::Bottom;
 use super::crop_frame::CropFrame;
+use super::sides::Sides;
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::render::Screen;
 
@@ -24,16 +27,20 @@ pub(super) struct Parts {
     pub(super) notice: MediaNotice,
     /// Keeps the shape of the picture.
     pub(super) picture: gtk::AspectFrame,
+    /// The last picture of a clip, until that of the next one is there.
+    pub(super) cover: gtk::Picture,
+    /// What is beside a picture of another shape.
+    pub(super) beside: Sides,
     pub(super) crop_frame: CropFrame,
 }
 
-/// Fill `root` with what `screen` shows, `side` beside it and `tray` under
+/// Fill `root` with what `screen` shows, `side` beside it and `bottom` under
 /// both.
 pub(super) fn build(
     root: &adw::ApplicationWindow,
     screen: &Screen,
     side: &gtk::Stack,
-    tray: &adw::BreakpointBin,
+    bottom: &Bottom,
     input: &relm4::Sender<Input>,
 ) -> Parts {
     let crop_frame = CropFrame::new({
@@ -50,8 +57,23 @@ pub(super) fn build(
     let layers = gtk::Overlay::builder()
         .child(screen.stack.overlay())
         .build();
+    let cover = gtk::Picture::builder()
+        .content_fit(gtk::ContentFit::Fill)
+        .can_target(false)
+        .visible(false)
+        .build();
+    let beside = Sides::new();
+    layers.add_overlay(&cover);
+    layers.add_overlay(&beside);
     layers.add_overlay(&corners);
     layers.add_overlay(&crop_frame);
+    take_drops(root, &layers, || true, {
+        let input = input.clone();
+        move |files| {
+            let paths = files.iter().filter_map(FileExt::path).collect();
+            let _ = input.send(Input::Add(paths));
+        }
+    });
     let picture = gtk::AspectFrame::builder()
         .obey_child(false)
         .ratio(16.0 / 9.0)
@@ -80,9 +102,9 @@ pub(super) fn build(
     column.append(&header.bar);
     column.append(notice.widget());
     column.append(&split);
-    column.append(tray);
+    column.append(&bottom.root);
     root.set_content(Some(&column));
-    header.fold_with(root, &split);
+    header.fold_with(root, &split, &bottom.transport.words);
     Parts {
         title: header.title,
         undo: header.undo,
@@ -90,6 +112,8 @@ pub(super) fn build(
         finish: header.finish,
         notice,
         picture,
+        cover,
+        beside,
         crop_frame,
     }
 }
@@ -97,6 +121,7 @@ pub(super) fn build(
 struct Header {
     bar: adw::HeaderBar,
     title: adw::WindowTitle,
+    add_name: gtk::Label,
     undo: gtk::Button,
     undo_name: gtk::Label,
     redo: gtk::Button,
@@ -107,12 +132,18 @@ struct Header {
 
 impl Header {
     fn new(split: &adw::OverlaySplitView, input: &relm4::Sender<Input>) -> Self {
-        let undo_name = gtk::Label::new(Some(&i18n("Undo")));
-        let face = gtk::Box::builder().spacing(6).build();
-        face.append(&gtk::Image::from_icon_name("edit-undo-symbolic"));
-        face.append(&undo_name);
-        let undo = gtk::Button::builder().child(&face).build();
-        name_control(&undo, &i18n("Undo"));
+        let named = |icon: &str, name: String| {
+            let label = gtk::Label::new(Some(&name));
+            let face = gtk::Box::builder().spacing(6).build();
+            face.append(&gtk::Image::from_icon_name(icon));
+            face.append(&label);
+            let button = gtk::Button::builder().child(&face).build();
+            name_control(&button, &name);
+            (button, label)
+        };
+        let (add, add_name) = named("list-add-symbolic", i18n("Add Photos and Videos"));
+        add.set_action_name(Some("win.add"));
+        let (undo, undo_name) = named("edit-undo-symbolic", i18n("Undo"));
         let redo = icon_button("edit-redo-symbolic", &i18n("Redo"), &["image-button"]);
         let finish = gtk::Button::builder()
             .label(i18n("Finish and Return to the List"))
@@ -129,7 +160,15 @@ impl Header {
         let menu = icon_menu_button("open-menu-symbolic", &i18n("Main menu"), &[]);
         menu.set_primary(true);
         let items = gio::Menu::new();
-        items.append(Some(&i18n("Undo All Changes")), Some("win.clear"));
+        // One of them, as there are other clips or none.
+        for (name, action) in [
+            (i18n("Undo All Changes"), "win.clear"),
+            (i18n("Undo the Changes of This Clip"), "win.clear-clip"),
+        ] {
+            let item = gio::MenuItem::new(Some(&name), Some(action));
+            item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+            items.append_item(&item);
+        }
         items.append(
             Some(&i18n("Keyboard Shortcuts")),
             Some("win.show-shortcuts"),
@@ -153,6 +192,7 @@ impl Header {
                 .decoration_layout(":minimize,maximize,close")
                 .title_widget(&title),
         );
+        bar.pack_start(&add);
         bar.pack_start(&undo);
         bar.pack_start(&redo);
         bar.pack_end(&menu);
@@ -161,6 +201,7 @@ impl Header {
         Self {
             bar,
             title,
+            add_name,
             undo,
             undo_name,
             redo,
@@ -171,16 +212,38 @@ impl Header {
 
     /// Where `root` is narrow the side goes over the picture, and what the
     /// buttons say becomes short.
-    fn fold_with(&self, root: &adw::ApplicationWindow, split: &adw::OverlaySplitView) {
-        let narrow = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
-            adw::BreakpointConditionLengthType::MaxWidth,
-            820.0,
-            adw::LengthUnit::Sp,
-        ));
-        narrow.add_setter(split, "collapsed", Some(&true.to_value()));
-        narrow.add_setter(&self.tools, "visible", Some(&true.to_value()));
-        narrow.add_setter(&self.undo_name, "visible", Some(&false.to_value()));
-        narrow.add_setter(&self.finish, "label", Some(&i18n("Done").to_value()));
-        big_gtk_kit::breakpoint::add(root, narrow);
+    /// The `words` under the picture go last.
+    fn fold_with(
+        &self,
+        root: &adw::ApplicationWindow,
+        split: &adw::OverlaySplitView,
+        words: &[gtk::Label],
+    ) {
+        let under = |width| {
+            let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+                adw::BreakpointConditionLengthType::MaxWidth,
+                width,
+                adw::LengthUnit::Sp,
+            ));
+            breakpoint.add_setter(&self.add_name, "visible", Some(&false.to_value()));
+            breakpoint
+        };
+        big_gtk_kit::breakpoint::add(root, under(1100.0));
+        // The last one that applies is in force, alone.
+        let folded = |width| {
+            let narrow = under(width);
+            narrow.add_setter(split, "collapsed", Some(&true.to_value()));
+            narrow.add_setter(&self.tools, "visible", Some(&true.to_value()));
+            narrow.add_setter(&self.undo_name, "visible", Some(&false.to_value()));
+            narrow.add_setter(&self.finish, "label", Some(&i18n("Done").to_value()));
+            narrow
+        };
+        big_gtk_kit::breakpoint::add(root, folded(820.0));
+        let least = folded(620.0);
+        for word in words {
+            least.add_setter(word, "visible", Some(&false.to_value()));
+        }
+        least.add_setter(&self.bar, "decoration-layout", Some(&":close".to_value()));
+        big_gtk_kit::breakpoint::add(root, least);
     }
 }
