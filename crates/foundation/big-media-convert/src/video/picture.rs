@@ -3,7 +3,7 @@
 use big_media_data::i18n::i18n;
 
 use super::card::Card;
-use super::cover::{Area, Cover, hidden};
+use super::cover::{Area, Cover, come_and_go, hidden};
 use super::film::{Canvas, standard_colors};
 use super::overlay::{Under, laid};
 use super::parts::{Run, Shot, Shown};
@@ -372,6 +372,7 @@ impl<'a> Drawing<'a> {
             own: output.options.picture_filters(),
             parts: shot.picked(),
             shows: shot.parts(),
+            is_photo: source.is_photo,
             shape,
             canvas,
         };
@@ -417,6 +418,8 @@ struct Changes<'a> {
     parts: Option<Run<'a>>,
     /// What it shows of the clip. Empty for all of it.
     shows: &'a [Cut],
+    /// Its one frame is there for as long as it shows.
+    is_photo: bool,
     shape: Shape,
     canvas: Option<&'a Canvas>,
 }
@@ -529,7 +532,7 @@ impl Changes<'_> {
                     under.matrix = track.known_colors().0;
                 }
                 let whole = Area::whole(track.size());
-                filters.extend(hidden(&clip.covers, &under, &whole, self.shows));
+                filters.extend(self.hidden(&under, &whole));
                 filters.push(steadied(rate, pixels));
             }
             filters.extend(look.effects());
@@ -601,7 +604,7 @@ impl Changes<'_> {
                 of: track.size(),
             };
             let under = self.under(made, shape.size());
-            filters.extend(hidden(&clip.covers, &under, &area, self.shows));
+            filters.extend(self.hidden(&under, &area));
         }
         if is_watched_small {
             filters.push(steadied(rate, pixels));
@@ -618,6 +621,18 @@ impl Changes<'_> {
             filters.extend(self.own.iter().cloned());
         }
         (watching, filters)
+    }
+
+    /// The filters that hide parts of the picture, of which `area` is left.
+    fn hidden(&self, under: &Under<'_>, area: &Area) -> Option<String> {
+        let covers = &self.clip.covers;
+        let filters = hidden(covers, under, area, self.shows)?;
+        let canvas = self.canvas.filter(|_| self.is_photo);
+        let canvas = canvas.filter(|_| come_and_go(covers, self.shows));
+        Some(match canvas {
+            Some(canvas) => format!("{},{filters}", canvas.whole_length()),
+            None => filters,
+        })
     }
 
     /// The filters for what is laid over the picture, which is in `range`.

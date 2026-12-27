@@ -17,8 +17,8 @@ use big_media_convert::{
     EncodedBy, Encoder, Error, FfmpegOptions, Fill, Film, Fitting, FrameRate, Look, Loss, Music,
     NewPicture, News, Originals, Overlay, Picture, PictureCodec, PictureEffect, PictureEncoding,
     Place, Preset, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn,
-    VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos, estimate_videos,
-    remove_sources,
+    VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos, cover_filters,
+    estimate_videos, remove_sources,
 };
 use serde_json::Value;
 

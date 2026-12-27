@@ -36,7 +36,7 @@ use big_media_data::i18n::{i18n, language_name};
 use serde::{Deserialize, Serialize};
 
 pub use card::{CardMaker, VideoCard, video_cards};
-pub use cover::{Cover, Place};
+pub use cover::{Cover, Place, cover_filters};
 pub use estimate::{Estimate, estimate_videos};
 pub use look::{Look, PictureEffect};
 pub use options::FfmpegOptions;

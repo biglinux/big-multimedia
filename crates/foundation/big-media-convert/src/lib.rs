@@ -45,6 +45,7 @@ pub use video::{
     Picture, PictureCodec, PictureEffect, PictureEncoding, Place, Preset, PresetAudio, PresetVideo,
     Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, SubtitleTrack, Subtitles, Turn,
     VideoCard, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos,
-    estimate_videos, names, preset_text, remove_sources, renamed_preset, video_cards,
+    cover_filters, estimate_videos, names, preset_text, remove_sources, renamed_preset,
+    video_cards,
 };
 pub use video_cut::{Ends, LeftOut, Obstacle, VideoCut, plan_video_cut};

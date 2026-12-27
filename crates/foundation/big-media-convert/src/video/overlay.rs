@@ -14,7 +14,7 @@ use crate::media::Cut;
 /// How far an overlay may reach, in sides of the picture under it.
 const MOST: f64 = 4.0;
 /// Times this near are one, rounded differently.
-const SAME: f64 = 0.002;
+pub(super) const SAME: f64 = 0.002;
 
 /// A picture over that of a video. Where it is transparent, the video shows.
 /// The original of a video that has one is never removed.
@@ -58,6 +58,7 @@ impl Under<'_> {
     /// those that both meet in.
     pub(super) fn together(&self) -> (&'static str, &'static str) {
         match self.pixels {
+            "gbrp" => ("gbrap", "gbrp"),
             "yuva444p10le" => ("yuva444p10le", "yuv444p10"),
             "yuv422p10le" => ("yuva422p10le", "yuv422p10"),
             "yuv420p10le" => ("yuva420p10le", "yuv420p10"),

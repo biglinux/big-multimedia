@@ -145,19 +145,26 @@ impl Canvas {
                 middle(size.1, height),
             ));
         }
-        let FrameRate { frames, seconds } = self.rate;
         filters.extend([
             "setsar=1".to_owned(),
-            format!("fps={frames}/{seconds}"),
-            // Rounding, or a source that ends early, can miss the last ones.
-            "tpad=stop=-1:stop_mode=clone".to_owned(),
-            format!("trim=end_frame={}", self.frames),
+            // Rounding, or a source that ends early, can miss the last frames.
+            self.whole_length(),
             // A player goes by the first clip for all of them.
             "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709:\
              chroma_location=left"
                 .to_owned(),
         ]);
         filters
+    }
+
+    /// The filters that give a picture all of its frames, the last one for as
+    /// long as others are missing.
+    pub(super) fn whole_length(&self) -> String {
+        let FrameRate { frames, seconds } = self.rate;
+        format!(
+            "fps={frames}/{seconds},tpad=stop=-1:stop_mode=clone,trim=end_frame={}",
+            self.frames
+        )
     }
 }
 

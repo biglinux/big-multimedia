@@ -5,7 +5,8 @@ use std::fmt::Write as _;
 use serde::{Deserialize, Serialize};
 
 use super::Crop;
-use super::overlay::{Moment, Under, enabled, moments};
+use super::overlay::{Moment, SAME, Under, enabled, moments};
+use super::source::Range;
 use crate::error::Result;
 use crate::filters::invalid;
 use crate::media::Cut;
@@ -155,6 +156,23 @@ impl Side {
 }
 
 impl Cover {
+    /// Where its left and top edges are at this `second` of the clip, before
+    /// anything is cut out of that.
+    #[must_use]
+    pub fn at(&self, second: f64) -> (f64, f64) {
+        let next = self.places.partition_point(|place| place.second <= second);
+        let before = next.checked_sub(1).and_then(|last| self.places.get(last));
+        match (before, self.places.get(next)) {
+            (Some(one), Some(other)) => {
+                let share = (second - one.second) / (other.second - one.second);
+                let between = |one: f64, other: f64| one + (other - one) * share;
+                (between(one.left, other.left), between(one.top, other.top))
+            }
+            (Some(only), None) | (None, Some(only)) => (only.left, only.top),
+            (None, None) => (0.0, 0.0),
+        }
+    }
+
     pub(super) fn check(&self) -> Result<()> {
         let is_place = |share: f64| (-MOST..=MOST).contains(&share);
         let is_side = |share: f64| share > 0.0 && share <= MOST;
@@ -220,17 +238,51 @@ pub(super) fn hidden(
     area: &Area,
     parts: &[Cut],
 ) -> Option<String> {
-    let mut filters = String::new();
-    for (number, cover) in covers.iter().enumerate() {
+    let filters = filters(covers, under, area, parts)?;
+    Some(format!("{},{filters}", under.ready()))
+}
+
+/// Whether any of `covers` is there for only some of the time that `parts` of
+/// its clip last.
+pub(super) fn come_and_go(covers: &[Cover], parts: &[Cut]) -> bool {
+    let whole: f64 = parts.iter().map(|part| part.seconds()).sum();
+    covers.iter().any(|cover| {
         let moments = moments(cover.shown, parts);
-        if moments.is_empty() {
-            continue;
-        }
-        if filters.is_empty() {
-            filters = under.ready();
-        }
-        filters.push(',');
-        filters.push_str(&cover.filter(number, under, area, &moments));
-    }
-    (!filters.is_empty()).then_some(filters)
+        let shown: f64 = moments.iter().map(|moment| moment.made.seconds()).sum();
+        !moments.is_empty() && shown < whole - SAME
+    })
+}
+
+/// The filters by which a player hides what is under `covers` as the new video
+/// will: on the whole picture, of `size` and made of what FFmpeg calls `pixels`.
+#[must_use]
+pub fn cover_filters(covers: &[Cover], size: (u32, u32), pixels: &str) -> Option<String> {
+    let is_any = |parts: [&str; 3]| parts.iter().any(|part| pixels.contains(part));
+    let (pixels, or) = if is_any(["rgb", "bgr", "gbr"]) {
+        ("gbrp", "|gbrap")
+    } else if is_any(["10", "12", "16"]) {
+        ("yuv420p10le", "")
+    } else {
+        ("yuv420p", "")
+    };
+    let under = Under {
+        size,
+        pixels,
+        matrix: "",
+        range: Range::Standard,
+    };
+    let filters = filters(covers, &under, &Area::whole(size), &[])?;
+    Some(format!("format={pixels}{or},{filters}"))
+}
+
+fn filters(covers: &[Cover], under: &Under<'_>, area: &Area, parts: &[Cut]) -> Option<String> {
+    let filters: Vec<_> = covers
+        .iter()
+        .enumerate()
+        .filter_map(|(number, cover)| {
+            let moments = moments(cover.shown, parts);
+            (!moments.is_empty()).then(|| cover.filter(number, under, area, &moments))
+        })
+        .collect();
+    (!filters.is_empty()).then(|| filters.join(","))
 }

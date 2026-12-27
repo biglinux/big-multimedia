@@ -138,6 +138,31 @@ fn a_cover_moves_and_goes_with_the_cuts() {
     check(&output(&film), seconds);
 }
 
+/// A photo is one picture however long it is shown.
+#[test]
+fn a_cover_comes_and_goes_over_a_photo() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = lines(folder.path(), 1);
+    let photo = folder.path().join("photo.png");
+    let first = ["-i", path.to_str().unwrap(), "-frames:v", "1"];
+    ffmpeg(&first, &photo);
+    let mut shown = clip(&photo, &[cut(0.0, 2.0)]);
+    shown.turn = Turn::Half;
+    shown.covers = vec![cover(cut(0.5, 1.5), &[(0.0, 20.0, 40.0)])];
+    let film = joined(&[shown, clip(&path, &[cut(0.0, 0.5)])], SIZE, rate(10));
+    let (frames, width) = frames(&output(&film));
+    assert_eq!(frames.len(), 25);
+    for (number, frame) in frames.iter().enumerate() {
+        let found = black(frame, width);
+        if (5..15).contains(&number) {
+            let wanted = [220.0, 140.0, 300.0, 200.0];
+            assert!(hides(found, wanted), "{number}: {found:?}");
+        } else {
+            assert_eq!(found, None, "{number}");
+        }
+    }
+}
+
 #[test]
 fn a_cover_stays_on_what_it_hides() {
     let folder = tempfile::tempdir().unwrap();
@@ -231,4 +256,35 @@ fn a_cover_needs_a_new_picture() {
         change(&mut job.entries[0].clip.covers[0]);
         refusal(&job);
     }
+}
+
+/// Pictures as a decoder and a photo have them.
+#[test]
+fn a_player_hides_the_same() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = lines(folder.path(), 2);
+    let places = [(0.5, 20.0, 100.0), (1.5, 120.0, 40.0)];
+    let cover = cover(cut(0.2, 1.8), &places);
+    let shown = folder.path().join("shown.mkv");
+    for pixels in ["yuv420p", "nv12", "p010le", "yuv420p10le", "bgr0"] {
+        let filters = cover_filters(from_ref(&cover), SIZE, pixels).unwrap();
+        let filters = format!("format={pixels},{filters}");
+        let input = ["-y", "-i", path.to_str().unwrap(), "-vf", &filters];
+        ffmpeg(&[&input[..], &["-c:v", "ffv1"]].concat(), &shown);
+        let (frames, width) = frames(&shown);
+        for (tenth, frame) in (0..20).map(f64::from).zip(&frames) {
+            let second = tenth / 10.0;
+            let found = black(frame, width);
+            if (0.19..1.79).contains(&second) {
+                let (left, top) = cover.at(second);
+                let (left, top) = (left * 320.0, top * 240.0);
+                let wanted = [left, top, left + 80.0, top + 60.0];
+                assert!(hides(found, wanted), "{pixels} {second}: {found:?}");
+            } else {
+                assert_eq!(found, None, "{pixels} {second}");
+            }
+        }
+        assert_eq!(frames.len(), 20);
+    }
+    assert_eq!(cover_filters(&[], SIZE, "nv12"), None);
 }
