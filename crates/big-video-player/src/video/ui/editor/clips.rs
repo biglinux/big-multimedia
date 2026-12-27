@@ -1,14 +1,12 @@
 //! The editor's part for a video made of several files: opening one after the
 //! other, watching them as one, and putting them in order.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use big_converter_ui::tell;
-use big_gtk_kit::file_dialog::{FileRequest, local_paths, present_multiple};
 use big_media_convert::{Error, Fill};
-use big_media_engines::media_files::{IMAGE_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_widgets::time::playback_time;
 use big_video_converter::{Edits, Shape, title};
 
@@ -17,6 +15,7 @@ use super::clip_pane::ClipShown;
 use super::files::FileRead;
 use super::film::{Clip, Film};
 use super::photo_clock::PhotoClock;
+use super::pick_dialog::pick;
 use super::{Editor, Input, NO_NEWS};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{MpvBackend, TargetSource};
@@ -577,26 +576,16 @@ impl Editor {
         }
     }
 
-    pub(super) fn choose_files(&self) {
-        let media: Vec<_> = VIDEO_EXTENSIONS
-            .iter()
-            .chain(IMAGE_EXTENSIONS)
-            .copied()
-            // Drawn, not photographed: FFmpeg cannot read it.
-            .filter(|suffix| *suffix != "svg")
-            .collect();
-        let mut request = FileRequest::open_files().titled(i18n("Add Photos and Videos"));
-        if self.film.len() > 0 {
-            let folder = self.film.open().path.parent();
-            request = request.starting_in(folder.unwrap_or(Path::new("/")));
+    pub(super) fn choose_files(&mut self) {
+        if self
+            .picking
+            .as_ref()
+            .is_some_and(|open| open.upgrade().is_some())
+        {
+            return;
         }
-        let request = request
-            .offering_suffixes(i18n("Photos and videos"), &media)
-            .offering(i18n("All files"), &["*"]);
-        let input = self.input.clone();
-        present_multiple(Some(self.root.upcast_ref()), request, move |answer| {
-            let _ = input.send(Input::Add(local_paths(answer)));
-        });
+        let near = (self.film.len() > 0).then(|| self.film.open().path.parent());
+        self.picking = Some(pick(&self.root, near.flatten(), &self.input));
     }
 
     /// Read the files at `paths` to put them into the video.

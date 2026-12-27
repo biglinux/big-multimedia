@@ -1,8 +1,9 @@
 use std::collections::HashSet;
 use std::ffi::OsStr;
+use std::ops::ControlFlow;
 use std::os::unix::ffi::OsStrExt as _;
 use std::os::unix::fs::MetadataExt as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use big_media_components::playlist_order::natural_path_cmp;
 
@@ -57,7 +58,13 @@ pub fn list_subfolders(folder: &Path) -> Vec<String> {
 /// [`SCAN_LIMIT`].
 pub fn scan_folder_recursive(folder: &Path) -> ScanResult {
     let mut files = Vec::new();
-    walk_dir(folder, &mut files, &mut HashSet::new(), 0);
+    let _ = each_file(folder, &mut |path| {
+        let text = big_media_engines::url::path_text(&path);
+        if is_media_file(&text) {
+            files.push(text.into_owned());
+        }
+        ControlFlow::Continue(())
+    });
     files.sort_by(|a, b| natural_path_cmp(a, b));
     let total_found = files.len();
     files.truncate(SCAN_LIMIT);
@@ -68,24 +75,38 @@ pub fn scan_folder_recursive(folder: &Path) -> ScanResult {
     }
 }
 
+/// Hand `found` each file in `folder` and the folders below it, links followed
+/// and hidden entries left out, until it breaks.
+pub fn each_file(
+    folder: &Path,
+    found: &mut dyn FnMut(PathBuf) -> ControlFlow<()>,
+) -> ControlFlow<()> {
+    walk_dir(folder, found, &mut HashSet::new(), 0)
+}
+
 /// `visited` holds the `(device, inode)` of each folder read, against links
 /// that loop.
-fn walk_dir(dir: &Path, files: &mut Vec<String>, visited: &mut HashSet<(u64, u64)>, depth: u32) {
+fn walk_dir(
+    dir: &Path,
+    found: &mut dyn FnMut(PathBuf) -> ControlFlow<()>,
+    visited: &mut HashSet<(u64, u64)>,
+    depth: u32,
+) -> ControlFlow<()> {
     let metadata = match std::fs::metadata(dir) {
         Ok(metadata) => metadata,
         Err(error) => {
             log::warn!("folder left out of the list: {error}");
-            return;
+            return ControlFlow::Continue(());
         }
     };
     if !visited.insert((metadata.dev(), metadata.ino())) {
-        return;
+        return ControlFlow::Continue(());
     }
     let entries = match std::fs::read_dir(dir) {
         Ok(entries) => entries,
         Err(error) => {
             log::warn!("folder left out of the list: {error}");
-            return;
+            return ControlFlow::Continue(());
         }
     };
     for entry in entries.flatten() {
@@ -101,13 +122,11 @@ fn walk_dir(dir: &Path, files: &mut Vec<String>, visited: &mut HashSet<(u64, u64
         };
         if is_dir {
             if depth < MAX_DEPTH && !SKIP_DIRS.iter().any(|skipped| name == *skipped) {
-                walk_dir(&path, files, visited, depth + 1);
+                walk_dir(&path, found, visited, depth + 1)?;
             }
         } else if is_file {
-            let text = big_media_engines::url::path_text(&path);
-            if is_media_file(&text) {
-                files.push(text.into_owned());
-            }
+            found(path)?;
         }
     }
+    ControlFlow::Continue(())
 }

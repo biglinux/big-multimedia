@@ -34,4 +34,4 @@ pub use edits::{Begun, EditRequest, Edited, Editor, Edits, News, Saving, StartRe
 pub use joined::{Joined, JoinedClip, Shape};
 pub use kept::KeptEdit;
 pub use one_video::still;
-pub use pictures::still_of;
+pub use pictures::{still_of, thumbnail};

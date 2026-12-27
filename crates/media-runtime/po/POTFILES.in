@@ -107,13 +107,16 @@ crates/big-video-player/src/video/ui/editor/cards.rs
 crates/big-video-player/src/video/ui/editor/clip_pane.rs
 crates/big-video-player/src/video/ui/editor/clips.rs
 crates/big-video-player/src/video/ui/editor/crop_pane.rs
+crates/big-video-player/src/video/ui/editor/days.rs
 crates/big-video-player/src/video/ui/editor/layout.rs
 crates/big-video-player/src/video/ui/editor/pauses.rs
+crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 crates/big-video-player/src/video/ui/editor/saving.rs
 crates/big-video-player/src/video/ui/editor/shapes.rs
 crates/big-video-player/src/video/ui/editor/side.rs
 crates/big-video-player/src/video/ui/editor/start_page.rs
 crates/big-video-player/src/video/ui/editor/starting.rs
+crates/big-video-player/src/video/ui/editor/tiles.rs
 crates/big-video-player/src/video/ui/editor/transport.rs
 crates/big-video-player/src/video/ui/filters/groups_shader.rs
 crates/big-video-player/src/video/ui/filters/groups_vf.rs

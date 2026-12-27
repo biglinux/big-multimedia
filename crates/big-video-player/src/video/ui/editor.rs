@@ -12,11 +12,14 @@ mod clips;
 mod crop;
 mod crop_frame;
 mod crop_pane;
+mod days;
 mod files;
 mod film;
+mod found;
 mod layout;
 mod pauses;
 mod photo_clock;
+mod pick_dialog;
 mod picture;
 mod saving;
 mod shapes;
@@ -25,6 +28,7 @@ mod sides;
 mod start_page;
 mod starting;
 mod taken;
+mod tiles;
 mod transport;
 
 use std::cell::Cell;
@@ -38,6 +42,7 @@ use adw::prelude::*;
 use big_converter_ui::{
     Key, Named, OnlyWindow, PauseAct, Search, SearchNews, least_window, show_keys,
 };
+use big_gtk_kit::dialog::WeakDialog;
 use big_gtk_kit::timer::OnceTimer;
 use big_media_convert::{Brightness, Cancel, Crop, Error, Fill, Look, VideoSource};
 use big_media_data::i18n::gettext_noop;
@@ -274,6 +279,8 @@ struct Editor {
     ids: RangeFrom<u64>,
     files: Files,
     adding: Option<Adding>,
+    /// The dialog that asks for files.
+    picking: Option<WeakDialog>,
     /// Where to start in the clip that mpv loads.
     start: Start,
     /// Runs while a photo is open.
@@ -389,6 +396,7 @@ impl Component for Editor {
             ids: 1..,
             files,
             adding: None,
+            picking: None,
             start: Start::File(0.0),
             photo: None,
             is_marking: false,

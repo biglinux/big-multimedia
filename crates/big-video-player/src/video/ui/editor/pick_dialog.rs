@@ -1,0 +1,683 @@
+//! The dialog that finds the photos and videos of this computer and of what is
+//! connected to it, to put some into the video.
+
+use std::cell::RefCell;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use adw::prelude::*;
+use big_gtk_kit::dialog::{Dialog, WeakDialog};
+use big_gtk_kit::file_dialog::{FileRequest, local_path, present};
+use big_gtk_kit::tooltip::{icon_toggle_button, labeled_icon_button};
+use big_item_view::ItemView;
+use big_media_app::files::mounted_drives;
+use big_os_kit::settings::{UserDir, home_dir, user_dir};
+use big_relm4_components::layout::window_handle::header_bar;
+use gtk::{gio, glib, pango};
+
+use super::Input;
+use super::found::{Found, find_in, sort};
+use super::tiles::Tiles;
+use crate::i18n::{i18n, ni18n};
+
+/// Width under which the places go over the files.
+const LEAST_BESIDE: f64 = 640.0;
+
+/// What is shown of a place.
+const LOOKING: &str = "looking";
+const NONE: &str = "none";
+const FILES: &str = "files";
+
+/// A folder with photos and videos, or those of several.
+struct Place {
+    row: gtk::ListBoxRow,
+    name: String,
+    /// None for those WhatsApp made, wherever they are.
+    folder: Option<PathBuf>,
+    /// One of the account's own folders.
+    is_own: bool,
+    /// How many files it has, beside its name.
+    count: gtk::Stack,
+    files: RefCell<Option<Rc<[Found]>>>,
+}
+
+struct Picker {
+    window: glib::WeakRef<adw::ApplicationWindow>,
+    dialog: WeakDialog,
+    split: adw::OverlaySplitView,
+    title: adw::WindowTitle,
+    list: gtk::ListBox,
+    /// As they are in that list.
+    places: RefCell<Vec<Rc<Place>>>,
+    /// Where the files of the video are.
+    near: Option<PathBuf>,
+    pages: gtk::Stack,
+    view: ItemView,
+    tiles: Rc<Tiles>,
+    chosen: RefCell<BTreeSet<PathBuf>>,
+    told: gtk::Label,
+    add: gtk::Button,
+    /// Ends the search of the folders.
+    stop: Arc<AtomicBool>,
+    input: relm4::Sender<Input>,
+}
+
+/// Ask over `window` for files to put into the video, the others of which are
+/// in the folder `near`.
+pub(super) fn pick(
+    window: &adw::ApplicationWindow,
+    near: Option<&Path>,
+    input: &relm4::Sender<Input>,
+) -> WeakDialog {
+    open(window, near, input).dialog.clone()
+}
+
+fn open(
+    window: &adw::ApplicationWindow,
+    near: Option<&Path>,
+    input: &relm4::Sender<Input>,
+) -> Rc<Picker> {
+    let tiles = Rc::<Tiles>::default();
+    let view = tiles.view();
+    let pages = pages(&view);
+    let list = gtk::ListBox::builder()
+        .css_classes(["navigation-sidebar"])
+        // The focus that a dialog gives its first row would choose it.
+        .selection_mode(gtk::SelectionMode::None)
+        .build();
+    list.update_property(&[gtk::accessible::Property::Label(&i18n("Folders"))]);
+    let other = labeled_icon_button(
+        "folder-open-symbolic",
+        &i18n("Other Folder…"),
+        &i18n("Look for photos and videos in another folder"),
+        &[],
+    );
+    let split = adw::OverlaySplitView::builder()
+        .min_sidebar_width(220.0)
+        .max_sidebar_width(280.0)
+        .sidebar(&sidebar(&list, &other))
+        .content(&pages)
+        .build();
+
+    let title = adw::WindowTitle::new(&i18n("Add Photos and Videos"), "");
+    let shows_places = icon_toggle_button("sidebar-show-symbolic", &i18n("Folders"), true, &[]);
+    shows_places.set_visible(false);
+    split
+        .bind_property("show-sidebar", &shows_places, "active")
+        .bidirectional()
+        .sync_create()
+        .build();
+    let bar = header_bar(adw::HeaderBar::builder().title_widget(&title));
+    bar.pack_start(&shows_places);
+
+    let told = gtk::Label::builder()
+        .xalign(0.0)
+        .hexpand(true)
+        .wrap(true)
+        .wrap_mode(pango::WrapMode::WordChar)
+        .build();
+    let cancel = gtk::Button::with_label(&i18n("Cancel"));
+    let add = gtk::Button::builder()
+        .css_classes(["suggested-action"])
+        .build();
+    let foot = gtk::Box::builder()
+        .spacing(12)
+        .margin_start(16)
+        .margin_end(16)
+        .margin_top(12)
+        .margin_bottom(12)
+        .build();
+    foot.append(&told);
+    foot.append(&cancel);
+    foot.append(&add);
+    let content = adw::ToolbarView::builder().content(&split).build();
+    content.add_top_bar(&bar);
+    content.add_bottom_bar(&foot);
+
+    let dialog = Dialog::builder(Some(window))
+        .title(i18n("Add Photos and Videos"))
+        .content_width(960)
+        .content_height(640)
+        .child(&content)
+        .build();
+    fold(&dialog, &split, &shows_places);
+
+    let picker = Rc::new(Picker {
+        window: window.downgrade(),
+        dialog: dialog.downgrade(),
+        split,
+        title,
+        list,
+        places: RefCell::default(),
+        near: near.map(Path::to_owned),
+        pages,
+        view,
+        tiles,
+        chosen: RefCell::default(),
+        told,
+        add,
+        stop: Arc::default(),
+        input: input.clone(),
+    });
+    picker.connect(&other);
+    picker.tell();
+    for place in places(near) {
+        picker.look_in(place);
+    }
+    cancel.connect_clicked({
+        let dialog = dialog.downgrade();
+        move |_| {
+            if let Some(dialog) = dialog.upgrade() {
+                dialog.close();
+            }
+        }
+    });
+    // The dialog keeps it until it closes.
+    let kept = Rc::clone(&picker);
+    dialog.connect_closed(move |_| kept.stop.store(true, Ordering::Relaxed));
+    dialog.present();
+    picker
+}
+
+impl Picker {
+    fn connect(self: &Rc<Self>, other: &gtk::Button) {
+        let picker = Rc::downgrade(self);
+        self.list.connect_row_selected(move |_, row| {
+            if let (Some(picker), Some(row)) = (picker.upgrade(), row) {
+                picker.show_files_of(row.index());
+            }
+        });
+        let picker = Rc::downgrade(self);
+        self.list.connect_row_activated(move |_, row| {
+            if let Some(picker) = picker.upgrade() {
+                picker.choose_place(row);
+            }
+        });
+        let picker = Rc::downgrade(self);
+        self.split.connect_collapsed_notify(move |_| {
+            if let Some(picker) = picker.upgrade() {
+                picker.say_place();
+            }
+        });
+        let picker = Rc::downgrade(self);
+        other.connect_clicked(move |_| {
+            if let Some(picker) = picker.upgrade() {
+                picker.ask_folder();
+            }
+        });
+        let picker = Rc::downgrade(self);
+        self.add.connect_clicked(move |_| {
+            if let Some(picker) = picker.upgrade() {
+                picker.finish();
+            }
+        });
+        let picker = Rc::downgrade(self);
+        self.view.connect_activate(move |view, at| {
+            if let Some(picker) = picker.upgrade() {
+                if picker.chosen.borrow().is_empty()
+                    && let Some(model) = view.model()
+                {
+                    model.select_item(at, false);
+                }
+                picker.finish();
+            }
+        });
+    }
+
+    /// Hand over the files chosen.
+    fn finish(&self) {
+        let chosen = self.chosen.take();
+        if !chosen.is_empty() {
+            let _ = self.input.send(Input::Add(chosen.into_iter().collect()));
+        }
+        if let Some(dialog) = self.dialog.upgrade() {
+            dialog.close();
+        }
+    }
+
+    fn ask_folder(self: &Rc<Self>) {
+        let request = FileRequest::select_folder().titled(i18n("Other Folder"));
+        let window = self.window.upgrade();
+        let picker = Rc::downgrade(self);
+        present(window.and_upcast_ref(), request, move |answer| {
+            if let (Some(picker), Some(folder)) = (picker.upgrade(), local_path(answer)) {
+                picker.go_to(folder);
+            }
+        });
+    }
+
+    /// Show the files in `folder`, which joins the places.
+    fn go_to(self: &Rc<Self>, folder: PathBuf) {
+        let row = {
+            let places = self.places.borrow();
+            let known = places
+                .iter()
+                .find(|place| place.folder.as_ref() == Some(&folder));
+            known.map(|place| place.row.clone())
+        };
+        let row = row.unwrap_or_else(|| {
+            let place = Place::of(folder);
+            let row = place.row.clone();
+            self.look_in(place);
+            row
+        });
+        self.choose_place(&row);
+    }
+
+    fn choose_place(&self, row: &gtk::ListBoxRow) {
+        self.list.set_selection_mode(gtk::SelectionMode::Single);
+        self.list.select_row(Some(row));
+        if self.split.is_collapsed() {
+            self.split.set_show_sidebar(false);
+        }
+    }
+
+    /// Put `place` after the others, and look for its files.
+    fn look_in(self: &Rc<Self>, place: Place) {
+        let place = Rc::new(place);
+        self.list.append(&place.row);
+        self.places.borrow_mut().push(Rc::clone(&place));
+        let Some(folder) = place.folder.clone() else {
+            return;
+        };
+        let (picker, place) = (Rc::downgrade(self), Rc::downgrade(&place));
+        let stop = Arc::clone(&self.stop);
+        glib::spawn_future_local(async move {
+            let files = gio::spawn_blocking(move || find_in(&folder, &stop)).await;
+            if let (Some(picker), Some(place)) = (picker.upgrade(), place.upgrade()) {
+                picker.found(&place, files.unwrap_or_default());
+            }
+        });
+    }
+
+    fn found(self: &Rc<Self>, place: &Place, files: Vec<Found>) {
+        place.fill(files);
+        if place.is_own && self.own().all(|place| place.is_known()) {
+            self.gather_whatsapp();
+        }
+        if place.row.is_selected() {
+            self.show_files_of(place.row.index());
+        } else if self.list.selected_row().is_none() {
+            self.settle();
+        }
+    }
+
+    fn own(&self) -> impl Iterator<Item = Rc<Place>> {
+        let places = self.places.borrow().clone();
+        places.into_iter().filter(|place| place.is_own)
+    }
+
+    /// Offer apart what WhatsApp put into the account's folders.
+    fn gather_whatsapp(&self) {
+        let mut files = Vec::new();
+        for place in self.own() {
+            let all = place.files.borrow();
+            let all = all.iter().flat_map(|files| files.iter());
+            files.extend(all.filter(|file| file.is_from_whatsapp()).cloned());
+        }
+        if files.is_empty() {
+            return;
+        }
+        sort(&mut files);
+        // A folder inside another was read twice.
+        files.dedup_by(|one, other| one.path == other.path);
+        let place = Place::new("WhatsApp".to_owned(), "phone-symbolic", None);
+        place.fill(files);
+        self.list.prepend(&place.row);
+        self.places.borrow_mut().insert(0, Rc::new(place));
+    }
+
+    /// Choose a place for a person who did not: the one of the video, or else
+    /// the first with files.
+    fn settle(&self) {
+        let places = self.places.borrow().clone();
+        let near = self.near.as_deref();
+        let near = near.and_then(|near| places.iter().find(|place| place.holds(near)));
+        let waits = near.is_some_and(|near| !near.is_known())
+            // The account's folders tell of WhatsApp too.
+            || self.own().any(|place| !place.is_known());
+        if waits {
+            return;
+        }
+        let first = || {
+            let mut rest = places.iter();
+            rest.find(|place| place.has_files() || !place.is_known())
+                .or(places.first())
+        };
+        let place = near.filter(|near| near.has_files()).or_else(first);
+        let Some(row) = place.filter(|place| place.is_known()).map(|it| &it.row) else {
+            return;
+        };
+        self.choose_place(row);
+        self.view.grab_focus();
+    }
+
+    /// Show the files of the place at `index` of the list.
+    fn show_files_of(self: &Rc<Self>, index: i32) {
+        let place = usize::try_from(index).ok();
+        let place = place.and_then(|index| self.places.borrow().get(index).cloned());
+        let Some(place) = place else {
+            return;
+        };
+        self.say_place();
+        let files = place.files.borrow().clone();
+        let page = match &files {
+            None => LOOKING,
+            Some(files) if files.is_empty() => NONE,
+            Some(_) => FILES,
+        };
+        self.pages.set_visible_child_name(page);
+        let files = files.unwrap_or_default();
+        self.tiles.show(&files);
+        self.view.set_model(Some(&self.selection(&files)));
+        self.view.start_over();
+    }
+
+    /// Name the place that is shown where the list of them is not.
+    fn say_place(&self) {
+        let row = self.list.selected_row();
+        let row = row.filter(|_| self.split.is_collapsed());
+        let index = row.and_then(|row| usize::try_from(row.index()).ok());
+        let places = self.places.borrow();
+        let place = index.and_then(|index| places.get(index));
+        self.title
+            .set_subtitle(place.map_or("", |place| &place.name));
+    }
+
+    /// A model of `files` by days, with those chosen before selected.
+    fn selection(self: &Rc<Self>, files: &Rc<[Found]>) -> gtk::MultiSelection {
+        let mut days = gio::ListStore::new::<glib::BoxedAnyObject>();
+        days.extend(files.iter().map(|file| glib::BoxedAnyObject::new(file.day)));
+        let by_day = gtk::SortListModel::new(Some(days), None::<gtk::Sorter>);
+        let day = |item: &glib::Object| {
+            let item = item.downcast_ref::<glib::BoxedAnyObject>();
+            item.map(|day| *day.borrow::<i32>())
+        };
+        by_day.set_section_sorter(Some(&gtk::CustomSorter::new(move |one, other| {
+            day(other).cmp(&day(one)).into()
+        })));
+        let model = gtk::MultiSelection::new(Some(by_day));
+        let selected = gtk::Bitset::new_empty();
+        {
+            let chosen = self.chosen.borrow();
+            for (at, _) in (0..)
+                .zip(files.iter())
+                .filter(|(_, file)| chosen.contains(&file.path))
+            {
+                selected.add(at);
+            }
+        }
+        model.set_selection(&selected, &gtk::Bitset::new_range(0, model.n_items()));
+        let (picker, files) = (Rc::downgrade(self), Rc::clone(files));
+        model.connect_selection_changed(move |model, from, count| {
+            let Some(picker) = picker.upgrade() else {
+                return;
+            };
+            {
+                let mut chosen = picker.chosen.borrow_mut();
+                for (at, file) in (from..from + count).zip(&files[from as usize..]) {
+                    if model.is_selected(at) {
+                        chosen.insert(file.path.clone());
+                    } else {
+                        chosen.remove(&file.path);
+                    }
+                }
+            }
+            picker.tell();
+        });
+        model
+    }
+
+    /// Say how many files are chosen.
+    fn tell(&self) {
+        let count = self.chosen.borrow().len();
+        self.add.set_sensitive(count > 0);
+        if count == 0 {
+            self.told
+                .set_label(&i18n("Click the photos and videos you want."));
+            self.add.set_label(&i18n("Add"));
+            return;
+        }
+        let told = ni18n(
+            "{count} chosen. Click it again to leave it out.",
+            "{count} chosen. Click one again to leave it out.",
+            count as u64,
+        );
+        let count = count.to_string();
+        self.told.set_label(&told.replace("{count}", &count));
+        self.add
+            .set_label(&i18n("Add {count}").replace("{count}", &count));
+    }
+}
+
+impl Place {
+    fn new(name: String, icon: &str, folder: Option<PathBuf>) -> Self {
+        let label = gtk::Label::builder()
+            .label(&name)
+            .xalign(0.0)
+            .hexpand(true)
+            .ellipsize(pango::EllipsizeMode::Middle)
+            .build();
+        let count = gtk::Stack::builder().hhomogeneous(false).build();
+        count.add_child(&adw::Spinner::new());
+        let content = gtk::Box::builder().spacing(12).build();
+        content.append(&gtk::Image::from_icon_name(icon));
+        content.append(&label);
+        content.append(&count);
+        Self {
+            row: gtk::ListBoxRow::builder().child(&content).build(),
+            name,
+            folder,
+            is_own: false,
+            count,
+            files: RefCell::default(),
+        }
+    }
+
+    /// The place at `folder`.
+    fn of(folder: PathBuf) -> Self {
+        Self::new(name_of(&folder), "folder-symbolic", Some(folder))
+    }
+
+    /// Whether it was looked through.
+    fn is_known(&self) -> bool {
+        self.files.borrow().is_some()
+    }
+
+    fn has_files(&self) -> bool {
+        let files = self.files.borrow();
+        files.as_ref().is_some_and(|files| !files.is_empty())
+    }
+
+    fn holds(&self, folder: &Path) -> bool {
+        self.folder
+            .as_ref()
+            .is_some_and(|own| folder.starts_with(own))
+    }
+
+    fn fill(&self, files: Vec<Found>) {
+        let count = gtk::Label::builder()
+            .label(files.len().to_string())
+            .css_classes(["caption", "numeric", "dimmed"])
+            .build();
+        self.count.add_child(&count);
+        self.count.set_visible_child(&count);
+        self.files.replace(Some(files.into()));
+    }
+}
+
+/// Drives, the account's folders and, where none of these holds it, `near`.
+fn places(near: Option<&Path>) -> Vec<Place> {
+    let mut places: Vec<Place> = mounted_drives().into_iter().map(drive).collect();
+    let own = [
+        (UserDir::Downloads, "folder-download-symbolic"),
+        (UserDir::Pictures, "folder-pictures-symbolic"),
+        (UserDir::Videos, "folder-videos-symbolic"),
+    ];
+    for (which, icon) in own {
+        // An account without such a folder names its home for it.
+        let folder = user_dir(which).filter(|folder| home_dir().as_ref() != Some(folder));
+        if let Some(folder) = folder.filter(|folder| folder.is_dir()) {
+            places.push(Place {
+                is_own: true,
+                ..Place::new(name_of(&folder), icon, Some(folder))
+            });
+        }
+    }
+    if let Some(near) = near
+        && !places.iter().any(|place| place.holds(near))
+    {
+        places.push(Place::of(near.to_owned()));
+    }
+    places
+}
+
+/// The place of a drive, which may be the card of a camera.
+fn drive(folder: PathBuf) -> Place {
+    let name = name_of(&folder);
+    if folder.join("DCIM").is_dir() {
+        let name = i18n("Camera ({drive})").replace("{drive}", &name);
+        Place::new(name, "camera-photo-symbolic", Some(folder))
+    } else {
+        Place::new(name, "drive-removable-media-symbolic", Some(folder))
+    }
+}
+
+fn name_of(folder: &Path) -> String {
+    let name = folder.file_name().unwrap_or(folder.as_os_str());
+    name.to_string_lossy().into_owned()
+}
+
+/// What is shown of a place.
+fn pages(view: &ItemView) -> gtk::Stack {
+    let files = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .child(view)
+        .build();
+    let looking = adw::StatusPage::builder()
+        .paintable(&adw::SpinnerPaintable::new(None::<&gtk::Widget>))
+        .title(i18n("Looking for Photos and Videos…"))
+        .build();
+    let none = adw::StatusPage::builder()
+        .icon_name("folder-symbolic")
+        .title(i18n("No Photos or Videos Here"))
+        .description(i18n("Choose another folder."))
+        .build();
+    let pages = gtk::Stack::builder()
+        .hexpand(true)
+        .css_classes(["view"])
+        .build();
+    pages.add_named(&looking, Some(LOOKING));
+    pages.add_named(&none, Some(NONE));
+    pages.add_named(&files, Some(FILES));
+    pages
+}
+
+fn sidebar(places: &gtk::ListBox, other: &gtk::Button) -> gtk::ScrolledWindow {
+    other.set_margin_start(12);
+    other.set_margin_end(12);
+    other.set_margin_bottom(12);
+    other.set_halign(gtk::Align::Start);
+    let column = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .build();
+    column.append(places);
+    column.append(other);
+    gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .child(&column)
+        .build()
+}
+
+/// Put the places over the files where `dialog` is narrow.
+fn fold(dialog: &Dialog, split: &adw::OverlaySplitView, shows_places: &gtk::ToggleButton) {
+    let narrow = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+        adw::BreakpointConditionLengthType::MaxWidth,
+        LEAST_BESIDE,
+        adw::LengthUnit::Sp,
+    ));
+    narrow.add_setter(split, "collapsed", Some(&true.to_value()));
+    narrow.add_setter(shows_places, "visible", Some(&true.to_value()));
+    // Libadwaita asks for the least size of what has a breakpoint.
+    dialog.dialog().set_size_request(320, 240);
+    big_gtk_kit::breakpoint::add(dialog.dialog(), narrow);
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    use super::*;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn files_are_chosen_across_folders() {
+        gtk::init().expect("GTK");
+        adw::init().expect("libadwaita");
+        let window = adw::ApplicationWindow::builder()
+            .default_width(1000)
+            .default_height(700)
+            .build();
+        window.present();
+        let dir = tempfile::tempdir().unwrap();
+        let file = |name: &str| dir.path().join(name);
+        for folder in ["trip", "home"] {
+            std::fs::create_dir(file(folder)).unwrap();
+        }
+        let names = [
+            "trip/IMG_20241224_101010.png",
+            "trip/IMG_20241223_101010.png",
+            "home/IMG_20241222_101010.png",
+        ];
+        for name in names {
+            std::fs::write(file(name), "").unwrap();
+        }
+        let wait = |what: &str, is_done: &dyn Fn() -> bool| {
+            let end = Instant::now() + Duration::from_secs(10);
+            while !is_done() {
+                assert!(Instant::now() < end, "no {what}");
+                while glib::MainContext::default().iteration(false) {}
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        };
+        let (input, asked) = relm4::channel();
+        let picker = open(&window, Some(&file("trip")), &input);
+        let model = || picker.view.model().expect("files");
+        let shows = |count: u32| {
+            let model = picker.view.model();
+            model.is_some_and(|model| model.n_items() == count)
+        };
+
+        // A dialog focuses the first row before the files are found.
+        picker.list.child_focus(gtk::DirectionType::TabForward);
+        assert!(picker.list.selected_row().is_none());
+
+        // The folder of the video is shown, its newest file first.
+        wait("files of the video's folder", &|| shows(2));
+        model().select_item(1, false);
+        picker.go_to(file("home"));
+        wait("files of the other folder", &|| shows(1));
+        model().select_item(0, false);
+        assert_eq!(picker.add.label().as_deref(), Some("Add 2"));
+        picker.go_to(file("trip"));
+        assert!(!model().is_selected(0) && model().is_selected(1));
+        model().select_item(0, false);
+        model().unselect_item(1);
+
+        picker.add.emit_clicked();
+        let Some(Input::Add(paths)) = asked.recv_sync() else {
+            panic!("no files");
+        };
+        assert_eq!(paths, [file(names[2]), file(names[0])]);
+        let picker = {
+            let kept = Rc::downgrade(&picker);
+            drop(picker);
+            kept
+        };
+        wait("end of the dialog", &|| picker.upgrade().is_none());
+        window.destroy();
+    }
+}

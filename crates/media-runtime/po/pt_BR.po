@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 10:12-0300\n"
+"POT-Creation-Date: 2026-12-27 13:40-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -469,6 +469,7 @@ msgstr "Remover tudo"
 #: crates/big-video-converter/src/pages/presets.rs
 #: crates/big-video-converter/src/shut_down.rs
 #: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 #: crates/big-video-player/src/video/ui/editor/starting.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -986,7 +987,6 @@ msgstr "Arquivos de áudio e vídeo"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/clips.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr "Todos os arquivos"
@@ -1264,6 +1264,7 @@ msgid "All Time"
 msgstr "Todo o período"
 
 #: crates/big-audio-player/src/audio/library_grouping/age_filter.rs
+#: crates/big-video-player/src/video/ui/editor/days.rs
 msgid "Today"
 msgstr "Hoje"
 
@@ -5106,6 +5107,7 @@ msgid "In the same folder as the original"
 msgstr "Na mesma pasta do original"
 
 #: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 msgid "Other Folder…"
 msgstr "Outra pasta…"
 
@@ -5267,6 +5269,7 @@ msgid "Toggle Fullscreen"
 msgstr "Alternar tela cheia"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/editor/tiles.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Video"
@@ -5590,8 +5593,8 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "Redimensiona também os botões minimizar, maximizar e fechar"
 
 #: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/clips.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Add Photos and Videos"
 msgstr "Adicionar fotos e vídeos"
@@ -5732,12 +5735,9 @@ msgid "Video of {date}"
 msgstr "Vídeo de {date}"
 
 #: crates/big-video-player/src/video/ui/editor/clips.rs
+#: crates/big-video-player/src/video/ui/editor/tiles.rs
 msgid "Photo"
 msgstr "Foto"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-msgid "Photos and videos"
-msgstr "Fotos e vídeos"
 
 #: crates/big-video-player/src/video/ui/editor/clips.rs
 #: crates/ui/media/big-converter-ui/src/refusals.rs
@@ -5781,6 +5781,18 @@ msgstr "Imagem inteira"
 msgid "The new picture has {size} pixels"
 msgstr "A nova imagem tem {size} pontos"
 
+#: crates/big-video-player/src/video/ui/editor/days.rs
+msgid "Yesterday"
+msgstr "Ontem"
+
+#: crates/big-video-player/src/video/ui/editor/days.rs
+msgid "%B %-d"
+msgstr "%-d de %B"
+
+#: crates/big-video-player/src/video/ui/editor/days.rs
+msgid "%B %-d, %Y"
+msgstr "%-d de %B de %Y"
+
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 msgid "Your Edits"
 msgstr "Suas edições"
@@ -5806,6 +5818,57 @@ msgstr "Este vídeo não tem som"
 #: crates/big-video-player/src/video/ui/editor/pauses.rs
 msgid "To bring one back, choose it below and unmark it."
 msgstr "Para trazer uma de volta, escolha-a na faixa de baixo e desmarque."
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+msgid "Folders"
+msgstr "Pastas"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "Look for photos and videos in another folder"
+msgstr "Procurar fotos e vídeos em outra pasta"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "Other Folder"
+msgstr "Outra pasta"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "Click the photos and videos you want."
+msgstr "Clique nas fotos e nos vídeos que você quer."
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Add"
+msgstr "Adicionar"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#, rust-format
+msgid "{count} chosen. Click it again to leave it out."
+msgid_plural "{count} chosen. Click one again to leave it out."
+msgstr[0] "{count} escolhido. Clique de novo para tirar."
+msgstr[1] "{count} escolhidos. Clique de novo para tirar."
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#, rust-format
+msgid "Add {count}"
+msgstr "Adicionar {count}"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#, rust-format
+msgid "Camera ({drive})"
+msgstr "Câmera ({drive})"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "Looking for Photos and Videos…"
+msgstr "Procurando fotos e vídeos…"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "No Photos or Videos Here"
+msgstr "Nenhuma foto ou vídeo aqui"
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "Choose another folder."
+msgstr "Escolha outra pasta."
 
 #: crates/big-video-player/src/video/ui/editor/saving.rs
 msgid "Finish and Return to the List"
@@ -5993,14 +6056,6 @@ msgstr "Mudou ontem, dura {length}"
 msgid "Changed on {date}, {length}"
 msgstr "Mudou em {date}, dura {length}"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "%B %-d"
-msgstr "%-d de %B"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "%B %-d, %Y"
-msgstr "%-d de %B de %Y"
-
 #: crates/big-video-player/src/video/ui/editor/starting.rs
 msgid ""
 "Connect the drive or card they are on, or put them back where they were."
@@ -6019,6 +6074,11 @@ msgstr "Excluir esta edição?"
 #: crates/big-video-player/src/video/ui/editor/starting.rs
 msgid "Your photos and videos stay where they are."
 msgstr "Suas fotos e seus vídeos ficam onde estão."
+
+#: crates/big-video-player/src/video/ui/editor/tiles.rs
+#, rust-format
+msgid "Video, {length}"
+msgstr "Vídeo, {length}"
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
 msgid "Choose the parts that stay or that leave"
@@ -7662,10 +7722,6 @@ msgid "All"
 msgstr "Todos"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-msgid "Folders"
-msgstr "Pastas"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Your folders"
 msgstr "Suas pastas"
 
@@ -9010,6 +9066,14 @@ msgid ""
 msgstr ""
 "Não foi possível processar o arquivo. Confira o arquivo e as configurações "
 "de saída escolhidas."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"A file or folder is not there any more. If it is on a drive, connect the "
+"drive."
+msgstr ""
+"Um arquivo ou uma pasta não está mais no lugar. Se estiver em um pendrive ou "
+"HD externo, conecte-o."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -10910,10 +10974,6 @@ msgstr "Nome da rádio"
 msgid "Station stream URL"
 msgstr "Link da transmissão da rádio"
 
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Add"
-msgstr "Adicionar"
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "Marcar"
@@ -11256,6 +11316,9 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Photos and videos"
+#~ msgstr "Fotos e vídeos"
 
 #~ msgid "Ready"
 #~ msgstr "Pronto"

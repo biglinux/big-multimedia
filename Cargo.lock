@@ -611,6 +611,7 @@ dependencies = [
  "big-converter-ui",
  "big-gtk-kit",
  "big-image",
+ "big-item-view",
  "big-media-allocator",
  "big-media-app",
  "big-media-components",

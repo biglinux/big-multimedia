@@ -9,14 +9,23 @@ use gtk::glib;
 /// When the file at `path`, which holds `source`, was made, as its camera or
 /// its name tells.
 pub(super) fn taken(source: &VideoSource, path: &Path) -> Option<glib::DateTime> {
-    let here = glib::TimeZone::local();
-    let time = |text: &str| glib::DateTime::from_iso8601(text, Some(&here)).ok();
-    let named = || {
-        let name = path.file_stem()?.to_string_lossy();
-        time(&in_name(&name)?)
-    };
-    let time = source.taken().and_then(time).or_else(named)?;
+    let time = source.taken().and_then(time).or_else(|| named(path))?;
     time.to_local().ok()
+}
+
+/// About when the file at `path` was made, in seconds since 1970, without
+/// opening it: as its name tells, or else when it was last changed.
+pub(super) fn about(path: &Path) -> i64 {
+    named(path).map_or_else(|| changed(path), |time| time.to_unix())
+}
+
+fn named(path: &Path) -> Option<glib::DateTime> {
+    let name = path.file_stem()?.to_string_lossy();
+    time(&in_name(&name)?)
+}
+
+fn time(text: &str) -> Option<glib::DateTime> {
+    glib::DateTime::from_iso8601(text, Some(&glib::TimeZone::local())).ok()
 }
 
 /// When the file at `path` was last changed, in seconds since 1970: the nearest

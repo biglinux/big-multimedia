@@ -17,6 +17,7 @@ use big_video_converter::KeptEdit;
 use gtk::{gio, glib};
 
 use super::Input;
+use super::days::{date_in_words, days_since};
 use crate::i18n::i18n;
 
 /// The picture of an edit, in pixels.
@@ -335,24 +336,7 @@ fn told(edit: &KeptEdit) -> String {
         Some(1) => i18n("Changed yesterday, {length}"),
         _ => i18n("Changed on {date}, {length}"),
     };
-    // The month by its name, as this language writes a date.
-    let form = if days.is_some_and(|days| days < 300) {
-        i18n("%B %-d")
-    } else {
-        i18n("%B %-d, %Y")
-    };
-    let date = at.and_then(|at| at.format(&form).ok()).unwrap_or_default();
+    let date = at.as_ref().map_or_default(date_in_words);
     told.replace("{date}", &date)
         .replace("{length}", &playback_time(edit.seconds.unwrap_or(0.0)))
-}
-
-/// How many midnights there were since `then`.
-fn days_since(then: &glib::DateTime) -> Option<i32> {
-    let day = |at: &glib::DateTime| {
-        let (year, month, day) = at.ymd();
-        glib::DateTime::from_utc(year, month, day, 0, 0, 0.0).ok()
-    };
-    let now = glib::DateTime::now_local().ok()?;
-    let days = day(&now)?.difference(&day(then)?).as_days();
-    i32::try_from(days).ok()
 }
