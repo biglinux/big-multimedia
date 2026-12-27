@@ -5,6 +5,7 @@
 //! runs, and an original never leaves for a file that lost something nobody
 //! accepted.
 
+mod borders;
 mod card;
 mod command;
 mod limit;
@@ -17,6 +18,7 @@ mod preset;
 mod queue;
 mod sound;
 mod source;
+mod still;
 mod streams;
 mod subtitles;
 

@@ -1134,6 +1134,59 @@ fn sound_is_copied_or_told_as_lost() {
     assert!(codecs(&probe(&silent.outputs[0]), "audio").is_empty());
 }
 
+#[test]
+fn a_still_stands_as_the_video_does() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = quarters(folder.path(), "plain.mp4", (320, 240), 1.0, &H264);
+    let upright = folder.path().join("upright.mp4");
+    let turned = ["-display_rotation:v", "90", "-i", path.to_str().unwrap()];
+    ffmpeg(&[&turned[..], &["-c", "copy"]].concat(), &upright);
+    for (path, longest, seen_as) in [
+        (&path, 160, ("RGBW", (160, 120))),
+        (&upright, 200, ("GWRB", (150, 200))),
+    ] {
+        let source = VideoSource::open(path, &Cancel::default()).unwrap();
+        let still = folder.path().join("still.png");
+        let bytes = source.still(longest, &Cancel::default()).unwrap();
+        std::fs::write(&still, bytes).unwrap();
+        let (colors, size) = seen(&still);
+        assert_eq!((&*colors, size), seen_as);
+    }
+}
+
+#[test]
+fn black_borders_are_found() {
+    let folder = tempfile::tempdir().unwrap();
+    let found = |filter: &str| {
+        let options = [&["-vf", filter], &H264[..]].concat();
+        let path = quarters(folder.path(), "film.mp4", (320, 240), 4.0, &options);
+        let turned = folder.path().join("turned.mp4");
+        let rotated = ["-display_rotation", "90", "-i", path.to_str().unwrap()];
+        ffmpeg(&[&rotated[..], &["-c", "copy"]].concat(), &turned);
+        [path, turned].map(|path| {
+            let source = VideoSource::open(&path, &Cancel::default()).unwrap();
+            source.without_borders(&Cancel::default()).unwrap()
+        })
+    };
+    let crop = |left, top, width, height| {
+        Some(Crop {
+            left,
+            top,
+            width,
+            height,
+        })
+    };
+    // It begins and ends black, which shows no border.
+    let film = "pad=320:360:0:60:black,fade=d=1:color=black,fade=out:st=3:d=1";
+    let films = found(film);
+    assert_eq!(films, [crop(0, 60, 320, 240), crop(60, 0, 240, 320)]);
+    let pillars = found("pad=400:240:48:0:black");
+    assert_eq!(pillars, [crop(48, 0, 320, 240), crop(0, 32, 240, 320)]);
+    for none in ["null", "pad=320:248:0:4:black", "drawbox=t=fill:c=black"] {
+        assert_eq!(found(none), [None, None], "{none}");
+    }
+}
+
 /// AVI has no times, and pictures shown in another order than stored begin late.
 #[test]
 fn an_avi_keeps_its_picture_with_its_sound() {

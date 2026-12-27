@@ -40,7 +40,7 @@ process. It uses no GTK.
   `look` has the effects, light and colors, `picture` the order of the filters
   and the encoders, `sound` writes the sounds that change, `limit` finds how a
   video fits in a size, `command` has the FFmpeg runs and the check, `queue` one
-  after another.
+  after another. `borders` finds black borders and `still` takes one picture.
 - `video_cut`: parts of a video saved without encoding all of it again.
 - `peaks`: how loud a sound is all along it, to draw it.
 - `pauses`: where a recording has speech.
