@@ -4,11 +4,11 @@ use super::*;
 
 const FULL_HEIGHT: (u32, u32) = (320, 240);
 
-fn rate(frames: u32) -> FrameRate {
+pub(super) fn rate(frames: u32) -> FrameRate {
     FrameRate { frames, seconds: 1 }
 }
 
-fn clip(path: &Path, cuts: &[Cut]) -> Clip {
+pub(super) fn clip(path: &Path, cuts: &[Cut]) -> Clip {
     Clip {
         cuts: cuts.to_vec(),
         ..Clip::new(path.to_owned())
@@ -16,7 +16,7 @@ fn clip(path: &Path, cuts: &[Cut]) -> Clip {
 }
 
 /// A job for one video of `size` made of `clips`.
-fn joined(clips: &[Clip], size: (u32, u32), rate: FrameRate) -> VideoJob {
+pub(super) fn joined(clips: &[Clip], size: (u32, u32), rate: FrameRate) -> VideoJob {
     let picture = Picture::Encoded(encoded(PictureCodec::H264));
     let mut job = job(&clips[0].path, VideoFormat::Mp4, picture);
     job.entries[0].clip = clips[0].clone();
@@ -67,7 +67,7 @@ fn headers(path: &Path) -> BTreeSet<Vec<u8>> {
 }
 
 /// The loudest sample in each tenth of a second of the file at `path`.
-fn loudest(path: &Path) -> Vec<u16> {
+pub(super) fn loudest(path: &Path) -> Vec<u16> {
     let output = Command::new("ffmpeg")
         .args(["-v", "error", "-nostdin", "-i"])
         .arg(path)

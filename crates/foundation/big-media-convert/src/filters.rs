@@ -20,7 +20,7 @@ pub(crate) const MEASURE: &str = "ebur128=peak=true:framelog=quiet";
 
 /// The effects of a job in order, around the denoiser that runs outside
 /// FFmpeg when there is one.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct Chain {
     /// All the filters, or those before `denoiser`.
     pub(crate) first: Vec<String>,

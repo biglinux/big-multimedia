@@ -19,8 +19,8 @@ use super::source::VideoSource;
 use super::streams::Streams;
 use super::subtitles::{extract, place, subtitle_ends};
 use super::{
-    Clip, Encoder, Loss, Picture, PictureCodec, PictureEncoding, Subtitles, VideoEntry, VideoJob,
-    VideoOutput,
+    Clip, Encoder, Loss, Music, Picture, PictureCodec, PictureEncoding, Subtitles, VideoEntry,
+    VideoJob, VideoOutput,
 };
 use crate::batch::{Original, side_by_side};
 use crate::error::{Error, Result};
@@ -108,14 +108,12 @@ pub fn convert_videos(
     let paths: Vec<_> = job.entries.iter().map(|entry| &*entry.clip.path).collect();
     let mut sources = sources(&paths);
     let films = job.entries.iter().filter(|entry| entry.film.is_some());
-    for clip in films.flat_map(VideoEntry::clips) {
-        // A film never holds all of what it is made from, which others may need.
-        sources.remove(
-            &clip
-                .path
-                .canonicalize()
-                .unwrap_or_else(|_| clip.path.clone()),
-        );
+    let songs = job.entries.iter().filter_map(|entry| entry.music.as_ref());
+    // Neither a film nor a song in a video holds all of what it is made from,
+    // which others may need.
+    let clips = films.flat_map(VideoEntry::clips).map(|clip| &clip.path);
+    for path in clips.chain(songs.map(|song| &song.path)) {
+        sources.remove(&path.canonicalize().unwrap_or_else(|_| path.clone()));
     }
     let mut cards = Cards::default();
     let mut outcomes = Vec::with_capacity(paths.len());
@@ -292,6 +290,10 @@ fn convert(
         ))
     } else if !clips[0].parts.is_empty() || !losses.is_subset(&entry.accepted) {
         Some(only_part())
+    } else if entry.music.is_some() {
+        Some(i18n(
+            "The new video has a song over the sound, so the original was kept.",
+        ))
     } else if !is_durable {
         Some(unverified())
     } else {
@@ -318,7 +320,11 @@ pub(super) fn open(
 ) -> Result<Vec<VideoSource>> {
     let clips: Vec<_> = entry.clips().collect();
     let is_heard = |clip: &&Clip| (-10.0..=10.0).contains(&clip.sound_delay);
-    if !clips.iter().all(is_heard) || entry.film.as_ref().is_some_and(|film| !film.is_valid()) {
+    let has_wrong_volume = |music: &Music| !(0.0..=2.0).contains(&music.volume);
+    if !clips.iter().all(is_heard)
+        || entry.film.as_ref().is_some_and(|film| !film.is_valid())
+        || entry.music.as_ref().is_some_and(has_wrong_volume)
+    {
         return Err(invalid());
     }
     let opened =

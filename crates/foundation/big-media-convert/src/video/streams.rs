@@ -28,6 +28,8 @@ const FILM_SOUND_RATE: u32 = 48_000;
 pub(super) struct Streams<'a> {
     pub(super) picture: Picture,
     pub(super) sounds: Vec<(AudioTrack, SoundAs)>,
+    /// The one sound is a song, and nothing of the source is heard.
+    pub(super) is_only_music: bool,
     /// Each with FFmpeg's name of the codec it goes in, `copy` for its own.
     pub(super) subtitles: Vec<(&'a SubtitleTrack, &'static str)>,
     /// Subtitles for files beside the video.
@@ -135,6 +137,14 @@ impl VideoFormat {
         }
     }
 
+    fn own_encoding(self) -> SoundEncoding {
+        SoundEncoding {
+            codec: self.own_sound(),
+            bitrate: None,
+            channels: None,
+        }
+    }
+
     /// A track that had `channels`, where the picture needs the room more.
     fn least_sound(self, channels: u32) -> SoundAs {
         SoundAs::Encoded(SoundEncoding {
@@ -220,26 +230,16 @@ impl<'a> Streams<'a> {
         let mut sounds = Vec::new();
         let tracks: Vec<_> = clips.iter().filter_map(Shown::sound).collect();
         let most = tracks.iter().map(|track| track.channels).max();
-        if let Some((most, chosen)) = most.zip(output.film_sound()?) {
-            let common = if most == 1 {
+        let own = most.zip(output.film_sound()?);
+        if let Some((most, chosen)) = own {
+            let common = if most == 1 && entry.music.is_none() {
                 Channels::Mono
             } else {
                 Channels::Stereo
             };
-            let channels = chosen.channels.unwrap_or(common);
-            let track = AudioTrack {
-                stream: 0,
-                codec: String::new(),
-                sample_rate: FILM_SOUND_RATE,
-                channels: channels as u32,
-                language: String::new(),
-                seconds: None,
-            };
-            let sound = SoundEncoding {
-                channels: Some(channels),
-                ..chosen
-            };
-            sounds.push((track, SoundAs::Encoded(sound)));
+            sounds.push(made_sound(chosen, common));
+        } else if entry.music.is_some() {
+            sounds.push(output.only_music()?);
         }
         let seconds = clips.iter().map(Shown::seconds).sum();
         if let Some(limit) = output.limit.filter(|_| way == Way::One)
@@ -252,6 +252,7 @@ impl<'a> Streams<'a> {
         Ok(Self {
             picture: Picture::Encoded(encoding),
             sounds,
+            is_only_music: own.is_none() && entry.music.is_some(),
             subtitles: Vec::new(),
             beside: Vec::new(),
             covers: Vec::new(),
@@ -270,13 +271,35 @@ impl VideoOutput {
                 Ok(Some(encoding))
             }
             Sound::Encoded(_) => Err(unheld_sound()),
-            Sound::Kept => Ok(Some(SoundEncoding {
-                codec: self.format.own_sound(),
-                bitrate: None,
-                channels: None,
-            })),
+            Sound::Kept => Ok(Some(self.format.own_encoding())),
         }
     }
+
+    /// The sound of a video of which nothing but a song is heard.
+    fn only_music(&self) -> Result<(AudioTrack, SoundAs)> {
+        let chosen = self.film_sound()?;
+        let chosen = chosen.unwrap_or(self.format.own_encoding());
+        Ok(made_sound(chosen, Channels::Stereo))
+    }
+}
+
+/// A sound that is no track of a source, in the channels `chosen` asks for or in
+/// `common`.
+fn made_sound(chosen: SoundEncoding, common: Channels) -> (AudioTrack, SoundAs) {
+    let channels = chosen.channels.unwrap_or(common);
+    let track = AudioTrack {
+        stream: 0,
+        codec: String::new(),
+        sample_rate: FILM_SOUND_RATE,
+        channels: channels as u32,
+        language: String::new(),
+        seconds: None,
+    };
+    let sound = SoundEncoding {
+        channels: Some(channels),
+        ..chosen
+    };
+    (track, SoundAs::Encoded(sound))
 }
 
 fn unheld_sound() -> Error {
@@ -326,6 +349,14 @@ impl VideoSource {
             };
             sounds.push((track, sound));
         }
+        let is_only_music = sounds.is_empty() && entry.music.is_some();
+        if is_only_music {
+            sounds.push(output.only_music()?);
+        } else if entry.music.is_some() {
+            // The song has two.
+            let first = &mut sounds[0].0;
+            first.channels = first.channels.max(2);
+        }
         if let Some(limit) = output.limit.filter(|_| way == Way::One) {
             let seconds = if is_cut {
                 seconds(parts)
@@ -373,6 +404,7 @@ impl VideoSource {
         Ok(Streams {
             picture,
             sounds,
+            is_only_music,
             subtitles,
             beside,
             covers,

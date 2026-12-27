@@ -16,6 +16,7 @@ use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 use big_media_data::staging::staging_prefix;
 use tempfile::TempDir;
 
+use crate::backing::Backing;
 use crate::encoding::{Encoding, keeps_chapters, pcm_codec, takes_cover};
 use crate::error::{Error, Result};
 use crate::filters::{Chain, MEASURE, OFFLINE_DENOISER, OfflineDenoiser, standard_gain};
@@ -228,6 +229,8 @@ pub(crate) struct Render<'a> {
     pub(crate) chain: &'a Chain,
     pub(crate) speed: f64,
     pub(crate) standard_volume: bool,
+    /// Joins the sound once all else is done to it.
+    pub(crate) backing: Option<&'a Backing<'a>>,
     pub(crate) encoding: &'a Encoding,
     /// Joined files take the first one's tags, but not its title.
     pub(crate) is_joined: bool,
@@ -488,11 +491,22 @@ impl Render<'_> {
             }
             _ => None,
         };
+        let backing = self
+            .backing
+            .filter(|_| matches!(target, Target::Output))
+            .map(|backing| {
+                backing.open(&mut command);
+                let opened = match feed {
+                    Feed::Inputs(inputs) => inputs.len(),
+                    Feed::Denoised(_) => 1,
+                };
+                backing.graph(tags.map_or(opened, |tags| opened.max(tags + 1)))
+            });
         if labels.len() > 1 {
             filters.insert(0, format!("concat=n={}:v=0:a=1", labels.len()));
         }
         let sound = match labels.as_slice() {
-            [label] if filters.is_empty() && graph.is_empty() => label.clone(),
+            [label] if filters.is_empty() && graph.is_empty() && backing.is_none() => label.clone(),
             _ => {
                 if filters.is_empty() {
                     filters.push("anull".to_owned());
@@ -500,7 +514,15 @@ impl Render<'_> {
                 for label in &labels {
                     let _ = write!(graph, "[{label}]");
                 }
-                let _ = write!(graph, "{}[out]", filters.join(","));
+                graph += &filters.join(",");
+                if let Some(backing) = backing {
+                    graph += "[alone];";
+                    graph += &backing;
+                    if let Some(layouts) = self.encoding.layouts {
+                        let _ = write!(graph, ",aformat=channel_layouts={layouts}");
+                    }
+                }
+                graph += "[out]";
                 command.arg("-filter_complex").arg(graph);
                 "[out]".to_owned()
             }
@@ -574,7 +596,7 @@ impl Render<'_> {
         }
         let chain = self.chain;
         let is_same_level = chain.first.is_empty() && chain.denoiser.is_none();
-        if self.is_joined || self.standard_volume || !is_same_level {
+        if self.is_joined || self.standard_volume || self.backing.is_some() || !is_same_level {
             without.extend(LEVEL_TAGS);
         }
         for tag in without {

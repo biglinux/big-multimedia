@@ -165,6 +165,12 @@ impl Writer {
             .arg(format!("0:s:{described}"));
         self.tracks += 1;
     }
+
+    /// Write the first track of `input`, which is none of the source's.
+    fn write_new(&mut self, input: u32) {
+        self.command.args(["-map", &format!("{input}:0")]);
+        self.tracks += 1;
+    }
 }
 
 /// Give FFmpeg the option `name` through the file `path`: filters for many parts
@@ -335,6 +341,7 @@ impl Making<'_> {
             chain: self.chain,
             options: &self.entry.output.options,
             standard_volume: self.entry.output.effects.standard_volume,
+            music: self.entry.music.as_ref(),
             cancel: self.cancel,
             tell: self.tell,
         }
@@ -776,7 +783,10 @@ impl Making<'_> {
         }
         for (number, (track, sound)) in streams.sounds.iter().enumerate() {
             let input = sounds.get(number).copied().flatten();
-            if let Some(input) = input {
+            if let Some(input) = input.filter(|_| streams.is_only_music) {
+                writer.write_new(input);
+                writer.command.args([&format!("-c:a:{number}"), "copy"]);
+            } else if let Some(input) = input {
                 writer.write((input, 0), track.stream);
                 writer.command.args([&format!("-c:a:{number}"), "copy"]);
                 self.mark(&mut writer.command, 'a', number, track.stream);
@@ -799,7 +809,7 @@ impl Making<'_> {
                     .command
                     .args([&format!("-bsf:a:{number}"), &piece.of(later).filters(false)]);
             }
-            if input.is_some() || piece.is_some() || !sound.is_copy() {
+            if (input.is_some() || piece.is_some() || !sound.is_copy()) && !streams.is_only_music {
                 self.forget_measures(&mut writer.command, 'a', number, track.stream);
             }
         }

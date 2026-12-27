@@ -63,6 +63,8 @@ pub struct VideoEntry {
     pub clip: Clip,
     /// What more the file shows, if it is a film.
     pub film: Option<Film>,
+    /// A song under its sound, or in the place of the sound it does not have.
+    pub music: Option<Music>,
     /// The file it becomes.
     pub output: VideoOutput,
     /// What the person agreed to lose. Any other loss keeps the original.
@@ -76,6 +78,7 @@ impl VideoEntry {
         Self {
             clip: Clip::new(path),
             film: None,
+            music: None,
             output,
             accepted: BTreeSet::new(),
         }
@@ -88,7 +91,9 @@ impl VideoEntry {
 
     /// Whether something runs over a sound before it is encoded.
     fn changes_sound(&self) -> bool {
-        self.output.changes_sound() || self.clips().any(|clip| clip.effects() != Effects::NONE)
+        self.music.is_some()
+            || self.output.changes_sound()
+            || self.clips().any(|clip| clip.effects() != Effects::NONE)
     }
 }
 
@@ -176,6 +181,21 @@ pub struct Film {
     pub size: (u32, u32),
     /// The rate every clip is brought to.
     pub rate: FrameRate,
+}
+
+/// A song that is heard through all of a video and fades away at its end. The
+/// original of a video that has one is never removed.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Music {
+    /// Absolute path.
+    #[serde(with = "crate::paths")]
+    pub path: PathBuf,
+    /// 1 is as it was recorded; from 0 to 2.
+    pub volume: f64,
+    /// Whether it makes room while someone speaks.
+    pub is_lower_under_voices: bool,
+    /// Whether it begins again when it ends before the video.
+    pub repeats: bool,
 }
 
 /// The part of a picture to keep, in pixels.
