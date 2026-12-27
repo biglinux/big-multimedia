@@ -1,12 +1,14 @@
 //! Making mpv show the changes to a video, and reading back what the side's
 //! rows, which drive mpv themselves, changed there.
 
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
 use big_gtk_kit::timer::OnceTimer;
 use big_media_convert::{
     Brightness, Cover, Effects, Look, Noise, PictureEffect, cover_filters, preview_filters,
+    table_filters,
 };
 use big_video_converter::Edits;
 
@@ -129,6 +131,9 @@ impl Picture {
             }
             self.told = self.read(mpv, frame);
         }
+        if edits.look.table != self.shown.look.table {
+            show_table(edits.look.table.as_deref(), mpv);
+        }
         if edits.volume != self.shown.volume {
             mpv.set_volume_gain(decibels(edits.volume));
         }
@@ -186,7 +191,10 @@ impl Picture {
         };
         let side = |side: i64| u32::try_from(side).unwrap_or(0);
         match cover_filters(&coded, (side(width), side(height)), &pixels) {
-            Some(filters) => mpv.vf_append(MpvBackend::COVERS_VF_LABEL, &filters),
+            Some(filters) => {
+                let filters = format!("{},{filters}", MpvBackend::YUV_OUT_GRAPH);
+                mpv.vf_append(MpvBackend::COVERS_VF_LABEL, &filters);
+            }
             None => mpv.vf_remove(MpvBackend::COVERS_VF_LABEL),
         }
     }
@@ -220,6 +228,18 @@ impl Picture {
         let profile = self.settings.get_string(keys::RENDER_PROFILE);
         let edits = edits_of(&changes, shader_effects(mpv, &profile), false, frame);
         (edits.look, edits.brightness)
+    }
+}
+
+/// Change the colors by this table. mpv would show nothing at all with one that
+/// is gone, which the row of the table tells.
+fn show_table(table: Option<&Path>, mpv: &MpvBackend) {
+    match table
+        .filter(|table| table.is_file())
+        .and_then(table_filters)
+    {
+        Some(filters) => mpv.vf_append(MpvBackend::TABLE_VF_LABEL, &filters),
+        None => mpv.vf_remove(MpvBackend::TABLE_VF_LABEL),
     }
 }
 

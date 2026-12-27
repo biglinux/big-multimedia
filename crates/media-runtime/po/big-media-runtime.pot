@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:08-0300\n"
+"POT-Creation-Date: 2026-12-27 19:29-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5421,6 +5421,11 @@ msgstr ""
 msgid "Mute When No One Speaks"
 msgstr ""
 
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+msgid "Color File"
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/editor/bottom.rs
 #, rust-format
 msgid "Parts of {name}"
@@ -5532,6 +5537,32 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/editor/clips.rs
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "Some Files Could Not Be Added"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+msgid "Remove the Color File"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+msgid "A LUT, in .cube or .3dl"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+#, rust-format
+msgid "{file} is not there any more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+#, rust-format
+msgid "“{file}” cannot change the colors"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+msgid "Choose the Color File"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+msgid "Color Files"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/covers.rs
@@ -9333,6 +9364,10 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/command.rs
 msgid "The new video cannot be played. No file was published."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/look.rs
+msgid "It has no table of colors that can be used here."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/options.rs

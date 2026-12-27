@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:08-0300\n"
+"POT-Creation-Date: 2026-12-27 19:29-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5686,6 +5686,11 @@ msgstr "Volume uniforme"
 msgid "Mute When No One Speaks"
 msgstr "Silenciar sem voz"
 
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+msgid "Color File"
+msgstr "Arquivo de cor"
+
 #: crates/big-video-player/src/video/ui/editor/bottom.rs
 #, rust-format
 msgid "Parts of {name}"
@@ -5798,6 +5803,32 @@ msgstr "Foto"
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "Some Files Could Not Be Added"
 msgstr "Alguns arquivos não puderam ser adicionados"
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+msgid "Remove the Color File"
+msgstr "Tirar o arquivo de cor"
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+msgid "A LUT, in .cube or .3dl"
+msgstr "LUT, em .cube ou .3dl"
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+#, rust-format
+msgid "{file} is not there any more"
+msgstr "{file} não está mais lá"
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+#, rust-format
+msgid "“{file}” cannot change the colors"
+msgstr "“{file}” não pode mudar as cores"
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+msgid "Choose the Color File"
+msgstr "Escolha o arquivo de cor"
+
+#: crates/big-video-player/src/video/ui/editor/color_table.rs
+msgid "Color Files"
+msgstr "Arquivos de cor"
 
 #: crates/big-video-player/src/video/ui/editor/covers.rs
 #: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
@@ -9757,6 +9788,10 @@ msgstr "Outros dados gravados pela câmera ficaram de fora."
 #: crates/foundation/big-media-convert/src/video/command.rs
 msgid "The new video cannot be played. No file was published."
 msgstr "O vídeo novo não pode ser reproduzido. Nenhum arquivo foi salvo."
+
+#: crates/foundation/big-media-convert/src/video/look.rs
+msgid "It has no table of colors that can be used here."
+msgstr "Ele não tem uma tabela de cores que possa ser usada aqui."
 
 #: crates/foundation/big-media-convert/src/video/options.rs
 msgid ""

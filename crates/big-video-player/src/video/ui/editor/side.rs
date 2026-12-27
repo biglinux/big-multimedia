@@ -14,6 +14,7 @@ use gtk::gdk;
 
 use super::Input;
 use super::clip_pane::{ClipPane, ClipShown};
+use super::color_table::TableRow;
 use super::covers::CoverPane;
 use super::crop::Seen;
 use super::crop_pane::CropPane;
@@ -175,6 +176,7 @@ pub(super) struct OpenTool {
     content: gtk::Widget,
     crop: Option<CropPane>,
     equalizer: Option<adw::ActionRow>,
+    table: Option<TableRow>,
     pauses: Option<(PauseCard, [gtk::Button; 2])>,
     /// Has the other clips changed as this one.
     in_all: Option<gtk::Button>,
@@ -426,6 +428,9 @@ impl Side {
         if let Some(row) = self.open.as_ref().and_then(|open| open.equalizer.as_ref()) {
             row.set_subtitle(&equalizer_text(edits));
         }
+        if let Some(row) = self.open.as_ref().and_then(|open| open.table.as_ref()) {
+            row.show(edits.look.table.as_deref());
+        }
     }
 
     /// Say whether the other clips have what the open tool changed in this one,
@@ -481,6 +486,7 @@ impl Side {
             content: gtk::Box::default().upcast(),
             crop: None,
             equalizer: None,
+            table: None,
             pauses: None,
             in_all: None,
         };
@@ -493,11 +499,17 @@ impl Side {
                 open.crop = Some(pane);
                 content
             }
-            Tool::Colors => column(&[
-                &build_picture_section(shown.mpv, shown.still.clone()),
-                &heading(&i18n("Video color")).upcast(),
-                &build_hdr_section(shown.mpv, shown.transform),
-            ]),
+            Tool::Colors => {
+                let table = TableRow::new(shown.edits.look.table.as_deref(), &self.input);
+                let content = column(&[
+                    &build_picture_section(shown.mpv, shown.still.clone()),
+                    &heading(&i18n("Video color")).upcast(),
+                    &build_hdr_section(shown.mpv, shown.transform),
+                    boxed_list(&[table.root.upcast_ref()]).upcast_ref(),
+                ]);
+                open.table = Some(table);
+                content
+            }
             Tool::Effects => {
                 let groups = convertible_groups(shown.mpv);
                 let content = column(&groups.each_ref().map(Cast::upcast_ref));

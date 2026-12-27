@@ -17,8 +17,8 @@ use big_media_convert::{
     EncodedBy, Encoder, Error, FfmpegOptions, Fill, Film, Fitting, FrameRate, Look, Loss, Music,
     NewPicture, News, Originals, Overlay, OverlayKind, Picture, PictureCodec, PictureEffect,
     PictureEncoding, Place, Preset, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed,
-    Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos,
-    cover_filters, estimate_videos, remove_sources,
+    Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, check_table,
+    convert_videos, cover_filters, estimate_videos, remove_sources,
 };
 use serde_json::Value;
 
@@ -2114,6 +2114,39 @@ fn a_shaking_picture_becomes_steady() {
 }
 
 #[test]
+fn only_a_table_of_colors_is_one() {
+    let folder = tempfile::tempdir().unwrap();
+    // FFmpeg would take these letters for its own.
+    let file = |name: &str, text: &str| {
+        let path = folder.path().join(name);
+        std::fs::write(&path, text).unwrap();
+        path
+    };
+    let checked = |path: &Path| check_table(path, &Cancel::default());
+    let same: Vec<_> = (0..8)
+        .map(|n| format!("{} {} {}", n & 1, n >> 1 & 1, n >> 2))
+        .collect();
+    let same = same.join("\n");
+    let whole = file(
+        r"it's a, [table];1:x\y%.CUBE",
+        &format!("LUT_3D_SIZE 2\n{same}\n"),
+    );
+    assert_eq!(checked(&whole), Ok(()));
+    for (name, text) in [
+        ("torn.cube", "LUT_3D_SIZE 2\n0 0"),
+        ("huge.cube", "LUT_3D_SIZE 4000000000\n0 0 0"),
+        ("one.cube", "LUT_1D_SIZE 2\n0 0 0\n1 1 1\n"),
+        ("empty.3dl", ""),
+        ("photo.cube", "\u{0}\u{1}PNG"),
+    ] {
+        let refused = checked(&file(name, text)).unwrap_err().to_string();
+        assert!(refused.contains("no table"), "{name}: {refused}");
+    }
+    let gone = checked(&folder.path().join("gone.cube")).unwrap_err();
+    assert!(gone.to_string().starts_with("gone.cube is not there"));
+}
+
+#[test]
 fn a_look_that_cannot_be_made_is_refused() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "clip.mkv", (64, 64), 0.2, &H264);
@@ -2152,9 +2185,17 @@ fn a_look_that_cannot_be_made_is_refused() {
             h264,
             Look {
                 table: Some(torn),
-                ..bright
+                ..bright.clone()
             },
             "could not be processed",
+        ),
+        (
+            h264,
+            Look {
+                table: Some(folder.path().join("gone.cube")),
+                ..bright
+            },
+            "gone.cube is not there",
         ),
     ] {
         let mut job = job(&path, VideoFormat::Mkv, picture);

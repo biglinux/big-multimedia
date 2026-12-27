@@ -1,16 +1,22 @@
 //! Changes to the picture itself: effects, light and colors.
 
-use std::io;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use big_media_data::i18n::i18n;
 
 use big_media_engines::media_files::extension;
 use serde::{Deserialize, Serialize};
 
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::filters::invalid;
+use crate::process::{Cancel, run_within};
+use crate::render::ffmpeg;
 
 /// Colors between two changes, with room for what each rounds.
 const IN_RGB: &str = "format=gbrp16le";
+/// Reading a table takes far less.
+const READING_LIMIT: Duration = Duration::from_secs(20);
 
 /// Changes to a picture, as the player shows them.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -157,9 +163,10 @@ impl Look {
     }
 
     /// Copy [`Self::table`] to its name in `folder`.
-    pub(super) fn place_table(&self, folder: &Path) -> io::Result<()> {
+    pub(super) fn place_table(&self, folder: &Path) -> Result<()> {
         if let (Some(name), Some(table)) = (self.table_name(), &self.table) {
-            std::fs::copy(table, folder.join(name))?;
+            std::fs::copy(table, folder.join(name))
+                .map_err(|error| Error::reading(table, error))?;
         }
         Ok(())
     }
@@ -207,6 +214,49 @@ impl Look {
         filters.extend(channels.filter());
         filters
     }
+}
+
+/// The filters by which a player changes colors as the new video will by
+/// [`Look::table`]. A path that is no text has none.
+#[must_use]
+pub fn table_filters(table: &Path) -> Option<String> {
+    let path = escaped(&escaped(table.to_str()?, r"\':"), r"\'[],;");
+    Some(format!("{IN_RGB},lut3d=file={path}"))
+}
+
+/// Refuse a file that cannot be [`Look::table`]. Blocks while FFmpeg reads it.
+///
+/// # Errors
+///
+/// The file is not there, FFmpeg finds no table of three colors in it or is not
+/// installed, or `cancel` was asked for.
+pub fn check_table(table: &Path, cancel: &Cancel) -> Result<()> {
+    std::fs::metadata(table).map_err(|error| Error::reading(table, error))?;
+    let refused = |details| {
+        let message = i18n("It has no table of colors that can be used here.");
+        Error::with_details(message, details)
+    };
+    let filters = table_filters(table).ok_or_else(|| refused(String::new()))?;
+    let mut command = ffmpeg()?;
+    command.args(["-f", "lavfi", "-i", "color=s=16x16", "-frames:v", "1"]);
+    command.args(["-vf", &filters, "-f", "null", "-"]);
+    match run_within(READING_LIMIT, cancel, command) {
+        Ok(_) => Ok(()),
+        Err(Error::Failed { details, .. }) => Err(refused(details)),
+        Err(cancelled) => Err(cancelled),
+    }
+}
+
+/// `text` with a backslash before each of the `special` letters in it.
+fn escaped(text: &str, special: &str) -> String {
+    let mut escaped = String::with_capacity(text.len());
+    for letter in text.chars() {
+        if special.contains(letter) {
+            escaped.push('\\');
+        }
+        escaped.push(letter);
+    }
+    escaped
 }
 
 /// The change of brightness alone. The filter takes the levels of a picture for

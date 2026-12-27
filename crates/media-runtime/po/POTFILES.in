@@ -106,6 +106,7 @@ crates/big-video-player/src/video/ui/editor/bottom.rs
 crates/big-video-player/src/video/ui/editor/cards.rs
 crates/big-video-player/src/video/ui/editor/clip_pane.rs
 crates/big-video-player/src/video/ui/editor/clips.rs
+crates/big-video-player/src/video/ui/editor/color_table.rs
 crates/big-video-player/src/video/ui/editor/covers.rs
 crates/big-video-player/src/video/ui/editor/crop_pane.rs
 crates/big-video-player/src/video/ui/editor/days.rs
@@ -197,6 +198,7 @@ crates/foundation/big-media-convert/src/render.rs
 crates/foundation/big-media-convert/src/video.rs
 crates/foundation/big-media-convert/src/video/command.rs
 crates/foundation/big-media-convert/src/video/estimate.rs
+crates/foundation/big-media-convert/src/video/look.rs
 crates/foundation/big-media-convert/src/video/options.rs
 crates/foundation/big-media-convert/src/video/parts.rs
 crates/foundation/big-media-convert/src/video/picture.rs

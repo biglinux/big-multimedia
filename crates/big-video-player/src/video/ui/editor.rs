@@ -10,6 +10,7 @@ mod box_layer;
 mod cards;
 mod clip_pane;
 mod clips;
+mod color_table;
 mod covers;
 mod crop;
 mod crop_frame;
@@ -72,6 +73,7 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use self::bottom::Bottom;
 use self::clips::{Adding, Start};
+use self::color_table::TableAct;
 use self::covers::CoverAct;
 use self::crop::Grip;
 use self::files::{FileRead, Files};
@@ -236,6 +238,7 @@ enum Input {
     /// Show the video without its colors, effects and sound.
     Compare(bool),
     Steady(bool),
+    Table(TableAct),
     ChooseEqualizer,
     Sound(SoundAct),
     /// Have what the tool changed here in the other clips too.
@@ -904,6 +907,10 @@ impl Editor {
             }
             Input::Steady(is_steady) => {
                 marks.edit(None, |edits| edits.look.is_steady = is_steady);
+            }
+            Input::Table(act) => {
+                self.change_table(act);
+                return;
             }
             Input::Sound(act) => {
                 let level = act.level(&marks.edits());
@@ -1950,6 +1957,61 @@ mod tests {
         assert!(!window.model().film.can_undo());
         over.cancel();
         wait("end", || !window.widget().is_realized());
+    }
+
+    /// It shows at once and goes to the list; one that is gone is told of, and
+    /// the video still shows.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn a_file_changes_the_colors() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("film.mkv");
+        video(&path);
+        // mpv and FFmpeg would take these letters for their own.
+        let table = folder.path().join(r"it's a, [table];1:x\y%.cube");
+        std::fs::write(&table, format!("LUT_3D_SIZE 2{}", "\n1 0 0".repeat(8))).expect("table");
+        let (window, taken, over) = edit(path);
+        let mpv = window.model().mpv().expect("mpv");
+        let is_shown = || mpv.get_vf().contains(MpvBackend::TABLE_VF_LABEL);
+        let told = || {
+            let side = window.model().side.root.clone();
+            let mut rows =
+                descendants(&side).filter_map(|row| row.downcast::<adw::ActionRow>().ok());
+            let row = rows.find(|row| row.title() == i18n("Color File"));
+            row.map(|row| row.subtitle().map_or_default(String::from))
+        };
+        let act = |act| window.emit(Input::Table(act));
+        window.emit(Input::Use(Tool::Colors));
+        wait("the row", || told().is_some());
+        act(TableAct::Read(table.clone(), Ok(())));
+        wait("the table", || {
+            taken.borrow().edits.look.table.as_ref() == Some(&table) && is_shown()
+        });
+        assert_eq!(told().as_deref(), Some(r"it's a, [table];1:x\y%.cube"));
+        window.emit(Input::Cut(CutAction::Seek(1.0)));
+        wait("a picture", || (mpv.get_position() - 1.0).abs() < 0.05);
+        // Another level is moved after it, and has it stay.
+        mpv.set_contrast(20);
+        window.emit(Input::Report);
+        wait("contrast", || taken.borrow().edits.look.contrast == 20);
+        assert!(taken.borrow().edits.look.table.is_some() && is_shown());
+
+        window.emit(Input::Compare(true));
+        wait("it unchanged", || !is_shown());
+        window.emit(Input::Compare(false));
+        wait("it changed", is_shown);
+        act(TableAct::Remove);
+        wait("none", || {
+            taken.borrow().edits.look.table.is_none() && !is_shown()
+        });
+        std::fs::remove_file(&table).expect("table");
+        window.emit(Input::Undo);
+        wait("one that is gone", || {
+            taken.borrow().edits.look.table.is_some()
+        });
+        assert_ne!(told().as_deref(), Some(r"it's a, [table];1:x\y%.cube"));
+        assert!(!is_shown());
+        goes_with_all_it_has(window, &over, mpv);
     }
 
     #[test]

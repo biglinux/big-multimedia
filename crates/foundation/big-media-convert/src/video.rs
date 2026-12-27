@@ -37,7 +37,7 @@ use serde::{Deserialize, Serialize};
 pub use card::{CardMaker, VideoCard, video_cards};
 pub use cover::{Cover, Place, cover_filters};
 pub use estimate::{Estimate, estimate_videos};
-pub use look::{Look, PictureEffect};
+pub use look::{Look, PictureEffect, check_table, table_filters};
 pub use options::FfmpegOptions;
 pub use outlook::{NewPicture, Outlook};
 pub use overlay::{Overlay, OverlayKind};
