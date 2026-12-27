@@ -11,10 +11,10 @@ use serde::{Deserialize, Serialize};
 
 use super::card::Card;
 use super::command::{Making, Written};
+use super::limit::Way;
 use super::parts::placed;
 use super::picture::is_tone_mapped;
 use super::source::VideoSource;
-use super::streams::Streams;
 use super::subtitles::{extract, place, subtitle_ends};
 use super::{
     Encoder, Loss, Picture, PictureCodec, PictureEncoding, Subtitles, VideoEntry, VideoJob,
@@ -157,9 +157,37 @@ pub fn remove_sources(
 
 /// The card for each codec asked for so far.
 #[derive(Default)]
-struct Cards(Vec<(Encoder, PictureCodec, Option<Card>)>);
+pub(super) struct Cards(Vec<(Encoder, PictureCodec, Option<Card>)>);
 
 impl Cards {
+    /// The ways to encode `source` as `entry` asks on a card, the best first.
+    /// None when only the processor can, or nothing is encoded.
+    pub(super) fn ways(
+        &mut self,
+        entry: &VideoEntry,
+        source: &VideoSource,
+        originals: Originals,
+        cancel: &Cancel,
+    ) -> Result<Vec<Card>> {
+        let codec = source.ways(entry).into_iter().find_map(|way| {
+            let Picture::Encoded(PictureEncoding { codec, .. }) = source.picture_on(way, entry)
+            else {
+                return None;
+            };
+            Some(codec)
+        });
+        let Some(codec) = codec else {
+            return Ok(Vec::new());
+        };
+        let Some(card) = self.best(&entry.output.encoder, codec, cancel)? else {
+            return Ok(Vec::new());
+        };
+        let needs_tone_map = is_tone_mapped(source.picture.range(entry.brightness), codec);
+        // Else the original could leave for a file that lost part of it.
+        let tells_damage = originals != Originals::Keep || entry.output.is_decoded_apart;
+        card.ways(source, needs_tone_map, tells_damage, cancel)
+    }
+
     fn best(
         &mut self,
         encoder: &Encoder,
@@ -209,40 +237,10 @@ fn convert(
         }
         tell(step);
     };
-    let encoding = source.ways(entry).into_iter().find_map(|way| {
-        let Picture::Encoded(encoding) = source.picture_on(way, entry) else {
-            return None;
-        };
-        Some(encoding)
-    });
-    let ways = match encoding {
-        Some(PictureEncoding { codec, .. })
-            if let Some(card) = cards.best(&entry.output.encoder, codec, cancel)? =>
-        {
-            let needs_tone_map = is_tone_mapped(source.picture.range(entry.brightness), codec);
-            // Else the original could leave for a file that lost part of it.
-            let tells_damage = originals != Originals::Keep || entry.output.is_decoded_apart;
-            card.ways(&source, needs_tone_map, tells_damage, cancel)?
-        }
-        _ => Vec::new(),
-    };
-    let mut ways = ways.into_iter();
-    let mut encoded_by = EncodedBy::Processor;
-    let made = loop {
-        let card = ways.next();
-        match make(entry, &source, &parts, card.as_ref(), cancel, &tell) {
-            Err(error) if card.is_some() && !is_lasting(&error) => {
-                log::warn!("the video card failed: {error:?}");
-                encoded_by = EncodedBy::ProcessorInstead(error);
-            }
-            made => {
-                if card.is_some() {
-                    encoded_by = EncodedBy::Card;
-                }
-                break made?;
-            }
-        }
-    };
+    let ways = cards.ways(entry, &source, originals, cancel)?;
+    let (made, encoded_by) = on_the_best(ways, |card| {
+        make(entry, &source, &parts, card, cancel, &tell)
+    })?;
     let Made {
         written,
         losses,
@@ -273,6 +271,25 @@ fn convert(
         source: source.identity,
         missing,
     })
+}
+
+/// Do `work` on the first of `cards` that can, or on the processor. Also tells
+/// which did it.
+pub(super) fn on_the_best<Made>(
+    cards: Vec<Card>,
+    work: impl Fn(Option<&Card>) -> Result<Made>,
+) -> Result<(Made, EncodedBy)> {
+    let mut encoded_by = EncodedBy::Processor;
+    for card in cards {
+        match work(Some(&card)) {
+            Err(error) if !is_lasting(&error) => {
+                log::warn!("the video card failed: {error:?}");
+                encoded_by = EncodedBy::ProcessorInstead(error);
+            }
+            made => return Ok((made?, EncodedBy::Card)),
+        }
+    }
+    Ok((work(None)?, encoded_by))
 }
 
 /// Take the subtitles of `source` out as text files, and leave the rest.
@@ -375,53 +392,73 @@ fn make(
     cancel: &Cancel,
     tell: Tell<'_>,
 ) -> Result<Made> {
+    let mut made = Made {
+        written: Vec::new(),
+        losses: BTreeSet::new(),
+        is_encoded: false,
+    };
+    let files = for_each_file(entry, source, parts, card, cancel, tell, |making, way| {
+        let written = making.run(way)?;
+        Ok(written.map(|written| {
+            let streams = making.streams;
+            let ends = subtitle_ends(&streams.beside);
+            let is_encoded = streams.picture != Picture::Kept;
+            (written, ends, streams.losses.clone(), is_encoded)
+        }))
+    })?;
+    for (written, ends, losses, is_encoded) in files {
+        let written = written.into_iter().map(|file| (file, ends.clone()));
+        made.written.extend(written);
+        made.losses.extend(losses);
+        made.is_encoded |= is_encoded;
+    }
+    Ok(made)
+}
+
+/// Do `work` for each file that `parts` of `source` become, one way after the
+/// other until it gives something.
+pub(super) fn for_each_file<Done>(
+    entry: &VideoEntry,
+    source: &VideoSource,
+    parts: &[Cut],
+    card: Option<&Card>,
+    cancel: &Cancel,
+    tell: Tell<'_>,
+    work: impl Fn(&Making<'_>, Way) -> Result<Option<Done>>,
+) -> Result<Vec<Done>> {
     let chain = entry.output.chain()?;
     let files = files_of(entry, parts, wanted_path(entry, &entry.output)?);
-    let mut written = Vec::with_capacity(files.len());
-    let mut losses = BTreeSet::new();
-    let mut is_encoded = false;
+    let mut all = Vec::with_capacity(files.len());
     let share = 1.0 / files.len() as f64;
     for (number, (parts, wanted)) in files.into_iter().enumerate() {
         let begin = number as f64 * share;
-        let making = |streams: &Streams<'_>, way| {
-            Making {
+        let mut done = None;
+        for way in source.ways(entry) {
+            let streams = source.streams(entry, parts, way)?;
+            let making = Making {
                 source,
                 entry,
                 parts,
                 piece: None,
                 chain: &chain,
-                streams,
+                streams: &streams,
                 wanted: &wanted,
                 card,
                 cancel,
                 tell: &|step| tell(step.within(&(begin..begin + share))),
-            }
-            .run(way)
-        };
-        let mut is_made = false;
-        for way in source.ways(entry) {
-            let streams = source.streams(entry, parts, way)?;
-            let Some(files) = making(&streams, way)? else {
-                continue;
             };
-            let ends = subtitle_ends(&streams.beside);
-            written.extend(files.into_iter().map(|file| (file, ends.clone())));
-            losses.extend(streams.losses);
-            is_encoded |= streams.picture != Picture::Kept;
-            is_made = true;
-            break;
+            done = work(&making, way)?;
+            if done.is_some() {
+                break;
+            }
         }
-        if !is_made {
-            return Err(Error::new(i18n(
+        all.push(done.ok_or_else(|| {
+            Error::new(i18n(
                 "This video does not fit in the size chosen. Choose a larger size, or let it become several files.",
-            )));
-        }
+            ))
+        })?);
     }
-    Ok(Made {
-        written,
-        losses,
-        is_encoded,
-    })
+    Ok(all)
 }
 
 /// The files that `parts` of `entry` become, each with its parts and the name

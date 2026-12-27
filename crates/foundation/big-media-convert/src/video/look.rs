@@ -1,6 +1,7 @@
 //! Changes to the picture itself: effects, light and colors.
 
-use std::path::PathBuf;
+use std::io;
+use std::path::{Path, PathBuf};
 
 use big_media_engines::media_files::extension;
 use serde::{Deserialize, Serialize};
@@ -153,6 +154,14 @@ impl Look {
     pub(super) fn table_name(&self) -> Option<String> {
         let kind = extension(self.table.as_ref()?);
         Some(format!("colors.{}", kind.as_deref().unwrap_or("cube")))
+    }
+
+    /// Copy [`Self::table`] to its name in `folder`.
+    pub(super) fn place_table(&self, folder: &Path) -> io::Result<()> {
+        if let (Some(name), Some(table)) = (self.table_name(), &self.table) {
+            std::fs::copy(table, folder.join(name))?;
+        }
+        Ok(())
     }
 
     /// The filters for light and colors, which leave pixels in RGB or in `deep`,

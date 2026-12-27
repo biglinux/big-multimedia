@@ -7,7 +7,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use big_media_convert::{
-    Answer, Cancel, News, Originals, Request, TAKES_REQUEST, convert_videos, run,
+    Answer, Cancel, News, Originals, Request, TAKES_REQUEST, convert_videos, estimate_videos, run,
 };
 use gio::prelude::*;
 use serde::Serialize;
@@ -79,6 +79,11 @@ fn answer() -> io::Result<()> {
                 &remove,
             )))
         }
+        Request::Estimates(job) => say(&Answer::Done(estimate_videos(
+            &job,
+            &cancel,
+            &news(&cancel),
+        ))),
     }
 }
 

@@ -15,7 +15,7 @@ use big_media_convert::{
     Encoder, Error, FfmpegOptions, Fitting, FrameRate, Look, Loss, NewPicture, News, Originals,
     Picture, PictureCodec, PictureEffect, PictureEncoding, Preset, Quality, SizeLimit, Sound,
     SoundCodec, SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat, VideoJob,
-    VideoOutput, VideoSource, convert_videos, remove_sources,
+    VideoOutput, VideoSource, convert_videos, estimate_videos, remove_sources,
 };
 use serde_json::Value;
 
@@ -2307,6 +2307,48 @@ fn a_video_uses_the_size_it_may_have() {
     // What fits as it is only loses detail when it is encoded again.
     let (used, _) = output(h264, 10_000_000, Fitting::Automatic, VideoFormat::Mkv);
     assert!(used > 0.7, "{used}");
+}
+
+/// A person decides by what is told before the conversion.
+#[test]
+fn a_new_file_is_told_before_it_is_made() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = busy(folder.path());
+    let whole = job(
+        &path,
+        VideoFormat::Mkv,
+        Picture::Encoded(encoded(PictureCodec::H264)),
+    );
+    let mut part = whole.clone();
+    part.entries[0].cuts = vec![cut(2.0, 8.0)];
+    let fitting = |bytes, fitting| limited(whole.clone(), bytes, fitting);
+    for (job, is_smaller, is_poor) in [
+        (whole.clone(), false, false),
+        (part, false, false),
+        (fitting(1_500_000, Fitting::Automatic), true, false),
+        (fitting(900_000, Fitting::Automatic), true, true),
+        (fitting(300_000, Fitting::Automatic), true, false),
+    ] {
+        let before = names(folder.path());
+        let mut told = estimate_videos(&job, &Cancel::default(), &|_| {});
+        let told = told.pop().unwrap().unwrap();
+        assert_eq!(names(folder.path()), before);
+        assert!(told.takes > 0.0, "{told:?}");
+        assert_eq!(told.smaller.is_some(), is_smaller, "{told:?}");
+        assert_eq!(told.files_with_detail.is_some(), is_poor, "{told:?}");
+        let made = converted(&job);
+        let sizes: u64 = made.sizes.iter().sum();
+        let of_told = sizes as f64 / told.bytes as f64;
+        assert!((0.7..1.4).contains(&of_told), "{told:?} {:?}", made.sizes);
+        assert!(
+            told.files.abs_diff(made.sizes.len() as u64) <= 2,
+            "{told:?} {:?}",
+            made.sizes
+        );
+    }
+    let refused = limited(whole, 20_000, Fitting::Detail);
+    let told = estimate_videos(&refused, &Cancel::default(), &|_| {});
+    assert!(told[0].is_err(), "{told:?}");
 }
 
 /// What x264 says in the first frame of the options it was given.

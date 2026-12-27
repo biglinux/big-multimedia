@@ -1,9 +1,10 @@
 //! New files held under a size: with less detail, with a smaller picture, or
 //! several of them.
 
-use std::iter::once;
+use std::iter::{once, repeat};
 use std::ops::Range;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 
@@ -33,15 +34,27 @@ const STEP: f64 = 2.0 / 3.0;
 /// The longer side of the largest H.264 picture televisions take.
 const FULL_HD: u32 = 1920;
 /// Encoders miss a bitrate by up to 3 %.
-const CLOSE: f64 = 0.97;
+pub(super) const CLOSE: f64 = 0.97;
 /// Encodings of a picture before giving up. One finds the bitrate, one meets
 /// it, and one is for what the encoder missed.
 const ATTEMPTS: usize = 3;
 /// A video this many seconds long or longer is sampled in a few places before
 /// an encoding that may be of no use.
 const LONG: f64 = 60.0;
-const SAMPLES: u32 = 6;
-const SAMPLE_LASTS: f64 = 2.0;
+/// Part of a video that is sampled, and the most seconds of it.
+const SAMPLED: f64 = 0.1;
+const MOST_SAMPLED: f64 = 16.0;
+/// Places sampled where each can last [`SHORTEST_SAMPLE`]. The sizes of real
+/// recordings came out within 15 % so, and still pictures within a third.
+const SAMPLES: f64 = 8.0;
+const SHORTEST_SAMPLE: f64 = 0.5;
+/// Frames after which encoders write a key frame that nothing else asks for.
+const LONGEST_GROUP: f64 = 250.0;
+/// Seconds FFmpeg takes to start and to end, of each time it encodes, and the
+/// least part of its time that is work. Measured with 1080p and 720p pictures on
+/// a processor of 16 threads and on its video card.
+const STARTING: f64 = 0.5;
+const LEAST_WORK: f64 = 0.2;
 /// Bytes a file has besides its tracks, and those it takes to find a packet.
 const HEADERS: u64 = 64 * 1024;
 const INDEX: u64 = 16;
@@ -127,12 +140,12 @@ impl VideoSource {
     }
 
     /// With some room for another container.
-    fn is_within(&self, limit: SizeLimit) -> bool {
+    pub(super) fn is_within(&self, limit: SizeLimit) -> bool {
         self.identity.size() as f64 <= limit.bytes as f64 * CLOSE
     }
 
     /// Whether encoding the picture as `entry` asks would only lose detail.
-    fn can_stay(&self, entry: &VideoEntry) -> bool {
+    pub(super) fn can_stay(&self, entry: &VideoEntry) -> bool {
         let Some(encoding) = self.encoding(entry) else {
             return true;
         };
@@ -169,17 +182,79 @@ impl VideoSource {
     }
 }
 
+/// The part of its bits that a picture of `side` gets once its side is
+/// `smaller`, when it would get `paid` of them.
+fn paid_at(smaller: u32, side: u32, paid: f64) -> f64 {
+    paid * (f64::from(side) / f64::from(smaller)).powf(SIDE_POWER)
+}
+
 /// The short side at which a picture of `side` looks best in `paid` of the bits
 /// it takes at `quality`, if any is worth looking at. Where they do not pay for
 /// that, a smaller one with it looks better.
 fn side_within(side: u32, quality: Quality, paid: f64) -> Option<u32> {
-    let paid = |smaller: u32| paid * (f64::from(side) / f64::from(smaller)).powf(SIDE_POWER);
+    let paid = |smaller| paid_at(smaller, side, paid);
     let smaller = SHORT_SIDES.into_iter().filter(|&smaller| smaller < side);
     let sides: Vec<_> = once(side).chain(smaller).collect();
     let poorest = STEP.powi(Quality::Lowest as i32 - quality as i32);
     let last = sides.last().filter(|side| paid(**side) >= poorest);
     let mut sides = sides.iter();
     sides.find(|side| paid(**side) >= 1.0).or(last).copied()
+}
+
+/// What a few parts of a picture tell of all of it.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Sampled {
+    pub(super) bytes: f64,
+    /// Seconds that encoding it takes.
+    pub(super) takes: f64,
+}
+
+/// How a picture is encoded to take less room than it would.
+pub(super) struct Squeezed<'a> {
+    pub(super) attempt: Attempt<'a>,
+    /// It gets less than [`Quality::Low`] needs at its size.
+    pub(super) is_poor: bool,
+}
+
+/// The parts of a video of this many `seconds` to sample.
+fn samples(seconds: f64) -> impl Iterator<Item = Cut> {
+    let all = (seconds * SAMPLED).clamp(SHORTEST_SAMPLE, MOST_SAMPLED);
+    let count = (all / SHORTEST_SAMPLE).floor().clamp(1.0, SAMPLES);
+    let every = seconds / count;
+    let lasts = (all / count).min(every);
+    (0..count as u32).map(move |number| {
+        let start = every.mul_add(f64::from(number), (every - lasts) / 2.0);
+        Cut {
+            start,
+            stop: start + lasts,
+        }
+    })
+}
+
+/// The bytes of a picture that lasts `of_all` times as long as samples with the
+/// packets `sampled`. Each of the `runs` that made them begins with a key frame,
+/// which the picture has more seldom, unless it has `begun` of them.
+fn whole(
+    sampled: impl Iterator<Item = Packet>,
+    runs: usize,
+    of_all: f64,
+    begun: Option<f64>,
+) -> f64 {
+    let (keys, others): (Vec<_>, Vec<_>) = sampled.partition(|packet| packet.is_key);
+    let mean = |packets: &[Packet]| {
+        let bytes: u64 = packets.iter().map(|packet| packet.bytes).sum();
+        bytes as f64 / packets.len().max(1) as f64
+    };
+    let frames = (keys.len() + others.len()) as f64 * of_all;
+    let within = keys.len().saturating_sub(runs) as f64 * of_all;
+    let of_keys = begun.map_or((frames / LONGEST_GROUP).max(1.0) + within, |begun| {
+        begun.max(within)
+    });
+    let of_keys = of_keys.min(frames);
+    if others.is_empty() {
+        return mean(&keys) * frames;
+    }
+    mean(&keys) * of_keys + mean(&others) * (frames - of_keys)
 }
 
 /// A packet of a file, at the second it is shown.
@@ -349,10 +424,7 @@ impl Making<'_> {
                 self.several_within(limit.bytes, prepared, span)
             }
             (Way::Copies | Way::Several, Picture::Encoded(encoding)) => {
-                let attempt = Attempt {
-                    begins_every: Some(self.begins_every(limit.bytes)),
-                    ..self.attempt(self.for_several(limit, encoding)?)
-                };
+                let attempt = self.for_several(limit, encoding)?;
                 let encoded = part(&span, 0.9);
                 let pictures = self.pictures(&attempt, &self.runs(), prepared.path(), &encoded)?;
                 prepared.pictures = Some(pictures);
@@ -363,17 +435,22 @@ impl Making<'_> {
 
     /// How a picture is encoded for several files: the smallest when there was
     /// no way to make one of it.
-    fn for_several(&self, limit: SizeLimit, encoding: PictureEncoding) -> Result<PictureEncoding> {
+    pub(super) fn for_several(
+        &self,
+        limit: SizeLimit,
+        encoding: PictureEncoding,
+    ) -> Result<Attempt<'_>> {
         let [.., smallest] = SHORT_SIDES;
         let side = short_side(&self.source.picture, self.entry, &encoding)?;
         let is_smaller = limit.fitting == Fitting::Automatic && side > smallest;
-        Ok(PictureEncoding {
-            fit: if is_smaller {
-                Some((u32::MAX, smallest))
-            } else {
-                encoding.fit
-            },
-            ..encoding
+        let fit = if is_smaller {
+            Some((u32::MAX, smallest))
+        } else {
+            encoding.fit
+        };
+        Ok(Attempt {
+            begins_every: Some(self.begins_every(limit.bytes)),
+            ..self.attempt(PictureEncoding { fit, ..encoding })
         })
     }
 
@@ -396,11 +473,11 @@ impl Making<'_> {
         let mut attempt = self.attempt(encoding).counting();
         let is_likely = self.source.identity.size() <= limit.bytes;
         if !is_likely && self.seconds() >= LONG {
-            let bytes = self.sampled(&encoding, prepared.path(), &mut span)?;
-            let room = limit.bytes as f64 - self.besides(prepared)?;
-            if bytes > room {
-                match self.squeezed(encoding, room, limit.fitting, prepared, &mut span)? {
-                    Some(squeezed) => attempt = squeezed,
+            let whole = self.sampled(&attempt, prepared.path(), &mut span)?;
+            let room = limit.bytes as f64 - self.besides(&prepared.sounds)?;
+            if whole.bytes > room {
+                match self.squeezed(encoding, room, limit.fitting, prepared.path(), &mut span)? {
+                    Some(squeezed) => attempt = squeezed.attempt,
                     None => return Ok(None),
                 }
             }
@@ -425,8 +502,8 @@ impl Making<'_> {
                     ..attempt
                 }),
                 None => self
-                    .squeezed(encoding, room, limit.fitting, prepared, &mut span)?
-                    .map(|next| Attempt {
+                    .squeezed(encoding, room, limit.fitting, prepared.path(), &mut span)?
+                    .map(|Squeezed { attempt: next, .. }| Attempt {
                         is_counted: attempt.counts && next.encoding == encoding,
                         ..next
                     }),
@@ -441,72 +518,80 @@ impl Making<'_> {
 
     /// How to make a picture of `room` bytes with less detail than `encoding`
     /// asks for, if that is worth looking at.
-    fn squeezed(
+    pub(super) fn squeezed(
         &self,
         encoding: PictureEncoding,
         room: f64,
         fitting: Fitting,
-        prepared: &Prepared,
+        folder: &Path,
         span: &mut Range<f64>,
-    ) -> Result<Option<Attempt<'_>>> {
+    ) -> Result<Option<Squeezed<'_>>> {
         let seconds = self.seconds();
         if room <= 0.0 || seconds <= 0.0 || encoding.codec == PictureCodec::ProRes {
             // ProRes has no bitrate to choose.
             return Ok(None);
         }
         let mut fit = encoding.fit;
+        let mut is_poor = false;
         if fitting == Fitting::Automatic {
             let quality = encoding.quality.max(Quality::Low);
             let sharp = PictureEncoding {
                 quality,
                 ..encoding
             };
-            let paid = room / self.sampled(&sharp, prepared.path(), span)?;
+            let paid = room / self.sampled(&self.attempt(sharp), folder, span)?.bytes;
             let side = short_side(&self.source.picture, self.entry, &encoding)?;
-            match side_within(side, quality, paid) {
-                Some(within) if within < side => fit = Some((u32::MAX, within)),
-                Some(_) => {}
-                None => return Ok(None),
+            let Some(within) = side_within(side, quality, paid) else {
+                return Ok(None);
+            };
+            is_poor = paid_at(within, side, paid) < 1.0;
+            if within < side {
+                fit = Some((u32::MAX, within));
             }
         }
-        Ok(Some(Attempt {
-            bitrate: Some(room * CLOSE * 8.0 / seconds),
-            ..self.attempt(PictureEncoding { fit, ..encoding })
+        Ok(Some(Squeezed {
+            attempt: Attempt {
+                bitrate: Some(room * CLOSE * 8.0 / seconds),
+                ..self.attempt(PictureEncoding { fit, ..encoding })
+            },
+            is_poor,
         }))
     }
 
-    /// About how many bytes the picture takes, from a few short parts of it.
-    /// The fraction done goes to the new start of `span`.
-    fn sampled(
+    /// About what the picture takes, from a few short parts of it encoded in
+    /// `folder`. The fraction done goes to the new start of `span`.
+    pub(super) fn sampled(
         &self,
-        encoding: &PictureEncoding,
+        attempt: &Attempt<'_>,
         folder: &Path,
         span: &mut Range<f64>,
-    ) -> Result<f64> {
-        let seconds = self.seconds();
-        let every = seconds / f64::from(SAMPLES);
-        let lasts = every.min(SAMPLE_LASTS);
-        let samples = (0..SAMPLES).flat_map(|number| {
-            let start = every * f64::from(number) + (every - lasts) / 2.0;
-            self.during(Cut {
-                start,
-                stop: start + lasts,
-            })
-        });
+    ) -> Result<Sampled> {
+        let samples = samples(self.seconds()).flat_map(|sample| self.during(sample));
         let samples: Vec<_> = samples.collect();
         let runs = runs(&samples, self.entry.look.is_steady);
         let runs: Vec<_> = runs.into_iter().map(Some).collect();
         let sampling = part(span, 0.1);
-        let pictures = self.pictures(&self.attempt(*encoding), &runs, folder, &sampling)?;
+        let began = Instant::now();
+        let pictures = self.pictures(attempt, &runs, folder, &sampling)?;
+        let took = began.elapsed().as_secs_f64();
         span.start = sampling.end;
-        Ok(pictures.bytes as f64 / super::parts::seconds(&samples) * seconds)
+        let worked = (took - STARTING * runs.len() as f64).max(took * LEAST_WORK);
+        let of_all = self.seconds() / super::parts::seconds(&samples);
+        let packets = packets(&pictures.path, pictures.is_list, self.cancel)?;
+        let begun = attempt.begins_every.map(|every| self.seconds() / every);
+        Ok(Sampled {
+            bytes: whole(packets.of(0, 0.0), runs.len(), of_all, begun),
+            takes: worked * of_all,
+        })
     }
 
-    /// About how many bytes the file has besides its picture.
-    fn besides(&self, prepared: &Prepared) -> Result<f64> {
+    /// About how many bytes the file has besides its picture, with `sounds` as
+    /// its sounds that were made already.
+    pub(super) fn besides(&self, sounds: &[Option<PathBuf>]) -> Result<f64> {
         let seconds = self.seconds();
         let mut bytes = HEADERS as f64 + seconds * PACKETS * INDEX as f64;
-        for ((track, sound), path) in self.streams.sounds.iter().zip(&prepared.sounds) {
+        let made = sounds.iter().map(Option::as_ref).chain(repeat(None));
+        for ((track, sound), path) in self.streams.sounds.iter().zip(made) {
             bytes += if let Some(path) = path {
                 std::fs::metadata(path)?.len() as f64
             } else {
@@ -668,6 +753,26 @@ mod tests {
             let sizes: Vec<_> = groups.iter().copied().map(group).collect();
             assert_eq!(beginnings(&sizes, room), begins, "{groups:?} {room}");
         }
+    }
+
+    /// Two samples of a still picture, with a cut in the second.
+    #[test]
+    fn a_key_frame_of_a_sample_is_not_counted_for_the_whole() {
+        let packet = |is_key, bytes| Packet {
+            stream: 0,
+            time: 0.0,
+            bytes,
+            is_key,
+        };
+        let mut packets = vec![packet(false, 10); 47];
+        packets.extend([packet(true, 1000); 3]);
+        let whole = |of_all, begun| whole(packets.iter().copied(), 2, of_all, begun);
+        // Of 500 frames 2 begin a group and 10 a scene.
+        assert_eq!(whole(10.0, None), 12.0 * 1000.0 + 488.0 * 10.0);
+        assert_eq!(whole(10.0, Some(20.0)), 20.0 * 1000.0 + 480.0 * 10.0);
+        let intra = [packet(true, 1000); 4];
+        let all = super::whole(intra.into_iter(), 2, 10.0, None);
+        assert_eq!(all, 40.0 * 1000.0);
     }
 
     #[test]

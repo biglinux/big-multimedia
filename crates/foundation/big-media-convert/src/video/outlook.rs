@@ -9,7 +9,9 @@ use super::parts::{placed, seconds};
 use super::picture::new_size;
 use super::source::VideoSource;
 use super::streams::Streams;
-use super::{Loss, Picture, PictureCodec, Sound, Subtitles, Turn, VideoEntry, VideoFormat};
+use super::{
+    Loss, Picture, PictureCodec, PictureEncoding, Sound, Subtitles, Turn, VideoEntry, VideoFormat,
+};
 use crate::error::Result;
 
 /// What a video would become, or the files of its subtitles alone.
@@ -71,16 +73,7 @@ impl VideoSource {
         let way = self.ways(entry).first().copied().unwrap_or(Way::One);
         let streams = self.streams(entry, &parts, way)?;
         let picture = match streams.picture {
-            Picture::Encoded(encoding) => {
-                let (width, height) = new_size(&self.picture, entry, &encoding)?;
-                Some(NewPicture {
-                    codec: encoding.codec,
-                    size: match entry.turn {
-                        Turn::None | Turn::Half => (width, height),
-                        Turn::Right | Turn::Left => (height, width),
-                    },
-                })
-            }
+            Picture::Encoded(encoding) => Some(self.new_picture(entry, &encoding)?),
             Picture::Kept => None,
         };
         Ok(Outlook {
@@ -94,6 +87,21 @@ impl VideoSource {
             },
             losses: streams.losses,
             picture,
+        })
+    }
+
+    pub(super) fn new_picture(
+        &self,
+        entry: &VideoEntry,
+        encoding: &PictureEncoding,
+    ) -> Result<NewPicture> {
+        let (width, height) = new_size(&self.picture, entry, encoding)?;
+        Ok(NewPicture {
+            codec: encoding.codec,
+            size: match entry.turn {
+                Turn::None | Turn::Half => (width, height),
+                Turn::Right | Turn::Left => (height, width),
+            },
         })
     }
 
@@ -129,7 +137,7 @@ impl VideoSource {
     }
 
     /// About the size of a file with the picture as it is and `streams`.
-    fn copied_bytes(&self, streams: &Streams<'_>) -> Option<u64> {
+    pub(super) fn copied_bytes(&self, streams: &Streams<'_>) -> Option<u64> {
         let own: f64 = self
             .sounds()
             .iter()

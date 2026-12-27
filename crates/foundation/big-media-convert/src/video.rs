@@ -8,6 +8,7 @@
 mod borders;
 mod card;
 mod command;
+mod estimate;
 mod limit;
 mod look;
 mod options;
@@ -28,6 +29,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 pub use card::{CardMaker, VideoCard, video_cards};
+pub use estimate::{Estimate, estimate_videos};
 pub use look::{Look, PictureEffect};
 pub use options::FfmpegOptions;
 pub use outlook::{NewPicture, Outlook};

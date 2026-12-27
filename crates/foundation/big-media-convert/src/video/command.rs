@@ -234,11 +234,7 @@ impl Making<'_> {
             }
             .write(folder.path())?;
         }
-        if let Some(name) = self.entry.look.table_name()
-            && let Some(table) = &self.entry.look.table
-        {
-            std::fs::copy(table, folder.path().join(name))?;
-        }
+        self.entry.look.place_table(folder.path())?;
         let prepared = Prepared {
             covers: self.attached_covers(folder.path())?,
             sounds,

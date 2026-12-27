@@ -16,7 +16,7 @@ use crate::error::{Error, Result};
 use crate::job::Job;
 use crate::news::News;
 use crate::process::Cancel;
-use crate::video::{ConvertedVideo, VideoJob};
+use crate::video::{ConvertedVideo, Estimate, VideoJob};
 
 /// The program, installed beside those that ask it.
 const PROGRAM: &str = "big-media-converter";
@@ -32,6 +32,8 @@ pub enum Request {
     Sound(Box<Job>),
     /// For [`crate::convert_videos`].
     Videos(VideoJob),
+    /// For [`crate::estimate_videos`].
+    Estimates(VideoJob),
 }
 
 /// What the program answers, each as a line of JSON.
@@ -85,6 +87,17 @@ impl Converter {
     ) -> Vec<std::result::Result<ConvertedVideo, Error>> {
         let entries = job.entries.len();
         self.ask(&Request::Videos(job), entries, cancel, report)
+    }
+
+    /// Tell of `job` as [`crate::estimate_videos`] does. Blocks.
+    pub fn estimate_videos(
+        &self,
+        job: VideoJob,
+        cancel: &Cancel,
+        report: &dyn Fn(News<Estimate>),
+    ) -> Vec<std::result::Result<Estimate, Error>> {
+        let entries = job.entries.len();
+        self.ask(&Request::Estimates(job), entries, cancel, report)
     }
 
     fn ask<Made: DeserializeOwned + Clone>(
@@ -192,6 +205,17 @@ impl Running<ConvertedVideo> {
     /// Leave out the video at `entry`, also when it is being converted.
     pub fn skip(&self, entry: usize) {
         self.cancel.skip(entry);
+    }
+}
+
+impl Running<Estimate> {
+    /// Tell of `job` as [`crate::estimate_videos`] does; `call` runs on another
+    /// thread.
+    pub fn estimates(job: VideoJob, call: impl Fn(Call<Estimate>) + Send + 'static) -> Self {
+        let entries = job.entries.len();
+        Self::start(entries, call, |converter, cancel, report| {
+            converter.estimate_videos(job, cancel, report)
+        })
     }
 }
 
