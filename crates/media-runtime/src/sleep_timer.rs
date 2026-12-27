@@ -1,7 +1,6 @@
 //! Sleep timer: labels, settings persistence, and the countdown both players run.
 
 use big_media_app::desktop::BigSystemPowerAction;
-use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_widgets::display::sleep_timer::{
     BIG_SLEEP_ACTION_POWEROFF, BIG_SLEEP_ACTION_QUIT, BIG_SLEEP_ACTION_SUSPEND,
     BigSleepTimerAction, BigSleepTimerSetupLabels, standard_sleep_timer_actions,
@@ -11,16 +10,15 @@ use gtk::prelude::*;
 use std::rc::Rc;
 use std::time::Duration;
 
-use crate::i18n::{i18n, ni18n};
+use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
+use crate::power::{COUNTDOWN_SECS, ask_system, countdown_text};
 use crate::settings::{Settings, keys};
 
 /// The sound fades out over the last seconds of the countdown.
 const FADE_SECS: u32 = 10;
 /// Delay before closing, so the notice can be read.
 const CLOSE_GRACE: Duration = Duration::from_secs(2);
-/// Time to cancel before the computer suspends or shuts down.
-const POWER_COUNTDOWN_SECS: u32 = 30;
 
 pub fn sleep_timer_actions() -> Vec<BigSleepTimerAction> {
     standard_sleep_timer_actions(
@@ -176,7 +174,7 @@ impl SleepTimer {
                 }
                 if let Some(power) = power_action(&action) {
                     let mut power = PowerCountdown::new(power, notice);
-                    self.remaining_secs = POWER_COUNTDOWN_SECS;
+                    self.remaining_secs = COUNTDOWN_SECS;
                     power.show(self.remaining_secs, on_cancel);
                     self.power = Some(power);
                 } else {
@@ -254,54 +252,24 @@ impl PowerCountdown {
     }
 
     fn show(&mut self, seconds: u32, on_cancel: impl FnOnce() + 'static) {
-        let message = match self.power {
-            BigSystemPowerAction::Suspend => ni18n(
-                "The computer will suspend in {seconds} second",
-                "The computer will suspend in {seconds} seconds",
-                u64::from(seconds),
-            ),
-            BigSystemPowerAction::PowerOff => ni18n(
-                "The computer will shut down in {seconds} second",
-                "The computer will shut down in {seconds} seconds",
-                u64::from(seconds),
-            ),
-        };
-        self.message = message.replace("{seconds}", &seconds.to_string());
+        self.message = countdown_text(self.power, seconds);
         self.notice
             .show_action(&self.message, &i18n("Cancel"), on_cancel);
     }
 
-    /// Ask the system for the action once settings are saved. A refusal stays
-    /// in the notice: the computer is still on, against what was asked.
+    /// Ask the system for the action. A refusal stays in the notice: the
+    /// computer is still on, against what was asked.
     fn finish(self) {
         let Self { power, notice, .. } = self;
-        let (doing, refused) = match power {
-            BigSystemPowerAction::Suspend => (
-                i18n("Sleep timer: suspending computer"),
-                i18n("Could not suspend the computer: {error}"),
-            ),
-            BigSystemPowerAction::PowerOff => (
-                i18n("Sleep timer: shutting down"),
-                i18n("Could not shut down the computer: {error}"),
-            ),
+        let doing = match power {
+            BigSystemPowerAction::Suspend => i18n("Sleep timer: suspending computer"),
+            BigSystemPowerAction::PowerOff => i18n("Sleep timer: shutting down"),
         };
         notice.show(&doing);
-        #[expect(
-            clippy::disallowed_methods,
-            reason = "the owner of power actions, run after settings writes"
-        )]
-        let ask = move || power.run();
-        crate::settings::saving::after_writes(move || {
-            spawn_blocking_result(ask, move |answer| match answer {
-                Ok(()) if power == BigSystemPowerAction::Suspend => {
-                    notice.withdraw(&doing);
-                }
-                Ok(()) => {}
-                Err(error) => {
-                    log::warn!("sleep timer: {power:?} failed: {error}");
-                    notice.show(&refused.replace("{error}", &error));
-                }
-            });
+        ask_system(power, move |answer| match answer {
+            Ok(()) if power == BigSystemPowerAction::Suspend => notice.withdraw(&doing),
+            Ok(()) => {}
+            Err(refusal) => notice.show(&refusal),
         });
     }
 }

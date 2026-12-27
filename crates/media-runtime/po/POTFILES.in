@@ -5,6 +5,7 @@ crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_
 crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
 crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-video.nemo_action
 crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+crates/big-audio-converter/src/app.rs
 crates/big-audio-converter/src/conversion_details.rs
 crates/big-audio-converter/src/layout.rs
 crates/big-audio-converter/src/pause_card.rs
@@ -66,6 +67,7 @@ crates/big-video-converter/resources/file-managers/kio/big-video-converter.deskt
 crates/big-video-converter/resources/file-managers/nautilus/big_video_converter_extension.py
 crates/big-video-converter/resources/file-managers/nemo/big-video-converter.nemo_action
 crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+crates/big-video-converter/src/app.rs
 crates/big-video-converter/src/controls.rs
 crates/big-video-converter/src/conversion_details.rs
 crates/big-video-converter/src/done.rs
@@ -86,7 +88,9 @@ crates/big-video-converter/src/plan.rs
 crates/big-video-converter/src/presets.rs
 crates/big-video-converter/src/queue.rs
 crates/big-video-converter/src/queue_view.rs
+crates/big-video-converter/src/shut_down.rs
 crates/big-video-converter/src/sidebar.rs
+crates/big-video-converter/src/welcome.rs
 crates/big-video-converter/src/window.rs
 crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
@@ -194,6 +198,7 @@ crates/media-runtime/src/media/playlist_scan/display.rs
 crates/media-runtime/src/playback_shortcuts.rs
 crates/media-runtime/src/player/mpv_backend/backend/mod.rs
 crates/media-runtime/src/player/mpv_backend/types.rs
+crates/media-runtime/src/power.rs
 crates/media-runtime/src/settings/messages.rs
 crates/media-runtime/src/settings/saving.rs
 crates/media-runtime/src/shortcut_capture.rs
@@ -208,6 +213,7 @@ crates/ui/media/big-converter-ui/src/band.rs
 crates/ui/media/big-converter-ui/src/details.rs
 crates/ui/media/big-converter-ui/src/drops.rs
 crates/ui/media/big-converter-ui/src/refusals.rs
+crates/ui/media/big-converter-ui/src/shortcuts.rs
 crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 crates/ui/media/big-media-components/src/player_chrome.rs
 crates/ui/media/big-media-components/src/preference_rows.rs

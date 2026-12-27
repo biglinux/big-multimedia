@@ -2,9 +2,10 @@
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_media_convert::{Brightness, Crop, Cut, Look, Turn, VideoEntry};
+use serde::{Deserialize, Serialize};
 
 /// The changes to one video, as `VideoEntry` in `big-media-convert` takes them.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Edits {
     /// Taken from the picture as it is shown, before any other change.
     pub crop: Option<Crop>,

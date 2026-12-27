@@ -6,13 +6,14 @@ use std::fmt;
 use std::rc::Rc;
 
 use big_media_convert::{Crop, Encoder, Fitting, Turn, VideoEntry};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::choices::{Choices, Limit};
 use crate::edits::Edits;
-use crate::presets::Listed;
+use crate::presets::{self, Listed};
 
 /// A size chosen for one video.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum OwnSize {
     /// That of its picture.
     Original,
@@ -21,8 +22,10 @@ pub enum OwnSize {
 }
 
 /// The choices for one video. `None` is as for all.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct OwnChoices {
+    /// Files have its id. One that is gone is none.
+    #[serde(serialize_with = "write_id", deserialize_with = "read_id")]
     pub preset: Option<Rc<Listed>>,
     pub size: Option<OwnSize>,
     pub limit: Option<Limit>,
@@ -34,6 +37,16 @@ pub struct OwnChoices {
     pub is_trimmed: bool,
     /// Indexes of the sounds and subtitles that stay behind.
     pub left_out: BTreeSet<u32>,
+}
+
+fn write_id<S: Serializer>(preset: &Option<Rc<Listed>>, to: S) -> Result<S::Ok, S::Error> {
+    preset.as_ref().map(|preset| &preset.id).serialize(to)
+}
+
+fn read_id<'de, D: Deserializer<'de>>(from: D) -> Result<Option<Rc<Listed>>, D::Error> {
+    let id = Option::<String>::deserialize(from)?;
+    let found = id.and_then(|id| presets::find(&presets::folder(), &id).ok());
+    Ok(found.map(Rc::new))
 }
 
 impl OwnChoices {
@@ -135,7 +148,6 @@ mod tests {
 
     use super::*;
     use crate::choices::TARGETS;
-    use crate::presets;
 
     #[test]
     fn a_video_has_what_it_says_and_the_rest_as_for_all() {

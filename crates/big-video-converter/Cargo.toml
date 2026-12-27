@@ -25,6 +25,7 @@ big-relm4-components.workspace = true
 gtk.workspace = true
 log.workspace = true
 relm4.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]

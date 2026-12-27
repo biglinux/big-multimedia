@@ -16,6 +16,7 @@ mod options;
 mod order;
 mod refusals;
 pub mod settings_file;
+mod shortcuts;
 
 pub use away::{KeepAwake, notify_when_away};
 pub use band::{Work, WorkBand};
@@ -30,3 +31,4 @@ pub use options::{Choice, OptionCards, OptionRow, option_list};
 pub use order::{Ordering, order_by_dragging, order_with_keys};
 pub use refusals::{Refusals, tell};
 pub use settings_file::SettingsFile;
+pub use shortcuts::{Key, Named, show_shortcuts};

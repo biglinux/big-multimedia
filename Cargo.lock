@@ -596,6 +596,7 @@ dependencies = [
  "libadwaita",
  "log",
  "relm4",
+ "serde",
  "serde_json",
  "tempfile",
 ]

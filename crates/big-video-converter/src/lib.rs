@@ -19,7 +19,10 @@ mod plan;
 mod presets;
 mod queue;
 mod queue_view;
+mod shut_down;
 mod sidebar;
+mod unfinished;
+mod welcome;
 mod window;
 
 pub use app::{is_named, is_open, open, open_edited};

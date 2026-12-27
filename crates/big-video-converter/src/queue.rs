@@ -20,6 +20,7 @@ use crate::edits::Edits;
 use crate::estimates::MOST_ESTIMATED;
 use crate::own_choices::OwnChoices;
 use crate::plan::{Fate, Plan, is_accepted, smaller_picture};
+use crate::unfinished::Left;
 
 /// Files one batch may hold.
 pub const MOST_FILES: usize = 10_000;
@@ -396,13 +397,34 @@ impl Queue {
             self.next_id += 1;
             added.push(QueueEntry::new(self.next_id, path, edits.cloned()));
         }
+        (self.extend(added), has_room)
+    }
+
+    /// Put `left`, which a conversion did not come to, in a queue with nothing
+    /// in it. Gives what to inspect.
+    pub fn resume(&mut self, left: Vec<Left>) -> Vec<(u64, PathBuf)> {
+        let entries = left.into_iter().take(MOST_FILES).map(|left| {
+            self.next_id += 1;
+            self.files.insert(left.path());
+            let entry = QueueEntry::new(self.next_id, left.path(), left.edits);
+            entry.update(|state| {
+                state.own = left.own;
+                state.is_forced = left.is_forced;
+            });
+            entry
+        });
+        let entries = entries.collect();
+        self.extend(entries)
+    }
+
+    fn extend(&mut self, added: Vec<QueueEntry>) -> Vec<(u64, PathBuf)> {
         self.entries.extend_from_slice(&added);
         let to_inspect = added.into_iter().map(|entry| {
             let named = (entry.id(), entry.state().path.clone());
             self.pending.insert(entry.id(), entry);
             named
         });
-        (to_inspect.collect(), has_room)
+        to_inspect.collect()
     }
 
     fn holds(&self, path: &Path, edits: Option<&Edits>) -> bool {

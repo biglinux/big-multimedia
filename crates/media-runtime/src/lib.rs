@@ -11,6 +11,7 @@
 //! - `media`: playlists, metadata probing, IPTV lists and thumbnails.
 //! - `playback_shortcuts`: play/pause and seek shortcuts both players share.
 //! - `player`: mpv backend, playback queue and seek-bar preview frames.
+//! - `power`: suspending and shutting down after a countdown.
 //! - `recent`: recently played files.
 //! - `resources`: compiled GTK resources and the illustrations built from them.
 //! - `settings`: persistent key/value settings store.
@@ -50,6 +51,8 @@ pub mod media;
 pub mod playback_shortcuts;
 #[cfg(feature = "ui-core")]
 pub mod player;
+#[cfg(feature = "ui-core")]
+pub mod power;
 #[cfg(feature = "ui-core")]
 pub mod recent;
 #[cfg(feature = "ui-core")]

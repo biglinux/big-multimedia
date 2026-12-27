@@ -5,8 +5,9 @@ use std::ffi::{CStr, OsStr};
 use std::path::{Path, PathBuf};
 
 use adw::prelude::*;
-use big_converter_ui::OnlyWindow;
+use big_converter_ui::{Key, OnlyWindow};
 use big_media_convert::{Cut, parse_segments};
+use big_media_data::i18n::gettext_noop;
 use big_media_runtime::app::{AboutDialogConfig, name_window};
 use gtk::{gio, glib};
 use relm4::Component;
@@ -30,12 +31,22 @@ pub(crate) const ABOUT: AboutDialogConfig = AboutDialogConfig {
 };
 
 /// The keys of the window.
-const KEYS: [(&str, &str); 5] = [
-    ("win.quit", "<Control>q"),
-    ("win.add-files", "<Control>o"),
-    ("win.convert", "<Control>Return"),
-    ("win.play-pause", "<Control>space"),
-    ("win.edit-segments", "<Control>e"),
+pub(crate) const KEYS: [Key; 6] = [
+    ("win.add-files", ("<Control>o", gettext_noop("Add Files"))),
+    ("win.convert", ("<Control>Return", gettext_noop("Convert"))),
+    (
+        "win.play-pause",
+        ("<Control>space", gettext_noop("Play / Pause")),
+    ),
+    (
+        "win.edit-segments",
+        ("<Control>e", gettext_noop("Edit Segments")),
+    ),
+    (
+        "win.show-shortcuts",
+        ("<Control>question", gettext_noop("Keyboard Shortcuts")),
+    ),
+    ("win.quit", ("<Control>q", gettext_noop("Quit"))),
 ];
 
 thread_local! {

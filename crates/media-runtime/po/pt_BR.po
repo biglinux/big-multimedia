@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:15-0300\n"
+"POT-Creation-Date: 2026-12-27 01:31-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,6 +17,46 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: crates/big-audio-converter/src/app.rs
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
+msgid "Add Files"
+msgstr "Adicionar arquivos"
+
+#: crates/big-audio-converter/src/app.rs crates/big-video-converter/src/app.rs
+msgid "Convert"
+msgstr "Converter"
+
+#: crates/big-audio-converter/src/app.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/media-runtime/src/playback_shortcuts.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Play / Pause"
+msgstr "Tocar / Pausar"
+
+#: crates/big-audio-converter/src/app.rs
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Edit Segments"
+msgstr "Editar trechos"
+
+#: crates/big-audio-converter/src/app.rs
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+#: crates/media-runtime/src/shortcut_capture.rs
+msgid "Keyboard Shortcuts"
+msgstr "Atalhos de teclado"
+
+#: crates/big-audio-converter/src/app.rs
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-video-converter/src/app.rs
+msgid "Quit"
+msgstr "Sair"
 
 #: crates/big-audio-converter/src/conversion_details.rs
 #: crates/big-video-converter/src/conversion_details.rs
@@ -58,9 +98,12 @@ msgid "Waiting"
 msgstr "Na espera"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Add Files"
-msgstr "Adicionar arquivos"
+msgid "Zoom in the Waveform"
+msgstr "Aumentar ou diminuir a forma de onda"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Show the Whole Waveform"
+msgstr "Mostrar a forma de onda inteira"
 
 #: crates/big-audio-converter/src/layout.rs
 #, rust-format
@@ -177,6 +220,7 @@ msgstr "Encontrar pausas"
 #: crates/big-video-converter/src/originals.rs
 #: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-converter/src/pages/presets.rs
+#: crates/big-video-converter/src/shut_down.rs
 #: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -342,11 +386,6 @@ msgstr "Só a seleção"
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Preview only the marked segments."
 msgstr "Ouça apenas os trechos marcados."
-
-#: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Edit Segments"
-msgstr "Editar trechos"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
@@ -984,7 +1023,6 @@ msgid "Stop the conversion?"
 msgstr "Parar a conversão?"
 
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
 msgid ""
 "Quitting stops the conversion in progress. Files that already finished are "
 "kept."
@@ -1263,11 +1301,6 @@ msgstr "Mover músicas selecionadas para baixo"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Redo"
 msgstr "Refazer"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-msgid "Quit"
-msgstr "Sair"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -2660,11 +2693,6 @@ msgid "Listen on a TV"
 msgstr "Ouvir na TV"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/media-runtime/src/shortcut_capture.rs
-msgid "Keyboard Shortcuts"
-msgstr "Atalhos de teclado"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "No Episodes Queued"
 msgstr "Nenhum episódio na fila"
 
@@ -3157,6 +3185,21 @@ msgstr ""
 msgid "In the playback queue"
 msgstr "Na fila de reprodução"
 
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Add Videos"
+msgstr "Adicionar vídeos"
+
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/window.rs
+msgid "Add a Folder"
+msgstr "Adicionar pasta"
+
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr "Tirar tudo da lista"
+
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -3278,10 +3321,6 @@ msgid "Another version of the program wrote this file."
 msgstr "Este arquivo foi escrito por outra versão do programa."
 
 #: crates/big-video-converter/src/layout.rs
-msgid "Add Videos"
-msgstr "Adicionar vídeos"
-
-#: crates/big-video-converter/src/layout.rs
 msgid "Drag them here or choose the files. Whole folders work too."
 msgstr "Arraste para cá ou escolha os arquivos. Também servem pastas inteiras."
 
@@ -3291,8 +3330,12 @@ msgid "Add a Folder…"
 msgstr "Adicionar pasta…"
 
 #: crates/big-video-converter/src/layout.rs
-msgid "Remove All from the List"
-msgstr "Tirar tudo da lista"
+msgid "Shut Down When Finished"
+msgstr "Desligar ao terminar"
+
+#: crates/big-video-converter/src/layout.rs
+msgid "Welcome Screen"
+msgstr "Tela de boas-vindas"
 
 #: crates/big-video-converter/src/names.rs
 #, rust-format
@@ -4710,6 +4753,7 @@ msgid "Copy the new file"
 msgstr "Copiar o arquivo novo"
 
 #: crates/big-video-converter/src/queue_view.rs
+#: crates/ui/media/big-converter-ui/src/shortcuts.rs
 msgid "Remove from the List"
 msgstr "Tirar da lista"
 
@@ -4767,6 +4811,10 @@ msgstr "Salvar em outro lugar…"
 msgid "Convert Anyway"
 msgstr "Converter mesmo assim"
 
+#: crates/big-video-converter/src/shut_down.rs
+msgid "Shut Down Now"
+msgstr "Desligar agora"
+
 #: crates/big-video-converter/src/sidebar.rs
 msgid "Video mode"
 msgstr "Modo de vídeo"
@@ -4816,6 +4864,7 @@ msgid "No customizations"
 msgstr "Sem personalizações"
 
 #: crates/big-video-converter/src/sidebar.rs
+#: crates/big-video-converter/src/welcome.rs
 msgid "Fast Copy"
 msgstr "Cópia rápida"
 
@@ -4885,6 +4934,70 @@ msgstr "Só extrair legendas"
 msgid "Processor"
 msgstr "Processador"
 
+#: crates/big-video-converter/src/welcome.rs
+msgid "Welcome to Big Video Converter"
+msgstr "Bem-vindo ao Big Video Converter"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid "Let's Start"
+msgstr "Vamos começar"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid "Videos That Play Anywhere"
+msgstr "Vídeos que abrem em qualquer lugar"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid ""
+"MP4, MKV, WebM and others, with the help of the video card when there is one"
+msgstr ""
+"MP4, MKV, WebM e outros, com a ajuda da placa de vídeo quando houver uma"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid "Ready to Send"
+msgstr "Prontos para enviar"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid ""
+"Presets for WhatsApp, YouTube and other places, and a maximum size for the "
+"file"
+msgstr ""
+"Perfis para WhatsApp, YouTube e outros lugares, e um tamanho máximo para o "
+"arquivo"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid "Many Videos at a Time"
+msgstr "Muitos vídeos de uma vez"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid "Whole folders too, with the size and time told before it starts"
+msgstr ""
+"Pastas inteiras também, com o tamanho e o tempo informados antes de começar"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid "Changes the kind of file in seconds, without losing quality"
+msgstr "Muda o formato do arquivo em segundos, sem perder qualidade"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid "Sound and Subtitles"
+msgstr "Áudio e legendas"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid ""
+"Less noise behind the voice, an even volume, and subtitles inside or beside "
+"the video"
+msgstr ""
+"Menos ruído atrás da voz, volume uniforme e legendas dentro ou ao lado do "
+"vídeo"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid "Your Originals Are Kept"
+msgstr "Seus originais ficam guardados"
+
+#: crates/big-video-converter/src/welcome.rs
+msgid "One is only deleted if you ask, after its new video was checked"
+msgstr ""
+"Um original só é excluído se você pedir, depois de conferido o vídeo novo"
+
 #: crates/big-video-converter/src/window.rs
 #, rust-format
 msgid "The preset “{0}” is not in use"
@@ -4895,16 +5008,20 @@ msgid "The additional FFmpeg options are not in use"
 msgstr "As opções adicionais do FFmpeg não estão em uso"
 
 #: crates/big-video-converter/src/window.rs
-msgid "Add a Folder"
-msgstr "Adicionar pasta"
-
-#: crates/big-video-converter/src/window.rs
 msgid ""
 "Every option returns to its default, with the output folder and the deleting "
 "of originals. The list and your videos are kept."
 msgstr ""
 "Todas as opções voltam ao padrão, também a pasta de saída e a exclusão dos "
 "originais. A lista e os seus vídeos continuam como estão."
+
+#: crates/big-video-converter/src/window.rs
+msgid ""
+"The videos that are ready are kept. You can go on with the others when you "
+"open the converter again."
+msgstr ""
+"Os vídeos prontos são mantidos. Você pode continuar com os outros quando "
+"abrir o conversor de novo."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -4920,6 +5037,32 @@ msgstr "Só os primeiros {count} arquivos da pasta foram examinados."
 #, rust-format
 msgid "There are no videos in “{folder}”"
 msgstr "Não há vídeos em “{folder}”"
+
+#: crates/big-video-converter/src/window.rs
+msgid "The computer shut down after the conversion."
+msgstr "O computador desligou depois da conversão."
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "{count} is left."
+msgid_plural "{count} are left."
+msgstr[0] "Falta {count}."
+msgstr[1] "Faltam {count}."
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "{count} video is ready."
+msgid_plural "{count} videos are ready."
+msgstr[0] "{count} vídeo pronto."
+msgstr[1] "{count} vídeos prontos."
+
+#: crates/big-video-converter/src/window.rs
+msgid "The conversion stopped before the end"
+msgstr "A conversão parou antes do fim"
+
+#: crates/big-video-converter/src/window.rs
+msgid "Continue"
+msgstr "Continuar"
 
 #: crates/big-video-converter/src/window.rs
 msgid "Select Videos"
@@ -5283,13 +5426,6 @@ msgstr "Arquivos e playlist"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Áudio"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/media-runtime/src/playback_shortcuts.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Play / Pause"
-msgstr "Tocar / Pausar"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -9685,6 +9821,30 @@ msgstr ""
 "som ou os fones de ouvido estão conectados, ou escolha outra Saída de áudio "
 "nas Configurações e abra o reprodutor de novo."
 
+#: crates/media-runtime/src/power.rs
+#, rust-format
+msgid "The computer will suspend in {seconds} second"
+msgid_plural "The computer will suspend in {seconds} seconds"
+msgstr[0] "O computador será suspenso em {seconds} segundo"
+msgstr[1] "O computador será suspenso em {seconds} segundos"
+
+#: crates/media-runtime/src/power.rs
+#, rust-format
+msgid "The computer will shut down in {seconds} second"
+msgid_plural "The computer will shut down in {seconds} seconds"
+msgstr[0] "O computador será desligado em {seconds} segundo"
+msgstr[1] "O computador será desligado em {seconds} segundos"
+
+#: crates/media-runtime/src/power.rs
+#, rust-format
+msgid "Could not suspend the computer: {error}"
+msgstr "Não foi possível suspender o computador: {error}"
+
+#: crates/media-runtime/src/power.rs
+#, rust-format
+msgid "Could not shut down the computer: {error}"
+msgstr "Não foi possível desligar o computador: {error}"
+
 #: crates/media-runtime/src/settings/messages.rs
 msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
@@ -9838,36 +9998,12 @@ msgid "Start Timer"
 msgstr "Iniciar contagem"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, rust-format
-msgid "The computer will suspend in {seconds} second"
-msgid_plural "The computer will suspend in {seconds} seconds"
-msgstr[0] "O computador será suspenso em {seconds} segundo"
-msgstr[1] "O computador será suspenso em {seconds} segundos"
-
-#: crates/media-runtime/src/sleep_timer.rs
-#, rust-format
-msgid "The computer will shut down in {seconds} second"
-msgid_plural "The computer will shut down in {seconds} seconds"
-msgstr[0] "O computador será desligado em {seconds} segundo"
-msgstr[1] "O computador será desligado em {seconds} segundos"
-
-#: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
 msgstr "Tempo esgotado: suspendendo o computador"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, rust-format
-msgid "Could not suspend the computer: {error}"
-msgstr "Não foi possível suspender o computador: {error}"
-
-#: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
 msgstr "Tempo esgotado: desligando"
-
-#: crates/media-runtime/src/sleep_timer.rs
-#, rust-format
-msgid "Could not shut down the computer: {error}"
-msgstr "Não foi possível desligar o computador: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: closing player"
@@ -9938,6 +10074,10 @@ msgstr "Falta cerca de {time}"
 #: crates/ui/media/big-converter-ui/src/band.rs
 msgid "Cancel All"
 msgstr "Cancelar tudo"
+
+#: crates/ui/media/big-converter-ui/src/band.rs
+msgid "The computer shuts down when it is done."
+msgstr "O computador desliga ao terminar."
 
 #: crates/ui/media/big-converter-ui/src/band.rs
 msgid "You can close the window: you will be told when it is done."
@@ -10024,6 +10164,10 @@ msgstr "Alguns arquivos não puderam ser adicionados"
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
 msgstr "OK"
+
+#: crates/ui/media/big-converter-ui/src/shortcuts.rs
+msgid "Move the Selected Row"
+msgstr "Mover a linha selecionada"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Information"
@@ -12439,9 +12583,6 @@ msgstr ""
 
 #~ msgid "User token"
 #~ msgstr "Token do usuário"
-
-#~ msgid "Continue"
-#~ msgstr "Continuar"
 
 #~ msgid "Feed"
 #~ msgstr "Feed"

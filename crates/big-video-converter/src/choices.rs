@@ -13,6 +13,8 @@ use big_media_convert::{
     SoundEncoding, Speed, Subtitles, VideoCard, VideoFormat, VideoOutput,
 };
 
+use serde::{Deserialize, Serialize};
+
 use crate::presets::Listed;
 
 /// The key of the preset in use, by its id.
@@ -153,7 +155,8 @@ pub const TARGETS: [Target; 7] = [
 ];
 
 /// The largest a new video may be.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "String", into = "&'static str")]
 pub enum Limit {
     /// As the quality makes it.
     None,
@@ -161,6 +164,23 @@ pub enum Limit {
     Place(&'static Target),
     /// [`Choices::custom_megabytes`].
     Custom,
+}
+
+/// As files name it.
+impl From<Limit> for &'static str {
+    fn from(limit: Limit) -> Self {
+        match limit {
+            Limit::None => "",
+            Limit::Place(target) => target.key,
+            Limit::Custom => "custom",
+        }
+    }
+}
+
+impl From<String> for Limit {
+    fn from(name: String) -> Self {
+        limit(&name)
+    }
 }
 
 /// A change to the sound that is off or on, with how strong it is even while
@@ -220,6 +240,8 @@ pub struct Choices {
     pub removes_originals: bool,
     /// Removing a file deletes it, without the Trash.
     pub skips_trash: bool,
+    /// The window says what it is for when it opens with nothing to do.
+    pub greets: bool,
     pub format: VideoFormat,
     /// `None` copies the picture.
     pub codec: Option<PictureCodec>,
@@ -293,8 +315,12 @@ fn speed(name: &str) -> Speed {
     }
 }
 
-/// The largest file a place takes, by the name of the place in the file.
-fn place(name: &str) -> Limit {
+/// The limit that is the largest file of a place, or a size of one's own, by
+/// its name in the file.
+fn limit(name: &str) -> Limit {
+    if name == "custom" {
+        return Limit::Custom;
+    }
     let found = TARGETS.iter().find(|target| target.key == name);
     found.map_or(Limit::None, Limit::Place)
 }
@@ -384,6 +410,7 @@ impl Choices {
             folder: is_elsewhere.then_some(folder),
             removes_originals: is_on("delete-original"),
             skips_trash: is_on("skip-trash"),
+            greets: settings_file::is_on(values, "show-welcome-dialog", true),
             format: FORMATS[index],
             codec,
             is_large_in_hevc: is_on("uhd-h265"),
@@ -410,10 +437,7 @@ impl Choices {
                 name => named(&SUBTITLES, name),
             },
             only_subtitles: is_on("only-extract-subtitles"),
-            limit: match saved("size-target") {
-                "custom" => Limit::Custom,
-                name => place(name),
-            },
+            limit: limit(saved("size-target")),
             custom_megabytes: number("size-target-mb", 1.0..=1_000_000.0).unwrap_or(50.0),
             fitting: named(&FITTINGS, saved("size-strategy")),
             noise_model,
@@ -466,11 +490,6 @@ impl Choices {
         let bitrate = self.sound_bitrate.map(|bitrate| format!("{bitrate}k"));
         let channels = self.channels.map(|channels| (channels as u32).to_string());
         let preset = self.preset.as_ref().map(|preset| preset.id.clone());
-        let limit = match self.limit {
-            Limit::None => "",
-            Limit::Place(target) => target.key,
-            Limit::Custom => "custom",
-        };
         let model = NOISE_MODELS
             .iter()
             .position(|(model, _)| *model == self.noise_model)
@@ -481,6 +500,7 @@ impl Choices {
             ("use-custom-output-folder", self.folder.is_some().into()),
             ("delete-original", self.removes_originals.into()),
             ("skip-trash", self.skips_trash.into()),
+            ("show-welcome-dialog", self.greets.into()),
             ("output-format-index", format.unwrap_or(0).into()),
             (
                 "video-codec",
@@ -509,7 +529,7 @@ impl Choices {
                 name_of(&SUBTITLES, &self.subtitles).into(),
             ),
             ("only-extract-subtitles", self.only_subtitles.into()),
-            ("size-target", limit.into()),
+            ("size-target", <&str>::from(self.limit).into()),
             ("size-target-mb", self.custom_megabytes.into()),
             ("size-strategy", name_of(&FITTINGS, &self.fitting).into()),
             ("noise-reduction", self.noise.is_on.into()),
@@ -603,7 +623,7 @@ impl Choices {
         if let Some(name) = preset.subtitles() {
             self.subtitles = named(&SUBTITLES, name);
         }
-        self.limit = preset.target().map_or(Limit::None, place);
+        self.limit = preset.target().map_or(Limit::None, limit);
         self.set_format(
             preset
                 .format()

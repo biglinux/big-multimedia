@@ -14,7 +14,7 @@ use big_converter_ui::{
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_gtk_kit::notice::{Kind, build as build_notice};
-use big_media_app::desktop::reveal_in_file_manager;
+use big_media_app::desktop::{BigSystemPowerAction, reveal_in_file_manager};
 use big_media_app::files::{abbreviate_home, mounted_drives};
 use big_media_convert::{
     Call, ConvertedVideo, Error, Estimate, FfmpegOptions, Fitting, News, Original, Pace, Running,
@@ -26,6 +26,7 @@ use big_media_engines::url::{media_path, path_text};
 use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
 use big_media_runtime::media::playlist::{SCAN_LIMIT, scan_folder_recursive, trash_file};
+use big_media_runtime::power::{COUNTDOWN_SECS, ask_system, countdown_text};
 use big_os_kit::filesystem_capacity::filesystem_capacity;
 use big_relm4_components::feedback::confirm::confirm_destructive;
 use big_relm4_components::text::file_size;
@@ -38,7 +39,7 @@ use crate::conversion_details;
 use crate::done::Done;
 use crate::edits::Edits;
 use crate::estimates::{Estimates, Lacking, Sum, lacking, needed};
-use crate::layout::{Parts, SAVE_TO, add_actions, build};
+use crate::layout::{Parts, SAVE_TO, SHUT_DOWN, add_actions, build};
 use crate::names;
 use crate::one_video;
 use crate::originals;
@@ -48,7 +49,10 @@ use crate::plan::Fate;
 use crate::presets::{self, Listed};
 use crate::queue::{Inside, MOST_FILES, Outcome, Queue, QueueEntry, Work};
 use crate::queue_view::{Mark, Shared, actions};
+use crate::shut_down::count_down;
 use crate::sidebar::{Event, Page};
+use crate::unfinished::{Rest, Unfinished};
+use crate::welcome;
 
 /// The narrowest window: the sidebar over the queue.
 const LEAST_SIZE: (i32, i32) = (440, 480);
@@ -65,6 +69,8 @@ pub enum Input {
     },
     /// A video another window changed.
     OpenEdited(PathBuf, Box<Edits>),
+    /// Say what the window is for, the first time it opens with nothing to do.
+    Greet,
     /// Ask for videos.
     ChooseVideos,
     /// Ask for a folder with videos.
@@ -97,6 +103,10 @@ pub enum Input {
     RemovesOriginals(bool),
     /// Deleting does not go through the Trash.
     SkipsTrash(bool),
+    /// The computer shuts down after the conversion.
+    ShutsDown(bool),
+    /// It shuts down now, or stays on.
+    ShutDown(bool),
     /// Ask before every option goes back to its first value.
     AskToReset,
     /// Every option goes back to its first value.
@@ -210,6 +220,10 @@ pub struct Window {
     /// What the notice over the queue tells of.
     done: Option<Done>,
     is_removing: bool,
+    shuts_down: bool,
+    unfinished: Unfinished,
+    /// The notice over the queue tells of the rest of an earlier conversion.
+    is_resumed: bool,
     refusals: Refusals,
     closes_when_done: bool,
     /// Open details, and the entry they are of.
@@ -316,6 +330,9 @@ impl Component for Window {
             awake: None,
             done: None,
             is_removing: false,
+            shuts_down: false,
+            unfinished: Unfinished::open(),
+            is_resumed: false,
             refusals: Refusals::default(),
             closes_when_done: false,
             details: None,
@@ -334,6 +351,9 @@ impl Component for Window {
             tell(&model.root, &title, &format!("{options}\n\n{error}"));
         }
         model.show_choices();
+        if let Some(rest) = model.unfinished.rest() {
+            model.resume(rest);
+        }
         model.show_queue();
         ComponentParts { model, widgets: () }
     }
@@ -356,6 +376,13 @@ impl Component for Window {
                     ..Found::default()
                 };
                 self.add(found, Some(&edits));
+            }
+            Input::Greet => {
+                if self.choices.greets && self.queue.is_empty() {
+                    self.choices.greets = false;
+                    self.save();
+                    welcome::show(&self.root);
+                }
             }
             Input::ChooseVideos => self.choose_videos(&sender),
             Input::ChooseSourceFolder => {
@@ -462,6 +489,23 @@ impl Component for Window {
                 self.save();
                 self.show_removal();
             }
+            Input::ShutsDown(shuts_down) => {
+                self.shuts_down = shuts_down;
+                self.parts.band.show_ending(shuts_down);
+            }
+            Input::ShutDown(true) => {
+                let root = self.root.clone();
+                ask_system(BigSystemPowerAction::PowerOff, move |answer| {
+                    if let Err(refusal) = answer {
+                        tell(&root, &refusal, "");
+                    }
+                });
+            }
+            Input::ShutDown(false) => {
+                self.unfinished.forget();
+                self.root
+                    .change_action_state(SHUT_DOWN, &false.to_variant());
+            }
             Input::Sidebar(Event::Reset) | Input::AskToReset => self.ask(
                 &i18n("Reset all settings?"),
                 &i18n(
@@ -499,7 +543,7 @@ impl Component for Window {
             Input::Quit if self.batch.is_some() => self.ask(
                 &i18n("Stop the conversion?"),
                 &i18n(
-                    "Quitting stops the conversion in progress. Files that already finished are kept.",
+                    "The videos that are ready are kept. You can go on with the others when you open the converter again.",
                 ),
                 &i18n("Stop and Quit"),
                 Input::StopAndQuit,
@@ -603,7 +647,11 @@ impl Window {
     fn add(&mut self, found: Found, edits: Option<&Edits>) {
         let (added, has_room) = self.queue.add(found.paths, edits);
         self.inspection.add(added);
-        self.queue_changed();
+        if self.is_resumed {
+            self.show_queue();
+        } else {
+            self.queue_changed();
+        }
         let warning = if !has_room {
             let most = i18n("The list holds up to {count} videos. The others were left out.");
             most.replace("{count}", &MOST_FILES.to_string())
@@ -617,6 +665,39 @@ impl Window {
             return;
         };
         self.say(Kind::Warn, &warning, None, &[]);
+    }
+
+    /// Go on with what an earlier conversion left, once the person says so.
+    fn resume(&mut self, rest: Rest) {
+        let (title, text, verb) = if let Some(outcome) = rest.outcome {
+            let text = i18n("The computer shut down after the conversion.");
+            (outcome, text, i18n("Try Again"))
+        } else {
+            let left = rest.left.len();
+            let left = ni18n("{count} is left.", "{count} are left.", left as u64)
+                .replace("{count}", &left.to_string());
+            let ready = ni18n(
+                "{count} video is ready.",
+                "{count} videos are ready.",
+                rest.ready as u64,
+            );
+            let ready = ready.replace("{count}", &rest.ready.to_string());
+            let title = i18n("The conversion stopped before the end");
+            let text = if rest.ready > 0 {
+                format!("{ready} {left}")
+            } else {
+                left
+            };
+            (title, text, i18n("Continue"))
+        };
+        let added = self.queue.resume(rest.left);
+        self.inspection.add(added);
+        self.is_resumed = true;
+        let go_on = gtk::Button::builder()
+            .label(verb)
+            .action_name("win.convert")
+            .build();
+        self.say(Kind::Warn, &title, Some(&text), &[go_on]);
     }
 
     fn choose_videos(&self, sender: &ComponentSender<Self>) {
@@ -851,14 +932,16 @@ impl Window {
 
     fn reset(&mut self) {
         self.close_equalizer();
-        let (skips_trash, window_size, is_maximized) = (
+        let (skips_trash, greets, window_size, is_maximized) = (
             self.choices.skips_trash,
+            self.choices.greets,
             self.choices.window_size,
             self.choices.is_maximized,
         );
         self.choose(|choices| {
             *choices = Choices {
                 skips_trash,
+                greets,
                 window_size,
                 is_maximized,
                 ..Choices::default()
@@ -1039,6 +1122,8 @@ impl Window {
         });
         self.batch = Some(Batch::new(running, &takes));
         self.converting = entries;
+        self.is_resumed = false;
+        self.keep_rest();
         self.awake = KeepAwake::new(&self.root, &i18n("Converting videos"));
         self.parts.say(None);
         self.show_running();
@@ -1057,6 +1142,7 @@ impl Window {
         let Some(batch) = &mut self.batch else {
             return;
         };
+        let mut has_finished = false;
         for news in batch.take_news() {
             match news {
                 News::Progress(progress) => {
@@ -1081,6 +1167,7 @@ impl Window {
                     }
                 }
                 News::Finished(entry, outcome) => {
+                    has_finished = true;
                     if let Some(entry) = self.converting.get(entry) {
                         entry.update(|state| state.finish(outcome));
                     }
@@ -1088,13 +1175,27 @@ impl Window {
             }
         }
         self.parts.band.show(Some(batch.work()));
+        // What a person stops is not over, though the news says so.
+        if has_finished && !batch.work().is_cancelling {
+            self.keep_rest();
+        }
         self.show_details();
     }
 
+    /// Keep the videos that are not over, in case the program ends before they
+    /// are.
+    fn keep_rest(&mut self) {
+        let is_ready = |entry: &&QueueEntry| matches!(entry.state().outcome, Some(Ok(_)));
+        let ready = self.converting.iter().filter(is_ready).count();
+        let mut left = self.converting.clone();
+        left.retain(|entry| entry.state().work.is_some());
+        self.unfinished.keep(&Rest::new(ready, &left, None));
+    }
+
     fn finish(&mut self, outcomes: Vec<Outcome>, sender: &ComponentSender<Self>) {
-        if self.batch.take().is_none() {
+        let Some(batch) = self.batch.take() else {
             return;
-        }
+        };
         self.awake = None;
         let done = Done::of(&self.converting, &outcomes);
         for (entry, outcome) in self.converting.drain(..).zip(outcomes) {
@@ -1104,10 +1205,20 @@ impl Window {
             self.close();
             return;
         }
+        self.unfinished.forget();
         self.show_running();
         self.show_queue();
         let went_well = done.failed.is_empty();
         let title = done.title();
+        if let Some(title) = title
+            .as_ref()
+            .filter(|_| self.shuts_down && !batch.work().is_cancelling)
+        {
+            self.count_down(title, &done, sender);
+            self.done = Some(done);
+            self.show_outcome(sender);
+            return;
+        }
         self.done = Some(done);
         self.show_outcome(sender);
         if let Some(title) = title {
@@ -1120,6 +1231,22 @@ impl Window {
                 self.root.present();
             }
         }
+    }
+
+    /// Shut the computer down in a while, unless the person stops it. The next
+    /// window tells of the videos that failed.
+    fn count_down(&mut self, title: &str, done: &Done, sender: &ComponentSender<Self>) {
+        if !done.failed.is_empty() {
+            let rest = Rest::new(0, &done.failed, Some(title.to_owned()));
+            self.unfinished.keep(&rest);
+        }
+        self.root.present();
+        let input = sender.input_sender().clone();
+        count_down(&self.root, title, move |shuts_down| {
+            let _ = input.send(Input::ShutDown(shuts_down));
+        });
+        let told = countdown_text(BigSystemPowerAction::PowerOff, COUNTDOWN_SECS);
+        notify_when_away(&self.root, &told, ABOUT.app_icon, SHOW_ACTION);
     }
 
     /// Say what the last conversion came to.
@@ -1215,6 +1342,9 @@ impl Window {
         if self.batch.is_none() {
             self.done = None;
             self.parts.say(None);
+            if std::mem::take(&mut self.is_resumed) {
+                self.unfinished.forget();
+            }
         }
         self.show_queue();
     }
@@ -1984,6 +2114,51 @@ mod tests {
         wait(&window, "start", |window| window.batch.is_some());
         wait(&window, "end", |window| window.batch.is_none());
         assert_eq!(names(&place), ["old.mp4"]);
+    }
+
+    /// A window that opens while the conversion runs sees what one after it was
+    /// killed would.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn what_a_conversion_left_is_offered_again() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [old, long] = ["old.avi", "long.avi"].map(|name| folder.path().join(name));
+        video(&old, "mpeg4", 1);
+        video(&long, "mpeg4", 600);
+        let window = open_window();
+        open(&window, &[&old, &long], 2);
+        let entries: Vec<_> = window.model().queue.iter().collect();
+        let turned = OwnChange::new(|own| own.turn = Some((Turn::Right, false)));
+        window.emit(Input::ChooseFor(entries[1].clone(), turned));
+        act(&window, "win.convert");
+        wait(&window, "the first video", |_| {
+            matches!(entries[1].state().work, Some(Work::Running { .. }))
+        });
+        wait(&window, "saving", |_| {
+            let rest = Unfinished::open().rest();
+            rest.is_some_and(|rest| (rest.ready, rest.left.len()) == (1, 1))
+        });
+
+        let next = Window::builder().launch(()).detach();
+        wait(&next, "inspection", |window| !window.queue.is_pending());
+        let left: Vec<_> = next.model().queue.iter().collect();
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].state().path, long);
+        assert_eq!(left[0].state().own, entries[1].state().own);
+        let buttons = offered(&next.model());
+        assert_eq!(buttons[0].label().as_deref(), Some("Continue"));
+        assert!(buttons[0].is_sensitive());
+
+        window.emit(Input::StopAndQuit);
+        wait(&window, "end", |window| window.batch.is_none());
+        let rest = window.model().unfinished.rest();
+        assert_eq!(rest.map(|rest| (rest.ready, rest.left.len())), Some((1, 1)));
+
+        buttons[0].emit_clicked();
+        wait(&next, "start", |window| window.batch.is_some());
+        act(&next, "win.cancel-conversion");
+        wait(&next, "end", |window| window.batch.is_none());
+        assert_eq!(next.model().unfinished.rest(), None);
     }
 
     #[test]

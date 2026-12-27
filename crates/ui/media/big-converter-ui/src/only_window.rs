@@ -6,6 +6,8 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentController, Controller, Sender};
 
+use crate::shortcuts::Key;
+
 type Open<Message> = (glib::WeakRef<adw::ApplicationWindow>, Sender<Message>);
 
 /// Where a converter finds its window while it is open.
@@ -43,7 +45,7 @@ impl<Message: 'static> OnlyWindow<Message> {
         app: &gtk::Application,
         content: Controller<Content>,
         class: &str,
-        keys: &[(&str, &str)],
+        keys: &[Key],
     ) -> (adw::ApplicationWindow, Sender<Message>)
     where
         Content: Component<Input = Message, Root = adw::ApplicationWindow>,
@@ -76,12 +78,12 @@ pub fn enable_action(window: &adw::ApplicationWindow, name: &str, is_enabled: bo
     }
 }
 
-/// The keys of one window, as (action, key). Added after those of the
-/// application, they answer first where both have a key.
-fn shortcuts(keys: &[(&str, &str)]) -> gtk::ShortcutController {
+/// The keys of one window. Added after those of the application, they answer
+/// first where both have a key.
+fn shortcuts(keys: &[Key]) -> gtk::ShortcutController {
     let shortcuts = gtk::ShortcutController::new();
     shortcuts.set_propagation_phase(gtk::PropagationPhase::Capture);
-    for (action, key) in keys {
+    for (action, (key, _)) in keys {
         shortcuts.add_shortcut(gtk::Shortcut::new(
             gtk::ShortcutTrigger::parse_string(key),
             Some(gtk::NamedAction::new(action)),

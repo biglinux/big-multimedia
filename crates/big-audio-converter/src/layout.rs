@@ -4,8 +4,8 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_converter_ui::{WorkBand, take_drops};
-use big_media_data::i18n::i18n;
+use big_converter_ui::{Named, WorkBand, show_shortcuts, take_drops};
+use big_media_data::i18n::{gettext_noop, i18n};
 use big_media_runtime::app::about_dialog;
 use big_media_widgets::layout::media_window::plain_banner;
 use big_relm4_components::input::dropdown;
@@ -14,7 +14,7 @@ use big_relm4_components::layout::hamburger_menu::popover_menu;
 use big_relm4_components::layout::window_handle::header_bar;
 use gtk::{gio, glib};
 
-use crate::app::ABOUT;
+use crate::app::{ABOUT, KEYS};
 use crate::choices::Choices;
 use crate::player_bar::{BarEvent, LEAST_WAVEFORM, PlayerPanel};
 use crate::queue::Queue;
@@ -44,6 +44,15 @@ pub struct Parts {
     /// The outputs the sound can go to, listed when the menu opens.
     pub outputs: gio::Menu,
 }
+
+/// What keys do in the waveform.
+const WAVE_KEYS: [Named; 2] = [
+    (
+        "<Control>plus <Control>minus",
+        gettext_noop("Zoom in the Waveform"),
+    ),
+    ("<Control>0", gettext_noop("Show the Whole Waveform")),
+];
 
 /// The actions of the window, for its buttons, menu and keys.
 pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &relm4::Sender<Input>) {
@@ -96,8 +105,12 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
             about_dialog(&ABOUT).present(Some(root));
         })
         .build();
+    let shortcuts = gio::ActionEntry::builder("show-shortcuts")
+        .activate(|root: &adw::ApplicationWindow, _, _| show_shortcuts(root, &KEYS, &WAVE_KEYS))
+        .build();
     root.add_action_entries([
         about,
+        shortcuts,
         simple("add-files", || Input::ChooseFiles),
         simple("convert", || Input::Convert),
         simple("cancel-conversion", || Input::Cancel),
@@ -404,7 +417,13 @@ fn main_menu(outputs: &gio::Menu) -> gio::Menu {
                 (i18n("Reset All Settings…"), "win.reset-settings"),
             ],
         ),
-        ("converter-about", vec![(i18n("About"), "win.about")]),
+        (
+            "converter-about",
+            vec![
+                (i18n("Keyboard Shortcuts"), "win.show-shortcuts"),
+                (i18n("About"), "win.about"),
+            ],
+        ),
     ] {
         big_gtk_kit::menu::append_shared_section(&menu, None, key, || {
             let section = gio::Menu::new();

@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_converter_ui::{WorkBand, take_drops};
+use big_converter_ui::{WorkBand, show_shortcuts, take_drops};
 use big_media_data::i18n::i18n;
 use big_media_runtime::app::about_dialog;
 use big_relm4_components::feedback::announce::announce_from_window;
@@ -12,16 +12,20 @@ use big_relm4_components::layout::hamburger_menu::popover_menu;
 use big_relm4_components::layout::window_handle::header_bar;
 use gtk::{gio, glib, pango};
 
-use crate::app::ABOUT;
+use crate::app::{ABOUT, KEYS};
 use crate::choices::Choices;
 use crate::queue::Queue;
 use crate::queue_view::{Line, Shared, actions, queue_list};
 use crate::sidebar::Sidebar;
+use crate::welcome;
 use crate::window::{EntryAct, Input, opened};
 
 /// The action that says where the new files go: the folder as text, or nothing
 /// for that of each original.
 pub const SAVE_TO: &str = "save-to";
+
+/// The action, on or off, that shuts the computer down after a conversion.
+pub const SHUT_DOWN: &str = "shut-down-when-finished";
 
 /// The widgets that change.
 pub struct Parts {
@@ -77,18 +81,18 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
             })
             .build()
     };
-    let skip_trash = gio::ActionEntry::builder("skip-trash")
-        .state(choices.skips_trash.to_variant())
-        .change_state({
-            let input = input.clone();
-            move |_: &adw::ApplicationWindow, action, state| {
+    let switch = |name: &str, is_on: bool, act: fn(bool) -> Input| {
+        let input = input.clone();
+        gio::ActionEntry::builder(name)
+            .state(is_on.to_variant())
+            .change_state(move |_: &adw::ApplicationWindow, action, state| {
                 if let Some(state) = state {
                     action.set_state(state);
-                    let _ = input.send(Input::SkipsTrash(state.get().unwrap_or(false)));
+                    let _ = input.send(act(state.get().unwrap_or(false)));
                 }
-            }
-        })
-        .build();
+            })
+            .build()
+    };
     let save_to = gio::ActionEntry::builder(SAVE_TO)
         .parameter_type(Some(glib::VariantTy::STRING))
         .state("".to_variant())
@@ -107,8 +111,16 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
             about_dialog(&ABOUT).present(Some(root));
         })
         .build();
+    let shortcuts = gio::ActionEntry::builder("show-shortcuts")
+        .activate(|root: &adw::ApplicationWindow, _, _| show_shortcuts(root, &KEYS, &[]))
+        .build();
+    let welcome = gio::ActionEntry::builder("show-welcome")
+        .activate(|root: &adw::ApplicationWindow, _, _| welcome::show(root))
+        .build();
     root.add_action_entries([
         about,
+        shortcuts,
+        welcome,
         simple("add-files", || Input::ChooseVideos),
         simple("add-folder", || Input::ChooseSourceFolder),
         simple("choose-folder", || Input::ChooseFolder),
@@ -128,7 +140,8 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
         on_entry(actions::DESCRIBE, EntryAct::Describe),
         on_entry(actions::SHOW_SOURCE, EntryAct::ShowSource),
         on_entry(actions::DELETE, EntryAct::Delete),
-        skip_trash,
+        switch("skip-trash", choices.skips_trash, Input::SkipsTrash),
+        switch(SHUT_DOWN, false, Input::ShutsDown),
         save_to,
     ]);
 }
@@ -326,11 +339,22 @@ fn main_menu() -> gio::Menu {
         (
             "converter-options",
             vec![
+                (
+                    i18n("Shut Down When Finished"),
+                    "win.shut-down-when-finished",
+                ),
                 (i18n("Delete Without Using the Trash"), "win.skip-trash"),
-                (i18n("Reset All Settings…"), "win.reset-settings"),
             ],
         ),
-        ("converter-about", vec![(i18n("About"), "win.about")]),
+        (
+            "converter-about",
+            vec![
+                (i18n("Reset All Settings…"), "win.reset-settings"),
+                (i18n("Welcome Screen"), "win.show-welcome"),
+                (i18n("Keyboard Shortcuts"), "win.show-shortcuts"),
+                (i18n("About"), "win.about"),
+            ],
+        ),
     ] {
         big_gtk_kit::menu::append_shared_section(&menu, None, key, || {
             let section = gio::Menu::new();

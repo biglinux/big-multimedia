@@ -33,6 +33,8 @@ pub struct WorkBand {
     left: gtk::Label,
     progress: gtk::ProgressBar,
     percent: gtk::Label,
+    /// What comes after the last file.
+    ending: gtk::Label,
     /// The file last announced.
     current: Cell<usize>,
 }
@@ -82,10 +84,7 @@ impl WorkBand {
         far.append(&progress);
         far.append(&percent);
 
-        let note = label(&["dimmed"]);
-        note.set_label(&i18n(
-            "You can close the window: you will be told when it is done.",
-        ));
+        let ending = label(&["dimmed"]);
         let column = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
@@ -96,7 +95,7 @@ impl WorkBand {
             .build();
         column.append(&head);
         column.append(&far);
-        column.append(&note);
+        column.append(&ending);
         let widget = gtk::Box::builder()
             .css_classes(["card"])
             .margin_start(12)
@@ -106,14 +105,27 @@ impl WorkBand {
             .visible(false)
             .build();
         widget.append(&column);
-        Self {
+        let band = Self {
             widget,
             title,
             left,
             progress,
             percent,
+            ending,
             current: Cell::new(0),
-        }
+        };
+        band.show_ending(false);
+        band
+    }
+
+    /// Say what comes after the last file: the computer shuts down, or the
+    /// person is told.
+    pub fn show_ending(&self, shuts_down: bool) {
+        self.ending.set_label(&if shuts_down {
+            i18n("The computer shuts down when it is done.")
+        } else {
+            i18n("You can close the window: you will be told when it is done.")
+        });
     }
 
     /// The card.

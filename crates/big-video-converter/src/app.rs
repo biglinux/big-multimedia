@@ -5,7 +5,8 @@ use std::ffi::{CStr, OsStr};
 use std::path::{Path, PathBuf};
 
 use adw::prelude::*;
-use big_converter_ui::OnlyWindow;
+use big_converter_ui::{Key, OnlyWindow};
+use big_media_data::i18n::gettext_noop;
 use big_media_runtime::app::{AboutDialogConfig, name_window, register_resource_bytes};
 use gtk::gio;
 use relm4::Component;
@@ -28,12 +29,22 @@ pub(crate) const ABOUT: AboutDialogConfig = AboutDialogConfig {
 };
 
 /// The keys of the window.
-const KEYS: [(&str, &str); 5] = [
-    ("win.quit", "<Control>q"),
-    ("win.add-files", "<Control>o"),
-    ("win.add-folder", "<Control><Shift>o"),
-    ("win.convert", "<Control>Return"),
-    ("win.clear-queue", "<Control>Delete"),
+pub(crate) const KEYS: [Key; 6] = [
+    ("win.add-files", ("<Control>o", gettext_noop("Add Videos"))),
+    (
+        "win.add-folder",
+        ("<Control><Shift>o", gettext_noop("Add a Folder")),
+    ),
+    ("win.convert", ("<Control>Return", gettext_noop("Convert"))),
+    (
+        "win.clear-queue",
+        ("<Control>Delete", gettext_noop("Remove All from the List")),
+    ),
+    (
+        "win.show-shortcuts",
+        ("<Control>question", gettext_noop("Keyboard Shortcuts")),
+    ),
+    ("win.quit", ("<Control>q", gettext_noop("Quit"))),
 ];
 
 thread_local! {
@@ -57,6 +68,7 @@ pub fn is_open() -> bool {
 pub fn open(app: &gtk::Application, files: &[gio::File]) {
     let input = present(app);
     if files.is_empty() {
+        let _ = input.send(Input::Greet);
         return;
     }
     let paths: Vec<PathBuf> = files.iter().filter_map(FileExt::path).collect();
