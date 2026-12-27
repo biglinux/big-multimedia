@@ -17,6 +17,8 @@ pub enum Error {
         message: String,
         /// What FFmpeg or the system said.
         details: String,
+        /// The drive of the new file has no room left for it.
+        lacks_room: bool,
     },
 }
 
@@ -28,7 +30,19 @@ impl Error {
     }
 
     pub(crate) fn with_details(message: String, details: String) -> Self {
-        Self::Failed { message, details }
+        Self::Failed {
+            message,
+            details,
+            lacks_room: false,
+        }
+    }
+
+    fn without_room(details: String) -> Self {
+        Self::Failed {
+            message: i18n("There is not enough free disk space. Free some space and try again."),
+            details,
+            lacks_room: true,
+        }
     }
 
     /// The failure behind what FFmpeg printed before it ended.
@@ -41,14 +55,15 @@ impl Error {
         let details = details.join("\n").trim().to_owned();
         let text = details.to_lowercase();
         let has = |words: &str| text.contains(words);
-        let message = if has("no space left") {
-            i18n("There is not enough free disk space. Free some space and try again.")
-        } else if has("permission denied") {
+        if has("no space left") || has("disk quota") {
+            return Self::without_room(details);
+        }
+        let message = if has("permission denied") {
             i18n("The file or destination is not accessible. Check its permissions.")
         } else if has("unknown encoder") || has("encoder not found") {
-            i18n("The required audio encoder is unavailable. Install a compatible FFmpeg package.")
+            i18n("The required encoder is unavailable. Install a compatible FFmpeg package.")
         } else if has("no such filter") {
-            i18n("A selected audio effect is unavailable in this FFmpeg installation.")
+            i18n("A selected effect is unavailable in this FFmpeg installation.")
         } else {
             i18n("The file could not be processed. Check it and the selected output settings.")
         };
@@ -58,6 +73,11 @@ impl Error {
 
 impl From<io::Error> for Error {
     fn from(error: io::Error) -> Self {
+        use io::ErrorKind::{QuotaExceeded, StorageFull};
+
+        if matches!(error.kind(), StorageFull | QuotaExceeded) {
+            return Self::without_room(error.to_string());
+        }
         let message = i18n(
             "The file or destination could not be accessed. Check permissions and free disk space.",
         );

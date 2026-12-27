@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:54-0300\n"
+"POT-Creation-Date: 2026-12-27 01:15-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3365,6 +3365,15 @@ msgid "Split into parts"
 msgstr "Dividir em partes"
 
 #: crates/big-video-converter/src/names.rs
+msgid "less than a minute"
+msgstr "menos de um minuto"
+
+#: crates/big-video-converter/src/names.rs
+#, rust-format
+msgid "about {time}"
+msgstr "cerca de {time}"
+
+#: crates/big-video-converter/src/names.rs
 msgid "Video on WhatsApp"
 msgstr "Vídeo no WhatsApp"
 
@@ -3439,6 +3448,16 @@ msgid "Maximum size"
 msgstr "Tamanho máximo"
 
 #: crates/big-video-converter/src/one_video.rs
+msgctxt "how to fit it"
+msgid "As for all videos"
+msgstr "Usar o geral"
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-converter/src/pages/size.rs
+msgid "How to Fit It"
+msgstr "Como fazer caber"
+
+#: crates/big-video-converter/src/one_video.rs
 msgid "Remove Black Borders"
 msgstr "Remover bordas pretas"
 
@@ -3474,6 +3493,7 @@ msgid "Fast Copy keeps the picture as it is. It only turns."
 msgstr "A Cópia rápida mantém a imagem como está. Só dá para girar."
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/foundation/big-media-convert/src/video/estimate.rs
 msgid "Only the subtitles are extracted"
 msgstr "Só as legendas serão extraídas"
 
@@ -4212,10 +4232,6 @@ msgid "In megabytes"
 msgstr "Em megabytes"
 
 #: crates/big-video-converter/src/pages/size.rs
-msgid "How to Fit It"
-msgstr "Como fazer caber"
-
-#: crates/big-video-converter/src/pages/size.rs
 msgid ""
 "Copies what already fits, lowers the bitrate and the resolution, and splits "
 "only when nothing else fits"
@@ -4293,6 +4309,22 @@ msgstr "Sem legendas"
 #: crates/big-video-converter/src/plan.rs
 msgid "No subtitles as text"
 msgstr "Sem legendas em texto"
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Loses much of its quality to fit in {size}"
+msgstr "Perde bastante qualidade para caber em {size}"
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Split into Parts"
+msgstr "Dividir em partes"
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Split into {count} Part"
+msgid_plural "Split into {count} Parts"
+msgstr[0] "Dividir em {count} parte"
+msgstr[1] "Dividir em {count} partes"
 
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
@@ -4659,11 +4691,6 @@ msgid "Videos to convert"
 msgstr "Vídeos para converter"
 
 #: crates/big-video-converter/src/queue_view.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Convert Anyway"
-msgstr "Converter mesmo assim"
-
-#: crates/big-video-converter/src/queue_view.rs
 #: crates/ui/media/big-converter-ui/src/band.rs
 msgid "Converting"
 msgstr "Convertendo"
@@ -4730,6 +4757,15 @@ msgid "{count} file, {size} in all"
 msgid_plural "{count} files, {size} in all"
 msgstr[0] "{count} arquivo, {size}"
 msgstr[1] "{count} arquivos, {size} no total"
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Save Somewhere Else…"
+msgstr "Salvar em outro lugar…"
+
+#: crates/big-video-converter/src/queue_view.rs
+#: crates/big-video-converter/src/window.rs
+msgid "Convert Anyway"
+msgstr "Converter mesmo assim"
 
 #: crates/big-video-converter/src/sidebar.rs
 msgid "Video mode"
@@ -4968,6 +5004,16 @@ msgstr "Mover originais para a lixeira…"
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
+msgid "About {size} more is needed on {drive}"
+msgstr "Faltam cerca de {size} em {drive}"
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "About {size} more is needed on this computer"
+msgstr "Faltam cerca de {size} neste computador"
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
 msgid "{count} video without subtitles"
 msgid_plural "{count} videos without subtitles"
 msgstr[0] "{count} vídeo sem legendas"
@@ -4982,10 +5028,24 @@ msgstr[1] "{count} vídeos ficam como estão"
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
+msgid "{count} video: from {before} to about {after}, {time}"
+msgid_plural "{count} videos: from {before} to about {after}, {time}"
+msgstr[0] "{count} vídeo: de {before} para cerca de {after}, {time}"
+msgstr[1] "{count} vídeos: de {before} para cerca de {after}, {time}"
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
 msgid "{count} video: from {before} to about {after}"
 msgid_plural "{count} videos: from {before} to about {after}"
 msgstr[0] "{count} vídeo: de {before} para cerca de {after}"
 msgstr[1] "{count} vídeos: de {before} para cerca de {after}"
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "{count} video: {before}, working out the new size…"
+msgid_plural "{count} videos: {before}, working out the new size…"
+msgstr[0] "{count} vídeo: {before}, calculando o novo tamanho…"
+msgstr[1] "{count} vídeos: {before}, calculando o novo tamanho…"
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -8876,15 +8936,14 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
-"The required audio encoder is unavailable. Install a compatible FFmpeg "
-"package."
+"The required encoder is unavailable. Install a compatible FFmpeg package."
 msgstr ""
-"O codificador de áudio necessário está indisponível. Instale uma versão "
-"compatível do FFmpeg."
+"O codificador necessário não está disponível. Instale um pacote compatível "
+"do FFmpeg."
 
 #: crates/foundation/big-media-convert/src/error.rs
-msgid "A selected audio effect is unavailable in this FFmpeg installation."
-msgstr "Um efeito selecionado está indisponível nesta instalação do FFmpeg."
+msgid "A selected effect is unavailable in this FFmpeg installation."
+msgstr "Um efeito escolhido não está disponível nesta instalação do FFmpeg."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -11010,6 +11069,16 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "The required audio encoder is unavailable. Install a compatible FFmpeg "
+#~ "package."
+#~ msgstr ""
+#~ "O codificador de áudio necessário está indisponível. Instale uma versão "
+#~ "compatível do FFmpeg."
+
+#~ msgid "A selected audio effect is unavailable in this FFmpeg installation."
+#~ msgstr "Um efeito selecionado está indisponível nesta instalação do FFmpeg."
 
 #~ msgid "Send to converter"
 #~ msgstr "Enviar para o conversor"

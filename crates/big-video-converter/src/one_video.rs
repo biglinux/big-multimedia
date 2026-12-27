@@ -9,12 +9,14 @@ use big_gtk_kit::dialog_page::BigDialogPage;
 use big_gtk_kit::tooltip::name_control;
 use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_components::player_chrome::spawn_blocking_result;
-use big_media_convert::{Cancel, Crop, Picture, Sound, Subtitles, Turn, VideoEntry, VideoFormat};
+use big_media_convert::{
+    Cancel, Crop, Fitting, Picture, Sound, Subtitles, Turn, VideoEntry, VideoFormat,
+};
 use big_media_data::i18n::{i18n, language_name, ni18n, pi18n};
 use big_relm4_components::input::dropdown::choice_row;
 use gtk::{gdk, glib, graphene, gsk};
 
-use crate::choices::{Choices, Limit, SIZES, TARGETS};
+use crate::choices::{Choices, FITTINGS, Limit, SIZES, TARGETS};
 use crate::names;
 use crate::own_choices::{OwnChange, OwnChoices, OwnSize, quarter};
 use crate::pages::{say, told};
@@ -38,6 +40,7 @@ struct Parts {
     preset: Choice<Option<Rc<Listed>>>,
     size: Choice<Option<OwnSize>>,
     limit: Choice<Option<Limit>>,
+    fitting: Choice<Option<Fitting>>,
     trim: (adw::SwitchRow, glib::SignalHandlerId),
     sounds: Option<Tracks>,
     subtitles: Option<Tracks>,
@@ -187,6 +190,12 @@ impl Parts {
             own.limit = limit;
         });
 
+        let mut offered = vec![(None, pi18n("how to fit it", "As for all videos"))];
+        offered.extend(FITTINGS.map(|(fitting, _)| (Some(fitting), names::fitting(fitting))));
+        let fitting = Choice::new(&i18n("How to Fit It"), offered, choose, |own, fitting| {
+            own.fitting = fitting;
+        });
+
         let trim = adw::SwitchRow::builder()
             .title(i18n("Remove Black Borders"))
             .build();
@@ -223,6 +232,7 @@ impl Parts {
             preset,
             size,
             limit,
+            fitting,
             trim: (trim, trimmed),
             sounds: sounds(state, choose),
             subtitles: subtitles(state, choose),
@@ -250,7 +260,12 @@ impl Parts {
         for button in self.turns.iter().chain([&self.mirror]) {
             buttons.append(button);
         }
-        for row in [&self.preset.row, &self.size.row, &self.limit.row] {
+        for row in [
+            &self.preset.row,
+            &self.size.row,
+            &self.limit.row,
+            &self.fitting.row,
+        ] {
             self.group.add(row);
         }
         self.group.add(&self.trim.0);
@@ -284,6 +299,8 @@ impl Parts {
         self.preset.show(&own.preset, has_picture);
         self.size.show(&own.size, is_encoded);
         self.limit.show(&own.limit, has_picture);
+        let is_limited = has_picture && asked.output.limit.is_some();
+        self.fitting.show(&own.fitting, is_limited);
         let borders = borders(state);
         let has_borders = borders.is_ok();
         let (trim, chosen) = &self.trim;

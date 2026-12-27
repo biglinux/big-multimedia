@@ -373,13 +373,14 @@ struct Made {
 
 /// Whether `error` would be the same without the card.
 fn is_lasting(error: &Error) -> bool {
-    let Error::Failed { details, .. } = error else {
-        return true;
-    };
-    let details = details.to_lowercase();
-    ["no space left", "disk quota", "input/output error"]
-        .iter()
-        .any(|reason| details.contains(reason))
+    match error {
+        Error::Cancelled => true,
+        Error::Failed {
+            details,
+            lacks_room,
+            ..
+        } => *lacks_room || details.to_lowercase().contains("input/output error"),
+    }
 }
 
 /// Make the files `parts` of `source` become, encoded on `card` or else on the

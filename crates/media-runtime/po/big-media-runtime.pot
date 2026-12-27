@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:54-0300\n"
+"POT-Creation-Date: 2026-12-27 01:15-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3207,6 +3207,15 @@ msgid "Split into parts"
 msgstr ""
 
 #: crates/big-video-converter/src/names.rs
+msgid "less than a minute"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+#, rust-format
+msgid "about {time}"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
 msgid "Video on WhatsApp"
 msgstr ""
 
@@ -3281,6 +3290,16 @@ msgid "Maximum size"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
+msgctxt "how to fit it"
+msgid "As for all videos"
+msgstr ""
+
+#: crates/big-video-converter/src/one_video.rs
+#: crates/big-video-converter/src/pages/size.rs
+msgid "How to Fit It"
+msgstr ""
+
+#: crates/big-video-converter/src/one_video.rs
 msgid "Remove Black Borders"
 msgstr ""
 
@@ -3316,6 +3335,7 @@ msgid "Fast Copy keeps the picture as it is. It only turns."
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
+#: crates/foundation/big-media-convert/src/video/estimate.rs
 msgid "Only the subtitles are extracted"
 msgstr ""
 
@@ -3986,10 +4006,6 @@ msgid "In megabytes"
 msgstr ""
 
 #: crates/big-video-converter/src/pages/size.rs
-msgid "How to Fit It"
-msgstr ""
-
-#: crates/big-video-converter/src/pages/size.rs
 msgid ""
 "Copies what already fits, lowers the bitrate and the resolution, and splits "
 "only when nothing else fits"
@@ -4064,6 +4080,22 @@ msgstr ""
 #: crates/big-video-converter/src/plan.rs
 msgid "No subtitles as text"
 msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Loses much of its quality to fit in {size}"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Split into Parts"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "Split into {count} Part"
+msgid_plural "Split into {count} Parts"
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
@@ -4409,11 +4441,6 @@ msgid "Videos to convert"
 msgstr ""
 
 #: crates/big-video-converter/src/queue_view.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Convert Anyway"
-msgstr ""
-
-#: crates/big-video-converter/src/queue_view.rs
 #: crates/ui/media/big-converter-ui/src/band.rs
 msgid "Converting"
 msgstr ""
@@ -4480,6 +4507,15 @@ msgid "{count} file, {size} in all"
 msgid_plural "{count} files, {size} in all"
 msgstr[0] ""
 msgstr[1] ""
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Save Somewhere Else…"
+msgstr ""
+
+#: crates/big-video-converter/src/queue_view.rs
+#: crates/big-video-converter/src/window.rs
+msgid "Convert Anyway"
+msgstr ""
 
 #: crates/big-video-converter/src/sidebar.rs
 msgid "Video mode"
@@ -4715,6 +4751,16 @@ msgstr ""
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
+msgid "About {size} more is needed on {drive}"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "About {size} more is needed on this computer"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
 msgid "{count} video without subtitles"
 msgid_plural "{count} videos without subtitles"
 msgstr[0] ""
@@ -4729,8 +4775,22 @@ msgstr[1] ""
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
+msgid "{count} video: from {before} to about {after}, {time}"
+msgid_plural "{count} videos: from {before} to about {after}, {time}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
 msgid "{count} video: from {before} to about {after}"
 msgid_plural "{count} videos: from {before} to about {after}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "{count} video: {before}, working out the new size…"
+msgid_plural "{count} videos: {before}, working out the new size…"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -8479,12 +8539,11 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
-"The required audio encoder is unavailable. Install a compatible FFmpeg "
-"package."
+"The required encoder is unavailable. Install a compatible FFmpeg package."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/error.rs
-msgid "A selected audio effect is unavailable in this FFmpeg installation."
+msgid "A selected effect is unavailable in this FFmpeg installation."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/error.rs

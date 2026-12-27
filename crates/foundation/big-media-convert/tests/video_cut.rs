@@ -101,7 +101,9 @@ fn save(plan: &VideoCut, wanted: &str, source: &Path) -> PathBuf {
     let wanted = source.with_file_name(format!("{wanted}.{}", plan.extension()));
     match plan.save(&wanted, &Cancel::default(), &|_| {}) {
         Ok(path) => path,
-        Err(Error::Failed { message, details }) => panic!("{message}\n{details}"),
+        Err(Error::Failed {
+            message, details, ..
+        }) => panic!("{message}\n{details}"),
         Err(Error::Cancelled) => unreachable!(),
     }
 }

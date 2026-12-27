@@ -15,7 +15,7 @@ use gtk::{gio, glib, pango};
 use crate::app::ABOUT;
 use crate::choices::Choices;
 use crate::queue::Queue;
-use crate::queue_view::{Shared, actions, queue_list};
+use crate::queue_view::{Line, Shared, actions, queue_list};
 use crate::sidebar::Sidebar;
 use crate::window::{EntryAct, Input, opened};
 
@@ -43,6 +43,8 @@ pub struct Foot {
     pub sum: gtk::Label,
     /// What is left out of it.
     pub rest: gtk::Label,
+    /// The room they lack, in the place of both.
+    pub lacking: Line,
     /// Removes the originals of what was converted.
     pub spare: gtk::Button,
     /// What waits while videos are converted.
@@ -118,7 +120,9 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
         simple("quit", || Input::Quit),
         on_entry(actions::REMOVE, EntryAct::Remove),
         on_entry(actions::PLAY, EntryAct::Play),
+        on_entry(actions::SPLIT, EntryAct::Split),
         on_entry(actions::CONVERT_ANYWAY, EntryAct::ConvertAnyway),
+        on_entry(actions::SAVE_ELSEWHERE, EntryAct::SaveElsewhere),
         on_entry(actions::SHOW_OPTIONS, EntryAct::ShowOptions),
         on_entry(actions::SHOW_DETAILS, EntryAct::ShowDetails),
         on_entry(actions::DESCRIBE, EntryAct::Describe),
@@ -348,6 +352,9 @@ fn foot(input: &relm4::Sender<Input>) -> Foot {
         .build();
     told.append(&sum);
     told.append(&rest);
+    let lacking = Line::new();
+    lacking.widget.set_visible(false);
+    told.append(&lacking.widget);
     let spare = gtk::Button::builder()
         .action_name("win.remove-originals")
         .halign(gtk::Align::End)
@@ -409,6 +416,7 @@ fn foot(input: &relm4::Sender<Input>) -> Foot {
         widget,
         sum,
         rest,
+        lacking,
         spare,
         options,
         place,

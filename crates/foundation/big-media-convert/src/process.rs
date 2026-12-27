@@ -605,7 +605,13 @@ mod tests {
             python("import sys; sys.stdin.read()"),
         ];
         let error = run(&Cancel::default(), commands, |_| Ok(true)).unwrap_err();
-        assert!(error.to_string().contains("free disk space"), "{error}");
+        let lacks_room = |error| match error {
+            Error::Failed { lacks_room, .. } => lacks_room,
+            Error::Cancelled => false,
+        };
+        assert!(lacks_room(error));
+        let full = std::io::Error::from(std::io::ErrorKind::StorageFull);
+        assert!(lacks_room(full.into()));
     }
 
     #[test]

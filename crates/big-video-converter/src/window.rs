@@ -17,8 +17,8 @@ use big_gtk_kit::notice::{Kind, build as build_notice};
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::{abbreviate_home, mounted_drives};
 use big_media_convert::{
-    Call, ConvertedVideo, Error, FfmpegOptions, News, Original, Pace, Running, VideoCard, VideoJob,
-    VideoSource, remove_sources, video_cards,
+    Call, ConvertedVideo, Error, Estimate, FfmpegOptions, Fitting, News, Original, Pace, Running,
+    VideoCard, VideoJob, VideoSource, remove_sources, video_cards,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{VIDEO_EXTENSIONS, is_video_file};
@@ -37,6 +37,7 @@ use crate::choices::{Choices, OPTIONS, PRESET};
 use crate::conversion_details;
 use crate::done::Done;
 use crate::edits::Edits;
+use crate::estimates::{Estimates, Lacking, Sum, lacking, needed};
 use crate::layout::{Parts, SAVE_TO, add_actions, build};
 use crate::names;
 use crate::one_video;
@@ -46,7 +47,7 @@ use crate::pages::OpenPage;
 use crate::plan::Fate;
 use crate::presets::{self, Listed};
 use crate::queue::{Inside, MOST_FILES, Outcome, Queue, QueueEntry, Work};
-use crate::queue_view::{Shared, actions};
+use crate::queue_view::{Mark, Shared, actions};
 use crate::sidebar::{Event, Page};
 
 /// The narrowest window: the sidebar over the queue.
@@ -74,6 +75,8 @@ pub enum Input {
     ChooseFor(QueueEntry, OwnChange),
     /// The others get what was chosen for this one.
     ShareChoices(QueueEntry),
+    /// Tell the size and time of what Convert would make.
+    Estimate,
     /// Put the first where the second is.
     Move(QueueEntry, QueueEntry),
     /// Take everything out of the queue.
@@ -88,6 +91,8 @@ pub enum Input {
     ChooseFolder,
     /// Where to save, as text; `None` is beside each source.
     Folder(Option<String>),
+    /// Save in this folder, and convert again what had no room.
+    TryIn(PathBuf),
     /// Sources leave once they are converted.
     RemovesOriginals(bool),
     /// Deleting does not go through the Trash.
@@ -123,8 +128,12 @@ pub enum EntryAct {
     Remove,
     /// Play it, or what was made of it.
     Play,
+    /// Let it become several files, each with the quality wanted.
+    Split,
     /// Convert it now, though it already is as wanted.
     ConvertAnyway,
+    /// Ask for another folder, for all that had no room in the last one.
+    SaveElsewhere,
     /// Show what may be chosen for it alone.
     ShowOptions,
     /// Tell how its conversion goes, or went.
@@ -146,6 +155,10 @@ pub enum Heard {
     Inspected(u64, Box<Result<VideoSource, Error>>),
     /// The borders of the entry with this id were looked for.
     Borders(u64, Inside),
+    /// The videos looked at in this turn give this.
+    Estimated(u64, Call<Estimate>),
+    /// The room the new videos lack.
+    Lacking(Option<Lacking>),
     /// The presets there are, for the options of the entry with this id.
     Presets(u64, Vec<Listed>),
     /// The video cards and their names, for the dialog that lists them.
@@ -182,11 +195,14 @@ pub struct Window {
     queue: Queue,
     inspection: Inspection<PathBuf, Result<VideoSource, Error>>,
     borders: Inspection<Arc<VideoSource>, Inside>,
+    estimates: Estimates,
+    input: relm4::Sender<Input>,
     shared: Rc<Shared>,
     /// The dialog a row of the sidebar opened.
     page: Option<OpenPage>,
     equalizer: glib::WeakRef<gtk::Window>,
     drives: Vec<(PathBuf, Option<u64>)>,
+    lacking: Option<Lacking>,
     batch: Option<Batch<ConvertedVideo>>,
     /// The entries it converts, in the order of its job.
     converting: Vec<QueueEntry>,
@@ -288,10 +304,13 @@ impl Component for Window {
                     let _ = looked.send(Heard::Borders(id, inside));
                 },
             ),
+            estimates: Estimates::new(),
+            input: sender.input_sender().clone(),
             shared,
             page: None,
             equalizer: glib::WeakRef::new(),
             drives: Vec::new(),
+            lacking: None,
             batch: None,
             converting: Vec::new(),
             awake: None,
@@ -357,16 +376,23 @@ impl Component for Window {
             Input::Move(..)
             | Input::ChooseFor(..)
             | Input::ShareChoices(_)
+            | Input::Estimate
             | Input::Clear
             | Input::Sidebar(_)
             | Input::Equalizer(_)
             | Input::ChooseFolder
             | Input::Folder(_)
+            | Input::TryIn(_)
             | Input::RemovesOriginals(_)
             | Input::AskToReset
             | Input::Reset
                 if self.batch.is_some() => {}
             Input::Move(entry, target) => self.queue.move_to(&entry, &target),
+            Input::Estimate => {
+                self.estimate(&sender);
+                self.measure_room(&sender);
+                self.show_sum(&self.queue.to_convert().entries);
+            }
             Input::Clear => {
                 self.inspection.clear();
                 self.borders.clear();
@@ -408,7 +434,20 @@ impl Component for Window {
             Input::Sidebar(Event::Open(page)) => self.open_page(page, &[], &sender),
             Input::Sidebar(Event::Equalizer) => self.open_equalizer(&sender),
             Input::Equalizer(gains) => self.choose(|choices| choices.equalizer.value = gains),
-            Input::ChooseFolder => self.choose_folder(&sender),
+            Input::ChooseFolder => self.choose_folder(|folder| {
+                Input::Folder(Some(path_text(&folder).into_owned()))
+            }),
+            Input::TryIn(folder) => {
+                self.choices.folder = Some(folder);
+                self.save();
+                self.show_folder();
+                let is_made = |entry: &QueueEntry| matches!(entry.state().outcome, Some(Ok(_)));
+                let entries: Vec<_> = self.queue.iter().filter(|entry| entry.state().lacked_room()).collect();
+                for entry in self.queue.iter().filter(|entry| !is_made(entry)) {
+                    entry.update(|state| state.plan(&self.choices));
+                }
+                self.convert(entries, &sender);
+            }
             Input::Folder(folder) => {
                 let folder = folder.map(|folder| media_path(&folder).into_owned());
                 self.choose(|choices| choices.folder = folder);
@@ -499,6 +538,18 @@ impl Component for Window {
                     });
                 }
                 self.show_queue();
+            }
+            Heard::Estimated(turn, call) => {
+                for ((entry, of), estimate) in self.estimates.take(turn, call) {
+                    entry.update(|state| state.estimated(of, estimate, &self.choices));
+                }
+                self.show_queue();
+            }
+            Heard::Lacking(lacking) => {
+                if self.lacking != lacking {
+                    self.lacking = lacking;
+                    self.show_queue();
+                }
             }
             Heard::Presets(id, presets) => self.show_options(id, presets, &sender),
             Heard::Cards(cards) => self.open_page(Page::Picture, &cards, &sender),
@@ -614,6 +665,11 @@ impl Window {
                 let path = made.map_or(state.path.as_path(), |(path, _)| path);
                 (self.shared.play)(path.to_owned());
             }
+            EntryAct::SaveElsewhere => self.choose_folder(Input::TryIn),
+            EntryAct::Split => {
+                let split = OwnChange::new(|own| own.fitting = Some(Fitting::Files));
+                let _ = self.input.send(Input::ChooseFor(entry, split));
+            }
             EntryAct::ConvertAnyway => {
                 let entries = vec![entry];
                 self.force(&entries);
@@ -682,6 +738,35 @@ impl Window {
         if let Some(source) = state.source.as_ref().filter(|_| is_new) {
             self.borders.add(vec![(entry.id(), Arc::clone(source))]);
         }
+    }
+
+    /// Look at the videos whose size and time are not known, while nothing else
+    /// needs the computer.
+    fn estimate(&mut self, sender: &ComponentSender<Self>) {
+        let is_wanted = !self.queue.is_pending()
+            && !gio::PowerProfileMonitor::get_default().is_power_saver_enabled();
+        let wanted = if is_wanted {
+            self.queue.to_estimate(&self.choices)
+        } else {
+            Vec::new()
+        };
+        let heard = sender.command_sender().clone();
+        self.estimates.look_at(wanted, move |turn, call| {
+            let _ = heard.send(Heard::Estimated(turn, call));
+        });
+    }
+
+    /// Find whether the new videos have room where they go.
+    fn measure_room(&self, sender: &ComponentSender<Self>) {
+        let choices = &self.choices;
+        // Originals that are deleted make room for the videos after them.
+        let gains_room = choices.removes_originals && choices.skips_trash;
+        let needed = if gains_room {
+            Vec::new()
+        } else {
+            needed(&self.queue.to_convert().entries, choices.folder.as_deref())
+        };
+        sender.spawn_oneshot_command(move || Heard::Lacking(lacking(needed)));
     }
 
     fn ask_to_delete(&self, entry: &QueueEntry, sender: &ComponentSender<Self>) {
@@ -811,16 +896,17 @@ impl Window {
         }
     }
 
-    fn choose_folder(&self, sender: &ComponentSender<Self>) {
+    /// Ask for a folder to save in, and act on it as `input` says.
+    fn choose_folder(&self, act: impl FnOnce(PathBuf) -> Input + 'static) {
         let mut request = FileRequest::select_folder().titled(i18n("Choose Output Folder"));
         if let Some(folder) = &self.choices.folder {
             request = request.starting_in(folder);
         }
-        let input = sender.input_sender().clone();
+        let input = self.input.clone();
         present(Some(self.root.upcast_ref()), request, move |answer| {
             // Without an answer the files go where they went.
             if let Some(folder) = local_path(answer) {
-                let _ = input.send(Input::Folder(Some(path_text(&folder).into_owned())));
+                let _ = input.send(act(folder));
             }
         });
     }
@@ -940,7 +1026,10 @@ impl Window {
                 .collect(),
             originals: self.choices.originals(),
         };
-        let seconds: Vec<_> = entries.iter().map(seconds_of).collect();
+        self.estimates.stop();
+        let takes = entries.iter().map(|entry| entry.state().takes());
+        let takes = takes.collect::<Option<Vec<_>>>();
+        let takes = takes.unwrap_or_else(|| entries.iter().map(seconds_of).collect());
         let heard = sender.command_sender().clone();
         let running = Running::videos(job, move |call| {
             let _ = heard.send(match call {
@@ -948,7 +1037,7 @@ impl Window {
                 Call::Done(outcomes) => Heard::Finished(outcomes),
             });
         });
-        self.batch = Some(Batch::new(running, &seconds));
+        self.batch = Some(Batch::new(running, &takes));
         self.converting = entries;
         self.awake = KeepAwake::new(&self.root, &i18n("Converting videos"));
         self.parts.say(None);
@@ -1117,6 +1206,7 @@ impl Window {
             self.choices.window_size = self.root.default_size();
         }
         self.save();
+        self.estimates.stop();
         close_after_writes(&self.root);
     }
 
@@ -1143,6 +1233,8 @@ impl Window {
             "add-files",
             "add-folder",
             "reset-settings",
+            actions::SPLIT,
+            actions::SAVE_ELSEWHERE,
             actions::CONVERT_ANYWAY,
             actions::SHOW_OPTIONS,
             actions::DELETE,
@@ -1204,6 +1296,10 @@ impl Window {
         self.show_spare();
         let ready = if can_convert { &*ready.entries } else { &[] };
         self.show_sum(ready);
+        let input = self.input.clone();
+        self.estimates.changed(move || {
+            let _ = input.send(Input::Estimate);
+        });
     }
 
     /// Offer the room of the originals that no longer serve, unless they leave
@@ -1224,6 +1320,22 @@ impl Window {
     /// Say what the videos to convert come to, `ready`, and how many stay.
     fn show_sum(&self, ready: &[QueueEntry]) {
         let foot = &self.parts.foot;
+        let lacking = self.lacking.as_ref().filter(|_| !ready.is_empty());
+        let lacking = lacking.map_or_default(|lacking| {
+            let drive = lacking.drive.as_ref().and_then(|drive| drive.file_name());
+            let told = match drive {
+                Some(drive) => i18n("About {size} more is needed on {drive}")
+                    .replace("{drive}", &drive.to_string_lossy()),
+                None => i18n("About {size} more is needed on this computer"),
+            };
+            told.replace("{size}", &file_size(lacking.bytes))
+        });
+        foot.lacking.show(&lacking, Some(Mark::Warning));
+        if !lacking.is_empty() {
+            foot.sum.set_visible(false);
+            foot.rest.set_visible(false);
+            return;
+        }
         foot.sum.set_visible(!ready.is_empty());
         let stay = self.queue.iter().filter(|entry| {
             let fate = entry.state().fate();
@@ -1253,28 +1365,25 @@ impl Window {
             foot.sum.set_label(&names::subtitle_files(files.sum()));
             return;
         }
-        let sizes = ready.iter().map(|entry| {
-            let state = entry.state();
-            let before = state.source.as_ref().map_or(0, |source| source.bytes());
-            // One that stays is here to be encoded all the same.
-            let is_known = state.fate() != Some(Fate::Stays);
-            (before, state.new_bytes().filter(|_| is_known))
-        });
-        let mut before = 0;
-        // Known only when that of each one is.
-        let mut after = Some(0);
-        for (old, new) in sizes {
-            before += old;
-            after = after.zip(new).map(|(sum, new)| sum + new);
-        }
+        let sum = Sum::of(ready);
         let count = ready.len();
-        let told = match after {
-            Some(_) => ni18n(
+        let told = match (sum.after, sum.takes) {
+            (Some(_), Some(_)) => ni18n(
+                "{count} video: from {before} to about {after}, {time}",
+                "{count} videos: from {before} to about {after}, {time}",
+                count as u64,
+            ),
+            (Some(_), None) => ni18n(
                 "{count} video: from {before} to about {after}",
                 "{count} videos: from {before} to about {after}",
                 count as u64,
             ),
-            None => ni18n(
+            (None, _) if self.estimates.is_running() => ni18n(
+                "{count} video: {before}, working out the new size…",
+                "{count} videos: {before}, working out the new size…",
+                count as u64,
+            ),
+            (None, _) => ni18n(
                 "{count} video: {before}",
                 "{count} videos: {before}",
                 count as u64,
@@ -1282,8 +1391,9 @@ impl Window {
         };
         let told = told
             .replace("{count}", &count.to_string())
-            .replace("{before}", &file_size(before))
-            .replace("{after}", &file_size(after.unwrap_or(0)));
+            .replace("{before}", &file_size(sum.before))
+            .replace("{after}", &sum.after.map_or_default(file_size))
+            .replace("{time}", &sum.takes.map_or_default(names::rough_time));
         foot.sum.set_label(&told);
     }
 }
@@ -1349,7 +1459,7 @@ mod tests {
     use relm4::{ComponentController, Controller};
 
     use super::*;
-    use crate::choices::Mode;
+    use crate::choices::{Limit, Mode};
     use crate::controls::Change;
 
     /// A window whose videos the processor encodes. The tests of a session
@@ -1500,6 +1610,54 @@ mod tests {
             !model.parts.foot.spare.is_visible(),
             "the film is still needed"
         );
+    }
+
+    /// From the first look at a video to its several files.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn what_a_video_takes_is_told_before_it_is_made() {
+        let folder = tempfile::tempdir().expect("folder");
+        let film = folder.path().join("film.avi");
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-f", "lavfi"])
+            .args(["-i", "testsrc2=size=320x180:rate=25:duration=8"])
+            .args(["-vf", "noise=all_strength=40:all_flags=t", "-c:v", "mpeg4"])
+            .args(["-pix_fmt", "yuv420p", "-q:v", "4"])
+            .arg(&film)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+        let window = open_window();
+        open(&window, &[&film], 1);
+        let entry = window.model().queue.iter().next().expect("entry");
+        let text = || entry.state().plan.as_ref().expect("a plan").text.clone();
+        let sum = |window: &Window| window.parts.foot.sum.label();
+        assert_eq!(text(), "Becomes MP4 in H.264");
+        wait(&window, "estimate", |window| {
+            sum(window).ends_with(", less than a minute")
+        });
+        assert!(text().contains("\u{a0}· about "), "{}", text());
+        let limited = Change::new(|choices| {
+            choices.limit = Limit::Custom;
+            choices.custom_megabytes = 1.5;
+        });
+        window.emit(Input::Sidebar(Event::Change(limited)));
+        let split = |window: &Window| {
+            let buttons = descendants(&window.parts.pages)
+                .filter_map(|widget| widget.downcast::<gtk::Button>().ok());
+            let is_split = |button: &gtk::Button| {
+                let label = button.label().unwrap_or_default();
+                label.starts_with("Split into") && button.is_visible()
+            };
+            buttons.into_iter().find(is_split)
+        };
+        wait(&window, "offer", |window| split(window).is_some());
+        split(&window.model()).expect("the button").emit_clicked();
+        wait(&window, "files", |_| {
+            text().contains("with your changes\u{a0}· about ")
+        });
+        assert!(text().ends_with(" files of up to 1.5 MB"), "{}", text());
+        assert!(split(&window.model()).is_none());
     }
 
     /// Its own options, from the dialog to the new video.

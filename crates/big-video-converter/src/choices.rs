@@ -91,7 +91,9 @@ const SUBTITLES: [(Subtitles, &str); 3] = [
     (Subtitles::Inside, "embedded"),
     (Subtitles::None, "none"),
 ];
-const FITTINGS: [(Fitting, &str); 3] = [
+/// Ways to fit in a size in the order they are offered; the first is the usual
+/// one.
+pub const FITTINGS: [(Fitting, &str); 3] = [
     (Fitting::Automatic, "auto"),
     (Fitting::Detail, "keep_resolution"),
     (Fitting::Files, "split"),

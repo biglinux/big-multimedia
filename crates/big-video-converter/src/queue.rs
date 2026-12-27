@@ -9,12 +9,15 @@ use std::sync::Arc;
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_converter_ui::Log;
-use big_media_convert::{ConvertedVideo, Crop, Error, Outlook, Pace, VideoEntry, VideoSource};
+use big_media_convert::{
+    ConvertedVideo, Crop, Error, Estimate, Outlook, Pace, VideoEntry, VideoSource,
+};
 use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
 
 use crate::choices::Choices;
 use crate::edits::Edits;
+use crate::estimates::MOST_ESTIMATED;
 use crate::own_choices::OwnChoices;
 use crate::plan::{Fate, Plan, is_accepted, smaller_picture};
 
@@ -62,6 +65,8 @@ pub struct EntryState {
     pub plan: Option<Plan>,
     /// Told by the plan, and what the engine is asked with.
     outlook: Option<Outlook>,
+    /// What encoding a little of it told, and what it was asked to become then.
+    estimate: Option<(VideoEntry, Result<Estimate, Error>)>,
     /// The additional options take only a stretch of it.
     has_stretch: bool,
     /// Where it is while a conversion with it runs.
@@ -179,9 +184,11 @@ impl EntryState {
         };
         let asked = self.asked(choices);
         let outlook = source.outlook(&asked);
+        let sized = sized(asked.clone());
+        self.estimate = self.estimate.take().filter(|(of, _)| *of == sized);
         let is_changed = self.edits.as_ref().is_some_and(Edits::has_changes)
             || self.own != OwnChoices::default();
-        let mut plan = Plan::new(&source, &asked, is_changed, &outlook);
+        let mut plan = Plan::new(&source, &asked, is_changed, &outlook, self.estimate());
         if let Some(Err(problem)) = &self.inside
             && self.own.is_trimmed
         {
@@ -192,6 +199,44 @@ impl EntryState {
         self.plan = Some(plan);
         self.outlook = outlook.ok();
         self.has_stretch = choices.options.has_stretch();
+    }
+
+    /// Take what `estimate` says of it, asked for as `of`.
+    pub fn estimated(
+        &mut self,
+        of: VideoEntry,
+        estimate: Result<Estimate, Error>,
+        choices: &Choices,
+    ) {
+        self.estimate = Some((of, estimate));
+        self.plan(choices);
+    }
+
+    /// About what it takes as it is asked for, once a little of it was encoded.
+    #[must_use]
+    pub fn estimate(&self) -> Option<&Result<Estimate, Error>> {
+        self.estimate.as_ref().map(|(_, estimate)| estimate)
+    }
+
+    /// Whether Convert encodes its picture, whose size and time only an
+    /// estimate tells.
+    #[must_use]
+    pub fn is_encoded(&self) -> bool {
+        let outlook = self.outlook.as_ref();
+        let has_new_picture = outlook.is_some_and(|outlook| outlook.picture.is_some());
+        self.fate() == Some(Fate::Converts) && has_new_picture
+    }
+
+    /// About how many seconds encoding its picture takes, once that can be told.
+    #[must_use]
+    pub fn takes(&self) -> Option<f64> {
+        if !self.is_encoded() {
+            return (self.fate() != Some(Fate::Stays)).then_some(0.0);
+        }
+        self.estimate()?
+            .as_ref()
+            .ok()
+            .map(|estimate| estimate.takes)
     }
 
     /// Whether its borders go, once they are found.
@@ -214,6 +259,16 @@ impl EntryState {
         self.outcome = Some(outcome).filter(|outcome| *outcome != Err(Error::Cancelled));
     }
 
+    /// Whether it was not converted for want of room.
+    #[must_use]
+    pub fn lacked_room(&self) -> bool {
+        let outcome = self.outcome.as_ref();
+        outcome.is_some_and(|outcome| match outcome {
+            Err(Error::Failed { lacks_room, .. }) => *lacks_room,
+            Ok(_) | Err(Error::Cancelled) => false,
+        })
+    }
+
     /// Whether its file left once it was converted.
     #[must_use]
     pub fn is_gone(&self) -> bool {
@@ -228,7 +283,11 @@ impl EntryState {
     /// How much smaller the new picture is, in words.
     #[must_use]
     pub fn smaller_picture(&self) -> Option<String> {
-        smaller_picture(self.source.as_ref()?, self.outlook.as_ref()?.picture?)
+        let mut size = self.outlook.as_ref()?.picture?.size;
+        if let Some(Ok(estimate)) = self.estimate() {
+            size = estimate.smaller.unwrap_or(size);
+        }
+        smaller_picture(self.source.as_ref()?, size)
     }
 
     /// How long the new video lasts, when the options choose a stretch of the
@@ -247,11 +306,18 @@ impl EntryState {
             .map_or(0, |outlook| outlook.subtitle_files)
     }
 
-    /// About the size of the new video, when that is known before it is made.
+    /// About the size of the new video, where its picture is copied.
     #[must_use]
-    pub fn new_bytes(&self) -> Option<u64> {
+    pub fn copied_bytes(&self) -> Option<u64> {
         self.outlook.as_ref()?.bytes
     }
+}
+
+/// `video` without what changes neither the size nor the time of its conversion.
+fn sized(mut video: VideoEntry) -> VideoEntry {
+    video.output.folder = None;
+    video.accepted.clear();
+    video
 }
 
 /// The entries and what is known of them all.
@@ -412,6 +478,22 @@ impl Queue {
     #[must_use]
     pub fn find(&self, id: u64) -> Option<QueueEntry> {
         self.iter().find(|entry| entry.id() == id)
+    }
+
+    /// The videos to estimate and how `choices` ask for them, of the first that
+    /// are encoded.
+    #[must_use]
+    pub fn to_estimate(&self, choices: &Choices) -> Vec<(QueueEntry, VideoEntry)> {
+        let encoded = self.iter().filter(|entry| entry.state().is_encoded());
+        let unknown = encoded
+            .take(MOST_ESTIMATED)
+            .filter(|entry| entry.state().estimate().is_none());
+        unknown
+            .map(|entry| {
+                let video = sized(entry.state().asked(choices));
+                (entry, video)
+            })
+            .collect()
     }
 
     /// The videos but `entry` that were read and not converted.

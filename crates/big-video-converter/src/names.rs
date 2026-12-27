@@ -4,6 +4,7 @@ use big_media_convert::{
     Fitting, FrameRate, PictureCodec, Quality, SoundCodec, Speed, VideoFormat,
 };
 use big_media_data::i18n::{i18n, ni18n};
+use big_media_widgets::time::duration_hm;
 use big_relm4_components::text::file_size;
 
 use crate::choices::{Choices, Limit, Target};
@@ -120,6 +121,21 @@ pub fn two_sizes(before: (u32, u32), after: (u32, u32)) -> (String, String) {
     } else {
         names
     }
+}
+
+/// "about 5 min", in steps as wide as that is unsure.
+pub fn rough_time(seconds: f64) -> String {
+    let minutes = seconds / 60.0;
+    if minutes < 1.0 {
+        return i18n("less than a minute");
+    }
+    let step = match minutes {
+        ..10.0 => 1.0,
+        ..60.0 => 5.0,
+        _ => 10.0,
+    };
+    let minutes = (minutes / step).round() * step;
+    i18n("about {time}").replace("{time}", &duration_hm(minutes * 60.0))
 }
 
 pub fn in_pixels((width, height): (u32, u32)) -> String {

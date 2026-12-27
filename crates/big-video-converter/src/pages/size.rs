@@ -6,7 +6,7 @@ use big_media_data::i18n::i18n;
 use big_media_widgets::input::preference_cards::BigSpinRange;
 use big_media_widgets::input::spin_button::accessible_spin_button;
 
-use crate::choices::{Limit, TARGETS};
+use crate::choices::{FITTINGS, Limit, TARGETS};
 use crate::controls::Controls;
 use crate::names;
 
@@ -42,8 +42,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls) {
     let ways = adw::PreferencesGroup::builder()
         .title(i18n("How to Fit It"))
         .build();
-    let offered = [Fitting::Automatic, Fitting::Detail, Fitting::Files]
-        .map(|fitting| (fitting, names::fitting(fitting), about(fitting)));
+    let offered = FITTINGS.map(|(fitting, _)| (fitting, names::fitting(fitting), about(fitting)));
     let rows = controls.rows(
         |choices| choices.fitting,
         |choices, fitting| choices.fitting = fitting,

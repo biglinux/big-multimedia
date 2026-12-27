@@ -30,8 +30,12 @@ pub mod actions {
     pub const REMOVE: &str = "remove-entry";
     /// Play it, or what was made of it.
     pub const PLAY: &str = "play-entry";
+    /// Let it become several files instead of losing quality.
+    pub const SPLIT: &str = "split-entry";
     /// Convert it even though it already is as wanted.
     pub const CONVERT_ANYWAY: &str = "convert-anyway";
+    /// Choose another folder, after there was no room in one.
+    pub const SAVE_ELSEWHERE: &str = "save-elsewhere";
     /// Choose for it alone.
     pub const SHOW_OPTIONS: &str = "show-options";
     /// Tell how its conversion goes, or went.
@@ -145,14 +149,14 @@ glib::wrapper! {
 }
 
 /// A line that starts with an icon.
-struct Line {
-    widget: gtk::Box,
+pub struct Line {
+    pub widget: gtk::Box,
     icon: gtk::Image,
     label: gtk::Label,
 }
 
 impl Line {
-    fn new() -> Self {
+    pub fn new() -> Self {
         let icon = gtk::Image::builder()
             .valign(gtk::Align::Start)
             .accessible_role(gtk::AccessibleRole::Presentation)
@@ -174,7 +178,7 @@ impl Line {
     }
 
     /// Say `text` after the icon of `mark`; nothing shows without a text.
-    fn show(&self, text: &str, mark: Option<Mark>) {
+    pub fn show(&self, text: &str, mark: Option<Mark>) {
         self.widget.set_visible(!text.is_empty());
         self.label.set_label(text);
         self.icon.set_visible(mark.is_some());
@@ -188,7 +192,7 @@ impl Line {
 
 /// How what a line says is to be taken.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Mark {
+pub enum Mark {
     Good,
     Warning,
     Bad,
@@ -212,7 +216,8 @@ struct Parts {
     told: Line,
     /// What a person would miss.
     warnings: Line,
-    anyway: gtk::Button,
+    /// The one thing to do about what they say.
+    answer: gtk::Button,
     progress: gtk::ProgressBar,
     /// The files made, when they are several.
     files: gtk::ListBox,
@@ -244,11 +249,7 @@ impl QueueRow {
             .css_classes(["dimmed", "numeric"])
             .build();
         let (told, warnings) = (Line::new(), Line::new());
-        let anyway = gtk::Button::builder()
-            .label(i18n("Convert Anyway"))
-            .halign(gtk::Align::Start)
-            .build();
-        anyway.set_action_name(Some(&format!("win.{}", actions::CONVERT_ANYWAY)));
+        let answer = gtk::Button::builder().halign(gtk::Align::Start).build();
         let progress = gtk::ProgressBar::new();
         progress.update_property(&[gtk::accessible::Property::Label(&i18n("Converting"))]);
         let files = gtk::ListBox::builder()
@@ -269,7 +270,7 @@ impl QueueRow {
             told.widget.upcast_ref(),
             progress.upcast_ref(),
             warnings.widget.upcast_ref(),
-            anyway.upcast_ref(),
+            answer.upcast_ref(),
             files.upcast_ref(),
         ] {
             words.append(part);
@@ -326,7 +327,7 @@ impl QueueRow {
         row.append(&remove);
         let acting = vec![
             thumbnail,
-            anyway.clone(),
+            answer.clone(),
             options.clone(),
             watch.clone(),
             details.clone(),
@@ -338,7 +339,7 @@ impl QueueRow {
             about,
             told,
             warnings,
-            anyway,
+            answer,
             progress,
             files,
             options,
@@ -425,8 +426,12 @@ impl QueueRow {
         parts.told.show(&text, mark);
         parts.warnings.show(&warnings(state), Some(Mark::Warning));
         let is_working = state.work.is_some();
-        let stays = matches!(state.fate(), Some(Fate::Stays | Fate::IsCopied));
-        parts.anyway.set_visible(stays && !is_working);
+        let answer = answer(state).filter(|_| !is_working);
+        parts.answer.set_visible(answer.is_some());
+        if let Some((label, action)) = answer {
+            parts.answer.set_label(&label);
+            parts.answer.set_action_name(Some(&format!("win.{action}")));
+        }
 
         let fraction = match &state.work {
             Some(Work::Running { pace, .. }) => Some(pace.fraction()),
@@ -639,6 +644,20 @@ fn made_of(state: &EntryState, made: &ConvertedVideo) -> String {
         text = format!("{text}\n{}", original.message);
     }
     text
+}
+
+/// The words and the action of what there is to do about what a row says.
+fn answer(state: &EntryState) -> Option<(String, &'static str)> {
+    if state.lacked_room() {
+        return Some((i18n("Save Somewhere Else…"), actions::SAVE_ELSEWHERE));
+    }
+    match state.fate()? {
+        Fate::Stays | Fate::IsCopied => Some((i18n("Convert Anyway"), actions::CONVERT_ANYWAY)),
+        Fate::Converts | Fate::HasNone | Fate::Refused => {
+            let split = state.plan.as_ref()?.split.clone()?;
+            Some((split, actions::SPLIT))
+        }
+    }
 }
 
 /// What the person would miss, until it was converted.

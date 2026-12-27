@@ -4,8 +4,8 @@ use std::path::Path;
 
 use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_convert::{
-    Error, Loss, NewPicture, Outlook, Picture, PictureCodec, Sound, SubtitleTrack, Subtitles,
-    VideoEntry, VideoSource,
+    Error, Estimate, Fitting, Loss, Outlook, Picture, PictureCodec, Sound, SubtitleTrack,
+    Subtitles, VideoEntry, VideoSource,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::time::duration_hms;
@@ -40,16 +40,21 @@ pub struct Plan {
     pub text: String,
     /// What a person would miss.
     pub warnings: Vec<String>,
+    /// What the button says that lets it become several files, where these keep
+    /// what it loses in one.
+    pub split: Option<String>,
 }
 
 impl Plan {
-    /// What `outlook` says of `source`, asked for as `video`. `is_changed` tells
-    /// of changes a person made in it before.
+    /// What `outlook` says of `source`, asked for as `video`, and `estimate`
+    /// once there is one. `is_changed` tells of changes a person made in it
+    /// before.
     pub fn new(
         source: &VideoSource,
         video: &VideoEntry,
         is_changed: bool,
         outlook: &Result<Outlook, Error>,
+        estimate: Option<&Result<Estimate, Error>>,
     ) -> Self {
         let outlook = match outlook {
             Ok(outlook) => outlook,
@@ -58,6 +63,7 @@ impl Plan {
                     fate: Fate::Refused,
                     text: error.to_string(),
                     warnings: Vec::new(),
+                    split: None,
                 };
             }
         };
@@ -71,8 +77,9 @@ impl Plan {
             (true, true) => Fate::IsCopied,
             (true, false) => Fate::Stays,
         };
+        let known = estimate.and_then(|estimate| estimate.as_ref().ok());
         let text = match fate {
-            Fate::Converts => becomes(source, video, is_changed, outlook),
+            Fate::Converts => becomes(source, video, is_changed, outlook, known),
             Fate::IsCopied => i18n("Already {what}: it will be copied to “{folder}”")
                 .replace("{what}", &what_it_is(source, video))
                 .replace("{folder}", &folder_name(folder)),
@@ -80,10 +87,14 @@ impl Plan {
                 i18n("Already {what}").replace("{what}", &what_it_is(source, video))
             }
         };
+        let mut warnings = warnings(source, video, outlook);
+        let (too_large, split) = estimate.map_or_default(|estimate| too_large(video, estimate));
+        warnings.extend(too_large);
         Self {
             fate,
             text,
-            warnings: warnings(source, video, outlook),
+            warnings,
+            split,
         }
     }
 
@@ -112,8 +123,44 @@ impl Plan {
             fate,
             text,
             warnings,
+            split: None,
         }
     }
+}
+
+/// What the largest file wanted costs `video`, or why it is not made, and the
+/// words that offer several files.
+fn too_large(
+    video: &VideoEntry,
+    estimate: &Result<Estimate, Error>,
+) -> (Option<String>, Option<String>) {
+    let Some(limit) = video.output.limit else {
+        return (None, None);
+    };
+    match estimate {
+        Ok(estimate) => {
+            let files = estimate.files_with_detail;
+            let told = files.map(|_| {
+                i18n("Loses much of its quality to fit in {size}")
+                    .replace("{size}", &names::whole_size(limit.bytes))
+            });
+            (told, files.map(split_in))
+        }
+        // What FFmpeg says of a few parts is not what it will say of all.
+        Err(Error::Failed {
+            message, details, ..
+        }) if details.is_empty() => {
+            let is_offered = limit.fitting == Fitting::Detail;
+            let split = is_offered.then(|| i18n("Split into Parts"));
+            (Some(message.clone()), split)
+        }
+        Err(Error::Failed { .. } | Error::Cancelled) => (None, None),
+    }
+}
+
+fn split_in(parts: u64) -> String {
+    let told = ni18n("Split into {count} Part", "Split into {count} Parts", parts);
+    told.replace("{count}", &parts.to_string())
 }
 
 /// `parts` in a line, which wraps after a dot.
@@ -182,7 +229,9 @@ fn becomes(
     video: &VideoEntry,
     is_changed: bool,
     outlook: &Outlook,
+    estimate: Option<&Estimate>,
 ) -> String {
+    let smaller = estimate.and_then(|estimate| estimate.smaller);
     let format = names::format(video.output.format);
     let has_new_format = !source.is_in(video.output.format);
     let mut parts = vec![match outlook.picture {
@@ -199,7 +248,7 @@ fn becomes(
         }
         Some(new) => {
             let codec = names::codec(new.codec);
-            if let Some(told) = smaller_picture(source, new) {
+            if let Some(told) = smaller_picture(source, smaller.unwrap_or(new.size)) {
                 told
             } else if has_new_format {
                 i18n("Becomes {what}").replace("{what}", &in_codec(format, codec))
@@ -214,27 +263,34 @@ fn becomes(
     if is_changed {
         parts.push(i18n("with your changes"));
     }
-    if let Some(limit) = video.output.limit.filter(|_| outlook.is_split) {
+    let bytes = outlook.bytes.or(estimate.map(|estimate| estimate.bytes));
+    let is_split = estimate.map_or(outlook.is_split, |estimate| estimate.files > 1);
+    if let Some(limit) = video.output.limit.filter(|_| is_split) {
         let most = names::whole_size(limit.bytes);
-        parts.push(match outlook.bytes {
-            Some(bytes) => i18n("about {count} files of up to {size}")
-                .replace("{count}", &bytes.div_ceil(limit.bytes).to_string()),
+        let files = match estimate {
+            Some(estimate) => Some(estimate.files),
+            None => bytes.map(|bytes| bytes.div_ceil(limit.bytes)),
+        };
+        parts.push(match files {
+            Some(files) => {
+                i18n("about {count} files of up to {size}").replace("{count}", &files.to_string())
+            }
             None => i18n("several files of up to {size}"),
         });
         if let Some(last) = parts.last_mut() {
             *last = last.replace("{size}", &most);
         }
-    } else if let Some(bytes) = outlook.bytes {
+    } else if let Some(bytes) = bytes {
         parts.push(i18n("about {size}").replace("{size}", &file_size(bytes)));
     }
     joined(&parts)
 }
 
-/// "Smaller picture: from 4K to Full HD", when `new` is.
-pub fn smaller_picture(source: &VideoSource, new: NewPicture) -> Option<String> {
-    let (before, after) = names::two_sizes(source.size(), new.size);
+/// "Smaller picture: from 4K to Full HD", when one of the size `new` is.
+pub fn smaller_picture(source: &VideoSource, new: (u32, u32)) -> Option<String> {
+    let (before, after) = names::two_sizes(source.size(), new);
     // A codec takes a line or a column off an odd size.
-    let is_smaller = area(new.size) * 10 < area(source.size()) * 9;
+    let is_smaller = area(new) * 10 < area(source.size()) * 9;
     is_smaller.then(|| {
         i18n("Smaller picture: from {before} to {after}")
             .replace("{before}", &before)
@@ -378,7 +434,7 @@ mod tests {
         let mut choices = Choices::default();
         change(&mut choices, folder.path());
         let asked = VideoEntry::new(path, choices.output(false));
-        Plan::new(&source, &asked, false, &source.outlook(&asked))
+        Plan::new(&source, &asked, false, &source.outlook(&asked), None)
     }
 
     #[test]

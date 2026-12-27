@@ -7,6 +7,7 @@ mod controls;
 mod conversion_details;
 mod done;
 mod edits;
+mod estimates;
 mod exchange;
 mod layout;
 mod names;

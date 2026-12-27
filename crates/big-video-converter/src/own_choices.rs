@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::fmt;
 use std::rc::Rc;
 
-use big_media_convert::{Crop, Encoder, Turn, VideoEntry};
+use big_media_convert::{Crop, Encoder, Fitting, Turn, VideoEntry};
 
 use crate::choices::{Choices, Limit};
 use crate::edits::Edits;
@@ -26,6 +26,7 @@ pub struct OwnChoices {
     pub preset: Option<Rc<Listed>>,
     pub size: Option<OwnSize>,
     pub limit: Option<Limit>,
+    pub fitting: Option<Fitting>,
     /// How far the picture turns, and whether left and right change places
     /// after that. `None` is as it came.
     pub turn: Option<(Turn, bool)>,
@@ -39,7 +40,7 @@ impl OwnChoices {
     /// `choices` as this video has them. What its preset does not say stays as
     /// for all, and so does the card that encodes.
     pub fn over<'all>(&self, choices: &'all Choices) -> Cow<'all, Choices> {
-        if (&self.preset, self.size, self.limit) == (&None, None, None) {
+        if (&self.preset, self.size, self.limit, self.fitting) == (&None, None, None, None) {
             return Cow::Borrowed(choices);
         }
         let mut own = choices.clone();
@@ -62,6 +63,7 @@ impl OwnChoices {
             None => {}
         }
         own.limit = self.limit.unwrap_or(own.limit);
+        own.fitting = self.fitting.unwrap_or(own.fitting);
         Cow::Owned(own)
     }
 
