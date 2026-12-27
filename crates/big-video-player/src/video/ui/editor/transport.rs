@@ -11,6 +11,7 @@ use super::put_on_menu;
 use super::shapes::ShapeButton;
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
+use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
 
 pub(super) struct Transport {
     pub(super) root: gtk::CenterBox,
@@ -20,7 +21,8 @@ pub(super) struct Transport {
     pub(super) middle_words: [gtk::Label; 2],
     pub(super) watch: gtk::Button,
     icon: gtk::Image,
-    time: gtk::Label,
+    pub(super) time: TimeEntry,
+    total: gtk::Label,
     mark: gtk::Button,
     shape: ShapeButton,
 }
@@ -40,7 +42,30 @@ impl Transport {
         // One width for both of its words, or what is beside it would move.
         watch.set_width_request(136);
         watch.connect_clicked(send(CutAction::TogglePlay));
-        let time = gtk::Label::builder().css_classes(["numeric"]).build();
+        let total = gtk::Label::builder()
+            .css_classes(["numeric", "dimmed"])
+            .build();
+        let time = TimeEntry::new(
+            &i18n("Go to Time"),
+            {
+                let input = input.clone();
+                move |action| _ = input.send(Input::Cut(action))
+            },
+            {
+                let (input, watch) = (input.clone(), watch.downgrade());
+                move |time| {
+                    _ = input.send(Input::Cut(CutAction::Seek(time)));
+                    // The field follows the video again, and Space plays it.
+                    if let Some(watch) = watch.upgrade() {
+                        watch.grab_focus();
+                    }
+                }
+            },
+        );
+        time.entry.set_tooltip_text(Some(&i18n("Go to Time")));
+        let times = gtk::Box::builder().spacing(6).build();
+        times.append(&time.entry);
+        times.append(&total);
         let name = i18n("Mark From Here");
         let (mark, mark_word) = named(&gtk::Image::from_icon_name("edit-cut-symbolic"), &name);
         name_control(&mark, &name);
@@ -48,7 +73,7 @@ impl Transport {
         mark.connect_clicked(send(CutAction::Begin));
         let middle = gtk::Box::builder().spacing(12).build();
         middle.append(&watch);
-        middle.append(&time);
+        middle.append(&times);
         middle.append(&mark);
         let shape = ShapeButton::new(false, input);
         shape.root.set_margin_start(12);
@@ -84,6 +109,7 @@ impl Transport {
             watch,
             icon,
             time,
+            total,
             mark,
             shape,
         };
@@ -104,11 +130,10 @@ impl Transport {
 
     /// Say that `seconds` of the `total` are over.
     pub(super) fn set_time(&self, seconds: f64, total: f64) {
-        let time = i18n("{time} of {total}")
-            .replace("{time}", &playback_time(seconds.min(total)))
-            .replace("{total}", &playback_time(total));
-        if self.time.label() != time {
-            self.time.set_label(&time);
+        self.time.follow(seconds.min(total));
+        let total = format!("/ {}", playback_time(total));
+        if self.total.label() != total {
+            self.total.set_label(&total);
         }
     }
 

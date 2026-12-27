@@ -73,6 +73,20 @@ impl TimeEntry {
         self.entry.remove_css_class("error");
     }
 
+    /// Show a time that goes on by itself, unless another one is being typed.
+    pub(in crate::video::ui) fn follow(&self, time: f64) {
+        let is_held = self.entry.focus_child().is_some();
+        if is_held && *self.shown.borrow() != self.entry.text().as_str() {
+            return;
+        }
+        let was = self.entry.text();
+        self.show(time);
+        // Typing replaces all of it, wherever it was when the first key came.
+        if is_held && self.entry.text() != was {
+            self.entry.select_region(0, -1);
+        }
+    }
+
     /// The seconds in the field, shown or typed.
     pub(in crate::video::ui) fn second(&self) -> Option<f64> {
         parse_playback_time(&self.entry.text())

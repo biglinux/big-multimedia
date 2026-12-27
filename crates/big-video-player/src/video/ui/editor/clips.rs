@@ -337,6 +337,7 @@ impl Editor {
             }
             CutAction::TogglePlay => toggle_play(&mpv),
             CutAction::Reached => self.follow_film(mpv.get_position(), &mpv),
+            CutAction::Seek(time) => self.go_to(*time),
             CutAction::SeekBy(seconds) => self.go_to(self.second() + seconds),
             CutAction::Neighbor { forward } => {
                 let place = self.film.place();

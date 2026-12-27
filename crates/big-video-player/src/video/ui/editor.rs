@@ -2022,6 +2022,16 @@ mod tests {
         window.emit(Input::Cut(CutAction::TogglePlay));
         wait("beginning", || is_at(0) && !mpv.is_paused());
 
+        let time = window.model().bottom.transport.time.entry.clone();
+        time.grab_focus();
+        time.set_text("0:02,5");
+        time.emit_activate();
+        wait("time typed", || is_at(1));
+        wait("time followed again", || time.text() != "0:02,5");
+        drop(time);
+        window.emit(Input::Cut(CutAction::Seek(0.0)));
+        wait("beginning again", || is_at(0));
+
         let id = window.model().film.clip(2).id;
         window.emit(Input::MoveClip(id, 0));
         wait("photo first", || taken.borrow().path == photo);

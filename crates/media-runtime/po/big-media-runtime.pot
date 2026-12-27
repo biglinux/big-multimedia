@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 17:11-0300\n"
+"POT-Creation-Date: 2026-12-27 17:37-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5133,6 +5133,7 @@ msgid "Paste and Play"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/editor/transport.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to Time"
@@ -6227,11 +6228,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
 msgid "Choose a song for all of the video"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-#, rust-format
-msgid "{time} of {total}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
