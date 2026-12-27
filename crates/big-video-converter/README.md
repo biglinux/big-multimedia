@@ -23,6 +23,18 @@ ln -s big-video-player target/debug/big-video-converter-gui
 target/debug/big-video-converter-gui ~/Videos/holiday.mkv
 ```
 
+## At a terminal
+
+`big-video-converter` converts one video without a window, and
+`big-video-converter --help` lists its settings, which are environment variables:
+
+```sh
+video_encoder=h265 video_quality=high big-video-converter ~/Videos/holiday.mkv
+segments=10+5,60+20 output_file=best.mp4 big-video-converter ~/Videos/holiday.mkv
+```
+
+It is another name of `big-media-converter`, as the package installs it.
+
 ## Settings
 
 `~/.config/big-video-converter/settings.json`, with the keys of the Python

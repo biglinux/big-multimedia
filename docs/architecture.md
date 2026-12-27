@@ -64,10 +64,14 @@ the other program, `big-audio-converter-gui`, with the parts to keep
 (`--segments=START-END,...`), through `big_media_runtime::converter_handoff`.
 
 The converters start `big-media-converter --request` for each conversion
-(`big_media_convert::Running`) and gives it the job as one line of JSON; the
+(`big_media_convert::Running`) and give it the job as one line of JSON; the
 program answers with one line for each progress, log line and finished file. A
 fault of a conversion, or the memory it takes, so ends with that program and
 never reaches the window. Closing the program's standard input stops it.
+
+The same program converts one video at a terminal when it is started as
+`big-video-converter`, a link in the package of the video player. Its settings
+are environment variables, under the names scripts already use.
 
 ## Translations
 

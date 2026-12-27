@@ -120,6 +120,8 @@ package() {
     install -Dm755 "${tree}/target/release/big-video-player" "${pkgdir}/usr/bin/big-video-player"
     # The name the program is started with chooses the window it opens.
     ln -s big-video-player "${pkgdir}/usr/bin/big-video-converter-gui"
+    # The same for the program without a window, at a terminal.
+    ln -s big-media-converter "${pkgdir}/usr/bin/big-video-converter"
     install -Dm644 -t "${pkgdir}/usr/share/applications" "${srcdir}"/translated/*.desktop
     install -Dm644 -t "${pkgdir}/usr/share/metainfo" "${srcdir}"/translated/*.metainfo.xml
     install -Dm644 "${resources}/icons/hicolor/scalable/apps/big-video-player.svg" \
