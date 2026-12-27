@@ -101,3 +101,10 @@ row:hover .row-actions,
 .destination-bar {
     padding: 4px 12px 8px;
 }
+
+/* Its text color draws the playhead. */
+shot {
+    border-radius: 12px;
+    background-color: var(--card-bg-color);
+    color: var(--accent-bg-color);
+}

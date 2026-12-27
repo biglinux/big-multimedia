@@ -184,12 +184,6 @@ crop-frame > .corner {
   padding: 4px;
   font-weight: normal;
 }
-/* Its text color draws the playhead. */
-shot {
-  border-radius: 12px;
-  background-color: var(--card-bg-color);
-  color: var(--accent-bg-color);
-}
 .clip-card:checked {
   background: none;
 }

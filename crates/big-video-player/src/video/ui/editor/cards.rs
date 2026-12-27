@@ -6,13 +6,12 @@ use std::path::Path;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_converter_ui::{Ordering, order_by_dragging};
+use big_converter_ui::{Ordering, Shot, order_by_dragging};
 use big_media_widgets::time::playback_time;
 use big_video_converter::Shape;
 use gtk::{gdk, glib};
 
 use super::Input;
-use super::shot::Shot;
 use crate::i18n::i18n;
 
 /// How high the picture of a card is.
@@ -151,7 +150,7 @@ impl Cards {
     }
 
     fn card(&self, id: u64) -> Card {
-        let shot = Shot::new();
+        let shot = Shot::default();
         let badge = gtk::Image::builder()
             .icon_name("image-x-generic-symbolic")
             .css_classes(["clip-badge"])

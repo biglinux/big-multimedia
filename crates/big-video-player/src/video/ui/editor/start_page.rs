@@ -5,7 +5,7 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
 use adw::prelude::*;
-use big_converter_ui::take_drops;
+use big_converter_ui::{Shot, take_drops};
 use big_gtk_kit::tooltip::icon_menu_button;
 use big_media_widgets::time::playback_time;
 use big_relm4_components::layout::hamburger_menu::{
@@ -17,7 +17,6 @@ use big_video_converter::KeptEdit;
 use gtk::{gio, glib};
 
 use super::Input;
-use super::shot::Shot;
 use crate::i18n::i18n;
 
 /// The picture of an edit, in pixels.
@@ -184,7 +183,7 @@ impl StartPage {
     }
 
     fn card(&self, edit: &KeptEdit) -> gtk::Button {
-        let shot = Shot::new();
+        let shot = Shot::default();
         shot.set_size_request(PICTURE.0, PICTURE.1);
         let without = gtk::Image::builder()
             .icon_name("video-x-generic-symbolic")

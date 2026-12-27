@@ -19,7 +19,6 @@ mod pauses;
 mod photo_clock;
 mod picture;
 mod shapes;
-mod shot;
 mod side;
 mod sides;
 mod start_page;

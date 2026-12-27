@@ -1,5 +1,5 @@
-//! The picture of a card: a photo or a video as the new one will show it, with
-//! the playhead while it plays.
+//! A picture as a video of another shape shows it: whole over a darker, blurred
+//! copy of itself, or covering all of it.
 
 use std::cell::{Cell, RefCell};
 
@@ -7,10 +7,12 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene};
 
-use super::sides::{blurred, contained};
-
 const PLAYHEAD: f32 = 3.0;
 const BLUR: f64 = 8.0;
+/// How much of its light the copy loses.
+const DARKER: f32 = 0.3;
+/// Drawn this much larger, the blur has no end inside the picture.
+const LARGER: f32 = 1.1;
 
 mod imp {
     use super::*;
@@ -25,7 +27,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for Shot {
-        const NAME: &'static str = "BigVideoEditorShot";
+        const NAME: &'static str = "BigConverterShot";
         type Type = super::Shot;
         type ParentType = gtk::Widget;
 
@@ -75,18 +77,21 @@ mod imp {
 }
 
 glib::wrapper! {
+    /// The picture, with the playhead while it plays.
     pub struct Shot(ObjectSubclass<imp::Shot>)
         @extends gtk::Widget,
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
 }
 
-impl Shot {
-    pub(super) fn new() -> Self {
+impl Default for Shot {
+    fn default() -> Self {
         glib::Object::new()
     }
+}
 
-    /// Show `picture`, all of the card where it `is_covering`.
-    pub(super) fn set_picture(&self, picture: Option<&gdk::Paintable>, is_covering: bool) {
+impl Shot {
+    /// Show `picture`, all over where it `is_covering`.
+    pub fn set_picture(&self, picture: Option<&gdk::Paintable>, is_covering: bool) {
         let shown = self.imp();
         if shown.picture.borrow().as_ref() != picture
             || shown.is_covering.replace(is_covering) != is_covering
@@ -98,11 +103,66 @@ impl Shot {
     }
 
     /// Put the playhead this far through the picture.
-    pub(super) fn set_playhead(&self, share: Option<f64>) {
+    pub fn set_playhead(&self, share: Option<f64>) {
         let room = f64::from(self.width()) - f64::from(PLAYHEAD);
         let pixel = share.map(|share| (share.clamp(0.0, 1.0) * room.max(0.0)).round() as i32);
         if self.imp().playhead.replace(pixel) != pixel {
             self.queue_draw();
         }
+    }
+}
+
+/// Fill `whole` with a darker, blurred copy of what `draw` draws inside
+/// `inside`.
+pub fn blurred(
+    snapshot: &gtk::Snapshot,
+    whole: graphene::Rect,
+    inside: graphene::Rect,
+    blur: f64,
+    draw: impl FnOnce(&gtk::Snapshot),
+) {
+    let across = whole.width() / inside.width();
+    let covering = across.max(whole.height() / inside.height()) * LARGER;
+    let (middle, center) = (whole.center(), inside.center());
+    snapshot.push_clip(&whole);
+    snapshot.push_blur(blur);
+    snapshot.save();
+    snapshot.translate(&middle);
+    snapshot.scale(covering, covering);
+    snapshot.translate(&graphene::Point::new(-center.x(), -center.y()));
+    draw(snapshot);
+    snapshot.restore();
+    snapshot.pop();
+    snapshot.append_color(&gdk::RGBA::new(0.0, 0.0, 0.0, DARKER), &whole);
+    snapshot.pop();
+}
+
+/// The largest rectangle with this `ratio` in the middle of `whole`.
+#[must_use]
+pub fn contained(whole: graphene::Rect, ratio: f64) -> graphene::Rect {
+    let ratio = if ratio > 0.0 { ratio as f32 } else { 1.0 };
+    let width = whole.width().min(whole.height() * ratio);
+    let height = width / ratio;
+    graphene::Rect::new(
+        whole.x() + (whole.width() - width) / 2.0,
+        whole.y() + (whole.height() - height) / 2.0,
+        width,
+        height,
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_picture_stands_in_the_middle() {
+        let whole = graphene::Rect::new(0.0, 0.0, 160.0, 90.0);
+        let placed = |ratio| {
+            let it = contained(whole, ratio);
+            [it.x(), it.y(), it.width(), it.height()]
+        };
+        assert_eq!(placed(1.0), [35.0, 0.0, 90.0, 90.0]);
+        assert_eq!(placed(4.0), [0.0, 25.0, 160.0, 40.0]);
     }
 }

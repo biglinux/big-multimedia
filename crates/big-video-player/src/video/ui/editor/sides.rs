@@ -5,6 +5,7 @@
 
 use std::cell::{Cell, RefCell};
 
+use big_converter_ui::{blurred, contained};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
@@ -13,11 +14,8 @@ use crate::video::ui::video_shell::dialogs::video_frame;
 
 /// The longer side of the small picture.
 const LONGEST: f32 = 192.0;
-/// How far it is blurred, and how much of its light goes.
+/// How far it is blurred.
 const BLUR: f64 = 9.0;
-const DARKER: f32 = 0.3;
-/// Drawn this much larger, the blur has no end inside the picture.
-const LARGER: f32 = 1.1;
 const OVER: f32 = 1.0;
 
 mod imp {
@@ -122,59 +120,5 @@ impl Sides {
             self.imp().copy.replace(Some(copy));
             self.queue_draw();
         }
-    }
-}
-
-/// Fill `whole` with a darker, blurred copy of what `draw` draws inside
-/// `inside`.
-pub(super) fn blurred(
-    snapshot: &gtk::Snapshot,
-    whole: graphene::Rect,
-    inside: graphene::Rect,
-    blur: f64,
-    draw: impl FnOnce(&gtk::Snapshot),
-) {
-    let across = whole.width() / inside.width();
-    let covering = across.max(whole.height() / inside.height()) * LARGER;
-    let (middle, center) = (whole.center(), inside.center());
-    snapshot.push_clip(&whole);
-    snapshot.push_blur(blur);
-    snapshot.save();
-    snapshot.translate(&middle);
-    snapshot.scale(covering, covering);
-    snapshot.translate(&graphene::Point::new(-center.x(), -center.y()));
-    draw(snapshot);
-    snapshot.restore();
-    snapshot.pop();
-    snapshot.append_color(&gdk::RGBA::new(0.0, 0.0, 0.0, DARKER), &whole);
-    snapshot.pop();
-}
-
-/// The largest rectangle with this `ratio` in the middle of `whole`.
-pub(super) fn contained(whole: graphene::Rect, ratio: f64) -> graphene::Rect {
-    let ratio = if ratio > 0.0 { ratio as f32 } else { 1.0 };
-    let width = whole.width().min(whole.height() * ratio);
-    let height = width / ratio;
-    graphene::Rect::new(
-        whole.x() + (whole.width() - width) / 2.0,
-        whole.y() + (whole.height() - height) / 2.0,
-        width,
-        height,
-    )
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_picture_stands_in_the_middle() {
-        let whole = graphene::Rect::new(0.0, 0.0, 160.0, 90.0);
-        let placed = |ratio| {
-            let it = contained(whole, ratio);
-            [it.x(), it.y(), it.width(), it.height()]
-        };
-        assert_eq!(placed(1.0), [35.0, 0.0, 90.0, 90.0]);
-        assert_eq!(placed(4.0), [0.0, 25.0, 160.0, 40.0]);
     }
 }

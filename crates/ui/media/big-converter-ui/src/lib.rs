@@ -20,6 +20,7 @@ mod pauses;
 mod refusals;
 pub mod settings_file;
 mod shortcuts;
+mod shot;
 
 pub use away::{KeepAwake, notify_when_away};
 pub use band::{Work, WorkBand};
@@ -38,3 +39,4 @@ pub use pauses::{PAUSE_LENGTHS, PauseSearch, PauseStage, Pauses, Search, SearchN
 pub use refusals::{Refusals, tell};
 pub use settings_file::SettingsFile;
 pub use shortcuts::{Key, Named, show_keys, show_shortcuts};
+pub use shot::{Shot, blurred, contained};
