@@ -2,24 +2,26 @@
 
 use std::fmt;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
-use big_media_convert::{Brightness, Crop, Cut, Look, Turn, VideoEntry};
+use big_media_convert::{Brightness, Clip, Crop, Cut, Look, Turn, VideoSource};
 use gtk::gio;
 use serde::{Deserialize, Serialize};
+
+use crate::joined::Joined;
 
 /// Changes a video of the list in a window of its own, one at a time.
 pub type Editor = fn(&gtk::Application, EditRequest);
 
 /// A video of the list to change.
 pub struct EditRequest {
-    pub path: PathBuf,
-    /// What is changed in it already.
-    pub edits: Edits,
+    /// As it is already.
+    pub video: Edited,
     /// The second to show first.
     pub position: f64,
-    /// Takes them all again after each change.
-    pub changed: Box<dyn Fn(Edits)>,
+    /// Takes all of it again after each change.
+    pub changed: Box<dyn Fn(Edited)>,
     /// Told once the editor is gone.
     pub closed: Box<dyn Fn()>,
     /// Cancelled when the list takes no more changes to it.
@@ -30,9 +32,23 @@ impl fmt::Debug for EditRequest {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("EditRequest")
-            .field("edits", &self.edits)
+            .field("video", &self.video)
             .finish_non_exhaustive()
     }
+}
+
+/// A video of the list with all that is changed in it.
+#[derive(Debug, Clone)]
+pub struct Edited {
+    /// The file it begins with.
+    pub path: PathBuf,
+    /// What is changed in that file.
+    pub edits: Edits,
+    /// What more it shows.
+    pub joined: Option<Joined>,
+    /// What its files hold, in order. The list has none before it read them, and
+    /// keeps what it knows when it is given none.
+    pub sources: Vec<Arc<VideoSource>>,
 }
 
 /// The changes to one video, as `VideoEntry` in `big-media-convert` takes them.
@@ -84,17 +100,15 @@ impl Edits {
             }
     }
 
-    pub(crate) fn apply(&self, video: &mut VideoEntry) {
-        video.clip.crop = self.crop;
-        video.clip.turn = self.turn;
-        video.clip.is_mirrored = self.is_mirrored;
-        video.clip.brightness = self.brightness;
-        video.clip.look = self.look.clone();
-        video.clip.sound_delay = self.sound_delay;
-        video.clip.cuts.clone_from(&self.cuts);
-        if let Some(equalizer) = self.equalizer {
-            video.output.effects.equalizer = equalizer;
-        }
+    /// Change `clip`, all but the equalizer.
+    pub(crate) fn apply(&self, clip: &mut Clip) {
+        clip.crop = self.crop;
+        clip.turn = self.turn;
+        clip.is_mirrored = self.is_mirrored;
+        clip.brightness = self.brightness;
+        clip.look = self.look.clone();
+        clip.sound_delay = self.sound_delay;
+        clip.cuts.clone_from(&self.cuts);
     }
 }
 

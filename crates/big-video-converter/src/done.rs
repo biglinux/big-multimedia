@@ -35,7 +35,7 @@ impl Done {
                     done.new_videos += made.videos().count();
                     done.files.extend(made.outputs.iter().cloned());
                     let state = entry.state();
-                    done.before += state.source.as_ref().map_or(0, |source| source.bytes());
+                    done.before += state.bytes();
                     done.after += made.sizes.iter().sum::<u64>();
                     match &made.original {
                         Some(original) if original.is_kept => done.kept += 1,

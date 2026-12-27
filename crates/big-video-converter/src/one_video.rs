@@ -130,7 +130,7 @@ pub fn show(
             entry.disconnect(changed);
         }
     });
-    if let Some(source) = entry.state().source.clone() {
+    if let Some(source) = entry.state().source().cloned() {
         let (parts, entry) = (Rc::downgrade(&parts), entry.downgrade());
         spawn_blocking_result(
             move || {
@@ -159,6 +159,7 @@ impl Parts {
         presets: Vec<Rc<Listed>>,
         choose: &Choose,
     ) -> Self {
+        let is_joined = state.joined.is_some();
         let mut offered = vec![(None, pi18n("preset", "As for all videos"))];
         // One in use may have left the folder since.
         let used = state.own.preset.iter().cloned();
@@ -239,15 +240,15 @@ impl Parts {
             limit,
             fitting,
             trim: (trim, trimmed),
-            sounds: sounds(state, choose),
-            subtitles: subtitles(state, choose),
+            sounds: sounds(state, choose).filter(|_| !is_joined),
+            subtitles: subtitles(state, choose).filter(|_| !is_joined),
         }
     }
 
     /// The picture, what turns it, and what the video has in the place of the
     /// choices for all.
     fn picture_half(&self, dialog: &Dialog, entry: &QueueEntry, choose: &Choose) -> gtk::Box {
-        let id = entry.id();
+        let (id, is_joined) = (entry.id(), entry.state().joined.is_some());
         for (button, is_right) in self.turns.iter().zip([false, true]) {
             let (entry, choose) = (entry.clone(), Rc::clone(choose));
             button.connect_clicked(move |_| {
@@ -296,6 +297,14 @@ impl Parts {
             self.group.add(row);
         }
         self.group.add(&self.trim.0);
+        // They are of one file, and the editor has those of each.
+        for of_one in [
+            self.still.upcast_ref::<gtk::Widget>(),
+            buttons.upcast_ref(),
+            self.trim.0.upcast_ref(),
+        ] {
+            of_one.set_visible(!is_joined);
+        }
         half(&[
             self.still.upcast_ref(),
             buttons.upcast_ref(),
@@ -347,7 +356,7 @@ impl Parts {
                 Sound::Kept | Sound::Encoded(_) => Ok(()),
             });
         }
-        if let (Some(subtitles), Some(source)) = (&self.subtitles, &state.source) {
+        if let (Some(subtitles), Some(source)) = (&self.subtitles, state.source()) {
             subtitles.show(own, |stream| {
                 let track = (source.subtitles().iter()).find(|track| track.stream == stream);
                 track.map_or(Ok(()), |track| goes_along(track.is_text(), &asked))
@@ -357,7 +366,7 @@ impl Parts {
 
     fn show_still(&self, state: &EntryState) {
         let texture = self.texture.borrow();
-        let source = state.source.as_ref();
+        let source = state.source();
         let still = texture.as_ref().zip(source).and_then(|(texture, source)| {
             let asked = state.asked(&self.choices);
             let turned = (asked.clip.turn, asked.clip.is_mirrored);
@@ -467,7 +476,7 @@ impl Tracks {
 }
 
 fn sounds(state: &EntryState, choose: &Choose) -> Option<Tracks> {
-    let sounds = state.source.as_ref()?.sounds();
+    let sounds = state.source()?.sounds();
     let tracks = (1_usize..).zip(sounds).map(|(number, track)| {
         let codec = media_codec_display_name(&track.codec);
         let detail = format!("{codec}, {}", names::channels(track.channels));
@@ -477,7 +486,7 @@ fn sounds(state: &EntryState, choose: &Choose) -> Option<Tracks> {
 }
 
 fn subtitles(state: &EntryState, choose: &Choose) -> Option<Tracks> {
-    let subtitles = state.source.as_ref()?.subtitles();
+    let subtitles = state.source()?.subtitles();
     let tracks = (1_usize..).zip(subtitles).map(|(number, track)| {
         let detail = track
             .is_forced
@@ -518,7 +527,7 @@ fn borders(state: &EntryState) -> Result<String, String> {
     {
         return Err(i18n("Its picture was already cropped"));
     }
-    match (&state.inside, &state.source) {
+    match (&state.inside, state.source()) {
         (Some(Ok(Some(inside))), Some(source)) => {
             let size = (inside.width, inside.height);
             Ok(i18n("From {before} to {after}")

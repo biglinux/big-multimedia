@@ -362,7 +362,8 @@ impl QueueRow {
         attach_context_menu(&row, menu, |row, _, _| {
             let entry = entry_of(row.upcast_ref())?;
             let labels = BigMenuModelPopoverLabels::new(entry.state().title());
-            Some(BigContextMenuContent::new(entry_menu(entry.id()), labels))
+            let menu = entry_menu(entry.id(), entry.state().joined.is_some());
+            Some(BigContextMenuContent::new(menu, labels))
         });
         row
     }
@@ -424,10 +425,13 @@ impl QueueRow {
         };
         parts.title.set_label(&title);
         parts.title.set_tooltip_text(Some(&title));
-        let source = state.source.as_ref().filter(|_| videos.len() != 1);
-        let source = source.map_or_default(|source| about(source));
-        parts.about.set_label(&source);
-        parts.about.set_visible(!source.is_empty());
+        let about = if videos.len() == 1 {
+            String::new()
+        } else {
+            about(state)
+        };
+        parts.about.set_label(&about);
+        parts.about.set_visible(!about.is_empty());
 
         let (text, mark) = told(state);
         parts.told.show(&text, mark);
@@ -554,28 +558,24 @@ fn watch_button() -> gtk::Button {
     gtk::Button::builder().child(&content).build()
 }
 
-/// What may be done with the file of the entry `id`.
-fn entry_menu(id: u64) -> gio::Menu {
+/// What may be done with the entry `id` and, unless it is made of several, with
+/// its file.
+fn entry_menu(id: u64, is_joined: bool) -> gio::Menu {
+    let mut file = vec![
+        (i18n("Edit"), actions::EDIT),
+        (i18n("Options"), actions::SHOW_OPTIONS),
+    ];
+    let mut queue = vec![(i18n("Remove from the List"), actions::REMOVE)];
+    if !is_joined {
+        file.extend([
+            (i18n("Play Video"), actions::PLAY),
+            (i18n("Video Information"), actions::DESCRIBE),
+            (i18n("Open Containing Folder"), actions::SHOW_SOURCE),
+        ]);
+        queue.push((i18n("Delete From Disk…"), actions::DELETE));
+    }
     let menu = gio::Menu::new();
-    for (key, items) in [
-        (
-            "video-entry-file",
-            vec![
-                (i18n("Edit"), actions::EDIT),
-                (i18n("Options"), actions::SHOW_OPTIONS),
-                (i18n("Play Video"), actions::PLAY),
-                (i18n("Video Information"), actions::DESCRIBE),
-                (i18n("Open Containing Folder"), actions::SHOW_SOURCE),
-            ],
-        ),
-        (
-            "video-entry-queue",
-            vec![
-                (i18n("Remove from the List"), actions::REMOVE),
-                (i18n("Delete From Disk…"), actions::DELETE),
-            ],
-        ),
-    ] {
+    for (key, items) in [("video-entry-file", file), ("video-entry-queue", queue)] {
         big_gtk_kit::menu::append_refilled_section(&menu, None, key, |section| {
             for (label, action) in items {
                 let item = gio::MenuItem::new(Some(&label), None);
@@ -636,12 +636,12 @@ fn told(state: &EntryState) -> (String, Option<Mark>) {
 fn made_of(state: &EntryState, made: &ConvertedVideo) -> String {
     let count = made.videos().count();
     let new = file_size(made.videos().map(|(_, size)| size).sum());
-    let mut text = match (count, &state.source) {
+    let mut text = match (count, &state.joined) {
         (0, _) => names::subtitle_files(made.outputs.len()),
-        (1, Some(source)) => i18n("{size}, was {before}")
+        (1, None) => i18n("{size}, was {before}")
             .replace("{size}", &new)
-            .replace("{before}", &file_size(source.bytes())),
-        (1, None) => new,
+            .replace("{before}", &file_size(state.bytes())),
+        (1, Some(_)) => new,
         _ => ni18n(
             "{count} file, {size} in all",
             "{count} files, {size} in all",

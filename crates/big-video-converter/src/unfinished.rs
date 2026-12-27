@@ -2,21 +2,42 @@
 //! on with them where the program ended before it did.
 
 use big_converter_ui::SettingsFile;
-use big_media_engines::url::{media_path, path_text};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::PathBuf;
 
 use crate::edits::Edits;
+use crate::joined::Joined;
 use crate::own_choices::OwnChoices;
 use crate::queue::{EntryState, QueueEntry};
+
+/// Paths a person can read in the file, whatever their bytes are.
+pub(crate) mod path_as_text {
+    use std::path::{Path, PathBuf};
+
+    use big_media_engines::url::{media_path, path_text};
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    pub(crate) fn serialize<S: Serializer>(path: &Path, to: S) -> Result<S::Ok, S::Error> {
+        path_text(path).serialize(to)
+    }
+
+    pub(crate) fn deserialize<'de, D: Deserializer<'de>>(from: D) -> Result<PathBuf, D::Error> {
+        let text = String::deserialize(from)?;
+        Ok(media_path(&text).into_owned())
+    }
+}
 
 /// A video still to convert.
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct Left {
-    path: String,
+    /// The file it begins with.
+    #[serde(with = "path_as_text")]
+    pub path: PathBuf,
     /// What was changed in it before it came to the queue.
     pub edits: Option<Edits>,
+    /// What more it shows.
+    pub joined: Option<Joined>,
     /// What was chosen for it alone.
     pub own: OwnChoices,
     /// It is encoded though it already is as wanted.
@@ -26,16 +47,12 @@ pub struct Left {
 impl Left {
     fn of(state: &EntryState) -> Self {
         Self {
-            path: path_text(&state.path).into_owned(),
+            path: state.path.clone(),
             edits: state.edits.clone(),
+            joined: state.joined.clone(),
             own: state.own.clone(),
             is_forced: state.is_forced,
         }
-    }
-
-    /// Its file.
-    pub fn path(&self) -> PathBuf {
-        media_path(&self.path).into_owned()
     }
 }
 

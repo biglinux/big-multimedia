@@ -59,10 +59,10 @@ pub fn spare(queue: &Queue) -> Vec<Spare> {
     }
     for entry in queue.iter() {
         let state = entry.state();
-        if replaceable(&state).is_none()
-            && let Some(place) = places.get(&state.path)
-        {
-            spares[*place].entries.clear();
+        if replaceable(&state).is_none() {
+            for place in state.paths().filter_map(|path| places.get(path)) {
+                spares[*place].entries.clear();
+            }
         }
     }
     spares.retain(|spare| !spare.entries.is_empty());
@@ -70,8 +70,11 @@ pub fn spare(queue: &Queue) -> Vec<Spare> {
 }
 
 /// What was made of the video in `state`, while its original waits for a
-/// person to decide.
+/// person to decide. One made of several files is in the place of none.
 fn replaceable(state: &EntryState) -> Option<&ConvertedVideo> {
+    if state.joined.is_some() {
+        return None;
+    }
     let made = state.outcome.as_ref()?.as_ref().ok()?;
     let has_video = made.videos().next().is_some();
     (made.original.is_none() && has_video).then_some(made)
@@ -95,7 +98,7 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
         let told = i18n("The new one has only {length} of it");
         return Some(told.replace("{length}", &duration_hms(seconds)));
     }
-    let subtitles = state.source.as_ref().map(|source| source.subtitles());
+    let subtitles = state.source().map(|source| source.subtitles());
     let mut losses: Vec<_> = (made.losses.iter())
         .filter(|loss| !is_accepted(**loss))
         .map(|loss| loss.told(subtitles.unwrap_or_default()))

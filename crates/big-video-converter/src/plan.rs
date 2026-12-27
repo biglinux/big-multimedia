@@ -12,6 +12,7 @@ use big_media_widgets::time::duration_hms;
 use big_relm4_components::text::file_size;
 
 use crate::names;
+use crate::queue::EntryState;
 
 /// A picture with a longer side is one many televisions refuse in H.264.
 const MOST_IN_H264: u32 = 1920;
@@ -190,16 +191,19 @@ fn subtitles_left(outlook: &Outlook) -> usize {
     outlook.losses.iter().filter(is_one).count()
 }
 
-/// "0:42 · 4K · H.265 · 380 MB".
-pub fn about(source: &VideoSource) -> String {
-    let length = source.seconds().map_or_default(duration_hms);
-    let parts = [
-        length,
-        names::size(source.size()),
-        media_codec_display_name(source.codec()),
-        file_size(source.bytes()),
-    ];
-    let parts: Vec<_> = parts.into_iter().filter(|part| !part.is_empty()).collect();
+/// "0:42 · 4K · H.265 · 380 MB"; what several files have in common is their
+/// length and size.
+pub fn about(state: &EntryState) -> String {
+    let Some(source) = state.source() else {
+        return String::new();
+    };
+    let mut parts = vec![state.seconds().map_or_default(duration_hms)];
+    if state.joined.is_none() {
+        parts.push(names::size(source.size()));
+        parts.push(media_codec_display_name(source.codec()));
+    }
+    parts.push(file_size(state.bytes()));
+    parts.retain(|part| !part.is_empty());
     parts.join(" · ")
 }
 
@@ -234,6 +238,7 @@ fn becomes(
     let smaller = estimate.and_then(|estimate| estimate.smaller);
     let format = names::format(video.output.format);
     let has_new_format = !source.is_in(video.output.format);
+    let is_joined = video.film.is_some();
     let mut parts = vec![match outlook.picture {
         None => {
             let is_all_copied = video.output.sound == Sound::Kept
@@ -248,7 +253,11 @@ fn becomes(
         }
         Some(new) => {
             let codec = names::codec(new.codec);
-            if let Some(told) = smaller_picture(source, smaller.unwrap_or(new.size)) {
+            if is_joined {
+                i18n("One video in {size}, {what}")
+                    .replace("{size}", &names::size(smaller.unwrap_or(new.size)))
+                    .replace("{what}", &in_codec(format, codec))
+            } else if let Some(told) = smaller_picture(source, smaller.unwrap_or(new.size)) {
                 told
             } else if has_new_format {
                 i18n("Becomes {what}").replace("{what}", &in_codec(format, codec))
@@ -259,8 +268,8 @@ fn becomes(
             }
         }
     }];
-    parts.extend(only(video, outlook));
-    if is_changed {
+    parts.extend(only(video, outlook).filter(|_| !is_joined));
+    if is_changed && !is_joined {
         parts.push(i18n("with your changes"));
     }
     let bytes = outlook.bytes.or(estimate.map(|estimate| estimate.bytes));

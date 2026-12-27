@@ -32,7 +32,7 @@ pub fn show(parent: &impl IsA<gtk::Widget>, entry: &QueueEntry) -> Details {
                 let told: Vec<_> = once(time).chain(quickness(&state)).collect();
                 tell(i18n("Time taken"), told.join(", "));
             }
-            let subtitles = state.source.as_ref().map(|source| source.subtitles());
+            let subtitles = state.source().map(|source| source.subtitles());
             let losses: Vec<_> = (made.losses.iter())
                 .map(|loss| loss.told(subtitles.unwrap_or_default()))
                 .collect();

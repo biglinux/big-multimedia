@@ -26,7 +26,7 @@ use big_media_runtime::audio_effects::present_equalizer;
 use big_media_runtime::playback_shortcuts::ShortcutKeys;
 use big_media_widgets::time::playback_time;
 use big_relm4_components::task::spawn_blocking_result;
-use big_video_converter::{EditRequest, Edits};
+use big_video_converter::{EditRequest, Edited, Edits};
 use gtk::{gdk, gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
@@ -331,10 +331,9 @@ impl Editor {
         request
             .over
             .connect_cancelled_local(move |_| _ = input.send(Input::Over));
-        let is_same = self
-            .request
-            .as_ref()
-            .is_some_and(|open| open.path == request.path && self.reported == request.edits);
+        let is_same = self.request.as_ref().is_some_and(|open| {
+            open.video.path == request.video.path && self.reported == request.video.edits
+        });
         if is_same {
             self.request = Some(request);
             return;
@@ -345,7 +344,7 @@ impl Editor {
         self.borderless = None;
         self.pauses.turn_to(None);
         self.marking.close();
-        let name = request.path.file_name().unwrap_or_default();
+        let name = request.video.path.file_name().unwrap_or_default();
         let name = name.to_string_lossy().into_owned();
         self.parts.title.set_title(&name);
         self.parts.title.set_subtitle("");
@@ -358,7 +357,7 @@ impl Editor {
                 start();
             }
             mpv.pause();
-            let path = big_media_engines::url::path_text(&request.path);
+            let path = big_media_engines::url::path_text(&request.video.path);
             mpv.load_file(&path, TargetSource::Person);
         }
         self.request = Some(request);
@@ -403,7 +402,7 @@ impl Editor {
         self.parts.notice.withdraw(&unplayable_text());
         let duration = mpv.get_duration();
         let duration = if duration.is_finite() { duration } else { 0.0 };
-        self.marking.marks = Marks::of(request.edits.clone(), duration);
+        self.marking.marks = Marks::of(request.video.edits.clone(), duration);
         self.reported = self.marking.marks.edits();
         self.is_ended = false;
         self.is_loaded = true;
@@ -412,8 +411,8 @@ impl Editor {
                 .name(&self.parts.title.title(), &playback_time(duration));
             let tracks = mpv.get_track_list();
             self.pauses
-                .turn_to(SoundSource::playing(&request.path, &tracks));
-            self.marking.open(&request.path, Some(mpv));
+                .turn_to(SoundSource::playing(&request.video.path, &tracks));
+            self.marking.open(&request.video.path, Some(mpv));
             self.marking.tray.set_paused(!self.is_playing);
             self.marking.tray.measure_names();
             self.marking.show(0.0);
@@ -646,7 +645,7 @@ impl Editor {
             return;
         };
         pane.tell_borders(&i18n("Looking for them…"), true);
-        let (path, cancel) = (request.path.clone(), Arc::new(Cancel::default()));
+        let (path, cancel) = (request.video.path.clone(), Arc::new(Cancel::default()));
         self.looking = Some(Arc::clone(&cancel));
         let input = self.input.clone();
         spawn_blocking_result(
@@ -822,7 +821,10 @@ impl Editor {
         if edits != self.reported
             && let Some(request) = &self.request
         {
-            (request.changed)(edits.clone());
+            (request.changed)(Edited {
+                edits: edits.clone(),
+                ..request.video.clone()
+            });
             self.reported = edits;
         }
         let told = if self.reported == Edits::NONE {
@@ -1062,12 +1064,16 @@ mod tests {
         let over = gio::Cancellable::new();
         let window: Controller<Editor> = Editor::builder().launch(()).detach();
         window.emit(Input::Open(Box::new(EditRequest {
-            path,
-            edits: Edits::NONE,
+            video: Edited {
+                path,
+                edits: Edits::NONE,
+                joined: None,
+                sources: Vec::new(),
+            },
             position: 0.0,
             changed: Box::new({
                 let taken = Rc::clone(&taken);
-                move |edits| _ = taken.replace(edits)
+                move |changed| _ = taken.replace(changed.edits)
             }),
             closed: Box::new(|| {}),
             over: over.clone(),

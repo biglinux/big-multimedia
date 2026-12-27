@@ -134,8 +134,7 @@ impl Sum {
         let (mut looked_at, mut rest) = (Group::default(), Group::default());
         for entry in entries {
             let state = entry.state();
-            let source = state.source.as_ref();
-            let bytes = source.map_or(0, |source| source.bytes());
+            let bytes = state.bytes();
             before += bytes;
             if state.fate() == Some(Fate::Stays) {
                 // It is here to be encoded all the same.
@@ -155,7 +154,7 @@ impl Sum {
                 };
                 group.videos += 1;
                 group.bytes += bytes as f64;
-                group.seconds += source.and_then(|source| source.seconds()).unwrap_or(0.0);
+                group.seconds += state.seconds().unwrap_or(0.0);
             } else if let Some(bytes) = state.copied_bytes() {
                 copied += bytes;
             } else {
@@ -274,7 +273,7 @@ mod tests {
         let (added, _) = queue.add(paths.collect(), None);
         for (id, _) in added {
             let source = VideoSource::open(&path, &Cancel::default()).expect("a video");
-            queue.inspected(id, source, &choices);
+            queue.inspected(id, vec![source], &choices);
         }
         let entries: Vec<_> = queue.iter().collect();
         let wanted = queue.to_estimate(&choices);

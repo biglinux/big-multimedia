@@ -37,7 +37,7 @@ use crate::app::{ABOUT, SHOW_ACTION};
 use crate::choices::{Choices, OPTIONS, PRESET};
 use crate::conversion_details;
 use crate::done::Done;
-use crate::edits::{EditRequest, Editor, Edits};
+use crate::edits::{EditRequest, Edited, Editor, Edits};
 use crate::estimates::{Estimates, Lacking, Sum, lacking, needed};
 use crate::layout::{Parts, SAVE_TO, SHUT_DOWN, add_actions, build};
 use crate::names;
@@ -78,7 +78,7 @@ pub enum Input {
     /// A video another window wants edited, and the second it shows.
     Edit(PathBuf, Box<Edits>, f64),
     /// The editor changed the entry with this id.
-    Edited(u64, Box<Edits>),
+    Edited(u64, Box<Edited>),
     /// The editor is gone.
     EditorClosed,
     /// The entry with this id, and what to do with it.
@@ -170,7 +170,7 @@ pub enum Heard {
     /// The files and folders that were opened hold this.
     Found(Found),
     /// The file of the entry with this id was read.
-    Inspected(u64, Box<Result<VideoSource, Error>>),
+    Inspected(u64, Result<Vec<VideoSource>, Error>),
     /// The borders of the entry with this id were looked for.
     Borders(u64, Inside),
     /// The videos looked at in this turn give this.
@@ -211,7 +211,7 @@ pub struct Window {
     file: SettingsFile,
     cards: Vec<VideoCard>,
     queue: Queue,
-    inspection: Inspection<PathBuf, Result<VideoSource, Error>>,
+    inspection: Inspection<Vec<PathBuf>, Result<Vec<VideoSource>, Error>>,
     borders: Inspection<Arc<VideoSource>, Inside>,
     estimates: Estimates,
     input: relm4::Sender<Input>,
@@ -322,9 +322,12 @@ impl Component for Window {
             cards,
             queue,
             inspection: Inspection::new(
-                |path: &PathBuf, cancel| VideoSource::open(path, cancel),
-                move |id, source| {
-                    let _ = heard.send(Heard::Inspected(id, Box::new(source)));
+                |paths: &Vec<PathBuf>, cancel| {
+                    let open = |path: &PathBuf| VideoSource::open(path, cancel);
+                    paths.iter().map(open).collect()
+                },
+                move |id, sources| {
+                    let _ = heard.send(Heard::Inspected(id, sources));
                 },
             ),
             borders: Inspection::new(
@@ -396,13 +399,10 @@ impl Component for Window {
             }
             Input::Edit(path, edits, position) => self.edit_from_outside(path, &edits, position),
             Input::EditorClosed => self.editor_closed(),
-            Input::Edited(id, edits) => {
+            Input::Edited(id, changed) => {
                 let entry = self.queue.find(id);
                 if let Some(entry) = entry.filter(|entry| entry.state().work.is_none()) {
-                    entry.update(|state| {
-                        state.change(*edits);
-                        state.plan(&self.choices);
-                    });
+                    self.queue.change(&entry, *changed, &self.choices);
                     self.queue_changed();
                 }
             }
@@ -590,9 +590,9 @@ impl Component for Window {
     fn update_cmd(&mut self, heard: Heard, sender: ComponentSender<Self>, _: &Self::Root) {
         match heard {
             Heard::Found(found) => self.add(found, None),
-            Heard::Inspected(id, source) => {
-                match *source {
-                    Ok(source) => self.queue.inspected(id, source, &self.choices),
+            Heard::Inspected(id, sources) => {
+                match sources {
+                    Ok(sources) => self.queue.inspected(id, sources, &self.choices),
                     Err(error) => {
                         if let Some(entry) = self.queue.refused(id) {
                             self.stop_editing_of(&entry);
@@ -656,7 +656,10 @@ impl Component for Window {
             }
             Heard::Deleted(path, Ok(())) => {
                 let mut gone: Vec<_> = self.queue.iter().collect();
-                gone.retain(|entry| entry.state().path == path);
+                gone.retain(|entry| {
+                    let state = entry.state();
+                    state.path == path && state.joined.is_none()
+                });
                 for entry in &gone {
                     self.queue.remove(entry);
                 }
@@ -780,13 +783,17 @@ impl Window {
                 }
             }
             EntryAct::Play => {
-                let state = entry.state();
-                let made = match &state.outcome {
-                    Some(Ok(made)) => made.videos().next(),
+                let made = match &entry.state().outcome {
+                    Some(Ok(made)) => made.videos().next().map(|(path, _)| path.to_owned()),
                     _ => None,
                 };
-                let path = made.map_or(state.path.as_path(), |(path, _)| path);
-                (self.shared.play)(path.to_owned());
+                let is_joined = entry.state().joined.is_some();
+                match made {
+                    Some(made) => (self.shared.play)(made),
+                    // Only there can it be watched before it is one file.
+                    None if is_joined => self.edit(entry, 0.0),
+                    None => (self.shared.play)(entry.state().path.clone()),
+                }
             }
             EntryAct::SaveElsewhere => self.choose_folder(Input::TryIn),
             EntryAct::Split => {
@@ -809,7 +816,7 @@ impl Window {
             }
             EntryAct::Describe => {
                 let state = entry.state();
-                let seconds = state.source.as_ref().and_then(|source| source.seconds());
+                let seconds = state.source().and_then(|source| source.seconds());
                 show_file_information(&self.root, state.path.clone(), seconds.unwrap_or(0.0));
             }
             EntryAct::ShowSource => reveal_in_file_manager(&entry.state().path),
@@ -848,7 +855,7 @@ impl Window {
         if self.root.is_visible() || self.batch.is_some() {
             return;
         }
-        if edited.is_some_and(|(entry, _)| entry.state().edits.is_some()) {
+        if edited.is_some_and(|(entry, _)| entry.state().is_edited()) {
             self.root.present();
         } else {
             self.close();
@@ -864,11 +871,10 @@ impl Window {
         let (input, id) = (self.input.clone(), entry.id());
         let closed = input.clone();
         let request = EditRequest {
-            path: entry.state().path.clone(),
-            edits: entry.state().changes(),
+            video: entry.state().changes(),
             position,
-            changed: Box::new(move |edits| {
-                let _ = input.send(Input::Edited(id, Box::new(edits)));
+            changed: Box::new(move |changed| {
+                let _ = input.send(Input::Edited(id, Box::new(changed)));
             }),
             closed: Box::new(move || _ = closed.send(Input::EditorClosed)),
             over: over.clone(),
@@ -892,7 +898,7 @@ impl Window {
 
     fn show_options(&self, id: u64, presets: Vec<Listed>, sender: &ComponentSender<Self>) {
         let entry = self.queue.find(id).filter(|_| self.batch.is_none());
-        let Some(entry) = entry.filter(|entry| entry.state().source.is_some()) else {
+        let Some(entry) = entry.filter(|entry| entry.state().source().is_some()) else {
             return;
         };
         self.look_for_borders(&entry);
@@ -932,7 +938,7 @@ impl Window {
     fn look_for_borders(&self, entry: &QueueEntry) {
         let state = entry.state();
         let is_new = state.inside.is_none() && !state.looks_for_borders.replace(true);
-        if let Some(source) = state.source.as_ref().filter(|_| is_new) {
+        if let Some(source) = state.source().filter(|_| is_new) {
             self.borders.add(vec![(entry.id(), Arc::clone(source))]);
         }
     }
@@ -1472,7 +1478,7 @@ impl Window {
         let mut edited: Vec<_> = self.queue.iter().collect();
         edited.retain(|entry| {
             let state = entry.state();
-            state.edits.is_some() && !matches!(state.outcome, Some(Ok(_)))
+            state.is_edited() && !matches!(state.outcome, Some(Ok(_)))
         });
         self.unfinished.keep(&Rest::edited(&edited));
     }
@@ -1657,7 +1663,6 @@ impl Window {
     }
 }
 
-/// How long the video of `entry` is; 0 when that is not known.
 /// `entries` that begin now, by the seconds encoding them is expected to take or,
 /// where that is not known of all, by how long they last.
 fn pace_of(entries: &[QueueEntry]) -> Pace {
@@ -1667,8 +1672,7 @@ fn pace_of(entries: &[QueueEntry]) -> Pace {
         Some(takes) => Pace::expecting(takes),
         None => Pace::new(entries.iter().map(|entry| {
             let state = entry.state();
-            let seconds = state.source.as_ref().and_then(|source| source.seconds());
-            seconds.unwrap_or(0.0)
+            state.seconds().unwrap_or(0.0)
         })),
     }
 }
@@ -1724,12 +1728,13 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use big_gtk_kit::widget_tree::descendants;
-    use big_media_convert::{Cancel, Crop, Cut, Encoder, PictureCodec, Turn, VideoSource};
+    use big_media_convert::{Cancel, Crop, Cut, Encoder, Fill, PictureCodec, Turn, VideoSource};
     use relm4::{ComponentController, Controller};
 
     use super::*;
     use crate::choices::{Limit, Mode};
     use crate::controls::Change;
+    use crate::joined::{Joined, JoinedClip, Shape};
 
     fn no_editor(_: &gtk::Application, _: EditRequest) {}
 
@@ -2271,8 +2276,6 @@ mod tests {
         static REQUESTED: RefCell<Option<EditRequest>> = const { RefCell::new(None) };
     }
 
-    /// What the editor changes counts at once and outlives the window, and the
-    /// conversion ends the editing.
     fn application() -> adw::Application {
         let app = adw::Application::builder()
             .application_id("br.com.biglinux.VideoConverterTest")
@@ -2308,22 +2311,24 @@ mod tests {
 
         let window = off_screen();
         let request = edit(&window);
-        assert_eq!((&request.path, request.position), (&old, 0.5));
+        assert_eq!((&request.video.path, request.position), (&old, 0.5));
         (request.closed)();
         wait(&window, "its end", |_| app.windows().is_empty());
 
         let window = off_screen();
         let request = edit(&window);
-        let mut edits = Edits::NONE;
-        edits.turn_by_quarter(true);
-        (request.changed)(edits.clone());
+        let mut changed = request.video.clone();
+        changed.edits.turn_by_quarter(true);
+        (request.changed)(changed.clone());
         assert!(!window.widget().is_visible());
         (request.closed)();
         wait(&window, "the list", |window| window.root.is_visible());
-        assert_eq!(edit(&window).edits, edits);
+        assert_eq!(edit(&window).video.edits, changed.edits);
         assert_eq!(window.model().queue.len(), 1);
     }
 
+    /// What the editor changes counts at once and outlives the window, and the
+    /// conversion ends the editing.
     #[test]
     #[ignore = "requires an isolated GTK session"]
     fn the_editor_changes_a_video_of_the_list() {
@@ -2339,18 +2344,18 @@ mod tests {
         window.emit(Input::ChooseFor(entry.clone(), mirrored));
         window.emit(Input::Entry(EntryAct::Edit, entry.id()));
         let request = requested(&window);
-        assert_eq!(request.path, old);
-        assert!(request.edits.is_mirrored);
+        assert_eq!(request.video.path, old);
+        assert!(request.video.edits.is_mirrored);
 
-        let mut edits = request.edits.clone();
-        edits.turn_by_quarter(true);
-        (request.changed)(edits.clone());
+        let mut changed = request.video.clone();
+        changed.edits.turn_by_quarter(true);
+        (request.changed)(changed.clone());
         wait(&window, "change", |_| entry.state().edits.is_some());
-        assert_eq!(entry.state().changes(), edits);
+        assert_eq!(entry.state().changes().edits, changed.edits);
         assert_eq!(entry.state().own.turn, None);
         let next = Window::builder().launch(no_editor).detach();
         let again = next.model().queue.iter().next().expect("entry");
-        assert_eq!(again.state().changes(), edits);
+        assert_eq!(again.state().changes().edits, changed.edits);
 
         act(&window, "win.convert");
         wait(&window, "start", |window| window.batch.is_some());
@@ -2359,6 +2364,57 @@ mod tests {
         assert_eq!(window.model().unfinished.rest(), None);
         let made = VideoSource::open(&folder.path().join("old.mp4"), &Cancel::default());
         assert_eq!(made.expect("a new video").size(), (180, 320));
+    }
+
+    /// Its files stay, and the next window has it with all of them.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn the_editor_joins_videos() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [old, other] = ["old.avi", "other.avi"].map(|name| folder.path().join(name));
+        for path in [&old, &other] {
+            video(path, "mpeg4", 1);
+        }
+        let window = window_with(|_, request| REQUESTED.set(Some(request)));
+        let app = application();
+        window.widget().set_application(Some(&app));
+        open(&window, &[&old], 1);
+        let entry = window.model().queue.iter().next().expect("entry");
+        window.emit(Input::RemovesOriginals(true));
+        window.emit(Input::Entry(EntryAct::Edit, entry.id()));
+        let request = requested(&window);
+        let source = VideoSource::open(&other, &Cancel::default()).expect("a source");
+        let sources = [&request.video.sources[..], &[Arc::new(source)]].concat();
+        let joined = Joined {
+            shape: Shape::Tall,
+            fill: Fill::Whole,
+            then: vec![JoinedClip {
+                path: other,
+                edits: Edits::NONE,
+                fill: Fill::Covering,
+            }],
+        };
+        (request.changed)(Edited {
+            joined: Some(joined.clone()),
+            sources,
+            ..request.video.clone()
+        });
+        wait(&window, "change", |_| entry.state().is_edited());
+        assert_eq!(entry.state().title(), "old.avi and 1 more");
+        assert_eq!(entry.state().seconds(), Some(2.0));
+        let next = Window::builder().launch(no_editor).detach();
+        wait(&next, "inspection", |window| !window.queue.is_pending());
+        let again = next.model().queue.iter().next().expect("entry");
+        assert_eq!(again.state().changes().joined, Some(joined));
+        assert_eq!(again.state().seconds(), Some(2.0));
+
+        act(&window, "win.convert");
+        wait(&window, "start", |window| window.batch.is_some());
+        wait(&window, "end", |window| window.batch.is_none());
+        assert_eq!(names(folder.path()), ["old.avi", "old.mp4", "other.avi"]);
+        let made = VideoSource::open(&folder.path().join("old.mp4"), &Cancel::default());
+        let made = made.expect("a new video");
+        assert_eq!((made.size(), made.seconds()), ((180, 320), Some(2.0)));
     }
 
     /// A window that opens while the conversion runs sees what one after it was

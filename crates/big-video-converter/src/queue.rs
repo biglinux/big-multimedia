@@ -4,7 +4,6 @@ use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::slice::from_ref;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -14,15 +13,19 @@ use big_converter_ui::Log;
 use big_media_convert::{
     ConvertedVideo, Crop, Error, Estimate, Outlook, Pace, VideoEntry, VideoSource,
 };
-use big_media_data::i18n::i18n;
+use big_media_data::i18n::{i18n, ni18n};
 use gtk::{gio, glib};
 
 use crate::choices::Choices;
-use crate::edits::Edits;
+use crate::edits::{Edited, Edits};
 use crate::estimates::MOST_ESTIMATED;
+use crate::joined::Joined;
 use crate::own_choices::OwnChoices;
 use crate::plan::{Fate, Plan, is_accepted, smaller_picture};
 use crate::unfinished::Left;
+
+/// An entry by its [`QueueEntry::id`], and its files.
+pub type ToRead = (u64, Vec<PathBuf>);
 
 /// Files one batch may hold.
 pub const MOST_FILES: usize = 10_000;
@@ -45,10 +48,12 @@ pub enum Work {
 /// What a row shows of its video.
 #[derive(Debug, Default)]
 pub struct EntryState {
-    /// Absolute path.
+    /// Absolute path; that of the file it begins with, where it has several.
     pub path: PathBuf,
     /// What was changed in it before it came here.
     pub edits: Option<Edits>,
+    /// What more the new video shows.
+    pub joined: Option<Joined>,
     /// The `edits` it came with.
     pub first_edits: Option<Edits>,
     /// What was chosen for it alone.
@@ -59,8 +64,8 @@ pub struct EntryState {
     pub looks_for_borders: Cell<bool>,
     /// A picture that already is as wanted is encoded too.
     pub is_forced: bool,
-    /// What the file holds; `None` until it was read.
-    pub source: Option<Arc<VideoSource>>,
+    /// What its files hold, in order; none until they were read.
+    sources: Vec<Arc<VideoSource>>,
     /// What the choices make of it.
     pub plan: Option<Plan>,
     /// Told by the plan, and what the engine is asked with.
@@ -156,11 +161,50 @@ impl QueueEntry {
 }
 
 impl EntryState {
-    /// The file's name.
+    /// The file's name, and how many more there are.
     #[must_use]
     pub fn title(&self) -> String {
         let name = self.path.file_name().unwrap_or(self.path.as_os_str());
-        name.to_string_lossy().into_owned()
+        let name = name.to_string_lossy();
+        let more = self.joined.as_ref().map_or(0, |joined| joined.then.len());
+        if more == 0 {
+            return name.into_owned();
+        }
+        let told = ni18n(
+            "{name} and {count} more",
+            "{name} and {count} more",
+            more as u64,
+        );
+        told.replace("{count}", &more.to_string())
+            .replace("{name}", &name)
+    }
+
+    /// What the file it begins with holds; `None` until it was read.
+    #[must_use]
+    pub fn source(&self) -> Option<&Arc<VideoSource>> {
+        self.sources.first()
+    }
+
+    /// The bytes of all its files, as far as they were read.
+    #[must_use]
+    pub fn bytes(&self) -> u64 {
+        self.sources.iter().map(|source| source.bytes()).sum()
+    }
+
+    /// How long its file lasts or, where it has several, what it shows of them.
+    #[must_use]
+    pub fn seconds(&self) -> Option<f64> {
+        if self.joined.is_some() {
+            self.outlook.as_ref()?.seconds
+        } else {
+            self.source()?.seconds()
+        }
+    }
+
+    /// Its files, in order.
+    pub fn paths(&self) -> impl Iterator<Item = &PathBuf> {
+        let then = self.joined.iter().flat_map(|joined| &joined.then);
+        std::iter::once(&self.path).chain(then.map(|then| &then.path))
     }
 
     /// The video as `choices` and its own changes ask for it.
@@ -168,8 +212,12 @@ impl EntryState {
     pub fn asked(&self, choices: &Choices) -> VideoEntry {
         let output = self.own.over(choices).output(self.is_forced);
         let mut video = VideoEntry::new(self.path.clone(), output);
-        if let Some(edits) = &self.edits {
-            edits.apply(&mut video);
+        let edits = &self.edits.clone().unwrap_or(Edits::NONE);
+        edits.apply(&mut video.clip);
+        if let Some(joined) = &self.joined {
+            joined.apply(&mut video, edits, &self.sources);
+        } else if let Some(equalizer) = edits.equalizer {
+            video.output.effects.equalizer = equalizer;
         }
         let inside = self.inside.as_ref().and_then(|inside| inside.as_ref().ok());
         self.own.apply(&mut video, inside.copied().flatten());
@@ -184,39 +232,63 @@ impl EntryState {
     /// All that is changed in its picture, sound and length, whether it came so
     /// or was asked for here.
     #[must_use]
-    pub fn changes(&self) -> Edits {
+    pub fn changes(&self) -> Edited {
         let mut edits = self.edits.clone().unwrap_or(Edits::NONE);
-        (edits.turn, edits.is_mirrored) = self.own.turned(self.edits.as_ref());
-        if self.own.is_trimmed
-            && let Some(Ok(inside)) = self.inside
-        {
-            edits.crop = edits.crop.or(inside);
+        if self.joined.is_none() {
+            (edits.turn, edits.is_mirrored) = self.own.turned(self.edits.as_ref());
+            if self.own.is_trimmed
+                && let Some(Ok(inside)) = self.inside
+            {
+                edits.crop = edits.crop.or(inside);
+            }
         }
-        edits
+        Edited {
+            path: self.path.clone(),
+            edits,
+            joined: self.joined.clone(),
+            sources: self.sources.clone(),
+        }
     }
 
-    /// Take `changes` in the place of [`Self::changes`].
-    pub fn change(&mut self, changes: Edits) {
+    /// Take `changed` in the place of [`Self::changes`].
+    fn change(&mut self, changed: Edited) {
         self.own.turn = None;
         self.own.is_trimmed = false;
-        self.edits = Some(changes).filter(|changes| *changes != Edits::NONE);
+        if self.path != changed.path {
+            // What was found in the other file, and chosen of it.
+            self.own.left_out.clear();
+            self.inside = None;
+            self.looks_for_borders.set(false);
+            self.path = changed.path;
+        }
+        self.edits = Some(changed.edits).filter(|edits| *edits != Edits::NONE);
+        self.joined = changed.joined;
+        if !changed.sources.is_empty() {
+            self.sources = changed.sources;
+        }
+    }
+
+    /// Whether a person changed something in it outside the list.
+    #[must_use]
+    pub fn is_edited(&self) -> bool {
+        self.edits.is_some() || self.joined.is_some()
     }
 
     /// Work out what `choices` make of it, forgetting what was made of it.
     pub fn plan(&mut self, choices: &Choices) {
         self.outcome = None;
-        let Some(source) = self.source.clone() else {
+        let Some(source) = self.source().cloned() else {
             return;
         };
         let asked = self.asked(choices);
-        let outlook = asked.outlook(from_ref(&source));
+        let outlook = asked.outlook(&self.sources);
         let sized = sized(asked.clone());
         self.estimate = self.estimate.take().filter(|(of, _)| *of == sized);
         let is_changed = self.edits.as_ref().is_some_and(Edits::has_changes)
             || self.own != OwnChoices::default();
         let mut plan = Plan::new(&source, &asked, is_changed, &outlook, self.estimate());
         if let Some(Err(problem)) = &self.inside
-            && self.own.is_trimmed
+            && self.is_trimmed()
         {
             let told = i18n("Its black borders could not be found: {problem}");
             let told = told.replace("{problem}", &problem.to_string());
@@ -265,10 +337,14 @@ impl EntryState {
             .map(|estimate| estimate.takes)
     }
 
+    fn is_trimmed(&self) -> bool {
+        self.own.is_trimmed && self.joined.is_none()
+    }
+
     /// Whether its borders go, once they are found.
     #[must_use]
     pub fn waits_for_borders(&self) -> bool {
-        self.own.is_trimmed && self.inside.is_none()
+        self.is_trimmed() && self.inside.is_none()
     }
 
     /// What Convert does with it now; `None` until its file was read, and once
@@ -315,7 +391,7 @@ impl EntryState {
         if let Some(Ok(estimate)) = self.estimate() {
             size = estimate.smaller.unwrap_or(size);
         }
-        smaller_picture(self.source.as_ref()?, size)
+        smaller_picture(self.source()?, size)
     }
 
     /// How long the new video lasts, when the options choose a stretch of the
@@ -351,8 +427,9 @@ fn sized(mut video: VideoEntry) -> VideoEntry {
 /// The entries and what is known of them all.
 pub struct Queue {
     entries: gio::ListStore,
-    /// Entries whose file is being read, by [`QueueEntry::id`].
+    /// Entries whose files are being read, by [`QueueEntry::id`].
     pending: HashMap<u64, QueueEntry>,
+    /// The files that are a video of the list by themselves.
     files: HashSet<PathBuf>,
     next_id: u64,
 }
@@ -401,11 +478,7 @@ impl Queue {
     /// Put the files at `paths` at the end, but those already here: changed as
     /// `edits` say, or at all when nothing says. Gives what to inspect, and
     /// whether there was room for all.
-    pub fn add(
-        &mut self,
-        paths: Vec<PathBuf>,
-        edits: Option<&Edits>,
-    ) -> (Vec<(u64, PathBuf)>, bool) {
+    pub fn add(&mut self, paths: Vec<PathBuf>, edits: Option<&Edits>) -> (Vec<ToRead>, bool) {
         let edits = edits.filter(|edits| **edits != Edits::NONE);
         let mut added = Vec::new();
         let mut has_room = true;
@@ -429,12 +502,15 @@ impl Queue {
 
     /// Put `left`, which a conversion did not come to, in a queue with nothing
     /// in it. Gives what to inspect.
-    pub fn resume(&mut self, left: Vec<Left>) -> Vec<(u64, PathBuf)> {
+    pub fn resume(&mut self, left: Vec<Left>) -> Vec<ToRead> {
         let entries = left.into_iter().take(MOST_FILES).map(|left| {
             self.next_id += 1;
-            self.files.insert(left.path());
-            let entry = QueueEntry::new(self.next_id, left.path(), left.edits);
+            if left.joined.is_none() {
+                self.files.insert(left.path.clone());
+            }
+            let entry = QueueEntry::new(self.next_id, left.path, left.edits);
             entry.update(|state| {
+                state.joined = left.joined;
                 state.own = left.own;
                 state.is_forced = left.is_forced;
             });
@@ -444,10 +520,10 @@ impl Queue {
         self.extend(entries)
     }
 
-    fn extend(&mut self, added: Vec<QueueEntry>) -> Vec<(u64, PathBuf)> {
+    fn extend(&mut self, added: Vec<QueueEntry>) -> Vec<ToRead> {
         self.entries.extend_from_slice(&added);
         let to_inspect = added.into_iter().map(|entry| {
-            let named = (entry.id(), entry.state().path.clone());
+            let named = (entry.id(), entry.state().paths().cloned().collect());
             self.pending.insert(entry.id(), entry);
             named
         });
@@ -457,17 +533,36 @@ impl Queue {
     fn holds(&self, path: &Path, edits: Option<&Edits>) -> bool {
         self.iter().any(|entry| {
             let state = entry.state();
-            state.path == path && state.edits.as_ref() == edits
+            state.path == path && state.joined.is_none() && state.edits.as_ref() == edits
         })
     }
 
-    /// The entry `id` holds `source`, of which `choices` make something.
-    pub fn inspected(&mut self, id: u64, source: VideoSource, choices: &Choices) {
+    /// The entry `id` holds `sources`, of which `choices` make something.
+    pub fn inspected(&mut self, id: u64, sources: Vec<VideoSource>, choices: &Choices) {
         if let Some(entry) = self.pending.remove(&id) {
             entry.update(|state| {
-                state.source = Some(Arc::new(source));
+                state.sources = sources.into_iter().map(Arc::new).collect();
                 state.plan(choices);
             });
+        }
+    }
+
+    /// Take `changed` in the place of what `entry` was.
+    pub fn change(&mut self, entry: &QueueEntry, changed: Edited, choices: &Choices) {
+        if !changed.sources.is_empty() {
+            self.pending.remove(&entry.id());
+        }
+        let own_file = |entry: &QueueEntry| {
+            let state = entry.state();
+            state.joined.is_none().then(|| state.path.clone())
+        };
+        let before = own_file(entry);
+        entry.update(|state| {
+            state.change(changed);
+            state.plan(choices);
+        });
+        if own_file(entry) != before {
+            self.files = self.iter().filter_map(|entry| own_file(&entry)).collect();
         }
     }
 
@@ -483,9 +578,13 @@ impl Queue {
         if let Some(position) = self.entries.find(entry) {
             self.entries.remove(position);
             self.pending.remove(&entry.id());
-            let path = entry.state().path.clone();
-            if !self.iter().any(|other| other.state().path == path) {
-                self.files.remove(&path);
+            let state = entry.state();
+            let is_alone = |other: &QueueEntry| {
+                let other = other.state();
+                other.joined.is_none() && other.path == state.path
+            };
+            if state.joined.is_none() && !self.iter().any(|other| is_alone(&other)) {
+                self.files.remove(&state.path);
             }
         }
     }
@@ -594,15 +693,16 @@ pub struct ToConvert {
 
 #[cfg(test)]
 mod tests {
-    use big_media_convert::Cut;
+    use big_media_convert::{Cut, Fill};
 
     use super::*;
+    use crate::joined::{JoinedClip, Shape};
 
     fn titles(queue: &Queue) -> Vec<String> {
         queue.iter().map(|entry| entry.state().title()).collect()
     }
 
-    fn with(names: &[&str]) -> (Queue, Vec<(u64, PathBuf)>) {
+    fn with(names: &[&str]) -> (Queue, Vec<ToRead>) {
         let mut queue = Queue::default();
         let (added, _) = queue.add(names.iter().map(PathBuf::from).collect(), None);
         (queue, added)
@@ -638,6 +738,39 @@ mod tests {
         queue.remove(&first);
         let (added, _) = queue.add(vec!["/a.mp4".into()], None);
         assert!(added.is_empty(), "its parts are still here");
+    }
+
+    /// What a video is joined to is another video, whose files may be converted by
+    /// themselves too.
+    #[test]
+    fn a_video_joined_to_others_leaves_its_place() {
+        let (mut queue, _) = with(&["/a.mp4"]);
+        let entry = queue.iter().next().expect("a video");
+        let changed = Edited {
+            joined: Some(Joined {
+                shape: Shape::Wide,
+                fill: Fill::Whole,
+                then: vec![JoinedClip {
+                    path: "/b.jpg".into(),
+                    edits: Edits::NONE,
+                    fill: Fill::Whole,
+                }],
+            }),
+            ..entry.state().changes()
+        };
+        let choices = Choices::default();
+        queue.change(&entry, changed.clone(), &choices);
+        assert!(entry.state().is_edited());
+        let mut add = |path: &str| queue.add(vec![path.into()], None).0.len();
+        assert_eq!([add("/a.mp4"), add("/a.mp4")], [1, 0]);
+        let turned = Edited {
+            path: "/b.jpg".into(),
+            joined: None,
+            ..changed
+        };
+        queue.change(&entry, turned, &choices);
+        assert_eq!(titles(&queue), ["b.jpg", "a.mp4"]);
+        assert!(queue.add(vec!["/b.jpg".into()], None).0.is_empty());
     }
 
     #[test]
