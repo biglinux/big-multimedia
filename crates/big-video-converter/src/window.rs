@@ -196,6 +196,10 @@ pub enum Heard {
     CardsToSave(Vec<(VideoCard, String)>),
     /// The drives there are, with the room left in each where it is known.
     Drives(Vec<(PathBuf, Option<u64>)>),
+    /// This much of the new video is on the drive.
+    Copying(f64),
+    /// The copy to the drive is over.
+    Copied(Result<(), Error>),
     /// The conversion got further.
     Progress,
     /// The conversion is over.
@@ -586,7 +590,7 @@ impl Component for Window {
             }
             Input::RemoveOriginals(entries) => self.remove_originals(&entries, &sender),
             Input::DeleteFile(path) => self.delete(path, &sender),
-            Input::Close if self.batch.is_some() => self.root.set_visible(false),
+            Input::Close if self.is_at_work() => self.root.set_visible(false),
             Input::Quit if self.batch.is_some() => self.ask(
                 &i18n("Stop the conversion?"),
                 &i18n(
@@ -596,9 +600,17 @@ impl Component for Window {
                 Input::StopAndQuit,
                 &sender,
             ),
-            Input::StopAndQuit if self.batch.is_some() => {
+            Input::Quit if self.saving.is_copying() => self.ask(
+                &i18n("Stop copying the video?"),
+                &i18n("The new video stays on this computer, and the drive does not get it."),
+                &i18n("Stop and Quit"),
+                Input::StopAndQuit,
+                &sender,
+            ),
+            Input::StopAndQuit if self.is_at_work() => {
                 self.closes_when_done = true;
                 self.cancel();
+                self.saving.stop_copy();
             }
             Input::Close | Input::Quit | Input::StopAndQuit => self.close(),
         }
@@ -654,6 +666,8 @@ impl Component for Window {
                 self.drives = drives;
                 self.show_folder();
             }
+            Heard::Copying(fraction) => self.copy_got_to(fraction),
+            Heard::Copied(result) => self.copied(result),
             Heard::Progress => self.show_news(),
             Heard::Finished(outcomes) => self.finish(outcomes, &sender),
             Heard::OriginalsRemoved(ids, originals) => {
@@ -872,7 +886,7 @@ impl Window {
     /// A list off screen shows what was edited and not saved, or goes.
     fn editor_closed(&mut self) {
         let edited = self.editing.take();
-        if self.root.is_visible() || self.batch.is_some() {
+        if self.root.is_visible() || self.is_at_work() {
             return;
         }
         let entry = edited.and_then(|(entry, _)| entry);
@@ -1386,6 +1400,11 @@ impl Window {
         self.show_running();
     }
 
+    /// Whether a video is being converted, or copied to a drive.
+    fn is_at_work(&self) -> bool {
+        self.batch.is_some() || self.saving.is_copying()
+    }
+
     fn cancel(&mut self) {
         if let Some(batch) = &mut self.batch {
             batch.cancel();
@@ -1461,7 +1480,9 @@ impl Window {
         }
         let saved = self.saving_over();
         if self.closes_when_done {
-            self.close();
+            if !self.saving.is_copying() {
+                self.close();
+            }
             return;
         }
         self.keep_edited();
@@ -1471,7 +1492,8 @@ impl Window {
         let title = done.title();
         if let Some(title) = title
             .as_ref()
-            .filter(|_| self.shuts_down && saved.is_none() && !batch.work().is_cancelling)
+            .filter(|_| self.shuts_down && saved.is_none() && !self.saving.is_copying())
+            .filter(|_| !batch.work().is_cancelling)
         {
             self.count_down(title, &done, sender);
             self.done = Some(done);
@@ -1488,10 +1510,10 @@ impl Window {
             notify_when_away(&self.root, &title, ABOUT.app_icon, SHOW_ACTION);
         }
         if !self.root.is_visible() {
-            if went_well {
-                self.close();
-            } else {
+            if !went_well {
                 self.root.present();
+            } else if !self.saving.is_copying() {
+                self.close();
             }
         }
     }
@@ -1559,10 +1581,10 @@ impl Window {
         sender: &ComponentSender<Self>,
     ) {
         // Closing asks to go on, not to cancel what runs.
-        let refusal = if matches!(act, Input::StopAndQuit) {
-            i18n("Keep Converting")
-        } else {
-            i18n("Cancel")
+        let refusal = match act {
+            Input::StopAndQuit if self.batch.is_none() => i18n("Keep Copying"),
+            Input::StopAndQuit => i18n("Keep Converting"),
+            _ => i18n("Cancel"),
         };
         let input = sender.input_sender().clone();
         confirm_destructive(
@@ -1799,7 +1821,7 @@ impl Window {
 }
 
 /// What says that new videos lack room.
-fn too_little_room(lacking: &Lacking) -> String {
+pub fn too_little_room(lacking: &Lacking) -> String {
     let drive = lacking.drive.as_ref().and_then(|drive| drive.file_name());
     let told = match drive {
         Some(drive) => i18n("About {size} more is needed on {drive}")
@@ -1878,6 +1900,8 @@ mod tests {
     use std::cell::RefCell;
     use std::process::Command;
     use std::time::{Duration, Instant};
+
+    use crate::to_drive::Drive;
 
     use big_converter_ui::Shot;
     use big_gtk_kit::widget_tree::descendants;
@@ -2595,6 +2619,31 @@ mod tests {
         let made = VideoSource::open(&folder.path().join("Natal.mp4"), &Cancel::default());
         assert_eq!(first.edits.turn, Turn::Right);
         assert_eq!(made.expect("a new video").size(), (180, 320));
+
+        let stick = tempfile::tempdir().expect("folder");
+        let drives = [
+            ("STICK", stick.path()),
+            ("GONE", Path::new("/run/media/gone")),
+        ];
+        let drives = drives.map(|(name, folder)| Drive {
+            name: name.to_owned(),
+            folder: folder.to_owned(),
+        });
+        window.emit(Input::Save(SaveAct::Drives(drives.to_vec())));
+        wait(&window, "drives", |_| button("Copy to GONE").is_some());
+        button("Copy to GONE").expect("the button").emit_clicked();
+        let told_of = |text: &str| {
+            let labels = shown().into_iter();
+            let mut labels = labels.filter_map(|widget| widget.downcast::<gtk::Label>().ok());
+            labels.any(|label| label.label().starts_with(text))
+        };
+        wait(&window, "failure", |_| {
+            told_of("A file or folder is not there")
+        });
+        button("Copy to STICK").expect("the button").emit_clicked();
+        wait(&window, "copy", |_| told_of("Copied to STICK"));
+        assert_eq!(names(stick.path()), ["Natal.mp4"]);
+        assert!(!button("Copy to STICK").expect("the button").is_sensitive());
 
         window.emit(Input::Save(SaveAct::Closed));
         wait(&window, "rest", |_| told().saving == Saving::No);

@@ -30,6 +30,7 @@ use crate::plan::{Fate, about_new};
 use crate::queue::{EntryState, QueueEntry};
 use crate::queue_view::{Line, Mark, Shared, copy_files, watch_button};
 use crate::sidebar::{Event, Sidebar};
+use crate::to_drive::{Copying, ToDrive};
 use crate::window::{EntryAct, Input, SaveAct};
 
 /// Width under which the options go under what comes of them.
@@ -55,7 +56,7 @@ pub struct SaveDialog {
     stages: gtk::Stack,
     pub asking: Asking,
     writing: Writing,
-    made: Made,
+    pub made: Made,
 }
 
 /// How to save it.
@@ -92,9 +93,10 @@ struct Writing {
 }
 
 /// What was made.
-struct Made {
+pub struct Made {
     about: gtk::Label,
     watch: gtk::Button,
+    pub to_drive: ToDrive,
     video: Rc<RefCell<Option<ConvertedVideo>>>,
 }
 
@@ -128,7 +130,7 @@ impl SaveDialog {
         let layer = gtk::Overlay::new();
         let asking = Asking::new(&layer, &stages, small, entry, places, input);
         let writing = Writing::new(&stages, writing, entry, input);
-        let made = Made::new(&stages, made, shared);
+        let made = Made::new(&stages, made, shared, input);
         let view = adw::ToolbarView::builder().content(&stages).build();
         view.add_top_bar(&header_bar(adw::HeaderBar::builder()));
         layer.set_child(Some(&view));
@@ -203,9 +205,11 @@ impl SaveDialog {
         }
     }
 
-    /// Offer the `video` that was made.
-    pub fn offer(&self, video: &ConvertedVideo) {
+    /// Offer the `video` that was made, with what there is of a copy of it.
+    pub fn offer(&self, video: &ConvertedVideo, copying: Option<&Copying>) {
+        self.made.to_drive.show(copying);
         if self.turn_to(Made::STAGE) {
+            self.made.to_drive.watch();
             self.made.show(&self.entry.state(), video);
             self.made.watch.grab_focus();
             announce(&self.stages, &i18n("Video Ready"));
@@ -588,7 +592,12 @@ impl Writing {
 impl Made {
     const STAGE: &str = "made";
 
-    fn new(stages: &gtk::Stack, picture: &gtk::AspectFrame, shared: &Rc<Shared>) -> Self {
+    fn new(
+        stages: &gtk::Stack,
+        picture: &gtk::AspectFrame,
+        shared: &Rc<Shared>,
+        input: &relm4::Sender<Input>,
+    ) -> Self {
         let title = label(&["title-4"]);
         title.set_label(&i18n("Video Ready"));
         let about = label(&["dimmed", "numeric"]);
@@ -616,17 +625,21 @@ impl Made {
         }));
         let copy = gtk::Button::with_label(&i18n("Copy the new file"));
         copy.connect_clicked(act(|video, _| copy_files(video)));
-        let others = gtk::Box::builder().spacing(8).homogeneous(true).build();
+        let others = wrapping(8);
+        others.set_justify(adw::JustifyMode::Fill);
+        others.set_justify_last_line(true);
         others.append(&folder);
         others.append(&copy);
+        let to_drive = ToDrive::new(&others, input);
 
         let stage = column(12);
-        let parts: [&gtk::Widget; 5] = [
+        let parts: [&gtk::Widget; 6] = [
             picture.upcast_ref(),
             title.upcast_ref(),
             about.upcast_ref(),
             watch.upcast_ref(),
             others.upcast_ref(),
+            to_drive.widget.upcast_ref(),
         ];
         for part in parts {
             stage.append(part);
@@ -635,6 +648,7 @@ impl Made {
         Self {
             about,
             watch,
+            to_drive,
             video,
         }
     }

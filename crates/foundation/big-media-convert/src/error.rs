@@ -3,6 +3,7 @@ use std::io;
 use std::path::Path;
 
 use big_media_data::i18n::i18n;
+use rustix::io::Errno;
 use serde::{Deserialize, Serialize};
 
 use crate::process::level;
@@ -98,9 +99,16 @@ impl From<io::Error> for Error {
             );
             return Self::with_details(message, error.to_string());
         }
-        let message = i18n(
-            "The file or destination could not be accessed. Check permissions and free disk space.",
-        );
+        let is_gone = [Errno::IO, Errno::NODEV, Errno::NXIO]
+            .iter()
+            .any(|gone| error.raw_os_error() == Some(gone.raw_os_error()));
+        let message = if is_gone {
+            i18n("The drive stopped answering. Connect it again and try once more.")
+        } else {
+            i18n(
+                "The file or destination could not be accessed. Check permissions and free disk space.",
+            )
+        };
         Self::with_details(message, error.to_string())
     }
 }

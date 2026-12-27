@@ -11,6 +11,7 @@
 mod added;
 mod apart;
 mod batch;
+mod copy;
 mod encoding;
 mod error;
 mod filters;
@@ -29,6 +30,7 @@ mod video_cut;
 
 pub use apart::{Answer, Call, Converter, Request, Running, TAKES_REQUEST};
 pub use batch::{Converted, Original, Outcome, run};
+pub use copy::copy_files;
 pub use error::Error;
 pub use filters::{PREVIEW_VOLUME, preview_filters};
 pub use job::{

@@ -22,7 +22,7 @@ pub mod settings_file;
 mod shortcuts;
 mod shot;
 
-pub use away::{KeepAwake, notify_when_away};
+pub use away::{KeepAwake, notify, notify_when_away};
 pub use band::{Work, WorkBand, time_to_end};
 pub use batch::Batch;
 pub use details::{Details, Told};

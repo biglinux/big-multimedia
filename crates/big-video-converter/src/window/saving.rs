@@ -1,9 +1,12 @@
 //! Saving the video in the editor from there, while the list goes on without
 //! being seen.
 
-use big_converter_ui::notify_when_away;
+use std::sync::Arc;
+
+use big_converter_ui::{KeepAwake, notify, notify_when_away, tell};
 use big_gtk_kit::hover_card::CardEvent;
-use big_media_convert::{ConvertedVideo, Originals, VideoCard, VideoEntry};
+use big_media_convert::{Cancel, ConvertedVideo, Error, Originals, VideoCard, VideoEntry};
+use big_media_data::i18n::i18n;
 use gtk::glib;
 use gtk::prelude::*;
 use relm4::ComponentSender;
@@ -15,6 +18,7 @@ use crate::pages::OpenPage;
 use crate::queue::QueueEntry;
 use crate::save_dialog::{Options, SaveDialog};
 use crate::sidebar::{Event, Page};
+use crate::to_drive::{self, Copying, Drive};
 
 /// What the dialog over the editor asks for.
 #[derive(Debug)]
@@ -29,6 +33,12 @@ pub enum SaveAct {
     Save,
     /// The editor comes forward with it.
     Show,
+    /// The drives there are now.
+    Drives(Vec<Drive>),
+    /// Copy the new video to this one.
+    Copy(Drive),
+    /// Stop copying it.
+    StopCopy,
     /// It was closed.
     Closed,
 }
@@ -43,12 +53,25 @@ pub struct Saving {
     running: Option<(QueueEntry, VideoEntry)>,
     /// The one saved last, until the person was told.
     ready: Option<(QueueEntry, ConvertedVideo)>,
+    /// The copy to a drive, on its way or the last one told of.
+    copying: Option<Copying>,
 }
 
 impl Saving {
     /// Whether this is what is being converted.
     pub fn is_running(&self) -> bool {
         self.running.is_some()
+    }
+
+    /// Whether a new video is on its way to a drive.
+    pub fn is_copying(&self) -> bool {
+        self.copying.as_ref().is_some_and(Copying::is_running)
+    }
+
+    pub fn stop_copy(&self) {
+        if let Some(copying) = &self.copying {
+            copying.stop();
+        }
     }
 
     /// Whether the video of `entry` is on its way.
@@ -86,7 +109,19 @@ impl Window {
             SaveAct::Option(event) => _ = self.input.send(Input::Sidebar(event)),
             SaveAct::Typed => self.show_saving(),
             SaveAct::Save => self.save_video(sender),
+            SaveAct::Drives(drives) => {
+                if let Some(dialog) = &mut self.saving.dialog {
+                    let to_drive = &mut dialog.made.to_drive;
+                    to_drive.offer(drives, self.saving.copying.as_ref());
+                }
+            }
+            SaveAct::Copy(drive) => self.copy_to(drive, sender),
+            SaveAct::StopCopy => {
+                self.saving.stop_copy();
+                self.show_saving();
+            }
             SaveAct::Closed => {
+                self.saving.copying.take_if(|copying| !copying.is_running());
                 if self
                     .saving
                     .dialog
@@ -138,6 +173,71 @@ impl Window {
                     let _ = input.send(Input::Save(SaveAct::Option(event)));
                 })
             });
+        }
+    }
+
+    fn copy_to(&mut self, drive: Drive, sender: &ComponentSender<Self>) {
+        let Some((_, video)) = &self.saving.ready else {
+            return;
+        };
+        if self.saving.is_copying() {
+            return;
+        }
+        let (video, folder) = (video.clone(), drive.folder.clone());
+        let cancel = Arc::new(Cancel::default());
+        let awake = KeepAwake::new(&self.front(), &i18n("Copying a video"));
+        self.saving.copying = Some(Copying::new(drive, Arc::clone(&cancel), awake));
+        self.show_saving();
+        sender.spawn_command(move |out| {
+            let report = |fraction| _ = out.send(Heard::Copying(fraction));
+            let result = to_drive::copy(&video, &folder, &cancel, &report);
+            let _ = out.send(Heard::Copied(result));
+        });
+    }
+
+    pub(super) fn copy_got_to(&mut self, fraction: f64) {
+        if let Some(copying) = &mut self.saving.copying {
+            copying.got_to(fraction);
+        }
+        self.show_saving();
+    }
+
+    /// The copy is over. A person who closed the dialog meanwhile is told, and a
+    /// window that was only kept for it goes.
+    pub(super) fn copied(&mut self, result: Result<(), Error>) {
+        let Some(copying) = &mut self.saving.copying else {
+            return;
+        };
+        copying.end(result);
+        if self.closes_when_done {
+            if self.batch.is_none() {
+                self.close();
+            }
+            return;
+        }
+        let editor = self.saving.window.upgrade();
+        let window = editor.unwrap_or_else(|| self.root.clone().upcast());
+        let is_told = self
+            .saving
+            .dialog
+            .as_ref()
+            .is_some_and(SaveDialog::is_ready);
+        if copying.is_done() {
+            let say = if is_told { notify_when_away } else { notify };
+            say(&window, &copying.done(), ABOUT.app_icon, SHOW_EDITOR_ACTION);
+        }
+        let failure = copying.failure().filter(|_| !is_told).map(Error::to_string);
+        if !is_told {
+            self.saving.copying = None;
+        }
+        self.show_saving();
+        if let Some(failure) = failure {
+            if self.editing.is_none() {
+                self.root.present();
+            }
+            tell(&window, &i18n("The video was not copied"), &failure);
+        } else if self.editing.is_none() && self.batch.is_none() && !self.root.is_visible() {
+            self.close();
         }
     }
 
@@ -223,7 +323,7 @@ impl Window {
         if let Some(work) = running.filter(|_| self.saving.is_of(&dialog.entry)) {
             dialog.follow(work);
         } else if let Some(made) = ready(&dialog.entry) {
-            dialog.offer(made);
+            dialog.offer(made, self.saving.copying.as_ref());
         } else {
             dialog.ask(&Options {
                 choices: &self.choices,

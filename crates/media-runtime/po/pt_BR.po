@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:29-0300\n"
+"POT-Creation-Date: 2026-12-27 20:03-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -471,6 +471,7 @@ msgstr "Remover tudo"
 #: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-converter/src/pages/presets.rs
 #: crates/big-video-converter/src/shut_down.rs
+#: crates/big-video-converter/src/to_drive.rs
 #: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 #: crates/big-video-player/src/video/ui/editor/starting.rs
@@ -4831,6 +4832,7 @@ msgid "Saving “{name}”"
 msgstr "Salvando “{name}”"
 
 #: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-converter/src/to_drive.rs
 #: crates/ui/media/big-converter-ui/src/band.rs
 msgid "Cancelling…"
 msgstr "Cancelando…"
@@ -4965,6 +4967,26 @@ msgstr "Só extrair legendas"
 msgid "Processor"
 msgstr "Processador"
 
+#: crates/big-video-converter/src/to_drive.rs
+#, rust-format
+msgid "Copied to {drive}"
+msgstr "Copiado para {drive}"
+
+#: crates/big-video-converter/src/to_drive.rs
+#, rust-format
+msgid "Copy to {drive}"
+msgstr "Copiar para {drive}"
+
+#: crates/big-video-converter/src/to_drive.rs
+#, rust-format
+msgid "Copying to {drive}…"
+msgstr "Copiando para {drive}…"
+
+#: crates/big-video-converter/src/to_drive.rs
+#, rust-format
+msgid "Copied to {drive}. Eject it before you pull it out."
+msgstr "Copiado para {drive}. Ejete-o antes de retirar."
+
 #: crates/big-video-converter/src/welcome.rs
 msgid "Welcome to Big Video Converter"
 msgstr "Bem-vindo ao Big Video Converter"
@@ -5053,6 +5075,14 @@ msgid ""
 msgstr ""
 "Os vídeos prontos são mantidos. Você pode continuar com os outros quando "
 "abrir o conversor de novo."
+
+#: crates/big-video-converter/src/window.rs
+msgid "Stop copying the video?"
+msgstr "Parar de copiar o vídeo?"
+
+#: crates/big-video-converter/src/window.rs
+msgid "The new video stays on this computer, and the drive does not get it."
+msgstr "O vídeo novo continua neste computador, mas não vai para o pen drive."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -5156,6 +5186,10 @@ msgid "Converting videos"
 msgstr "Convertendo vídeos"
 
 #: crates/big-video-converter/src/window.rs
+msgid "Keep Copying"
+msgstr "Continuar copiando"
+
+#: crates/big-video-converter/src/window.rs
 msgid "Extract Subtitles"
 msgstr "Extrair legendas"
 
@@ -5237,6 +5271,14 @@ msgstr "Faltam cerca de {size} neste computador"
 #, rust-format
 msgid "The list holds up to {count} videos. The others were left out."
 msgstr "A lista aceita até {count} vídeos. Os outros ficaram de fora."
+
+#: crates/big-video-converter/src/window/saving.rs
+msgid "Copying a video"
+msgstr "Copiando um vídeo"
+
+#: crates/big-video-converter/src/window/saving.rs
+msgid "The video was not copied"
+msgstr "O vídeo não foi copiado"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -9479,6 +9521,15 @@ msgstr ""
 "Arquivos com mais de dois canais só podem ser unidos em mono ou estéreo. "
 "Escolha Mono ou Estéreo em Canais."
 
+#: crates/foundation/big-media-convert/src/copy.rs
+msgid ""
+"This drive takes files of up to 4 GB, because it is formatted as FAT32. Save "
+"the video with a size limit under that, or use another drive."
+msgstr ""
+"Este pen drive só aceita arquivos de até 4 GB, porque está formatado em "
+"FAT32. Salve o vídeo com um tamanho máximo menor que isso ou use outro pen "
+"drive."
+
 #: crates/foundation/big-media-convert/src/encoding.rs
 msgid "This PCM precision cannot be preserved by the selected WAV encoder."
 msgstr ""
@@ -9571,6 +9622,10 @@ msgid ""
 msgstr ""
 "Um arquivo ou uma pasta não está mais no lugar. Se estiver em um pendrive ou "
 "HD externo, conecte-o."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "The drive stopped answering. Connect it again and try once more."
+msgstr "A unidade parou de responder. Conecte-a de novo e tente outra vez."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""

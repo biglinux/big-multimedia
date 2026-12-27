@@ -92,8 +92,10 @@ crates/big-video-converter/src/queue_view.rs
 crates/big-video-converter/src/save_dialog.rs
 crates/big-video-converter/src/shut_down.rs
 crates/big-video-converter/src/sidebar.rs
+crates/big-video-converter/src/to_drive.rs
 crates/big-video-converter/src/welcome.rs
 crates/big-video-converter/src/window.rs
+crates/big-video-converter/src/window/saving.rs
 crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 crates/big-video-player/src/lib.rs
@@ -187,6 +189,7 @@ crates/big-video-player/src/video/ui/video_shell/render.rs
 crates/big-video-player/src/video/ui/video_shell/tv.rs
 crates/foundation/big-media-convert/src/apart.rs
 crates/foundation/big-media-convert/src/batch.rs
+crates/foundation/big-media-convert/src/copy.rs
 crates/foundation/big-media-convert/src/encoding.rs
 crates/foundation/big-media-convert/src/error.rs
 crates/foundation/big-media-convert/src/filters.rs

@@ -36,10 +36,14 @@ impl Drop for KeepAwake {
 /// `icon` and `action`, one of the application that brings `window` forward,
 /// tell the converter from the player it shares its program with.
 pub fn notify_when_away(window: &impl IsA<gtk::Window>, title: &str, icon: &str, action: &str) {
-    let window = window.as_ref();
-    if !window.is_active()
-        && let Some(app) = window.application()
-    {
+    if !window.as_ref().is_active() {
+        notify(window, title, icon, action);
+    }
+}
+
+/// [`notify_when_away`], also while they use `window`.
+pub fn notify(window: &impl IsA<gtk::Window>, title: &str, icon: &str, action: &str) {
+    if let Some(app) = window.as_ref().application() {
         let notification = gio::Notification::new(title);
         notification.set_icon(&gio::ThemedIcon::new(icon));
         notification.set_default_action(&format!("app.{action}"));
