@@ -522,6 +522,9 @@ impl Changes<'_> {
         let range = track.range(clip.brightness);
         let mut size = shape.resized;
         let sized = |(width, height)| format!("w={width}:h={height}");
+        let is_even = shape.crop.width % 2 == 0 && shape.crop.height % 2 == 0;
+        // zscale would leave the pixels of a JPEG marked as full.
+        let is_squeezed = canvas.is_some() && track.is_full && !track.is_rgb();
         let light = look.colors(match pixels {
             "yuv420p" => "yuv420p10le",
             "yuva444p10le" => "yuv444p10le",
@@ -533,12 +536,19 @@ impl Changes<'_> {
             .and_then(|_| standard_colors(track));
         if standard.is_none() {
             filters.extend(colors(track, range, shape.shown(clip.turn)));
-        } else if shape.is_enlarged() {
+        } else if shape.is_enlarged() && is_even && !is_squeezed {
             filters.extend(standard.take());
         }
         let is_changed = !light.is_empty() || look.is_steady;
         if !is_tone_mapped || is_changed {
-            filters.extend(size.take().map(|size| format!("scale={}", sized(size))));
+            let range = is_squeezed.then(|| "out_range=tv".to_owned());
+            let options: Vec<_> = size.take().map(sized).into_iter().chain(range).collect();
+            if !options.is_empty() {
+                filters.push(format!("scale={}", options.join(":")));
+            }
+            if is_squeezed && let Some(kind) = track.pixels.strip_prefix("yuvj") {
+                filters.push(format!("format=yuv{kind}"));
+            }
         }
         filters.extend(standard);
         if range == Range::Standard && track.is_rgb() {

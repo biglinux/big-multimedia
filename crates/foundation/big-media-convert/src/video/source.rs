@@ -40,13 +40,16 @@ pub struct VideoSource {
 pub(super) struct PictureTrack {
     pub(super) index: u32,
     pub(super) codec: String,
-    /// Width and height as stored.
+    /// Width and height as stored, without the borders the file says to cut.
     pub(super) stored: (u32, u32),
+    /// The group of streams whose pictures FFmpeg puts together to make it: HEIC
+    /// photos come in tiles.
+    pub(super) tiles: Option<u32>,
     /// Counterclockwise, in degrees.
     pub(super) rotation: i32,
     /// The file has it mirrored too.
     pub(super) is_mirrored: bool,
-    pixels: String,
+    pub(super) pixels: String,
     /// As its codec counts them, ten times the number in H.264.
     level: Option<u32>,
     transfer: String,
@@ -154,6 +157,28 @@ fn side_data(object: &Value) -> impl Iterator<Item = &Value> {
     list.into_iter().flatten()
 }
 
+/// What is left of a picture of `size` that FFmpeg cuts as `stream` says, to even
+/// sides as most pictures need.
+fn without_borders(stream: &Value, size: (u32, u32)) -> (u32, u32) {
+    let Some(borders) = side_data(stream).find(|data| data.get("crop_top").is_some()) else {
+        return size;
+    };
+    let border = |name| number(borders, name).unwrap_or(0);
+    let left = |side: u32, one, other| {
+        side.saturating_sub(border(one))
+            .saturating_sub(border(other))
+    };
+    let (width, height) = (
+        left(size.0, "crop_left", "crop_right"),
+        left(size.1, "crop_top", "crop_bottom"),
+    );
+    if (width, height) == size {
+        size
+    } else {
+        (width & !1, height & !1)
+    }
+}
+
 impl Notes {
     fn read(stream: &Value) -> Self {
         const MEASURES: [&str; 4] = ["BPS", "NUMBER_OF_BYTES", "NUMBER_OF_FRAMES", "_STATISTICS"];
@@ -210,7 +235,10 @@ fn apple_place(report: &Value) -> Option<String> {
 
 impl PictureTrack {
     fn read(stream: &Value, origin: f64, format: &str) -> Option<Self> {
-        let stored = (number(stream, "width")?, number(stream, "height")?);
+        let stored = without_borders(
+            stream,
+            (number(stream, "width")?, number(stream, "height")?),
+        );
         let rotation: Option<f64> = side_data(stream).find_map(|data| number(data, "rotation"));
         let rotation = rotation.unwrap_or(0.0).round() as i32;
         let pixel_width = pixel_width(text(stream, "sample_aspect_ratio")).unwrap_or(1.0);
@@ -221,6 +249,7 @@ impl PictureTrack {
             index: number(stream, "index")?,
             codec: text(stream, "codec_name").to_owned(),
             stored: (stored.0 > 0 && stored.1 > 0).then_some(stored)?,
+            tiles: None,
             rotation,
             is_mirrored: side_data(stream).any(|data| mirrors(text(data, "displaymatrix"))),
             pixels: text(stream, "pix_fmt").to_owned(),
@@ -365,7 +394,7 @@ impl VideoSource {
         if source.is_photo {
             source.media.duration = None;
             source.picture.name_photo_colors();
-            source.turn_photo(cancel)?;
+            source.read_photo(cancel)?;
         }
         Ok(source)
     }
@@ -442,31 +471,49 @@ impl VideoSource {
     /// Whether the first frame tells the brightness of its scene, which
     /// ffprobe says of no track.
     fn guides_scenes(&self, cancel: &Cancel) -> Result<bool> {
-        let first = self.first_frame(cancel)?;
+        let first = self.first_frame(&[], cancel)?.1;
         Ok(side_data(&first).any(|data| {
             let kind = text(data, "side_data_type");
             kind.starts_with("Dolby Vision") || kind.contains("SMPTE2094-40")
         }))
     }
 
-    /// Read how a photo is turned, which only its frame says.
-    fn turn_photo(&mut self, cancel: &Cancel) -> Result<()> {
-        let first = self.first_frame(cancel)?;
-        let turn: Option<f64> = side_data(&first).find_map(|data| number(data, "rotation"));
-        if let Some(turn) = turn.filter(|_| self.picture.rotation == 0) {
-            self.picture.rotation = turn.round() as i32;
-            self.picture.is_mirrored =
-                side_data(&first).any(|data| mirrors(text(data, "displaymatrix")));
+    /// Read how a photo is turned, which only its frame says, and what its tiles
+    /// make together.
+    fn read_photo(&mut self, cancel: &Cancel) -> Result<()> {
+        let (report, frame) = self.first_frame(&["-show_stream_groups"], cancel)?;
+        let groups = report.get("stream_groups").and_then(Value::as_array);
+        let is_tiled = |group: &&Value| text(group, "type") == "Tile Grid";
+        let is_main = |group: &&Value| group.pointer("/disposition/default") == Some(&1.into());
+        let mut tiled = groups.into_iter().flatten().filter(is_tiled);
+        let first = tiled.next();
+        let group = first.filter(is_main).or(tiled.find(is_main)).or(first);
+        let whole = group.and_then(|group| {
+            let whole = group.pointer("/components/0")?;
+            let size = (number(whole, "width")?, number(whole, "height")?);
+            Some((number(group, "index")?, size))
+        });
+        let picture = &mut self.picture;
+        if let Some((index, size)) = whole.filter(|(_, size)| size.0 > 0 && size.1 > 0) {
+            (picture.tiles, picture.stored) = (Some(index), size);
+        }
+        let told = || side_data(group.unwrap_or(&frame));
+        let turn: Option<f64> = told().find_map(|data| number(data, "rotation"));
+        if let Some(turn) = turn.filter(|_| picture.rotation == 0) {
+            picture.rotation = turn.round() as i32;
+            picture.is_mirrored = told().any(|data| mirrors(text(data, "displaymatrix")));
         }
         Ok(())
     }
 
-    fn first_frame(&self, cancel: &Cancel) -> Result<Value> {
+    /// What ffprobe says with `options`, and its first frame.
+    fn first_frame(&self, options: &[&str], cancel: &Cancel) -> Result<(Value, Value)> {
         let track = self.picture.index.to_string();
         let first = ["-show_frames", "-read_intervals", "%+#1", "-select_streams"];
-        let mut report = ffprobe(&self.path, &[&first[..], &[&track]].concat(), cancel)?;
+        let options = [&first[..], &[&track], options].concat();
+        let mut report = ffprobe(&self.path, &options, cancel)?;
         let frame = report.pointer_mut("/frames/0").map(Value::take);
-        Ok(frame.unwrap_or_default())
+        Ok((report, frame.unwrap_or_default()))
     }
 
     /// The sound tracks.

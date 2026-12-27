@@ -16,6 +16,8 @@ const PHOTO_LASTS: f64 = 5.0;
 const SLIVER: f64 = 0.02;
 /// The blurred copy behind a clip is drawn this many times smaller first.
 const BLURRED: u32 = 24;
+/// And has this part of its light and colors.
+const DARKER: f64 = 0.7;
 
 /// What a shot of a film is brought to.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -126,12 +128,16 @@ impl Canvas {
         let mut filters = Vec::new();
         if size != self.size {
             let small = |side: u32| (side / BLURRED).max(2);
+            // `gblur` writes wrong colors into a picture as small as this.
             let (across, down) = (small(width), small(height));
             let middle = |side: u32, all: u32| (all.saturating_sub(side) / 2) & !1;
+            let gray = "(minval+maxval)/2";
+            let duller = format!("{gray}+(val-{gray})*{DARKER}");
             filters.push(format!(
                 "split[whole][copy];\
                  [copy]scale={across}:{down}:force_original_aspect_ratio=increase:flags=area,\
-                 crop={across}:{down},gblur=sigma=2,lutyuv=y=val*0.7,\
+                 crop={across}:{down},avgblur=2,avgblur=2,\
+                 lutyuv=y=minval+(val-minval)*{DARKER}:u={duller}:v={duller},\
                  scale={width}:{height}:flags=bicubic,setsar=1[behind];\
                  [whole]setsar=1[before];\
                  [behind][before]overlay={}:{}:format=auto",
@@ -155,17 +161,16 @@ impl Canvas {
     }
 }
 
-/// The filter that brings a picture of `track` with a standard range to the
-/// colors of BT.709, where it has others.
+/// The filter that brings a picture of `track` with a standard range, once its
+/// numbers go from 16 to 235, to the colors of BT.709, where it has others.
 pub(super) fn standard_colors(track: &PictureTrack) -> Option<String> {
     let (matrix, primaries) = track.known_colors();
-    if track.is_rgb() || (matrix == "bt709" && primaries == "bt709" && !track.is_full) {
+    if track.is_rgb() || (matrix == "bt709" && primaries == "bt709") {
         return None;
     }
-    let range = if track.is_full { "full" } else { "limited" };
     Some(format!(
         "setparams=colorspace={matrix}:color_primaries={primaries}:color_trc=bt709,\
-         zscale=rin={range}:r=tv:m=709:p=709:t=709:c=left"
+         zscale=rangein=limited:r=tv:m=709:p=709:t=709:c=left"
     ))
 }
 

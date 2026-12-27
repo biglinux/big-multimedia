@@ -138,6 +138,15 @@ fn every_kind_of_clip_gets_one_shape() {
     let photo = quarters(folder, "photo.jpg", (600, 800), 0.04, &["-frames:v", "1"]);
     let drawn = quarters(folder, "drawn.png", (333, 251), 0.04, &["-frames:v", "1"]);
     let turned = turned_photo(folder, (640, 480));
+    let kept = |name: &str, photo: &[u8]| {
+        let path = folder.join(name);
+        std::fs::write(&path, photo).unwrap();
+        path
+    };
+    // Six pictures of 64 by 64, turned a quarter to the right.
+    let tiled = kept("tiled.heic", include_bytes!("tiles.heic"));
+    // 151 by 113, of which more is stored than shown.
+    let odd = kept("odd.heic", include_bytes!("odd.heic"));
     let high = high_range(folder);
     let changed = |path: &Path, change: fn(&mut Clip)| {
         let mut clip = clip(path, &[cut(0.0, 0.2)]);
@@ -150,6 +159,8 @@ fn every_kind_of_clip_gets_one_shape() {
         (changed(&photo, |clip| clip.fill = Fill::Covering), "RGBW"),
         (changed(&drawn, |clip| clip.is_mirrored = true), "GRWB"),
         (changed(&turned, |_| {}), "BRWG"),
+        (changed(&tiled, |_| {}), "BRWG"),
+        (changed(&odd, |_| {}), "RGBW"),
         (changed(&small, |clip| clip.turn = Turn::Half), "WBGR"),
     ];
     for (clip, corners) in &clips {
@@ -160,7 +171,7 @@ fn every_kind_of_clip_gets_one_shape() {
     let mut clips: Vec<_> = clips.map(|(clip, _)| clip).to_vec();
     clips.push(changed(&high, |_| {}));
     let output = output(&joined(&clips, FULL_HEIGHT, rate(30)));
-    assert_eq!(frames(&output), 42);
+    assert_eq!(frames(&output), 54);
     // Players take the headers of the first clip for all of the video.
     assert_eq!(headers(&output).len(), 2);
 }
@@ -256,5 +267,23 @@ fn each_clip_has_its_own_look() {
     for (frames, wanted) in shown.chunks(5 * 3).zip(wanted) {
         let is_right = |shade: &u8| shade.abs_diff(wanted) < 3;
         assert!(frames.iter().all(is_right), "{shown:?}");
+    }
+}
+
+#[test]
+fn the_copy_behind_a_clip_is_darker() {
+    let folder = tempfile::tempdir().unwrap();
+    for pixels in ["yuv420p", "yuv420p10le"] {
+        let path = folder.path().join(format!("{pixels}.mkv"));
+        let red = "color=0xB03028:s=40x240:d=0.2,scale=out_color_matrix=bt709";
+        let input = ["-f", "lavfi", "-i", red, "-colorspace", "bt709"];
+        let encoder = ["-c:v", "ffv1", "-pix_fmt", pixels];
+        ffmpeg(&[&input[..], &encoder].concat(), &path);
+        let output = output(&joined(&[clip(&path, &[])], FULL_HEIGHT, rate(25)));
+        for pixel in middles(&output).0 {
+            // Seven tenths of 0xB0, 0x30 and 0x28.
+            let is_near = |(one, other): (&u8, u8)| one.abs_diff(other) < 5;
+            assert!(pixel.iter().zip([123, 34, 28]).all(is_near), "{pixel:?}");
+        }
     }
 }

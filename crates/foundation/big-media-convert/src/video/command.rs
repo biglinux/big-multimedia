@@ -22,7 +22,7 @@ use super::limit::Way;
 use super::parts::{Copied, Piece, Run, Shot, Shown, chapters};
 use super::picture::{Attempt, Drawing, new_size};
 use super::sound::Changed;
-use super::source::{Cover, SubtitleTrack, VideoSource};
+use super::source::{Cover, PictureTrack, SubtitleTrack, VideoSource};
 use super::streams::Streams;
 use super::subtitles::{as_text, cut_subtitle};
 use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat};
@@ -181,12 +181,26 @@ pub(super) fn read_option(
 }
 
 /// The options that encode `drawing` as the first picture of an output. The
-/// filters go through a file in `folder`, where they find other files.
-fn draw(command: &mut Command, drawing: &Drawing<'_>, folder: &Path) -> Result<()> {
+/// filters go through a file in `folder`, where they find other files, and take
+/// the picture of `tiles` where it is stored so.
+fn draw(
+    command: &mut Command,
+    drawing: &Drawing<'_>,
+    tiles: Option<u32>,
+    folder: &Path,
+) -> Result<()> {
     // SVT-AV1 tells about itself outside FFmpeg's levels.
     command.env("SVT_LOG", "1");
     let path = folder.join("picture.filters");
-    read_option(command, "filter:v:0", &path, &drawing.filters)?;
+    match tiles {
+        None => read_option(command, "filter:v:0", &path, &drawing.filters)?,
+        Some(group) => {
+            // It lasts no time once put together, and `fps` drops such a picture.
+            let filters = format!("[0:g:{group}]loop=1:1,{}[picture]", drawing.filters);
+            read_option(command, "filter_complex", &path, &filters)?;
+            command.args(["-map", "[picture]"]);
+        }
+    }
     command.current_dir(folder).args(&drawing.encoder);
     Ok(())
 }
@@ -577,9 +591,11 @@ impl Making<'_> {
         let mut writer = Writer::new()?;
         let drawing = self.drawing(attempt, shot)?;
         self.open_shot(&mut writer, &drawing, shot);
-        let index = shot.shown.source.picture.index;
-        writer.write((0, index), index);
-        draw(&mut writer.command, &drawing, folder)?;
+        let PictureTrack { index, tiles, .. } = shot.shown.source.picture;
+        if tiles.is_none() {
+            writer.write((0, index), index);
+        }
+        draw(&mut writer.command, &drawing, tiles, folder)?;
         Ok(writer.command)
     }
 
@@ -982,7 +998,7 @@ impl Making<'_> {
             }
             Picture::Encoded(encoding) => {
                 if let Some(drawing) = drawing {
-                    draw(command, drawing, prepared.path())?;
+                    draw(command, drawing, None, prepared.path())?;
                 } else {
                     // The name of the encoder would be that of the source.
                     command.args(["-c:v:0", "copy", "-metadata:s:v:0", "encoder="]);
