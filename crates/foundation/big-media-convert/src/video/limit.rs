@@ -3,11 +3,11 @@
 
 use std::iter::{once, repeat};
 use std::ops::Range;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::slice::from_ref;
 use std::time::Instant;
 
-use super::command::{Making, Prepared, Written};
+use super::command::{MadeSound, Making, Prepared, Written};
 use super::packets::{Packet, Packets, packets};
 use super::parts::{Piece, Shown, shown_during};
 use super::picture::{
@@ -530,7 +530,7 @@ impl Making<'_> {
         let started = shots.len().div_ceil(self.shots_at_once(attempt)?) as f64;
         let worked = (took - STARTING * started).max(took * LEAST_WORK);
         let of_all = self.seconds() / samples.iter().map(Shown::seconds).sum::<f64>();
-        let packets = packets(&pictures.path, pictures.is_list, None, self.cancel)?;
+        let packets = packets(&pictures.path, pictures.list.is_some(), None, self.cancel)?;
         let begun = attempt.begins_every.map(|every| self.seconds() / every);
         Ok(Sampled {
             bytes: whole(packets.of(0, 0.0), shots.len(), of_all, begun),
@@ -540,13 +540,13 @@ impl Making<'_> {
 
     /// About how many bytes the file has besides its picture, with `sounds` as
     /// its sounds that were made already.
-    pub(super) fn besides(&self, sounds: &[Option<PathBuf>]) -> Result<f64> {
+    pub(super) fn besides(&self, sounds: &[Option<MadeSound>]) -> Result<f64> {
         let seconds = self.seconds();
         let mut bytes = HEADERS as f64 + seconds * PACKETS * INDEX as f64;
         let made = sounds.iter().map(Option::as_ref).chain(repeat(None));
-        for (sound, path) in self.streams.sounds.iter().zip(made) {
-            bytes += if let Some(path) = path {
-                std::fs::metadata(path)?.len() as f64
+        for (sound, made) in self.streams.sounds.iter().zip(made) {
+            bytes += if let Some(made) = made {
+                std::fs::metadata(&made.path)?.len() as f64
             } else {
                 self.source().sound_bits(from_ref(sound)) * seconds / 8.0
             };
@@ -623,7 +623,7 @@ impl Making<'_> {
     /// What the new video holds, by its key frames.
     fn groups(&self, prepared: &Prepared) -> Result<Vec<Group>> {
         let picture = &self.source().picture;
-        let has_source = prepared.pictures.is_none() || prepared.sounds.contains(&None);
+        let has_source = prepared.pictures.is_none() || prepared.sounds.iter().any(Option::is_none);
         let source = if has_source {
             packets(&self.source().path, false, None, self.cancel)?
         } else {
@@ -631,15 +631,17 @@ impl Making<'_> {
         };
         let made = match &prepared.pictures {
             Some(made) => {
-                let packets = packets(&made.path, made.is_list, None, self.cancel)?;
+                let packets = packets(&made.path, made.list.is_some(), None, self.cancel)?;
                 Some((packets, made.begins))
             }
             None => None,
         };
         let mut sounds = Vec::new();
-        for ((track, _), path) in self.streams.sounds.iter().zip(&prepared.sounds) {
-            match path {
-                Some(path) => sounds.extend(packets(path, false, None, self.cancel)?.of(0, 0.0)),
+        for ((track, _), made) in self.streams.sounds.iter().zip(&prepared.sounds) {
+            match made {
+                Some(MadeSound { path, begins }) => {
+                    sounds.extend(packets(path, false, None, self.cancel)?.of(0, *begins));
+                }
                 None => sounds.extend(source.of(track.stream, self.entry.clip.sound_delay)),
             }
         }

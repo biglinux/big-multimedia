@@ -242,7 +242,10 @@ fn becomes(
     let is_joined = video.film.is_some();
     let mut parts = vec![match outlook.picture {
         None => {
+            // The ends of a part are encoded.
             let is_all_copied = video.output.sound == Sound::Kept
+                && video.clip.cuts.is_empty()
+                && !video.output.options.has_stretch()
                 && video.music.is_none()
                 && !(outlook.losses.iter()).any(|loss| matches!(loss, Loss::SoundAsItWas(_)));
             let told = match (has_new_format, is_all_copied) {
@@ -354,6 +357,9 @@ fn warnings(source: &VideoSource, video: &VideoEntry, outlook: &Outlook) -> Vec<
     }
     if losses.contains(&Loss::Sound) {
         warnings.push(i18n("Without sound"));
+    }
+    if losses.contains(&Loss::PictureAsItWas) {
+        warnings.push(i18n("This picture cannot be cut without encoding it again"));
     }
     let count = |is_it: fn(&Loss) -> bool| losses.iter().filter(|loss| is_it(loss)).count();
     let sounds = count(|loss| matches!(loss, Loss::SoundTrack(_)));
@@ -502,6 +508,9 @@ mod tests {
         let part = with("-ss 0.5 -t 1 -crf 30", false);
         assert_eq!(part.text, "Encoded again in H.264\u{a0}· only 0:01");
         assert!(part.warnings.is_empty());
+        let copied = with("-ss 0.5 -t 1", true);
+        let told = "With the same picture\u{a0}· only 0:01\u{a0}· about ";
+        assert!(copied.text.starts_with(told), "{copied:?}");
         assert_eq!(with("-crf 30", true).warnings.len(), 1);
         assert_eq!(with("-metadata title=x", true).warnings, [""; 0]);
     }

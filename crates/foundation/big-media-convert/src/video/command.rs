@@ -4,8 +4,9 @@
 //! change with the picture beside them, pictures of parts far from each other
 //! and those of a file that has to stay under a size.
 
+use std::borrow::Cow;
+use std::collections::BTreeMap;
 use std::ffi::OsStr;
-use std::fmt::Write as _;
 use std::io;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
@@ -34,6 +35,8 @@ use crate::media::{self, Cut, Identity, ffprobe, report};
 use crate::news::Step;
 use crate::process::{Cancel, Printed, Tell, all_of, beside, run_in_background, together};
 use crate::render::{PROGRESS, advanced, ffmpeg};
+use crate::sequence::Sequence;
+use crate::video_cut::VideoCut;
 
 /// A new file shorter than its source by more than this many seconds, or this
 /// part of it, misses what could not be read.
@@ -65,6 +68,8 @@ pub(super) struct Making<'a> {
     pub(super) entry: &'a VideoEntry,
     /// What it shows, in order: one of them, unless it is a film.
     pub(super) clips: &'a [Shown<'a>],
+    /// Its picture, where that is copied in parts.
+    pub(super) cut: Option<&'a VideoCut>,
     /// The piece of the new video that `clips` are, when it has several files.
     pub(super) piece: Option<Piece>,
     pub(super) chain: &'a Chain,
@@ -100,7 +105,7 @@ pub(super) struct Prepared {
     /// Names of the artwork in `folder`, for the format that takes it so.
     covers: Vec<String>,
     /// The file of each sound, where it had to change.
-    pub(super) sounds: Vec<Option<PathBuf>>,
+    pub(super) sounds: Vec<Option<MadeSound>>,
     /// Where the run that writes the file does not encode them.
     pub(super) pictures: Option<Pictures>,
     is_complete: bool,
@@ -112,16 +117,25 @@ impl Prepared {
     }
 }
 
+/// A sound made before the rest: a file with it alone, or FFmpeg's list of
+/// several.
+#[derive(Debug, Clone)]
+pub(super) struct MadeSound {
+    pub(super) path: PathBuf,
+    /// The second of the new video it is heard from.
+    pub(super) begins: f64,
+}
+
 /// Pictures encoded before the rest.
 pub(super) struct Pictures {
     pub(super) path: PathBuf,
-    /// `path` is FFmpeg's list of several files.
-    pub(super) is_list: bool,
-    /// The bytes of each file.
+    /// The files `path` lists for FFmpeg, where they are several.
+    pub(super) list: Option<Sequence>,
+    /// The bytes of each file that was encoded.
     pub(super) sizes: Vec<u64>,
     /// The second of the new video the first is shown at.
     pub(super) begins: f64,
-    is_complete: bool,
+    pub(super) is_complete: bool,
 }
 
 /// The picture of one shot.
@@ -223,13 +237,28 @@ impl Making<'_> {
             || self.card.is_some_and(Card::changes_headers)
             || self.changes_sound();
         let mut done = 0.0;
-        if let Picture::Encoded(encoding) = self.streams.picture
+        if let Some(cut) = self.cut {
+            done = ENCODING_TAKES;
+            let mut copied = BTreeMap::new();
+            self.with_sounds(&mut prepared, &(0.0..done), |making, folder| {
+                let (pictures, sounds) = making.copied(cut, folder)?;
+                copied = sounds;
+                Ok(pictures)
+            })?;
+            for ((track, sound), made) in self.streams.sounds.iter().zip(&mut prepared.sounds) {
+                if sound.is_copy() {
+                    *made = copied.remove(&track.stream);
+                }
+            }
+        } else if let Picture::Encoded(encoding) = self.streams.picture
             && self.entry.output.limit.is_none()
             && is_apart
         {
             done = ENCODING_TAKES;
             let attempt = self.attempt(encoding);
-            self.encode_at_once(&attempt, &shots, &mut prepared, &(0.0..done))?;
+            self.with_sounds(&mut prepared, &(0.0..done), |making, folder| {
+                making.pictures(&attempt, &[], &shots, folder, &(0.0..1.0))
+            })?;
         } else if self.changes_sound() {
             done = match self.streams.picture {
                 Picture::Kept => SOUND_ALONE_TAKES,
@@ -285,18 +314,18 @@ impl Making<'_> {
                 .any(|(_, sound)| !sound.is_copy())
     }
 
-    /// Encode `shots` while the sounds that change are made, both for `prepared`.
+    /// Make `pictures` while the sounds that change are made, both for `prepared`.
     /// The fraction done, of the slower, goes through `span`.
-    fn encode_at_once(
+    fn with_sounds(
         &self,
-        attempt: &Attempt<'_>,
-        shots: &[Shot<'_>],
         prepared: &mut Prepared,
         span: &Range<f64>,
+        pictures: impl FnOnce(&Making<'_>, &Path) -> Result<Pictures>,
     ) -> Result<()> {
         let folder = prepared.path();
         if !self.changes_sound() {
-            prepared.pictures = Some(self.pictures(attempt, &[], shots, folder, span)?);
+            let tell = |step: Step<'_>| (self.tell)(step.within(span));
+            prepared.pictures = Some(pictures(&self.under(self.cancel, &tell), folder)?);
             return Ok(());
         }
         let reached = Mutex::new(([0.0_f64; 2], None));
@@ -323,8 +352,7 @@ impl Making<'_> {
             },
             |cancel| {
                 let tell = |step: Step<'_>| tell(1, step);
-                self.under(cancel, &tell)
-                    .pictures(attempt, &[], shots, folder, &(0.0..1.0))
+                pictures(&self.under(cancel, &tell), folder)
             },
         )?;
         prepared.sounds = sounds;
@@ -335,8 +363,8 @@ impl Making<'_> {
 
     /// The file in `folder` of each sound that changes, and whether all of it
     /// was read.
-    fn sounds(&self, folder: &Path) -> Result<(Vec<Option<PathBuf>>, bool)> {
-        Changed {
+    fn sounds(&self, folder: &Path) -> Result<(Vec<Option<MadeSound>>, bool)> {
+        let changed = Changed {
             clips: self.clips,
             streams: self.streams,
             chain: self.chain,
@@ -345,8 +373,11 @@ impl Making<'_> {
             music: self.entry.music.as_ref(),
             cancel: self.cancel,
             tell: self.tell,
-        }
-        .write(folder, self.entry.film.is_some())
+        };
+        let (paths, is_complete) = changed.write(folder, self.entry.film.is_some())?;
+        let made = |path| MadeSound { path, begins: 0.0 };
+        let sounds = paths.into_iter().map(|path| path.map(made));
+        Ok((sounds.collect(), is_complete))
     }
 
     /// The folder for what comes before the new file.
@@ -502,26 +533,22 @@ impl Making<'_> {
                 .encode_shot(&attempt, shot, &folder.join(name(number)))
                 .inspect_err(|_| all.cancel())
         });
-        let mut list = "ffconcat version 1.0\n".to_owned();
+        let mut files = Sequence::default();
         let mut is_complete = true;
         let mut sizes = Vec::new();
         for (number, (shot, encoded)) in shots.iter().zip(all_of(encoded)?).enumerate() {
             sizes.push(encoded.bytes);
             is_complete &= encoded.is_complete;
-            let _ = writeln!(
-                list,
-                "file '{}'\nduration {:.6}",
-                name(number),
-                shot.seconds()
-            );
+            files.add(name(number), shot.seconds());
         }
-        let is_list = shots.len() > 1;
-        let path = if is_list {
-            let path = folder.join("pictures.ffconcat");
-            std::fs::write(&path, list)?;
-            path
-        } else {
-            folder.join(name(0))
+        let list = (shots.len() > 1).then_some(files);
+        let path = match &list {
+            Some(files) => {
+                let path = folder.join("pictures.ffconcat");
+                files.write(&path)?;
+                path
+            }
+            None => folder.join(name(0)),
         };
         let picture = &self.source().picture;
         let begins = match shots {
@@ -536,7 +563,7 @@ impl Making<'_> {
         };
         Ok(Pictures {
             path,
-            is_list,
+            list,
             sizes,
             begins,
             is_complete,
@@ -734,18 +761,12 @@ impl Making<'_> {
             (None, Some(drawing), None) => self.open_shot(&mut writer, drawing, shot),
             (None, ..) => writer.open(&self.kept_options(), &source.path),
         };
-        let picture_from = self.open_picture(&mut writer, prepared, drawing.as_ref(), shot);
+        let picture_from = self.open_picture(&mut writer, prepared, drawing.as_ref(), shot)?;
         let sound_from = self.open_sound(&mut writer);
         let sounds: Vec<_> = prepared
             .sounds
             .iter()
-            .map(|path| {
-                let path = path.as_ref()?;
-                Some(match piece {
-                    Some(piece) => writer.open(&piece.of(0.0).input(), path),
-                    None => writer.open(&PLAIN, path),
-                })
-            })
+            .map(|sound| Some(self.open_made(&mut writer, sound.as_ref()?)))
             .collect();
         let has_subtitles = !streams.subtitles.is_empty() || !streams.beside.is_empty();
         let (subtitles_from, subtitles_start) = match (piece, self.parts()) {
@@ -797,11 +818,8 @@ impl Making<'_> {
                 }
             }
             if let Some(piece) = piece {
-                let later = if input.is_some() {
-                    0.0
-                } else {
-                    self.entry.clip.sound_delay
-                };
+                let made = prepared.sounds.get(number).and_then(Option::as_ref);
+                let later = made.map_or(self.entry.clip.sound_delay, |made| made.begins);
                 writer
                     .command
                     .args([&format!("-bsf:a:{number}"), &piece.of(later).filters(false)]);
@@ -861,13 +879,10 @@ impl Making<'_> {
     fn film_command(&self, prepared: &Prepared, path: &Path) -> Result<Command> {
         let mut writer = Writer::new()?;
         let shots = self.shots();
-        self.open_picture(&mut writer, prepared, None, shots[0]);
+        self.open_picture(&mut writer, prepared, None, shots[0])?;
         let sounds: Vec<_> = prepared.sounds.iter().flatten().collect();
         for sound in &sounds {
-            match self.piece {
-                Some(piece) => writer.open(&piece.of(0.0).input(), sound),
-                None => writer.open(&PLAIN, sound),
-            };
+            self.open_made(&mut writer, sound);
         }
         let command = &mut writer.command;
         for input in 0..=sounds.len() {
@@ -927,7 +942,7 @@ impl Making<'_> {
         prepared: &Prepared,
         drawing: Option<&Drawing<'_>>,
         shot: Shot<'_>,
-    ) -> (u32, u32) {
+    ) -> Result<(u32, u32)> {
         let index = self.source().picture.index;
         let Some(pictures) = &prepared.pictures else {
             let input = match (self.piece, drawing, shot.run) {
@@ -939,18 +954,39 @@ impl Making<'_> {
                 (None, Some(drawing), Some(_)) => self.open_shot(writer, drawing, shot),
                 (None, ..) => 0,
             };
-            return (input, index);
+            return Ok((input, index));
         };
         let mut options = Vec::new();
-        if pictures.is_list {
+        if pictures.list.is_some() {
             options.extend(["-f".to_owned(), "concat".to_owned()]);
         }
+        if let Some(turn) = self.written_turn().filter(|_| self.cut.is_some()) {
+            options.extend(["-display_rotation:0".to_owned(), turn.to_string()]);
+        }
+        let mut path = Cow::Borrowed(&pictures.path);
         if let Some(piece) = self.piece {
-            options.extend(piece.of(pictures.begins).input());
+            let mut copied = piece.of(pictures.begins);
+            if let Some(files) = &pictures.list {
+                let (files, begins) = files.since(copied.from);
+                copied.from -= begins;
+                let list = format!("pictures-{:.6}.ffconcat", piece.stretch.start);
+                path = Cow::Owned(pictures.path.with_file_name(list));
+                files.write(&path)?;
+            }
+            options.extend(copied.input());
         } else if pictures.begins > 0.0 {
             options.extend(["-itsoffset".to_owned(), format!("{:.6}", pictures.begins)]);
         }
-        (writer.open(&options, &pictures.path), 0)
+        Ok((writer.open(&options, &path), 0))
+    }
+
+    fn open_made(&self, writer: &mut Writer, sound: &MadeSound) -> u32 {
+        let MadeSound { path, begins } = sound;
+        match self.piece {
+            Some(piece) => writer.open(&piece.of(*begins).input(), path),
+            None if *begins > 0.0 => writer.open(&["-itsoffset", &format!("{begins:.6}")], path),
+            None => writer.open(&PLAIN, path),
+        }
     }
 
     /// The input with the sounds that go into the file as they are, or are only
@@ -997,8 +1033,16 @@ impl Making<'_> {
                     // standard.
                     command.args(["-strict", "unofficial"]);
                 }
+                if self.cut.is_some() {
+                    self.mark(command, 'v', 0, picture.index);
+                }
+                // `hvc1` promises that nothing about the picture changes on the
+                // way, as it does where an encoded part meets a copied one.
+                let is_mixed = self.cut.is_some_and(|cut| cut.encoded_seconds() > 0.0);
                 (picture.codec == "hevc").then_some(if picture.is_only_dolby_vision {
                     "dvh1"
+                } else if is_mixed {
+                    "hev1"
                 } else {
                     "hvc1"
                 })
@@ -1020,7 +1064,7 @@ impl Making<'_> {
         if !filters.is_empty() {
             command.args(["-bsf:v:0", &filters.join(",")]);
         }
-        if self.piece.is_some() || self.streams.picture != Picture::Kept {
+        if self.piece.is_some() || self.cut.is_some() || self.streams.picture != Picture::Kept {
             self.forget_measures(command, 'v', 0, picture.index);
         }
         Ok(hevc_name)

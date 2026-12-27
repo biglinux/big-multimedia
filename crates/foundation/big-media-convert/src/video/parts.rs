@@ -249,7 +249,7 @@ impl Piece {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) struct Copied {
     /// Where FFmpeg starts reading.
-    from: f64,
+    pub(super) from: f64,
     /// When what is there comes in the piece.
     moved: f64,
     lasts: f64,

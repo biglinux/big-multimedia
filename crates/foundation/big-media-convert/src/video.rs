@@ -11,6 +11,7 @@ mod command;
 mod cover;
 mod estimate;
 mod film;
+mod kept;
 mod limit;
 mod look;
 pub mod names;
@@ -525,6 +526,9 @@ pub enum Loss {
     Transparency,
     /// Levels of each color past 256, which an effect does not know.
     FineShades,
+    /// The picture as it was, which was to stay so but cannot be cut without
+    /// encoding it again.
+    PictureAsItWas,
     /// Pictures after the first, and tracks FFmpeg cannot read.
     OtherTracks,
     /// All of the sound, which the job leaves out.
@@ -568,6 +572,9 @@ impl Loss {
             }
             Self::Transparency => i18n("What was transparent is not any more."),
             Self::FineShades => i18n("Some fine shades of color are gone."),
+            Self::PictureAsItWas => {
+                i18n("The picture was encoded again: it cannot be cut as it is.")
+            }
             Self::OtherTracks => i18n("Other pictures or tracks of the video are not in it."),
             Self::Sound => i18n("There is no sound."),
             Self::SoundAsItWas(_) => i18n("A sound track was encoded again."),

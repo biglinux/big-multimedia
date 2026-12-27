@@ -3,7 +3,6 @@
 //! Every piece starts at zero and is decoded the same time ahead of being
 //! shown, so the pieces follow each other without a time changed.
 
-use std::fmt::Write as _;
 use std::fs::File;
 use std::os::unix::fs::FileExt as _;
 use std::path::{Path, PathBuf};
@@ -14,31 +13,22 @@ use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 use serde_json::Value;
 
 use super::look::INTERLEAVING;
-use super::{Codec, Copied, Encoded, Source, Span, Stretch, Track, VideoCut, open};
+use super::{
+    Codec, Copied, Encoded, Pieces, SoundPieces, Source, Span, Stretch, Track, VideoCut, open,
+    parameters,
+};
 use crate::error::{Error, Result};
 use crate::media::{ffprobe, number};
 use crate::process::{Cancel, Printed, level, run};
 use crate::render::{PROGRESS, advanced, ffmpeg};
+use crate::sequence::Sequence;
 
 /// How much longer a second takes to encode than to copy, for the progress.
 pub(super) const ENCODING_WEIGHT: f64 = 20.0;
 /// Close to the source to the eye.
 const QUALITY: &str = "16";
-
-/// A list of pieces for FFmpeg's `concat` demuxer.
-#[derive(Default)]
-pub(super) struct List {
-    text: String,
-    pieces: Vec<PathBuf>,
-}
-
-impl List {
-    /// Add `name`, which the output shows for `seconds`.
-    fn add(&mut self, folder: &Path, name: &str, seconds: f64) {
-        let _ = writeln!(self.text, "file '{name}'\nduration {seconds:.6}");
-        self.pieces.push(folder.join(name));
-    }
-}
+/// Seconds decoded on either side of a joint.
+const BESIDE_JOINT: f64 = 0.5;
 
 /// A [`VideoCut::save`] on its way.
 pub(super) struct Saving<'a> {
@@ -48,7 +38,7 @@ pub(super) struct Saving<'a> {
     pub(super) folder: &'a Path,
     pub(super) work: f64,
     pub(super) done: f64,
-    pub(super) pictures: List,
+    pub(super) pictures: Sequence,
     /// Seconds of the output where two pieces meet.
     pub(super) joints: Vec<f64>,
 }
@@ -101,11 +91,20 @@ impl Saving<'_> {
                 if shown > 0.0 {
                     self.joints.push(shown);
                 }
-                self.pictures.add(self.folder, &name, seconds);
+                self.pictures.add(name, seconds);
                 shown += seconds;
             }
         }
+        let pieces: Vec<_> = self.written().collect();
+        if cut.source.codec == Codec::H264 && pieces.len() > 1 && !parameters::share(&pieces)? {
+            return Err(cannot_join(b"no parameter sets"));
+        }
         Ok(())
+    }
+
+    /// The files with the pieces of the picture.
+    fn written(&self) -> impl Iterator<Item = PathBuf> {
+        self.pictures.names().map(|name| self.folder.join(name))
     }
 
     /// Copy the frames and the sounds of `stretch`, read from the source once.
@@ -134,6 +133,9 @@ impl Saving<'_> {
         let mut has_output = false;
         let mut piece = |track: &Track, span: Span, before: &str, decoded: &str, name: &str| {
             let Span { from, to } = span;
+            if track.index == picture.index {
+                command.args(cut.source.codec.name());
+            }
             command
                 .args(["-map", &format!("0:{}", track.index), "-c", "copy"])
                 .args(["-copyinkf", "-copypriorss", "1", "-map_metadata", "-1"])
@@ -210,21 +212,17 @@ impl Saving<'_> {
         self.expect(frames, &self.folder.join(name))
     }
 
-    /// Join the pieces into `output`, described as the source is.
-    pub(super) fn join(&mut self, output: &Path) -> Result<()> {
+    /// Write FFmpeg's list `name` of `files`.
+    fn list(&self, name: &str, files: &Sequence) -> Result<PathBuf> {
+        let path = self.folder.join(format!("{name}.ffconcat"));
+        files.write(&path)?;
+        Ok(path)
+    }
+
+    /// Write FFmpeg's lists of the pieces.
+    pub(super) fn lists(&self) -> Result<Pieces> {
         let cut = self.cut;
-        let mut command = ffmpeg()?;
-        let list = |command: &mut Command, name: &str, text: &str| -> Result<()> {
-            let text = format!("ffconcat version 1.0\n{text}");
-            std::fs::write(self.folder.join(name), text)?;
-            command
-                .args(["-f", "concat", "-safe", "1"])
-                .args(LOCAL_INPUT_PROTOCOLS)
-                .args(["-i", name]);
-            Ok(())
-        };
-        list(&mut command, "picture.ffconcat", &self.pictures.text)?;
-        let mut streams = vec![cut.source.picture.index];
+        let mut sounds = Vec::new();
         for (sound, track) in cut.source.sounds.iter().enumerate() {
             let copied: Vec<_> = cut
                 .stretches
@@ -232,23 +230,48 @@ impl Saving<'_> {
                 .enumerate()
                 .filter_map(|(number, one)| Some((number, (*one.sounds.get(sound)?)?)))
                 .collect();
-            let Some((_, (_, begins))) = copied.first() else {
+            let Some(&(_, (_, begins))) = copied.first() else {
                 continue;
             };
-            let mut text = String::new();
+            let mut files = Sequence::default();
             for (place, &(number, (span, from))) in copied.iter().enumerate() {
                 let own = track.base.seconds(span.to - span.from);
                 let next = copied.get(place + 1).map(|(_, (_, next))| next - from);
-                let _ = writeln!(
-                    text,
-                    "file '{}'\nduration {:.6}",
-                    sound_piece(sound, number),
-                    next.unwrap_or(own)
-                );
+                files.add(sound_piece(sound, number), next.unwrap_or(own));
             }
-            command.args(["-itsoffset", &format!("{begins:.6}")]);
-            list(&mut command, &format!("sound-{sound}.ffconcat"), &text)?;
-            streams.push(track.index);
+            sounds.push(SoundPieces {
+                stream: track.index,
+                list: self.list(&format!("pieces-{sound}"), &files)?,
+                begins,
+            });
+        }
+        Ok(Pieces {
+            picture: self.list("picture", &self.pictures)?,
+            pictures: self.pictures.clone(),
+            sounds,
+        })
+    }
+
+    /// Join the pieces into `output`, described as the source is.
+    pub(super) fn join(&mut self, output: &Path) -> Result<()> {
+        let cut = self.cut;
+        let Pieces {
+            picture, sounds, ..
+        } = self.lists()?;
+        let mut command = ffmpeg()?;
+        let open = |command: &mut Command, list: &Path| {
+            command
+                .args(["-f", "concat", "-safe", "1"])
+                .args(LOCAL_INPUT_PROTOCOLS)
+                .arg("-i")
+                .arg(list);
+        };
+        open(&mut command, &picture);
+        let mut streams = vec![cut.source.picture.index];
+        for sound in &sounds {
+            command.args(["-itsoffset", &format!("{:.6}", sound.begins)]);
+            open(&mut command, &sound.list);
+            streams.push(sound.stream);
         }
         let source = streams.len();
         command
@@ -261,6 +284,9 @@ impl Saving<'_> {
                 .args(["-map", &format!("{place}:0")])
                 .arg(format!("-map_metadata:s:{place}"))
                 .arg(format!("{source}:s:{index}"));
+        }
+        if matches!(cut.source.extension, "mp4" | "mov") {
+            command.args(cut.source.codec.name());
         }
         command
             .args(["-c", "copy", "-strict", "-2"])
@@ -293,24 +319,44 @@ impl Saving<'_> {
     /// meet.
     pub(super) fn check(&self, output: &Path) -> Result<()> {
         let mut frames = 0;
-        for piece in &self.pictures.pieces {
-            frames += self.frames(piece)?;
+        for piece in self.written() {
+            frames += self.frames(&piece)?;
         }
         self.expect(frames, output)?;
         for joint in &self.joints {
-            let mut command = ffmpeg()?;
-            command
-                .args(["-ss", &format!("{:.6}", (joint - 0.5).max(0.0)), "-t", "1"])
-                .args(LOCAL_INPUT_PROTOCOLS)
-                .arg("-i")
-                .arg(output)
-                .args(["-map", "0:v:0", "-f", "null"])
-                .args(PROGRESS)
-                .arg("-");
-            let printed = run(self.cancel, vec![command], advanced(|_, _| {}))?;
-            if printed.has_errors {
-                return Err(cannot_join(&printed.text));
-            }
+            self.decode(&[], output, (joint - BESIDE_JOINT).max(0.0))?;
+        }
+        Ok(())
+    }
+
+    /// Refuse the pieces unless they decode where they meet.
+    pub(super) fn check_joints(&self) -> Result<()> {
+        for joint in &self.joints {
+            let from = (joint - BESIDE_JOINT).max(0.0);
+            let (files, begins) = self.pictures.since(from);
+            let list = self.list("joint", &files)?;
+            self.decode(&["-f", "concat"], &list, from - begins)?;
+        }
+        Ok(())
+    }
+
+    /// Refuse the file at `path`, opened with `options`, unless it decodes around
+    /// the joint that comes soon after `from`.
+    fn decode(&self, options: &[&str], path: &Path, from: f64) -> Result<()> {
+        let mut command = ffmpeg()?;
+        command
+            .args(options)
+            .args(["-ss", &format!("{from:.6}")])
+            .args(["-t", &format!("{:.6}", 2.0 * BESIDE_JOINT)])
+            .args(LOCAL_INPUT_PROTOCOLS)
+            .arg("-i")
+            .arg(path)
+            .args(["-map", "0:v:0", "-f", "null"])
+            .args(PROGRESS)
+            .arg("-");
+        let printed = run(self.cancel, vec![command], advanced(|_, _| {}))?;
+        if printed.has_errors {
+            return Err(cannot_join(&printed.text));
         }
         Ok(())
     }

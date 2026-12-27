@@ -261,9 +261,6 @@ impl Asked {
             Picture::Encoded(encoding(settings, codec, format, &mut notes)?)
         };
         let cuts = settings.read("segments", segments)?.unwrap_or_default();
-        if is_copied && !cuts.is_empty() {
-            return Err("segments need a picture that is encoded, without force_copy_video".into());
-        }
         if settings.is_on("keep_timecode")? && format != VideoFormat::Mov {
             return Err("keep_timecode needs output_format=mov".to_owned());
         }
@@ -271,7 +268,7 @@ impl Asked {
         let sound = sound(
             settings,
             format,
-            effects != Effects::NONE || !cuts.is_empty(),
+            effects != Effects::NONE || !(cuts.is_empty() || is_copied),
         )?;
         let subtitles = if settings.is_on("only_extract_subtitles")? {
             Subtitles::Alone
@@ -913,7 +910,6 @@ mod tests {
                 ("audio_handling", "reencode"),
                 ("output_format", "mov"),
             ],
-            &[("segments", "1+2"), ("force_copy_video", "1")],
             &[("keep_timecode", "1")],
             &[("preset_file", "/dev/null")],
         ] {
@@ -1067,6 +1063,8 @@ mod tests {
             (Picture::Kept, VideoFormat::Mp4)
         );
         assert_eq!(made.subtitles, Subtitles::None);
+        let made = output(&[&own[..], &[("segments", "1+2,4+1")]].concat());
+        assert_eq!((made.picture, made.sound), (Picture::Kept, Sound::Kept));
 
         let resolved = [
             ("preset_file", preset),

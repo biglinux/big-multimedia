@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 20:03-0300\n"
+"POT-Creation-Date: 2026-12-27 20:57-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3364,7 +3364,7 @@ msgid "Open in the Editor"
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
-msgid "Fast Copy keeps the picture as it is. It only turns."
+msgid "Fast Copy keeps the picture as it is. It can only be turned or cut."
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
@@ -4251,6 +4251,10 @@ msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
 msgid "Without sound"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "This picture cannot be cut without encoding it again"
 msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
@@ -9365,6 +9369,10 @@ msgid "Some fine shades of color are gone."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video.rs
+msgid "The picture was encoded again: it cannot be cut as it is."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
 msgid "Other pictures or tracks of the video are not in it."
 msgstr ""
 
@@ -9570,13 +9578,8 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/streams.rs
 msgid ""
-"A picture that stays as it is cannot be cut here. Choose a picture format."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/video/streams.rs
-msgid ""
-"A picture that stays as it is can only be turned. Choose a picture format to "
-"change it."
+"A picture that stays as it is can only be turned or cut. Choose a picture "
+"format to change it."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/streams.rs

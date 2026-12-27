@@ -112,7 +112,7 @@ impl VideoFormat {
         known.contains(&codec)
     }
 
-    fn keeps_sound(self, codec: &str) -> bool {
+    pub(super) fn keeps_sound(self, codec: &str) -> bool {
         // The byte order of a disc, which only its own files have.
         let is_disc_pcm = matches!(codec, "pcm_bluray" | "pcm_dvd");
         match self {
@@ -318,12 +318,6 @@ impl VideoSource {
         let is_changed = is_cut || entry.changes_sound() || output.options.changes_sound();
         let picture = self.picture_on(way, entry);
         let mut losses = self.picture_losses(entry, picture, format)?;
-        if is_cut && picture == Picture::Kept {
-            return Err(Error::new(i18n(
-                "A picture that stays as it is cannot be cut here. Choose a picture format.",
-            )));
-        }
-
         let mut sounds = Vec::new();
         for track in self.sounds() {
             if entry.clip.left_out.contains(&track.stream) && output.sound != Sound::None {
@@ -340,9 +334,12 @@ impl VideoSource {
                 }
                 Sound::Encoded(_) => return Err(unheld_sound()),
                 Sound::Kept if !is_changed && format.keeps_sound(&track.codec) => SoundAs::Copy,
+                Sound::Kept if entry.cuts_kept_sound(&track.codec) => SoundAs::Copy,
                 Sound::Kept => {
                     let sound = format.changed_sound(&track.codec);
-                    if !is_changed && matches!(sound, SoundAs::Encoded(_)) {
+                    if (!is_changed || entry.cuts_kept_picture())
+                        && matches!(sound, SoundAs::Encoded(_))
+                    {
                         losses.insert(Loss::SoundAsItWas(track.stream));
                     }
                     sound
@@ -437,7 +434,7 @@ impl VideoSource {
                 || !entry.clip.overlays.is_empty()
             {
                 return Err(Error::new(i18n(
-                    "A picture that stays as it is can only be turned. Choose a picture format to change it.",
+                    "A picture that stays as it is can only be turned or cut. Choose a picture format to change it.",
                 )));
             }
             if !format.keeps_picture(&self.picture.codec) {

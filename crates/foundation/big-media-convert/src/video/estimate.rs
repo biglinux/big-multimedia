@@ -64,7 +64,7 @@ fn estimate(
 ) -> Result<Estimate> {
     cancel.check()?;
     let mut sources = open(entry, None, cancel)?;
-    let entry = &*sources[0].with_options(entry)?;
+    let entry = &*sources[0].settled(entry)?;
     if entry.output.subtitles == Subtitles::Alone {
         return Err(Error::new(i18n("Only the subtitles are extracted")));
     }
@@ -76,7 +76,7 @@ fn estimate(
     let folder = tempfile::tempdir()?;
     let ways = cards.ways(entry, &sources[0], originals, cancel)?;
     let (files, _) = on_the_best(ways, |card| {
-        for_each_file(entry, &clips, card, cancel, tell, |making, way| {
+        for_each_file(entry, &clips, None, card, cancel, tell, |making, way| {
             making.estimate(way, folder.path())
         })
     })?;
@@ -108,7 +108,8 @@ impl Making<'_> {
             files_with_detail: None,
         };
         let Picture::Encoded(asked) = self.streams.picture else {
-            let bytes = self.source().copied_bytes(self.streams).unwrap_or(0);
+            let bytes = self.source().copied_bytes(self.streams, self.seconds());
+            let bytes = bytes.unwrap_or(0);
             return Ok(Some(whole(bytes as f64, 0.0, None)));
         };
         let size = |encoding| self.source().new_picture(self.entry, encoding);

@@ -208,6 +208,11 @@ fn exact_parts_of_open_groups() {
 /// A decoder that keeps to the standard starts over only where the splice is
 /// marked, though FFmpeg's shows the frames either way.
 #[test]
+fn exact_parts_of_hevc_named_as_phones_do() {
+    assert_exact("source.mov", &[&HEVC[..], &["-tag:v", "hvc1"]].concat());
+}
+
+#[test]
 fn a_splice_into_an_open_group_is_marked() {
     let folder = tempfile::tempdir().unwrap();
     let source = video(folder.path(), "open.mp4", 12, &HEVC);

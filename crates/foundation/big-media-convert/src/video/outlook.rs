@@ -58,7 +58,7 @@ impl VideoEntry {
             return Err(invalid());
         }
         let source = sources[0].borrow();
-        let entry = &*source.with_options(self)?;
+        let entry = &*source.settled(self)?;
         let clips = &shown(entry, sources, &[])?;
         let parts = &clips[0].parts;
         let is_known = |shown: &Shown<'_>| {
@@ -92,9 +92,9 @@ impl VideoEntry {
             subtitle_files: streams.beside.len(),
             bytes: match picture {
                 Some(_) => None,
-                None => source.copied_bytes(&streams),
+                None => source.copied_bytes(&streams, clips[0].seconds()),
             },
-            losses: streams.losses,
+            losses: self.all_lost(picture.is_some(), streams.losses),
             picture,
         })
     }
@@ -129,6 +129,7 @@ impl VideoSource {
         self.is_in(output.format)
             && output.options.is_empty()
             && streams.picture == Picture::Kept
+            && entry.clip.cuts.is_empty()
             && entry.clip.turn == Turn::None
             && output.sound == Sound::Kept
             && streams.sounds.len() == self.sounds().len()
@@ -148,15 +149,16 @@ impl VideoSource {
             && extension(&self.path).as_deref() == Some(format.extension())
     }
 
-    /// About the size of a file with the picture as it is and `streams`.
-    pub(super) fn copied_bytes(&self, streams: &Streams<'_>) -> Option<u64> {
+    /// About the size of a file that has `streams`, the picture as it is, for
+    /// `kept` seconds.
+    pub(super) fn copied_bytes(&self, streams: &Streams<'_>, kept: f64) -> Option<u64> {
         let own = self
             .sounds()
             .into_iter()
             .map(|track| (track, SoundAs::Copy));
         let own: Vec<_> = own.collect();
         let bits = self.sound_bits(&streams.sounds) - self.sound_bits(&own);
-        let more = bits * self.seconds()? / 8.0;
-        Some((self.bytes() as f64 + more).max(0.0) as u64)
+        let own_bits = self.bytes() as f64 * 8.0 / self.seconds()?;
+        Some(((own_bits + bits) * kept / 8.0).max(0.0) as u64)
     }
 }

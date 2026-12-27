@@ -6,6 +6,7 @@
 //! so a frame is chosen by its exact time stamp and never by a rounded second.
 
 mod look;
+mod parameters;
 mod save;
 
 use std::collections::BTreeSet;
@@ -20,11 +21,12 @@ use big_media_engines::media_files::extension;
 use serde_json::Value;
 
 use self::look::Look;
-use self::save::{ENCODING_WEIGHT, List, Saving};
+use self::save::{ENCODING_WEIGHT, Saving};
 use crate::error::{Error, Result};
 use crate::media::{Cut, END_TOLERANCE, Identity, check_is_file, ffprobe, number, seconds};
 use crate::output::publish;
 use crate::process::Cancel;
+use crate::sequence::Sequence;
 
 /// Where the parts of a video begin and end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -71,6 +73,38 @@ pub struct VideoCut {
     left_out: BTreeSet<LeftOut>,
 }
 
+/// Which tracks of a source its pieces hold.
+#[derive(Clone, Copy)]
+enum Taken<'a> {
+    All,
+    /// The picture and the sounds of these streams.
+    Picture(&'a [u32]),
+}
+
+impl Taken<'_> {
+    fn has(self, sound: Option<u32>) -> bool {
+        match self {
+            Self::All => true,
+            Self::Picture(sounds) => sound.is_some_and(|sound| sounds.contains(&sound)),
+        }
+    }
+}
+
+/// The pieces of a cut, not yet joined, as FFmpeg's lists of them.
+pub(crate) struct Pieces {
+    pub(crate) picture: PathBuf,
+    pub(crate) pictures: Sequence,
+    pub(crate) sounds: Vec<SoundPieces>,
+}
+
+/// The pieces of the sound at `stream` of the source, heard from the second
+/// `begins`.
+pub(crate) struct SoundPieces {
+    pub(crate) stream: u32,
+    pub(crate) list: PathBuf,
+    pub(crate) begins: f64,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct TimeBase {
     numerator: i64,
@@ -108,6 +142,15 @@ impl Codec {
             Self::H264 => "h264_mp4toannexb,",
             Self::Hevc => "hevc_mp4toannexb,",
             Self::Other => "",
+        }
+    }
+
+    /// Keeps those parameter sets in an MP4 or MOV file. Under the name `hvc1`,
+    /// which phones give HEVC, FFmpeg takes them out of the picture.
+    fn name(self) -> &'static [&'static str] {
+        match self {
+            Self::Hevc => &["-tag:v", "hev1"],
+            Self::H264 | Self::Other => &[],
         }
     }
 
@@ -252,9 +295,30 @@ pub fn plan_video_cut(
             "Every segment must have a finite end time after its start.",
         )));
     }
+    plan(path, kept, ends, Taken::All, cancel)
+}
+
+/// Look into keeping the picture and the `sounds` of `kept`, valid parts of the
+/// video at `path` in any order, at the frames chosen.
+pub(crate) fn plan_picture_cut(
+    path: &Path,
+    kept: &[Cut],
+    sounds: &[u32],
+    cancel: &Cancel,
+) -> Result<std::result::Result<VideoCut, Obstacle>> {
+    plan(path, kept, Ends::Exact, Taken::Picture(sounds), cancel)
+}
+
+fn plan(
+    path: &Path,
+    kept: &[Cut],
+    ends: Ends,
+    taken: Taken<'_>,
+    cancel: &Cancel,
+) -> Result<std::result::Result<VideoCut, Obstacle>> {
     let identity = Identity::of(path)?;
     let report = ffprobe(path, &[], cancel)?;
-    let (source, left_out) = match Source::read(path, &report, ends) {
+    let (source, left_out) = match Source::read(path, &report, ends, taken) {
         Ok(read) => read,
         Err(obstacle) => return Ok(Err(obstacle)),
     };
@@ -371,7 +435,12 @@ fn heard_in(
 }
 
 impl Source {
-    fn read(path: &Path, report: &Value, ends: Ends) -> Found<(Self, BTreeSet<LeftOut>)> {
+    fn read(
+        path: &Path,
+        report: &Value,
+        ends: Ends,
+        taken: Taken<'_>,
+    ) -> Found<(Self, BTreeSet<LeftOut>)> {
         let text = |stream: &Value, key: &str| {
             let text = stream.get(key).and_then(Value::as_str);
             text.unwrap_or_default().to_owned()
@@ -392,7 +461,7 @@ impl Source {
                 "video" if !is_image && picture.is_none() => {
                     picture = Some((stream, track.ok_or(Obstacle::Picture)?));
                 }
-                "audio" => {
+                "audio" if taken.has(number(stream, "index")) => {
                     if !is_copied_sound(&text(stream, "codec_name")) {
                         return Err(Obstacle::Sound);
                     }
@@ -451,7 +520,7 @@ impl Source {
 
 /// Whether each packet of the codec decodes by itself, or settles within the
 /// next one.
-fn is_copied_sound(codec: &str) -> bool {
+pub(crate) fn is_copied_sound(codec: &str) -> bool {
     matches!(
         codec,
         "aac" | "ac3" | "eac3" | "opus" | "flac" | "alac" | "mp2" | "pcm_s16le" | "pcm_s24le"
@@ -515,6 +584,56 @@ impl VideoCut {
         self.source.extension
     }
 
+    /// The part at `place` alone.
+    pub(crate) fn only(&self, place: usize) -> Self {
+        let parts = self.parts();
+        let before: f64 = parts[..place].iter().map(|part| part.seconds()).sum();
+        let mut stretch = self.stretches[place].clone();
+        for (_, begins) in stretch.sounds.iter_mut().flatten() {
+            *begins = (*begins - before).max(0.0);
+        }
+        Self {
+            stretches: vec![stretch],
+            ..self.clone()
+        }
+    }
+
+    /// Write the pieces to files in `folder`. `report` gets the fraction done.
+    pub(crate) fn write_pieces(
+        &self,
+        folder: &Path,
+        cancel: &Cancel,
+        report: &dyn Fn(f64),
+    ) -> Result<Pieces> {
+        let mut saving = self.saving(folder, 1.0, cancel, report);
+        saving.pieces()?;
+        let pieces = saving.lists()?;
+        saving.check_joints()?;
+        report(1.0);
+        Ok(pieces)
+    }
+
+    /// Work in `folder` that copies the parts `copies` times.
+    fn saving<'a>(
+        &'a self,
+        folder: &'a Path,
+        copies: f64,
+        cancel: &'a Cancel,
+        report: &'a dyn Fn(f64),
+    ) -> Saving<'a> {
+        let copied: f64 = self.parts().iter().map(|part| part.seconds()).sum();
+        Saving {
+            cut: self,
+            cancel,
+            report,
+            folder,
+            work: copies * copied + self.encoded_seconds() * ENCODING_WEIGHT,
+            done: 0.0,
+            pictures: Sequence::default(),
+            joints: Vec::new(),
+        }
+    }
+
     fn lasts(&self, span: Span) -> f64 {
         self.source.picture.base.seconds(span.to - span.from)
     }
@@ -533,19 +652,8 @@ impl VideoCut {
         let folder = tempfile::Builder::new()
             .prefix(&staging_prefix())
             .tempdir_in(wanted.parent().unwrap_or(Path::new("/")))?;
-        let copied: f64 = self.parts().iter().map(|part| part.seconds()).sum();
-        let encoded = self.encoded_seconds() * ENCODING_WEIGHT;
-        let mut saving = Saving {
-            cut: self,
-            cancel,
-            report,
-            folder: folder.path(),
-            // Copied once into pieces and once into the file.
-            work: 2.0 * copied + encoded,
-            done: 0.0,
-            pictures: List::default(),
-            joints: Vec::new(),
-        };
+        // Into pieces and then into the file.
+        let mut saving = self.saving(folder.path(), 2.0, cancel, report);
         saving.pieces()?;
         saving.join(staged.path())?;
         saving.check(staged.path())?;

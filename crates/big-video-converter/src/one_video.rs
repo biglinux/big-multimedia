@@ -327,7 +327,8 @@ impl Parts {
         }
         self.mirror.set_sensitive(is_encoded);
         let copied = has_picture && !is_encoded;
-        let copied = copied.then(|| i18n("Fast Copy keeps the picture as it is. It only turns."));
+        let copied = copied
+            .then(|| i18n("Fast Copy keeps the picture as it is. It can only be turned or cut."));
         self.group.set_description(copied.as_deref());
 
         let own = &state.own;

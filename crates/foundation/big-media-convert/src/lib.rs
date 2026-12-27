@@ -25,6 +25,7 @@ mod pauses;
 mod peaks;
 mod process;
 mod render;
+mod sequence;
 mod video;
 mod video_cut;
 

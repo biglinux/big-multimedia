@@ -26,6 +26,8 @@ use serde_json::Value;
 mod cover;
 #[path = "video/joined.rs"]
 mod joined;
+#[path = "video/kept.rs"]
+mod kept;
 #[path = "video/music.rs"]
 mod music;
 #[path = "video/overlay.rs"]
@@ -1802,9 +1804,9 @@ fn a_cut_that_cannot_be_made_is_refused() {
     for (picture, marked, used_for, because) in [
         (
             Picture::Kept,
-            cut(0.2, 0.6),
+            cut(0.2, 1.6),
             CutUse::Together,
-            "cannot be cut",
+            "beyond the end",
         ),
         (h264, cut(0.2, 1.6), CutUse::Together, "beyond the end"),
         (h264, cut(0.6, 0.2), CutUse::Together, "after its start"),

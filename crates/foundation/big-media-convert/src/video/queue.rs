@@ -1,6 +1,6 @@
 //! The videos of a job, one after another: an encoder uses every core.
 
-use std::borrow::Borrow;
+use std::borrow::{Borrow, Cow};
 use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::io;
@@ -32,6 +32,7 @@ use crate::news::{News, Step};
 use crate::originals::{Read, remove_original, remove_originals, sources};
 use crate::output::{Placed, name_beside, with_addition};
 use crate::process::{Cancel, Tell, beside};
+use crate::video_cut::VideoCut;
 
 /// Clips looked into at a time, which waits more than it works.
 const OPENED_AT_ONCE: usize = 8;
@@ -257,18 +258,17 @@ fn convert(
     cancel: &Cancel,
     tell: Tell<'_>,
 ) -> Result<ConvertedVideo> {
-    let mut sources = open(entry, opened, cancel)?;
-    let entry = &*sources[0].with_options(entry)?;
+    let asked = entry;
+    let mut sources = open(asked, opened, cancel)?;
+    let entry = sources[0].settled(asked)?;
     if entry.output.subtitles == Subtitles::Alone {
-        return only_subtitles(entry, &sources, cancel, tell);
+        return only_subtitles(&entry, &sources, cancel, tell);
     }
     if entry.output.limit.is_some() || entry.film.is_some() {
         for source in &mut sources {
             source.measure(cancel)?;
         }
     }
-    let over = overlay::open(entry, cancel)?;
-    let clips = shown(entry, &sources, &over)?;
     let furthest = Mutex::new(0.0);
     let tell = |mut step: Step<'_>| {
         if let Step::Reached { fraction, .. } = &mut step {
@@ -279,13 +279,28 @@ fn convert(
         }
         tell(step);
     };
-    let ways = cards.ways(entry, &sources[0], originals, cancel)?;
-    let (made, encoded_by) = on_the_best(ways, |card| make(entry, &clips, card, cancel, &tell))?;
+    let (mut entry, cut) = sources[0].cut_kept(entry, cancel)?;
+    let mut make = |entry: &VideoEntry, cut: Option<&VideoCut>| {
+        make_at_best(entry, &sources, cut, originals, cards, cancel, &tell)
+    };
+    let made = match &cut {
+        Some(cut) => match make(&entry, Some(cut)) {
+            Err(error) if !is_lasting(&error) => {
+                log::warn!("the parts of the picture cannot be joined: {error:?}");
+                entry = Cow::Owned(entry.into_owned().encoded_again());
+                make(&entry, None)
+            }
+            made => made,
+        },
+        None => make(&entry, None),
+    };
+    let (made, encoded_by) = made?;
     let Made {
         written,
         losses,
         is_encoded,
     } = made;
+    let losses = asked.all_lost(is_encoded, losses);
     sources.iter().try_for_each(check_unchanged)?;
     let (outputs, is_durable) = publish(&written, &entry.clip.path, cancel)?;
     tell(Step::at(1.0));
@@ -294,7 +309,7 @@ fn convert(
         Some(i18n(
             "Part of the original may not have been read, so the original was kept.",
         ))
-    } else if !clips[0].parts.is_empty() || !losses.is_subset(&entry.accepted) {
+    } else if !entry.clip.cuts.is_empty() || !losses.is_subset(&entry.accepted) {
         Some(only_part())
     } else if entry.music.is_some() {
         Some(i18n(
@@ -488,11 +503,33 @@ fn is_lasting(error: &Error) -> bool {
     }
 }
 
+/// Make the files that `entry` becomes, on the best card for it or on the
+/// processor. `cut` is its picture, where that is copied in parts.
+fn make_at_best(
+    entry: &VideoEntry,
+    sources: &[VideoSource],
+    cut: Option<&VideoCut>,
+    originals: Originals,
+    cards: &mut Cards,
+    cancel: &Cancel,
+    tell: Tell<'_>,
+) -> Result<(Made, EncodedBy)> {
+    let over = overlay::open(entry, cancel)?;
+    let mut clips = shown(entry, sources, &over)?;
+    if let Some(cut) = cut {
+        // Sound and all else follow its frames.
+        clips[0].parts = cut.parts();
+    }
+    let ways = cards.ways(entry, &sources[0], originals, cancel)?;
+    on_the_best(ways, |card| make(entry, &clips, cut, card, cancel, tell))
+}
+
 /// Make the files that `clips` become, encoded on `card` or else on the
 /// processor.
 fn make(
     entry: &VideoEntry,
     clips: &[Shown<'_>],
+    cut: Option<&VideoCut>,
     card: Option<&Card>,
     cancel: &Cancel,
     tell: Tell<'_>,
@@ -502,7 +539,7 @@ fn make(
         losses: BTreeSet::new(),
         is_encoded: false,
     };
-    let files = for_each_file(entry, clips, card, cancel, tell, |making, way| {
+    let files = for_each_file(entry, clips, cut, card, cancel, tell, |making, way| {
         let written = making.run(way)?;
         Ok(written.map(|written| {
             let streams = making.streams;
@@ -521,10 +558,11 @@ fn make(
 }
 
 /// Do `work` for each file that `clips` become, one way after the other until it
-/// gives something.
+/// gives something. `cut` is their picture, where it is copied in parts.
 pub(super) fn for_each_file<Done>(
     entry: &VideoEntry,
     clips: &[Shown<'_>],
+    cut: Option<&VideoCut>,
     card: Option<&Card>,
     cancel: &Cancel,
     tell: Tell<'_>,
@@ -533,15 +571,21 @@ pub(super) fn for_each_file<Done>(
     let chain = entry.output.chain()?;
     let files = files_of(entry, clips, wanted_path(entry, &entry.output)?);
     let mut all = Vec::with_capacity(files.len());
-    let share = 1.0 / files.len() as f64;
+    let count = files.len();
+    let share = 1.0 / count as f64;
     for (number, (clips, wanted)) in files.into_iter().enumerate() {
         let begin = number as f64 * share;
+        let cut = cut.map(|cut| match count {
+            1 => Cow::Borrowed(cut),
+            _ => Cow::Owned(cut.only(number)),
+        });
         let mut done = None;
         for way in clips[0].source.ways(entry) {
             let streams = Streams::of(entry, &clips, way)?;
             let making = Making {
                 entry,
                 clips: &clips,
+                cut: cut.as_deref(),
                 piece: None,
                 chain: &chain,
                 streams: &streams,
