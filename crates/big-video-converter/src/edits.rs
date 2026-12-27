@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
-use big_media_convert::{Brightness, Clip, Crop, Cut, Look, Music, Turn, VideoSource};
+use big_media_convert::{Brightness, Clip, Cover, Crop, Cut, Look, Music, Turn, VideoSource};
 use big_media_data::i18n::ni18n;
 use gtk::gio;
 use serde::{Deserialize, Serialize};
@@ -182,6 +182,9 @@ pub struct Edits {
     /// The words over its picture; the last ones are above the others.
     #[serde(default)]
     pub titles: Vec<Title>,
+    /// What is hidden in its picture.
+    #[serde(default)]
+    pub covers: Vec<Cover>,
 }
 
 impl Edits {
@@ -197,6 +200,7 @@ impl Edits {
         equalizer: None,
         cuts: Vec::new(),
         titles: Vec::new(),
+        covers: Vec::new(),
     };
 
     /// Turn the picture a quarter more on screen, to the right or to the left.
@@ -223,6 +227,7 @@ impl Edits {
         clip.sound_delay = self.sound_delay;
         clip.volume = self.volume;
         clip.cuts.clone_from(&self.cuts);
+        clip.covers.clone_from(&self.covers);
     }
 }
 
@@ -242,12 +247,12 @@ pub(crate) fn quarter((turn, is_mirrored): (Turn, bool), is_right: bool) -> (Tur
 mod tests {
     use super::*;
 
-    /// Guards: persisted format: edits kept before there was a volume, or titles.
+    /// Guards: persisted format: edits kept before there was a volume, titles or covers.
     #[test]
     fn older_edits_are_read() {
         let mut kept = serde_json::to_value(Edits::NONE).expect("written");
         let fields = kept.as_object_mut().expect("fields");
-        for later in ["volume", "titles"] {
+        for later in ["volume", "titles", "covers"] {
             fields.remove(later).expect("a field");
         }
         let read: Edits = serde_json::from_value(kept).expect("read");

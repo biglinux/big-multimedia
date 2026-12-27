@@ -10,6 +10,8 @@ use gtk::gio;
 
 use super::Input;
 use super::bottom::Bottom;
+use super::cover_layer::CoverLayer;
+use super::covers::CoverAct;
 use super::crop_frame::CropFrame;
 use super::saving::Finish;
 use super::sides::Sides;
@@ -38,6 +40,7 @@ pub(super) struct Parts {
     pub(super) cover: gtk::Picture,
     /// What is beside a picture of another shape.
     pub(super) beside: Sides,
+    pub(super) covers: CoverLayer,
     pub(super) titles: TitleLayer,
     pub(super) crop_frame: CropFrame,
     /// Has the tools beside the picture, or over it where there is no room.
@@ -74,12 +77,17 @@ pub(super) fn build(
         .visible(false)
         .build();
     let beside = Sides::new();
+    let covers = CoverLayer::new({
+        let input = input.clone();
+        move |handled| _ = input.send(Input::Cover(CoverAct::Handle(handled)))
+    });
     let titles = TitleLayer::new({
         let input = input.clone();
         move |touched| _ = input.send(Input::Title(TitleAct::Touch(touched)))
     });
     layers.add_overlay(&cover);
     layers.add_overlay(&beside);
+    layers.add_overlay(&covers);
     layers.add_overlay(&titles);
     layers.add_overlay(&corners);
     layers.add_overlay(&crop_frame);
@@ -136,6 +144,7 @@ pub(super) fn build(
         picture,
         cover,
         beside,
+        covers,
         titles,
         crop_frame,
         split,
@@ -237,8 +246,8 @@ impl Header {
         }
     }
 
-    /// Where `root` is narrow the side goes over the picture, and what the
-    /// buttons say becomes short.
+    /// Where `root` is narrow what the buttons say becomes short, and at last
+    /// the side goes over the picture.
     /// The words of the `transport` go in two steps, last the ones of its middle.
     fn fold_with(
         &self,
@@ -259,8 +268,6 @@ impl Header {
         // The last one that applies is in force, alone.
         let folded = |width| {
             let narrow = under(width);
-            narrow.add_setter(split, "collapsed", Some(&true.to_value()));
-            narrow.add_setter(&self.tools, "visible", Some(&true.to_value()));
             narrow.add_setter(&self.undo_name, "visible", Some(&false.to_value()));
             narrow.add_setter(&self.finish.long, "visible", Some(&false.to_value()));
             narrow.add_setter(&self.finish.short, "visible", Some(&true.to_value()));
@@ -274,6 +281,10 @@ impl Header {
         for word in &transport.middle_words {
             least.add_setter(word, "visible", Some(&false.to_value()));
         }
+        // Side by side for as long as both fit: a crop, a title and what hides
+        // a part are dragged on the picture with their options in sight.
+        least.add_setter(split, "collapsed", Some(&true.to_value()));
+        least.add_setter(&self.tools, "visible", Some(&true.to_value()));
         least.add_setter(&transport.watch, "width-request", Some(&(-1).to_value()));
         least.add_setter(&self.home, "visible", Some(&false.to_value()));
         least.add_setter(&self.bar, "decoration-layout", Some(&":close".to_value()));

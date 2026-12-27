@@ -6,7 +6,7 @@ use gtk::glib;
 
 use super::Input;
 use super::crop::{Grip, Seen};
-use super::side::{boxed_list, column, heading, size_text};
+use super::side::{boxed_list, column, heading, size_text, undo_from_number};
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::edits::Rectangle;
 
@@ -76,6 +76,7 @@ impl CropPane {
         .map(|(title, grip)| {
             let row = spin_row::with_range(0.0, 0.0, 2.0);
             row.set_title(&title);
+            undo_from_number(&row, input);
             let input = input.clone();
             let chosen = row.connect_value_notify(move |row| {
                 let _ = input.send(Input::CropSide(grip, row.value() as i64));

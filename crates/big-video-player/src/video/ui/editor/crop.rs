@@ -1,5 +1,7 @@
 //! Where the picture is cut, in the picture as the person sees it. No GTK.
 
+use std::ops::Sub;
+
 use big_media_convert::{Crop, Turn};
 
 use crate::video::ui::video_shell::edits::{Frame, Rectangle, degrees_of, turned};
@@ -60,7 +62,7 @@ impl Seen {
         crop.map_or(self.whole(), |crop| {
             let sides = [crop.left, crop.top, crop.width, crop.height];
             let sides = turned(sides.map(i64::from), self.upright, self.degrees);
-            self.mirrored(sides)
+            self.mirrored(sides, self.size.0)
         })
     }
 
@@ -69,7 +71,7 @@ impl Seen {
         if shown == self.whole() {
             return None;
         }
-        let sides = turned(self.mirrored(shown), self.size, -self.degrees);
+        let sides = turned(self.mirrored(shown, self.size.0), self.size, -self.degrees);
         let [left, top, width, height] = sides.map(|side| u32::try_from(side).unwrap_or(0));
         Some(Crop {
             left,
@@ -79,9 +81,51 @@ impl Seen {
         })
     }
 
-    fn mirrored(&self, [left, top, across, down]: Rectangle) -> Rectangle {
+    /// Where `part` of the picture of the file is in what `crop` leaves of the
+    /// one that shows. Both are parts of the sides of those.
+    pub(super) fn part(&self, part: [f64; 4], crop: Option<Crop>) -> [f64; 4] {
+        let [left, top, across, down] = self.mirrored(turned(part, (1.0, 1.0), self.degrees), 1.0);
+        let [first, highest, all_across, all_down] = self.left(crop);
+        [
+            (left - first) / all_across,
+            (top - highest) / all_down,
+            across / all_across,
+            down / all_down,
+        ]
+    }
+
+    /// [`Self::part`] backwards.
+    pub(super) fn part_of_file(&self, part: [f64; 4], crop: Option<Crop>) -> [f64; 4] {
+        let [left, top, across, down] = part;
+        let [first, highest, all_across, all_down] = self.left(crop);
+        let shown = [
+            first + left * all_across,
+            highest + top * all_down,
+            across * all_across,
+            down * all_down,
+        ];
+        turned(self.mirrored(shown, 1.0), (1.0, 1.0), -self.degrees)
+    }
+
+    /// What `crop` leaves, in parts of the sides of the whole.
+    fn left(&self, crop: Option<Crop>) -> [f64; 4] {
+        let [left, top, across, down] = self.shown(crop).map(|side| side as f64);
+        let (all_across, all_down) = (self.size.0 as f64, self.size.1 as f64);
+        [
+            left / all_across,
+            top / all_down,
+            across / all_across,
+            down / all_down,
+        ]
+    }
+
+    fn mirrored<T: Copy + Sub<Output = T>>(
+        &self,
+        [left, top, across, down]: [T; 4],
+        width: T,
+    ) -> [T; 4] {
         if self.is_mirrored {
-            [self.size.0 - left - across, top, across, down]
+            [width - left - across, top, across, down]
         } else {
             [left, top, across, down]
         }
@@ -349,6 +393,33 @@ mod tests {
         let seen = Seen::new((1920, 1080, 90), 1.0, Turn::None, false);
         assert_eq!(seen.size, (1080, 1920));
         assert_eq!(seen.shown(Some(crop)), [100, 40, 600, 500]);
+    }
+
+    #[test]
+    fn a_part_shows_where_it_is_taken() {
+        let part = [0.125, 0.25, 0.5, 0.125];
+        for (turn, is_mirrored, expected) in [
+            (Turn::None, false, part),
+            (Turn::None, true, [0.375, 0.25, 0.5, 0.125]),
+            (Turn::Right, false, [0.625, 0.125, 0.125, 0.5]),
+            (Turn::Right, true, [0.25, 0.125, 0.125, 0.5]),
+            (Turn::Half, false, [0.375, 0.625, 0.5, 0.125]),
+            (Turn::Left, false, [0.25, 0.375, 0.125, 0.5]),
+        ] {
+            let seen = Seen::new(FRAME, 1.0, turn, is_mirrored);
+            assert_eq!(seen.part(part, None), expected, "{turn:?} {is_mirrored}");
+            assert_eq!(seen.part_of_file(expected, None), part);
+        }
+        let right_half = Crop {
+            left: 960,
+            top: 0,
+            width: 960,
+            height: 1080,
+        };
+        let seen = Seen::new(FRAME, 1.0, Turn::None, false);
+        let expected = [-0.75, 0.25, 1.0, 0.125];
+        assert_eq!(seen.part(part, Some(right_half)), expected);
+        assert_eq!(seen.part_of_file(expected, Some(right_half)), part);
     }
 
     #[test]

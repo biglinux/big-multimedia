@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 14:53-0300\n"
+"POT-Creation-Date: 2026-12-27 15:28-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3592,7 +3592,6 @@ msgstr[1] ""
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #: crates/big-video-player/src/video/ui/editor/saving.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Done"
@@ -3614,6 +3613,10 @@ msgstr "O novo tem uma música por cima do som"
 #: crates/big-video-converter/src/originals.rs
 msgid "The new one has a title over the picture"
 msgstr "O novo tem um título sobre a imagem"
+
+#: crates/big-video-converter/src/originals.rs
+msgid "The new one hides a part of the picture"
+msgstr "O novo esconde uma parte da imagem"
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
@@ -5772,6 +5775,96 @@ msgstr "Foto"
 msgid "Some Files Could Not Be Added"
 msgstr "Alguns arquivos não puderam ser adicionados"
 
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Cover or Blur"
+msgstr "Cobrir ou desfocar"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "Drag the box over what you want to hide"
+msgstr "Arraste a caixa sobre o que quer esconder"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "Cover It"
+msgstr "Cobrir"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "Blur It"
+msgstr "Desfocar"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "How to Hide It"
+msgstr "Como esconder"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "Cover passwords and addresses: what is blurred can sometimes be read."
+msgstr ""
+"Para senhas e endereços, prefira cobrir: o desfoque às vezes deixa ler."
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Left"
+msgstr "Esquerda"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Top"
+msgstr "Superior"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "Width"
+msgstr "Largura"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Height"
+msgstr "Altura"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "Exact Place and Size"
+msgstr "Lugar e tamanho exatos"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "In percent of the picture"
+msgstr "Em porcentagem da imagem"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "Remove Cover"
+msgstr "Remover cobertura"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+#, rust-format
+msgid "The box goes to {count} place"
+msgid_plural "The box goes to {count} places"
+msgstr[0] "A caixa passa por {count} lugar"
+msgstr[1] "A caixa passa por {count} lugares"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "Previous Place"
+msgstr "Lugar anterior"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "Next Place"
+msgstr "Próximo lugar"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "Remove This Place"
+msgstr "Remover este lugar"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid "If What You Hide Moves"
+msgstr "Se o que você esconde se mexe"
+
+#: crates/big-video-player/src/video/ui/editor/covers.rs
+msgid ""
+"Go to another moment and drag the box there too. It moves from one place to "
+"the next."
+msgstr ""
+"Vá para outro momento e arraste a caixa de novo. Ela vai de um lugar ao "
+"outro."
+
 #: crates/big-video-player/src/video/ui/editor/crop_pane.rs
 msgid "Free"
 msgstr "Livre"
@@ -5782,18 +5875,8 @@ msgstr "Proporção"
 
 #: crates/big-video-player/src/video/ui/editor/crop_pane.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Top"
-msgstr "Superior"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Bottom"
 msgstr "Inferior"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Left"
-msgstr "Esquerda"
 
 #: crates/big-video-player/src/video/ui/editor/crop_pane.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -5820,6 +5903,14 @@ msgstr "%-d de %B"
 #: crates/big-video-player/src/video/ui/editor/days.rs
 msgid "%B %-d, %Y"
 msgstr "%-d de %B de %Y"
+
+#: crates/big-video-player/src/video/ui/editor/laid.rs
+msgid "Blurred Part"
+msgstr "Parte desfocada"
+
+#: crates/big-video-player/src/video/ui/editor/laid.rs
+msgid "Covered Part"
+msgstr "Parte coberta"
 
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 msgid "Your Edits"
@@ -6020,6 +6111,24 @@ msgstr "Quadrado"
 msgid "Posts"
 msgstr "Publicações"
 
+#: crates/big-video-player/src/video/ui/editor/shown_times.rs
+msgid "Appears"
+msgstr "Aparece"
+
+#: crates/big-video-player/src/video/ui/editor/shown_times.rs
+msgid "Disappears"
+msgstr "Some"
+
+#: crates/big-video-player/src/video/ui/editor/shown_times.rs
+#, rust-format
+msgid "{name}: one second before"
+msgstr "{name}: um segundo antes"
+
+#: crates/big-video-player/src/video/ui/editor/shown_times.rs
+#, rust-format
+msgid "{name}: one second after"
+msgstr "{name}: um segundo depois"
+
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Crop the Picture"
 msgstr "Recortar a imagem"
@@ -6053,6 +6162,19 @@ msgstr "Alterado"
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Shape of the Video"
 msgstr "Forma do vídeo"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Add a Title"
+msgstr "Adicionar título"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/transport.rs
+msgid "Put words over the picture for a time"
+msgstr "Põe um texto sobre a imagem, por um tempo"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Hide a face, a plate or an address"
+msgstr "Esconde um rosto, uma placa ou um endereço"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Under the picture you mark the parts that stay or that leave."
@@ -6106,15 +6228,6 @@ msgstr "Parte anterior"
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Next Part"
 msgstr "Próxima parte"
-
-#: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Add a Title"
-msgstr "Adicionar título"
-
-#: crates/big-video-player/src/video/ui/editor/side.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Put words over the picture for a time"
-msgstr "Põe um texto sobre a imagem, por um tempo"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Stabilize the Picture"
@@ -6207,14 +6320,6 @@ msgid "Text"
 msgstr "Texto"
 
 #: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Appears"
-msgstr "Aparece"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Disappears"
-msgstr "Some"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
 msgid "Small"
 msgstr "Pequeno"
 
@@ -6262,16 +6367,6 @@ msgstr "Cor"
 #: crates/big-video-player/src/video/ui/editor/titles.rs
 msgid "Remove Title"
 msgstr "Remover título"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-#, rust-format
-msgid "{name}: one second before"
-msgstr "{name}: um segundo antes"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-#, rust-format
-msgid "{name}: one second after"
-msgstr "{name}: um segundo depois"
 
 #: crates/big-video-player/src/video/ui/editor/titles.rs
 msgid "Your Text"
@@ -7750,10 +7845,6 @@ msgstr "Crescer com a janela"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Larger windows show larger subtitles"
 msgstr "Janelas maiores mostram legendas maiores"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Height"
-msgstr "Altura"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Distance from the bottom of the video"
@@ -9580,6 +9671,11 @@ msgstr "“{key}” tem um valor que não pode ser usado."
 msgid "The new video has a song over the sound, so the original was kept."
 msgstr ""
 "O vídeo novo tem uma música por cima do som, por isso o original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "The new video hides a part of the picture, so the original was kept."
+msgstr ""
+"O vídeo novo esconde uma parte da imagem, por isso o original foi mantido."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "The new video has something over the picture, so the original was kept."

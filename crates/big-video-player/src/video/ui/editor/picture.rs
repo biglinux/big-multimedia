@@ -1,7 +1,7 @@
 //! Making mpv show the changes to a video, and reading back what the side's
 //! rows, which drive mpv themselves, changed there.
 
-use big_media_convert::{Brightness, Look, PictureEffect};
+use big_media_convert::{Brightness, Cover, Look, PictureEffect, cover_filters};
 use big_video_converter::Edits;
 
 use super::crop::Seen;
@@ -10,7 +10,7 @@ use crate::settings::{Settings, keys};
 use crate::video::ui::filters::shader_effects;
 use crate::video::ui::media_adjust::VideoTransformState;
 use crate::video::ui::video_shell::adjustments::{Adjustment, detect};
-use crate::video::ui::video_shell::edits::{Frame, changes_of, edits_of};
+use crate::video::ui::video_shell::edits::{Frame, changes_of, edits_of, turned};
 
 /// The least that mpv adds to a volume, in dB.
 const SILENT: f64 = -150.0;
@@ -24,6 +24,8 @@ pub(super) struct Picture {
     pixel_aspect: f64,
     /// What mpv was asked to show last.
     shown: Edits,
+    /// What it was asked to hide last.
+    hidden: Vec<Cover>,
     /// The light and the colors as mpv told them right after that.
     told: (Look, Brightness),
 }
@@ -42,6 +44,7 @@ impl Picture {
             frame: None,
             pixel_aspect: 1.0,
             shown: Edits::NONE,
+            hidden: Vec::new(),
             told: (Look::NONE, Brightness::AsWritten),
         }
     }
@@ -49,6 +52,7 @@ impl Picture {
     /// Forget the video, which shows as it came from here on.
     pub(super) fn clear(&mut self, mpv: &MpvBackend) {
         self.show(Edits::NONE, mpv);
+        self.hide(Vec::new(), mpv);
         self.frame = None;
     }
 
@@ -111,6 +115,29 @@ impl Picture {
         self.shown = edits;
     }
 
+    /// Hide what is under `covers`, and nothing else.
+    pub(super) fn hide(&mut self, covers: Vec<Cover>, mpv: &MpvBackend) {
+        let Some((width, height, degrees)) = self.frame.filter(|_| self.hidden != covers) else {
+            return;
+        };
+        let coded: Vec<_> = covers
+            .iter()
+            .map(|cover| as_coded(cover, degrees))
+            .collect();
+        self.hidden = covers;
+        let params = mpv.decoder_params();
+        let pixels = if params.hw_pixel_format.is_empty() {
+            params.pixel_format
+        } else {
+            params.hw_pixel_format
+        };
+        let side = |side: i64| u32::try_from(side).unwrap_or(0);
+        match cover_filters(&coded, (side(width), side(height)), &pixels) {
+            Some(filters) => mpv.vf_append(MpvBackend::COVERS_VF_LABEL, &filters),
+            None => mpv.vf_remove(MpvBackend::COVERS_VF_LABEL),
+        }
+    }
+
     /// The light and the colors, where they changed in mpv since they were
     /// last shown, and what alone changed in them.
     pub(super) fn changed(
@@ -141,6 +168,22 @@ impl Picture {
         let edits = edits_of(&changes, shader_effects(mpv, &profile), false, frame);
         (edits.look, edits.brightness)
     }
+}
+
+/// `cover` on the picture before its file turns it by so many `degrees`.
+fn as_coded(cover: &Cover, degrees: i64) -> Cover {
+    let part =
+        |left: f64, top: f64| turned([left, top, cover.width, cover.height], (1.0, 1.0), -degrees);
+    let [.., width, height] = part(0.0, 0.0);
+    let mut coded = Cover {
+        width,
+        height,
+        ..cover.clone()
+    };
+    for place in &mut coded.places {
+        [place.left, place.top, ..] = part(place.left, place.top);
+    }
+    coded
 }
 
 /// The one level that differs between two looks, if nothing else does: moving

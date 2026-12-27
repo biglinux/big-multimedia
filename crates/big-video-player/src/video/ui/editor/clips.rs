@@ -77,7 +77,8 @@ impl Editor {
     /// Be done with what is open: nothing of it can change from here on.
     pub(super) fn put_clip_away(&mut self) {
         self.leave_tool();
-        self.title = None;
+        self.chosen = None;
+        self.grasped = None;
         self.is_loaded = false;
         self.is_ended = false;
         self.borderless = None;
@@ -152,7 +153,18 @@ impl Editor {
             let (width, height) = shape.size(1080);
             f64::from(width) / f64::from(height)
         });
-        self.parts.picture.set_ratio(stage.unwrap_or(ratio) as f32);
+        let stage = stage.unwrap_or(ratio);
+        self.parts.picture.set_ratio(stage as f32);
+        let wide = ratio / stage;
+        let (across, down) = if (wide > 1.0) == is_covering {
+            (wide, 1.0)
+        } else {
+            (1.0, wide.recip())
+        };
+        let before = |length: f64| (1.0 - length) / 2.0;
+        self.parts
+            .covers
+            .place([before(across), before(down), across, down]);
         self.wait_for_picture();
     }
 
@@ -202,7 +214,7 @@ impl Editor {
             self.marking.seek(start, Some(mpv));
         }
         self.show_time();
-        self.show_titles();
+        self.show_laid();
     }
 
     /// The second of the whole video that is shown.
@@ -268,7 +280,7 @@ impl Editor {
             self.ticking.arm(wait, move || _ = input.send(Input::Tick));
         }
         self.show_time();
-        self.show_titles();
+        self.show_laid();
     }
 
     /// Follow the video that plays as part of the whole, where `position` is:
@@ -584,8 +596,8 @@ impl Editor {
             return;
         };
         self.side.show_music(false);
-        self.title = None;
-        self.list_titles();
+        self.chosen = None;
+        self.list_laid();
         if place != self.film.place() || !self.is_loaded {
             self.turn_to(place, Start::Left(0.0));
         } else if let Some(share) = share {

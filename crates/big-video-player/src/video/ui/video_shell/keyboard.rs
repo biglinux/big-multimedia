@@ -160,9 +160,9 @@ pub(super) fn wire_keyboard_shortcuts(
 
 /// Have `act` undo and redo from `entry` too while `is_free` says that nothing
 /// typed waits in it. An entry takes these keys even with no undo of its own.
-pub(in crate::video::ui) fn undo_from_entry(
-    entry: &gtk::Entry,
-    is_free: impl Fn(&gtk::Entry) -> bool + 'static,
+pub(in crate::video::ui) fn undo_from_entry<E: IsA<gtk::Widget> + IsA<gtk::Editable>>(
+    entry: &E,
+    is_free: impl Fn(&E) -> bool + 'static,
     act: impl Fn(super::cutting::CutAction) + 'static,
 ) {
     use super::cutting::CutAction;

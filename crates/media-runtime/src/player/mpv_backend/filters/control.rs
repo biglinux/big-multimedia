@@ -29,6 +29,9 @@ impl MpvBackend {
     pub const YUV_OUT_VF_LABEL: &str = "big-yuv-out";
     /// The `vf` label of the color temperature the picture page sets.
     pub const TEMPERATURE_VF_LABEL: &str = "colortemp";
+    /// The `vf` label of what the editor hides in the picture. No effect may
+    /// change it, and it is where the frame has it before a flip.
+    pub const COVERS_VF_LABEL: &str = "covers";
 
     pub fn vf_append(&self, label: &str, filter: &str) {
         self.update_video_filters("add", &format!("@{label}:lavfi=[{filter}]"));
@@ -128,8 +131,8 @@ pub fn vf_label(entry: &str) -> Option<&str> {
 }
 
 /// Puts the filters in the order Big Video Converter runs them (source colors,
-/// effects as they were turned on, temperature, flip), so a saved video looks
-/// as it does here, with the [`MpvBackend::YUV_OUT_VF_LABEL`] filter last while
+/// effects as they were turned on, temperature, covers, flip), so a saved video
+/// looks as it does here, with the [`MpvBackend::YUV_OUT_VF_LABEL`] filter last while
 /// another lavfi filter runs.
 pub(in crate::player::mpv_backend) fn order_video_filters(mpv: &MpvClient) {
     let Ok(vf) = mpv.get_property::<String>("vf") else {
@@ -146,7 +149,8 @@ pub(in crate::player::mpv_backend) fn order_video_filters(mpv: &MpvClient) {
     ordered.sort_by_key(|entry| match vf_label(entry) {
         Some(MpvBackend::SOURCE_COLORS_VF_LABEL) => 0,
         Some(MpvBackend::TEMPERATURE_VF_LABEL) => 2,
-        Some(MpvBackend::FLIP_VF_LABEL) => 3,
+        Some(MpvBackend::COVERS_VF_LABEL) => 3,
+        Some(MpvBackend::FLIP_VF_LABEL) => 4,
         _ => 1,
     });
     if ordered.iter().any(|entry| entry.contains("lavfi")) {

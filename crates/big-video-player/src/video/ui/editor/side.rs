@@ -20,8 +20,10 @@ use gtk::gdk;
 
 use super::Input;
 use super::clip_pane::{ClipPane, ClipShown};
+use super::covers::{CoverAct, CoverPane};
 use super::crop::Seen;
 use super::crop_pane::CropPane;
+use super::laid::Laid;
 use super::music::{MusicPane, song_name};
 use super::pauses::Finder;
 use super::shapes::ShapeButton;
@@ -34,11 +36,13 @@ use crate::video::ui::media_adjust::{
     VideoTransformState, build_hdr_section, build_picture_section,
 };
 use crate::video::ui::video_shell::cutting::CutAction;
+use crate::video::ui::video_shell::keyboard::undo_from_entry;
 
 const LIST: &str = "list";
 const TOOL: &str = "tool";
 const MUSIC: &str = "music";
 const TITLE: &str = "title";
+const COVER: &str = "cover";
 
 /// A tool with choices of its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -137,9 +141,10 @@ pub(super) struct Side {
     /// Leads to the song of a video that is alone.
     song: adw::ActionRow,
     pub(super) music: MusicPane,
-    /// The titles of what is open, and what puts another one there.
-    titles: (gtk::ListBox, Vec<TitleRow>),
+    /// What lies over the picture, and what puts more there.
+    laid: (gtk::ListBox, Vec<LaidRow>),
     pub(super) title: TitlePane,
+    pub(super) cover: CoverPane,
     /// Tells of the marks, where the strip for them is in sight.
     hint: gtk::Label,
     clip: ClipPane,
@@ -147,8 +152,14 @@ pub(super) struct Side {
     input: relm4::Sender<Input>,
 }
 
-/// The words of a title, and the seconds between which it shows.
-pub(super) type TitleRow = (String, (f64, f64));
+/// Leads to the choices of something over the picture.
+#[derive(PartialEq)]
+pub(super) struct LaidRow {
+    pub(super) laid: Laid,
+    pub(super) name: String,
+    /// The seconds between which it shows, as a person is told them.
+    pub(super) time: (f64, f64),
+}
 
 /// The tool in the place of the list.
 pub(super) struct OpenTool {
@@ -232,7 +243,18 @@ impl Side {
             .sync_create()
             .build();
         let clip = ClipPane::new(input);
-        let titles = boxed_list(&[add_title_row(input).upcast_ref()]);
+        let title = add_row(&i18n("Add a Title"), "insert-text-symbolic", input, || {
+            Input::Title(TitleAct::Add)
+        });
+        title.set_tooltip_text(Some(&i18n("Put words over the picture for a time")));
+        let cover = add_row(
+            &i18n("Cover or Blur"),
+            "view-conceal-symbolic",
+            input,
+            || Input::Cover(CoverAct::Add),
+        );
+        cover.set_tooltip_text(Some(&i18n("Hide a face, a plate or an address")));
+        let laid = boxed_list(&[title.upcast_ref(), cover.upcast_ref()]);
         let hint = gtk::Label::builder()
             .label(i18n(
                 "Under the picture you mark the parts that stay or that leave.",
@@ -244,7 +266,7 @@ impl Side {
         let content = column(&[
             clip.root.upcast_ref(),
             tools.upcast_ref(),
-            titles.upcast_ref(),
+            laid.upcast_ref(),
             whole.upcast_ref(),
             hint.upcast_ref(),
         ]);
@@ -259,6 +281,8 @@ impl Side {
         root.add_named(&music.root, Some(MUSIC));
         let title = TitlePane::new(input);
         root.add_named(&title.root, Some(TITLE));
+        let cover = CoverPane::new(input);
+        root.add_named(&cover.root, Some(COVER));
         Self {
             root,
             name,
@@ -269,8 +293,9 @@ impl Side {
             shape: (shape, shape_button),
             song,
             music,
-            titles: (titles, Vec::new()),
+            laid: (laid, Vec::new()),
             title,
+            cover,
             hint,
             clip,
             open: None,
@@ -329,14 +354,23 @@ impl Side {
         self.set_shown(MUSIC, is_shown);
     }
 
-    /// Put the choices of a title in the place of the tools, or those back.
-    pub(super) fn show_title(&self, is_shown: bool) {
-        self.set_shown(TITLE, is_shown);
+    /// Put the choices of what lies over the picture in the place of the tools,
+    /// or those back.
+    pub(super) fn show_chosen(&self, chosen: Option<Laid>) {
+        let page = match chosen {
+            Some(Laid::Title(_)) => TITLE,
+            Some(Laid::Cover(_)) => COVER,
+            None if self.shows(TITLE) || self.shows(COVER) => LIST,
+            None => return,
+        };
+        if !self.shows(page) {
+            self.root.set_visible_child_name(page);
+        }
     }
 
-    /// Have a row for each of the titles.
-    pub(super) fn show_titles(&mut self, rows: Vec<TitleRow>) {
-        let (list, shown) = &mut self.titles;
+    /// Have a row for each thing over the picture.
+    pub(super) fn show_laid(&mut self, rows: Vec<LaidRow>) {
+        let (list, shown) = &mut self.laid;
         if *shown == rows {
             return;
         }
@@ -344,26 +378,29 @@ impl Side {
             list.remove(&row);
             shown.pop();
         }
-        for (place, (text, (from, until))) in rows.iter().enumerate() {
+        for (place, LaidRow { laid, name, time }) in rows.iter().enumerate() {
             let time = i18n("From {start} to {end}")
-                .replace("{start}", &playback_time(*from))
-                .replace("{end}", &playback_time(*until));
-            let row = BigNavigationRow::new(BigNavigationRowSpec::new(text).subtitle(time));
+                .replace("{start}", &playback_time(time.0))
+                .replace("{end}", &playback_time(time.1));
+            let row = BigNavigationRow::new(BigNavigationRowSpec::new(name).subtitle(time));
             let row = row.root().clone();
             row.set_use_markup(false);
             row.set_title_lines(1);
-            let input = self.input.clone();
+            let (input, laid) = (self.input.clone(), *laid);
             row.connect_activated(move |_| {
-                let _ = input.send(Input::Title(TitleAct::Choose(place)));
+                let _ = input.send(match laid {
+                    Laid::Title(place) => Input::Title(TitleAct::Choose(place)),
+                    Laid::Cover(place) => Input::Cover(CoverAct::Choose(place)),
+                });
             });
             list.insert(&row, i32::try_from(place).unwrap_or(-1));
         }
         *shown = rows;
     }
 
-    /// Put the keyboard on the titles, once their list is back.
-    pub(super) fn focus_titles(&self) {
-        if let Some(row) = self.titles.0.row_at_index(0) {
+    /// Put the keyboard on what lies over the picture, once its list is back.
+    pub(super) fn focus_laid(&self) {
+        if let Some(row) = self.laid.0.row_at_index(0) {
             row.grab_focus();
         }
     }
@@ -371,7 +408,7 @@ impl Side {
     /// Say what is changed.
     pub(super) fn show(&self, edits: &Edits, seen: Option<Seen>) {
         self.tools.set_sensitive(seen.is_some());
-        self.titles.0.set_sensitive(seen.is_some());
+        self.laid.0.set_sensitive(seen.is_some());
         let (mirror, mirrored) = &self.mirror;
         mirror.block_signal(mirrored);
         mirror.set_active(edits.is_mirrored);
@@ -503,14 +540,7 @@ impl Side {
             Tool::Pauses => i18n("They leave the new video"),
         };
         let (head, ..) = heads(&tool.title(), &line);
-        let done = gtk::Button::builder()
-            .label(i18n("Done"))
-            .valign(gtk::Align::Center)
-            .build();
-        done.connect_clicked({
-            let input = self.input.clone();
-            move |_| _ = input.send(Input::Back)
-        });
+        let done = done_button(&self.input, || Input::Back);
         head.append(&done);
         let page = page(&head, &content, &foot);
 
@@ -590,14 +620,18 @@ fn neighbor_buttons(input: &relm4::Sender<Input>) -> [gtk::Button; 2] {
     })
 }
 
-fn add_title_row(input: &relm4::Sender<Input>) -> adw::ButtonRow {
+fn add_row(
+    title: &str,
+    icon: &str,
+    input: &relm4::Sender<Input>,
+    act: fn() -> Input,
+) -> adw::ButtonRow {
     let add = adw::ButtonRow::builder()
-        .title(i18n("Add a Title"))
-        .start_icon_name("insert-text-symbolic")
+        .title(title)
+        .start_icon_name(icon)
         .build();
-    add.set_tooltip_text(Some(&i18n("Put words over the picture for a time")));
     let input = input.clone();
-    add.connect_activated(move |_| _ = input.send(Input::Title(TitleAct::Add)));
+    add.connect_activated(move |_| _ = input.send(act()));
     add
 }
 
@@ -634,6 +668,7 @@ fn delay_row(seconds: f64, input: &relm4::Sender<Input>) -> adw::SpinRow {
     delay.set_subtitle(&i18n("In seconds; less than 0 makes it earlier"));
     use_language_decimals(&delay);
     delay.set_value(seconds);
+    undo_from_number(&delay, input);
     let input = input.clone();
     delay.connect_value_notify(move |delay| _ = input.send(Input::SoundDelay(delay.value())));
     delay
@@ -647,6 +682,65 @@ fn equalizer_text(edits: &Edits) -> String {
     let preset = equalizer_preset_matching(&bands_text(gains))
         .and_then(|index| equalizer_preset_names().get(index).copied());
     preset.map_or_else(|| i18n("Custom"), i18n)
+}
+
+/// A row of choices, one of which is made, called `title` for who hears it.
+pub(super) fn choice<const N: usize>(
+    title: &str,
+    names: [&str; N],
+    labels: [String; N],
+) -> adw::ToggleGroup {
+    let group = adw::ToggleGroup::builder().homogeneous(true).build();
+    for (name, label) in names.into_iter().zip(labels) {
+        group.add(adw::Toggle::builder().name(name).label(label).build());
+    }
+    group.update_property(&[gtk::accessible::Property::Label(title)]);
+    group
+}
+
+/// What the choice made in `group` stands for.
+pub(super) fn chosen<T: Copy, const N: usize>(
+    group: &adw::ToggleGroup,
+    ready: [(&str, T); N],
+) -> Option<T> {
+    let name = group.active_name()?;
+    let found = ready.iter().find(|(of, _)| name == *of);
+    found.map(|(_, value)| *value)
+}
+
+/// Change `widget` without `told` hearing of it.
+pub(super) fn quietly<W: IsA<gtk::glib::Object>>(
+    widget: &W,
+    told: &gtk::glib::SignalHandlerId,
+    change: impl Fn(&W),
+) {
+    widget.block_signal(told);
+    change(widget);
+    widget.unblock_signal(told);
+}
+
+/// Have the keys that undo and redo do so for the video from a number too,
+/// unless another one is being typed in `row`.
+pub(super) fn undo_from_number(row: &adw::SpinRow, input: &relm4::Sender<Input>) {
+    let is_untouched = |row: &adw::SpinRow| {
+        let digits = row.digits() as usize;
+        row.text().replace(',', ".") == format!("{:.digits$}", row.value())
+    };
+    let input = input.clone();
+    undo_from_entry(row, is_untouched, move |step| {
+        let _ = input.send(Input::Cut(step));
+    });
+}
+
+/// Goes from choices of their own back to the tools.
+pub(super) fn done_button(input: &relm4::Sender<Input>, leave: fn() -> Input) -> gtk::Button {
+    let done = gtk::Button::builder()
+        .label(i18n("Done"))
+        .valign(gtk::Align::Center)
+        .build();
+    let input = input.clone();
+    done.connect_clicked(move |_| _ = input.send(leave()));
+    done
 }
 
 pub(super) fn boxed_list(rows: &[&gtk::Widget]) -> gtk::ListBox {

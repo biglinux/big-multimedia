@@ -1,6 +1,8 @@
 //! The player's changes in the terms of the video converter, which makes them
 //! part of a new video. No GTK.
 
+use std::ops::Sub;
+
 use big_media_convert::{Crop, Look, PictureEffect, Turn};
 use big_media_runtime::audio_effects::{bands_text, parse_eq_bands};
 use big_video_converter::Edits;
@@ -167,11 +169,11 @@ fn rectangle(crop: &str) -> Option<Rectangle> {
 
 /// Where `rectangle` of a picture of `width` by `height` lies once the picture
 /// is turned `degrees` clockwise.
-pub(in crate::video::ui) fn turned(
-    [left, top, across, down]: Rectangle,
-    (width, height): (i64, i64),
+pub(in crate::video::ui) fn turned<T: Copy + Sub<Output = T>>(
+    [left, top, across, down]: [T; 4],
+    (width, height): (T, T),
     degrees: i64,
-) -> Rectangle {
+) -> [T; 4] {
     match degrees.rem_euclid(360) {
         90 => [height - top - down, left, down, across],
         180 => [width - left - across, height - top - down, across, down],

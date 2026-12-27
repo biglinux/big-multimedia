@@ -9,6 +9,8 @@ mod bottom;
 mod cards;
 mod clip_pane;
 mod clips;
+mod cover_layer;
+mod covers;
 mod crop;
 mod crop_frame;
 mod crop_pane;
@@ -16,6 +18,7 @@ mod days;
 mod files;
 mod film;
 mod found;
+mod laid;
 mod layout;
 mod music;
 mod pauses;
@@ -24,6 +27,7 @@ mod pick_dialog;
 mod picture;
 mod saving;
 mod shapes;
+mod shown_times;
 mod side;
 mod sides;
 mod start_page;
@@ -59,9 +63,11 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use self::bottom::Bottom;
 use self::clips::{Adding, Start};
+use self::covers::CoverAct;
 use self::crop::Grip;
 use self::files::{FileRead, Files};
 use self::film::Film;
+use self::laid::Laid;
 use self::layout::Parts;
 use self::music::Song;
 use self::pauses::Finder;
@@ -87,6 +93,8 @@ use crate::video::ui::video_shell::keyboard::{
 use crate::video::ui::video_shell::playback::{toggle_play, unplayable_text};
 use crate::video::ui::video_shell::render::{Screen, ScreenOptions};
 
+/// The row of buttons above and the tray under the picture need it.
+const LEAST_WIDTH: f64 = 480.0;
 const DEFAULT_SIZE: (i32, i32) = (1200, 760);
 /// mpv takes a change of several properties one by one.
 const SETTLED: Duration = Duration::from_millis(60);
@@ -225,6 +233,7 @@ enum Input {
     UseInAll(Tool),
 
     Title(TitleAct),
+    Cover(CoverAct),
 
     /// Show the song's choices, or ask for one where there is none.
     Music,
@@ -312,9 +321,11 @@ struct Editor {
     start: Start,
     /// Runs while a photo is open.
     photo: Option<PhotoClock>,
-    /// The title whose choices are beside the picture, by its place among those
-    /// of the open clip.
-    title: Option<usize>,
+    /// What has its choices beside the picture, of all that lies over that of
+    /// the open clip.
+    chosen: Option<Laid>,
+    /// The cover that follows the hand, and hides nothing until it is let go.
+    grasped: Option<usize>,
     /// Plays the music along with the video.
     song: Option<Song>,
     /// The parts of one clip of several are marked.
@@ -357,6 +368,8 @@ impl Component for Editor {
 
     fn init_root() -> Self::Root {
         let window = least_window(&i18n("Edit Video"));
+        let width = adw::LengthUnit::Sp.to_px(LEAST_WIDTH, None);
+        window.set_width_request(width.ceil() as i32);
         window.set_default_size(DEFAULT_SIZE.0, DEFAULT_SIZE.1);
         window
     }
@@ -431,7 +444,8 @@ impl Component for Editor {
             picking: None,
             start: Start::File(0.0),
             photo: None,
-            title: None,
+            chosen: None,
+            grasped: None,
             song: None,
             is_marking: false,
             beside: None,
@@ -523,6 +537,7 @@ impl Component for Editor {
             }
             Input::Pauses(act) => self.act_on_pauses(act),
             Input::Title(act) => self.change_title(act),
+            Input::Cover(act) => self.change_cover(act),
             message => {
                 if let Some(mpv) = self.mpv() {
                     self.change(message, &mpv);
@@ -624,7 +639,7 @@ impl Editor {
             self.follow_song();
         }
         self.follow_beside();
-        self.show_titles();
+        self.show_laid();
     }
 
     fn show_paused(&mut self) {
@@ -723,8 +738,8 @@ impl Editor {
                     }
                 } else if self.side.shows_music() {
                     self.side.show_music(false);
-                } else if self.title.is_some() {
-                    self.change_title(TitleAct::Leave);
+                } else if self.chosen.is_some() {
+                    self.leave_laid();
                 } else if self.is_marking && self.side.open().is_none() {
                     self.show_parts(false);
                 } else {
@@ -1071,7 +1086,7 @@ impl Editor {
                 pane.show(seen, inside, self.ratio);
             }
         }
-        self.list_titles();
+        self.list_laid();
         self.show_steps();
     }
 
@@ -1391,6 +1406,7 @@ mod tests {
     use relm4::{ComponentController, Controller};
     use serde_json::json;
 
+    use super::cover_layer::Handled;
     use super::title_layer::Touched;
     use super::*;
 
@@ -1669,7 +1685,10 @@ mod tests {
         wait("its end", || seen().is_empty());
         act(TitleAct::Add);
         wait("another", || titles().len() == 2);
-        assert_eq!((seen(), window.model().title), (vec![1], Some(1)));
+        assert_eq!(
+            (seen(), window.model().chosen),
+            (vec![1], Some(Laid::Title(1)))
+        );
 
         // Chosen from the list, it is gone to.
         act(TitleAct::Choose(0));
@@ -1678,13 +1697,72 @@ mod tests {
         wait("moved", || titles()[0].center == (0.25, 0.75));
         act(TitleAct::Remove);
         wait("one less", || titles().len() == 1);
-        assert_eq!(window.model().title, None);
+        assert_eq!(window.model().chosen, None);
         // Each word typed is no step of its own.
         for left in [2, 2, 1, 1, 1, 0] {
             window.emit(Input::Undo);
             wait("a step back", || titles().len() == left);
         }
         assert!(!window.model().film.can_undo());
+        over.cancel();
+        wait("end", || !window.widget().is_realized());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn a_cover_hides_what_it_is_put_on() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("film.mkv");
+        video(&path);
+        let (window, taken, over) = edit(path);
+        let act = |act| window.emit(Input::Cover(act));
+        let covers = || taken.borrow().edits.covers.clone();
+        let is_hidden = || {
+            let mpv = window.model().mpv();
+            let vf = mpv.map_or_default(|mpv| mpv.get_vf());
+            vf.contains(MpvBackend::COVERS_VF_LABEL)
+        };
+        act(CoverAct::Add);
+        wait("a cover", || covers().len() == 1 && is_hidden());
+        assert_eq!(window.model().chosen, Some(Laid::Cover(0)));
+        assert_eq!(
+            covers()[0].shown.stop,
+            window.model().marking.marks.duration()
+        );
+
+        // It hides nothing while the hand looks for its place.
+        act(CoverAct::Handle(Handled::Grasped(0)));
+        wait("a held one", || !is_hidden());
+        act(CoverAct::Handle(Handled::Moved(0, [0.0, 0.5, 0.3, 0.2])));
+        wait("its place", || {
+            is_hidden() && covers()[0].places[0].left == 0.0
+        });
+        window.emit(Input::Cut(CutAction::Seek(1.0)));
+        wait("a second", || window.model().second_of_file() == 1.0);
+        act(CoverAct::Handle(Handled::Moved(0, [0.5, 0.5, 0.3, 0.2])));
+        wait("another place", || covers()[0].places.len() == 2);
+        act(CoverAct::GoToPlace { is_next: false });
+        wait("the first place", || {
+            let boxes = window.model().parts.covers.boxes();
+            boxes.first().is_some_and(|(_, part)| part[0].abs() < 1e-9)
+        });
+
+        act(CoverAct::Until(1.5));
+        wait("its end", || covers()[0].shown.stop == 1.5);
+        window.emit(Input::Cut(CutAction::Seek(1.8)));
+        wait("no box", || window.model().parts.covers.boxes().is_empty());
+        act(CoverAct::Remove);
+        wait("none", || covers().is_empty() && !is_hidden());
+        for places in [2, 2, 1, 1] {
+            window.emit(Input::Undo);
+            wait("a step back", || {
+                covers()
+                    .first()
+                    .is_some_and(|cover| cover.places.len() == places)
+            });
+        }
+        window.emit(Input::Undo);
+        wait("nothing", || covers().is_empty() && !is_hidden());
         over.cancel();
         wait("end", || !window.widget().is_realized());
     }

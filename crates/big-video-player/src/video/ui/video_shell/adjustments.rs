@@ -11,8 +11,10 @@ use crate::player::mpv_backend::filters::{vf_entries, vf_label};
 use crate::video::ui::media_adjust::{CropMargins, source_color_names};
 
 /// `vf` labels that are no effect of their own: flip, source colors and
-/// temperature have their own chips, and the YUV filter follows the effects.
-const OWNED_VF_LABELS: [&str; 4] = [
+/// temperature have their own chips, the YUV filter follows the effects, and
+/// covers are the editor's.
+const OWNED_VF_LABELS: [&str; 5] = [
+    MpvBackend::COVERS_VF_LABEL,
     MpvBackend::FLIP_VF_LABEL,
     MpvBackend::SOURCE_COLORS_VF_LABEL,
     MpvBackend::YUV_OUT_VF_LABEL,
