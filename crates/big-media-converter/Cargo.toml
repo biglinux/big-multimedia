@@ -11,8 +11,10 @@ description = "The program that converts for the BigLinux players and converters
 
 [dependencies]
 big-media-convert.workspace = true
+big-os-kit.workspace = true
 gettext-rs.workspace = true
 gio.workspace = true
+libc.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

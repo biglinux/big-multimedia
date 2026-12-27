@@ -431,8 +431,10 @@ name = "big-media-converter"
 version = "0.1.0"
 dependencies = [
  "big-media-convert",
+ "big-os-kit",
  "gettext-rs",
  "gio",
+ "libc",
  "serde",
  "serde_json",
  "tempfile",

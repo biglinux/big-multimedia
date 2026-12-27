@@ -1,6 +1,11 @@
 //! Runs one job for the window that asks: the job comes on standard input, what
 //! it tells goes to standard output, and it stops when the input closes.
+//!
+//! A person starts it as `big-video-converter`: see [`command_line`].
 
+mod command_line;
+
+use std::ffi::OsStr;
 use std::io::{self, Write};
 use std::path::Path;
 use std::process::ExitCode;
@@ -16,10 +21,12 @@ fn main() -> ExitCode {
     if let Err(error) = speak_the_language() {
         eprintln!("big-media-converter: {error}");
     }
-    if std::env::args_os()
-        .nth(1)
-        .is_none_or(|first| first != TAKES_REQUEST)
-    {
+    let mut arguments = std::env::args_os();
+    let name = arguments.next().unwrap_or_default();
+    if Path::new(&name).file_name() == Some(OsStr::new(command_line::NAME)) {
+        return ExitCode::from(command_line::run(arguments));
+    }
+    if arguments.next().is_none_or(|first| first != TAKES_REQUEST) {
         eprintln!("big-media-converter is started by the players and the converters.");
         return ExitCode::from(2);
     }
