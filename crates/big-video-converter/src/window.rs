@@ -1880,7 +1880,9 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use big_gtk_kit::widget_tree::descendants;
-    use big_media_convert::{Cancel, Crop, Cut, Encoder, Fill, PictureCodec, Turn, VideoSource};
+    use big_media_convert::{
+        Cancel, Crop, Cut, Encoder, Fill, Music, PictureCodec, Turn, VideoSource,
+    };
     use relm4::{ComponentController, Controller};
 
     use super::*;
@@ -2633,8 +2635,22 @@ mod tests {
                 fill: Fill::Covering,
             }],
         };
+        let song = folder.path().join("song.wav");
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i", "sine=d=1"])
+            .arg(&song)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+        let music = Music {
+            path: song,
+            volume: 0.6,
+            is_lower_under_voices: true,
+            repeats: true,
+        };
         (request.changed)(Edited {
             joined: Some(joined.clone()),
+            music: Some(music.clone()),
             sources,
             ..request.video.clone()
         });
@@ -2644,15 +2660,18 @@ mod tests {
         let next = Window::builder().launch(EDITOR).detach();
         wait(&next, "inspection", |window| !window.queue.is_pending());
         let again = next.model().queue.iter().next().expect("entry");
-        assert_eq!(again.state().changes().joined, Some(joined));
+        let kept = again.state().changes();
+        assert_eq!((kept.joined, kept.music), (Some(joined), Some(music)));
         assert_eq!(again.state().seconds(), Some(2.0));
 
         act(&window, "win.convert");
         wait(&window, "start", |window| window.batch.is_some());
         wait(&window, "end", |window| window.batch.is_none());
-        assert_eq!(names(folder.path()), ["old.avi", "old.mp4", "other.avi"]);
+        let files = ["old.avi", "old.mp4", "other.avi", "song.wav"];
+        assert_eq!(names(folder.path()), files);
         let made = VideoSource::open(&folder.path().join("old.mp4"), &Cancel::default());
         let made = made.expect("a new video");
+        assert_eq!(made.sounds().len(), 1);
         assert_eq!((made.size(), made.seconds()), ((180, 320), Some(2.0)));
     }
 
@@ -2693,6 +2712,7 @@ mod tests {
                 fill: Fill::Whole,
                 then: Vec::new(),
             }),
+            music: None,
             sources: vec![Arc::new(source)],
         });
         wait(&window, "the photo", |window| {
@@ -2734,6 +2754,7 @@ mod tests {
                     fill: Fill::Whole,
                 }],
             }),
+            music: None,
             sources: sources.to_vec(),
         };
         (start.begin)(Begun::New(Box::new(made.clone())));

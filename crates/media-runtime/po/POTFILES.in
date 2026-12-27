@@ -109,6 +109,7 @@ crates/big-video-player/src/video/ui/editor/clips.rs
 crates/big-video-player/src/video/ui/editor/crop_pane.rs
 crates/big-video-player/src/video/ui/editor/days.rs
 crates/big-video-player/src/video/ui/editor/layout.rs
+crates/big-video-player/src/video/ui/editor/music.rs
 crates/big-video-player/src/video/ui/editor/pauses.rs
 crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 crates/big-video-player/src/video/ui/editor/saving.rs
@@ -191,6 +192,7 @@ crates/foundation/big-media-convert/src/video/parts.rs
 crates/foundation/big-media-convert/src/video/picture.rs
 crates/foundation/big-media-convert/src/video/preset.rs
 crates/foundation/big-media-convert/src/video/queue.rs
+crates/foundation/big-media-convert/src/video/sound.rs
 crates/foundation/big-media-convert/src/video/source.rs
 crates/foundation/big-media-convert/src/video/streams.rs
 crates/foundation/big-media-convert/src/video_cut.rs

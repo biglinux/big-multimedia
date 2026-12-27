@@ -85,6 +85,9 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
     if !made.is_complete {
         return Some(i18n("Part of it may not have been read"));
     }
+    if state.music.is_some() {
+        return Some(i18n("The new one has a song over the sound"));
+    }
     let cuts = state.edits.as_ref().map_or(0, |edits| edits.cuts.len());
     if cuts > 0 {
         let told = ni18n(

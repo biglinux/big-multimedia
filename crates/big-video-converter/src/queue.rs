@@ -11,7 +11,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_converter_ui::Log;
 use big_media_convert::{
-    ConvertedVideo, Crop, Error, Estimate, Outlook, Pace, VideoEntry, VideoSource,
+    ConvertedVideo, Crop, Error, Estimate, Music, Outlook, Pace, VideoEntry, VideoSource,
 };
 use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
@@ -54,6 +54,8 @@ pub struct EntryState {
     pub edits: Option<Edits>,
     /// What more the new video shows.
     pub joined: Option<Joined>,
+    /// The song heard through all of it.
+    pub music: Option<Music>,
     /// The `edits` it came with.
     pub first_edits: Option<Edits>,
     /// What was chosen for it alone.
@@ -238,6 +240,7 @@ impl EntryState {
         } else if let Some(equalizer) = edits.equalizer {
             video.output.effects.equalizer = equalizer;
         }
+        video.music.clone_from(&self.music);
         let inside = self.inside.as_ref().and_then(|inside| inside.as_ref().ok());
         self.own.apply(&mut video, inside.copied().flatten());
         if let Some(outlook) = &self.outlook {
@@ -265,6 +268,7 @@ impl EntryState {
             path: self.path.clone(),
             edits,
             joined: self.joined.clone(),
+            music: self.music.clone(),
             sources: self.sources.clone(),
         }
     }
@@ -282,6 +286,7 @@ impl EntryState {
         }
         self.edits = Some(changed.edits).filter(|edits| *edits != Edits::NONE);
         self.joined = changed.joined;
+        self.music = changed.music;
         if !changed.sources.is_empty() {
             self.sources = changed.sources;
         }
@@ -290,7 +295,7 @@ impl EntryState {
     /// Whether a person changed something in it outside the list.
     #[must_use]
     pub fn is_edited(&self) -> bool {
-        self.edits.is_some() || self.joined.is_some()
+        self.edits.is_some() || self.joined.is_some() || self.music.is_some()
     }
 
     /// Work out what `choices` make of it, forgetting what was made of it.
@@ -304,6 +309,7 @@ impl EntryState {
         let sized = sized(asked.clone());
         self.estimate = self.estimate.take().filter(|(of, _)| *of == sized);
         let is_changed = self.edits.as_ref().is_some_and(Edits::has_changes)
+            || self.music.is_some()
             || self.own != OwnChoices::default();
         let mut plan = Plan::new(&source, &asked, is_changed, &outlook, self.estimate());
         if let Some(Err(problem)) = &self.inside
@@ -577,6 +583,7 @@ impl Queue {
             let entry = QueueEntry::new(self.next_id, left.path, left.edits);
             entry.update(|state| {
                 state.joined = left.joined;
+                state.music = left.music;
                 state.own = left.own;
                 state.is_forced = left.is_forced;
                 state.kept = left.kept;
@@ -601,7 +608,10 @@ impl Queue {
     fn holds(&self, path: &Path, edits: Option<&Edits>) -> bool {
         self.iter().any(|entry| {
             let state = entry.state();
-            state.path == path && state.joined.is_none() && state.edits.as_ref() == edits
+            state.path == path
+                && state.joined.is_none()
+                && state.music.is_none()
+                && state.edits.as_ref() == edits
         })
     }
 

@@ -97,6 +97,8 @@ impl Editor {
         if let Some(mpv) = self.mpv() {
             mpv.pause();
         }
+        self.song = None;
+        self.side.show_music(false);
         self.files.clear();
         self.adding = None;
         self.is_marking = false;
@@ -202,7 +204,7 @@ impl Editor {
     }
 
     /// The second of the whole video that is shown.
-    fn second(&self) -> f64 {
+    pub(super) fn second(&self) -> f64 {
         let marks = &self.marking.marks;
         let before = self.film.seconds_before(self.film.place(), marks);
         before + self.second_of_clip()
@@ -225,13 +227,19 @@ impl Editor {
         left.map_or(position, |left| left.elapsed(position))
     }
 
-    pub(super) fn show_time(&self) {
+    /// How long the whole video is.
+    pub(super) fn total(&self) -> f64 {
+        self.film
+            .seconds_before(self.film.len(), &self.marking.marks)
+    }
+
+    pub(super) fn show_time(&mut self) {
+        self.follow_song();
         if !self.shows_cards() {
             return;
         }
         let (marks, place) = (&self.marking.marks, self.film.place());
-        let total = self.film.seconds_before(self.film.len(), marks);
-        self.bottom.transport.set_time(self.second(), total);
+        self.bottom.transport.set_time(self.second(), self.total());
         let seconds = self.film.seconds(place, marks);
         let share = if seconds > 0.0 {
             self.second_of_clip() / seconds
@@ -414,6 +422,7 @@ impl Editor {
         self.files.ask(self.film.clips(), is_film);
         let marks = &self.marking.marks;
         self.show_title();
+        self.side.show_song(self.film.music());
         let shape = self.film.shape(marks);
         let is_photo = self.film.is_photo(place);
         let photos = (0..count).filter(|place| self.film.is_photo(*place));
@@ -456,6 +465,7 @@ impl Editor {
             })
             .collect();
         self.bottom.cards.show(&views, place, shape);
+        self.bottom.show_song(self.film.music());
         self.show_time();
     }
 
@@ -557,6 +567,7 @@ impl Editor {
     }
 
     pub(super) fn arranged(&mut self) {
+        self.show_song();
         self.show_film();
         self.show_edits();
         self.show_steps();
@@ -568,6 +579,7 @@ impl Editor {
         let Some(place) = self.film.find(id) else {
             return;
         };
+        self.side.show_music(false);
         if place != self.film.place() || !self.is_loaded {
             self.turn_to(place, Start::Left(0.0));
         } else if let Some(share) = share {

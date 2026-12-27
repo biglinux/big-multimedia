@@ -243,6 +243,7 @@ fn becomes(
     let mut parts = vec![match outlook.picture {
         None => {
             let is_all_copied = video.output.sound == Sound::Kept
+                && video.music.is_none()
                 && !(outlook.losses.iter()).any(|loss| matches!(loss, Loss::SoundAsItWas(_)));
             let told = match (has_new_format, is_all_copied) {
                 (true, true) => i18n("Becomes {format}, without loss"),

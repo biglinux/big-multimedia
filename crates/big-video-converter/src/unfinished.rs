@@ -2,6 +2,7 @@
 //! on with them where the program ended before it did.
 
 use big_converter_ui::SettingsFile;
+use big_media_convert::Music;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::PathBuf;
@@ -38,6 +39,8 @@ pub struct Left {
     pub edits: Option<Edits>,
     /// What more it shows.
     pub joined: Option<Joined>,
+    /// The song heard through all of it.
+    pub music: Option<Music>,
     /// What was chosen for it alone.
     pub own: OwnChoices,
     /// It is encoded though it already is as wanted.
@@ -54,6 +57,7 @@ impl Left {
             path: state.path.clone(),
             edits: state.edits.clone(),
             joined: state.joined.clone(),
+            music: state.music.clone(),
             own: state.own.clone(),
             is_forced: state.is_forced,
             kept: state.kept,

@@ -36,6 +36,8 @@ pub(super) struct Parts {
     /// What is beside a picture of another shape.
     pub(super) beside: Sides,
     pub(super) crop_frame: CropFrame,
+    /// Has the tools beside the picture, or over it where there is no room.
+    pub(super) split: adw::OverlaySplitView,
 }
 
 /// Fill `root` with what `screen` shows, `side` beside it and `bottom` under
@@ -126,6 +128,7 @@ pub(super) fn build(
         cover,
         beside,
         crop_frame,
+        split,
     }
 }
 

@@ -14,7 +14,7 @@ use crate::video::ui::video_shell::cutting::CutAction;
 pub(super) struct Transport {
     pub(super) root: gtk::CenterBox,
     /// What the buttons say beside their icons.
-    pub(super) words: [gtk::Label; 2],
+    pub(super) words: [gtk::Label; 3],
     watch: gtk::Button,
     icon: gtk::Image,
     time: gtk::Label,
@@ -54,14 +54,27 @@ impl Transport {
         middle.append(&mark);
         let shape = ShapeButton::new(false, input);
         shape.root.set_margin_start(12);
+        let name = i18n("Music");
+        let (music, music_word) = named(
+            &gtk::Image::from_icon_name("audio-x-generic-symbolic"),
+            &name,
+        );
+        name_control(&music, &name);
+        music.set_tooltip_text(Some(&i18n("Choose a song for all of the video")));
+        music.set_margin_end(12);
+        music.connect_clicked({
+            let input = input.clone();
+            move |_| _ = input.send(Input::Music)
+        });
         let root = gtk::CenterBox::builder()
+            .start_widget(&music)
             .center_widget(&middle)
             .end_widget(&shape.root)
             .css_classes(["film-transport"])
             .build();
         let transport = Self {
             root,
-            words: [watch_word, mark_word],
+            words: [watch_word, mark_word, music_word],
             watch,
             icon,
             time,

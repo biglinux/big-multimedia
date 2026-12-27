@@ -8,7 +8,7 @@ use big_converter_ui::PauseCard;
 use big_gtk_kit::tooltip::icon_button;
 use big_media_components::player_chrome::volume_readout;
 use big_media_components::preference_rows::use_language_decimals;
-use big_media_convert::{Brightness, Look};
+use big_media_convert::{Brightness, Look, Music};
 use big_media_runtime::audio_effects::{
     bands_text, equalizer_preset_matching, equalizer_preset_names,
 };
@@ -21,6 +21,7 @@ use super::Input;
 use super::clip_pane::{ClipPane, ClipShown};
 use super::crop::Seen;
 use super::crop_pane::CropPane;
+use super::music::{MusicPane, song_name};
 use super::pauses::Finder;
 use super::shapes::ShapeButton;
 use crate::i18n::i18n;
@@ -34,6 +35,7 @@ use crate::video::ui::video_shell::cutting::CutAction;
 
 const LIST: &str = "list";
 const TOOL: &str = "tool";
+const MUSIC: &str = "music";
 
 /// A tool with choices of its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -129,6 +131,9 @@ pub(super) struct Side {
     rows: [(Tool, adw::ActionRow); 5],
     /// The shape of a video that is alone.
     shape: (adw::ActionRow, ShapeButton),
+    /// Leads to the song of a video that is alone.
+    song: adw::ActionRow,
+    pub(super) music: MusicPane,
     /// Tells of the marks, where the strip for them is in sight.
     hint: gtk::Label,
     clip: ClipPane,
@@ -206,7 +211,13 @@ impl Side {
             .activatable_widget(&shape_button.root)
             .build();
         shape.add_suffix(&shape_button.root);
-        let whole = boxed_list(&[shape.upcast_ref()]);
+        let song = BigNavigationRow::new(BigNavigationRowSpec::new(i18n("Music")));
+        let song = song.root().clone();
+        song.connect_activated({
+            let input = input.clone();
+            move |_| _ = input.send(Input::Music)
+        });
+        let whole = boxed_list(&[shape.upcast_ref(), song.upcast_ref()]);
         shape
             .bind_property("visible", &whole, "visible")
             .sync_create()
@@ -233,6 +244,8 @@ impl Side {
         let list = page(&head, &content, &[]);
         list.append(&clip.foot);
         root.add_named(&list, Some(LIST));
+        let music = MusicPane::new(input);
+        root.add_named(&music.root, Some(MUSIC));
         Self {
             root,
             title,
@@ -241,6 +254,8 @@ impl Side {
             mirror: (mirror, mirrored),
             rows,
             shape: (shape, shape_button),
+            song,
+            music,
             hint,
             clip,
             open: None,
@@ -266,6 +281,29 @@ impl Side {
         let is_photo = clip.seconds.is_some();
         for (tool, row) in &self.rows {
             row.set_visible(!is_photo || !matches!(tool, Tool::Sound | Tool::Pauses));
+        }
+    }
+
+    /// Say which song is heard, if any.
+    pub(super) fn show_song(&self, music: Option<&Music>) {
+        self.song.set_subtitle(&music.map_or_default(song_name));
+        match music {
+            Some(music) => self.music.show(music),
+            None => self.show_music(false),
+        }
+    }
+
+    pub(super) fn shows_music(&self) -> bool {
+        self.root
+            .visible_child_name()
+            .is_some_and(|name| name == MUSIC)
+    }
+
+    /// Put the choices of the song in the place of the tools, or those back.
+    pub(super) fn show_music(&self, is_shown: bool) {
+        if self.shows_music() != is_shown {
+            self.root
+                .set_visible_child_name(if is_shown { MUSIC } else { LIST });
         }
     }
 
@@ -569,7 +607,7 @@ pub(super) fn heading(text: &str) -> gtk::Label {
 }
 
 /// The head of a page, with its title and the line under it.
-fn heads(title: &str, line: &str) -> (gtk::Box, gtk::Label, gtk::Label) {
+pub(super) fn heads(title: &str, line: &str) -> (gtk::Box, gtk::Label, gtk::Label) {
     let head = gtk::Box::builder().spacing(12).build();
     let words = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -606,7 +644,7 @@ pub(super) fn foot_box() -> gtk::Box {
 }
 
 /// `head` and `foot` stay in sight while `content` scrolls between them.
-fn page(head: &gtk::Box, content: &gtk::Box, foot: &[gtk::Widget]) -> gtk::Box {
+pub(super) fn page(head: &gtk::Box, content: &gtk::Box, foot: &[gtk::Widget]) -> gtk::Box {
     let page = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .build();

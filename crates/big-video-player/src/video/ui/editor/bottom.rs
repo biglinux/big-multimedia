@@ -2,9 +2,11 @@
 //! of them with its marks.
 
 use adw::prelude::*;
+use big_media_convert::Music;
 
 use super::Input;
 use super::cards::Cards;
+use super::music::SongBar;
 use super::transport::Transport;
 use crate::i18n::i18n;
 
@@ -12,6 +14,7 @@ pub(super) struct Bottom {
     pub(super) root: gtk::Box,
     pub(super) transport: Transport,
     pub(super) cards: Cards,
+    song: SongBar,
     film: gtk::Box,
     parts: gtk::Box,
     /// Leads back from the parts of one to all of them.
@@ -32,6 +35,8 @@ impl Bottom {
         let film = vertical();
         film.append(&transport.root);
         film.append(&cards.root);
+        let song = SongBar::new(input);
+        film.append(&song.root);
         let title = gtk::Label::builder()
             .xalign(0.0)
             .hexpand(true)
@@ -59,12 +64,18 @@ impl Bottom {
             root,
             transport,
             cards,
+            song,
             film,
             parts,
             head,
             title,
             done,
         }
+    }
+
+    /// Show under the row the song that is heard through all of it.
+    pub(super) fn show_song(&self, music: Option<&Music>) {
+        self.song.show(music);
     }
 
     /// Show the row, or the parts of the clip `name`, which is one of several

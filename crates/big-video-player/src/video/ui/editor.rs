@@ -17,6 +17,7 @@ mod files;
 mod film;
 mod found;
 mod layout;
+mod music;
 mod pauses;
 mod photo_clock;
 mod pick_dialog;
@@ -60,6 +61,7 @@ use self::crop::Grip;
 use self::files::{FileRead, Files};
 use self::film::Film;
 use self::layout::Parts;
+use self::music::Song;
 use self::pauses::Finder;
 use self::photo_clock::PhotoClock;
 use self::picture::Picture;
@@ -219,6 +221,22 @@ enum Input {
     /// Have what the tool changed here in the other clips too.
     UseInAll(Tool),
 
+    /// Show the song's choices, or ask for one where there is none.
+    Music,
+    /// Ask for a song in the place of the one there is.
+    ChooseMusic,
+    /// Whether this file can be the song.
+    MusicRead(PathBuf, Result<(), String>),
+    MusicVolume(f64),
+    /// Make room for who speaks.
+    LowerMusic(bool),
+    RepeatMusic(bool),
+    RemoveMusic,
+    /// From the song's choices to the tools.
+    LeaveMusic,
+    /// What mpv says of the song.
+    Song(PlayerEvent),
+
     /// The shape to keep, width by height; any without one.
     Shape(Option<f64>),
     /// The frame was dragged here, and maybe let go.
@@ -289,6 +307,8 @@ struct Editor {
     start: Start,
     /// Runs while a photo is open.
     photo: Option<PhotoClock>,
+    /// Plays the music along with the video.
+    song: Option<Song>,
     /// The parts of one clip of several are marked.
     is_marking: bool,
     /// The shape of the picture that leaves something beside it empty.
@@ -403,6 +423,7 @@ impl Component for Editor {
             picking: None,
             start: Start::File(0.0),
             photo: None,
+            song: None,
             is_marking: false,
             beside: None,
             beside_at: None,
@@ -463,6 +484,15 @@ impl Component for Editor {
             Input::ChooseClip(id, share) => self.choose_clip(id, share),
             Input::LeaveParts => self.show_parts(false),
             Input::Tick => self.tick(),
+            Input::Song(event) => self.song_told(event),
+            message @ (Input::Music
+            | Input::ChooseMusic
+            | Input::MusicRead(..)
+            | Input::MusicVolume(_)
+            | Input::LowerMusic(_)
+            | Input::RepeatMusic(_)
+            | Input::RemoveMusic
+            | Input::LeaveMusic) => self.change_music(message),
             Input::Reveal => self.reveal(),
             Input::Report => self.report(),
             Input::Cut(CutAction::Undo) | Input::Undo => self.step_back(Film::undo),
@@ -581,11 +611,13 @@ impl Editor {
                 self.show_paused();
             }
             self.marking.follow(position, self.is_playing, Some(mpv));
+            self.follow_song();
         }
         self.follow_beside();
     }
 
-    fn show_paused(&self) {
+    fn show_paused(&mut self) {
+        self.follow_song();
         let is_paused = !self.is_playing || self.is_ended;
         self.marking.tray.set_paused(is_paused);
         self.bottom.transport.set_paused(is_paused);
@@ -611,6 +643,7 @@ impl Editor {
             let sound = SoundSource::playing(&self.film.open().path, &tracks);
             self.pauses.turn_to(sound);
         }
+        self.show_song();
         self.show_film();
         self.begin(mpv);
         self.video_changed(mpv);
@@ -677,6 +710,8 @@ impl Editor {
                     if !is_dragging {
                         self.fit_tray();
                     }
+                } else if self.side.shows_music() {
+                    self.side.show_music(false);
                 } else if self.is_marking && self.side.open().is_none() {
                     self.show_parts(false);
                 } else {
@@ -787,7 +822,8 @@ impl Editor {
             Input::Clear => {
                 marks.clear();
                 if !self.is_film() {
-                    self.film.set_shape(None, &mut self.marking.marks);
+                    self.film.leave_alone(&mut self.marking.marks);
+                    self.show_song();
                 }
                 if self.marking.is_open() {
                     self.marking.show(mpv.get_position());
@@ -1062,10 +1098,9 @@ impl Editor {
 
     /// Say that the list has the changes, unless files are being read.
     fn show_saved(&self) {
-        let is_changed = self
-            .reported
-            .as_ref()
-            .is_some_and(|video| video.edits != Edits::NONE || video.joined.is_some());
+        let is_changed = self.reported.as_ref().is_some_and(|video| {
+            video.edits != Edits::NONE || video.joined.is_some() || video.music.is_some()
+        });
         let told = if self.adding.is_some() {
             i18n("Reading the files added…")
         } else if is_changed {
@@ -1425,6 +1460,7 @@ mod tests {
             path,
             edits: Edits::NONE,
             joined: None,
+            music: None,
             sources: Vec::new(),
         };
         let (taken, over) = change(&window, video);
@@ -1539,6 +1575,57 @@ mod tests {
         wait("redoing", || taken.borrow().edits.turn == Turn::Right);
 
         goes_with_all_it_has(window, &over, mpv);
+    }
+
+    /// It goes where the video goes, and each choice about it reaches the list.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn the_music_goes_with_the_video() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [path, song] = ["film.mkv", "song.wav"].map(|name| folder.path().join(name));
+        video(&path);
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i", "sine=d=9"])
+            .arg(&song)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+        Settings::for_video().put_string(keys::AUDIO_OUTPUT, "null");
+        let (window, taken, over) = edit(path);
+        window.emit(Input::MusicRead(song, Ok(())));
+        let volume = || taken.borrow().music.as_ref().map(|music| music.volume);
+        wait("music", || volume() == Some(0.6));
+        assert!(window.model().side.shows_music());
+        for volume in [0.7, 0.8] {
+            window.emit(Input::MusicVolume(volume));
+        }
+        wait("louder", || volume() == Some(0.8));
+        window.emit(Input::Undo);
+        wait("one step", || volume() == Some(0.6));
+
+        window.emit(Input::Cut(CutAction::Seek(1.0)));
+        let mpv = window.model().mpv().expect("mpv");
+        wait("seek", || (mpv.get_position() - 1.0).abs() < 0.05);
+        window.emit(Input::Cut(CutAction::TogglePlay));
+        let place = || {
+            let model = window.model();
+            model.song.as_ref().map_or(0.0, Song::place)
+        };
+        wait("the song", || place() >= 1.0);
+        let kept = taken.borrow().clone();
+        window.emit(Input::RemoveMusic);
+        wait("none", || volume().is_none());
+        assert!(!window.model().side.shows_music() && window.model().song.is_none());
+        over.cancel();
+        wait("end", || !window.widget().is_realized());
+
+        let window = Editor::builder().launch(()).detach();
+        window.widget().present();
+        let (_, over) = change(&window, kept);
+        wait("the song again", || window.model().song.is_some());
+        Settings::for_video().put_string(keys::AUDIO_OUTPUT, "");
+        over.cancel();
+        wait("end", || !window.widget().is_realized());
     }
 
     /// The one button in blue goes back to the list, or tells of the video that

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
-use big_media_convert::{Brightness, Clip, Crop, Cut, Look, Turn, VideoSource};
+use big_media_convert::{Brightness, Clip, Crop, Cut, Look, Music, Turn, VideoSource};
 use big_media_data::i18n::ni18n;
 use gtk::gio;
 use serde::{Deserialize, Serialize};
@@ -114,6 +114,8 @@ pub struct Edited {
     pub edits: Edits,
     /// What more it shows.
     pub joined: Option<Joined>,
+    /// The song heard through all of it.
+    pub music: Option<Music>,
     /// What its files hold, in order. The list has none before it read them, and
     /// keeps what it knows when it is given none.
     pub sources: Vec<Arc<VideoSource>>,
@@ -123,7 +125,10 @@ impl Edited {
     /// Whether `other` is the same video, whatever is known of its files.
     #[must_use]
     pub fn is_same(&self, other: &Self) -> bool {
-        self.path == other.path && self.edits == other.edits && self.joined == other.joined
+        self.path == other.path
+            && self.edits == other.edits
+            && self.joined == other.joined
+            && self.music == other.music
     }
 }
 

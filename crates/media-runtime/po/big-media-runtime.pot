@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 13:53-0300\n"
+"POT-Creation-Date: 2026-12-27 14:23-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1480,6 +1480,8 @@ msgstr ""
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/transport.rs
 msgid "Music"
 msgstr ""
 
@@ -2541,6 +2543,7 @@ msgid "Open Audio Files"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/editor/music.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Audio Files"
 msgstr ""
@@ -3424,6 +3427,7 @@ msgstr[1] ""
 
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-player/src/video/ui/editor/bottom.rs
+#: crates/big-video-player/src/video/ui/editor/music.rs
 #: crates/big-video-player/src/video/ui/editor/saving.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -3438,6 +3442,10 @@ msgstr ""
 
 #: crates/big-video-converter/src/originals.rs
 msgid "Part of it may not have been read"
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
+msgid "The new one has a song over the sound"
 msgstr ""
 
 #: crates/big-video-converter/src/originals.rs
@@ -4672,6 +4680,7 @@ msgstr ""
 
 #: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+#: crates/big-video-player/src/video/ui/editor/music.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Remove"
@@ -5547,6 +5556,69 @@ msgstr ""
 msgid "Undo the Changes of This Clip"
 msgstr ""
 
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Music Volume"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Lower When Someone Speaks"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Heard only in the new video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Repeat Until the End"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "When it is shorter than the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Change"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Choose another song"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Leave the video without this song"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+#, rust-format
+msgid "{length}, ends together with the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "through all of the video, lower when someone speaks"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "through all of the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+#, rust-format
+msgid "“{file}” cannot be the music"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Choose the Music"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "There is no sound in this file."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+#, rust-format
+msgid "The music “{file}” cannot be read. Choose another, or remove it."
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/editor/pauses.rs
 msgid "This video has no sound"
 msgstr ""
@@ -5828,6 +5900,10 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
 msgid "Choose the parts that stay or that leave"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/transport.rs
+msgid "Choose a song for all of the video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
@@ -8982,6 +9058,10 @@ msgid "“{key}” has a value that cannot be used."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "The new video has a song over the sound, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "This video has no subtitles that can become text."
 msgstr ""
 
@@ -9002,6 +9082,11 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "converted"
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/sound.rs
+msgid ""
+"This video does not tell how long it is, so a song cannot be its only sound."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/source.rs

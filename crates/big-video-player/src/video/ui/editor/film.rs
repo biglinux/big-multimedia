@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use big_media_convert::{Cut, Fill, Turn, VideoSource};
+use big_media_convert::{Cut, Fill, Music, Turn, VideoSource};
 use big_video_converter::{Edited, Edits, Joined, JoinedClip, Shape};
 
 use crate::video::ui::video_shell::cutting::marks::Marks;
@@ -50,6 +50,8 @@ struct Arrangement {
     shape: Option<Shape>,
     /// A person chose it.
     is_own_shape: bool,
+    /// Heard through all of it.
+    music: Option<Music>,
 }
 
 /// What one step back undoes.
@@ -74,6 +76,8 @@ pub(super) struct Film {
     is_out: bool,
     /// The steps of those marks that are in `before`.
     known_steps: usize,
+    /// The last step moved the volume of the music, which goes on in it.
+    is_music_moving: bool,
 }
 
 impl Film {
@@ -94,12 +98,14 @@ impl Film {
                 places: Vec::new(),
                 shape: joined.map(|joined| joined.shape),
                 is_own_shape: joined.is_some_and(|joined| joined.then.is_empty()),
+                music: video.music.clone(),
             },
             before: Vec::new(),
             undone: Vec::new(),
             open: 0,
             is_out: false,
             known_steps: 0,
+            is_music_moving: false,
         };
         for ((path, edits, fill), id) in std::iter::once(first).chain(then).zip(ids) {
             film.now.places.push(Place {
@@ -348,6 +354,7 @@ impl Film {
             path: self.clip(0).path.clone(),
             edits: edits(0),
             joined,
+            music: self.now.music.clone(),
             sources: sources.unwrap_or_default(),
         })
     }
@@ -430,11 +437,46 @@ impl Film {
         });
     }
 
+    /// Take away what is done to the whole video where it has one clip.
+    pub(super) fn leave_alone(&mut self, out: &mut Marks) {
+        self.arrange(out, |now| {
+            now.shape = None;
+            now.is_own_shape = false;
+            now.music = None;
+        });
+    }
+
+    pub(super) fn music(&self) -> Option<&Music> {
+        self.now.music.as_ref()
+    }
+
+    pub(super) fn set_music(&mut self, music: Option<Music>, out: &mut Marks) {
+        self.arrange(out, |now| now.music = music);
+    }
+
+    /// Every volume of one move of the slider is one step.
+    pub(super) fn set_music_volume(&mut self, volume: f64, out: &mut Marks) {
+        self.notice(out);
+        if self.is_music_moving {
+            if let Some(music) = &mut self.now.music {
+                music.volume = volume;
+            }
+            return;
+        }
+        self.arrange(out, |now| {
+            if let Some(music) = &mut now.music {
+                music.volume = volume;
+            }
+        });
+        self.is_music_moving = true;
+    }
+
     /// Make `change`, which is told whether it is given a photo, in every clip
     /// but the open one, as one step.
     pub(super) fn change_all(&mut self, out: &mut Marks, change: impl Fn(&mut Edits, bool)) {
         self.notice(out);
         out.end_step();
+        self.is_music_moving = false;
         let mut changed = Vec::new();
         for place in 0..self.len() {
             let index = self.now.places[place].clip;
@@ -473,6 +515,7 @@ impl Film {
     fn arrange(&mut self, out: &mut Marks, change: impl FnOnce(&mut Arrangement)) {
         self.notice(out);
         out.end_step();
+        self.is_music_moving = false;
         let earlier = self.now.clone();
         change(&mut self.now);
         if self.now != earlier {
@@ -488,6 +531,7 @@ impl Film {
             let new = (self.known_steps..steps).map(|_| Step::Marks(vec![self.open]));
             self.before.extend(new);
             self.undone.clear();
+            self.is_music_moving = false;
         }
         self.known_steps = steps;
     }
@@ -526,6 +570,7 @@ impl Film {
         out: &mut Marks,
         of_marks: fn(&mut Marks),
     ) -> (Step, Option<usize>) {
+        self.is_music_moving = false;
         let changed = match step {
             Step::Marks(clips) => {
                 for &clip in &clips {
@@ -591,6 +636,7 @@ mod tests {
             path: folder.join(names[0]),
             edits: Edits::NONE,
             joined: None,
+            music: None,
             sources: sources[..1].to_vec(),
         };
         let mut film = Film::of(&first, 0..);

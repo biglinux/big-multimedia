@@ -190,6 +190,10 @@ crop-frame > .corner {
 .clip-card:checked shot {
   box-shadow: 0 0 0 3px var(--accent-bg-color);
 }
+.song-bar {
+  margin: 0 12px 12px;
+  font-weight: normal;
+}
 .kept-edit {
   padding: 0;
   font-weight: normal;
