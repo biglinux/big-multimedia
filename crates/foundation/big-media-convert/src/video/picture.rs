@@ -20,15 +20,22 @@ const FORGET_LIGHT_LEVELS: &str = "sidedata=mode=delete:type=MASTERING_DISPLAY_M
 
 /// Whether a picture in `range` has to become standard for `codec`.
 pub(super) fn is_tone_mapped(range: Range, codec: PictureCodec) -> bool {
-    range != Range::Standard && !is_deep(codec)
+    range != Range::Standard && !can_be_deep(codec)
 }
 
-/// Whether `codec` is written with more than 256 levels of each color.
-pub(super) fn is_deep(codec: PictureCodec) -> bool {
+/// Whether `codec` is ever written with more than 256 levels of each color.
+pub(super) fn can_be_deep(codec: PictureCodec) -> bool {
     match codec {
         PictureCodec::H264 | PictureCodec::Vp9 => false,
         PictureCodec::Hevc | PictureCodec::Av1 | PictureCodec::ProRes => true,
     }
+}
+
+/// Whether `track` is written as `codec` with more than 256 levels of each
+/// color. In H.265 they take a third more of the processor, for no closer a
+/// picture where the source has fewer.
+pub(super) fn becomes_deep(track: &PictureTrack, codec: PictureCodec) -> bool {
+    can_be_deep(codec) && (codec != PictureCodec::Hevc || track.is_deep())
 }
 
 /// Where a run that only watches the camera move writes how it did, in the
@@ -249,7 +256,7 @@ impl<'a> Drawing<'a> {
             if let Some(card) = attempt.card {
                 filters.extend(card.given());
             } else {
-                let pixels = options.pixels().unwrap_or(pixels(encoding));
+                let pixels = options.pixels().unwrap_or(pixels(track, encoding));
                 filters.push(format!("format={pixels}"));
             }
             drawing.watching = watching;
@@ -353,7 +360,7 @@ fn filters(
     // reaches the next.
     let has_memory = look.has_memory() && !look.is_steady;
     let mut watching = None;
-    let pixels = pixels(encoding);
+    let pixels = pixels(track, encoding);
     let mut filters = Vec::new();
     if track.is_interlaced {
         filters.push("bwdif=mode=send_frame:deint=interlaced".to_owned());
@@ -559,12 +566,12 @@ fn turned(direction: &str) -> String {
     }
 }
 
-fn pixels(encoding: &PictureEncoding) -> &'static str {
+fn pixels(track: &PictureTrack, encoding: &PictureEncoding) -> &'static str {
     match (encoding.codec, encoding.quality) {
-        (PictureCodec::H264 | PictureCodec::Vp9, _) => "yuv420p",
-        (PictureCodec::Hevc | PictureCodec::Av1, _) => "yuv420p10le",
         (PictureCodec::ProRes, Quality::Highest) => "yuva444p10le",
         (PictureCodec::ProRes, _) => "yuv422p10le",
+        (codec, _) if becomes_deep(track, codec) => "yuv420p10le",
+        _ => "yuv420p",
     }
 }
 

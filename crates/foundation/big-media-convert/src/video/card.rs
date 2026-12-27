@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 
-use super::picture::{Attempt, is_deep};
+use super::picture::{Attempt, can_be_deep};
 use super::source::{PictureTrack, VideoSource};
 use super::{Encoder, PictureCodec};
 use crate::error::{Error, Result};
@@ -131,7 +131,7 @@ pub(super) struct Card {
     /// Its place among the cards of its maker, by where they are connected.
     place: usize,
     interface: Interface,
-    /// It encodes the codec in 10 bits.
+    /// It encodes in 10 bits, not 8.
     is_deep: bool,
     /// It decodes the source too.
     decodes: bool,
@@ -140,10 +140,12 @@ pub(super) struct Card {
 }
 
 impl Card {
-    /// The card that `encoder` says for `codec`, if one can.
+    /// The card that `encoder` says for `codec`, in 10 bits when `is_deep`, if
+    /// one can.
     pub(super) fn choose(
         encoder: &Encoder,
         codec: PictureCodec,
+        is_deep: bool,
         cancel: &Cancel,
     ) -> Result<Option<Self>> {
         let cards = match encoder {
@@ -155,18 +157,19 @@ impl Card {
                 cards
             }
         };
-        let able = |codec| -> Result<Vec<Self>> {
+        let able = |codec, is_deep| -> Result<Vec<Self>> {
             let mut able = Vec::with_capacity(cards.len());
             for card in &cards {
-                able.extend(card.encoding(codec, cancel)?);
+                able.extend(card.encoding(codec, is_deep, cancel)?);
             }
             Ok(able)
         };
-        let mut chosen = able(codec)?;
+        let mut chosen = able(codec, is_deep)?;
         if chosen.len() > 1 {
             // The one with the newest codecs is the better encoder of the others.
             for newer in [PictureCodec::Av1, PictureCodec::Vp9] {
-                let nodes: Vec<_> = able(newer)?.into_iter().map(|card| card.node).collect();
+                let able = able(newer, can_be_deep(newer))?;
+                let nodes: Vec<_> = able.into_iter().map(|card| card.node).collect();
                 if let [only] = &*nodes
                     && chosen.iter().any(|card| card.node == *only)
                 {
@@ -208,29 +211,27 @@ impl Card {
         Ok(ways)
     }
 
-    /// This card as it encodes `codec`, if it does.
-    fn encoding(&self, codec: PictureCodec, cancel: &Cancel) -> Result<Option<Self>> {
+    /// This card as it encodes `codec`, in 10 bits when `is_deep`, if it does.
+    fn encoding(
+        &self,
+        codec: PictureCodec,
+        is_deep: bool,
+        cancel: &Cancel,
+    ) -> Result<Option<Self>> {
         let interfaces: &[_] = match self.maker {
             CardMaker::Nvidia => &[Interface::Nvenc],
             CardMaker::Amd => &[Interface::Vaapi],
             // What runs Quick Sync is seldom installed for the older ones.
             CardMaker::Intel => &[Interface::QuickSync, Interface::Vaapi],
         };
-        let depths: &[_] = match codec {
-            PictureCodec::Hevc => &[true, false],
-            _ if is_deep(codec) => &[true],
-            _ => &[false],
-        };
         for &interface in interfaces {
-            for &is_deep in depths {
-                let card = Self {
-                    interface,
-                    is_deep,
-                    ..self.clone()
-                };
-                if card.can_encode(codec, cancel)? {
-                    return Ok(Some(card));
-                }
+            let card = Self {
+                interface,
+                is_deep,
+                ..self.clone()
+            };
+            if card.can_encode(codec, cancel)? {
+                return Ok(Some(card));
             }
         }
         Ok(None)

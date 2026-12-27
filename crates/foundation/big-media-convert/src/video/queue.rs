@@ -13,7 +13,7 @@ use super::card::Card;
 use super::command::{Making, Written};
 use super::limit::Way;
 use super::parts::placed;
-use super::picture::is_tone_mapped;
+use super::picture::{becomes_deep, is_tone_mapped};
 use super::source::VideoSource;
 use super::subtitles::{extract, place, subtitle_ends};
 use super::{
@@ -155,9 +155,9 @@ pub fn remove_sources(
     originals.into_iter().flatten().collect()
 }
 
-/// The card for each codec asked for so far.
+/// The card for each codec asked for so far, in 10 bits or not.
 #[derive(Default)]
-pub(super) struct Cards(Vec<(Encoder, PictureCodec, Option<Card>)>);
+pub(super) struct Cards(Vec<(Encoder, PictureCodec, bool, Option<Card>)>);
 
 impl Cards {
     /// The ways to encode `source` as `entry` asks on a card, the best first.
@@ -179,7 +179,8 @@ impl Cards {
         let Some(codec) = codec else {
             return Ok(Vec::new());
         };
-        let Some(card) = self.best(&entry.output.encoder, codec, cancel)? else {
+        let is_deep = becomes_deep(&source.picture, codec);
+        let Some(card) = self.best(&entry.output.encoder, codec, is_deep, cancel)? else {
             return Ok(Vec::new());
         };
         let needs_tone_map = is_tone_mapped(source.picture.range(entry.brightness), codec);
@@ -192,19 +193,21 @@ impl Cards {
         &mut self,
         encoder: &Encoder,
         codec: PictureCodec,
+        is_deep: bool,
         cancel: &Cancel,
     ) -> Result<Option<Card>> {
-        let known =
-            |(one, other, _): &&(Encoder, PictureCodec, _)| one == encoder && *other == codec;
+        let known = |(one, other, deep, _): &&(Encoder, PictureCodec, bool, _)| {
+            one == encoder && (*other, *deep) == (codec, is_deep)
+        };
         if let Some((.., card)) = self.0.iter().find(known) {
             return Ok(card.clone());
         }
-        let card = match Card::choose(encoder, codec, cancel) {
+        let card = match Card::choose(encoder, codec, is_deep, cancel) {
             // Says nothing of the card, which the next video may take.
             Err(Error::Cancelled) => return Err(Error::Cancelled),
             chosen => chosen.unwrap_or_default(),
         };
-        self.0.push((encoder.clone(), codec, card.clone()));
+        self.0.push((encoder.clone(), codec, is_deep, card.clone()));
         Ok(card)
     }
 }

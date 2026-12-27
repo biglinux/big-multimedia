@@ -1062,6 +1062,21 @@ fn a_brightness_told_by_the_person_is_written() {
     assert_eq!(picture["color_primaries"], "bt2020");
 }
 
+#[test]
+fn h265_has_the_depth_of_its_source() {
+    let folder = tempfile::tempdir().unwrap();
+    for (pixels, profile) in [("yuv420p", "Main"), ("yuv420p10le", "Main 10")] {
+        let options = ["-c:v", "libx264", "-pix_fmt", pixels];
+        let path = quarters(folder.path(), "film.mkv", (160, 120), 0.2, &options);
+        let hevc = Picture::Encoded(encoded(PictureCodec::Hevc));
+        let picture = picture(&output(&job(&path, VideoFormat::Mp4, hevc)));
+        assert_eq!(
+            (&picture["profile"], &picture["pix_fmt"]),
+            (&profile.into(), &pixels.into())
+        );
+    }
+}
+
 fn frames(path: &Path) -> u32 {
     let arguments = ["-count_frames", "-select_streams", "v:0", "-show_streams"];
     let report = tools::probe(path, &arguments);

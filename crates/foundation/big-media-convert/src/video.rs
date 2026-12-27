@@ -279,7 +279,7 @@ pub struct PictureEncoding {
 pub enum PictureCodec {
     /// H.264, in 8 bits: opens almost everywhere.
     H264,
-    /// H.265, in 10 bits.
+    /// H.265, in 10 bits for a source of more than 8.
     Hevc,
     /// AV1, in 10 bits.
     Av1,

@@ -6,7 +6,7 @@ use big_media_data::i18n::i18n;
 
 use super::limit::Way;
 use super::parts::seconds;
-use super::picture::{is_deep, is_tone_mapped};
+use super::picture::{can_be_deep, is_tone_mapped};
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::{
     Look, Loss, Picture, PictureCodec, Quality, Sound, SoundCodec, SoundEncoding, Subtitles,
@@ -341,7 +341,7 @@ impl VideoSource {
         if self.picture.has_transparency() && (is_changed || !is_kept_transparent) {
             losses.insert(Loss::Transparency);
         }
-        if self.picture.is_deep() && entry.look.is_coarse() && is_deep(encoding.codec) {
+        if self.picture.is_deep() && entry.look.is_coarse() && can_be_deep(encoding.codec) {
             losses.insert(Loss::FineShades);
         }
         Ok(losses)
