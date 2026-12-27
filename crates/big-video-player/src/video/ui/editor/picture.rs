@@ -12,6 +12,9 @@ use crate::video::ui::media_adjust::VideoTransformState;
 use crate::video::ui::video_shell::adjustments::{Adjustment, detect};
 use crate::video::ui::video_shell::edits::{Frame, changes_of, edits_of};
 
+/// The least that mpv adds to a volume, in dB.
+const SILENT: f64 = -150.0;
+
 /// The picture and the sound as mpv has them.
 pub(super) struct Picture {
     /// Never saved: the player's equalizer is not that of the video edited.
@@ -101,6 +104,9 @@ impl Picture {
                 apply(crop, false);
             }
             self.told = self.read(mpv, frame);
+        }
+        if edits.volume != self.shown.volume {
+            mpv.set_volume_gain((20.0 * edits.volume.log10()).max(SILENT));
         }
         self.shown = edits;
     }

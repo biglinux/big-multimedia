@@ -83,8 +83,8 @@ pub(in crate::video::ui) fn edits_of(
 }
 
 /// What makes the player show `edits` of a video of `frame`, all but the parts
-/// to keep and a steadier picture: [`edits_of`] backwards. The crop comes last,
-/// since turning the picture sets it again.
+/// to keep, the volume and a steadier picture: [`edits_of`] backwards. The crop
+/// comes last, since turning the picture sets it again.
 pub(in crate::video::ui) fn changes_of(edits: &Edits, frame: Frame) -> Vec<Adjustment> {
     let look = &edits.look;
     let mut changes = Vec::new();
@@ -380,7 +380,7 @@ mod tests {
                 },
                 sound_delay: -0.5,
                 equalizer: Some([1.0, -2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.0]),
-                cuts: Vec::new(),
+                ..Edits::NONE
             };
             let frame = (1920, 1080, if case & 16 == 0 { 0 } else { 90 });
             let shader = (Some(effects[0]), Some(effects[10]));

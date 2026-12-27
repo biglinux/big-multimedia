@@ -250,6 +250,7 @@ mod tests {
                 stop: 3.0,
             }],
             equalizer: Some([3.0; 10]),
+            volume: 0.5,
             ..Edits::NONE
         };
         let joined = Joined {
@@ -272,6 +273,7 @@ mod tests {
         let film = entry.film.expect("a film");
         assert_eq!((film.size, film.rate.per_second()), ((1920, 1080), 25.0));
         assert_eq!(film.then[0].equalizer, [3.0; 10]);
+        assert_eq!((entry.clip.volume, film.then[0].volume), (1.0, 0.5));
         assert_eq!(
             (&film.then[0].path, &film.then[0].cuts),
             (&photo, &shown.cuts)

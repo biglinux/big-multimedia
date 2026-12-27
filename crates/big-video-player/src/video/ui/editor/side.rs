@@ -6,6 +6,7 @@ use std::sync::Arc;
 use adw::prelude::*;
 use big_converter_ui::PauseCard;
 use big_gtk_kit::tooltip::icon_button;
+use big_media_components::player_chrome::volume_readout;
 use big_media_components::preference_rows::use_language_decimals;
 use big_media_convert::{Brightness, Look};
 use big_media_runtime::audio_effects::{
@@ -25,6 +26,7 @@ use super::shapes::ShapeButton;
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::video::ui::filters::convertible_groups;
+use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec, level_list};
 use crate::video::ui::media_adjust::{
     VideoTransformState, build_hdr_section, build_picture_section,
 };
@@ -80,11 +82,36 @@ impl Tool {
                 without_effects != Look::NONE || edits.brightness != Brightness::AsWritten
             }
             Self::Effects => look.is_steady || !look.effects.is_empty(),
-            Self::Sound => edits.equalizer.is_some() || edits.sound_delay != 0.0,
+            Self::Sound => {
+                edits.equalizer.is_some() || edits.sound_delay != 0.0 || edits.volume != 1.0
+            }
             // Told by the search for them.
             Self::Pauses => return None,
         };
         is_changed.then(|| i18n("Changed"))
+    }
+
+    /// Have what it changed in `from` in `to` too, all but what is of that one
+    /// recording: how its colors were written, and a sound out of step.
+    pub(super) fn copy(self, from: &Edits, to: &mut Edits, is_photo: bool) {
+        match self {
+            Self::Colors => {
+                to.look = Look {
+                    effects: std::mem::take(&mut to.look.effects),
+                    is_steady: to.look.is_steady,
+                    ..from.look.clone()
+                };
+            }
+            Self::Effects => {
+                to.look.effects.clone_from(&from.look.effects);
+                to.look.is_steady = from.look.is_steady && !is_photo;
+            }
+            Self::Sound if !is_photo => {
+                to.volume = from.volume;
+                to.equalizer = from.equalizer;
+            }
+            Self::Sound | Self::Crop | Self::Pauses => {}
+        }
     }
 }
 
@@ -118,6 +145,8 @@ pub(super) struct OpenTool {
     crop: Option<CropPane>,
     equalizer: Option<adw::ActionRow>,
     pauses: Option<(PauseCard, [gtk::Button; 2])>,
+    /// Has the other clips changed as this one.
+    in_all: Option<gtk::Button>,
 }
 
 /// What a tool starts from.
@@ -128,6 +157,8 @@ pub(super) struct Shown<'video> {
     /// The picture as it is now, for the looks to be shown on.
     pub(super) still: Option<gdk::Paintable>,
     pub(super) is_photo: bool,
+    /// The video is made of more than this clip.
+    pub(super) has_others: bool,
 }
 
 impl Side {
@@ -253,6 +284,27 @@ impl Side {
         }
     }
 
+    /// Say whether the other clips have what the open tool changed in this one,
+    /// as `is_in_all` finds for the change that would bring it to them.
+    pub(super) fn show_in_all(
+        &self,
+        edits: &Edits,
+        is_in_all: impl Fn(&dyn Fn(&mut Edits, bool)) -> bool,
+    ) {
+        let open = self.open.as_ref();
+        let Some((tool, button)) = open.and_then(|open| Some((open.tool, open.in_all.as_ref()?)))
+        else {
+            return;
+        };
+        let is_there = is_in_all(&|other, is_photo| tool.copy(edits, other, is_photo));
+        button.set_sensitive(!is_there);
+        button.set_label(&if is_there && tool.changed(edits, None).is_some() {
+            i18n("Used in All")
+        } else {
+            i18n("Use in All")
+        });
+    }
+
     /// Say where the search of `finder` for pauses stands.
     pub(super) fn show_pauses(&self, finder: &Finder, leaving: &[(f64, f64)]) {
         let stage = finder.stage(leaving);
@@ -286,6 +338,7 @@ impl Side {
             crop: None,
             equalizer: None,
             pauses: None,
+            in_all: None,
         };
         let mut foot = vec![compare_button(tool, &self.input).upcast::<gtk::Widget>()];
         let content = match tool {
@@ -320,9 +373,11 @@ impl Side {
                     move |_| _ = input.send(Input::ChooseEqualizer)
                 });
                 let delay = delay_row(shown.edits.sound_delay, &self.input);
+                let volume = volume_row(shown.edits.volume, &self.input);
+                let volume = level_list([&volume]);
                 let list = boxed_list(&[equalizer.upcast_ref(), delay.upcast_ref()]);
                 open.equalizer = Some(equalizer);
-                column(&[list.upcast_ref()])
+                column(&[volume.upcast_ref(), list.upcast_ref()])
             }
             Tool::Pauses => {
                 let card = PauseCard::new({
@@ -336,6 +391,11 @@ impl Side {
                 content
             }
         };
+        if shown.has_others && matches!(tool, Tool::Colors | Tool::Effects | Tool::Sound) {
+            let in_all = in_all_button(tool, &self.input);
+            foot.push(in_all.clone().upcast());
+            open.in_all = Some(in_all);
+        }
         open.content = content.clone().upcast();
         let line = match tool {
             Tool::Crop => i18n("Drag the corners on the picture"),
@@ -407,6 +467,17 @@ fn compare_button(tool: Tool, input: &relm4::Sender<Input>) -> gtk::ToggleButton
     compare
 }
 
+/// A button that has the other clips changed as `tool` changed this one.
+fn in_all_button(tool: Tool, input: &relm4::Sender<Input>) -> gtk::Button {
+    let in_all = gtk::Button::with_label(&i18n("Use in All"));
+    in_all.set_tooltip_text(Some(&i18n(
+        "Change the other photos and videos like this one",
+    )));
+    let input = input.clone();
+    in_all.connect_clicked(move |_| _ = input.send(Input::UseInAll(tool)));
+    in_all
+}
+
 /// From one marked part to the next.
 fn neighbor_buttons(input: &relm4::Sender<Input>) -> [gtk::Button; 2] {
     [(i18n("Previous Part"), false), (i18n("Next Part"), true)].map(|(name, forward)| {
@@ -428,6 +499,22 @@ fn steady_group(edits: &Edits, input: &relm4::Sender<Input>) -> gtk::ListBox {
     let input = input.clone();
     steady.connect_active_notify(move |steady| _ = input.send(Input::Steady(steady.is_active())));
     boxed_list(&[steady.upcast_ref()])
+}
+
+fn volume_row(volume: f64, input: &relm4::Sender<Input>) -> LevelRow {
+    let row = LevelRow::new(LevelSpec {
+        title: i18n("Volume"),
+        subtitle: None,
+        range: (0.0, 200.0, 5.0),
+        normal: 100.0,
+        initial: volume * 100.0,
+        value_text: |percent| volume_readout(percent, false),
+    });
+    let input = input.clone();
+    row.adjustment.connect_value_changed(move |percent| {
+        let _ = input.send(Input::Volume(percent.value().round() / 100.0));
+    });
+    row
 }
 
 fn delay_row(seconds: f64, input: &relm4::Sender<Input>) -> adw::SpinRow {

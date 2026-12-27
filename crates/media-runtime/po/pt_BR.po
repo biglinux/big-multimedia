@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 13:40-0300\n"
+"POT-Creation-Date: 2026-12-27 13:53-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -234,6 +234,7 @@ msgstr "Acima de 100%, o som pode distorcer. O volume padrão evita isso."
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
@@ -5968,6 +5969,14 @@ msgid "Under the picture you mark the parts that stay or that leave."
 msgstr "Embaixo da imagem você marca as partes que ficam ou que saem."
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Used in All"
+msgstr "Usado em todos"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Use in All"
+msgstr "Usar em todos"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Video color"
 msgstr "Cor do vídeo"
 
@@ -5990,6 +5999,10 @@ msgstr "Ouvir sem mudar"
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "See It Unchanged"
 msgstr "Ver sem mudar"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Change the other photos and videos like this one"
+msgstr "Mudar as outras fotos e os outros vídeos como este"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Previous Part"

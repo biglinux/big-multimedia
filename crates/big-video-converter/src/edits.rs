@@ -145,6 +145,11 @@ pub fn title(path: &Path, more: usize) -> String {
         .replace("{name}", &name)
 }
 
+/// That of the edits kept before they had one.
+fn volume_as_it_is() -> f64 {
+    Edits::NONE.volume
+}
+
 /// The changes to one video, as `VideoEntry` in `big-media-convert` takes them.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Edits {
@@ -160,6 +165,9 @@ pub struct Edits {
     pub look: Look,
     /// Seconds after its own time at which the sound is wanted, -10 to 10.
     pub sound_delay: f64,
+    /// 1 leaves the volume of the sound as it is, 0 takes the sound away.
+    #[serde(default = "volume_as_it_is")]
+    pub volume: f64,
     /// Level in dB wanted at each band, in the place of the converter's own
     /// equalizer.
     pub equalizer: Option<[f64; EQ_BAND_COUNT]>,
@@ -176,6 +184,7 @@ impl Edits {
         brightness: Brightness::AsWritten,
         look: Look::NONE,
         sound_delay: 0.0,
+        volume: 1.0,
         equalizer: None,
         cuts: Vec::new(),
     };
@@ -202,6 +211,7 @@ impl Edits {
         clip.brightness = self.brightness;
         clip.look = self.look.clone();
         clip.sound_delay = self.sound_delay;
+        clip.volume = self.volume;
         clip.cuts.clone_from(&self.cuts);
     }
 }
@@ -221,6 +231,15 @@ pub(crate) fn quarter((turn, is_mirrored): (Turn, bool), is_right: bool) -> (Tur
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Guards: persisted format: edits kept before there was a volume.
+    #[test]
+    fn edits_without_a_volume_leave_it() {
+        let mut kept = serde_json::to_value(Edits::NONE).expect("written");
+        kept.as_object_mut().expect("fields").remove("volume");
+        let read: Edits = serde_json::from_value(kept).expect("read");
+        assert_eq!(read, Edits::NONE);
+    }
 
     /// Four quarters are a whole turn, and one back undoes one.
     #[test]

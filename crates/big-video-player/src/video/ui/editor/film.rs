@@ -55,8 +55,8 @@ struct Arrangement {
 /// What one step back undoes.
 #[derive(Debug)]
 enum Step {
-    /// The last step of the marks of this clip.
-    Marks(usize),
+    /// The last step of the marks of these clips.
+    Marks(Vec<usize>),
     /// What was arranged before, or after, this.
     Arrangement(Arrangement),
 }
@@ -430,6 +430,46 @@ impl Film {
         });
     }
 
+    /// Make `change`, which is told whether it is given a photo, in every clip
+    /// but the open one, as one step.
+    pub(super) fn change_all(&mut self, out: &mut Marks, change: impl Fn(&mut Edits, bool)) {
+        self.notice(out);
+        out.end_step();
+        let mut changed = Vec::new();
+        for place in 0..self.len() {
+            let index = self.now.places[place].clip;
+            if index == self.open {
+                continue;
+            }
+            let is_photo = self.is_photo(place);
+            let clip = &mut self.clips[index];
+            let marks = clip.marks.get_or_insert_with(|| {
+                let source = clip.source.as_ref();
+                let duration = source.and_then(|source| source.seconds());
+                Marks::of(clip.edits.clone(), duration.unwrap_or(0.0))
+            });
+            let steps = marks.steps();
+            marks.edit(None, |edits| change(edits, is_photo));
+            if marks.steps() > steps {
+                changed.push(index);
+            }
+        }
+        if !changed.is_empty() {
+            self.before.push(Step::Marks(changed));
+            self.undone.clear();
+        }
+    }
+
+    /// Whether `change` leaves every clip but the open one as it is.
+    pub(super) fn is_in_all(&self, out: &Marks, change: &dyn Fn(&mut Edits, bool)) -> bool {
+        (0..self.len()).all(|place| {
+            let edits = self.edits(place, out);
+            let mut changed = edits.clone();
+            change(&mut changed, self.is_photo(place));
+            self.now.places[place].clip == self.open || changed == edits
+        })
+    }
+
     fn arrange(&mut self, out: &mut Marks, change: impl FnOnce(&mut Arrangement)) {
         self.notice(out);
         out.end_step();
@@ -445,7 +485,7 @@ impl Film {
     pub(super) fn notice(&mut self, out: &Marks) {
         let steps = if self.is_out { out.steps() } else { 0 };
         if steps > self.known_steps {
-            let new = (self.known_steps..steps).map(|_| Step::Marks(self.open));
+            let new = (self.known_steps..steps).map(|_| Step::Marks(vec![self.open]));
             self.before.extend(new);
             self.undone.clear();
         }
@@ -487,14 +527,18 @@ impl Film {
         of_marks: fn(&mut Marks),
     ) -> (Step, Option<usize>) {
         let changed = match step {
-            Step::Marks(clip) => {
-                if self.is_out && clip == self.open {
-                    of_marks(out);
-                    self.known_steps = out.steps();
-                } else if let Some(marks) = &mut self.clips[clip].marks {
-                    of_marks(marks);
+            Step::Marks(clips) => {
+                for &clip in &clips {
+                    if self.is_out && clip == self.open {
+                        of_marks(out);
+                        self.known_steps = out.steps();
+                    } else if let Some(marks) = &mut self.clips[clip].marks {
+                        of_marks(marks);
+                    }
                 }
-                return (step, self.place_of(clip).filter(|_| clip != self.open));
+                let shown = clips.first().filter(|_| !clips.contains(&self.open));
+                let shown = shown.and_then(|clip| self.place_of(*clip));
+                return (Step::Marks(clips), shown);
             }
             Step::Arrangement(other) => std::mem::replace(&mut self.now, other),
         };
@@ -663,6 +707,35 @@ mod tests {
         film.undo(&mut out);
         film.set_shape(Some(Shape::Tall), &mut out);
         assert!(!film.can_redo());
+    }
+
+    #[test]
+    fn a_change_for_all_is_one_step() {
+        let folder = tempfile::tempdir().unwrap();
+        let mut film = film(folder.path(), &["a.mp4", "b.mp4", "c.jpg"]);
+        let mut out = film.take_marks(2.0);
+        out.edit(None, |edits| edits.volume = 0.5);
+        let from = out.edits();
+        let quieter = |edits: &mut Edits, is_photo: bool| {
+            if !is_photo {
+                edits.volume = from.volume;
+            }
+        };
+        assert!(!film.is_in_all(&out, &quieter));
+        film.change_all(&mut out, quieter);
+        assert!(film.is_in_all(&out, &quieter));
+        let volumes = |film: &Film, out: &Marks| [0, 1, 2].map(|at| film.edits(at, out).volume);
+        assert_eq!(volumes(&film, &out), [0.5, 0.5, 1.0]);
+
+        // Nothing is left to change, so there is no step more.
+        film.change_all(&mut out, quieter);
+        film.undo(&mut out);
+        assert_eq!(volumes(&film, &out), [0.5, 1.0, 1.0]);
+        film.undo(&mut out);
+        assert_eq!(volumes(&film, &out), [1.0; 3]);
+        film.redo(&mut out);
+        film.redo(&mut out);
+        assert_eq!(volumes(&film, &out), [0.5, 0.5, 1.0]);
     }
 
     #[test]

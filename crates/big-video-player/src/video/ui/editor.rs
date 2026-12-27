@@ -214,6 +214,10 @@ enum Input {
     ChooseEqualizer,
     Equalizer([f64; 10]),
     SoundDelay(f64),
+    /// 1 is as it was recorded.
+    Volume(f64),
+    /// Have what the tool changed here in the other clips too.
+    UseInAll(Tool),
 
     /// The shape to keep, width by height; any without one.
     Shape(Option<f64>),
@@ -725,6 +729,7 @@ impl Editor {
             edits: &self.marking.marks.edits(),
             still: video_still(self.screen.stack.overlay(), TILE_STILL),
             is_photo: self.photo.is_some(),
+            has_others: self.film.len() > 1,
         };
         self.side.use_tool(tool, &shown);
     }
@@ -765,6 +770,17 @@ impl Editor {
             Input::SoundDelay(seconds) => marks.edit(Some("delay"), |edits| {
                 edits.sound_delay = (seconds * 100.0).round() / 100.0;
             }),
+            Input::Volume(volume) => {
+                marks.edit(Some("volume"), |edits| edits.volume = volume);
+            }
+            Input::UseInAll(tool) => {
+                let edits = marks.edits();
+                self.film
+                    .change_all(&mut self.marking.marks, |other, is_photo| {
+                        tool.copy(&edits, other, is_photo);
+                    });
+                self.show_film();
+            }
             Input::Equalizer(gains) => marks.edit(Some("equalizer"), |edits| {
                 edits.equalizer = (gains != [0.0; 10]).then_some(gains);
             }),
@@ -988,10 +1004,14 @@ impl Editor {
             shown.look = Look::NONE;
             shown.brightness = Brightness::AsWritten;
             shown.sound_delay = 0.0;
+            shown.volume = 1.0;
             shown.equalizer = None;
         }
         self.picture.show(shown, &mpv);
         self.side.show(&edits, seen);
+        self.side.show_in_all(&edits, |change| {
+            self.film.is_in_all(&self.marking.marks, change)
+        });
         self.parts.crop_frame.set_visible(is_cropping);
         if let Some(seen) = seen {
             let inside = seen.shown(edits.crop);
