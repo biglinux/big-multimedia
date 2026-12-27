@@ -42,7 +42,7 @@ pub struct Estimate {
 pub fn estimate_videos(
     job: &VideoJob,
     cancel: &Cancel,
-    report: &dyn Fn(News<Estimate>),
+    report: &(dyn Fn(News<Estimate>) + Sync),
 ) -> Vec<std::result::Result<Estimate, Error>> {
     let mut cards = Cards::default();
     let mut estimates = Vec::with_capacity(job.entries.len());

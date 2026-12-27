@@ -1,8 +1,8 @@
 //! The FFmpeg runs that make one file, and the check of what they made.
 //!
 //! One run writes it. Before that go, each to a file of ours, sounds that
-//! change, pictures of parts far from each other and those of a file that has
-//! to stay under a size.
+//! change with the picture beside them, pictures of parts far from each other
+//! and those of a file that has to stay under a size.
 
 use std::ffi::OsStr;
 use std::fmt::Write as _;
@@ -10,6 +10,7 @@ use std::io;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::{Mutex, PoisonError};
 
 use big_media_data::i18n::i18n;
 use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
@@ -29,17 +30,21 @@ use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::media::{self, Cut, Identity, ffprobe, report};
 use crate::news::Step;
-use crate::process::{Cancel, Printed, Tell, beside, run_in_background};
+use crate::process::{Cancel, Printed, Tell, beside, run_in_background, together};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 
 /// A new file shorter than its source by more than this many seconds, or this
 /// part of it, misses what could not be read.
 const LEAST_MISSING: f64 = 1.0;
 const PART_MISSING: f64 = 0.02;
-/// Part of the time that changing the sound takes, by a guess: far less than
-/// the picture, except to clean it.
+/// Part of the time that changing the sound takes where the picture waits for
+/// it, by a guess: far less than the picture, except to clean it or beside one
+/// that is only copied.
 const SOUND_TAKES: f64 = 0.05;
 const CLEANING_TAKES: f64 = 0.3;
+const SOUND_ALONE_TAKES: f64 = 0.95;
+/// Part of the time after which only writing the file is left.
+const ENCODING_TAKES: f64 = 0.98;
 /// Part of the time of a picture that watching how it moves takes, and that
 /// counting what each frame needs does.
 const WATCHING_TAKES: f64 = 0.2;
@@ -181,68 +186,136 @@ impl Making<'_> {
     /// Write the file, or several where the job limits their size. `None` when
     /// that cannot be on `way`.
     pub(super) fn run(&self, way: Way) -> Result<Option<Vec<Written>>> {
-        let (mut prepared, mut done) = self.prepare()?;
-        if let Some(limit) = self.entry.output.limit {
-            return self.within(limit, way, &mut prepared, done..1.0);
-        }
+        let mut prepared = self.prepare()?;
         let runs = self.runs();
-        let is_apart = runs.len() > 1 || self.card.is_some_and(Card::changes_headers);
+        let is_apart =
+            runs.len() > 1 || self.card.is_some_and(Card::changes_headers) || self.changes_sound();
+        let mut done = 0.0;
         if let Picture::Encoded(encoding) = self.streams.picture
+            && self.entry.output.limit.is_none()
             && is_apart
         {
-            let after = 0.98;
+            done = ENCODING_TAKES;
             let attempt = self.attempt(encoding);
-            let pictures = self.pictures(&attempt, &runs, prepared.path(), &(done..after))?;
-            prepared.pictures = Some(pictures);
-            done = after;
+            self.encode_at_once(&attempt, &runs, &mut prepared, &(0.0..done))?;
+        } else if self.changes_sound() {
+            done = match self.streams.picture {
+                Picture::Kept => SOUND_ALONE_TAKES,
+                Picture::Encoded(_) if self.chain.is_slow => CLEANING_TAKES,
+                Picture::Encoded(_) => SOUND_TAKES,
+            };
+            let tell = |step: Step<'_>| (self.tell)(step.within(&(0.0..done)));
+            let making = self.under(self.cancel, &tell);
+            (prepared.sounds, prepared.is_complete) = making.sounds(prepared.path())?;
+        }
+        if let Some(limit) = self.entry.output.limit {
+            return self.within(limit, way, &mut prepared, done..1.0);
         }
         Ok(Some(vec![self.write(&prepared, done..1.0)?]))
     }
 
-    /// Make what comes before the picture. Also returns the fraction done.
-    fn prepare(&self) -> Result<(Prepared, f64)> {
-        // Beside the new file, where there is room for what a film holds.
-        let folder = tempfile::Builder::new()
-            .prefix(&staging_prefix())
-            .tempdir_in(self.wanted.parent().unwrap_or(Path::new("/")))?;
-        let mut done = 0.0;
-        let mut is_complete = true;
-        let mut sounds = vec![None; self.streams.sounds.len()];
-        let has_limit = self.entry.output.limit.is_some();
-        if (self.is_cut() || self.entry.output.changes_sound() || has_limit)
+    /// The same work, which ends with `cancel` and tells `tell`.
+    fn under<'b>(&self, cancel: &'b Cancel, tell: Tell<'b>) -> Making<'b>
+    where
+        Self: 'b,
+    {
+        Making {
+            cancel,
+            tell,
+            ..*self
+        }
+    }
+
+    /// Whether sounds have to be made before the file is written.
+    fn changes_sound(&self) -> bool {
+        let output = &self.entry.output;
+        (self.is_cut() || output.changes_sound() || output.limit.is_some())
             && self
                 .streams
                 .sounds
                 .iter()
                 .any(|(_, sound)| !sound.is_copy())
-        {
-            done = if self.chain.is_slow {
-                CLEANING_TAKES
-            } else {
-                SOUND_TAKES
-            };
-            (sounds, is_complete) = Changed {
-                source: self.source,
-                streams: self.streams,
-                parts: self.parts,
-                chain: self.chain,
-                options: &self.entry.output.options,
-                standard_volume: self.entry.output.effects.standard_volume,
-                delay: self.entry.sound_delay,
-                cancel: self.cancel,
-                tell: &|step| (self.tell)(step.within(&(0.0..done))),
-            }
-            .write(folder.path())?;
+    }
+
+    /// Encode `runs` while the sounds that change are made, both for `prepared`.
+    /// The fraction done, of the slower, goes through `span`.
+    fn encode_at_once(
+        &self,
+        attempt: &Attempt<'_>,
+        runs: &[Option<Run<'_>>],
+        prepared: &mut Prepared,
+        span: &Range<f64>,
+    ) -> Result<()> {
+        let folder = prepared.path();
+        if !self.changes_sound() {
+            prepared.pictures = Some(self.pictures(attempt, runs, folder, span)?);
+            return Ok(());
         }
-        self.entry.look.place_table(folder.path())?;
-        let prepared = Prepared {
-            covers: self.attached_covers(folder.path())?,
-            sounds,
-            pictures: None,
-            is_complete,
-            folder,
+        let reached = Mutex::new(([0.0_f64; 2], None));
+        let tell = |place: usize, mut step: Step<'_>| {
+            if let Step::Reached {
+                fraction,
+                frames_per_second,
+            } = &mut step
+            {
+                let mut reached = reached.lock().unwrap_or_else(PoisonError::into_inner);
+                let (fractions, frames) = &mut *reached;
+                fractions[place] = *fraction;
+                *fraction = fractions[0].min(fractions[1]);
+                *frames = frames_per_second.or(*frames);
+                *frames_per_second = *frames;
+            }
+            (self.tell)(step.within(span));
         };
-        Ok((prepared, done))
+        let ((sounds, is_complete), pictures) = together(
+            self.cancel,
+            |cancel| {
+                let tell = |step: Step<'_>| tell(0, step);
+                self.under(cancel, &tell).sounds(folder)
+            },
+            |cancel| {
+                let tell = |step: Step<'_>| tell(1, step);
+                self.under(cancel, &tell)
+                    .pictures(attempt, runs, folder, &(0.0..1.0))
+            },
+        )?;
+        prepared.sounds = sounds;
+        prepared.is_complete = is_complete;
+        prepared.pictures = Some(pictures);
+        Ok(())
+    }
+
+    /// The file in `folder` of each sound that changes, and whether all of it
+    /// was read.
+    fn sounds(&self, folder: &Path) -> Result<(Vec<Option<PathBuf>>, bool)> {
+        Changed {
+            source: self.source,
+            streams: self.streams,
+            parts: self.parts,
+            chain: self.chain,
+            options: &self.entry.output.options,
+            standard_volume: self.entry.output.effects.standard_volume,
+            delay: self.entry.sound_delay,
+            cancel: self.cancel,
+            tell: self.tell,
+        }
+        .write(folder)
+    }
+
+    /// The folder for what comes before the new file.
+    fn prepare(&self) -> Result<Prepared> {
+        // Beside the new file, where there is room for what a film holds.
+        let folder = tempfile::Builder::new()
+            .prefix(&staging_prefix())
+            .tempdir_in(self.wanted.parent().unwrap_or(Path::new("/")))?;
+        self.entry.look.place_table(folder.path())?;
+        Ok(Prepared {
+            covers: self.attached_covers(folder.path())?,
+            sounds: vec![None; self.streams.sounds.len()],
+            pictures: None,
+            is_complete: true,
+            folder,
+        })
     }
 
     /// Write one file, with its picture encoded now where `prepared` has none.

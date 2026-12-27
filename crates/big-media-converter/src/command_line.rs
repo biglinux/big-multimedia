@@ -1,7 +1,6 @@
 //! `big-video-converter` at a terminal: one video, and what becomes of it in
 //! environment variables.
 
-use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::ffi::{OsStr, OsString};
 use std::fmt::Display;
@@ -10,8 +9,8 @@ use std::mem::MaybeUninit;
 use std::ops::RangeInclusive;
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 
 use big_media_convert::names::{
@@ -680,10 +679,10 @@ fn work(path: PathBuf, settings: Settings, cancel: &Cancel) -> Status {
     };
     let progress = io::stderr()
         .is_terminal()
-        .then(|| RefCell::new(Pace::new([1.0])));
+        .then(|| Mutex::new(Pace::new([1.0])));
     let tell = |news| {
         if let (News::Progress(reached), Some(pace)) = (news, &progress) {
-            let mut pace = pace.borrow_mut();
+            let mut pace = pace.lock().unwrap_or_else(PoisonError::into_inner);
             pace.reached(0, reached.fraction);
             // At the beginning of the line, over what it said before.
             eprint!("\r{}\x1b[K", told(&pace, reached.frames_per_second));

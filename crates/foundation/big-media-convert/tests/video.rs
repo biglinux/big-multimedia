@@ -9,6 +9,7 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::Mutex;
 
 use big_media_convert::{
     Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, EncodedBy,
@@ -1345,22 +1346,23 @@ fn a_skipped_video_stops_no_other() {
     };
     let cancel = Cancel::default();
     cancel.skip(2);
-    let begun = RefCell::new(BTreeSet::new());
-    let finished = RefCell::new(Vec::new());
+    let begun = Mutex::new(BTreeSet::new());
+    let finished = Mutex::new(Vec::new());
     let outcomes = convert_videos(
         &job,
         None,
         &cancel,
         &|news| match news {
             News::Progress(one) if one.fraction == 0.0 => {
-                begun.borrow_mut().insert(one.entry);
+                begun.lock().unwrap().insert(one.entry);
             }
-            News::Log { entry, .. } if !begun.borrow().contains(&entry) => {
+            News::Log { entry, .. } if !begun.lock().unwrap().contains(&entry) => {
                 panic!("{entry} is said to wait while FFmpeg reads it")
             }
             News::Log { entry: 1, .. } => cancel.skip(1),
             News::Finished(entry, made) => finished
-                .borrow_mut()
+                .lock()
+                .unwrap()
                 .push((entry, made.ok().map(|made| !made.original.unwrap().is_kept))),
             News::Log { .. } | News::Progress(_) => {}
         },
@@ -1371,8 +1373,8 @@ fn a_skipped_video_stops_no_other() {
     assert_eq!(outcomes[1], Err(Error::Cancelled));
     // An original leaves as soon as its video is ready.
     let told = [(0, Some(true)), (1, None), (2, None), (3, Some(true))];
-    assert_eq!(finished.into_inner(), told);
-    assert_eq!(begun.into_inner(), BTreeSet::from([0, 1, 3]));
+    assert_eq!(finished.into_inner().unwrap(), told);
+    assert_eq!(begun.into_inner().unwrap(), BTreeSet::from([0, 1, 3]));
     let left = ["first.mp4", "fourth.mp4", "second.mkv", "third.mkv"];
     assert_eq!(names(folder.path()), left);
 }
@@ -1428,15 +1430,15 @@ fn a_video_tells_its_rate_and_its_commands() {
     encoding.speed = Speed::Slowest;
     encoding.fit = Some((960, 540));
     let job = job(&path, VideoFormat::Mp4, Picture::Encoded(encoding));
-    let told = RefCell::new(Vec::new());
+    let told = Mutex::new(Vec::new());
     let outcomes = convert_videos(
         &job,
         None,
         &Cancel::default(),
-        &|news| told.borrow_mut().push(news),
+        &|news| told.lock().unwrap().push(news),
         &|_| Ok(()),
     );
-    let told = told.into_inner();
+    let told = told.into_inner().unwrap();
     let has_rate =
         |news: &News<_>| matches!(news, News::Progress(one) if one.frames_per_second > Some(1.0));
     assert!(told.iter().any(has_rate));

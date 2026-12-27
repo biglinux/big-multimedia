@@ -1,10 +1,10 @@
 //! The videos of a job, one after another: an encoder uses every core.
 
-use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use big_media_data::i18n::i18n;
 use serde::{Deserialize, Serialize};
@@ -97,7 +97,7 @@ pub fn convert_videos(
     job: &VideoJob,
     mut opened: Option<VideoSource>,
     cancel: &Cancel,
-    report: &dyn Fn(News<ConvertedVideo>),
+    report: &(dyn Fn(News<ConvertedVideo>) + Sync),
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<std::result::Result<ConvertedVideo, Error>> {
     let paths: Vec<_> = job.entries.iter().map(|entry| &*entry.path).collect();
@@ -251,12 +251,13 @@ fn convert(
         source.measure(cancel)?;
     }
     let parts = placed(&source, &entry.cuts, entry.output.marked)?;
-    let furthest = Cell::new(0.0);
+    let furthest = Mutex::new(0.0);
     let tell = |mut step: Step<'_>| {
         if let Step::Reached { fraction, .. } = &mut step {
             // What was made for nothing does not take it back.
-            *fraction = fraction.max(furthest.get());
-            furthest.set(*fraction);
+            let mut furthest = furthest.lock().unwrap_or_else(PoisonError::into_inner);
+            *fraction = fraction.max(*furthest);
+            *furthest = *fraction;
         }
         tell(step);
     };

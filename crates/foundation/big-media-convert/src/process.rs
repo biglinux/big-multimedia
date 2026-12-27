@@ -9,7 +9,7 @@ use std::os::fd::{AsFd, BorrowedFd};
 use std::panic::resume_unwind;
 use std::path::Path;
 use std::process::{Child, ChildStderr, ChildStdin, Command, Stdio};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::{Duration, Instant};
 
 use big_media_data::i18n::i18n;
@@ -122,7 +122,7 @@ pub(crate) fn level(line: &[u8]) -> Option<(&[u8], &[u8])> {
 }
 
 /// Told what the work on an entry says and how far it gets.
-pub(crate) type Tell<'a> = &'a dyn Fn(Step<'_>);
+pub(crate) type Tell<'a> = &'a (dyn Fn(Step<'_>) + Sync);
 
 /// Stops a [`crate::run`] from another thread.
 #[derive(Debug, Default)]
@@ -140,6 +140,8 @@ struct Running {
     /// What keeps a program that runs a job of ours at it: it stops when this
     /// closes, after ending its own children.
     leash: Option<ChildStdin>,
+    /// Cancelled with this one.
+    followers: Vec<Weak<Cancel>>,
 }
 
 impl Running {
@@ -149,6 +151,16 @@ impl Running {
             || self
                 .entry
                 .is_some_and(|entry| self.skipped.contains(&entry))
+    }
+
+    /// End the work that runs, here and in the followers.
+    fn end_work(&self) {
+        for &child in &self.children {
+            end(child);
+        }
+        for follower in self.followers.iter().filter_map(Weak::upgrade) {
+            follower.cancel();
+        }
     }
 
     /// Have the program that runs the job leave out `entry` too.
@@ -166,9 +178,7 @@ impl Cancel {
     pub fn cancel(&self) {
         let mut running = self.lock();
         running.cancelled = true;
-        for &child in &running.children {
-            end(child);
-        }
+        running.end_work();
         running.leash = None;
     }
 
@@ -178,9 +188,7 @@ impl Cancel {
         let mut running = self.lock();
         running.skipped.insert(entry);
         if running.entry == Some(entry) {
-            for &child in &running.children {
-                end(child);
-            }
+            running.end_work();
         }
         running.pass_on(entry);
     }
@@ -188,6 +196,18 @@ impl Cancel {
     /// The entry at `entry` is converted from now on.
     pub(crate) fn begin(&self, entry: usize) {
         self.lock().entry = Some(entry);
+    }
+
+    /// One that ends with what is being converted, and before it when told.
+    fn follower(&self) -> Arc<Self> {
+        let follower = Arc::new(Self::default());
+        let mut running = self.lock();
+        if running.is_over() {
+            follower.cancel();
+        }
+        running.followers.retain(|one| one.strong_count() > 0);
+        running.followers.push(Arc::downgrade(&follower));
+        follower
     }
 
     /// Keep `leash` open until [`Self::cancel`], or close it now if that came
@@ -342,6 +362,24 @@ pub(crate) fn beside<One: Send, Other>(
         let one = one.join().unwrap_or_else(|panic| resume_unwind(panic));
         (one, other)
     })
+}
+
+/// Do `one` and `other` at once. The first to fail, or `cancel`, ends both.
+pub(crate) fn together<One: Send, Other>(
+    cancel: &Cancel,
+    one: impl FnOnce(&Cancel) -> Result<One> + Send,
+    other: impl FnOnce(&Cancel) -> Result<Other>,
+) -> Result<(One, Other)> {
+    let both = cancel.follower();
+    let (one, other) = beside(
+        || one(&both).inspect_err(|_| both.cancel()),
+        || other(&both).inspect_err(|_| both.cancel()),
+    );
+    match (one, other) {
+        (Ok(one), Ok(other)) => Ok((one, other)),
+        // The one that was only ended does not tell why.
+        (Err(Error::Cancelled) | Ok(_), Err(error)) | (Err(error), _) => Err(error),
+    }
 }
 
 /// [`run`] below the programs the person is using, and `tell` the commands and
@@ -634,6 +672,35 @@ mod tests {
         let cancel = Cancel::default();
         assert!(captured(&cancel, command, 100).is_err());
         assert!(cancel.lock().children.is_empty());
+    }
+
+    #[test]
+    fn work_done_at_once_ends_together() {
+        let waits = || python("import time; print('ready', flush=True); time.sleep(30)");
+        let fails = || python("import sys; sys.exit('broken')");
+        let one = |command, cancel: &Cancel| run(cancel, vec![command], |_| Ok(true)).map(drop);
+        let begun = Instant::now();
+        let cancel = Cancel::default();
+        for (first, second) in [(waits(), fails()), (fails(), waits())] {
+            let ended = together(&cancel, |end| one(first, end), |end| one(second, end));
+            let Err(Error::Failed { details, .. }) = ended else {
+                panic!("{ended:?}");
+            };
+            assert!(details.contains("broken"), "{details}");
+        }
+        assert!(!cancel.is_cancelled());
+        let ended = together(
+            &cancel,
+            |end| one(waits(), end),
+            |end| {
+                run(end, vec![waits()], |_| {
+                    cancel.cancel();
+                    Ok(true)
+                })
+            },
+        );
+        assert_eq!(ended.err(), Some(Error::Cancelled));
+        assert!(begun.elapsed() < Duration::from_secs(20));
     }
 
     #[test]
