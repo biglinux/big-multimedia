@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 16:38-0300\n"
+"POT-Creation-Date: 2026-12-27 17:11-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6042,7 +6042,14 @@ msgid "Color"
 msgstr "Cor"
 
 #: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "Start the Video At"
+msgstr "Começar o vídeo em"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Volume of This Video"
+msgstr "Volume deste vídeo"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
 msgid "Photo on Top"
 msgstr "Foto por cima"
 
@@ -6058,6 +6065,23 @@ msgstr "Não dá para mostrar esta foto. {problem}"
 #: crates/big-video-player/src/video/ui/editor/on_top.rs
 msgid "Remove Photo"
 msgstr "Remover foto"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Video on Top"
+msgstr "Vídeo por cima"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Drag the video on the picture"
+msgstr "Arraste o vídeo sobre a imagem"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#, rust-format
+msgid "This video cannot be shown. {problem}"
+msgstr "Não dá para mostrar este vídeo. {problem}"
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Remove Video"
+msgstr "Remover vídeo"
 
 #: crates/big-video-player/src/video/ui/editor/on_top.rs
 #: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
@@ -6086,8 +6110,8 @@ msgid "To bring one back, choose it below and unmark it."
 msgstr "Para trazer uma de volta, escolha-a na faixa de baixo e desmarque."
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Choose a Photo"
-msgstr "Escolher uma foto"
+msgid "Choose a Photo or Video"
+msgstr "Escolher uma foto ou um vídeo"
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
@@ -6103,12 +6127,12 @@ msgid "Other Folder"
 msgstr "Outra pasta"
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Click the photo you want."
-msgstr "Clique na foto que você quer."
+msgid "Click the photo or video you want."
+msgstr "Clique na foto ou no vídeo que você quer."
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Use This Photo"
-msgstr "Usar esta foto"
+msgid "Put on Top"
+msgstr "Colocar por cima"
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 msgid "Click the photos and videos you want."
@@ -6145,14 +6169,6 @@ msgid "No Photos or Videos Here"
 msgstr "Nenhuma foto ou vídeo aqui"
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Looking for Photos…"
-msgstr "Procurando fotos…"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "No Photos Here"
-msgstr "Nenhuma foto aqui"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 msgid "Choose another folder."
 msgstr "Escolha outra pasta."
 
@@ -6163,6 +6179,10 @@ msgstr "Colocar na imagem"
 #: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
 msgid "Words over the picture for a time"
 msgstr "Um texto sobre a imagem por um tempo"
+
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "Photo or Video on Top"
+msgstr "Foto ou vídeo por cima"
 
 #: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
 msgid "In a corner, in half of the picture or all over it"

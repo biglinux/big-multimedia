@@ -1,5 +1,5 @@
-//! Photos and marks over the picture: their choices beside it, and what the
-//! editor does with them.
+//! Photos, videos and marks over the picture: their choices beside it, and what
+//! the editor does with them.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -7,24 +7,28 @@ use std::path::{Path, PathBuf};
 use adw::prelude::*;
 use big_converter_ui::tell;
 use big_gtk_kit::tooltip::icon_button;
+use big_media_components::player_chrome::volume_readout;
 use big_media_convert::{Cancel, VideoSource};
 use big_video_converter::{Mark, MarkShape, OnTop, OnTopKind, still_of};
 use gtk::{gdk, gio, glib};
 
 use super::box_layer::{Face, Handled, LEAST_SIDE, Part, Shown};
 use super::exact_place::ExactPlace;
-use super::laid::{Laid, set_start, set_stop};
+use super::laid::{LEAST_SECONDS, Laid, set_start, set_stop};
 use super::pick_dialog::{Wanted, pick};
-use super::shown_times::ShownTimes;
+use super::shown_times::{ShownTimes, time_field};
 use super::side::{boxed_list, choice, chosen, column, done_button, heading, heads, page, quietly};
 use super::{Editor, Input};
 use crate::i18n::i18n;
+use crate::player::mpv_backend::PlayerEvent;
+use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec, level_list};
+use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
 
 /// How long something shows at first, in seconds.
 const USUAL_SECONDS: f64 = 5.0;
 /// The longer side of a photo on the screen, in pixels.
 const LONGEST: u16 = 1600;
-/// The longer side of a photo in a corner, as a part of that of the picture.
+/// The longer side of a photo or a video in a corner, as a part of that of the picture.
 const IN_CORNER: f64 = 0.36;
 /// From there to the edges, and the side of a new mark, as parts of the shorter
 /// side of the picture.
@@ -35,7 +39,7 @@ const BESIDE: f64 = 0.05;
 const WHOLE: Part = [0.0, 0.0, 1.0, 1.0];
 const NEW_COLOR: [u8; 3] = [224, 27, 36];
 
-/// How much of the picture a photo takes.
+/// How much of the picture a photo or a video takes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Size {
     Corner,
@@ -53,12 +57,14 @@ const SHAPES: [(&str, bool); 2] = [("arrow", true), ("circle", false)];
 /// What a person does with what is over the picture of the open clip.
 #[derive(Debug)]
 pub(super) enum OnTopAct {
-    /// Ask for a photo to put over it.
-    AskPhoto,
+    /// Ask for a photo or a video to put over it.
+    AskFile,
     /// Put this one there.
-    AddPhoto(PathBuf),
-    /// Its pixels, or why there are none.
-    PhotoRead(PathBuf, Result<gdk::Texture, String>),
+    AddFile(PathBuf),
+    /// What is in it, or why it cannot be shown.
+    FileRead(PathBuf, Result<Still, String>),
+    /// From the player of a video.
+    Heard(u64, PlayerEvent),
     AddMark,
     /// This one, by its place among them.
     Choose(usize),
@@ -71,6 +77,10 @@ pub(super) enum OnTopAct {
         is_right: bool,
     },
     Color([u8; 3]),
+    /// How loud a video is, 1 as it was recorded.
+    Volume(f64),
+    /// Have a video start with this second of it.
+    PlayFrom(f64),
     /// Show it from here, in the seconds that a person is told.
     From(f64),
     Until(f64),
@@ -81,16 +91,43 @@ pub(super) enum OnTopAct {
     Leave,
 }
 
-/// The photos that were read, by where they are.
+/// What is known of a photo or a video.
+#[derive(Clone, Debug)]
+pub(super) struct Still {
+    /// The photo, or a picture of the video.
+    texture: gdk::Texture,
+    is_video: bool,
+    /// How long the video is, where its file says so.
+    seconds: Option<f64>,
+}
+
+impl Still {
+    fn read(path: &Path) -> Result<Self, String> {
+        let cancel = Cancel::default();
+        let source = VideoSource::open(path, &cancel).map_err(|error| error.to_string())?;
+        Ok(Self {
+            texture: still_of(&source, LONGEST, &cancel)?,
+            is_video: !source.is_photo(),
+            seconds: source.seconds(),
+        })
+    }
+
+    /// Its width for each of its height.
+    fn aspect(&self) -> f64 {
+        f64::from(self.texture.width()) / f64::from(self.texture.height().max(1))
+    }
+}
+
+/// The photos and videos that were read, by where they are.
 #[derive(Default)]
-pub(super) struct Photos {
+pub(super) struct Stills {
     /// With nothing while one is read.
-    read: HashMap<PathBuf, Option<Result<gdk::Texture, String>>>,
+    read: HashMap<PathBuf, Option<Result<Still, String>>>,
     /// The one that goes over the picture once it was read.
     adding: Option<PathBuf>,
 }
 
-impl Photos {
+impl Stills {
     pub(super) fn clear(&mut self) {
         *self = Self::default();
     }
@@ -100,7 +137,7 @@ impl Photos {
         read.as_ref().err().map(String::as_str)
     }
 
-    fn texture(&self, path: &Path) -> Option<&gdk::Texture> {
+    fn still(&self, path: &Path) -> Option<&Still> {
         self.read.get(path)?.as_ref()?.as_ref().ok()
     }
 
@@ -113,30 +150,30 @@ impl Photos {
         let (path, input) = (path.to_owned(), input.clone());
         glib::spawn_future_local(async move {
             let of = path.clone();
-            let read = gio::spawn_blocking(move || {
-                let cancel = Cancel::default();
-                let source = VideoSource::open(&of, &cancel).map_err(|error| error.to_string())?;
-                still_of(&source, LONGEST, &cancel)
-            });
-            if let Ok(read) = read.await {
-                let _ = input.send(Input::OnTop(OnTopAct::PhotoRead(path, read)));
+            if let Ok(read) = gio::spawn_blocking(move || Still::read(&of)).await {
+                let _ = input.send(Input::OnTop(OnTopAct::FileRead(path, read)));
             }
         });
     }
 }
 
-/// The choices of a photo or a mark.
+/// The choices of a photo, a video or a mark.
 pub(super) struct OnTopPane {
     pub(super) root: gtk::Box,
     title: gtk::Label,
     line: gtk::Label,
-    photo: gtk::Box,
+    /// Those of a photo or a video.
+    sized: gtk::Box,
     size: (adw::ToggleGroup, glib::SignalHandlerId),
     mark: gtk::Box,
     shape: (adw::ToggleGroup, glib::SignalHandlerId),
     direction: adw::ActionRow,
     color: (gtk::ColorDialogButton, glib::SignalHandlerId),
     times: ShownTimes,
+    /// Those of a video.
+    video: gtk::Box,
+    from: TimeEntry,
+    volume: (gtk::Adjustment, glib::SignalHandlerId),
     exact: ExactPlace,
     remove: gtk::Button,
 }
@@ -160,7 +197,7 @@ impl OnTopPane {
                 }
             }
         });
-        let photo = column(&[heading(&i18n("Size")).upcast_ref(), size.upcast_ref()]);
+        let sized_box = column(&[heading(&i18n("Size")).upcast_ref(), size.upcast_ref()]);
 
         let shapes = [i18n("Arrow"), i18n("Circle")];
         let shape = choice(&i18n("Shape"), SHAPES.map(|(name, _)| name), shapes);
@@ -206,13 +243,30 @@ impl OnTopPane {
             |second| Input::OnTop(OnTopAct::From(second)),
             |second| Input::OnTop(OnTopAct::Until(second)),
         );
+        let (from_box, from) = time_field(&i18n("Start the Video At"), input, |second| {
+            Input::OnTop(OnTopAct::PlayFrom(second))
+        });
+        let volume = LevelRow::new(LevelSpec {
+            title: i18n("Volume of This Video"),
+            subtitle: None,
+            range: (0.0, 200.0, 5.0),
+            normal: 0.0,
+            initial: 0.0,
+            value_text: |percent| volume_readout(percent, false),
+        });
+        let louder = volume.adjustment.connect_value_changed({
+            let act = act.clone();
+            move |percent| act(OnTopAct::Volume(percent.value().round() / 100.0))
+        });
+        let video = column(&[from_box.upcast_ref(), level_list([&volume]).upcast_ref()]);
         let exact = ExactPlace::new(input, |side, share| {
             Input::OnTop(OnTopAct::Side(side, share))
         });
         let content = column(&[
-            photo.upcast_ref(),
+            sized_box.upcast_ref(),
             mark.upcast_ref(),
             times.root.upcast_ref(),
+            video.upcast_ref(),
             exact.root.upcast_ref(),
         ]);
         let remove = gtk::Button::new();
@@ -222,20 +276,23 @@ impl OnTopPane {
             root,
             title,
             line,
-            photo,
+            sized: sized_box,
             size: (size, sized),
             mark,
             shape: (shape, shaped),
             direction,
             color: (color, colored),
             times,
+            video,
+            from,
+            volume: (volume.adjustment, louder),
             exact,
             remove,
         }
     }
 
     /// Show the choices of `one`, which is there between these seconds as a
-    /// person is told them. Its photo may have a `problem`, and takes about
+    /// person is told them. Its file may have a `problem`, and takes about
     /// `size` of the picture.
     fn show(&self, one: &OnTop, shown: (f64, f64), problem: Option<&str>, size: Option<Size>) {
         self.times.show(shown);
@@ -251,6 +308,16 @@ impl OnTopPane {
                 ),
                 i18n("Remove Photo"),
             ),
+            OnTopKind::Video { .. } => (
+                i18n("Video on Top"),
+                problem.map_or_else(
+                    || i18n("Drag the video on the picture"),
+                    |problem| {
+                        i18n("This video cannot be shown. {problem}").replace("{problem}", problem)
+                    },
+                ),
+                i18n("Remove Video"),
+            ),
             OnTopKind::Mark(_) => (
                 i18n("Arrow or Circle"),
                 i18n("Drag it to what you want to point out"),
@@ -261,16 +328,23 @@ impl OnTopPane {
         self.line.set_label(&line);
         self.remove.set_label(&remove);
         let mark = match &one.kind {
-            OnTopKind::Photo { .. } => None,
+            OnTopKind::Photo { .. } | OnTopKind::Video { .. } => None,
             OnTopKind::Mark(mark) => Some(mark),
         };
-        self.photo.set_visible(mark.is_none());
+        self.sized.set_visible(mark.is_none());
         self.mark.set_visible(mark.is_some());
         let (sizes, sized) = &self.size;
         let name = SIZES.iter().find(|(_, of)| Some(*of) == size);
         quietly(sizes, sized, |sizes| {
             sizes.set_active_name(name.map(|(name, _)| *name));
         });
+        self.video
+            .set_visible(matches!(one.kind, OnTopKind::Video { .. }));
+        if let OnTopKind::Video { from, volume, .. } = &one.kind {
+            self.from.show(*from);
+            let (level, louder) = &self.volume;
+            quietly(level, louder, |level| level.set_value(volume * 100.0));
+        }
         let Some(mark) = mark else {
             return;
         };
@@ -286,7 +360,7 @@ impl OnTopPane {
     }
 
     fn focus(&self) {
-        if self.photo.is_visible() {
+        if self.sized.is_visible() {
             self.size.0.grab_focus();
         } else {
             self.shape.0.grab_focus();
@@ -307,7 +381,7 @@ pub(super) fn rgba(color: [u8; 3]) -> gdk::RGBA {
 /// What to call it in the list of what is over the picture.
 pub(super) fn name_of(one: &OnTop) -> String {
     match &one.kind {
-        OnTopKind::Photo { path } => file_name(path),
+        OnTopKind::Photo { path } | OnTopKind::Video { path, .. } => file_name(path),
         OnTopKind::Mark(mark) => match mark.shape {
             MarkShape::Arrow { .. } => i18n("Arrow"),
             MarkShape::Circle => i18n("Circle"),
@@ -326,11 +400,11 @@ impl Editor {
         let second = self.second_of_file();
         let is_cropping = self.side.crop_pane().is_some();
         let marks = &self.marking.marks;
-        for one in marks.on_top() {
-            if let OnTopKind::Photo { path } = &one.kind {
-                self.photos.ask(path, &self.input);
-            }
+        for path in marks.on_top().iter().filter_map(|one| one.kind.file()) {
+            self.stills.ask(path, &self.input);
         }
+        self.ready_on_top();
+        let marks = &self.marking.marks;
         let is_now = |one: &OnTop| (one.shown.start..one.shown.stop).contains(&second);
         let boxes = marks
             .on_top()
@@ -343,13 +417,22 @@ impl Editor {
                 face: match &one.kind {
                     OnTopKind::Mark(mark) => Face::Mark(*mark),
                     OnTopKind::Photo { path } => {
-                        let photo = self.photos.texture(path).cloned();
-                        photo.map_or(Face::Nothing, Face::Photo)
+                        let photo = self.stills.still(path);
+                        photo.map_or(Face::Nothing, |photo| Face::Photo(photo.texture.clone()))
+                    }
+                    OnTopKind::Video { path, .. } => {
+                        let video = self.playing_at(place);
+                        video
+                            .filter(|_| self.stills.problem(path).is_none())
+                            .map_or(Face::Nothing, |video| {
+                                Face::Video(video.root.clone().upcast())
+                            })
                     }
                 },
             })
             .collect();
         self.parts.on_top.show(boxes, self.chosen_on_top());
+        self.follow_on_top();
     }
 
     /// Show the choices of the one at `place`.
@@ -357,16 +440,16 @@ impl Editor {
         let Some(one) = self.marking.marks.on_top().get(place) else {
             return;
         };
-        let (problem, size) = match &one.kind {
-            OnTopKind::Mark(_) => (None, None),
-            OnTopKind::Photo { path } => {
-                let aspect = self.photos.texture(path).map(aspect);
+        let (problem, size) = match one.kind.file() {
+            None => (None, None),
+            Some(path) => {
+                let aspect = self.stills.still(path).map(Still::aspect);
                 let of = |size: &Size| {
                     let place = sized(*size, one.place, aspect?, self.stage());
                     is_same(place, one.place).then_some(*size)
                 };
                 let sizes = SIZES.map(|(_, size)| size);
-                (self.photos.problem(path), sizes.iter().find_map(of))
+                (self.stills.problem(path), sizes.iter().find_map(of))
             }
         };
         let shown = self.told(one.shown);
@@ -389,20 +472,21 @@ impl Editor {
         self.take_rows();
         let chosen = self.chosen_on_top();
         match act {
-            OnTopAct::AskPhoto => self.ask_photo(),
-            OnTopAct::AddPhoto(path) => {
+            OnTopAct::AskFile => self.ask_file(),
+            OnTopAct::AddFile(path) => {
                 // One that could not be read may be there by now.
-                if self.photos.problem(&path).is_some() {
-                    self.photos.read.remove(&path);
+                if self.stills.problem(&path).is_some() {
+                    self.stills.read.remove(&path);
                 }
-                if let Some(photo) = self.photos.texture(&path).cloned() {
-                    self.add_photo(path, &photo);
+                if let Some(still) = self.stills.still(&path).cloned() {
+                    self.add_file(path, &still);
                 } else {
-                    self.photos.ask(&path, &self.input);
-                    self.photos.adding = Some(path);
+                    self.stills.ask(&path, &self.input);
+                    self.stills.adding = Some(path);
                 }
             }
-            OnTopAct::PhotoRead(path, read) => self.photo_read(path, read),
+            OnTopAct::FileRead(path, read) => self.file_read(path, read),
+            OnTopAct::Heard(id, event) => self.heard_on_top(id, event),
             OnTopAct::AddMark => self.add_mark(),
             OnTopAct::Choose(place) => {
                 self.choose_laid(Laid::OnTop(place));
@@ -428,7 +512,7 @@ impl Editor {
                     }
                 });
             }
-            OnTopAct::Size(size) => self.size_photo(size),
+            OnTopAct::Size(size) => self.size_file(size),
             OnTopAct::Shape(is_arrow) => self.edit_mark(None, |mark| {
                 mark.shape = if is_arrow {
                     MarkShape::Arrow { eighths: 1 }
@@ -443,6 +527,22 @@ impl Editor {
             }),
             OnTopAct::Color(color) => {
                 self.edit_mark(Some("on-top-color"), |mark| mark.color = color);
+            }
+            OnTopAct::Volume(level) => self.edit_on_top(chosen, Some("on-top-volume"), |one| {
+                if let OnTopKind::Video { volume, .. } = &mut one.kind {
+                    *volume = level;
+                }
+            }),
+            OnTopAct::PlayFrom(second) => {
+                let one = chosen.and_then(|place| self.marking.marks.on_top().get(place));
+                let still = one.and_then(|one| self.stills.still(one.kind.file()?));
+                let lasts = still.and_then(|still| still.seconds);
+                let last = lasts.map_or(f64::MAX, |lasts| (lasts - LEAST_SECONDS).max(0.0));
+                self.edit_on_top(chosen, Some("on-top-from"), |one| {
+                    if let OnTopKind::Video { from, .. } = &mut one.kind {
+                        *from = second.min(last);
+                    }
+                });
             }
             OnTopAct::From(told) => {
                 let second = self.untold(told);
@@ -495,16 +595,16 @@ impl Editor {
         });
     }
 
-    fn ask_photo(&mut self) {
+    fn ask_file(&mut self) {
         if !self.is_picking() {
             let near = self.film.open().path.parent();
-            self.picking = Some(pick(&self.root, near, Wanted::Photo, &self.input));
+            self.picking = Some(pick(&self.root, near, Wanted::OnTop, &self.input));
         }
     }
 
-    fn photo_read(&mut self, path: PathBuf, read: Result<gdk::Texture, String>) {
+    fn file_read(&mut self, path: PathBuf, read: Result<Still, String>) {
         let is_new = self
-            .photos
+            .stills
             .adding
             .take_if(|adding| *adding == path)
             .is_some();
@@ -512,16 +612,26 @@ impl Editor {
             let heading = i18n("{name} cannot be shown").replace("{name}", &file_name(&path));
             tell(&self.root, &heading, problem);
         }
-        self.photos.read.insert(path.clone(), Some(read));
-        match self.photos.texture(&path).cloned() {
-            Some(photo) if is_new => self.add_photo(path, &photo),
+        self.stills.read.insert(path.clone(), Some(read));
+        match self.stills.still(&path).cloned() {
+            Some(still) if is_new => self.add_file(path, &still),
             _ => self.list_laid(),
         }
     }
 
-    fn add_photo(&mut self, path: PathBuf, photo: &gdk::Texture) {
-        let place = sized(Size::Corner, WHOLE, aspect(photo), self.stage());
-        self.add_on_top(OnTopKind::Photo { path }, place);
+    /// A video shows for as long as it plays.
+    fn add_file(&mut self, path: PathBuf, still: &Still) {
+        let place = sized(Size::Corner, WHOLE, still.aspect(), self.stage());
+        if still.is_video {
+            let kind = OnTopKind::Video {
+                path,
+                from: 0.0,
+                volume: 0.0,
+            };
+            self.add_on_top(kind, still.seconds.unwrap_or(USUAL_SECONDS), place);
+        } else {
+            self.add_on_top(OnTopKind::Photo { path }, USUAL_SECONDS, place);
+        }
     }
 
     fn add_mark(&mut self) {
@@ -534,13 +644,13 @@ impl Editor {
             shape: MarkShape::Arrow { eighths: 1 },
             color: NEW_COLOR,
         };
-        self.add_on_top(OnTopKind::Mark(mark), place);
+        self.add_on_top(OnTopKind::Mark(mark), USUAL_SECONDS, place);
     }
 
-    fn add_on_top(&mut self, kind: OnTopKind, place: Part) {
+    fn add_on_top(&mut self, kind: OnTopKind, seconds: f64, place: Part) {
         let one = OnTop {
             kind,
-            shown: self.lasting(USUAL_SECONDS),
+            shown: self.lasting(seconds),
             place,
         };
         let marks = &mut self.marking.marks;
@@ -551,13 +661,13 @@ impl Editor {
         self.side.on_top.focus();
     }
 
-    fn size_photo(&mut self, size: Size) {
+    fn size_file(&mut self, size: Size) {
         let chosen = self.chosen_on_top();
         let one = chosen.and_then(|place| self.marking.marks.on_top().get(place));
-        let Some(OnTopKind::Photo { path }) = one.map(|one| &one.kind) else {
+        let Some(path) = one.and_then(|one| one.kind.file()) else {
             return;
         };
-        let aspect = self.photos.texture(path).map_or(1.0, aspect);
+        let aspect = self.stills.still(path).map_or(1.0, Still::aspect);
         let stage = self.stage();
         self.edit_on_top(chosen, None, |one| {
             one.place = sized(size, one.place, aspect, stage);
@@ -565,12 +675,7 @@ impl Editor {
     }
 }
 
-/// The width of `photo` for each of its height.
-fn aspect(photo: &gdk::Texture) -> f64 {
-    f64::from(photo.width()) / f64::from(photo.height().max(1))
-}
-
-/// Where a photo that is at `place` goes to take `size` of the picture: near to
+/// Where a photo or a video that is at `place` goes to take `size` of the picture: near to
 /// where it is. `aspect` and `stage` are the width of both for each of their
 /// height.
 fn sized(size: Size, place: Part, aspect: f64, stage: f64) -> Part {

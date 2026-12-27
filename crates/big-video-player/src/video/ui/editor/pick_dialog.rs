@@ -72,15 +72,15 @@ struct Picker {
 pub(super) enum Wanted {
     /// Any number of them, to put into the video.
     PhotosAndVideos,
-    /// One, to put over a picture.
-    Photo,
+    /// One of them, to put over the picture.
+    OnTop,
 }
 
 impl Wanted {
     fn title(self) -> String {
         match self {
             Self::PhotosAndVideos => i18n("Add Photos and Videos"),
-            Self::Photo => i18n("Choose a Photo"),
+            Self::OnTop => i18n("Choose a Photo or Video"),
         }
     }
 }
@@ -104,8 +104,8 @@ fn open(
 ) -> Rc<Picker> {
     let tiles = Rc::<Tiles>::default();
     let view = tiles.view();
-    view.set_enable_rubberband(wanted != Wanted::Photo);
-    let pages = pages(&view, wanted);
+    view.set_enable_rubberband(wanted != Wanted::OnTop);
+    let pages = pages(&view);
     let list = gtk::ListBox::builder()
         .css_classes(["navigation-sidebar"])
         // The focus that a dialog gives its first row would choose it.
@@ -259,9 +259,9 @@ impl Picker {
             Wanted::PhotosAndVideos => {
                 let _ = self.input.send(Input::Add(chosen.into_iter().collect()));
             }
-            Wanted::Photo => {
-                let photo = chosen.pop_first().map(OnTopAct::AddPhoto);
-                let _ = photo.map(|act| self.input.send(Input::OnTop(act)));
+            Wanted::OnTop => {
+                let file = chosen.pop_first().map(OnTopAct::AddFile);
+                let _ = file.map(|act| self.input.send(Input::OnTop(act)));
             }
         }
         if let Some(dialog) = self.dialog.upgrade() {
@@ -324,10 +324,7 @@ impl Picker {
         });
     }
 
-    fn found(self: &Rc<Self>, place: &Place, mut files: Vec<Found>) {
-        if self.wanted == Wanted::Photo {
-            files.retain(|file| !file.is_video);
-        }
+    fn found(self: &Rc<Self>, place: &Place, files: Vec<Found>) {
         place.fill(files);
         if place.is_own && self.own().all(|place| place.is_known()) {
             self.gather_whatsapp();
@@ -433,7 +430,7 @@ impl Picker {
         by_day.set_section_sorter(Some(&gtk::CustomSorter::new(move |one, other| {
             day(other).cmp(&day(one)).into()
         })));
-        if self.wanted == Wanted::Photo {
+        if self.wanted == Wanted::OnTop {
             return self.one_of(by_day, files);
         }
         let model = gtk::MultiSelection::new(Some(by_day));
@@ -501,9 +498,10 @@ impl Picker {
     fn tell(&self) {
         let count = self.chosen.borrow().len();
         self.add.set_sensitive(count > 0);
-        if self.wanted == Wanted::Photo {
-            self.told.set_label(&i18n("Click the photo you want."));
-            self.add.set_label(&i18n("Use This Photo"));
+        if self.wanted == Wanted::OnTop {
+            self.told
+                .set_label(&i18n("Click the photo or video you want."));
+            self.add.set_label(&i18n("Put on Top"));
             return;
         }
         if count == 0 {
@@ -623,25 +621,18 @@ fn name_of(folder: &Path) -> String {
 }
 
 /// What is shown of a place.
-fn pages(view: &ItemView, wanted: Wanted) -> gtk::Stack {
+fn pages(view: &ItemView) -> gtk::Stack {
     let files = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
         .child(view)
         .build();
-    let (looks, has_none) = match wanted {
-        Wanted::PhotosAndVideos => (
-            i18n("Looking for Photos and Videos…"),
-            i18n("No Photos or Videos Here"),
-        ),
-        Wanted::Photo => (i18n("Looking for Photos…"), i18n("No Photos Here")),
-    };
     let looking = adw::StatusPage::builder()
         .paintable(&adw::SpinnerPaintable::new(None::<&gtk::Widget>))
-        .title(looks)
+        .title(i18n("Looking for Photos and Videos…"))
         .build();
     let none = adw::StatusPage::builder()
         .icon_name("folder-symbolic")
-        .title(has_none)
+        .title(i18n("No Photos or Videos Here"))
         .description(i18n("Choose another folder."))
         .build();
     let pages = gtk::Stack::builder()

@@ -2,7 +2,6 @@
 //! line that tells of it under the row, and hearing it while the video plays.
 
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
@@ -14,23 +13,19 @@ use big_os_kit::settings::{UserDir, user_dir};
 use big_relm4_components::task::spawn_blocking_result;
 use gtk::glib;
 
+use super::in_step::InStep;
+use super::picture::decibels;
 use super::side::{boxed_list, heads, page};
 use super::{Editor, Input};
 use crate::i18n::i18n;
-use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent, TargetSource};
+use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
 use crate::settings::{Settings, keys};
 use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec, level_list};
 
 /// How loud a song is at first, under what is said.
 const USUAL_VOLUME: f64 = 0.6;
-/// Seconds the song may be away from where the video is.
-const APART: f64 = 0.25;
-/// mpv takes this long to go where it is sent.
-const SENT: Duration = Duration::from_millis(600);
 /// Seconds in which the song fades away, as in the new video.
 const FADE: f64 = 3.0;
-/// The least that mpv adds to a volume, in dB.
-const SILENT: f64 = -150.0;
 
 pub(super) fn song_name(music: &Music) -> String {
     let name = music.path.file_name().unwrap_or(music.path.as_os_str());
@@ -196,10 +191,7 @@ impl SongBar {
 pub(super) struct Song {
     mpv: MpvBackend,
     music: Music,
-    is_loaded: bool,
-    is_playing: bool,
-    /// When it was last sent elsewhere.
-    sent: Option<Instant>,
+    step: InStep,
     gain: f64,
 }
 
@@ -219,9 +211,7 @@ impl Song {
         let mut song = Self {
             mpv,
             music,
-            is_loaded: false,
-            is_playing: false,
-            sent: None,
+            step: InStep::default(),
             gain: 1.0,
         };
         song.load();
@@ -229,13 +219,9 @@ impl Song {
     }
 
     fn load(&mut self) {
-        self.is_loaded = false;
-        self.is_playing = false;
-        self.mpv.pause();
         self.mpv
             .set_loop_mode(if self.music.repeats { "file" } else { "" });
-        let path = big_media_engines::url::path_text(&self.music.path);
-        self.mpv.load_file(&path, TargetSource::Person);
+        self.step.load(&self.music.path, &self.mpv);
     }
 
     fn change(&mut self, music: &Music) {
@@ -255,14 +241,8 @@ impl Song {
 
     /// Be where the video is: at `second` of `total`, and playing or not.
     fn follow(&mut self, second: f64, total: f64, is_playing: bool) {
-        if !self.is_loaded {
-            return;
-        }
-        if !is_playing {
-            if self.is_playing {
-                self.mpv.pause();
-                self.is_playing = false;
-            }
+        if !is_playing || !self.step.is_loaded() {
+            self.step.stop(&self.mpv);
             return;
         }
         let fade = FADE.min(total / 4.0);
@@ -270,25 +250,16 @@ impl Song {
         let gain = self.music.volume * left;
         if (gain - self.gain).abs() > f64::EPSILON {
             self.gain = gain;
-            self.mpv.set_volume_gain((20.0 * gain.log10()).max(SILENT));
+            self.mpv.set_volume_gain(decibels(gain));
         }
         let lasts = self.mpv.get_duration();
-        let place = place_in(second, lasts, self.music.repeats);
-        let Some(place) = place else {
-            self.mpv.pause();
-            self.is_playing = false;
-            return;
-        };
-        let apart = (self.mpv.get_position() - place).abs();
-        let is_there = apart < APART || (self.music.repeats && lasts - apart < APART);
-        let is_on_its_way = self.sent.is_some_and(|sent| sent.elapsed() < SENT);
-        if !self.is_playing || (!is_there && !is_on_its_way) {
-            if !is_there {
-                self.sent = Some(Instant::now());
-                self.mpv.seek_absolute(place);
+        let repeats = self.music.repeats;
+        match place_in(second, lasts, repeats) {
+            Some(place) => {
+                let repeats = repeats.then_some(lasts);
+                self.step.play_at(place, repeats, &self.mpv);
             }
-            self.mpv.play();
-            self.is_playing = true;
+            None => self.step.stop(&self.mpv),
         }
     }
 }
@@ -334,7 +305,7 @@ impl Editor {
         };
         match event {
             PlayerEvent::FileLoaded(_) => {
-                song.is_loaded = true;
+                song.step.loaded();
                 let lasts = song.mpv.get_duration();
                 self.side.music.show_length(lasts);
                 self.follow_song();

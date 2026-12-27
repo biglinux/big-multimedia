@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 16:38-0300\n"
+"POT-Creation-Date: 2026-12-27 17:11-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5774,7 +5774,14 @@ msgid "Color"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "Start the Video At"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Volume of This Video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
 msgid "Photo on Top"
 msgstr ""
 
@@ -5789,6 +5796,23 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/on_top.rs
 msgid "Remove Photo"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Video on Top"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Drag the video on the picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#, rust-format
+msgid "This video cannot be shown. {problem}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/on_top.rs
+msgid "Remove Video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/on_top.rs
@@ -5818,7 +5842,7 @@ msgid "To bring one back, choose it below and unmark it."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Choose a Photo"
+msgid "Choose a Photo or Video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
@@ -5835,11 +5859,11 @@ msgid "Other Folder"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Click the photo you want."
+msgid "Click the photo or video you want."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Use This Photo"
+msgid "Put on Top"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
@@ -5877,14 +5901,6 @@ msgid "No Photos or Videos Here"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Looking for Photos…"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "No Photos Here"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 msgid "Choose another folder."
 msgstr ""
 
@@ -5894,6 +5910,10 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
 msgid "Words over the picture for a time"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+msgid "Photo or Video on Top"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/put_on_menu.rs

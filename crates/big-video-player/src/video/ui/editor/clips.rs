@@ -83,6 +83,8 @@ impl Editor {
         self.is_ended = false;
         self.borderless = None;
         self.photo = None;
+        self.playing.clear();
+        self.parts.on_top.take_in(Vec::new());
         self.ticking.cancel();
         self.revealing.cancel();
         self.pauses.turn_to(None);
@@ -102,7 +104,7 @@ impl Editor {
         self.song = None;
         self.side.show_music(false);
         self.files.clear();
-        self.photos.clear();
+        self.stills.clear();
         self.adding = None;
         self.is_marking = false;
         self.beside = None;

@@ -19,6 +19,7 @@ mod exact_place;
 mod files;
 mod film;
 mod found;
+mod in_step;
 mod laid;
 mod layout;
 mod music;
@@ -27,6 +28,7 @@ mod pauses;
 mod photo_clock;
 mod pick_dialog;
 mod picture;
+mod playing_on_top;
 mod put_on_menu;
 mod saving;
 mod shapes;
@@ -73,10 +75,11 @@ use self::film::Film;
 use self::laid::Laid;
 use self::layout::Parts;
 use self::music::Song;
-use self::on_top::{OnTopAct, Photos};
+use self::on_top::{OnTopAct, Stills};
 use self::pauses::Finder;
 use self::photo_clock::PhotoClock;
 use self::picture::Picture;
+use self::playing_on_top::Playing;
 use self::side::{Shown, Side, Tool};
 use self::start_page::StartPage;
 use self::titles::TitleAct;
@@ -331,7 +334,10 @@ struct Editor {
     chosen: Option<Laid>,
     /// The cover that follows the hand, and hides nothing until it is let go.
     grasped: Option<usize>,
-    photos: Photos,
+    stills: Stills,
+    /// The videos over the picture, by their places among what is on top.
+    playing: Vec<(usize, Playing)>,
+    playing_ids: RangeFrom<u64>,
     /// Plays the music along with the video.
     song: Option<Song>,
     /// The parts of one clip of several are marked.
@@ -452,7 +458,9 @@ impl Component for Editor {
             photo: None,
             chosen: None,
             grasped: None,
-            photos: Photos::default(),
+            stills: Stills::default(),
+            playing: Vec::new(),
+            playing_ids: 1..,
             song: None,
             is_marking: false,
             beside: None,
@@ -652,6 +660,7 @@ impl Editor {
 
     fn show_paused(&mut self) {
         self.follow_song();
+        self.follow_on_top();
         let is_paused = !self.is_playing || self.is_ended;
         self.marking.tray.set_paused(is_paused);
         self.bottom.transport.set_paused(is_paused);
@@ -1793,7 +1802,7 @@ mod tests {
         let act = |act| window.emit(Input::OnTop(act));
         let on_top = || taken.borrow().edits.on_top.clone();
         let boxes = || window.model().parts.on_top.boxes();
-        act(OnTopAct::AddPhoto(photo));
+        act(OnTopAct::AddFile(photo));
         wait("a photo", || on_top().len() == 1 && boxes().len() == 1);
         assert_eq!(window.model().chosen, Some(Laid::OnTop(0)));
         assert!(matches!(boxes()[0].face, Face::Photo(_)));
@@ -1829,11 +1838,63 @@ mod tests {
 
         // One that is not there says so, and nothing goes on the picture.
         let gone = folder.path().join("gone.png");
-        act(OnTopAct::AddPhoto(gone.clone()));
+        act(OnTopAct::AddFile(gone.clone()));
         wait("the problem", || {
-            window.model().photos.problem(&gone).is_some()
+            window.model().stills.problem(&gone).is_some()
         });
         assert!(on_top().is_empty());
+        over.cancel();
+        wait("end", || !window.widget().is_realized());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn a_video_on_top_keeps_in_step() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("film.mkv");
+        video(&path);
+        let other = folder.path().join("other.mkv");
+        std::fs::copy(&path, &other).expect("another video");
+        let (window, taken, over) = edit(path);
+        let act = |act| window.emit(Input::OnTop(act));
+        let on_top = || taken.borrow().edits.on_top.clone();
+        let playing = || window.model().playing_at(0).and_then(Playing::mpv);
+        let is_at =
+            |second: f64| playing().is_some_and(|mpv| (mpv.get_position() - second).abs() < 0.1);
+        let gain = || playing().map(|mpv| mpv.volume_gain());
+        window.emit(Input::Cut(CutAction::Seek(0.5)));
+        act(OnTopAct::AddFile(other.clone()));
+        wait("a video", || on_top().len() == 1);
+        assert_eq!(
+            on_top()[0].kind,
+            OnTopKind::Video {
+                path: other,
+                from: 0.0,
+                volume: 0.0
+            }
+        );
+        let boxes = window.model().parts.on_top.boxes();
+        assert!(matches!(boxes[0].face, Face::Video(_)), "{boxes:?}");
+        window.emit(Input::Cut(CutAction::Seek(1.5)));
+        wait("a second of it", || is_at(1.0));
+        assert_eq!(gain(), Some(-96.0), "silent");
+        act(OnTopAct::PlayFrom(0.4));
+        wait("a later part of it", || is_at(1.4));
+
+        for level in [0.5, 0.8] {
+            act(OnTopAct::Volume(level));
+        }
+        wait("its sound", || {
+            gain().is_some_and(|gain| (gain + 1.94).abs() < 0.01)
+        });
+        window.emit(Input::Undo);
+        window.emit(Input::Undo);
+        wait("two steps back", || is_at(1.0));
+        act(OnTopAct::Choose(0));
+        act(OnTopAct::Remove);
+        wait("none", || {
+            on_top().is_empty() && window.model().playing.is_empty()
+        });
         over.cancel();
         wait("end", || !window.widget().is_realized());
     }

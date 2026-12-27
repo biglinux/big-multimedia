@@ -25,7 +25,7 @@ impl ShownTimes {
         let root = gtk::Box::builder().spacing(12).homogeneous(true).build();
         let ends = [(i18n("Appears"), from), (i18n("Disappears"), until)];
         let ends = ends.map(|(name, act)| {
-            let (end, time) = end(&name, input, act);
+            let (end, time) = time_field(&name, input, act);
             root.append(&end);
             time
         });
@@ -39,7 +39,12 @@ impl ShownTimes {
     }
 }
 
-fn end(name: &str, input: &relm4::Sender<Input>, act: fn(f64) -> Input) -> (gtk::Box, TimeEntry) {
+/// A time under its `name`, which a person types or steps through.
+pub(super) fn time_field(
+    name: &str,
+    input: &relm4::Sender<Input>,
+    act: fn(f64) -> Input,
+) -> (gtk::Box, TimeEntry) {
     let label = gtk::Label::builder()
         .label(name)
         .xalign(0.0)

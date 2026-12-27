@@ -1,6 +1,6 @@
-//! Photos and marks over the picture of a video for a time.
+//! Photos, videos and marks over the picture of a video for a time.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use big_media_convert::{Cut, Overlay, OverlayKind};
 use gtk::prelude::*;
@@ -41,7 +41,26 @@ pub enum OnTopKind {
         #[serde(with = "path_as_text")]
         path: PathBuf,
     },
+    Video {
+        #[serde(with = "path_as_text")]
+        path: PathBuf,
+        /// The second of it that is seen first.
+        from: f64,
+        /// 0 leaves its sound out, 1 is as it was recorded.
+        volume: f64,
+    },
     Mark(Mark),
+}
+
+impl OnTopKind {
+    /// The photo or the video that it shows.
+    #[must_use]
+    pub fn file(&self) -> Option<&Path> {
+        match self {
+            Self::Photo { path } | Self::Video { path, .. } => Some(path),
+            Self::Mark(_) => None,
+        }
+    }
 }
 
 /// Something over the picture for a time.
@@ -133,6 +152,10 @@ impl OnTop {
         let [left, top, width, height] = self.place;
         let (path, kind) = match &self.kind {
             OnTopKind::Photo { path } => (path.clone(), OverlayKind::Photo),
+            OnTopKind::Video { path, from, volume } => {
+                let (from, volume) = (*from, *volume);
+                (path.clone(), OverlayKind::Video { from, volume })
+            }
             OnTopKind::Mark(mark) => (mark.file((width, height), size)?, OverlayKind::Drawn),
         };
         Some(Overlay {

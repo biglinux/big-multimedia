@@ -13,7 +13,12 @@ use crate::video::ui::video_shell::adjustments::{Adjustment, detect};
 use crate::video::ui::video_shell::edits::{Frame, changes_of, edits_of, turned};
 
 /// The least that mpv adds to a volume, in dB.
-const SILENT: f64 = -150.0;
+const SILENT: f64 = -96.0;
+
+/// What mpv adds to a volume to have it be `level` times as loud, in dB.
+pub(super) fn decibels(level: f64) -> f64 {
+    (20.0 * level.log10()).max(SILENT)
+}
 
 /// The picture and the sound as mpv has them.
 pub(super) struct Picture {
@@ -110,7 +115,7 @@ impl Picture {
             self.told = self.read(mpv, frame);
         }
         if edits.volume != self.shown.volume {
-            mpv.set_volume_gain((20.0 * edits.volume.log10()).max(SILENT));
+            mpv.set_volume_gain(decibels(edits.volume));
         }
         self.shown = edits;
     }

@@ -1,5 +1,5 @@
 //! Boxes on the picture: over what is hidden there, which mpv draws, or with a
-//! photo or a mark in them. A press chooses the one above the others; dragging
+//! photo, a video or a mark in them. A press chooses the one above the others; dragging
 //! puts the chosen one elsewhere, whatever is over it, and its edges make it
 //! larger. The choices beside the picture do the same from the keyboard.
 
@@ -34,7 +34,9 @@ pub(super) enum Face {
     /// It fills the box, cut alike at two of its sides.
     Photo(gdk::Texture),
     Mark(Mark),
-    /// A photo that is not there.
+    /// A widget of [`BoxLayer::take_in`] that plays.
+    Video(gtk::Widget),
+    /// A photo or a video that is not there.
     Nothing,
 }
 
@@ -91,6 +93,8 @@ mod imp {
         pub(super) held: Cell<Option<Held>>,
         /// The marks in sight, drawn for boxes and a picture of so many pixels.
         pub(super) marks: RefCell<Vec<(Mark, MarkSize, gdk::Texture)>>,
+        /// The widgets that boxes have in them, those out of sight as well.
+        pub(super) videos: RefCell<Vec<gtk::Widget>>,
         pub(super) handled: OnceCell<OnHandled>,
         /// Whether what is chosen under this layer is there.
         pub(super) chosen_below: OnceCell<AtPoint>,
@@ -133,6 +137,9 @@ mod imp {
             for part in std::iter::once(&self.edge).chain(&self.corners) {
                 part.unparent();
             }
+            for video in self.videos.take() {
+                video.unparent();
+            }
         }
     }
 
@@ -145,10 +152,7 @@ mod imp {
         }
 
         fn size_allocate(&self, _: i32, _: i32, _: i32) {
-            let Some([left, top, width, height]) = self.obj().chosen() else {
-                return;
-            };
-            let place = |part: &gtk::Box, [x, y, width, height]: [f64; 4]| {
+            let place = |part: &gtk::Widget, [x, y, width, height]: [f64; 4]| {
                 // Without this GTK warns that its size was never asked for.
                 let _ = part.measure(gtk::Orientation::Horizontal, -1);
                 let pixels = |length: f64| length.round() as i32;
@@ -156,12 +160,20 @@ mod imp {
                     gtk::Allocation::new(pixels(x), pixels(y), pixels(width), pixels(height));
                 part.size_allocate(&place, -1);
             };
-            place(&self.edge, [left, top, width, height]);
+            for shown in &*self.boxes.borrow() {
+                if let Face::Video(video) = &shown.face {
+                    place(video, self.obj().drawn(shown.part));
+                }
+            }
+            let Some([left, top, width, height]) = self.obj().chosen() else {
+                return;
+            };
+            place(self.edge.upcast_ref(), [left, top, width, height]);
             let ends = [left, left + width];
             let points = ends.into_iter().flat_map(|x| [(x, top), (x, top + height)]);
             for (corner, (x, y)) in self.corners.iter().zip(points) {
                 let (x, y) = (x - CORNER_SIZE / 2.0, y - CORNER_SIZE / 2.0);
-                place(corner, [x, y, CORNER_SIZE, CORNER_SIZE]);
+                place(corner.upcast_ref(), [x, y, CORNER_SIZE, CORNER_SIZE]);
             }
         }
 
@@ -176,6 +188,7 @@ mod imp {
                         snapshot.append_color(&gdk::RGBA::new(0.0, 0.0, 0.0, 0.6), &rect(part));
                     }
                     Face::Photo(photo) => fill(snapshot, photo, part),
+                    Face::Video(video) => layer.snapshot_child(video, snapshot),
                     Face::Mark(mark) => {
                         let size = layer.mark_size(part);
                         let known = before.iter().find(|(of, at, _)| (of, *at) == (mark, size));
@@ -187,7 +200,9 @@ mod imp {
                     }
                 }
             }
-            self.parent_snapshot(snapshot);
+            for part in std::iter::once(&self.edge).chain(&self.corners) {
+                layer.snapshot_child(part, snapshot);
+            }
         }
     }
 }
@@ -271,6 +286,23 @@ impl BoxLayer {
         self.queue_draw();
     }
 
+    /// Have these in the layer, out of sight until a box shows them.
+    pub(super) fn take_in(&self, videos: Vec<gtk::Widget>) {
+        let before = self.imp().videos.replace(videos.clone());
+        for gone in before.iter().filter(|video| !videos.contains(video)) {
+            gone.unparent();
+        }
+        for new in videos.iter().filter(|video| !before.contains(video)) {
+            new.set_can_target(false);
+            new.set_child_visible(false);
+            new.set_parent(self);
+            // What it shows is made ready then.
+            if self.is_realized() {
+                new.realize();
+            }
+        }
+    }
+
     /// Show these, with the one at `chosen` framed.
     pub(super) fn show(&self, boxes: Vec<Shown>, chosen: Option<usize>) {
         let imp = self.imp();
@@ -280,6 +312,10 @@ impl BoxLayer {
         }
         let is_framed = boxes.iter().any(|shown| Some(shown.place) == chosen);
         if imp.chosen.replace(chosen) != chosen || *imp.boxes.borrow() != boxes {
+            for video in &*imp.videos.borrow() {
+                let is_here = |shown: &Shown| matches!(&shown.face, Face::Video(of) if of == video);
+                video.set_child_visible(boxes.iter().any(is_here));
+            }
             imp.boxes.replace(boxes);
             self.boxes_changed();
         }

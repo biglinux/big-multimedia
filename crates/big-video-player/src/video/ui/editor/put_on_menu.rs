@@ -1,5 +1,5 @@
-//! The menu with what goes on the picture: words, photos, marks, and what
-//! hides a part of it.
+//! The menu with what goes on the picture: words, photos, videos,
+//! marks, and what hides a part of it.
 
 use adw::prelude::*;
 
@@ -39,11 +39,11 @@ pub(super) fn button(face: &gtk::Widget, input: &relm4::Sender<Input>) -> gtk::M
         i18n("Words over the picture for a time"),
         || Input::Title(TitleAct::Add),
     );
-    let photo = row(
+    let file = row(
         "image-x-generic-symbolic",
-        i18n("Photo on Top"),
+        i18n("Photo or Video on Top"),
         i18n("In a corner, in half of the picture or all over it"),
-        || Input::OnTop(OnTopAct::AskPhoto),
+        || Input::OnTop(OnTopAct::AskFile),
     );
     let mark = row(
         "mark-location-symbolic",
@@ -59,7 +59,7 @@ pub(super) fn button(face: &gtk::Widget, input: &relm4::Sender<Input>) -> gtk::M
     );
     popover.set_child(Some(&boxed_list(&[
         title.upcast_ref(),
-        photo.upcast_ref(),
+        file.upcast_ref(),
         mark.upcast_ref(),
         cover.upcast_ref(),
     ])));
