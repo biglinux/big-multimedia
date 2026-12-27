@@ -8,7 +8,9 @@ use std::sync::{Mutex, PoisonError};
 
 use big_media_data::disk_cache;
 use big_media_data::media_probe::input_protocols;
+use big_media_engines::media_files::{IMAGE_EXTENSIONS, extension};
 use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
+use gtk::gdk_pixbuf::Pixbuf;
 use gtk::glib;
 
 use big_image::{BigRgbaImage, pixbuf_to_rgba, rgba_to_texture};
@@ -29,13 +31,21 @@ fn thumbnail_cache_dir(cache_root: &Path) -> Option<PathBuf> {
     Some(dir)
 }
 
+/// Changes with what [`card_frame_spec`] draws, or caches keep serving pictures
+/// drawn otherwise.
+pub const CARD_FRAME_REVISION: &[u8] = b"2";
+
 /// `path + mtime` so renames or edits invalidate the cached thumb.
 fn thumb_hash(path: &str) -> String {
     let mtime =
         big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
     format!(
         "{:016x}",
-        big_os_kit::stable_hash::hash(&[path.as_bytes(), &mtime.to_le_bytes()])
+        big_os_kit::stable_hash::hash(&[
+            CARD_FRAME_REVISION,
+            path.as_bytes(),
+            &mtime.to_le_bytes(),
+        ])
     )
 }
 
@@ -64,7 +74,7 @@ fn find_freedesktop_thumbnail(cache_root: &Path, video_path: &str) -> Option<Pat
 /// The modification time, in seconds, of the file a file manager's thumbnail
 /// was made from. A video replaced under the same name has another.
 fn pictured_time(thumbnail: &Path) -> Option<u64> {
-    gtk::gdk_pixbuf::Pixbuf::from_file(thumbnail)
+    Pixbuf::from_file(thumbnail)
         .ok()?
         .option("tEXt::Thumb::MTime")?
         .parse()
@@ -89,7 +99,7 @@ fn duration_probe_spec(video_path: &str) -> BigSubprocessSpec {
         .build()
 }
 
-/// One frame of `video_path` at `seek_secs`, scaled to a card, into `output`.
+/// One frame of `video_path` at `seek_secs`, no smaller than a card, into `output`.
 fn card_frame_spec(video_path: &str, seek_secs: f64, output: &Path) -> BigSubprocessSpec {
     let second = format!("{seek_secs:.2}");
     // A photo has no place to seek to.
@@ -110,10 +120,8 @@ fn card_frame_spec(video_path: &str, seek_secs: f64, output: &Path) -> BigSubpro
             "-update",
             "1",
             "-vf",
-            // Even box: 4:2:0 output rounds an odd pad height below the scaled
-            // frame and the filter fails. Square pixels for anamorphic sources.
-            "scale=240:136:force_original_aspect_ratio=decrease:force_divisible_by=2:reset_sar=1,\
-             pad=240:136:(ow-iw)/2:(oh-ih)/2",
+            // Square pixels for anamorphic sources.
+            "scale=240:136:force_original_aspect_ratio=increase:force_divisible_by=2:reset_sar=1",
             "-y",
             "--",
         ])
@@ -123,8 +131,8 @@ fn card_frame_spec(video_path: &str, seek_secs: f64, output: &Path) -> BigSubpro
         .build()
 }
 
-/// Renders one frame of `video_path` at `seek_secs`, fitted into a 240x136 card,
-/// into `target` through [`publish_converted`]. Blocking; returns whether
+/// Renders one frame of `video_path` at `seek_secs`, whole and covering a 240x136
+/// card, into `target` through [`publish_converted`]. Blocking; returns whether
 /// `target` was written. A network stream is never opened: an IPTV panel counts
 /// each card against the account.
 pub fn render_card_frame(video_path: &str, seek_secs: f64, target: &Path) -> bool {
@@ -170,13 +178,19 @@ fn publish_frame(rendered: bool, partial: &Path, target: &Path) -> bool {
     false
 }
 
-/// 30 % into the video; the cached duration saves an ffprobe.
+/// 30 % into the video; a duration known or read natively saves an ffprobe.
 fn seek_position(video_path: &str) -> f64 {
+    let is_photo = extension(video_path)
+        .is_some_and(|extension| IMAGE_EXTENSIONS.contains(&extension.as_str()));
+    if is_photo {
+        return 0.0;
+    }
     let cached = meta_cache()
         .lock()
         .ok()
         .and_then(|c| c.get(video_path).and_then(|e| e.meta.duration_secs));
-    let duration = cached.or_else(|| {
+    let read = || super::native_duration::fast_read_duration(video_path);
+    let duration = cached.or_else(read).or_else(|| {
         let output = duration_probe_spec(video_path).run().ok()?;
         String::from_utf8_lossy(&output.stdout)
             .trim()
@@ -214,9 +228,10 @@ fn get_or_generate_thumbnail(video_path: &str, hash: &str) -> Option<PathBuf> {
     }
     disk_cache::trim_once(&cache, MAX_CACHE_BYTES);
     acquire_slot(&ACTIVE_THUMBS, MAX_THUMBS);
-    // A photo, or a video that does not tell how long it is, may be over before.
-    let published = render_card_frame(video_path, seek_position(video_path), &thumb_path)
-        || render_card_frame(video_path, 0.0, &thumb_path);
+    let position = seek_position(video_path);
+    // A video that does not tell how long it is may be over before.
+    let published = render_card_frame(video_path, position, &thumb_path)
+        || (position > 0.0 && render_card_frame(video_path, 0.0, &thumb_path));
     release_slot(&ACTIVE_THUMBS);
     if !published {
         log::debug!("no thumbnail: ffmpeg made no picture of the video");
@@ -227,9 +242,10 @@ fn get_or_generate_thumbnail(video_path: &str, hash: &str) -> Option<PathBuf> {
 
 const MAX_TEXTURE_CACHE: usize = 96;
 
-/// Longest edge a thumbnail is decoded to: the cards draw it 240 px wide, and a
-/// file-manager `xx-large` thumbnail decoded whole is 1024 px, ~2.4 MiB a card.
-const THUMB_DECODE_EDGE: i32 = 256;
+/// Longest edge a thumbnail is decoded to: the cards draw it 240 px wide, a
+/// vertical one twice as high, and a file-manager `xx-large` thumbnail decoded
+/// whole is 1024 px, ~2.4 MiB a card.
+const THUMB_DECODE_EDGE: i32 = 480;
 
 /// The thumbnail of `video_path` as a texture, made and decoded off the main
 /// loop; `None` when the video has none and ffmpeg cannot make one.
@@ -246,13 +262,13 @@ pub async fn load_texture(video_path: String) -> Option<gtk::gdk::Texture> {
 fn load_thumbnail(video_path: &str) -> Option<(String, BigRgbaImage)> {
     let hash = thumb_hash(video_path);
     let thumb = get_or_generate_thumbnail(video_path, &hash)?;
-    let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(
-        &thumb,
-        THUMB_DECODE_EDGE,
-        THUMB_DECODE_EDGE,
-        true,
-    )
-    .ok()?;
+    let (_, width, height) = Pixbuf::file_info(&thumb)?;
+    let pixbuf = if width.max(height) > THUMB_DECODE_EDGE {
+        Pixbuf::from_file_at_scale(&thumb, THUMB_DECODE_EDGE, THUMB_DECODE_EDGE, true)
+    } else {
+        Pixbuf::from_file(&thumb)
+    };
+    let pixbuf = pixbuf.ok()?;
     let image = pixbuf_to_rgba(&pixbuf)?;
     Some((hash, image))
 }
@@ -336,6 +352,30 @@ mod tests {
         std::fs::write(&partial, b"whole").unwrap();
         assert!(publish_frame(true, &partial, &frame));
         assert_eq!(std::fs::read(&frame).unwrap(), b"whole");
+    }
+
+    /// Cards crop what is outside them, so no bars are drawn beside a picture.
+    #[test]
+    fn vertical_video_covers_its_card() {
+        let dir = tempfile::tempdir().unwrap();
+        let (video, frame) = (dir.path().join("v.mkv"), dir.path().join("0.png"));
+        let made = std::process::Command::new("ffmpeg")
+            .args(["-v", "error", "-f", "lavfi", "-i"])
+            .args(["color=red:size=90x160:duration=1", "-c:v", "ffv1"])
+            .arg(&video)
+            .status();
+        assert!(made.unwrap().success());
+        assert!(render_card_frame(video.to_str().unwrap(), 0.0, &frame));
+        let frame = pixbuf_to_rgba(&Pixbuf::from_file(&frame).unwrap()).unwrap();
+        assert_eq!((frame.width, frame.height), (240, 426));
+        assert!(
+            frame
+                .rgba
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .all(|pixel| pixel[0] > 200)
+        );
     }
 
     /// The converters stand in for an ffmpeg run that writes part of its output

@@ -167,7 +167,11 @@ fn cache_root() -> Option<PathBuf> {
 fn clip_key(path: &str) -> u64 {
     let modified =
         big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
-    big_os_kit::stable_hash::hash(&[path.as_bytes(), &modified.to_le_bytes()])
+    big_os_kit::stable_hash::hash(&[
+        thumbnail::CARD_FRAME_REVISION,
+        path.as_bytes(),
+        &modified.to_le_bytes(),
+    ])
 }
 
 /// Generate (or reuse cached) scrub frames for `path`, returning the existing

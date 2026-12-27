@@ -11,7 +11,7 @@ mod probe;
 
 pub use cache::save_metadata_cache;
 pub use display::{meta_summary, resolution_label};
-pub use probe::{probe_metadata, probe_metadata_cached};
+pub use probe::{duration, probe_metadata, probe_metadata_cached};
 
 pub(in crate::media) use cache::{acquire_slot, meta_cache, release_slot};
 

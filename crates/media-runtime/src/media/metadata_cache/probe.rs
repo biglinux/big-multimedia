@@ -47,6 +47,15 @@ pub fn probe_metadata_cached(path: &str) -> Option<VideoMeta> {
     known.then_some(meta)
 }
 
+/// How many seconds `path` lasts: read from the file itself where its container
+/// is known, which spares an ffprobe. Synchronous.
+pub fn duration(path: &str) -> Option<f64> {
+    let read = super::super::native_duration::fast_read_duration(path);
+    let probed = || probe_metadata_cached(path)?.duration_secs;
+    let told = |seconds: &f64| *seconds > 0.0;
+    read.filter(told).or_else(probed).filter(told)
+}
+
 pub(super) fn parse_ffprobe(root: &serde_json::Value) -> VideoMeta {
     let mut meta = VideoMeta::default();
 
