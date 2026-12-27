@@ -1080,6 +1080,22 @@ fn sound_is_copied_or_told_as_lost() {
     assert!(codecs(&probe(&silent.outputs[0]), "audio").is_empty());
 }
 
+/// AVI has no times, and pictures shown in another order than stored begin late.
+#[test]
+fn an_avi_keeps_its_picture_with_its_sound() {
+    let folder = tempfile::tempdir().unwrap();
+    let sound = ["-f", "lavfi", "-i", "sine=d=2", "-c:a", "mp3"];
+    let options = [&sound[..], &["-c:v", "mpeg4", "-q:v", "2", "-bf", "2"]].concat();
+    let path = quarters(folder.path(), "camera.avi", (640, 360), 2.0, &options);
+    let picture_as = Picture::Encoded(encoded(PictureCodec::H264));
+    let whole = job(&path, VideoFormat::Mp4, picture_as);
+    let apart = limited(whole.clone(), 60_000, Fitting::Detail);
+    for job in [whole, apart] {
+        let begins = picture(&output(&job))["start_time"].clone();
+        assert_eq!(begins, "0.040000");
+    }
+}
+
 #[test]
 fn surround_sound_keeps_its_channels() {
     let folder = tempfile::tempdir().unwrap();

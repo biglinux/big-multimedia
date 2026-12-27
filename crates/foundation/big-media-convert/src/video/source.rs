@@ -61,6 +61,8 @@ pub(super) struct PictureTrack {
     has_other_transparency: bool,
     /// The second of the file its first frame is shown at.
     pub(super) begins: f64,
+    /// It is later than that by some frames: AVI only orders them.
+    pub(super) begins_later: bool,
 }
 
 /// What a track says of itself besides its tags.
@@ -193,7 +195,7 @@ fn apple_place(report: &Value) -> Option<String> {
 }
 
 impl PictureTrack {
-    fn read(stream: &Value, origin: f64) -> Option<Self> {
+    fn read(stream: &Value, origin: f64, format: &str) -> Option<Self> {
         let stored = (number(stream, "width")?, number(stream, "height")?);
         let rotation: Option<f64> = side_data(stream).find_map(|data| number(data, "rotation"));
         let dolby_vision = side_data(stream).find(|data| data.get("dv_profile").is_some());
@@ -220,6 +222,7 @@ impl PictureTrack {
                 .pointer("/tags/alpha_mode")
                 .is_some_and(|on| on == "1"),
             begins: seconds(stream, "start_time").map_or(0.0, |begins| begins - origin),
+            begins_later: format == "avi" && number::<u32>(stream, "has_b_frames") > Some(0),
         })
     }
 
@@ -349,12 +352,11 @@ impl VideoSource {
             text(stream, "codec_type") == "video" && !is_marked(stream, "attached_pic")
         };
         // FFmpeg counts the time of everything from here.
-        let origin = report
-            .pointer("/format")
-            .and_then(|format| seconds(format, "start_time"));
-        let origin = origin.unwrap_or(0.0);
+        let format = report.pointer("/format").unwrap_or(&Value::Null);
+        let origin = seconds(format, "start_time").unwrap_or(0.0);
+        let format = text(format, "format_name");
         let mut pictures = streams().filter(is_picture);
-        let picture = pictures.find_map(|stream| PictureTrack::read(stream, origin));
+        let picture = pictures.find_map(|stream| PictureTrack::read(stream, origin, format));
         let chapters = report.get("chapters").and_then(Value::as_array);
         let mut source = Self {
             path: path.to_owned(),

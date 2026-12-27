@@ -27,7 +27,7 @@ use super::subtitles::{as_text, cut_subtitle};
 use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat};
 use crate::error::{Error, Result};
 use crate::filters::Chain;
-use crate::media::{Cut, Identity, ffprobe, report};
+use crate::media::{self, Cut, Identity, ffprobe, report};
 use crate::news::Step;
 use crate::process::{Cancel, Printed, Tell, run_in_background};
 use crate::render::{PROGRESS, advanced, ffmpeg};
@@ -389,6 +389,11 @@ impl Making<'_> {
         };
         let begins = match runs {
             // FFmpeg takes the first picture of a file as its start.
+            [None] if self.source.picture.begins_later => {
+                let report = ffprobe(&path, &[], self.cancel)?;
+                let format = report.pointer("/format").unwrap_or(&Value::Null);
+                media::seconds(format, "start_time").unwrap_or(0.0)
+            }
             [None] => self.source.picture.begins.max(0.0),
             _ => 0.0,
         };
