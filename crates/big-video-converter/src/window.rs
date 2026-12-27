@@ -616,6 +616,9 @@ impl Component for Window {
                             self.root.present();
                             let name = entry.state().title();
                             self.refusals.add(&self.root, name, error.to_string());
+                            if self.is_resumed && self.queue.is_empty() {
+                                self.parts.say(None);
+                            }
                         }
                     }
                 }
@@ -2134,8 +2137,10 @@ mod tests {
                 });
             button.expect(text).emit_clicked();
         };
-        let trim = descendants(&dialog).find_map(|widget| widget.downcast::<adw::SwitchRow>().ok());
-        let trim = trim.expect("the switch");
+        let trim =
+            || descendants(&dialog).find_map(|widget| widget.downcast::<adw::SwitchRow>().ok());
+        wait(&window, "the switch", |_| trim().is_some());
+        let trim = trim().expect("the switch");
         wait(&window, "borders", |_| trim.is_sensitive());
         assert_eq!(trim.subtitle(), Some("From 320×240 to 320×180".into()));
         trim.set_active(true);
@@ -2803,6 +2808,29 @@ mod tests {
         act(&next, "win.cancel-conversion");
         wait(&next, "end", |window| window.batch.is_none());
         assert_eq!(next.model().unfinished.rest(), None);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn missing_videos_are_not_said_to_be_back() {
+        let folder = tempfile::tempdir().expect("folder");
+        let gone = folder.path().join("gone.avi");
+        video(&gone, "mpeg4", 1);
+        let window = open_window();
+        open(&window, &[&gone], 1);
+        let entries: Vec<_> = window.model().queue.iter().collect();
+        Unfinished::open().keep(&Rest::edited(&entries));
+        wait(&window, "saving", |_| Unfinished::open().rest().is_some());
+        std::fs::remove_file(&gone).expect("removed");
+
+        let next = Window::builder().launch(EDITOR).detach();
+        assert!(next.model().is_resumed);
+        wait(&next, "refusal", |window| window.queue.is_empty());
+        assert!(!next.model().parts.notices.is_visible());
+        assert!(
+            Unfinished::open().rest().is_some(),
+            "the drive may come back"
+        );
     }
 
     #[test]

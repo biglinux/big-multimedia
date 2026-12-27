@@ -127,7 +127,9 @@ fn an_interrupt_leaves_nothing_behind() {
             .stderr(Stdio::null())
             .spawn()
             .unwrap();
-        std::thread::sleep(std::time::Duration::from_millis(700));
+        while names(folder.path()).len() == 1 {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
         let sent = Command::new("kill")
             .args(["-s", signal, &program.id().to_string()])
             .status()

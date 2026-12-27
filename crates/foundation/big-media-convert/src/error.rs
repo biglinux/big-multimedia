@@ -73,10 +73,16 @@ impl Error {
 
 impl From<io::Error> for Error {
     fn from(error: io::Error) -> Self {
-        use io::ErrorKind::{QuotaExceeded, StorageFull};
+        use io::ErrorKind::{NotFound, QuotaExceeded, StorageFull};
 
         if matches!(error.kind(), StorageFull | QuotaExceeded) {
             return Self::without_room(error.to_string());
+        }
+        if error.kind() == NotFound {
+            let message = i18n(
+                "A file or folder is not there any more. If it is on a drive, connect the drive.",
+            );
+            return Self::with_details(message, error.to_string());
         }
         let message = i18n(
             "The file or destination could not be accessed. Check permissions and free disk space.",
