@@ -96,7 +96,7 @@ const CHANGED_PROPERTIES: u64 = 3;
 /// Reply id of a playlist entry of [`QueuedLoads`].
 pub(in crate::player::mpv_backend) const QUEUED_LOAD: u64 = u64::MAX;
 
-/// The `keep-open` mode the player asked for, and whether edit mode holds
+/// The `keep-open` mode the player asked for, and whether the cutting screen holds
 /// every file at its end instead.
 pub(in crate::player::mpv_backend) struct KeepOpen {
     pub(in crate::player::mpv_backend) mode: String,

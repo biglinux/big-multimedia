@@ -10,14 +10,14 @@ use big_gtk_kit::tooltip;
 use big_media_components::playback::set_play_pause;
 use big_media_components::time::{parse_playback_time, playback_time};
 
-use super::super::edit::clock::clock_text;
-use super::super::edit::parts::{Edge, PartsMode};
 use super::super::keyboard::cutting_action;
 use super::super::menus::keep_focus_off_clicks;
 use super::CutAction;
+use super::clock::clock_text;
 use super::closer::{Closer, CloserView};
 use super::edge_control::EdgeStep;
 use super::marks::{Marks, Outcome};
+use super::parts::{Edge, PartsMode};
 use super::reel::{Reel, ReelView};
 use crate::i18n::{i18n, ni18n};
 

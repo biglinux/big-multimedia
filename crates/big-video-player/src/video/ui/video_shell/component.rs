@@ -66,15 +66,7 @@ impl Component for VideoShell {
         let mpv = screen.mpv.clone();
         let video_transform = media_adjust::VideoTransformState::default();
 
-        // Edit mode, built first so its bar can ride in the controls bar.
-        let edit_act: Rc<dyn Fn(super::edit::EditAction)> = {
-            let input = sender.input_sender().clone();
-            Rc::new(move |action| {
-                let _ = input.send(VideoShellInput::Edit(action));
-            })
-        };
-        let mut edit = super::edit::EditMode::new(Rc::clone(&edit_act), super::panel::PAGE_WIDTH);
-
+        // Built first so its tray can ride in the controls bar.
         let cut_act: Rc<dyn Fn(super::cutting::CutAction)> = {
             let input = sender.input_sender().clone();
             Rc::new(move |action| {
@@ -92,7 +84,6 @@ impl Component for VideoShell {
                 settings: settings.clone(),
                 mpv: mpv.clone(),
                 tv: tv.clone(),
-                edit_content: edit.bar_widget(),
                 cut_content: cut.tray_widget(),
             })
             .forward(sender.input_sender(), VideoShellInput::Controls);
@@ -464,8 +455,7 @@ impl Component for VideoShell {
             bars_pinned.clone(),
         );
         super::menus::wire_menu_dismissal(&root, &menu_popovers);
-        // The volume and voice set there are left out of a saved video, which
-        // the editor's header says.
+        // A speed set there shows as away from normal.
         for popover in controls.model().hover_popovers() {
             let input = sender.input_sender().clone();
             popover.connect_closed(move |_| {
@@ -519,8 +509,7 @@ impl Component for VideoShell {
             osd_buttons.header_end.clone().upcast(),
             pills.upcast(),
         ];
-        cut.install(&main_overlay, chrome.header(), player_header.clone());
-        edit.install(&main_overlay, chrome.header(), player_header, &edit_act);
+        cut.install(&main_overlay, chrome.header(), player_header);
         for revealer in [&panel.revealer, &playlist_panel.revealer] {
             // The fade starts from a panel's closing, as from a menu's.
             revealer.connect_reveal_child_notify({
@@ -544,18 +533,15 @@ impl Component for VideoShell {
         // the window (when not fullscreen).
         wire_video_input(&root, &main_overlay, &osd_areas, &sender);
         // Window-level keyboard shortcuts (space/seek/volume/fullscreen/…).
-        // The keys of edit mode and of the cutting screen act only there,
-        // so they never shadow the normal bindings outside it.
+        // The keys of the cutting screen act only there, so they never shadow
+        // the normal bindings outside it.
         super::keyboard::wire_keyboard_shortcuts(
             &root,
             &mpv,
             &tv,
             &settings,
             &sender,
-            super::keyboard::MarkingModes {
-                editing: edit.active.clone(),
-                cutting: cut.active.clone(),
-            },
+            Rc::clone(&cut.active),
             &menu_popovers,
             &osd_areas,
         );
@@ -736,7 +722,6 @@ impl Component for VideoShell {
                 subtitle_lift,
                 speech_steps: crate::video::ui::track_options::SpeechSteps::default(),
                 _shell_input: shell_input,
-                edit,
                 cut,
                 bars_pinned,
                 mpris,
@@ -779,7 +764,8 @@ impl Component for VideoShell {
             }
             VideoShellInput::Controls(out) => self.on_controls(out, window_ref),
             VideoShellInput::Playlist(out) => self.on_playlist(out, &sender),
-            VideoShellInput::Edit(action) => self.on_edit(action, window_ref, &sender),
+            VideoShellInput::EditPlaying => self.edit_playing(),
+            VideoShellInput::SaveSound => self.save_sound(&sender),
             VideoShellInput::Cut(action) => self.on_cut(action, window_ref, &sender),
             VideoShellInput::Iptv(out) => self.on_iptv(out),
             VideoShellInput::ShowIptvBrowser => {

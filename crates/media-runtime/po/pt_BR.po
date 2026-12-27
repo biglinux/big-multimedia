@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 04:35-0300\n"
+"POT-Creation-Date: 2026-12-27 05:21-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -468,8 +468,6 @@ msgstr "Remover tudo"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 #: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
@@ -485,14 +483,12 @@ msgstr "Aplicar"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start"
 msgstr "Início"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "End"
 msgstr "Fim"
@@ -553,9 +549,6 @@ msgstr ""
 "ignorados na prévia e na exportação."
 
 #: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 msgid "Cuts"
 msgstr "Trechos"
 
@@ -1448,7 +1441,6 @@ msgstr ""
 "um mesmo álbum não são misturadas"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #, rust-format
 msgid "{seconds} s"
@@ -1515,7 +1507,6 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
 #: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 msgid "Close"
@@ -1757,7 +1748,6 @@ msgstr "Título"
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Save"
 msgstr "Salvar"
 
@@ -3793,7 +3783,6 @@ msgid "Only Voices"
 msgstr "Só as vozes"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Voice Sensitivity"
 msgstr "Sensibilidade à voz"
@@ -5174,7 +5163,6 @@ msgstr "Alternar tela cheia"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Video"
 msgstr "Vídeo"
 
@@ -5514,7 +5502,7 @@ msgid "Leave the Tool"
 msgstr "Sair da ferramenta"
 
 #: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Edit Video"
 msgstr "Editar vídeo"
 
@@ -5586,13 +5574,11 @@ msgid "Colors"
 msgstr "Cores"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Effects"
 msgstr "Efeitos"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Sound"
 msgstr "Som"
@@ -5644,8 +5630,6 @@ msgid "Next Part"
 msgstr "Próxima parte"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Stabilize the Picture"
 msgstr "Estabilizar a imagem"
 
@@ -5665,7 +5649,6 @@ msgstr "Em segundos; menos que 0 adianta o som"
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Sharpness"
 msgstr "Nitidez"
 
@@ -5680,7 +5663,6 @@ msgstr "Demais desenha contornos claros em volta das bordas"
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Smooth Gradients"
 msgstr "Suavizar degradês"
 
@@ -7717,6 +7699,13 @@ msgstr "Abrir disco…"
 msgid "TV Channels (IPTV)…"
 msgstr "Canais de TV (IPTV)…"
 
+#: crates/big-video-player/src/video/ui/video_shell/cutting/clock.rs
+#: crates/ui/media/big-media-components/src/preference_rows.rs
+#: crates/ui/media/big-media-components/src/text.rs
+msgctxt "decimal separator"
+msgid "."
+msgstr ","
+
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "Start of part {number}"
@@ -7774,7 +7763,6 @@ msgid "In the folder {folder}. The original does not change."
 msgstr "Na pasta {folder}. O original não muda."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Continue in Video Converter"
 msgstr "Continuar no Conversor de Vídeo"
 
@@ -7848,7 +7836,6 @@ msgid "Open the Video"
 msgstr "Abrir o vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Picture"
@@ -7961,7 +7948,6 @@ msgid "This video has no length to cut"
 msgstr "Este vídeo não tem duração para cortar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "The video changed before saving; nothing was sent"
 msgstr "O vídeo mudou antes de salvar; nada foi enviado"
 
@@ -8096,7 +8082,6 @@ msgid "One Frame Ahead"
 msgstr "Avançar um quadro"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Give Up"
 msgstr "Desistir"
 
@@ -8265,454 +8250,6 @@ msgstr ""
 "equalizador são mantidos. Modo de compatibilidade, Saída de áudio e as "
 "opções personalizadas do mpv passam a valer depois de reabrir o reprodutor."
 
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Cut Silences"
-msgstr "Cortar silêncios"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-msgid "End the Cut Here"
-msgstr "Terminar o trecho aqui"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-#, rust-format
-msgid "Cut {number} begins at {time}. Let it play to where it ends. Key O"
-msgstr ""
-"O trecho {number} começa em {time}. Deixe tocar até onde ele termina. Tecla O"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-msgid "New Cut"
-msgstr "Novo trecho"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-msgid "You can keep watching while the sound is analyzed"
-msgstr "Você pode continuar assistindo enquanto o som é analisado"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-msgid "Stop the video where the part begins, or drag over the pictures. Key I"
-msgstr "Pare o vídeo onde a parte começa ou arraste sobre as imagens. Tecla I"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-msgid "Key I"
-msgstr "Tecla I"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-#, rust-format
-msgid "Detecting… {percent}%"
-msgstr "Detectando… {percent}%"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-#, rust-format
-msgid "{count} cut to save"
-msgid_plural "{count} cuts to save"
-msgstr[0] "{count} trecho a salvar"
-msgstr[1] "{count} trechos a salvar"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-#, rust-format
-msgid "{count} cut to remove"
-msgid_plural "{count} cuts to remove"
-msgstr[0] "{count} trecho a remover"
-msgstr[1] "{count} trechos a remover"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
-msgid "Position in the whole video"
-msgstr "Posição no vídeo inteiro"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/clock.rs
-#: crates/ui/media/big-media-components/src/preference_rows.rs
-#: crates/ui/media/big-media-components/src/text.rs
-msgctxt "decimal separator"
-msgid "."
-msgstr ","
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "The parts of the video to save, or to take out of it."
-msgstr "As partes do vídeo a salvar ou a retirar dele."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "No cuts marked: the whole video is saved. Use New Cut to choose parts."
-msgstr ""
-"Nenhum trecho marcado: o vídeo inteiro será salvo. Use Novo trecho para "
-"escolher partes."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Save Only the Cuts"
-msgstr "Salvar só os trechos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Remove the Cuts"
-msgstr "Remover os trechos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "What to do with the cuts"
-msgstr "O que fazer com os trechos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Nothing is left to save: the cuts cover the whole video."
-msgstr "Não sobra nada a salvar: os trechos cobrem o vídeo inteiro."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "The saved video will have {length}: the cut alone."
-msgid_plural ""
-"The saved video will have {length}: the {count} cuts, one after another."
-msgstr[0] "O vídeo salvo terá {length}: só o trecho."
-msgstr[1] ""
-"O vídeo salvo terá {length}: os {count} trechos, um depois do outro."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "The saved video will have {length}, without this cut."
-msgid_plural "The saved video will have {length}, without these {count} cuts."
-msgstr[0] "O vídeo salvo terá {length}, sem este trecho."
-msgstr[1] "O vídeo salvo terá {length}, sem estes {count} trechos."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "{count} second"
-msgid_plural "{count} seconds"
-msgstr[0] "{count} segundo"
-msgstr[1] "{count} segundos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Silences Longer Than"
-msgstr "Silêncios maiores que"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-converter-ui/src/pause_card.rs
-msgid ""
-"Sensitive keeps quiet or unusual voices and lets more noise and music "
-"through; strict removes more music and may cut faint words."
-msgstr ""
-"A detecção sensível mantém vozes baixas ou incomuns e deixa passar mais "
-"ruído e música; a rigorosa remove mais música e pode cortar palavras ditas "
-"em voz baixa."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Detect Silences"
-msgstr "Detectar silêncios"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Analysis of the sound"
-msgstr "Análise do som"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Analyzing the video's sound…"
-msgstr "Analisando o som do vídeo…"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Detect Again"
-msgstr "Detectar de novo"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid ""
-"Finds the pauses between words and marks each stretch of speech as a cut. It "
-"can take a while: the sound of the whole video is analyzed, and long videos "
-"take some minutes."
-msgstr ""
-"Encontra as pausas entre as palavras e marca cada trecho de fala como um "
-"trecho. Pode demorar: o som do vídeo inteiro é analisado, e vídeos longos "
-"levam alguns minutos."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "The cuts marked now are replaced by the ones found."
-msgstr "Os trechos marcados agora são substituídos pelos encontrados."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "{count} silence found."
-msgid_plural "{count} silences found."
-msgstr[0] "{count} silêncio encontrado."
-msgstr[1] "{count} silêncios encontrados."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "The speech became {count} cut."
-msgid_plural "The speech became {count} cuts."
-msgstr[0] "A fala virou {count} trecho."
-msgstr[1] "A fala virou {count} trechos."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "{elapsed} passed"
-msgstr "{elapsed} decorridos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "{elapsed} passed, about {left} left"
-msgstr "{elapsed} decorridos, faltam cerca de {left}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "Cut {number}"
-msgstr "Trecho {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "Play {cut}"
-msgstr "Reproduzir {cut}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "Delete {cut}"
-msgstr "Excluir {cut}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "Start of {cut}: one frame earlier"
-msgstr "Início de {cut}: um quadro antes"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "Start of {cut}: one frame later"
-msgstr "Início de {cut}: um quadro depois"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "End of {cut}: one frame earlier"
-msgstr "Fim de {cut}: um quadro antes"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "End of {cut}: one frame later"
-msgstr "Fim de {cut}: um quadro depois"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "Start of {cut}"
-msgstr "Início de {cut}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "End of {cut}"
-msgstr "Fim de {cut}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Press Enter to type a time"
-msgstr "Pressione Enter para digitar um tempo"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
-msgid "Close Editor"
-msgstr "Fechar o editor"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
-msgid "Back to playing; the cuts stay for this video"
-msgstr "Volta à reprodução; os trechos ficam guardados para este vídeo"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
-msgid "Save…"
-msgstr "Salvar…"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
-#, rust-format
-msgid "{change}: not in the saved video"
-msgstr "{change}: não vai para o vídeo salvo"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
-#, rust-format
-msgid "{count} player change not in the saved video"
-msgid_plural "{count} player changes not in the saved video"
-msgstr[0] "{count} ajuste do reprodutor não vai para o vídeo salvo"
-msgstr[1] "{count} ajustes do reprodutor não vão para o vídeo salvo"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "What to save"
-msgstr "O que salvar"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Sound only"
-msgstr "Só o som"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Changes to the picture:"
-msgstr "Mudanças na imagem:"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Changes to the sound:"
-msgstr "Mudanças no som:"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Not included, only in the player:"
-msgstr "Não incluídos, só no reprodutor:"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Continue in Audio Converter"
-msgstr "Continuar no Conversor de Áudio"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid ""
-"Big Audio Converter opens with the sound to save. Converting there keeps the "
-"original file, unless you turned on deleting originals in it. You can close "
-"it: the player keeps playing."
-msgstr ""
-"O Big Audio Converter abre com o som a salvar. Converter lá mantém o arquivo "
-"original, a não ser que você tenha ligado a exclusão dos originais nele. "
-"Você pode fechá-lo: o reprodutor continua tocando."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid ""
-"Big Video Converter opens with the video and your edits. Converting there "
-"saves a new file and keeps the original, unless you turned on deleting "
-"originals in it. You can close it: the player keeps playing."
-msgstr ""
-"O Big Video Converter abre com o vídeo e suas edições. Converter lá salva um "
-"arquivo novo e mantém o original, a não ser que você tenha ligado a exclusão "
-"dos originais nele. Você pode fechá-lo: o reprodutor continua tocando."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Install Big Audio Converter to save the sound."
-msgstr "Instale o Big Audio Converter para salvar o som."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "The video is made again with your changes: it takes longer."
-msgstr "O vídeo é refeito com as suas mudanças: demora mais."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Only the cuts"
-msgstr "Só os trechos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Without the cuts"
-msgstr "Sem os trechos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "From"
-msgstr "De"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Whole video"
-msgstr "Vídeo inteiro"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-msgid "Picture stabilized"
-msgstr "Imagem estabilizada"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "New video: {length}, from {start}–{end}"
-msgstr "Novo vídeo: {length}, de {start}–{end}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "Sound only: {length}, from {start}–{end}"
-msgstr "Só o som: {length}, de {start}–{end}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "New video: {length}, without {start}–{end}"
-msgstr "Novo vídeo: {length}, sem {start}–{end}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "Sound only: {length}, without {start}–{end}"
-msgstr "Só o som: {length}, sem {start}–{end}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "New video: {length}, {count} cut joined"
-msgid_plural "New video: {length}, {count} cuts joined"
-msgstr[0] "Novo vídeo: {length}, {count} trecho"
-msgstr[1] "Novo vídeo: {length}, {count} trechos juntos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "Sound only: {length}, {count} cut joined"
-msgid_plural "Sound only: {length}, {count} cuts joined"
-msgstr[0] "Só o som: {length}, {count} trecho"
-msgstr[1] "Só o som: {length}, {count} trechos juntos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "New video: {length}, without {count} cut"
-msgid_plural "New video: {length}, without {count} cuts"
-msgstr[0] "Novo vídeo: {length}, sem {count} trecho"
-msgstr[1] "Novo vídeo: {length}, sem {count} trechos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "Sound only: {length}, without {count} cut"
-msgid_plural "Sound only: {length}, without {count} cuts"
-msgstr[0] "Só o som: {length}, sem {count} trecho"
-msgstr[1] "Só o som: {length}, sem {count} trechos"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "New video: {length}, the whole video"
-msgstr "Novo vídeo: {length}, o vídeo inteiro"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "Sound only: {length}, the whole video"
-msgstr "Só o som: {length}, o vídeo inteiro"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-msgid "Open a video file on this computer to edit it"
-msgstr "Abra um arquivo de vídeo deste computador para editá-lo"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-msgid "This video has no length to edit"
-msgstr "Este vídeo não tem duração para editar"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-msgid "How to read the colors"
-msgstr "Como ler as cores"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-msgid "Saved with the video"
-msgstr "Salvo com o vídeo"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-msgid "This video has no sound, so there are no silences to find."
-msgstr "Este vídeo não tem som, então não há silêncios para encontrar."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-msgid "Finding silences needs the dpdfnet-native package."
-msgstr "Encontrar silêncios precisa do pacote dpdfnet-native."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
-#, rust-format
-msgid "Start of cut {number}"
-msgstr "Início do trecho {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
-#, rust-format
-msgid "End of cut {number}"
-msgstr "Fim do trecho {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
-msgid "Saving takes about twice as long"
-msgstr "Salvar leva cerca do dobro do tempo"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-msgid "Crop and Rotate"
-msgstr "Recortar e girar"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-msgid "Brightness, colors and ready-made looks."
-msgstr "Brilho, cores e visuais prontos."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-msgid "Crop, turn and mirror the picture."
-msgstr "Recorte, gire e espelhe a imagem."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-msgid "Make the picture cleaner or give it a look."
-msgstr "Deixe a imagem mais limpa ou dê um visual a ela."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-msgid "Shape the sound with the equalizer."
-msgstr "Ajuste o som com o equalizador."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-msgid "Steady a shaky picture."
-msgstr "Firme uma imagem tremida."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-msgid "Edit tools"
-msgstr "Ferramentas de edição"
-
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "No file is playing"
 msgstr "Nenhum arquivo em reprodução"
@@ -8720,6 +8257,10 @@ msgstr "Nenhum arquivo em reprodução"
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "Cannot export a network stream"
 msgstr "Não é possível exportar uma transmissão de rede"
+
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+msgid "Save Only the Sound"
+msgstr "Salvar só o som"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -10249,6 +9790,15 @@ msgid "Finding pauses"
 msgstr "Procurando pausas"
 
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
+msgid ""
+"Sensitive keeps quiet or unusual voices and lets more noise and music "
+"through; strict removes more music and may cut faint words."
+msgstr ""
+"A detecção sensível mantém vozes baixas ou incomuns e deixa passar mais "
+"ruído e música; a rigorosa remove mais música e pode cortar palavras ditas "
+"em voz baixa."
+
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Takes about a minute for each hour of audio."
 msgstr "Leva cerca de um minuto para cada hora de áudio."
 
@@ -11361,6 +10911,354 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Cut Silences"
+#~ msgstr "Cortar silêncios"
+
+#~ msgid "End the Cut Here"
+#~ msgstr "Terminar o trecho aqui"
+
+#, rust-format
+#~ msgid "Cut {number} begins at {time}. Let it play to where it ends. Key O"
+#~ msgstr ""
+#~ "O trecho {number} começa em {time}. Deixe tocar até onde ele termina. "
+#~ "Tecla O"
+
+#~ msgid "New Cut"
+#~ msgstr "Novo trecho"
+
+#~ msgid "You can keep watching while the sound is analyzed"
+#~ msgstr "Você pode continuar assistindo enquanto o som é analisado"
+
+#~ msgid ""
+#~ "Stop the video where the part begins, or drag over the pictures. Key I"
+#~ msgstr ""
+#~ "Pare o vídeo onde a parte começa ou arraste sobre as imagens. Tecla I"
+
+#~ msgid "Key I"
+#~ msgstr "Tecla I"
+
+#, rust-format
+#~ msgid "Detecting… {percent}%"
+#~ msgstr "Detectando… {percent}%"
+
+#, rust-format
+#~ msgid "{count} cut to save"
+#~ msgid_plural "{count} cuts to save"
+#~ msgstr[0] "{count} trecho a salvar"
+#~ msgstr[1] "{count} trechos a salvar"
+
+#, rust-format
+#~ msgid "{count} cut to remove"
+#~ msgid_plural "{count} cuts to remove"
+#~ msgstr[0] "{count} trecho a remover"
+#~ msgstr[1] "{count} trechos a remover"
+
+#~ msgid "Position in the whole video"
+#~ msgstr "Posição no vídeo inteiro"
+
+#~ msgid "The parts of the video to save, or to take out of it."
+#~ msgstr "As partes do vídeo a salvar ou a retirar dele."
+
+#~ msgid ""
+#~ "No cuts marked: the whole video is saved. Use New Cut to choose parts."
+#~ msgstr ""
+#~ "Nenhum trecho marcado: o vídeo inteiro será salvo. Use Novo trecho para "
+#~ "escolher partes."
+
+#~ msgid "Save Only the Cuts"
+#~ msgstr "Salvar só os trechos"
+
+#~ msgid "Remove the Cuts"
+#~ msgstr "Remover os trechos"
+
+#~ msgid "What to do with the cuts"
+#~ msgstr "O que fazer com os trechos"
+
+#~ msgid "Nothing is left to save: the cuts cover the whole video."
+#~ msgstr "Não sobra nada a salvar: os trechos cobrem o vídeo inteiro."
+
+#, rust-format
+#~ msgid "The saved video will have {length}: the cut alone."
+#~ msgid_plural ""
+#~ "The saved video will have {length}: the {count} cuts, one after another."
+#~ msgstr[0] "O vídeo salvo terá {length}: só o trecho."
+#~ msgstr[1] ""
+#~ "O vídeo salvo terá {length}: os {count} trechos, um depois do outro."
+
+#, rust-format
+#~ msgid "The saved video will have {length}, without this cut."
+#~ msgid_plural ""
+#~ "The saved video will have {length}, without these {count} cuts."
+#~ msgstr[0] "O vídeo salvo terá {length}, sem este trecho."
+#~ msgstr[1] "O vídeo salvo terá {length}, sem estes {count} trechos."
+
+#, rust-format
+#~ msgid "{count} second"
+#~ msgid_plural "{count} seconds"
+#~ msgstr[0] "{count} segundo"
+#~ msgstr[1] "{count} segundos"
+
+#~ msgid "Silences Longer Than"
+#~ msgstr "Silêncios maiores que"
+
+#~ msgid "Detect Silences"
+#~ msgstr "Detectar silêncios"
+
+#~ msgid "Analysis of the sound"
+#~ msgstr "Análise do som"
+
+#~ msgid "Analyzing the video's sound…"
+#~ msgstr "Analisando o som do vídeo…"
+
+#~ msgid "Detect Again"
+#~ msgstr "Detectar de novo"
+
+#~ msgid ""
+#~ "Finds the pauses between words and marks each stretch of speech as a cut. "
+#~ "It can take a while: the sound of the whole video is analyzed, and long "
+#~ "videos take some minutes."
+#~ msgstr ""
+#~ "Encontra as pausas entre as palavras e marca cada trecho de fala como um "
+#~ "trecho. Pode demorar: o som do vídeo inteiro é analisado, e vídeos longos "
+#~ "levam alguns minutos."
+
+#~ msgid "The cuts marked now are replaced by the ones found."
+#~ msgstr "Os trechos marcados agora são substituídos pelos encontrados."
+
+#, rust-format
+#~ msgid "{count} silence found."
+#~ msgid_plural "{count} silences found."
+#~ msgstr[0] "{count} silêncio encontrado."
+#~ msgstr[1] "{count} silêncios encontrados."
+
+#, rust-format
+#~ msgid "The speech became {count} cut."
+#~ msgid_plural "The speech became {count} cuts."
+#~ msgstr[0] "A fala virou {count} trecho."
+#~ msgstr[1] "A fala virou {count} trechos."
+
+#, rust-format
+#~ msgid "{elapsed} passed"
+#~ msgstr "{elapsed} decorridos"
+
+#, rust-format
+#~ msgid "{elapsed} passed, about {left} left"
+#~ msgstr "{elapsed} decorridos, faltam cerca de {left}"
+
+#, rust-format
+#~ msgid "Cut {number}"
+#~ msgstr "Trecho {number}"
+
+#, rust-format
+#~ msgid "Play {cut}"
+#~ msgstr "Reproduzir {cut}"
+
+#, rust-format
+#~ msgid "Delete {cut}"
+#~ msgstr "Excluir {cut}"
+
+#, rust-format
+#~ msgid "Start of {cut}: one frame earlier"
+#~ msgstr "Início de {cut}: um quadro antes"
+
+#, rust-format
+#~ msgid "Start of {cut}: one frame later"
+#~ msgstr "Início de {cut}: um quadro depois"
+
+#, rust-format
+#~ msgid "End of {cut}: one frame earlier"
+#~ msgstr "Fim de {cut}: um quadro antes"
+
+#, rust-format
+#~ msgid "End of {cut}: one frame later"
+#~ msgstr "Fim de {cut}: um quadro depois"
+
+#, rust-format
+#~ msgid "Start of {cut}"
+#~ msgstr "Início de {cut}"
+
+#, rust-format
+#~ msgid "End of {cut}"
+#~ msgstr "Fim de {cut}"
+
+#~ msgid "Press Enter to type a time"
+#~ msgstr "Pressione Enter para digitar um tempo"
+
+#~ msgid "Close Editor"
+#~ msgstr "Fechar o editor"
+
+#~ msgid "Back to playing; the cuts stay for this video"
+#~ msgstr "Volta à reprodução; os trechos ficam guardados para este vídeo"
+
+#~ msgid "Save…"
+#~ msgstr "Salvar…"
+
+#, rust-format
+#~ msgid "{change}: not in the saved video"
+#~ msgstr "{change}: não vai para o vídeo salvo"
+
+#, rust-format
+#~ msgid "{count} player change not in the saved video"
+#~ msgid_plural "{count} player changes not in the saved video"
+#~ msgstr[0] "{count} ajuste do reprodutor não vai para o vídeo salvo"
+#~ msgstr[1] "{count} ajustes do reprodutor não vão para o vídeo salvo"
+
+#~ msgid "What to save"
+#~ msgstr "O que salvar"
+
+#~ msgid "Sound only"
+#~ msgstr "Só o som"
+
+#~ msgid "Changes to the picture:"
+#~ msgstr "Mudanças na imagem:"
+
+#~ msgid "Changes to the sound:"
+#~ msgstr "Mudanças no som:"
+
+#~ msgid "Not included, only in the player:"
+#~ msgstr "Não incluídos, só no reprodutor:"
+
+#~ msgid "Continue in Audio Converter"
+#~ msgstr "Continuar no Conversor de Áudio"
+
+#~ msgid ""
+#~ "Big Audio Converter opens with the sound to save. Converting there keeps "
+#~ "the original file, unless you turned on deleting originals in it. You can "
+#~ "close it: the player keeps playing."
+#~ msgstr ""
+#~ "O Big Audio Converter abre com o som a salvar. Converter lá mantém o "
+#~ "arquivo original, a não ser que você tenha ligado a exclusão dos "
+#~ "originais nele. Você pode fechá-lo: o reprodutor continua tocando."
+
+#~ msgid ""
+#~ "Big Video Converter opens with the video and your edits. Converting there "
+#~ "saves a new file and keeps the original, unless you turned on deleting "
+#~ "originals in it. You can close it: the player keeps playing."
+#~ msgstr ""
+#~ "O Big Video Converter abre com o vídeo e suas edições. Converter lá salva "
+#~ "um arquivo novo e mantém o original, a não ser que você tenha ligado a "
+#~ "exclusão dos originais nele. Você pode fechá-lo: o reprodutor continua "
+#~ "tocando."
+
+#~ msgid "Install Big Audio Converter to save the sound."
+#~ msgstr "Instale o Big Audio Converter para salvar o som."
+
+#~ msgid "The video is made again with your changes: it takes longer."
+#~ msgstr "O vídeo é refeito com as suas mudanças: demora mais."
+
+#~ msgid "Only the cuts"
+#~ msgstr "Só os trechos"
+
+#~ msgid "Without the cuts"
+#~ msgstr "Sem os trechos"
+
+#~ msgid "From"
+#~ msgstr "De"
+
+#~ msgid "Whole video"
+#~ msgstr "Vídeo inteiro"
+
+#~ msgid "Picture stabilized"
+#~ msgstr "Imagem estabilizada"
+
+#, rust-format
+#~ msgid "New video: {length}, from {start}–{end}"
+#~ msgstr "Novo vídeo: {length}, de {start}–{end}"
+
+#, rust-format
+#~ msgid "Sound only: {length}, from {start}–{end}"
+#~ msgstr "Só o som: {length}, de {start}–{end}"
+
+#, rust-format
+#~ msgid "New video: {length}, without {start}–{end}"
+#~ msgstr "Novo vídeo: {length}, sem {start}–{end}"
+
+#, rust-format
+#~ msgid "Sound only: {length}, without {start}–{end}"
+#~ msgstr "Só o som: {length}, sem {start}–{end}"
+
+#, rust-format
+#~ msgid "New video: {length}, {count} cut joined"
+#~ msgid_plural "New video: {length}, {count} cuts joined"
+#~ msgstr[0] "Novo vídeo: {length}, {count} trecho"
+#~ msgstr[1] "Novo vídeo: {length}, {count} trechos juntos"
+
+#, rust-format
+#~ msgid "Sound only: {length}, {count} cut joined"
+#~ msgid_plural "Sound only: {length}, {count} cuts joined"
+#~ msgstr[0] "Só o som: {length}, {count} trecho"
+#~ msgstr[1] "Só o som: {length}, {count} trechos juntos"
+
+#, rust-format
+#~ msgid "New video: {length}, without {count} cut"
+#~ msgid_plural "New video: {length}, without {count} cuts"
+#~ msgstr[0] "Novo vídeo: {length}, sem {count} trecho"
+#~ msgstr[1] "Novo vídeo: {length}, sem {count} trechos"
+
+#, rust-format
+#~ msgid "Sound only: {length}, without {count} cut"
+#~ msgid_plural "Sound only: {length}, without {count} cuts"
+#~ msgstr[0] "Só o som: {length}, sem {count} trecho"
+#~ msgstr[1] "Só o som: {length}, sem {count} trechos"
+
+#, rust-format
+#~ msgid "New video: {length}, the whole video"
+#~ msgstr "Novo vídeo: {length}, o vídeo inteiro"
+
+#, rust-format
+#~ msgid "Sound only: {length}, the whole video"
+#~ msgstr "Só o som: {length}, o vídeo inteiro"
+
+#~ msgid "Open a video file on this computer to edit it"
+#~ msgstr "Abra um arquivo de vídeo deste computador para editá-lo"
+
+#~ msgid "This video has no length to edit"
+#~ msgstr "Este vídeo não tem duração para editar"
+
+#~ msgid "How to read the colors"
+#~ msgstr "Como ler as cores"
+
+#~ msgid "Saved with the video"
+#~ msgstr "Salvo com o vídeo"
+
+#~ msgid "This video has no sound, so there are no silences to find."
+#~ msgstr "Este vídeo não tem som, então não há silêncios para encontrar."
+
+#~ msgid "Finding silences needs the dpdfnet-native package."
+#~ msgstr "Encontrar silêncios precisa do pacote dpdfnet-native."
+
+#, rust-format
+#~ msgid "Start of cut {number}"
+#~ msgstr "Início do trecho {number}"
+
+#, rust-format
+#~ msgid "End of cut {number}"
+#~ msgstr "Fim do trecho {number}"
+
+#~ msgid "Saving takes about twice as long"
+#~ msgstr "Salvar leva cerca do dobro do tempo"
+
+#~ msgid "Crop and Rotate"
+#~ msgstr "Recortar e girar"
+
+#~ msgid "Brightness, colors and ready-made looks."
+#~ msgstr "Brilho, cores e visuais prontos."
+
+#~ msgid "Crop, turn and mirror the picture."
+#~ msgstr "Recorte, gire e espelhe a imagem."
+
+#~ msgid "Make the picture cleaner or give it a look."
+#~ msgstr "Deixe a imagem mais limpa ou dê um visual a ela."
+
+#~ msgid "Shape the sound with the equalizer."
+#~ msgstr "Ajuste o som com o equalizador."
+
+#~ msgid "Steady a shaky picture."
+#~ msgstr "Firme uma imagem tremida."
+
+#~ msgid "Edit tools"
+#~ msgstr "Ferramentas de edição"
 
 #~ msgid "To bring one back, choose it below and use Unmark."
 #~ msgstr ""

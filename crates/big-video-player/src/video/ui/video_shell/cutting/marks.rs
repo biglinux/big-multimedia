@@ -5,7 +5,7 @@ use big_media_convert::{Cut, between};
 use big_player_ui::cut_list::Cut as Part;
 use big_video_converter::Edits;
 
-use super::super::edit::parts::{Edge, MIN_PART, Parts, PartsMode, kept_ranges};
+use super::parts::{Edge, MIN_PART, Parts, PartsMode, kept_ranges};
 
 /// What one step back brings again.
 #[derive(Clone, Debug)]

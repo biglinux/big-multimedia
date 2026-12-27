@@ -17,9 +17,8 @@ pub(super) struct OsdState {
     pub(super) is_paused: Cell<bool>,
     /// True while the welcome screen is up (nothing loaded): never auto-hide.
     pub(super) is_welcome_visible: Cell<bool>,
-    /// True in edit mode: the OSD stays shown so the edit bar and the
-    /// transport stay reachable. Shared with the shell and the edit keys.
-    pub(super) editing: Rc<Cell<bool>>,
+    /// True on the cutting screen, whose controls the OSD holds.
+    is_pinned: Rc<Cell<bool>>,
     /// A pointer button or touch is down over the video or the OSD: a press,
     /// a seek-bar drag.
     pub(super) button_held: Cell<bool>,
@@ -41,7 +40,7 @@ impl OsdState {
         controls_menu_popovers: Vec<gtk::Popover>,
         hover_popovers: Vec<gtk::Popover>,
         is_welcome_visible: bool,
-        editing: Rc<Cell<bool>>,
+        is_pinned: Rc<Cell<bool>>,
     ) -> Rc<Self> {
         let immersion = BigMediaImmersionController::new(main_overlay);
         immersion.set_idle_timeout(Duration::from_millis(OSD_HIDE_DELAY_MS));
@@ -62,7 +61,7 @@ impl OsdState {
             immersion,
             is_paused: Cell::new(false),
             is_welcome_visible: Cell::new(is_welcome_visible),
-            editing,
+            is_pinned,
             button_held: Cell::new(false),
             menu_popovers,
             hover_popovers,
@@ -103,7 +102,7 @@ impl OsdState {
 
     /// Collapse the OSD when the window loses focus (alt-tab away). Bypasses the
     /// paused guard (a paused video still loses its overlay on focus-out, like
-    /// other players) but keeps the welcome screen and edit mode up.
+    /// other players) but keeps the welcome and the cutting screen up.
     pub(super) fn hide_on_focus_out(&self) {
         // Opening a header menu (hamburger / open) grabs input, which the window
         // reports as a focus-out. Don't tear down the OSD then: that would also
@@ -111,7 +110,7 @@ impl OsdState {
         // happens with every menu closed, so this only skips the false positive.
         if !focus_out_should_hide(
             self.is_welcome_visible.get(),
-            self.editing.get(),
+            self.is_pinned.get(),
             self.any_menu_open(),
         ) {
             return;
@@ -139,24 +138,29 @@ impl OsdState {
         should_keep_osd_visible(
             self.is_welcome_visible.get(),
             self.is_paused.get(),
-            self.editing.get(),
+            self.is_pinned.get(),
             self.button_held.get(),
         )
     }
 }
 
 /// Pure: on a window focus-out, collapse the OSD only when nothing pins it: no
-/// welcome screen, not in edit mode, and no header menu open (a menu grab reads
-/// as a focus-out, and tearing down then would hide the just-opened menu too).
-fn focus_out_should_hide(welcome: bool, editing: bool, any_menu_open: bool) -> bool {
-    !welcome && !editing && !any_menu_open
+/// welcome or cutting screen and no header menu open (a menu grab reads as a
+/// focus-out, and tearing down then would hide the just-opened menu too).
+fn focus_out_should_hide(welcome: bool, is_pinned: bool, any_menu_open: bool) -> bool {
+    !welcome && !is_pinned && !any_menu_open
 }
 
 /// Pure: keep the OSD shown while the welcome screen is up, playback is paused,
-/// edit mode is on or a button is held (the idle-hide timer is never armed
+/// the cutting screen is open or a button is held (the idle-hide timer is never armed
 /// while true); the immersion controller keeps it for an open menu.
-fn should_keep_osd_visible(welcome: bool, paused: bool, editing: bool, button_held: bool) -> bool {
-    welcome || paused || editing || button_held
+fn should_keep_osd_visible(
+    welcome: bool,
+    paused: bool,
+    is_pinned: bool,
+    button_held: bool,
+) -> bool {
+    welcome || paused || is_pinned || button_held
 }
 
 /// mpv scales the subtitle margin to the shown video's height: one unit is
@@ -173,11 +177,11 @@ pub(super) fn controls_bar_height(controls_revealer: &gtk::Revealer, settings: &
 
 /// Keeps text subtitles above the controls bar while it shows, on top of the
 /// person's own distance from the bottom, and the second subtitle, drawn at
-/// the top, below the header. Edit mode insets the video clear of the bars,
+/// the top, below the header. The cutting screen insets the video clear of the bars,
 /// so there they need no lift.
 pub(super) struct SubtitleLift {
     overlay: glib::WeakRef<gtk::Overlay>,
-    editing: Rc<Cell<bool>>,
+    is_pinned: Rc<Cell<bool>>,
     header_revealer: glib::WeakRef<gtk::Revealer>,
     controls_revealer: glib::WeakRef<gtk::Revealer>,
     mpv: Rc<RefCell<Option<Arc<MpvBackend>>>>,
@@ -192,11 +196,11 @@ impl SubtitleLift {
         controls_revealer: &gtk::Revealer,
         mpv: &Rc<RefCell<Option<Arc<MpvBackend>>>>,
         settings: &Settings,
-        editing: &Rc<Cell<bool>>,
+        is_pinned: &Rc<Cell<bool>>,
     ) -> Rc<Self> {
         let lift = Rc::new(Self {
             overlay: main_overlay.downgrade(),
-            editing: Rc::clone(editing),
+            is_pinned: Rc::clone(is_pinned),
             header_revealer: header_revealer.downgrade(),
             controls_revealer: controls_revealer.downgrade(),
             mpv: mpv.clone(),
@@ -241,7 +245,8 @@ impl SubtitleLift {
             return;
         };
         // The header and the controls show and hide together.
-        if self.editing.get() || controls_revealer.has_css_class(BIG_MEDIA_CHROME_IDLE_CSS_CLASS) {
+        if self.is_pinned.get() || controls_revealer.has_css_class(BIG_MEDIA_CHROME_IDLE_CSS_CLASS)
+        {
             mpv.set_chrome_clearance(0, 0);
             return;
         }
@@ -586,7 +591,7 @@ mod tests {
     fn focus_out_hides_only_when_unpinned() {
         assert!(focus_out_should_hide(false, false, false));
         assert!(!focus_out_should_hide(true, false, false), "welcome pins");
-        assert!(!focus_out_should_hide(false, true, false), "edit mode pins");
+        assert!(!focus_out_should_hide(false, true, false), "cutting pins");
         assert!(
             !focus_out_should_hide(false, false, true),
             "open menu pins (grab reads as focus-out)"
@@ -594,7 +599,7 @@ mod tests {
     }
 
     #[test]
-    fn osd_pinned_by_welcome_pause_edit() {
+    fn osd_pinned_by_welcome_pause_cutting() {
         assert!(!should_keep_osd_visible(false, false, false, false));
         assert!(should_keep_osd_visible(true, false, false, false));
         assert!(should_keep_osd_visible(false, true, false, false));

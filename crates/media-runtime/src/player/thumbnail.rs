@@ -1,5 +1,5 @@
 //! Thumbnail generators backed by ffmpeg, in raw RGB24: the seek-bar hover
-//! preview (240×135) and the strips of the cut and edit modes (160×90).
+//! preview (240×135) and the filmstrip of the cutting screen (160×90).
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};

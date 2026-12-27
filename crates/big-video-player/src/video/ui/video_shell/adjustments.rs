@@ -408,7 +408,6 @@ impl VideoShell {
             self.hdr_hint.set_visible(false);
         }
         self.adjustments = found;
-        self.show_left_out();
     }
 
     pub(super) fn apply_adjustments(&self, adjustments: &[Adjustment], normal: bool) {

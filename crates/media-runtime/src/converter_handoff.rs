@@ -14,11 +14,6 @@ use crate::i18n::i18n;
 /// Audio converter GUI; it also takes video files and keeps only their audio.
 pub const AUDIO_CONVERTER: &str = "big-audio-converter-gui";
 
-/// True when `program` is on `PATH`.
-pub fn is_installed(program: &str) -> bool {
-    big_os_kit::subprocess::program_on_path(program)
-}
-
 /// Open `paths` in the converter `program`, with the cuts to keep, if any.
 /// Returns what to tell the person when the converter could not be started.
 pub fn open(program: &str, paths: &[String], cuts: &[(f64, f64)]) -> Option<String> {

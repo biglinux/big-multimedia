@@ -1,4 +1,4 @@
-//! The parts of the video marked in edit mode (the cuts), the selected one,
+//! The marked parts of a video (the cuts), the selected one,
 //! the cut being marked, and what the cuts mean when the video is saved.
 //! No GTK: [`CutList`] keeps the parts sorted and merged, this adds the
 //! selection and the marking flow around it.
@@ -12,9 +12,6 @@ pub(in super::super) const MIN_PART: f64 = MIN_CUT_MILLISECONDS / 1000.0;
 /// A piece left between removed parts shorter than this is the gap a part
 /// marked up to its neighbor leaves, or a slip of the mark, not video to keep.
 const MIN_KEPT_PIECE: f64 = MIN_PART * 1.5;
-
-/// The narrowest stretch of video the thumbnail strip shows, in seconds.
-const MIN_STRIP_SPAN: f64 = 30.0;
 
 /// What saving does with the marked parts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -196,18 +193,6 @@ pub(in super::super) fn kept_ranges(
     }
 }
 
-/// The stretch of a video of `duration` seconds the thumbnail strip shows to
-/// put `focus` in view: a little wider than it, never narrower than
-/// [`MIN_STRIP_SPAN`], and inside the video.
-pub(super) fn strip_window(duration: f64, focus: (f64, f64)) -> (f64, f64) {
-    let span = ((focus.1 - focus.0) * 1.25)
-        .max(MIN_STRIP_SPAN)
-        .min(duration);
-    let center = f64::midpoint(focus.0, focus.1);
-    let start = (center - span / 2.0).clamp(0.0, (duration - span).max(0.0));
-    (start, start + span)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -354,14 +339,5 @@ mod tests {
             Vec::<(f64, f64)>::new()
         );
         assert_eq!(kept_ranges(PartsMode::Remove, &[], 60.0), [(0.0, 60.0)]);
-    }
-
-    #[test]
-    fn strip_window_frames_focus_inside_video() {
-        assert_eq!(strip_window(600.0, (100.0, 100.0)), (85.0, 115.0));
-        assert_eq!(strip_window(600.0, (100.0, 180.0)), (90.0, 190.0));
-        assert_eq!(strip_window(600.0, (2.0, 4.0)), (0.0, 30.0));
-        assert_eq!(strip_window(600.0, (590.0, 600.0)), (570.0, 600.0));
-        assert_eq!(strip_window(20.0, (5.0, 6.0)), (0.0, 20.0));
     }
 }

@@ -52,7 +52,6 @@ pub(super) mod adjustments;
 mod component;
 pub(super) mod cutting;
 pub(super) mod dialogs;
-mod edit;
 pub(super) mod edits;
 mod export;
 mod idle_wallpaper;
@@ -184,12 +183,10 @@ pub struct VideoShell {
     /// Leaves the shell input slot on drop, so a closed host module does not
     /// keep the Relm4 component alive.
     _shell_input: big_media_runtime::app::ShellInputRegistration<relm4::Sender<VideoShellInput>>,
-    /// Edit mode: the marked parts, the edit bar, tools and header.
-    edit: edit::EditMode,
     /// The cutting screen: the marks, the tray in the controls' place and
     /// the new video being saved.
     cut: cutting::CutMode,
-    /// Set in edit mode and on the cutting screen: the header and the
+    /// Set on the cutting screen: the header and the
     /// controls stay, with the video between them.
     bars_pinned: Rc<Cell<bool>>,
     /// MPRIS2 service, inactive without a session bus.

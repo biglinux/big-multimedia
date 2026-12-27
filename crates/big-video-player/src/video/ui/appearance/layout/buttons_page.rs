@@ -198,7 +198,7 @@ fn build_spec() -> ZoneLayoutSpec {
                 title: None,
                 seek_slider: true,
                 window_controls: false,
-                // The controls bar leads its end zone with the Edit button.
+                // The controls bar leads its end zone with the Cut button.
                 fixed: vec![FixedControl {
                     placement: ZonePlacement::End,
                     label: i18n("Cut Video"),

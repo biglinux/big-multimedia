@@ -417,6 +417,9 @@ impl Editor {
             self.marking.tray.set_paused(!self.is_playing);
             self.marking.tray.measure_names();
             self.marking.show(0.0);
+            if request.position > 0.0 {
+                self.marking.seek(request.position.min(duration), Some(mpv));
+            }
         }
         self.video_changed(mpv);
     }
@@ -859,7 +862,9 @@ impl Editor {
 
     fn end(&mut self) {
         self.finish_changes();
-        self.request = None;
+        if let Some(request) = self.request.take() {
+            (request.closed)();
+        }
         close_after_writes(&self.root);
     }
 }
@@ -1059,10 +1064,12 @@ mod tests {
         window.emit(Input::Open(Box::new(EditRequest {
             path,
             edits: Edits::NONE,
+            position: 0.0,
             changed: Box::new({
                 let taken = Rc::clone(&taken);
                 move |edits| _ = taken.replace(edits)
             }),
+            closed: Box::new(|| {}),
             over: over.clone(),
         })));
         window.widget().present();

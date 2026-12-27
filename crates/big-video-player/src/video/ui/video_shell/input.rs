@@ -149,8 +149,10 @@ pub enum VideoShellInput {
     CycleRepeat,
     /// Keyboard: play the URL or file path on the clipboard.
     PastePlay,
-    /// Something done in edit mode.
-    Edit(super::edit::EditAction),
+    /// Open the playing file in the editor.
+    EditPlaying,
+    /// Open the sound of the playing file in the audio converter.
+    SaveSound,
     /// Something done on the cutting screen, or the Cut button.
     Cut(super::cutting::CutAction),
     /// A command from the MPRIS2 D-Bus service (media keys, desktop widgets).

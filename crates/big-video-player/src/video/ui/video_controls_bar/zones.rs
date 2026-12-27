@@ -419,11 +419,11 @@ pub(super) fn build_center_box() -> CenterBoxWidgets {
     }
 }
 
-/// END box: Edit · TV · subtitle popover · fullscreen; and the audio-track
+/// END box: cut · TV · subtitle popover · fullscreen; and the audio-track
 /// popover button, which the layout puts beside the volume.
 pub(super) struct EndBoxWidgets {
     pub(super) end_box: gtk::Box,
-    pub(super) edit_button: gtk::ToggleButton,
+    pub(super) cut_button: gtk::Button,
     pub(super) subtitle_menu_button: gtk::Button,
     pub(super) subtitle_menu_popover: gtk::Popover,
     pub(super) audio_track_menu_button: gtk::Button,
@@ -438,10 +438,8 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
         .spacing(6)
         .build();
 
-    let edit_button =
-        tooltip::icon_toggle_button("edit-cut-symbolic", &i18n("Cut Video"), false, OSD_BUTTON);
-    edit_button.set_valign(gtk::Align::Center);
-    ButtonFace::put_on(&edit_button, "edit-cut-symbolic", &i18n("Cut"));
+    let (cut_button, _) = osd_button("edit-cut-symbolic", &i18n("Cut Video"), &i18n("Cut"));
+    cut_button.set_action_name(Some("win.cut"));
 
     let subtitle_menu_button = named_button("media-view-subtitles-symbolic", &i18n("Subtitles"));
     // Both track menus are groups, set here: the role cannot change once an
@@ -468,13 +466,13 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
 
     let fullscreen_button = named_button("view-fullscreen-symbolic", &i18n("Fullscreen"));
 
-    end_box.append(&edit_button);
+    end_box.append(&cut_button);
     end_box.append(&tv_button);
     end_box.append(&subtitle_menu_button);
     end_box.append(&fullscreen_button);
     EndBoxWidgets {
         end_box,
-        edit_button,
+        cut_button,
         subtitle_menu_button,
         subtitle_menu_popover,
         audio_track_menu_button,

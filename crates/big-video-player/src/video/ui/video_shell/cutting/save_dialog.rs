@@ -15,8 +15,8 @@ use big_media_widgets::input::entry_refusal::show_refusal;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::task::spawn_blocking_result;
 
-use super::super::edit::parts::PartsMode;
 use super::CutAction;
+use super::parts::PartsMode;
 use super::saving::{
     Change, Saving, copying_words, file_name, folder_for, left_out_name, obstacle_words,
     offered_name, shifts,

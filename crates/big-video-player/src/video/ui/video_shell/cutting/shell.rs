@@ -11,14 +11,14 @@ use big_relm4_components::task::spawn_blocking_result;
 use relm4::{ComponentController, ComponentSender};
 
 use super::super::VideoShell;
-use super::super::edit::EditAction;
-use super::super::edit::save_plan::{SaveTarget, left_out};
-use super::super::edit::shell::apply_video_inset;
+use super::super::adjustments::{self, Adjustment};
+use super::super::osd::controls_bar_height;
 use super::save_dialog::{SaveDialog, SaveRequest};
-use super::saving::{Change, Saving, edits_for, takeable};
+use super::saving::{Change, Saving, edits_for, left_out, takeable};
 use super::tray::outcome_words;
 use super::{CutAction, ProgressSteps};
 use crate::i18n::i18n;
+use crate::settings::keys;
 use crate::video::ui::filters::shader_effects;
 use crate::video::ui::video_controls_bar::{VideoControlsBarInput, VideoControlsBarOutput};
 
@@ -58,24 +58,19 @@ impl VideoShell {
                 self.open_files(&[path.to_string_lossy().into_owned()], sender);
             }
             CutAction::HandOver { changes } => self.hand_over(changes),
-            CutAction::Toggle if self.edit.active.get() => self.leave_edit(),
             CutAction::Toggle if !self.cut.active.get() => self.enter_cut(sender),
             _ if !self.cut.active.get() => {}
             CutAction::Toggle | CutAction::Leave => self.leave_cut(),
             CutAction::OpenEditor => {
+                self.edit_playing();
                 self.leave_cut();
-                self.edit.take_marks(
-                    self.cut.marking.marks.parts(),
-                    self.cut.marking.marks.mode(),
-                );
-                self.on_edit(EditAction::Toggle, root, sender);
             }
             CutAction::Save => self.present_cut_save(root),
             CutAction::Relayout => self.relayout_cut(),
             CutAction::TogglePlay => {
                 self.on_controls(VideoControlsBarOutput::TogglePlay, root);
             }
-            CutAction::Reached => self.feed_cut_position(self.edit_position()),
+            CutAction::Reached => self.feed_cut_position(self.position()),
             CutAction::Seek(time) => {
                 let mpv = self.mpv.borrow().clone();
                 self.cut.marking.seek(time, mpv.as_deref());
@@ -108,6 +103,8 @@ impl VideoShell {
             self.cut
                 .marking
                 .follow(position, self.playing, mpv.as_deref());
+        } else if !self.bars_pinned.get() {
+            self.release_held_end();
         }
     }
 
@@ -118,7 +115,7 @@ impl VideoShell {
             let mpv = self.mpv.borrow().clone();
             self.cut
                 .marking
-                .end_playback(self.edit_position(), mpv.as_deref());
+                .end_playback(self.position(), mpv.as_deref());
         }
     }
 
@@ -127,7 +124,7 @@ impl VideoShell {
             self.notify(&i18n("Open a video file on this computer to cut it"));
             return;
         };
-        let duration = self.edit_duration();
+        let duration = self.duration();
         if duration <= 0.0 {
             self.notify(&i18n("This video has no length to cut"));
             return;
@@ -150,7 +147,7 @@ impl VideoShell {
         self.controls.emit(VideoControlsBarInput::SetCutting(true));
         self.cut.marking.tray.set_paused(is_paused || self.ended);
         self.osd.show_and_schedule_hide();
-        self.cut.show(self.edit_position());
+        self.cut.show(self.position());
         self.cut.marking.tray.measure_names();
         self.relayout_cut();
         self.cut.marking.tray.focus_step();
@@ -169,7 +166,7 @@ impl VideoShell {
         self.cut.marking.close();
         self.controls.emit(VideoControlsBarInput::SetCutting(false));
         if refocus {
-            self.controls.emit(VideoControlsBarInput::FocusEditButton);
+            self.controls.emit(VideoControlsBarInput::FocusCutButton);
         }
         apply_video_inset(&self.main_overlay, 0, 0);
         self.subtitle_lift.apply();
@@ -194,7 +191,7 @@ impl VideoShell {
         if duration > 0.0 && self.cut.file == self.current_file() {
             self.cut.marking.marks.set_duration(duration);
             if self.cut.active.get() {
-                self.cut.show(self.edit_position());
+                self.cut.show(self.position());
             }
         }
     }
@@ -249,7 +246,7 @@ impl VideoShell {
             mode: marks.mode(),
             seconds: outcome.seconds(),
             words: outcome_words(marks.mode(), marks.parts().list().len()),
-            player_only: left_out(&shown, &self.player_only_sound(), SaveTarget::Video),
+            player_only: left_out(&shown, self.player_only_sound()),
             changes: takeable(shown, effects),
         })
     }
@@ -367,5 +364,90 @@ impl VideoShell {
             dialog.show(saving);
         }
         self.cut.show_header();
+    }
+
+    /// Give the video the room between the header and the controls, so its
+    /// whole frame shows.
+    fn inset_between_bars(&self) {
+        // The bars themselves, without the fade the gradient look adds.
+        let header = self
+            .osd
+            .header_revealer
+            .child()
+            .and_then(|bar| bar.first_child())
+            .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
+        let controls = controls_bar_height(&self.osd.controls_revealer, &self.settings);
+        apply_video_inset(&self.main_overlay, header, controls);
+        self.subtitle_lift.apply();
+    }
+
+    /// Every change from normal the player shows now, read from mpv.
+    fn player_changes(&self) -> Vec<Adjustment> {
+        self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
+            adjustments::detect(mpv, &self.settings, &self.video_transform)
+        })
+    }
+
+    fn player_only_sound(&self) -> Vec<String> {
+        self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
+            adjustments::player_only_sound(
+                self.settings.noise_strength() > 0.0
+                    && big_media_runtime::audio_effects::has_noise_reduction_backend(),
+                self.settings.get_bool(keys::AUDIO_NORMALIZE),
+                mpv.get_volume(),
+            )
+        })
+    }
+
+    fn render_profile(&self) -> String {
+        self.settings.get_string(keys::RENDER_PROFILE)
+    }
+
+    /// The live position, read from mpv rather than the last tick so a mark
+    /// lands on the frame shown.
+    fn position(&self) -> f64 {
+        self.mpv
+            .borrow()
+            .as_ref()
+            .map_or(0.0, |mpv| mpv.get_position())
+    }
+
+    /// The best known length: mpv's, while the cached one is not in yet.
+    fn duration(&self) -> f64 {
+        if self.duration_secs > 0.0 {
+            self.duration_secs
+        } else {
+            self.mpv
+                .borrow()
+                .as_ref()
+                .map_or(0.0, |mpv| mpv.get_duration())
+        }
+    }
+
+    /// Outside the cutting screen mpv goes on to the next video again. Released on the
+    /// last frame it would go there at once, away from the video just cut.
+    fn release_held_end(&self) {
+        if let Some(mpv) = self.mpv.borrow().as_ref()
+            && mpv.holds_at_end()
+            && !mpv.eof_reached()
+        {
+            mpv.hold_at_end(false);
+        }
+    }
+}
+
+/// Inset the video layers (GraphicsOffload / GLArea / software Picture) of
+/// `overlay` by `top`/`bottom` margins so the full frame shows clear of the
+/// pinned bars; `(0, 0)` restores edge-to-edge. The OSD bars + welcome /
+/// buffering boxes are left untouched.
+fn apply_video_inset(overlay: &gtk::Overlay, top: i32, bottom: i32) {
+    for widget in big_gtk_kit::widget_tree::children(overlay) {
+        if widget.is::<gtk::GLArea>()
+            || widget.is::<gtk::Picture>()
+            || widget.is::<gtk::GraphicsOffload>()
+        {
+            widget.set_margin_top(top.max(0));
+            widget.set_margin_bottom(bottom.max(0));
+        }
     }
 }

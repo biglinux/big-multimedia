@@ -87,12 +87,28 @@ pub fn open_edited(app: &gtk::Application, editor: Editor, path: PathBuf, edits:
     let _ = present(app, editor).send(Input::OpenEdited(path, Box::new(edits)));
 }
 
+/// Open the video at `path` in `editor` at the second `position`, changed as
+/// `edits` say. It joins the list, which stays off screen until the editor
+/// closes; where it did so before, the person goes on with what they had.
+pub fn edit(app: &gtk::Application, editor: Editor, path: PathBuf, edits: Edits, position: f64) {
+    let (window, input) = only_window(app, editor);
+    // One that never was on screen can then close like the others.
+    WidgetExt::realize(&window);
+    let _ = input.send(Input::Edit(path, Box::new(edits), position));
+}
+
 fn present(app: &gtk::Application, editor: Editor) -> relm4::Sender<Input> {
-    let (window, input) = OPEN
-        .with(OnlyWindow::get)
-        .unwrap_or_else(|| build_window(app, editor));
+    let (window, input) = only_window(app, editor);
     window.present();
     input
+}
+
+fn only_window(
+    app: &gtk::Application,
+    editor: Editor,
+) -> (adw::ApplicationWindow, relm4::Sender<Input>) {
+    OPEN.with(OnlyWindow::get)
+        .unwrap_or_else(|| build_window(app, editor))
 }
 
 fn build_window(

@@ -11,9 +11,9 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene};
 
-use super::super::edit::parts::Edge;
 use super::CutAction;
 use super::edge_control::{describe, follow_keys};
+use super::parts::Edge;
 use super::pictures::{Pictures, Stretch};
 use super::stripes;
 use crate::i18n::i18n;

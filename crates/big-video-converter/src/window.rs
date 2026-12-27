@@ -75,8 +75,12 @@ pub enum Input {
     ChooseVideos,
     /// Ask for a folder with videos.
     ChooseSourceFolder,
+    /// A video another window wants edited, and the second it shows.
+    Edit(PathBuf, Box<Edits>, f64),
     /// The editor changed the entry with this id.
     Edited(u64, Box<Edits>),
+    /// The editor is gone.
+    EditorClosed,
     /// The entry with this id, and what to do with it.
     Entry(EntryAct, u64),
     /// Choose something for this one alone.
@@ -390,6 +394,8 @@ impl Component for Window {
                 };
                 self.add(found, Some(&edits));
             }
+            Input::Edit(path, edits, position) => self.edit_from_outside(path, &edits, position),
+            Input::EditorClosed => self.editor_closed(),
             Input::Edited(id, edits) => {
                 let entry = self.queue.find(id);
                 if let Some(entry) = entry.filter(|entry| entry.state().work.is_none()) {
@@ -589,6 +595,8 @@ impl Component for Window {
                     Ok(source) => self.queue.inspected(id, source, &self.choices),
                     Err(error) => {
                         if let Some(entry) = self.queue.refused(id) {
+                            self.stop_editing_of(&entry);
+                            self.root.present();
                             let name = entry.state().title();
                             self.refusals.add(&self.root, name, error.to_string());
                         }
@@ -767,13 +775,7 @@ impl Window {
                 // One that was being converted can be again.
                 if !is_running {
                     self.queue.remove(&entry);
-                    if self
-                        .editing
-                        .as_ref()
-                        .is_some_and(|(edited, _)| *edited == entry)
-                    {
-                        self.stop_editing();
-                    }
+                    self.stop_editing_of(&entry);
                     self.queue_changed();
                 }
             }
@@ -796,7 +798,7 @@ impl Window {
                 self.force(&entries);
                 self.convert(entries, sender);
             }
-            EntryAct::Edit => self.edit(entry),
+            EntryAct::Edit => self.edit(entry, 0.0),
             EntryAct::ShowOptions => sender.spawn_oneshot_command(move || {
                 // The page of the presets tells of the files that are none.
                 Heard::Presets(id, presets::list(&presets::folder()).presets)
@@ -815,19 +817,60 @@ impl Window {
         }
     }
 
-    fn edit(&mut self, entry: QueueEntry) {
+    /// Edit the video at `path`, added with `edits` where the list has none that
+    /// began so and still is to be converted.
+    fn edit_from_outside(&mut self, path: PathBuf, edits: &Edits, position: f64) {
+        let began_so = |entry: &QueueEntry| {
+            let state = entry.state();
+            state.path == path
+                && !matches!(state.outcome, Some(Ok(_)))
+                && (*edits == Edits::NONE || state.first_edits.as_ref() == Some(edits))
+        };
+        let known = self.queue.iter().filter(began_so).last();
+        let entry = known.or_else(|| {
+            let found = Found {
+                paths: vec![path.clone()],
+                ..Found::default()
+            };
+            self.add(found, Some(edits));
+            self.queue.iter().filter(began_so).last()
+        });
+        match entry {
+            Some(entry) if self.batch.is_none() => self.edit(entry, position),
+            // The list tells why it does not open.
+            _ => self.root.present(),
+        }
+    }
+
+    /// A list off screen shows what was edited, or goes when nothing was.
+    fn editor_closed(&mut self) {
+        let edited = self.editing.take();
+        if self.root.is_visible() || self.batch.is_some() {
+            return;
+        }
+        if edited.is_some_and(|(entry, _)| entry.state().edits.is_some()) {
+            self.root.present();
+        } else {
+            self.close();
+        }
+    }
+
+    fn edit(&mut self, entry: QueueEntry, position: f64) {
         let app = self.root.application();
         let Some(app) = app.filter(|_| self.batch.is_none()) else {
             return;
         };
         let over = gio::Cancellable::new();
         let (input, id) = (self.input.clone(), entry.id());
+        let closed = input.clone();
         let request = EditRequest {
             path: entry.state().path.clone(),
             edits: entry.state().changes(),
+            position,
             changed: Box::new(move |edits| {
                 let _ = input.send(Input::Edited(id, Box::new(edits)));
             }),
+            closed: Box::new(move || _ = closed.send(Input::EditorClosed)),
             over: over.clone(),
         };
         self.editing = Some((entry, over));
@@ -838,6 +881,12 @@ impl Window {
     fn stop_editing(&mut self) {
         if let Some((_, over)) = self.editing.take() {
             over.cancel();
+        }
+    }
+
+    fn stop_editing_of(&mut self, entry: &QueueEntry) {
+        if matches!(&self.editing, Some((edited, _)) if edited == entry) {
+            self.stop_editing();
         }
     }
 
@@ -1691,10 +1740,15 @@ mod tests {
     /// A window whose videos the processor encodes. The tests of a session
     /// share one home.
     fn window_with(editor: Editor) -> Controller<Window> {
+        let window = window_off_screen(editor);
+        window.widget().present();
+        window
+    }
+
+    fn window_off_screen(editor: Editor) -> Controller<Window> {
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         let window = Window::builder().launch(editor).detach();
-        window.widget().present();
         window.emit(Input::Reset);
         let encoder = Change::new(|choices| choices.encoder = Encoder::Processor);
         window.emit(Input::Sidebar(Event::Change(encoder)));
@@ -2219,6 +2273,57 @@ mod tests {
 
     /// What the editor changes counts at once and outlives the window, and the
     /// conversion ends the editing.
+    fn application() -> adw::Application {
+        let app = adw::Application::builder()
+            .application_id("br.com.biglinux.VideoConverterTest")
+            .build();
+        app.register(gio::Cancellable::NONE).expect("a session bus");
+        app
+    }
+
+    fn requested(window: &Controller<Window>) -> EditRequest {
+        wait(window, "request", |_| {
+            REQUESTED.with_borrow(Option::is_some)
+        });
+        REQUESTED.take().expect("a request")
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn editing_alone_shows_the_list_once_changed() {
+        let folder = tempfile::tempdir().expect("folder");
+        let old = folder.path().join("old.avi");
+        video(&old, "mpeg4", 1);
+        let app = application();
+        let edit = |window: &Controller<Window>| {
+            window.emit(Input::Edit(old.clone(), Box::new(Edits::NONE), 0.5));
+            requested(window)
+        };
+        let off_screen = || {
+            let window = window_off_screen(|_, request| REQUESTED.set(Some(request)));
+            window.widget().set_application(Some(&app));
+            WidgetExt::realize(window.widget());
+            window
+        };
+
+        let window = off_screen();
+        let request = edit(&window);
+        assert_eq!((&request.path, request.position), (&old, 0.5));
+        (request.closed)();
+        wait(&window, "its end", |_| app.windows().is_empty());
+
+        let window = off_screen();
+        let request = edit(&window);
+        let mut edits = Edits::NONE;
+        edits.turn_by_quarter(true);
+        (request.changed)(edits.clone());
+        assert!(!window.widget().is_visible());
+        (request.closed)();
+        wait(&window, "the list", |window| window.root.is_visible());
+        assert_eq!(edit(&window).edits, edits);
+        assert_eq!(window.model().queue.len(), 1);
+    }
+
     #[test]
     #[ignore = "requires an isolated GTK session"]
     fn the_editor_changes_a_video_of_the_list() {
@@ -2226,20 +2331,14 @@ mod tests {
         let old = folder.path().join("old.avi");
         video(&old, "mpeg4", 1);
         let window = window_with(|_, request| REQUESTED.set(Some(request)));
-        let app = adw::Application::builder()
-            .application_id("br.com.biglinux.VideoConverterTest")
-            .build();
-        app.register(gio::Cancellable::NONE).expect("a session bus");
+        let app = application();
         window.widget().set_application(Some(&app));
         open(&window, &[&old], 1);
         let entry = window.model().queue.iter().next().expect("entry");
         let mirrored = OwnChange::new(|own| own.turn = Some((Turn::None, true)));
         window.emit(Input::ChooseFor(entry.clone(), mirrored));
         window.emit(Input::Entry(EntryAct::Edit, entry.id()));
-        wait(&window, "request", |_| {
-            REQUESTED.with_borrow(Option::is_some)
-        });
-        let request = REQUESTED.take().expect("a request");
+        let request = requested(&window);
         assert_eq!(request.path, old);
         assert!(request.edits.is_mirrored);
 

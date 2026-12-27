@@ -11,11 +11,13 @@ use std::rc::Rc;
 use big_media_convert::VideoCut;
 use gtk::prelude::*;
 
+mod clock;
 pub(in crate::video::ui) mod closer;
 mod edge_control;
 mod header;
 pub(in crate::video::ui) mod marking;
 pub(in crate::video::ui) mod marks;
+pub(super) mod parts;
 mod pictures;
 mod reel;
 mod save_dialog;
@@ -24,10 +26,10 @@ mod shell;
 mod stripes;
 pub(in crate::video::ui) mod tray;
 
-use super::edit::{Edge, PartsMode};
 use edge_control::EdgeStep;
 use marking::Marking;
 use marks::Marks;
+use parts::{Edge, PartsMode};
 use save_dialog::{SaveDialog, SaveRequest};
 use saving::{Change, Saving};
 
@@ -40,7 +42,7 @@ pub enum CutAction {
     Leave,
     /// Escape: one step out of what is being done, and at last out of here.
     Escape,
-    /// Go on in edit mode, with these marks.
+    /// Go on in the editor, with these marks.
     OpenEditor,
 
     /// A press on the strip: go there and choose the part under it, or the
@@ -133,7 +135,7 @@ pub(super) struct CutMode {
     /// Shared with the cutting keys.
     pub(super) active: Rc<Cell<bool>>,
     act: Rc<dyn Fn(CutAction)>,
-    marking: Marking,
+    pub(super) marking: Marking,
     header: Option<header::CutHeader>,
     /// The file the marks belong to.
     file: Option<String>,

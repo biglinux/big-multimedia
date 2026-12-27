@@ -16,8 +16,12 @@ pub struct EditRequest {
     pub path: PathBuf,
     /// What is changed in it already.
     pub edits: Edits,
+    /// The second to show first.
+    pub position: f64,
     /// Takes them all again after each change.
     pub changed: Box<dyn Fn(Edits)>,
+    /// Told once the editor is gone.
+    pub closed: Box<dyn Fn()>,
     /// Cancelled when the list takes no more changes to it.
     pub over: gio::Cancellable,
 }

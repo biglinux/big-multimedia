@@ -48,6 +48,8 @@ pub struct EntryState {
     pub path: PathBuf,
     /// What was changed in it before it came here.
     pub edits: Option<Edits>,
+    /// The `edits` it came with.
+    pub first_edits: Option<Edits>,
     /// What was chosen for it alone.
     pub own: OwnChoices,
     /// `None` until its borders were looked for.
@@ -115,6 +117,7 @@ impl QueueEntry {
         entry.imp().id.set(id);
         entry.imp().state.replace(EntryState {
             path,
+            first_edits: edits.clone(),
             edits,
             ..EntryState::default()
         });

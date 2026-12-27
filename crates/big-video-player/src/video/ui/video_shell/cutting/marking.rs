@@ -9,12 +9,12 @@ use std::time::Duration;
 use gtk::glib;
 use gtk::prelude::*;
 
-use super::super::edit::Edge;
-use super::super::edit::clock::step_frames;
 use super::CutAction;
+use super::clock::step_frames;
 use super::closer::SoundSource;
 use super::edge_control::EdgeStep;
 use super::marks::{GoOn, Marks};
+use super::parts::Edge;
 use super::tray::{Doing, Tray};
 use crate::player::mpv_backend::MpvBackend;
 

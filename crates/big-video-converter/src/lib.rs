@@ -25,5 +25,5 @@ mod unfinished;
 mod welcome;
 mod window;
 
-pub use app::{is_named, is_open, open, open_edited};
+pub use app::{edit, is_named, is_open, open, open_edited};
 pub use edits::{EditRequest, Editor, Edits};

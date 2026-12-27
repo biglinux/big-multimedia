@@ -38,6 +38,40 @@ impl VideoShell {
         }
     }
 
+    /// Open the playing file in the editor where it is, keeping what the open
+    /// cutting screen keeps.
+    pub(in crate::video::ui::video_shell) fn edit_playing(&self) {
+        let (Some(path), Some(app)) = (self.playing_file(), application()) else {
+            return;
+        };
+        let position = self.mpv.borrow().as_ref().map_or(0.0, |mpv| {
+            mpv.pause();
+            mpv.get_position()
+        });
+        let edits = Edits {
+            cuts: self.marked_parts(),
+            ..Edits::NONE
+        };
+        big_video_converter::edit(&app, editor::open, path, edits, position);
+    }
+
+    /// What the open cutting screen keeps; empty for all of the video.
+    fn marked_parts(&self) -> Vec<Cut> {
+        if self.cut.active.get() {
+            self.cut.marking.marks.edits().cuts
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// Open the sound of the playing file in the audio converter, only what the
+    /// open cutting screen keeps.
+    pub(in crate::video::ui::video_shell) fn save_sound(&self, sender: &ComponentSender<Self>) {
+        let parts = self.marked_parts();
+        let parts: Vec<_> = parts.iter().map(|part| (part.start, part.stop)).collect();
+        self.hand_sound(&parts, sender);
+    }
+
     /// Add the playing file to the converter's list as it is.
     pub(in crate::video::ui::video_shell) fn convert_playing(&self) {
         if let (Some(path), Some(app)) = (self.playing_file(), application()) {
@@ -69,11 +103,7 @@ impl VideoShell {
 
     /// Open the sound of the playing local file in the audio converter: `cuts`
     /// joined in one file, or all of it when there are none.
-    pub(in crate::video::ui::video_shell) fn hand_sound(
-        &self,
-        cuts: &[(f64, f64)],
-        sender: &ComponentSender<Self>,
-    ) {
+    fn hand_sound(&self, cuts: &[(f64, f64)], sender: &ComponentSender<Self>) {
         let Some(input) = self.playing_file() else {
             return;
         };

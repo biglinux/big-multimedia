@@ -5,8 +5,8 @@
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 
-use super::super::edit::clock::clock_text;
-use super::super::edit::parts::Edge;
+use super::clock::clock_text;
+use super::parts::Edge;
 use crate::i18n::i18n;
 
 /// How far an edge moves at once.

@@ -45,7 +45,6 @@ impl VideoShell {
                         self.show_paused(mpv.is_paused());
                     }
                 }
-                self.feed_edit_position(pos);
                 self.feed_cut_position(pos);
                 self.shuffle_when_listed();
                 // The playlist's end time moves with the minutes, not frames.
@@ -64,7 +63,6 @@ impl VideoShell {
                 }
                 self.controls
                     .emit(VideoControlsBarInput::SetDurationSecs(dur));
-                self.feed_edit_duration(dur);
                 self.feed_cut_duration(dur);
             }
             PlayerEvent::PauseChanged(paused) => {
@@ -91,7 +89,6 @@ impl VideoShell {
                     self.notice.withdraw_soon(&failure);
                 }
                 self.settle_renamed_entries();
-                self.show_edited_file();
                 self.show_cut_file();
                 if let Some(mpv) = self.mpv.borrow().as_ref() {
                     self.follow_ending(mpv);
@@ -118,7 +115,6 @@ impl VideoShell {
                     self.controls
                         .emit(VideoControlsBarInput::SetDurationSecs(duration));
                 }
-                self.feed_edit_duration(self.duration_secs);
                 self.feed_cut_duration(self.duration_secs);
                 self.hdr_hint.set_visible(false);
                 self.refresh_panel_of_file();
@@ -239,9 +235,6 @@ impl VideoShell {
                 self.set_opening(false);
                 self.settle_renamed_entries();
                 if !tv {
-                    if self.edit.active.get() {
-                        self.leave_edit();
-                    }
                     self.leave_cut();
                     self.reveal_pending_welcome();
                     if let Some(root) = root {
@@ -921,7 +914,6 @@ impl VideoShell {
             {
                 if index as i64 == playing {
                     self.stored_urls.rename_playing(from, to.clone());
-                    self.edit.follow_rename(from, to);
                     self.cut.follow_rename(from, to);
                     self.controls
                         .emit(VideoControlsBarInput::SetCurrentFile(Some(to.clone())));

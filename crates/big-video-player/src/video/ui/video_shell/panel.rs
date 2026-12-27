@@ -91,8 +91,6 @@ struct PanelLayout {
     compact: bool,
 }
 
-/// Width of the edit mode's tools card.
-pub(super) const PAGE_WIDTH: i32 = 420;
 /// The card's inner margins around its head row and around a page.
 const HEAD_INSET: i32 = 8;
 const PAGE_INSET: i32 = 12;
@@ -282,8 +280,8 @@ impl SettingsPanel {
     }
 }
 
-/// The style class of every card beside the video: the settings panel, the
-/// playlist and edit mode's tools.
+/// The style class of every card beside the video: the settings panel and the
+/// playlist.
 pub(crate) const SETTINGS_PANEL: &str = "settings-panel";
 
 /// The card beside the video that holds `widget`, if any.
@@ -454,13 +452,6 @@ impl VideoShell {
             &self.osd.controls_revealer,
             &self.settings,
         )
-    }
-
-    /// The top and bottom margins of a panel between the header and the
-    /// controls.
-    pub(super) fn panel_edges(&self) -> (i32, i32) {
-        let layout = self.panel_layout_now();
-        (layout.top, layout.bottom)
     }
 
     /// Open (or switch) the panel at `page`; `direct` when a shortcut, chip or

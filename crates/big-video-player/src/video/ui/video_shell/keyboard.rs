@@ -23,14 +23,9 @@ const SPEED_MIN: f64 = 0.25;
 const SPEED_MAX: f64 = 4.0;
 const PANSCAN_STEP: f64 = 0.1;
 
-/// Whether each of the two places where keys mark parts is open.
-pub(super) struct MarkingModes {
-    pub(super) editing: Rc<Cell<bool>>,
-    pub(super) cutting: Rc<Cell<bool>>,
-}
-
-/// Install the keyboard shortcuts and the keys of edit mode and the cutting
-/// screen (I and O mark the start and end of a part, Esc steps out).
+/// Install the keyboard shortcuts and the keys of the cutting screen, which is
+/// open while `cutting` (I and O mark the start and end of a part, Esc steps
+/// out).
 ///
 /// Controllers on the content root see a key only when the focus is inside
 /// it. Clicking the video focuses nothing, and the focus also goes away when
@@ -47,7 +42,7 @@ pub(super) fn wire_keyboard_shortcuts(
     tv: &Rc<big_media_runtime::cast::tv::TvLink>,
     settings: &Settings,
     sender: &ComponentSender<VideoShell>,
-    MarkingModes { editing, cutting }: MarkingModes,
+    cutting: Rc<Cell<bool>>,
     popovers: &[gtk::Popover],
     osd_areas: &[gtk::Widget],
 ) {
@@ -62,46 +57,30 @@ pub(super) fn wire_keyboard_shortcuts(
         is_cutting: Rc::clone(&cutting),
     });
 
-    // Edit keys run before the normal map, and only in edit mode, so outside
-    // it I, O and Esc keep their usual meaning.
+    // The cutting keys run before the normal map, and only on their screen, so
+    // outside it I, O and Esc keep their usual meaning.
     let menus = Rc::clone(&shortcuts);
-    let edit = Rc::new(
+    let mark = Rc::new(
         move |keyval: gtk::gdk::Key, state: gtk::gdk::ModifierType| {
-            use super::edit::EditAction;
-            use gtk::gdk::{Key, ModifierType};
-            // Ctrl+O, Ctrl+I and the like stay the window's shortcuts.
-            let shortcut =
-                ModifierType::CONTROL_MASK | ModifierType::ALT_MASK | ModifierType::SUPER_MASK;
-            if cutting.get()
-                && let Some(action) = cutting_action(keyval, state)
-            {
-                let closes_menu = keyval == Key::Escape && close_open_popovers(&menus.popovers);
-                if !closes_menu {
-                    let _ = input.send(VideoShellInput::Cut(action));
-                }
-                return glib::Propagation::Stop;
-            }
-            if !editing.get() || state.intersects(shortcut) {
+            if !cutting.get() {
                 return glib::Propagation::Proceed;
             }
-            let action = match keyval {
-                Key::i | Key::I => EditAction::NewCut,
-                Key::o | Key::O => EditAction::FinishCut,
-                Key::Escape if close_open_popovers(&menus.popovers) => {
-                    return glib::Propagation::Stop;
-                }
-                Key::Escape => EditAction::Escape,
-                _ => return glib::Propagation::Proceed,
+            let Some(action) = cutting_action(keyval, state) else {
+                return glib::Propagation::Proceed;
             };
-            let _ = input.send(VideoShellInput::Edit(action));
+            let closes_menu =
+                keyval == gtk::gdk::Key::Escape && close_open_popovers(&menus.popovers);
+            if !closes_menu {
+                let _ = input.send(VideoShellInput::Cut(action));
+            }
             glib::Propagation::Stop
         },
     );
 
-    let edit_controller = gtk::EventControllerKey::new();
-    edit_controller.set_propagation_phase(gtk::PropagationPhase::Capture);
-    edit_controller.connect_key_pressed({
-        let edit = edit.clone();
+    let mark_controller = gtk::EventControllerKey::new();
+    mark_controller.set_propagation_phase(gtk::PropagationPhase::Capture);
+    mark_controller.connect_key_pressed({
+        let mark = Rc::clone(&mark);
         move |controller, keyval, _code, state| {
             // Escape is no text: on the cutting screen it leaves a time field.
             if keyval != gtk::gdk::Key::Escape
@@ -111,10 +90,10 @@ pub(super) fn wire_keyboard_shortcuts(
             {
                 return glib::Propagation::Proceed;
             }
-            edit(keyval, state)
+            mark(keyval, state)
         }
     });
-    root.add_controller(edit_controller);
+    root.add_controller(mark_controller);
 
     let key_controller = gtk::EventControllerKey::new();
     key_controller.connect_key_pressed({
@@ -161,7 +140,7 @@ pub(super) fn wire_keyboard_shortcuts(
         };
         match gtk::prelude::GtkWindowExt::focus(&window) {
             None => {
-                if edit(keyval, state) == glib::Propagation::Stop {
+                if mark(keyval, state) == glib::Propagation::Stop {
                     return glib::Propagation::Stop;
                 }
                 shortcuts.handle(keyval, state, false)
@@ -459,9 +438,8 @@ fn dispatch_video_shortcut(
         "cycle-edition" => mpv.cycle("edition"),
         _ => return false,
     }
-    // Speed and zoom show as "away from normal" in the settings panel, and a
-    // volume over 100% as left out of the video the editor saves.
-    if ["speed-", "panscan-", "volume-"]
+    // Speed and zoom show as "away from normal" in the settings panel.
+    if ["speed-", "panscan-"]
         .iter()
         .any(|changed| action.starts_with(changed))
     {

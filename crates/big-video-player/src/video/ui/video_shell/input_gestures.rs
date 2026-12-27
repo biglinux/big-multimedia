@@ -222,7 +222,9 @@ pub(super) fn wire_video_input(
     big_gtk_kit::menu::append_shared_section(&context_menu, None, "video-context-make", || {
         let make = gio::Menu::new();
         make.append(Some(&i18n("Cut Video")), Some("win.cut"));
+        make.append(Some(&i18n("Edit Video")), Some("win.edit"));
         make.append(Some(&i18n("Convert Video")), Some("win.convert"));
+        make.append(Some(&i18n("Save Only the Sound")), Some("win.save-sound"));
         make
     });
     big_gtk_kit::menu::append_shared_section(&context_menu, None, "video-context-av", || {

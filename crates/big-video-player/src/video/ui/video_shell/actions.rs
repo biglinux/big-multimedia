@@ -65,9 +65,8 @@ pub(super) fn install_window_actions(
         ("sleep-timer", || {
             VideoShellInput::ShowPanel(PanelPage::SleepTimer)
         }),
-        ("edit", || {
-            VideoShellInput::Edit(super::edit::EditAction::Toggle)
-        }),
+        ("edit", || VideoShellInput::EditPlaying),
+        ("save-sound", || VideoShellInput::SaveSound),
         ("cut", || {
             VideoShellInput::Cut(super::cutting::CutAction::Toggle)
         }),

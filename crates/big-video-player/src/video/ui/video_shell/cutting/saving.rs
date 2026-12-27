@@ -10,11 +10,10 @@ use big_video_converter::Edits;
 use gio::prelude::*;
 
 use super::super::adjustments::Adjustment;
-use super::super::edit::parts::PartsMode;
-use super::super::edit::save_plan::{ChangedPart, changed_part};
 use super::super::edits::{Frame, edits_of};
+use super::parts::PartsMode;
 use crate::i18n::i18n;
-use crate::video::ui::filters::ShaderEffects;
+use crate::video::ui::filters::{ShaderEffects, picture_effect};
 
 /// A saving under way or just over.
 #[derive(Clone, Debug)]
@@ -26,6 +25,73 @@ pub(super) enum Saving {
     },
     Saved(PathBuf),
     Failed(String),
+}
+
+/// What of a new video a change goes into.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ChangedPart {
+    Picture,
+    Sound,
+}
+
+/// Where a new video takes `change`, `None` when it does not.
+fn changed_part(change: &Adjustment) -> Option<ChangedPart> {
+    match change {
+        Adjustment::SourceColors(_)
+        | Adjustment::Picture(_)
+        | Adjustment::Temperature(_)
+        | Adjustment::Rotation(_)
+        | Adjustment::Flip { .. }
+        | Adjustment::Crop { .. } => Some(ChangedPart::Picture),
+        Adjustment::Equalizer { .. } | Adjustment::AudioDelay(_) => Some(ChangedPart::Sound),
+        // One effect the converter takes is enough, whatever else it leaves out.
+        Adjustment::VideoEffects(entries) => entries
+            .iter()
+            .any(|entry| picture_effect(entry).is_some())
+            .then_some(ChangedPart::Picture),
+        Adjustment::Zoom { .. }
+        | Adjustment::Speed(_)
+        | Adjustment::SubtitleDelay(_)
+        | Adjustment::ImageEnhancement(_)
+        | Adjustment::Sharpness(_)
+        | Adjustment::SmoothGradients(_)
+        | Adjustment::SleepTimer(_) => None,
+    }
+}
+
+/// The names of the player's `changes`, and of the sound changes only it makes,
+/// that a new video does not take.
+pub(super) fn left_out(changes: &[Adjustment], player_only_sound: Vec<String>) -> Vec<String> {
+    let left = changes.iter().filter(|change| leaves_out(change));
+    left.map(Adjustment::label)
+        .chain(player_only_sound)
+        .collect()
+}
+
+/// Zoom and enlargement only fit the picture to the window, and the audio
+/// converter takes the parts alone.
+fn leaves_out(change: &Adjustment) -> bool {
+    match change {
+        Adjustment::SourceColors(_)
+        | Adjustment::SleepTimer(_)
+        | Adjustment::Picture(_)
+        | Adjustment::Temperature(_)
+        | Adjustment::Rotation(_)
+        | Adjustment::Flip { .. }
+        | Adjustment::Crop { .. }
+        | Adjustment::AudioDelay(_)
+        | Adjustment::Equalizer { .. }
+        // [`takeable`] has them.
+        | Adjustment::Sharpness(_)
+        | Adjustment::SmoothGradients(_) => false,
+        Adjustment::Speed(_)
+        | Adjustment::Zoom { .. }
+        | Adjustment::ImageEnhancement(_)
+        | Adjustment::SubtitleDelay(_) => true,
+        Adjustment::VideoEffects(entries) => {
+            entries.iter().any(|entry| picture_effect(entry).is_none())
+        }
+    }
 }
 
 /// One change from normal the player shows and a new file can have.

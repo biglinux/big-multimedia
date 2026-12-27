@@ -65,10 +65,12 @@ Shortcuts, in the main menu, lists every shortcut and changes it.
   playback on a TV on the same network.
 - **Library at hand**: a folder browser and a play queue in a side panel,
   thumbnail previews on the seek bar, and chapters.
-- **Edit mode**: the scissors button marks the parts to keep or remove on a
-  thumbnail strip (I and O at the playhead, or the handles), and Save hands
-  the video, or its sound only, to Big Video Converter or Big Audio Converter.
-  The edit tools that the converter cannot take from the player say so.
+- **Cutting**: the scissors button marks the parts that stay or leave on a
+  filmstrip (I and O at the playhead, or by dragging) and saves them in a new
+  video without closing the player.
+- **Editing and converting**: Edit Video and Convert Video in the right-click
+  menu open the playing video in the editor and in the converter, windows of
+  the same program; Save Only the Sound opens it in Big Audio Converter.
 - **Desktop integration**: MPRIS for media keys and the desktop's player
   controls, a sleep timer, screenshots, and configurable keyboard shortcuts.
 

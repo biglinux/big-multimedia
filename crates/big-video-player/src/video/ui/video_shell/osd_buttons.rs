@@ -13,7 +13,7 @@ use big_media_widgets::layout::zone_applier::apply_zone_layout;
 use crate::settings::Settings;
 use crate::video::ui::appearance::layout::{CONTROLS, ZONE_KEYS};
 use crate::video::ui::video_controls_bar::named_buttons::{ButtonFace, NamePlace};
-use crate::video::ui::video_controls_bar::{BarButtons, EDIT};
+use crate::video::ui::video_controls_bar::{BarButtons, CUT};
 
 /// The zones of both bars and the buttons placed in them. The window
 /// controls, the title and the status pills stay outside the zones.
@@ -138,7 +138,7 @@ impl OsdButtons {
                 let shown = settings.get_bool(control.show) && usable;
                 (control.id.to_owned(), shown)
             })
-            .chain([(EDIT.to_owned(), media)])
+            .chain([(CUT.to_owned(), media)])
             .collect()
     }
 
@@ -157,7 +157,7 @@ impl OsdButtons {
     }
 }
 
-/// The `ui-zone-*` lists, each into its slot, with the Edit button, which the
+/// The `ui-zone-*` lists, each into its slot, with the Cut button, which the
 /// Buttons page shows but does not move, leading the bottom bar's end. Unknown and repeated ids are
 /// left to [`apply_zone_layout`], which places a button once, in the first
 /// zone that names it.
@@ -166,8 +166,8 @@ fn read_zones(settings: &Settings) -> ZoneLayout {
     for (bar, placement, key) in ZONE_KEYS {
         let saved = settings.get_string(*key);
         let ids = saved.split(',').map(|id| id.trim().to_owned());
-        let edit = (*bar == "bottom" && *placement == ZonePlacement::End).then(|| EDIT.to_owned());
-        let ids = edit.into_iter().chain(ids).collect();
+        let cut = (*bar == "bottom" && *placement == ZonePlacement::End).then(|| CUT.to_owned());
+        let ids = cut.into_iter().chain(ids).collect();
         layout.slots.insert(slot_key(bar, *placement), ids);
     }
     layout
@@ -190,7 +190,7 @@ mod tests {
                 "prev",
                 "play",
                 "next",
-                EDIT,
+                CUT,
                 "subtitle",
                 "audio-track",
                 "tv",
@@ -242,7 +242,7 @@ mod tests {
             assert_eq!(buttons.placed(&bottom_center), ["prev", "play", "next"]);
             assert_eq!(
                 buttons.placed(&bottom_end),
-                [EDIT, "tv", "subtitle", "fullscreen"]
+                [CUT, "tv", "subtitle", "fullscreen"]
             );
         };
         buttons.apply_settings(&settings);
@@ -251,7 +251,7 @@ mod tests {
             !buttons.shows("pin"),
             "hidden until the session can keep it above"
         );
-        assert!(!buttons.shows("play") && !buttons.shows(EDIT));
+        assert!(!buttons.shows("play") && !buttons.shows(CUT));
         assert!(buttons.shows("volume") && buttons.shows("menu"));
 
         // A repeat keeps its first place; a button named nowhere goes to its
@@ -274,7 +274,7 @@ mod tests {
         );
         assert_eq!(
             buttons.placed(&bottom_end),
-            [EDIT, "menu", "tv", "fullscreen", "subtitle"]
+            [CUT, "menu", "tv", "fullscreen", "subtitle"]
         );
         assert!(!buttons.shows("open"));
         let named = |id: &str| {
@@ -286,7 +286,7 @@ mod tests {
         settings.set_string(keys::UI_BAR_NAMES.0, "beside");
         buttons.apply_settings(&settings);
         assert_eq!(named("tv"), NamePlace::Beside);
-        assert!(buttons.shows("pin") && buttons.shows("play") && buttons.shows(EDIT));
+        assert!(buttons.shows("pin") && buttons.shows("play") && buttons.shows(CUT));
 
         settings.reset_to_defaults();
         buttons.apply_settings(&settings);

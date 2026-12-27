@@ -1,4 +1,4 @@
-//! The times the cut and edit modes show: tenths of a second for a mark, and a
+//! The times beside the marks: tenths of a second for a mark, and a
 //! frame step for its buttons.
 
 use big_media_components::text::ptext;

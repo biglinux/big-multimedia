@@ -6,9 +6,7 @@
 //!       START  = volume / voice / speed hover popovers (shared builders) ·
 //!                audio-track popover button
 //!       CENTER = previous · play/pause · next
-//!       END    = cut toggle · TV · subtitle popover button · fullscreen
-//!
-//! In edit mode the shell's edit bar takes the seek row's place.
+//!       END    = cut · TV · subtitle popover button · fullscreen
 //!
 //! Push-model Component: buttons/scrub emit typed `VideoControlsBarOutput`
 //! intents; the shell owns mpv/settings and pushes display state back via
@@ -64,8 +62,6 @@ pub struct VideoControlsBarInit {
     pub mpv: MpvSlot,
     /// While a TV plays this player's session, volume and mute drive it.
     pub tv: Rc<big_media_runtime::cast::tv::TvLink>,
-    /// The edit bar, shown in place of the seek row in edit mode.
-    pub edit_content: gtk::Widget,
     /// What takes the place of both rows on the cutting screen.
     pub cut_content: gtk::Widget,
 }
@@ -94,14 +90,11 @@ pub enum VideoControlsBarInput {
     /// Set the path of the loaded media (so the hover preview can render a
     /// thumbnail frame); `None` clears it (e.g. a remote stream).
     SetCurrentFile(Option<String>),
-    /// Edit mode on or off: the edit bar or the seek row, and the Edit button
-    /// pressed or not.
-    SetEditMode(bool),
     /// The cutting screen on or off: its content, or the seek row and buttons.
     SetCutting(bool),
-    /// Give the keyboard focus to the Edit button, where leaving edit mode or
-    /// the cutting screen returns a focus it hid.
-    FocusEditButton,
+    /// Give the keyboard focus to the Cut button, where leaving the cutting
+    /// screen returns a focus it hid.
+    FocusCutButton,
     /// Mirror an external mixer volume change (pavucontrol etc.) onto the volume
     /// slider + readout, without pushing the value back to the sound server.
     SetVolume(f64),
@@ -138,8 +131,8 @@ pub enum VideoControlsBarOutput {
 /// How long after the user moves the seek bar position ticks leave it.
 const USER_SEEK_HOLD: std::time::Duration = std::time::Duration::from_millis(400);
 
-/// The Edit button's id among the bar's buttons.
-pub(crate) const EDIT: &str = "edit";
+/// The Cut button's id among the bar's buttons.
+pub(crate) const CUT: &str = "cut";
 
 /// The bar's start, center and end zones and what goes in them, by id.
 #[derive(Clone)]
@@ -181,16 +174,12 @@ pub struct VideoControlsBar {
     /// Bottom OSD button-zone handles used by the Appearance dialog's live
     /// layout editor.
     bar_buttons: BarButtons,
-    /// The seek row, or the edit bar in edit mode; hidden without a file and
-    /// on the cutting screen.
-    top_stack: gtk::Stack,
+    /// Hidden without a file and on the cutting screen.
+    seek_row: gtk::Box,
     button_row: adw::BreakpointBin,
     has_media: bool,
     is_cutting: bool,
-    /// Pressed in edit mode; a click asks the shell, which says back.
-    edit_button: gtk::ToggleButton,
-    /// Set while the shell's answer is shown, so it is not asked again.
-    edit_button_syncing: Rc<Cell<bool>>,
+    cut_button: gtk::Button,
     /// Media duration in seconds (hover-preview time + chapter-mark fractions).
     duration_secs: Rc<Cell<f64>>,
     /// Chapter list (`time_secs`, `title`): seek-bar marks + hover chapter name.
@@ -248,6 +237,8 @@ impl Component for VideoControlsBar {
         let seek_row = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .spacing(8)
+            .margin_start(SIDE_INSET)
+            .margin_end(SIDE_INSET)
             .build();
 
         // An inscription: its text never resizes the window (see the audio
@@ -294,20 +285,7 @@ impl Component for VideoControlsBar {
             .css_classes(["time-label"])
             .build();
         seek_row.append(&duration_label);
-        let top_stack = gtk::Stack::builder()
-            .margin_start(SIDE_INSET)
-            .margin_end(SIDE_INSET)
-            // Each row's own width: a homogeneous stack would hold the seek row
-            // to the edit row's, wider than a narrow window.
-            .hhomogeneous(false)
-            .vhomogeneous(false)
-            .interpolate_size(true)
-            .transition_type(gtk::StackTransitionType::Crossfade)
-            .build();
-        top_stack.add_named(&seek_row, Some("seek"));
-        top_stack.add_named(&init.edit_content, Some("edit"));
-        top_stack.set_visible_child_name("seek");
-        root.append(&top_stack);
+        root.append(&seek_row);
 
         // Hover preview: thumbnail frame, time and chapter at the cursor.
         let (preview_popover, preview_thumb, preview_label) =
@@ -348,19 +326,6 @@ impl Component for VideoControlsBar {
         wire_neighbor_preview(&next_button, &init.mpv, 1);
 
         let end_widgets = build_end_box();
-        let edit_button_syncing = Rc::new(Cell::new(false));
-        end_widgets.edit_button.connect_toggled({
-            let syncing = edit_button_syncing.clone();
-            move |button| {
-                if syncing.get() {
-                    return;
-                }
-                syncing.set(true);
-                button.set_active(!button.is_active());
-                syncing.set(false);
-                let _ = button.activate_action("win.cut", None);
-            }
-        });
         let zones = [start_box, center_box, end_widgets.end_box];
         let button_row = ButtonRow::new(zones.clone());
         let bar_buttons = BarButtons {
@@ -372,7 +337,7 @@ impl Component for VideoControlsBar {
                 ("prev", previous_button.clone().upcast()),
                 ("play", play_button.clone().upcast()),
                 ("next", next_button.clone().upcast()),
-                (EDIT, end_widgets.edit_button.clone().upcast()),
+                (CUT, end_widgets.cut_button.clone().upcast()),
                 (
                     "subtitle",
                     end_widgets.subtitle_menu_button.clone().upcast(),
@@ -421,12 +386,11 @@ impl Component for VideoControlsBar {
         );
 
         let model = Self {
-            top_stack,
+            seek_row,
             button_row: responsive,
             has_media: false,
             is_cutting: false,
-            edit_button: end_widgets.edit_button,
-            edit_button_syncing,
+            cut_button: end_widgets.cut_button,
             position_label,
             duration_label,
             seek_bar,
@@ -451,7 +415,7 @@ impl Component for VideoControlsBar {
             thumb_gen,
             preview_popover,
         };
-        model.top_stack.set_visible(false);
+        model.seek_row.set_visible(false);
 
         ComponentParts { model, widgets: () }
     }
@@ -514,15 +478,8 @@ impl Component for VideoControlsBar {
                     .set_increments(share(SEEK_SHORT_SECS), share(SEEK_LONG_SECS));
                 self.render_chapter_marks();
             }
-            VideoControlsBarInput::SetEditMode(on) => {
-                self.top_stack
-                    .set_visible_child_name(if on { "edit" } else { "seek" });
-                self.edit_button_syncing.set(true);
-                self.edit_button.set_active(on);
-                self.edit_button_syncing.set(false);
-            }
-            VideoControlsBarInput::FocusEditButton => {
-                self.edit_button.grab_focus();
+            VideoControlsBarInput::FocusCutButton => {
+                self.cut_button.grab_focus();
             }
             VideoControlsBarInput::SetChapters(chapters) => {
                 self.chapters.replace(chapters);
@@ -605,14 +562,9 @@ impl VideoControlsBar {
     }
 
     fn show_rows(&self) {
-        self.top_stack
+        self.seek_row
             .set_visible(self.has_media && !self.is_cutting);
         self.button_row.set_visible(!self.is_cutting);
-    }
-
-    /// The Edit button, which edit mode's buttons fly out of.
-    pub(crate) fn edit_button(&self) -> gtk::Widget {
-        self.edit_button.clone().upcast()
     }
 
     /// The bar's zones and buttons, for the shell to place.
