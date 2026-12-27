@@ -1,5 +1,5 @@
 //! Thumbnail generators backed by ffmpeg, in raw RGB24: the seek-bar hover
-//! preview (240×135) and the filmstrip of the cutting screen (160×90).
+//! preview (240×135) and the filmstrip of the cutting screen (within 160×90).
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -13,9 +13,8 @@ use log::debug;
 pub const THUMB_WIDTH: i32 = 240;
 pub const THUMB_HEIGHT: i32 = 135;
 const THUMB_STRIDE: usize = THUMB_WIDTH as usize * 3; // RGB24
-pub const STRIP_WIDTH: i32 = 160;
-pub const STRIP_HEIGHT: i32 = 90;
-const STRIP_STRIDE: usize = STRIP_WIDTH as usize * 3;
+const STRIP_WIDTH: i32 = 160;
+const STRIP_HEIGHT: i32 = 90;
 
 pub struct ThumbnailResult {
     request: ThumbnailRequest,
@@ -207,18 +206,49 @@ pub struct StripFrame {
     pub time: f64,
     /// It is the frame at `time`, not the key frame before it.
     pub exact: bool,
-    rgb_data: Arc<[u8]>,
+    pixels: StripPixels,
+}
+
+/// As large as the strip takes them with no change to their shape.
+#[derive(Clone)]
+struct StripPixels {
+    width: usize,
+    height: usize,
+    rgb: Arc<[u8]>,
+}
+
+impl StripPixels {
+    /// Read what FFmpeg writes as a binary PPM: its size and depth, each ended
+    /// by white space, before the pixels.
+    fn read(mut ppm: Vec<u8>) -> Option<Self> {
+        let mut fields = ppm.splitn(5, u8::is_ascii_whitespace);
+        if fields.next()? != b"P6" {
+            return None;
+        }
+        let mut number = || str::from_utf8(fields.next()?).ok()?.parse::<usize>().ok();
+        let (width, height) = (number()?, number()?);
+        let depth = number()?;
+        let size = fields.next()?.len();
+        let fits = (1..=STRIP_WIDTH as usize).contains(&width)
+            && (1..=STRIP_HEIGHT as usize).contains(&height)
+            && size == width * height * 3;
+        (fits && depth == 255).then(|| Self {
+            width,
+            height,
+            rgb: ppm.split_off(ppm.len() - size).into(),
+        })
+    }
 }
 
 impl StripFrame {
     #[must_use]
     pub fn into_texture(self) -> gtk::gdk::MemoryTexture {
         gtk::gdk::MemoryTexture::new(
-            STRIP_WIDTH,
-            STRIP_HEIGHT,
+            self.pixels.width as i32,
+            self.pixels.height as i32,
             gtk::gdk::MemoryFormat::R8g8b8,
-            &gtk::glib::Bytes::from_owned(self.rgb_data),
-            STRIP_STRIDE,
+            &gtk::glib::Bytes::from_owned(self.pixels.rgb),
+            self.pixels.width * 3,
         )
     }
 }
@@ -286,8 +316,8 @@ fn run_strip_worker(
     cancelled: &AtomicBool,
 ) {
     // About 4 MB of frames: a few windows of the strip to scroll back to.
-    const MAX_CACHE: usize = 4 * 1024 * 1024 / (STRIP_STRIDE * STRIP_HEIGHT as usize);
-    let mut cache: HashMap<(String, u64, i64, bool), Arc<[u8]>> = HashMap::new();
+    const MAX_CACHE: usize = 4 * 1024 * 1024 / (STRIP_WIDTH * STRIP_HEIGHT * 3) as usize;
+    let mut cache: HashMap<(String, u64, i64, bool), StripPixels> = HashMap::new();
     let mut lru_order: VecDeque<(String, u64, i64, bool)> = VecDeque::new();
     let mut pending = None;
     loop {
@@ -326,12 +356,11 @@ fn run_strip_worker(
             let pixels = if let Some(pixels) = cache.get(&key) {
                 pixels.clone()
             } else {
-                let spec = frame_spec(&request.file, time, STRIP_WIDTH, STRIP_HEIGHT, exact);
-                let size = STRIP_STRIDE * STRIP_HEIGHT as usize;
-                let Some(pixels) = decode_frame(&spec, size, cancelled) else {
+                let spec = strip_frame_spec(&request.file, time, exact);
+                let Some(pixels) = decode_frame(&spec, cancelled).and_then(StripPixels::read)
+                else {
                     continue;
                 };
-                let pixels: Arc<[u8]> = pixels.into();
                 if cache.len() >= MAX_CACHE
                     && let Some(oldest) = lru_order.pop_front()
                 {
@@ -345,7 +374,7 @@ fn run_strip_worker(
                 file: request.file.clone(),
                 time,
                 exact,
-                rgb_data: pixels,
+                pixels,
             };
             if results.force_send(frame).is_err() {
                 return;
@@ -355,10 +384,32 @@ fn run_strip_worker(
 }
 
 fn preview_frame_spec(file: &str, time: f64) -> BigSubprocessSpec {
-    frame_spec(file, time, THUMB_WIDTH, THUMB_HEIGHT, false)
+    let bars = format!(",pad={THUMB_WIDTH}:{THUMB_HEIGHT}:(ow-iw)/2:(oh-ih)/2:black");
+    let output = ["-f", "rawvideo", "-pix_fmt", "rgb24"];
+    frame_spec(
+        file,
+        time,
+        (THUMB_WIDTH, THUMB_HEIGHT),
+        &bars,
+        output,
+        false,
+    )
 }
 
-fn frame_spec(file: &str, time: f64, width: i32, height: i32, exact: bool) -> BigSubprocessSpec {
+fn strip_frame_spec(file: &str, time: f64, exact: bool) -> BigSubprocessSpec {
+    let output = ["-f", "image2pipe", "-c:v", "ppm"];
+    frame_spec(file, time, (STRIP_WIDTH, STRIP_HEIGHT), "", output, exact)
+}
+
+/// One frame of `file` at `time` within the size given, then through `filters`.
+fn frame_spec(
+    file: &str,
+    time: f64,
+    (width, height): (i32, i32),
+    filters: &str,
+    output: [&str; 4],
+    exact: bool,
+) -> BigSubprocessSpec {
     // The keyframe at or before `time`, decoded alone on one thread: quicker
     // than decoding up to the exact frame, which a preview does not need.
     let key_frame_only: &[&str] = if exact {
@@ -384,15 +435,11 @@ fn frame_spec(file: &str, time: f64, width: i32, height: i32, exact: bool) -> Bi
             "-sn",
             "-vf",
             &format!(
-                "scale={width}:{height}:force_original_aspect_ratio=decrease:reset_sar=1:flags=fast_bilinear,\
-                 pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black"
+                "scale={width}:{height}:force_original_aspect_ratio=decrease:reset_sar=1:flags=fast_bilinear{filters}"
             ),
-            "-f",
-            "rawvideo",
-            "-pix_fmt",
-            "rgb24",
-            "-",
         ])
+        .args(output)
+        .arg("-")
         .stdout(BigSubprocessOutputMode::Capture)
         .stderr(BigSubprocessOutputMode::Null)
         .timeout(Duration::from_secs(5))
@@ -400,30 +447,22 @@ fn frame_spec(file: &str, time: f64, width: i32, height: i32, exact: bool) -> Bi
 }
 
 fn generate_thumbnail(file: &str, time: f64, cancelled: &AtomicBool) -> Option<Vec<u8>> {
-    decode_frame(
-        &preview_frame_spec(file, time),
-        THUMB_STRIDE * THUMB_HEIGHT as usize,
-        cancelled,
-    )
+    let pixels = decode_frame(&preview_frame_spec(file, time), cancelled)?;
+    (pixels.len() == THUMB_STRIDE * THUMB_HEIGHT as usize).then_some(pixels)
 }
 
-fn decode_frame(
-    spec: &BigSubprocessSpec,
-    expected_size: usize,
-    cancelled: &AtomicBool,
-) -> Option<Vec<u8>> {
+fn decode_frame(spec: &BigSubprocessSpec, cancelled: &AtomicBool) -> Option<Vec<u8>> {
     // run() drains stdout while waiting, so a frame larger than the pipe
     // buffer cannot deadlock it.
     let output = spec.run_cancellable(cancelled).ok()?;
 
-    if output.status.success() && output.stdout.len() == expected_size {
+    if output.status.success() && !output.stdout.is_empty() {
         Some(output.stdout)
     } else {
         debug!(
-            "ffmpeg output unexpected: status={:?} size={} expected={}",
+            "ffmpeg gave no frame: status={:?} size={}",
             output.status,
-            output.stdout.len(),
-            expected_size
+            output.stdout.len()
         );
         None
     }
@@ -497,11 +536,10 @@ mod tests {
         }
         for frame in received {
             assert_eq!((frame.file.as_str(), frame.time), (red, 0.0));
-            assert_eq!(frame.rgb_data.len(), STRIP_STRIDE * STRIP_HEIGHT as usize);
-            assert!(
-                frame.rgb_data[STRIP_STRIDE * 45 + 80 * 3] > 200,
-                "red pixels"
-            );
+            // A square one is as high as the strip, with nothing beside it.
+            assert_eq!((frame.pixels.width, frame.pixels.height), (90, 90));
+            let mut pixels = frame.pixels.rgb.as_chunks::<3>().0.iter();
+            assert!(pixels.all(|pixel| pixel[0] > 200), "red pixels");
         }
     }
 
@@ -530,10 +568,29 @@ mod tests {
             assert!(std::time::Instant::now() < deadline, "no strip frame");
             std::thread::sleep(Duration::from_millis(10));
         };
-        assert!(
-            frame.rgb_data[STRIP_STRIDE * 45 + 80 * 3] > 200,
-            "red pixels"
-        );
+        assert!(frame.pixels.rgb[0] > 200, "red pixels");
+    }
+
+    #[test]
+    fn strip_pixels_match_their_size() {
+        let read = |ppm: &[u8]| StripPixels::read(ppm.to_vec()).map(|it| (it.width, it.rgb));
+        // A pixel may have the value of a line's end.
+        let two = read(b"P6\n2 1\n255\n\n\x02\x03\x04 \n");
+        assert_eq!(two, Some((2, Arc::from(*b"\n\x02\x03\x04 \n"))));
+        for refused in [
+            &b""[..],
+            b"P6\n1 1\n255\n",
+            b"P6\n1 1\n255\n\x01\x02",
+            b"P6\n1 1\n255\n\x01\x02\x03\x04",
+            b"P6\n1 1\n65535\n\x01\x02\x03",
+            b"P6\n0 1\n255\n",
+            b"P6\n-1 1\n255\n\x01\x02\x03",
+            b"P6\n161 1\n255\n",
+            b"P6\n18446744073709551615 18446744073709551615\n255\n",
+            b"P5\n1 1\n255\n\x01\x02\x03",
+        ] {
+            assert_eq!(read(refused), None, "{refused:?}");
+        }
     }
 
     /// The key frame comes at once, the frame asked for after it.
@@ -556,8 +613,7 @@ mod tests {
         let mut seen = Vec::new();
         while seen.len() < 2 {
             if let Ok(frame) = rx.try_recv() {
-                let middle = STRIP_STRIDE * 45 + 80 * 3;
-                let is_blue = frame.rgb_data[middle + 2] > 200;
+                let is_blue = frame.pixels.rgb[2] > 200;
                 seen.push((frame.time, frame.exact, is_blue));
             }
             assert!(std::time::Instant::now() < deadline, "no strip frame");

@@ -253,7 +253,7 @@ impl Reel {
         let reel = self.downgrade();
         self.imp().pictures.set_file(file, false, move |frame| {
             if let Some(reel) = reel.upgrade()
-                && reel.imp().pictures.keep(frame, 0.0)
+                && reel.imp().pictures.keep(frame, reel.stretch())
             {
                 reel.queue_draw();
             }

@@ -229,8 +229,8 @@ impl Closer {
         let closer = self.downgrade();
         imp.pictures.set_file(file, true, move |frame| {
             if let Some(closer) = closer.upgrade()
-                && let Some(center) = closer.imp().view.borrow().as_ref().map(|view| view.time)
-                && closer.imp().pictures.keep(frame, center)
+                && let Some(stretch) = closer.stretch()
+                && closer.imp().pictures.keep(frame, stretch)
             {
                 closer.queue_draw();
             }

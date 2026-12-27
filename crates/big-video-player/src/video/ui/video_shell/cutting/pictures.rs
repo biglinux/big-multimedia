@@ -10,7 +10,8 @@ use gtk::{gdk, glib, graphene};
 
 /// Pictures kept, nearest the shown stretch first.
 const MOST_KEPT: usize = 120;
-const WIDTH_OF_HEIGHT: f64 = 16.0 / 9.0;
+/// The width over the height of a picture, until the first one came.
+const USUAL_ASPECT: f64 = 16.0 / 9.0;
 
 fn key(time: f64) -> i64 {
     (time * 1000.0).round() as i64
@@ -27,6 +28,8 @@ struct Picture {
 #[derive(Default)]
 pub(super) struct Pictures {
     file: RefCell<Option<String>>,
+    /// The width over the height of its pictures, known from the first one.
+    aspect: Cell<Option<f64>>,
     /// Whether each picture has to be the frame at its time.
     is_exact: Cell<bool>,
     decoder: RefCell<Option<StripFrames>>,
@@ -47,6 +50,7 @@ impl Pictures {
             return;
         }
         self.is_exact.set(is_exact);
+        self.aspect.set(None);
         self.kept.borrow_mut().clear();
         self.asked.borrow_mut().clear();
         // Dropped with no file to show, which ends its thread.
@@ -62,29 +66,40 @@ impl Pictures {
         self.file.replace(file);
     }
 
-    /// Keep `frame`; `false` when it is of a file shown before. `center` is
-    /// the middle of the stretch shown.
-    pub(super) fn keep(&self, frame: StripFrame, center: f64) -> bool {
+    /// Keep `frame` for the `stretch` shown; `false` when it is of a file shown
+    /// before.
+    pub(super) fn keep(&self, frame: StripFrame, stretch: Stretch) -> bool {
         if self.file.borrow().as_deref() != Some(frame.file.as_str()) {
             return false;
         }
         let (at, is_exact) = (key(frame.time), frame.exact);
+        let texture = frame.into_texture();
+        if self.aspect.get().is_none() {
+            let aspect = f64::from(texture.width()) / f64::from(texture.height());
+            self.aspect.set(Some(aspect));
+            // The first ones were asked for at the times of a usual picture.
+            self.ask(stretch);
+        }
         let mut kept = self.kept.borrow_mut();
         kept.insert(
             at,
             Picture {
-                texture: frame.into_texture().upcast(),
+                texture: texture.upcast(),
                 is_exact,
             },
         );
         if kept.len() > MOST_KEPT {
-            let center = key(center);
+            let center = key(f64::midpoint(stretch.start, stretch.end));
             let farthest = kept.keys().copied().max_by_key(|at| (at - center).abs());
             if let Some(farthest) = farthest {
                 kept.remove(&farthest);
             }
         }
         true
+    }
+
+    fn places(&self, stretch: Stretch) -> impl Iterator<Item = Place> + use<> {
+        stretch.places(self.aspect.get().unwrap_or(USUAL_ASPECT))
     }
 
     /// Ask for the pictures `stretch` still lacks at this size.
@@ -95,8 +110,8 @@ impl Pictures {
         };
         let is_exact = self.is_exact.get();
         let kept = self.kept.borrow();
-        let missing: Vec<f64> = stretch
-            .places()
+        let missing: Vec<f64> = self
+            .places(stretch)
             .map(|place| place.time)
             .filter(|time| {
                 kept.get(&key(*time))
@@ -119,7 +134,7 @@ impl Pictures {
     /// nearest one while it is decoded.
     pub(super) fn draw(&self, snapshot: &gtk::Snapshot, stretch: Stretch) {
         let kept = self.kept.borrow();
-        for place in stretch.places() {
+        for place in self.places(stretch) {
             let bounds = graphene::Rect::new(
                 place.x as f32,
                 0.0,
@@ -176,10 +191,11 @@ impl Stretch {
         (self.end - self.start) / self.width.max(1.0)
     }
 
-    fn places(self) -> impl Iterator<Item = Place> {
+    /// Where pictures go that are `aspect` times as wide as high.
+    fn places(self, aspect: f64) -> impl Iterator<Item = Place> {
         let shown = self.end - self.start;
         let is_empty = shown <= 0.0 || self.width < 1.0 || self.height < 1.0;
-        let across = (self.width / (self.height.max(1.0) * WIDTH_OF_HEIGHT))
+        let across = (self.width / (self.height.max(1.0) * aspect))
             .round()
             .max(1.0);
         let share = if is_empty { 1.0 } else { shown / across };
@@ -219,10 +235,17 @@ mod tests {
     /// 1280 by 72 holds ten pictures of 128 by 72.
     #[test]
     fn pictures_fill_the_whole_video() {
-        let places: Vec<Place> = stretch(0.0, 100.0).places().collect();
+        let places: Vec<Place> = stretch(0.0, 100.0).places(USUAL_ASPECT).collect();
         assert_eq!(places.len(), 10);
         assert_eq!((places[0].x, places[0].time), (0.0, 5.0));
         assert_eq!((places[9].x, places[9].time), (1152.0, 95.0));
+    }
+
+    /// 1280 by 72 holds 32 upright pictures of 40.5 by 72.
+    #[test]
+    fn upright_pictures_stand_closer() {
+        let places: Vec<Place> = stretch(0.0, 100.0).places(9.0 / 16.0).collect();
+        assert_eq!((places.len(), places[1].x), (32, 40.0));
     }
 
     /// Moved by a second, the same pictures stand a twentieth further left.
@@ -230,21 +253,24 @@ mod tests {
     fn pictures_slide_with_the_time() {
         let times = |from: f64| -> Vec<f64> {
             stretch(from, from + 20.0)
-                .places()
+                .places(USUAL_ASPECT)
                 .map(|place| place.time)
                 .collect()
         };
         assert_eq!(times(40.0).len(), 10);
         assert_eq!(times(41.0)[..10], times(40.0)[..]);
-        assert_eq!(stretch(41.0, 61.0).places().next().unwrap().x, -64.0);
+        assert_eq!(
+            stretch(41.0, 61.0).places(USUAL_ASPECT).next().unwrap().x,
+            -64.0
+        );
     }
 
     #[test]
     fn no_picture_lies_outside_the_video() {
-        let before = stretch(-10.0, 10.0).places().next().unwrap();
+        let before = stretch(-10.0, 10.0).places(USUAL_ASPECT).next().unwrap();
         assert_eq!((before.x, before.time), (640.0, 1.0));
-        let after = stretch(90.0, 110.0).places().last().unwrap();
+        let after = stretch(90.0, 110.0).places(USUAL_ASPECT).last().unwrap();
         assert_eq!((after.x + after.width, after.time), (640.0, 99.0));
-        assert_eq!(stretch(0.0, 0.0).places().count(), 0);
+        assert_eq!(stretch(0.0, 0.0).places(USUAL_ASPECT).count(), 0);
     }
 }
