@@ -294,6 +294,10 @@ fn convert(
         Some(i18n(
             "The new video has a song over the sound, so the original was kept.",
         ))
+    } else if !entry.clip.covers.is_empty() {
+        Some(i18n(
+            "The new video hides a part of the picture, so the original was kept.",
+        ))
     } else if !entry.clip.overlays.is_empty() {
         Some(i18n(
             "The new video has something over the picture, so the original was kept.",

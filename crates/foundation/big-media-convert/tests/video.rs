@@ -13,15 +13,17 @@ use std::slice::from_ref;
 use std::sync::Mutex;
 
 use big_media_convert::{
-    Brightness, Cancel, Channels, Clip, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects,
+    Brightness, Cancel, Channels, Clip, ConvertedVideo, Cover, Crop, Cut, CutUse, Cuts, Effects,
     EncodedBy, Encoder, Error, FfmpegOptions, Fill, Film, Fitting, FrameRate, Look, Loss, Music,
     NewPicture, News, Originals, Overlay, Picture, PictureCodec, PictureEffect, PictureEncoding,
-    Preset, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn,
+    Place, Preset, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn,
     VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos, estimate_videos,
     remove_sources,
 };
 use serde_json::Value;
 
+#[path = "video/cover.rs"]
+mod cover;
 #[path = "video/joined.rs"]
 mod joined;
 #[path = "video/music.rs"]

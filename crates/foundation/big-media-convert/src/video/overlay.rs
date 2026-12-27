@@ -1,6 +1,5 @@
 //! Pictures laid over a video for a time, such as the words of a title.
 
-use std::fmt::Write as _;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -47,6 +46,26 @@ pub(super) struct Under<'a> {
     pub(super) range: Range,
 }
 
+impl Under<'_> {
+    /// The filters that bring the picture to the pixels and colors told here.
+    /// With no name for these, both would meet in the colors of a screen.
+    pub(super) fn ready(&self) -> String {
+        let Self { pixels, matrix, .. } = self;
+        format!("setparams=colorspace={matrix},scale=out_color_matrix={matrix},format={pixels}")
+    }
+
+    /// The pixels of what goes over it, and the name FFmpeg's `overlay` has for
+    /// those that both meet in.
+    pub(super) fn together(&self) -> (&'static str, &'static str) {
+        match self.pixels {
+            "yuva444p10le" => ("yuva444p10le", "yuv444p10"),
+            "yuv422p10le" => ("yuva422p10le", "yuv422p10"),
+            "yuv420p10le" => ("yuva420p10le", "yuv420p10"),
+            _ => ("yuva420p", "yuv420"),
+        }
+    }
+}
+
 impl Overlay {
     pub(super) fn check(&self) -> Result<()> {
         let is_place = |share: f64| (-MOST..=MOST).contains(&share);
@@ -66,15 +85,10 @@ impl Overlay {
         format!("over-{number}.{}", kind.as_deref().unwrap_or("png"))
     }
 
-    /// The filters that lay it on what `[under]` names, during `times`.
-    fn filter(&self, number: usize, under: &Under<'_>, times: &[Cut]) -> String {
+    /// The filters that lay it on what `[under]` names, during `moments`.
+    fn filter(&self, number: usize, under: &Under<'_>, moments: &[Moment]) -> String {
         let (width, height) = (f64::from(under.size.0), f64::from(under.size.1));
         let side = |share: f64, of: f64| (share * of).round().max(1.0);
-        let mut enable = String::new();
-        for Cut { start, stop } in times {
-            let plus = if enable.is_empty() { "" } else { "+" };
-            let _ = write!(enable, "{plus}gte(t,{start:.6})*lt(t,{stop:.6})");
-        }
         // White as bright as paper in the light around, not as the sun.
         let level = match under.range {
             Range::Standard => None,
@@ -84,22 +98,18 @@ impl Overlay {
         let level = level.map_or_else(String::new, |level| {
             format!("colorchannelmixer=rr={level}:gg={level}:bb={level},")
         });
-        let (transparent, together) = match under.pixels {
-            "yuva444p10le" => ("yuva444p10le", "yuv444p10"),
-            "yuv422p10le" => ("yuva422p10le", "yuv422p10"),
-            "yuv420p10le" => ("yuva420p10le", "yuv420p10"),
-            _ => ("yuva420p", "yuv420"),
-        };
+        let (transparent, together) = under.together();
         format!(
             "[under{number}];movie={},{level}scale={}:{}:flags=lanczos:out_color_matrix={},\
              format={transparent}[over{number}];[under{number}][over{number}]\
-             overlay={}:{}:format={together}:enable='{enable}'",
+             overlay={}:{}:format={together}:enable='{}'",
             self.name(number),
             side(self.width, width),
             side(self.height, height),
             under.matrix,
             (self.left * width).round(),
             (self.top * height).round(),
+            enabled(moments),
         )
     }
 }
@@ -117,44 +127,68 @@ pub(super) fn place(overlays: &[Overlay], folder: &Path) -> io::Result<()> {
 pub(super) fn laid(overlays: &[Overlay], under: &Under<'_>, parts: &[Cut]) -> Option<String> {
     let mut filters = String::new();
     for (number, overlay) in overlays.iter().enumerate() {
-        let times = times_of(overlay.shown, parts);
-        if times.is_empty() {
+        let moments = moments(overlay.shown, parts);
+        if moments.is_empty() {
             continue;
         }
         if filters.is_empty() {
-            // With no name for them, both would meet in the colors of a screen.
-            let Under { pixels, matrix, .. } = under;
-            let _ = write!(
-                filters,
-                "setparams=colorspace={matrix},scale=out_color_matrix={matrix},format={pixels}"
-            );
+            filters = under.ready();
         }
-        filters.push_str(&overlay.filter(number, under, &times));
+        filters.push_str(&overlay.filter(number, under, &moments));
     }
     (!filters.is_empty()).then_some(filters)
 }
 
+/// Some time of what is made, all of one part of a clip.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Moment {
+    pub(super) made: Cut,
+    /// The second of the clip that it starts with.
+    pub(super) from: f64,
+}
+
 /// When a picture made of `parts` of a clip, or of all of it, shows what the
 /// clip does during `shown`.
-fn times_of(shown: Cut, parts: &[Cut]) -> Vec<Cut> {
+pub(super) fn moments(shown: Cut, parts: &[Cut]) -> Vec<Moment> {
     if parts.is_empty() {
-        return vec![shown];
+        return vec![Moment {
+            made: shown,
+            from: shown.start,
+        }];
     }
-    let mut times: Vec<Cut> = Vec::new();
     let mut before = 0.0;
+    let mut moments = Vec::new();
     for part in parts {
-        let start = before + (shown.start.max(part.start) - part.start);
-        let stop = before + (shown.stop.min(part.stop) - part.start);
+        let (from, until) = (shown.start.max(part.start), shown.stop.min(part.stop));
+        let later = before - part.start;
         before += part.seconds();
-        if stop - start < SAME {
-            continue;
-        }
-        match times.last_mut() {
-            Some(last) if start - last.stop < SAME => last.stop = stop,
-            _ => times.push(Cut { start, stop }),
+        if until - from >= SAME {
+            moments.push(Moment {
+                made: Cut {
+                    start: from + later,
+                    stop: until + later,
+                },
+                from,
+            });
         }
     }
-    times
+    moments
+}
+
+/// FFmpeg's expression for a time `t` within `moments`.
+pub(super) fn enabled(moments: &[Moment]) -> String {
+    let mut times: Vec<Cut> = Vec::new();
+    for Moment { made, .. } in moments {
+        match times.last_mut() {
+            Some(last) if made.start - last.stop < SAME => last.stop = made.stop,
+            _ => times.push(*made),
+        }
+    }
+    let times: Vec<String> = times
+        .iter()
+        .map(|Cut { start, stop }| format!("gte(t,{start:.6})*lt(t,{stop:.6})"))
+        .collect();
+    times.join("+")
 }
 
 #[cfg(test)]
@@ -168,16 +202,31 @@ mod tests {
     #[test]
     fn what_is_cut_out_takes_its_time_along() {
         let shown = cut(2.0, 6.0);
-        for (parts, times) in [
-            (vec![], vec![cut(2.0, 6.0)]),
-            (vec![cut(0.0, 3.0), cut(5.0, 9.0)], vec![cut(2.0, 4.0)]),
+        let moment = |start, stop, from| Moment {
+            made: cut(start, stop),
+            from,
+        };
+        for (parts, times, enable) in [
+            (
+                vec![],
+                vec![moment(2.0, 6.0, 2.0)],
+                "gte(t,2.000000)*lt(t,6.000000)",
+            ),
+            (
+                vec![cut(0.0, 3.0), cut(5.0, 9.0)],
+                vec![moment(2.0, 3.0, 2.0), moment(3.0, 4.0, 5.0)],
+                "gte(t,2.000000)*lt(t,4.000000)",
+            ),
             (
                 vec![cut(5.0, 7.0), cut(0.0, 3.0)],
-                vec![cut(0.0, 1.0), cut(4.0, 5.0)],
+                vec![moment(0.0, 1.0, 5.0), moment(4.0, 5.0, 2.0)],
+                "gte(t,0.000000)*lt(t,1.000000)+gte(t,4.000000)*lt(t,5.000000)",
             ),
-            (vec![cut(6.0, 8.0)], vec![]),
+            (vec![cut(6.0, 8.0)], vec![], ""),
         ] {
-            assert_eq!(times_of(shown, &parts), times, "{parts:?}");
+            let found = moments(shown, &parts);
+            assert_eq!(found, times, "{parts:?}");
+            assert_eq!(enabled(&found), enable, "{parts:?}");
         }
     }
 }

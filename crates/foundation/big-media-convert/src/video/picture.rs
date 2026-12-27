@@ -3,6 +3,7 @@
 use big_media_data::i18n::i18n;
 
 use super::card::Card;
+use super::cover::{Area, Cover, hidden};
 use super::film::{Canvas, standard_colors};
 use super::overlay::{Under, laid};
 use super::parts::{Run, Shot, Shown};
@@ -341,6 +342,7 @@ impl<'a> Drawing<'a> {
             None => Shape::new(track, clip, encoding.fit)?,
         };
         clip.look.check()?;
+        clip.covers.iter().try_for_each(Cover::check)?;
         clip.overlays.iter().try_for_each(Overlay::check)?;
         let own = own_rate(track);
         let rate = canvas.map(|canvas| canvas.rate).or(encoding.rate);
@@ -447,6 +449,7 @@ impl Changes<'_> {
             || turned == Some(None)
             || track.is_rgb()
             || clip.look != Look::NONE
+            || !clip.covers.is_empty()
             || !clip.overlays.is_empty()
             || !self.own.is_empty()
             || more.is_some()
@@ -519,6 +522,14 @@ impl Changes<'_> {
         if !has_memory && !look.effects.is_empty() {
             if look.is_steady {
                 watching = Some(watched(&filters));
+                // Covers move with the picture, or they would uncover something.
+                let mut under = self.under(track.range(clip.brightness), track.size());
+                if under.range == Range::Standard && !track.is_rgb() {
+                    // Those of a film are not of one kind yet.
+                    under.matrix = track.known_colors().0;
+                }
+                let whole = Area::whole(track.size());
+                filters.extend(hidden(&clip.covers, &under, &whole, self.shows));
                 filters.push(steadied(rate, pixels));
             }
             filters.extend(look.effects());
@@ -579,16 +590,25 @@ impl Changes<'_> {
             }));
             filters.push(FORGET_LIGHT_LEVELS.to_owned());
         }
+        let made = if is_tone_mapped {
+            Range::Standard
+        } else {
+            range
+        };
+        if !look.is_steady || is_watched_small {
+            let area = Area {
+                crop: shape.crop,
+                of: track.size(),
+            };
+            let under = self.under(made, shape.size());
+            filters.extend(hidden(&clip.covers, &under, &area, self.shows));
+        }
         if is_watched_small {
             filters.push(steadied(rate, pixels));
         }
         filters.extend(direction(clip.turn, clip.is_mirrored).map(turned));
         filters.extend(more);
-        let overlaid = self.overlaid(if is_tone_mapped {
-            Range::Standard
-        } else {
-            range
-        });
+        let overlaid = self.overlaid(made);
         if let Some(canvas) = canvas {
             filters.extend(self.own.iter().cloned());
             filters.extend(canvas.filters(shape.shown(clip.turn)));
@@ -602,10 +622,17 @@ impl Changes<'_> {
 
     /// The filters for what is laid over the picture, which is in `range`.
     fn overlaid(&self, range: Range) -> Option<String> {
+        let size = self
+            .canvas
+            .map_or_else(|| self.shape.shown(self.clip.turn), |canvas| canvas.size);
+        laid(&self.clip.overlays, &self.under(range, size), self.shows)
+    }
+
+    /// The picture that something goes on, which is in `range` and of `size`.
+    fn under(&self, range: Range, size: (u32, u32)) -> Under<'_> {
         let Self {
             track,
             clip,
-            shape,
             canvas,
             ..
         } = self;
@@ -622,13 +649,12 @@ impl Changes<'_> {
         } else {
             told
         };
-        let under = Under {
-            size: canvas.map_or_else(|| shape.shown(clip.turn), |canvas| canvas.size),
+        Under {
+            size,
             pixels: self.pixels(),
             matrix,
             range,
-        };
-        laid(&clip.overlays, &under, self.shows)
+        }
     }
 
     /// The clips of a film have to match, whatever they are.

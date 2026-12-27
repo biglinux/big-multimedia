@@ -8,6 +8,7 @@
 mod borders;
 mod card;
 mod command;
+mod cover;
 mod estimate;
 mod film;
 mod limit;
@@ -35,6 +36,7 @@ use big_media_data::i18n::{i18n, language_name};
 use serde::{Deserialize, Serialize};
 
 pub use card::{CardMaker, VideoCard, video_cards};
+pub use cover::{Cover, Place};
 pub use estimate::{Estimate, estimate_videos};
 pub use look::{Look, PictureEffect};
 pub use options::FfmpegOptions;
@@ -128,6 +130,8 @@ pub struct Clip {
     pub left_out: BTreeSet<u32>,
     /// How it is brought to the shape of a film.
     pub fill: Fill,
+    /// What is hidden in its picture.
+    pub covers: Vec<Cover>,
     /// Pictures over it once all else has changed, the last above the others.
     pub overlays: Vec<Overlay>,
 }
@@ -149,6 +153,7 @@ impl Clip {
             cuts: Vec::new(),
             left_out: BTreeSet::new(),
             fill: Fill::Whole,
+            covers: Vec::new(),
             overlays: Vec::new(),
         }
     }

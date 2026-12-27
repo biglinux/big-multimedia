@@ -432,6 +432,7 @@ impl VideoSource {
             if entry.clip.crop.is_some()
                 || entry.clip.is_mirrored
                 || entry.clip.look != Look::NONE
+                || !entry.clip.covers.is_empty()
                 || !entry.clip.overlays.is_empty()
             {
                 return Err(Error::new(i18n(
