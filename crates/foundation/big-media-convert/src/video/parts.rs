@@ -167,6 +167,11 @@ impl<'a> Shot<'a> {
         Ok(Self { run, ..self })
     }
 
+    /// What it shows of the clip, in order. Empty for all of it.
+    pub(super) fn parts(self) -> &'a [Cut] {
+        self.run.map_or_default(|run| run.parts)
+    }
+
     /// The parts to pick from the frames of the source, of which a photo has
     /// one alone.
     pub(super) fn picked(self) -> Option<Run<'a>> {

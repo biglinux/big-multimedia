@@ -15,9 +15,9 @@ use std::sync::Mutex;
 use big_media_convert::{
     Brightness, Cancel, Channels, Clip, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects,
     EncodedBy, Encoder, Error, FfmpegOptions, Fill, Film, Fitting, FrameRate, Look, Loss, Music,
-    NewPicture, News, Originals, Picture, PictureCodec, PictureEffect, PictureEncoding, Preset,
-    Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn, VideoEntry,
-    VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos, estimate_videos,
+    NewPicture, News, Originals, Overlay, Picture, PictureCodec, PictureEffect, PictureEncoding,
+    Preset, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn,
+    VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos, estimate_videos,
     remove_sources,
 };
 use serde_json::Value;
@@ -26,6 +26,8 @@ use serde_json::Value;
 mod joined;
 #[path = "video/music.rs"]
 mod music;
+#[path = "video/overlay.rs"]
+mod overlay;
 mod tools;
 
 use tools::ffmpeg;

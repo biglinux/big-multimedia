@@ -4,13 +4,15 @@ use big_media_data::i18n::i18n;
 
 use super::card::Card;
 use super::film::{Canvas, standard_colors};
-use super::parts::Run;
+use super::overlay::{Under, laid};
+use super::parts::{Run, Shot, Shown};
 use super::source::{PictureTrack, Range};
 use super::{
-    Clip, Crop, FrameRate, Look, PictureCodec, PictureEncoding, Quality, Turn, VideoEntry,
+    Clip, Crop, FrameRate, Look, Overlay, PictureCodec, PictureEncoding, Quality, Turn, VideoEntry,
     VideoOutput,
 };
 use crate::error::{Error, Result};
+use crate::media::Cut;
 
 /// Of the videos that do not say, most by far.
 pub(super) const USUAL_RATE: FrameRate = FrameRate {
@@ -326,19 +328,20 @@ impl Shape {
 
 impl<'a> Drawing<'a> {
     pub(super) fn new(
-        track: &PictureTrack,
-        clip: &Clip,
+        shot: Shot<'_>,
         output: &VideoOutput,
         attempt: &Attempt<'a>,
-        parts: Option<Run<'_>>,
         canvas: Option<&Canvas>,
     ) -> Result<Self> {
+        let Shown { clip, source, .. } = shot.shown;
+        let track = &source.picture;
         let encoding = &attempt.encoding;
         let shape = match canvas {
             Some(canvas) => Shape::on(canvas, track, clip)?,
             None => Shape::new(track, clip, encoding.fit)?,
         };
         clip.look.check()?;
+        clip.overlays.iter().try_for_each(Overlay::check)?;
         let own = own_rate(track);
         let rate = canvas.map(|canvas| canvas.rate).or(encoding.rate);
         let rate = rate.unwrap_or(own);
@@ -365,7 +368,8 @@ impl<'a> Drawing<'a> {
             clip,
             encoding,
             own: output.options.picture_filters(),
-            parts,
+            parts: shot.picked(),
+            shows: shot.parts(),
             shape,
             canvas,
         };
@@ -407,7 +411,10 @@ struct Changes<'a> {
     encoding: &'a PictureEncoding,
     /// The filters a person wrote.
     own: Vec<String>,
+    /// The parts to pick from its frames.
     parts: Option<Run<'a>>,
+    /// What it shows of the clip. Empty for all of it.
+    shows: &'a [Cut],
     shape: Shape,
     canvas: Option<&'a Canvas>,
 }
@@ -440,6 +447,7 @@ impl Changes<'_> {
             || turned == Some(None)
             || track.is_rgb()
             || clip.look != Look::NONE
+            || !clip.overlays.is_empty()
             || !self.own.is_empty()
             || more.is_some()
             || is_cropped && !card.crops()
@@ -576,11 +584,51 @@ impl Changes<'_> {
         }
         filters.extend(direction(clip.turn, clip.is_mirrored).map(turned));
         filters.extend(more);
-        filters.extend(self.own.iter().cloned());
+        let overlaid = self.overlaid(if is_tone_mapped {
+            Range::Standard
+        } else {
+            range
+        });
         if let Some(canvas) = canvas {
+            filters.extend(self.own.iter().cloned());
             filters.extend(canvas.filters(shape.shown(clip.turn)));
+            filters.extend(overlaid);
+        } else {
+            filters.extend(overlaid);
+            filters.extend(self.own.iter().cloned());
         }
         (watching, filters)
+    }
+
+    /// The filters for what is laid over the picture, which is in `range`.
+    fn overlaid(&self, range: Range) -> Option<String> {
+        let Self {
+            track,
+            clip,
+            shape,
+            canvas,
+            ..
+        } = self;
+        let (told, _) = track.known_colors();
+        let was_mapped = range != track.range(clip.brightness);
+        let matrix = if range != Range::Standard {
+            if is_told(&track.matrix) {
+                told
+            } else {
+                "bt2020nc"
+            }
+        } else if canvas.is_some() || was_mapped || track.is_rgb() {
+            "bt709"
+        } else {
+            told
+        };
+        let under = Under {
+            size: canvas.map_or_else(|| shape.shown(clip.turn), |canvas| canvas.size),
+            pixels: self.pixels(),
+            matrix,
+            range,
+        };
+        laid(&clip.overlays, &under, self.shows)
     }
 
     /// The clips of a film have to match, whatever they are.

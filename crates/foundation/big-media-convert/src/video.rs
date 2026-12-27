@@ -15,6 +15,7 @@ mod look;
 pub mod names;
 mod options;
 mod outlook;
+mod overlay;
 mod packets;
 mod parts;
 mod picture;
@@ -38,6 +39,7 @@ pub use estimate::{Estimate, estimate_videos};
 pub use look::{Look, PictureEffect};
 pub use options::FfmpegOptions;
 pub use outlook::{NewPicture, Outlook};
+pub use overlay::Overlay;
 pub use preset::{About, Preset, PresetAudio, PresetVideo, preset_text, renamed_preset};
 pub use queue::{ConvertedVideo, EncodedBy, convert_videos, remove_sources};
 pub use source::{SubtitleTrack, VideoSource};
@@ -126,6 +128,8 @@ pub struct Clip {
     pub left_out: BTreeSet<u32>,
     /// How it is brought to the shape of a film.
     pub fill: Fill,
+    /// Pictures over it once all else has changed, the last above the others.
+    pub overlays: Vec<Overlay>,
 }
 
 impl Clip {
@@ -145,6 +149,7 @@ impl Clip {
             cuts: Vec::new(),
             left_out: BTreeSet::new(),
             fill: Fill::Whole,
+            overlays: Vec::new(),
         }
     }
 

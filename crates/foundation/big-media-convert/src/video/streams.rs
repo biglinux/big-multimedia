@@ -429,7 +429,10 @@ impl VideoSource {
         format: VideoFormat,
     ) -> Result<BTreeSet<Loss>> {
         let Picture::Encoded(encoding) = picture else {
-            if entry.clip.crop.is_some() || entry.clip.is_mirrored || entry.clip.look != Look::NONE
+            if entry.clip.crop.is_some()
+                || entry.clip.is_mirrored
+                || entry.clip.look != Look::NONE
+                || !entry.clip.overlays.is_empty()
             {
                 return Err(Error::new(i18n(
                     "A picture that stays as it is can only be turned. Choose a picture format to change it.",

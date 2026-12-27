@@ -19,6 +19,7 @@ use serde_json::Value;
 
 use super::card::Card;
 use super::limit::Way;
+use super::overlay;
 use super::parts::{Copied, Piece, Run, Shot, Shown, chapters};
 use super::picture::{Attempt, Drawing, new_size};
 use super::sound::Changed;
@@ -355,6 +356,7 @@ impl Making<'_> {
             .prefix(&staging_prefix())
             .tempdir_in(self.wanted.parent().unwrap_or(Path::new("/")))?;
         self.entry.clip.look.place_table(folder.path())?;
+        overlay::place(&self.entry.clip.overlays, folder.path())?;
         Ok(Prepared {
             covers: self.attached_covers(folder.path())?,
             sounds: vec![None; self.streams.sounds.len()],
@@ -558,6 +560,7 @@ impl Making<'_> {
         let folder = path.parent().unwrap_or(path);
         std::fs::create_dir_all(folder)?;
         shot.shown.clip.look.place_table(folder)?;
+        overlay::place(&shot.shown.clip.overlays, folder)?;
         let shot = shot.with_key_frame(self.cancel)?;
         let lasts = shot.seconds();
         let mut done = self.watch(attempt, shot, folder, &(0.0..1.0))?;
@@ -607,17 +610,9 @@ impl Making<'_> {
     }
 
     fn drawing<'a>(&self, attempt: &Attempt<'a>, shot: Shot<'_>) -> Result<Drawing<'a>> {
-        let Shown { clip, source, .. } = shot.shown;
         let film = self.entry.film.as_ref();
         let canvas = film.map(|film| film.canvas(attempt.encoding.fit, shot));
-        Drawing::new(
-            &source.picture,
-            clip,
-            &self.entry.output,
-            attempt,
-            shot.picked(),
-            canvas.as_ref(),
-        )
+        Drawing::new(shot, &self.entry.output, attempt, canvas.as_ref())
     }
 
     /// Open what `drawing` is made from.

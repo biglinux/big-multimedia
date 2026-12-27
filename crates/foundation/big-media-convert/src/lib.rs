@@ -41,10 +41,10 @@ pub use peaks::{Peaks, peaks, peaks_within};
 pub use process::Cancel;
 pub use video::{
     About, Brightness, CardMaker, Clip, ConvertedVideo, Crop, EncodedBy, Encoder, Estimate,
-    FfmpegOptions, Fill, Film, Fitting, FrameRate, Look, Loss, Music, NewPicture, Outlook, Picture,
-    PictureCodec, PictureEffect, PictureEncoding, Preset, PresetAudio, PresetVideo, Quality,
-    SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, SubtitleTrack, Subtitles, Turn, VideoCard,
-    VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos, estimate_videos,
-    names, preset_text, remove_sources, renamed_preset, video_cards,
+    FfmpegOptions, Fill, Film, Fitting, FrameRate, Look, Loss, Music, NewPicture, Outlook, Overlay,
+    Picture, PictureCodec, PictureEffect, PictureEncoding, Preset, PresetAudio, PresetVideo,
+    Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, SubtitleTrack, Subtitles, Turn,
+    VideoCard, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos,
+    estimate_videos, names, preset_text, remove_sources, renamed_preset, video_cards,
 };
 pub use video_cut::{Ends, LeftOut, Obstacle, VideoCut, plan_video_cut};

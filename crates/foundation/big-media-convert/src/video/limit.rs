@@ -181,6 +181,7 @@ impl VideoSource {
             && entry.clip.turn == Turn::None
             && !entry.clip.is_mirrored
             && entry.clip.look == Look::NONE
+            && entry.clip.overlays.is_empty()
             && entry.clip.cuts.is_empty()
     }
 }
