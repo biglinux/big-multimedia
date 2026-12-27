@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 08:54-0300\n"
+"POT-Creation-Date: 2026-12-27 09:37-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -49,6 +49,7 @@ msgstr ""
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr ""
@@ -135,6 +136,7 @@ msgstr ""
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Main menu"
 msgstr ""
 
@@ -458,6 +460,7 @@ msgstr ""
 #: crates/big-video-converter/src/pages/presets.rs
 #: crates/big-video-converter/src/shut_down.rs
 #: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/editor/starting.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -1051,6 +1054,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-converter/src/pages/presets.rs
+#: crates/big-video-player/src/video/ui/editor/starting.rs
 msgid "Delete"
 msgstr ""
 
@@ -3115,6 +3119,10 @@ msgid "Drag them here or choose the files. Whole folders work too."
 msgstr ""
 
 #: crates/big-video-converter/src/layout.rs
+msgid "Make a Video of Photos and Recordings"
+msgstr ""
+
+#: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Add a Folder…"
 msgstr ""
@@ -4676,11 +4684,6 @@ msgstr ""
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
-msgid "The list holds up to {count} videos. The others were left out."
-msgstr ""
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
 msgid "Only the first {count} files of the folder were looked at."
 msgstr ""
 
@@ -4720,6 +4723,7 @@ msgid "The conversion stopped before the end"
 msgstr ""
 
 #: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Continue"
 msgstr ""
 
@@ -4854,6 +4858,11 @@ msgid "{count} video: {before}"
 msgid_plural "{count} videos: {before}"
 msgstr[0] ""
 msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "The list holds up to {count} videos. The others were left out."
+msgstr ""
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -5239,6 +5248,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/clips.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Add Photos and Videos"
 msgstr ""
 
@@ -5270,11 +5280,13 @@ msgid "Leave the Tool"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Edit Video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Reading the files added…"
 msgstr ""
 
@@ -5426,6 +5438,10 @@ msgid "The new picture has {size} pixels"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+msgid "Your Edits"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/layout.rs
 msgid "Finish and Return to the List"
 msgstr ""
 
@@ -5569,6 +5585,75 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "In seconds; less than 0 makes it earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Make a Video of Your Photos and Recordings"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Your original files do not change."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Show All"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Starting another keeps these. Your original files do not change."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Start Another"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Delete This Edit…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#, rust-format
+msgid "{name} is missing"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#, rust-format
+msgid "Changed today, {length}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#, rust-format
+msgid "Changed yesterday, {length}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#, rust-format
+msgid "Changed on {date}, {length}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "%B %-d"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "%B %-d, %Y"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+msgid ""
+"Connect the drive or card they are on, or put them back where they were."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+msgid "Some Files Are Missing"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+msgid "Delete This Edit?"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+msgid "Your photos and videos stay where they are."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs

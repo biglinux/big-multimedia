@@ -29,7 +29,7 @@ pub(crate) mod path_as_text {
 }
 
 /// A video still to convert.
-#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Left {
     /// The file it begins with.
     #[serde(with = "path_as_text")]
@@ -42,16 +42,19 @@ pub struct Left {
     pub own: OwnChoices,
     /// It is encoded though it already is as wanted.
     pub is_forced: bool,
+    /// Names it among the edits kept.
+    pub kept: Option<u64>,
 }
 
 impl Left {
-    fn of(state: &EntryState) -> Self {
+    pub(crate) fn of(state: &EntryState) -> Self {
         Self {
             path: state.path.clone(),
             edits: state.edits.clone(),
             joined: state.joined.clone(),
             own: state.own.clone(),
             is_forced: state.is_forced,
+            kept: state.kept,
         }
     }
 }
@@ -88,14 +91,19 @@ impl Rest {
     }
 }
 
+/// The file `name` of what the converter keeps from one day to the next.
+pub(crate) fn state_file(name: &str) -> Option<SettingsFile> {
+    let folder = big_os_kit::settings::state_home_checked()?;
+    let path = folder.join("big-video-converter").join(name);
+    Some(SettingsFile::open(path))
+}
+
 /// The file with it.
 pub struct Unfinished(Option<SettingsFile>);
 
 impl Unfinished {
     pub fn open() -> Self {
-        let folder = big_os_kit::settings::state_home_checked();
-        let file = folder.map(|folder| folder.join("big-video-converter/unfinished.json"));
-        Self(file.map(SettingsFile::open))
+        Self(state_file("unfinished.json"))
     }
 
     /// What the last conversion left, if anything.

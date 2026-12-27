@@ -7,6 +7,9 @@ use big_media_engines::url::path_text;
 use big_media_runtime::media::thumbnail::load_texture;
 use gtk::{gdk, gio, glib};
 
+use crate::edits::Edits;
+use crate::one_video::still;
+
 /// The longer side of a thumbnail, in pixels.
 const LONGEST: u16 = 256;
 
@@ -23,6 +26,18 @@ pub fn still_of(
     let still = still.map_err(|error| error.to_string())?;
     let bytes = glib::Bytes::from_owned(still);
     gdk::Texture::from_bytes(&bytes).map_err(|error| error.to_string())
+}
+
+/// A picture of the file at `path` as `edits` leave it.
+pub async fn edited_still(path: PathBuf, edits: &Edits) -> Option<gdk::Paintable> {
+    let read = move || {
+        let cancel = Cancel::default();
+        let source = VideoSource::open(&path, &cancel).ok()?;
+        let texture = still_of(&source, LONGEST, &cancel).ok()?;
+        Some((texture, source.size()))
+    };
+    let (texture, size) = gio::spawn_blocking(read).await.ok().flatten()?;
+    still(&texture, size, edits.crop, (edits.turn, edits.is_mirrored))
 }
 
 /// The thumbnail of the file at `path`, kept on the disk where that can be.

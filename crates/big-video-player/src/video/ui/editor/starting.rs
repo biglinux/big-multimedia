@@ -1,0 +1,137 @@
+//! The editor's part before and between videos: the edits kept, going on with
+//! one of them and beginning another.
+
+use std::path::{Path, PathBuf};
+
+use adw::prelude::*;
+use big_converter_ui::tell;
+use big_relm4_components::feedback::confirm::confirm_destructive;
+use big_video_converter::{Begun, StartRequest};
+use gtk::{gio, glib};
+
+use super::start_page::missing;
+use super::{Editor, Input};
+use crate::i18n::i18n;
+
+impl Editor {
+    pub(super) fn leave_or_begin(&mut self, message: Input) {
+        match message {
+            Input::Start(request) => self.offer(*request),
+            Input::GoOn(id) => self.go_on(id),
+            Input::Begin(id) => {
+                if let Some(starting) = &self.starting {
+                    (starting.begin)(Begun::Kept(id));
+                }
+            }
+            Input::Forget(id) => self.ask_to_forget(id),
+            Input::Forgotten(id) => {
+                if let Some(starting) = &mut self.starting {
+                    (starting.forget)(id);
+                    starting.kept.retain(|kept| kept.id != id);
+                    self.start_page.remove(id);
+                }
+            }
+            Input::GoHome => {
+                let input = self.input.clone();
+                glib::timeout_add_local_once(self.rows_wait(), move || {
+                    let _ = input.send(Input::Home);
+                });
+            }
+            _ => self.go_home(),
+        }
+    }
+
+    /// Offer the edits kept, once the list has all of the video that is open.
+    fn offer(&mut self, request: StartRequest) {
+        self.closing.cancel();
+        if self.request.is_some() {
+            self.go_home();
+            return;
+        }
+        let input = self.input.clone();
+        request
+            .over
+            .connect_cancelled_local(move |_| _ = input.send(Input::Over));
+        self.show_start(true);
+        if self.adding.is_none() {
+            self.start_page.show(&request.kept);
+        }
+        self.starting = Some(request);
+    }
+
+    /// Leave the video. The list asks for the edits kept to be offered.
+    fn go_home(&mut self) {
+        self.finish_changes();
+        if let Some(request) = self.request.take() {
+            self.films_over();
+            if let Some(mpv) = self.mpv() {
+                mpv.stop();
+            }
+            (request.home)();
+        }
+    }
+
+    pub(super) fn show_start(&self, is_starting: bool) {
+        self.start_page.root.set_visible(is_starting);
+        self.parts.column.set_visible(!is_starting);
+    }
+
+    /// Go on with the kept edit `id`, or tell which files it lacks.
+    fn go_on(&self, id: u64) {
+        let kept = self.starting.iter().flat_map(|starting| &starting.kept);
+        let Some(kept) = kept.into_iter().find(|kept| kept.id == id) else {
+            return;
+        };
+        let files: Vec<PathBuf> = kept.files().map(Path::to_owned).collect();
+        let (input, root) = (self.input.clone(), self.root.downgrade());
+        glib::spawn_future_local(async move {
+            // They may be on a drive that takes its time.
+            let missing = gio::spawn_blocking(move || missing(&files)).await;
+            let missing = missing.unwrap_or_default();
+            if missing.is_empty() {
+                let _ = input.send(Input::Begin(id));
+            } else if let Some(root) = root.upgrade() {
+                let told = i18n(
+                    "Connect the drive or card they are on, or put them back where they were.",
+                );
+                let told = format!("{}\n\n{told}", missing.join("\n"));
+                tell(&root, &i18n("Some Files Are Missing"), &told);
+            }
+        });
+    }
+
+    fn ask_to_forget(&self, id: u64) {
+        let input = self.input.clone();
+        confirm_destructive(
+            Some(&self.root),
+            &i18n("Delete This Edit?"),
+            &i18n("Your photos and videos stay where they are."),
+            &i18n("Delete"),
+            &i18n("Cancel"),
+            move |is_sure| {
+                if is_sure {
+                    let _ = input.send(Input::Forgotten(id));
+                }
+            },
+        );
+    }
+
+    /// Begin a video with the files named by `ids`, which were read. The list
+    /// gives it back to be changed.
+    pub(super) fn begin_video(&mut self, ids: &[u64]) {
+        let Some(starting) = &self.starting else {
+            return;
+        };
+        self.film.add(ids, &mut self.marking.marks);
+        let begun = if ids.is_empty() {
+            None
+        } else {
+            self.film.edited(&self.marking.marks)
+        };
+        match begun {
+            Some(video) => (starting.begin)(Begun::New(Box::new(video))),
+            None => self.start_page.show(&starting.kept),
+        }
+        self.films_over();
+    }
+}

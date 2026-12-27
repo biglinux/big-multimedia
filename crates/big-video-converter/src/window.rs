@@ -37,8 +37,9 @@ use crate::app::{ABOUT, SHOW_ACTION};
 use crate::choices::{Choices, OPTIONS, PRESET};
 use crate::conversion_details;
 use crate::done::Done;
-use crate::edits::{EditRequest, Edited, Editor, Edits};
+use crate::edits::{Begun, EditRequest, Edited, Editor, Edits, StartRequest};
 use crate::estimates::{Estimates, Lacking, Sum, lacking, needed};
+use crate::kept::KeptEdits;
 use crate::layout::{Parts, SAVE_TO, SHUT_DOWN, add_actions, build};
 use crate::names;
 use crate::one_video;
@@ -79,6 +80,12 @@ pub enum Input {
     Edit(PathBuf, Box<Edits>, f64),
     /// The editor changed the entry with this id.
     Edited(u64, Box<Edited>),
+    /// Offer the edits kept in the editor.
+    Start,
+    /// The person chose there what to edit.
+    Begin(Begun),
+    /// The person deleted the kept edit with this id.
+    Forget(u64),
     /// The editor is gone.
     EditorClosed,
     /// The entry with this id, and what to do with it.
@@ -230,12 +237,14 @@ pub struct Window {
     is_removing: bool,
     shuts_down: bool,
     unfinished: Unfinished,
+    kept: KeptEdits,
     /// The notice over the queue tells of the rest of an earlier conversion.
     is_resumed: bool,
     refusals: Refusals,
     editor: Editor,
-    /// The video in the editor, which closes once this is cancelled.
-    editing: Option<(QueueEntry, gio::Cancellable)>,
+    /// The video in the editor, none while it offers those kept. It closes once
+    /// this is cancelled.
+    editing: Option<(Option<QueueEntry>, gio::Cancellable)>,
     closes_when_done: bool,
     /// Open details, and the entry they are of.
     details: Option<(QueueEntry, Details)>,
@@ -350,6 +359,7 @@ impl Component for Window {
             is_removing: false,
             shuts_down: false,
             unfinished: Unfinished::open(),
+            kept: KeptEdits::open(),
             is_resumed: false,
             refusals: Refusals::default(),
             editor,
@@ -398,11 +408,20 @@ impl Component for Window {
                 self.add(found, Some(&edits));
             }
             Input::Edit(path, edits, position) => self.edit_from_outside(path, &edits, position),
+            Input::Start => self.start(),
+            Input::Forget(id) => {
+                self.kept.forget(id);
+                let named = |entry: &QueueEntry| entry.state().kept == Some(id);
+                if let Some(entry) = self.queue.iter().find(named) {
+                    entry.update(|state| state.kept = None);
+                }
+            }
             Input::EditorClosed => self.editor_closed(),
             Input::Edited(id, changed) => {
                 let entry = self.queue.find(id);
                 if let Some(entry) = entry.filter(|entry| entry.state().work.is_none()) {
                     self.queue.change(&entry, *changed, &self.choices);
+                    self.keep_edit(&entry);
                     self.queue_changed();
                 }
             }
@@ -430,6 +449,7 @@ impl Component for Window {
             Input::ListPlaces => sender.spawn_oneshot_command(|| Heard::Drives(drives())),
             // What converts was decided when it began.
             Input::Move(..)
+            | Input::Begin(_)
             | Input::ChooseFor(..)
             | Input::ShareChoices(_)
             | Input::Estimate
@@ -444,6 +464,7 @@ impl Component for Window {
             | Input::Reset
                 if self.batch.is_some() => {}
             Input::Move(entry, target) => self.queue.move_to(&entry, &target),
+            Input::Begin(begun) => self.begin(begun),
             Input::Estimate => {
                 self.estimate(&sender);
                 self.measure_room(&sender);
@@ -688,8 +709,7 @@ impl Window {
             self.queue_changed();
         }
         let warning = if !has_room {
-            let most = i18n("The list holds up to {count} videos. The others were left out.");
-            most.replace("{count}", &MOST_FILES.to_string())
+            too_many()
         } else if found.is_cut {
             let most = i18n("Only the first {count} files of the folder were looked at.");
             most.replace("{count}", &SCAN_LIMIT.to_string())
@@ -855,7 +875,8 @@ impl Window {
         if self.root.is_visible() || self.batch.is_some() {
             return;
         }
-        if edited.is_some_and(|(entry, _)| entry.state().is_edited()) {
+        let entry = edited.and_then(|(entry, _)| entry);
+        if entry.is_some_and(|entry| entry.state().is_edited()) {
             self.root.present();
         } else {
             self.close();
@@ -868,19 +889,87 @@ impl Window {
             return;
         };
         let over = gio::Cancellable::new();
-        let (input, id) = (self.input.clone(), entry.id());
-        let closed = input.clone();
+        let id = entry.id();
+        let [input, home, closed] = std::array::from_fn(|_| self.input.clone());
         let request = EditRequest {
             video: entry.state().changes(),
             position,
             changed: Box::new(move |changed| {
                 let _ = input.send(Input::Edited(id, Box::new(changed)));
             }),
+            home: Box::new(move || _ = home.send(Input::Start)),
             closed: Box::new(move || _ = closed.send(Input::EditorClosed)),
             over: over.clone(),
         };
-        self.editing = Some((entry, over));
-        (self.editor)(&app, request);
+        self.editing = Some((Some(entry), over));
+        (self.editor.edit)(&app, request);
+    }
+
+    /// Offer the edits kept in the editor.
+    fn start(&mut self) {
+        let app = self.root.application();
+        let Some(app) = app.filter(|_| self.batch.is_none()) else {
+            // The list tells why it does not open.
+            self.root.present();
+            return;
+        };
+        let over = gio::Cancellable::new();
+        let [begun, forgotten, closed] = std::array::from_fn(|_| self.input.clone());
+        let request = StartRequest {
+            kept: self.kept.list(),
+            begin: Box::new(move |begin| _ = begun.send(Input::Begin(begin))),
+            forget: Box::new(move |id| _ = forgotten.send(Input::Forget(id))),
+            closed: Box::new(move || _ = closed.send(Input::EditorClosed)),
+            over: over.clone(),
+        };
+        self.editing = Some((None, over));
+        (self.editor.start)(&app, request);
+    }
+
+    /// Edit what the person chose, which joins the list.
+    fn begin(&mut self, begun: Begun) {
+        let entry = match begun {
+            Begun::Kept(id) => self.kept_entry(id),
+            Begun::New(edited) => {
+                let entry = self.queue.begin(*edited, &self.choices);
+                if let Some(entry) = &entry {
+                    self.keep_edit(entry);
+                }
+                entry
+            }
+        };
+        if self.is_resumed {
+            self.show_queue();
+        } else {
+            self.queue_changed();
+        }
+        if let Some(entry) = entry {
+            self.edit(entry, 0.0);
+        } else {
+            self.root.present();
+            self.say(Kind::Warn, &too_many(), None, &[]);
+            self.start();
+        }
+    }
+
+    /// The entry that goes on with the kept edit `id`.
+    fn kept_entry(&mut self, id: u64) -> Option<QueueEntry> {
+        let known = (self.queue.iter()).find(|entry| entry.state().kept == Some(id));
+        if known.is_some() {
+            return known;
+        }
+        let kept = self.kept.list();
+        let kept = kept.into_iter().find(|kept| kept.id == id)?;
+        let added = self.queue.resume(vec![kept.video]);
+        let entry = self.queue.find(added.first()?.0);
+        self.inspection.add(added);
+        entry
+    }
+
+    /// Keep what `entry` is now for a person to go on with another day.
+    fn keep_edit(&mut self, entry: &QueueEntry) {
+        let kept = self.kept.keep(&entry.state());
+        entry.update(|state| state.kept = kept);
     }
 
     /// The list takes no more changes from the editor.
@@ -891,7 +980,7 @@ impl Window {
     }
 
     fn stop_editing_of(&mut self, entry: &QueueEntry) {
-        if matches!(&self.editing, Some((edited, _)) if edited == entry) {
+        if matches!(&self.editing, Some((Some(edited), _)) if edited == entry) {
             self.stop_editing();
         }
     }
@@ -1496,6 +1585,7 @@ impl Window {
         for name in [
             "add-files",
             "add-folder",
+            "make-video",
             "reset-settings",
             actions::SPLIT,
             actions::SAVE_ELSEWHERE,
@@ -1663,6 +1753,12 @@ impl Window {
     }
 }
 
+/// What a list with no room left says.
+fn too_many() -> String {
+    i18n("The list holds up to {count} videos. The others were left out.")
+        .replace("{count}", &MOST_FILES.to_string())
+}
+
 /// `entries` that begin now, by the seconds encoding them is expected to take or,
 /// where that is not known of all, by how long they last.
 fn pace_of(entries: &[QueueEntry]) -> Pace {
@@ -1736,10 +1832,14 @@ mod tests {
     use crate::controls::Change;
     use crate::joined::{Joined, JoinedClip, Shape};
 
-    fn no_editor(_: &gtk::Application, _: EditRequest) {}
+    /// Keeps what is asked of it.
+    const EDITOR: Editor = Editor {
+        edit: |_, request| REQUESTED.set(Some(request)),
+        start: |_, request| STARTED.set(Some(request)),
+    };
 
     fn open_window() -> Controller<Window> {
-        window_with(no_editor)
+        window_with(EDITOR)
     }
 
     /// A window whose videos the processor encodes. The tests of a session
@@ -2078,7 +2178,7 @@ mod tests {
         wait(&window, "saving", |_| {
             saved().contains(&format!("\"{PRESET}\": \"{}\"", own.id))
         });
-        let next = Window::builder().launch(no_editor).detach();
+        let next = Window::builder().launch(EDITOR).detach();
         assert_eq!(used(&next.model()), Some(own.id.clone()));
         std::fs::remove_file(own.file.expect("its file")).expect("removed");
         let mode = Change::new(|choices| choices.set_mode(Mode::Universal));
@@ -2274,6 +2374,7 @@ mod tests {
 
     thread_local! {
         static REQUESTED: RefCell<Option<EditRequest>> = const { RefCell::new(None) };
+        static STARTED: RefCell<Option<StartRequest>> = const { RefCell::new(None) };
     }
 
     fn application() -> adw::Application {
@@ -2303,7 +2404,7 @@ mod tests {
             requested(window)
         };
         let off_screen = || {
-            let window = window_off_screen(|_, request| REQUESTED.set(Some(request)));
+            let window = window_off_screen(EDITOR);
             window.widget().set_application(Some(&app));
             WidgetExt::realize(window.widget());
             window
@@ -2335,7 +2436,7 @@ mod tests {
         let folder = tempfile::tempdir().expect("folder");
         let old = folder.path().join("old.avi");
         video(&old, "mpeg4", 1);
-        let window = window_with(|_, request| REQUESTED.set(Some(request)));
+        let window = window_with(EDITOR);
         let app = application();
         window.widget().set_application(Some(&app));
         open(&window, &[&old], 1);
@@ -2353,7 +2454,7 @@ mod tests {
         wait(&window, "change", |_| entry.state().edits.is_some());
         assert_eq!(entry.state().changes().edits, changed.edits);
         assert_eq!(entry.state().own.turn, None);
-        let next = Window::builder().launch(no_editor).detach();
+        let next = Window::builder().launch(EDITOR).detach();
         let again = next.model().queue.iter().next().expect("entry");
         assert_eq!(again.state().changes().edits, changed.edits);
 
@@ -2375,7 +2476,7 @@ mod tests {
         for path in [&old, &other] {
             video(path, "mpeg4", 1);
         }
-        let window = window_with(|_, request| REQUESTED.set(Some(request)));
+        let window = window_with(EDITOR);
         let app = application();
         window.widget().set_application(Some(&app));
         open(&window, &[&old], 1);
@@ -2402,7 +2503,7 @@ mod tests {
         wait(&window, "change", |_| entry.state().is_edited());
         assert_eq!(entry.state().title(), "old.avi and 1 more");
         assert_eq!(entry.state().seconds(), Some(2.0));
-        let next = Window::builder().launch(no_editor).detach();
+        let next = Window::builder().launch(EDITOR).detach();
         wait(&next, "inspection", |window| !window.queue.is_pending());
         let again = next.model().queue.iter().next().expect("entry");
         assert_eq!(again.state().changes().joined, Some(joined));
@@ -2431,7 +2532,7 @@ mod tests {
             .status()
             .expect("ffmpeg");
         assert!(made.success());
-        let window = window_with(|_, request| REQUESTED.set(Some(request)));
+        let window = window_with(EDITOR);
         let app = application();
         window.widget().set_application(Some(&app));
         open(&window, &[&old], 1);
@@ -2461,6 +2562,69 @@ mod tests {
         });
     }
 
+    /// What was edited one day is there on another, in the list or not, until
+    /// the person deletes it.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn an_edit_is_there_to_go_on_with() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [old, other] = ["old.avi", "other.avi"].map(|name| folder.path().join(name));
+        for path in [&old, &other] {
+            video(path, "mpeg4", 1);
+        }
+        let app = application();
+        let started = |window: &Controller<Window>| {
+            window.widget().set_application(Some(&app));
+            window.emit(Input::Start);
+            wait(window, "start", |_| STARTED.with_borrow(Option::is_some));
+            STARTED.take().expect("the start page")
+        };
+        let window = window_with(EDITOR);
+        let start = started(&window);
+        assert_eq!(start.kept, []);
+        let sources = [&old, &other]
+            .map(|path| Arc::new(VideoSource::open(path, &Cancel::default()).expect("a source")));
+        let made = Edited {
+            path: old,
+            edits: Edits::NONE,
+            joined: Some(Joined {
+                shape: Shape::Wide,
+                fill: Fill::Whole,
+                then: vec![JoinedClip {
+                    path: other,
+                    edits: Edits::NONE,
+                    fill: Fill::Whole,
+                }],
+            }),
+            sources: sources.to_vec(),
+        };
+        (start.begin)(Begun::New(Box::new(made.clone())));
+        let request = requested(&window);
+        assert!(request.video.is_same(&made));
+        let mut turned = made;
+        turned.edits.turn_by_quarter(true);
+        (request.changed)(turned.clone());
+        (request.home)();
+        let kept = started(&window).kept;
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].title(), "old.avi and 1 more");
+        assert_eq!(kept[0].seconds, Some(2.0));
+
+        window.emit(Input::Clear);
+        let next = window_with(EDITOR);
+        let start = started(&next);
+        assert_eq!(start.kept, kept);
+        for _ in 0..2 {
+            (start.begin)(Begun::Kept(kept[0].id));
+            assert!(requested(&next).video.is_same(&turned));
+        }
+        assert_eq!(next.model().queue.len(), 1);
+        (start.forget)(kept[0].id);
+        assert_eq!(started(&next).kept, []);
+        let entry = next.model().queue.iter().next().expect("entry");
+        assert!(entry.state().is_edited(), "the list still has it");
+    }
+
     /// A window that opens while the conversion runs sees what one after it was
     /// killed would.
     #[test]
@@ -2484,7 +2648,7 @@ mod tests {
             rest.is_some_and(|rest| (rest.ready, rest.left.len()) == (1, 1))
         });
 
-        let next = Window::builder().launch(no_editor).detach();
+        let next = Window::builder().launch(EDITOR).detach();
         wait(&next, "inspection", |window| !window.queue.is_pending());
         let left: Vec<_> = next.model().queue.iter().collect();
         assert_eq!(left.len(), 1);

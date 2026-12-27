@@ -363,7 +363,8 @@ impl Film {
         });
     }
 
-    /// Put the clips named by `ids`, which were read, after the others.
+    /// Put the clips named by `ids`, which were read, after the others. The
+    /// first ones are no step to go back.
     pub(super) fn add(&mut self, ids: &[u64], out: &mut Marks) {
         let clips = ids.iter().filter_map(|id| {
             let clip = self.clips.iter().position(|clip| clip.id == *id)?;
@@ -374,6 +375,10 @@ impl Film {
             })
         });
         let places: Vec<_> = clips.collect();
+        if self.len() == 0 {
+            self.now.places = places;
+            return;
+        }
         // The others come to the shape the video has already.
         let shape = self.size(0, out).map_or(Shape::Wide, Shape::of);
         self.arrange(out, |now| {

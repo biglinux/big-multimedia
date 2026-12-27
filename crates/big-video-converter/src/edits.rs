@@ -11,9 +11,16 @@ use gtk::gio;
 use serde::{Deserialize, Serialize};
 
 use crate::joined::Joined;
+use crate::kept::KeptEdit;
 
-/// Changes a video of the list in a window of its own, one at a time.
-pub type Editor = fn(&gtk::Application, EditRequest);
+/// The window in which a person edits, one video at a time.
+#[derive(Clone, Copy, Debug)]
+pub struct Editor {
+    /// Change a video of the list.
+    pub edit: fn(&gtk::Application, EditRequest),
+    /// Offer the edits kept to go on with, and begin others.
+    pub start: fn(&gtk::Application, StartRequest),
+}
 
 /// A video of the list to change.
 pub struct EditRequest {
@@ -23,6 +30,8 @@ pub struct EditRequest {
     pub position: f64,
     /// Takes all of it again after each change.
     pub changed: Box<dyn Fn(Edited)>,
+    /// The person leaves it for the edits kept, which are asked for.
+    pub home: Box<dyn Fn()>,
     /// Told once the editor is gone.
     pub closed: Box<dyn Fn()>,
     /// Cancelled when the list takes no more changes to it.
@@ -38,6 +47,38 @@ impl fmt::Debug for EditRequest {
     }
 }
 
+/// The edits kept, for a person to go on with one or begin another.
+pub struct StartRequest {
+    /// The one changed last comes first.
+    pub kept: Vec<KeptEdit>,
+    /// Takes what the person chose, and has the editor change it.
+    pub begin: Box<dyn Fn(Begun)>,
+    /// Takes the [`KeptEdit::id`] of one the person deleted.
+    pub forget: Box<dyn Fn(u64)>,
+    /// Told once the editor is gone.
+    pub closed: Box<dyn Fn()>,
+    /// Cancelled when the list takes no video.
+    pub over: gio::Cancellable,
+}
+
+impl fmt::Debug for StartRequest {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("StartRequest")
+            .field("kept", &self.kept)
+            .finish_non_exhaustive()
+    }
+}
+
+/// What a person edits next.
+#[derive(Debug)]
+pub enum Begun {
+    /// The edit with this [`KeptEdit::id`].
+    Kept(u64),
+    /// A video put together just now.
+    New(Box<Edited>),
+}
+
 /// A video of the list with all that is changed in it.
 #[derive(Debug, Clone)]
 pub struct Edited {
@@ -50,6 +91,14 @@ pub struct Edited {
     /// What its files hold, in order. The list has none before it read them, and
     /// keeps what it knows when it is given none.
     pub sources: Vec<Arc<VideoSource>>,
+}
+
+impl Edited {
+    /// Whether `other` is the same video, whatever is known of its files.
+    #[must_use]
+    pub fn is_same(&self, other: &Self) -> bool {
+        self.path == other.path && self.edits == other.edits && self.joined == other.joined
+    }
 }
 
 /// The name of the file at `path`, with which a video begins, and how many

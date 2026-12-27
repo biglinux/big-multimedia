@@ -97,6 +97,15 @@ pub fn edit(app: &gtk::Application, editor: Editor, path: PathBuf, edits: Edits,
     let _ = input.send(Input::Edit(path, Box::new(edits), position));
 }
 
+/// Offer in `editor` the edits kept to go on with, and begin another there. The
+/// list stays off screen.
+pub fn start(app: &gtk::Application, editor: Editor) {
+    let (window, input) = only_window(app, editor);
+    // One that never was on screen can then close like the others.
+    WidgetExt::realize(&window);
+    let _ = input.send(Input::Start);
+}
+
 fn present(app: &gtk::Application, editor: Editor) -> relm4::Sender<Input> {
     let (window, input) = only_window(app, editor);
     window.present();
@@ -156,9 +165,13 @@ mod tests {
         app.register(gio::Cancellable::NONE).expect("a session bus");
         let other = gtk::Window::builder().application(&app).build();
 
-        open(app.upcast_ref(), |_, _| {}, &[]);
+        let editor = Editor {
+            edit: |_, _| {},
+            start: |_, _| {},
+        };
+        open(app.upcast_ref(), editor, &[]);
         let window = OPEN.with(OnlyWindow::get).expect("an open window").0;
-        open(app.upcast_ref(), |_, _| {}, &[]);
+        open(app.upcast_ref(), editor, &[]);
         assert_eq!(app.windows().len(), 2, "one converter beside the other");
         let widgets: Vec<_> = std::iter::once(window.clone().upcast())
             .chain(descendants(&window))

@@ -73,7 +73,11 @@ mod imp {
                 .first()
                 .is_some_and(|program| big_video_converter::is_named(program))
             {
-                big_video_converter::open(app.upcast_ref(), crate::video::ui::editor::open, &files);
+                big_video_converter::open(
+                    app.upcast_ref(),
+                    crate::video::ui::editor::EDITOR,
+                    &files,
+                );
             } else {
                 open_in_player(app.upcast_ref(), &files);
             }

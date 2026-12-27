@@ -64,6 +64,8 @@ pub struct EntryState {
     pub looks_for_borders: Cell<bool>,
     /// A picture that already is as wanted is encoded too.
     pub is_forced: bool,
+    /// Names it among the edits kept.
+    pub kept: Option<u64>,
     /// What its files hold, in order; none until they were read.
     sources: Vec<Arc<VideoSource>>,
     /// What the choices make of it.
@@ -188,6 +190,15 @@ impl EntryState {
         } else {
             self.source()?.seconds()
         }
+    }
+
+    /// How long the new video is, as far as that is known.
+    #[must_use]
+    pub fn lasts(&self) -> Option<f64> {
+        let outlook = self.outlook.as_ref();
+        outlook
+            .and_then(|outlook| outlook.seconds)
+            .or_else(|| self.source()?.seconds())
     }
 
     /// Its files, in order.
@@ -489,10 +500,32 @@ impl Queue {
         (self.extend(added), has_room)
     }
 
-    /// Put `left`, which a conversion did not come to, in a queue with nothing
-    /// in it. Gives what to inspect.
+    /// Put `edited`, a video that was put together outside, at the end; one
+    /// with nothing changed only where it is not here yet. Gives its entry, or
+    /// nothing where there is no room.
+    pub fn begin(&mut self, edited: Edited, choices: &Choices) -> Option<QueueEntry> {
+        let is_known = |entry: &QueueEntry| {
+            let state = entry.state();
+            state.outcome.is_none() && state.changes().is_same(&edited)
+        };
+        if let Some(entry) = self.iter().find(is_known) {
+            return Some(entry);
+        }
+        if self.len() >= MOST_FILES {
+            return None;
+        }
+        self.next_id += 1;
+        let entry = QueueEntry::new(self.next_id, edited.path.clone(), None);
+        self.entries.append(&entry);
+        self.change(&entry, edited, choices);
+        Some(entry)
+    }
+
+    /// Put `left`, of an earlier day, at the end, as far as there is room. Gives
+    /// what to inspect.
     pub fn resume(&mut self, left: Vec<Left>) -> Vec<ToRead> {
-        let entries = left.into_iter().take(MOST_FILES).map(|left| {
+        let room = MOST_FILES - self.len();
+        let entries = left.into_iter().take(room).map(|left| {
             self.next_id += 1;
             if left.joined.is_none() {
                 self.files.insert(left.path.clone());
@@ -502,6 +535,7 @@ impl Queue {
                 state.joined = left.joined;
                 state.own = left.own;
                 state.is_forced = left.is_forced;
+                state.kept = left.kept;
             });
             entry
         });

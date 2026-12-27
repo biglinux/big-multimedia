@@ -123,6 +123,7 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
         welcome,
         simple("add-files", || Input::ChooseVideos),
         simple("add-folder", || Input::ChooseSourceFolder),
+        simple("make-video", || Input::Start),
         simple("choose-folder", || Input::ChooseFolder),
         simple("convert", || Input::Convert),
         simple("cancel-conversion", || Input::Cancel),
@@ -248,16 +249,31 @@ impl Parts {
 
 fn empty_page() -> adw::StatusPage {
     let (add, _) = add_button();
-    add.set_halign(gtk::Align::Center);
     add.set_css_classes(&["suggested-action", "pill"]);
+    let make = gtk::Button::builder()
+        .label(make_video())
+        .action_name("win.make-video")
+        .css_classes(["pill"])
+        .build();
+    let buttons = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(12)
+        .halign(gtk::Align::Center)
+        .build();
+    buttons.append(&add);
+    buttons.append(&make);
     adw::StatusPage::builder()
         .icon_name("video-x-generic-symbolic")
         .title(i18n("Add Videos"))
         .description(i18n(
             "Drag them here or choose the files. Whole folders work too.",
         ))
-        .child(&add)
+        .child(&buttons)
         .build()
+}
+
+fn make_video() -> String {
+    i18n("Make a Video of Photos and Recordings")
 }
 
 fn add_button() -> (gtk::Button, adw::ButtonContent) {
@@ -334,6 +350,7 @@ fn main_menu() -> gio::Menu {
             "converter-queue",
             vec![
                 (i18n("Add a Folder…"), "win.add-folder"),
+                (make_video(), "win.make-video"),
                 (i18n("Remove All from the List"), "win.clear-queue"),
             ],
         ),

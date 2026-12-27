@@ -22,6 +22,8 @@ mod shapes;
 mod shot;
 mod side;
 mod sides;
+mod start_page;
+mod starting;
 mod taken;
 mod transport;
 
@@ -40,7 +42,7 @@ use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
 use big_media_runtime::playback_shortcuts::ShortcutKeys;
 use big_relm4_components::task::spawn_blocking_result;
-use big_video_converter::{EditRequest, Edited, Edits, Shape};
+use big_video_converter::{EditRequest, Edited, Edits, Shape, StartRequest};
 use gtk::{gdk, gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
@@ -54,6 +56,7 @@ use self::pauses::Finder;
 use self::photo_clock::PhotoClock;
 use self::picture::Picture;
 use self::side::{Shown, Side, Tool};
+use self::start_page::StartPage;
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
 use crate::settings::{Settings, keys};
@@ -115,14 +118,19 @@ thread_local! {
     static OPEN: OnlyWindow<Input> = const { OnlyWindow::new() };
 }
 
-/// Change the video of `request` in the window that `app` has for it, in the
-/// place of the one changed there before.
-pub(crate) fn open(app: &gtk::Application, request: EditRequest) {
+/// What the converter's list opens. There is one window, which leaves the video
+/// it had for another, or for those kept.
+pub(crate) const EDITOR: big_video_converter::Editor = big_video_converter::Editor {
+    edit: |app, request| show(app, Input::Open(Box::new(request))),
+    start: |app, request| show(app, Input::Start(Box::new(request))),
+};
+
+fn show(app: &gtk::Application, what: Input) {
     let (window, input) = OPEN.with(OnlyWindow::get).unwrap_or_else(|| {
         let content = Editor::builder().launch(()).detach();
         OPEN.with(|open| open.open(app, content, "big-video-editor", &KEYS))
     });
-    let _ = input.send(Input::Open(Box::new(request)));
+    let _ = input.send(what);
     // mpv is there once the window is.
     window.present();
 }
@@ -130,6 +138,19 @@ pub(crate) fn open(app: &gtk::Application, request: EditRequest) {
 #[derive(Debug)]
 enum Input {
     Open(Box<EditRequest>),
+    /// Offer the edits kept.
+    Start(Box<StartRequest>),
+    /// Go on with this one, unless files of it are missing.
+    GoOn(u64),
+    /// None is.
+    Begin(u64),
+    /// Ask before this one is deleted.
+    Forget(u64),
+    Forgotten(u64),
+    /// From a video to those kept.
+    GoHome,
+    /// The rows of a tool told mpv the last of what they changed.
+    Home,
     Player(PlayerEvent),
     EngineFailed(String),
     Cut(CutAction),
@@ -219,6 +240,9 @@ struct Editor {
     picture: Picture,
     marking: Marking,
     side: Side,
+    start_page: StartPage,
+    /// Those kept are offered, or files of a new video read.
+    starting: Option<StartRequest>,
     request: Option<EditRequest>,
     /// What the list has.
     reported: Option<Edited>,
@@ -301,10 +325,11 @@ impl Component for Editor {
         let side = Side::new(&input);
         let screen = Screen::new();
         let bottom = Bottom::new(&marking.tray.root, &input);
-        let parts = layout::build(&root, &screen, &side.root, &bottom, &input);
+        let start_page = StartPage::new(&input);
+        let parts = layout::build(&root, &screen, &side.root, &bottom, &start_page, &input);
         bring_up(&root, &screen, &parts, &settings, &input);
         add_actions(&root, &settings, &input);
-        follow_keys(&root, &side.root, &settings, &input);
+        follow_keys(&root, &parts.column, &side.root, &settings, &input);
         for beside in [
             marking.tray.root.upcast_ref::<gtk::Widget>(),
             parts.picture.upcast_ref(),
@@ -335,6 +360,8 @@ impl Component for Editor {
             picture: Picture::new(&settings),
             marking,
             side,
+            start_page,
+            starting: None,
             request: None,
             reported: None,
             film: Film::default(),
@@ -373,21 +400,30 @@ impl Component for Editor {
             Input::EngineFailed(message) => self.parts.notice.show(&message),
             Input::Closed => self.end(),
             Input::Over => {
-                let request = self.request.as_ref();
-                if request.is_some_and(|request| request.over.is_cancelled()) {
+                let edited = self.request.as_ref().map(|request| &request.over);
+                let over = edited.or(self.starting.as_ref().map(|starting| &starting.over));
+                if over.is_some_and(CancellableExt::is_cancelled) {
                     self.close();
                 }
             }
+            message @ (Input::Start(_)
+            | Input::GoOn(_)
+            | Input::Begin(_)
+            | Input::Forget(_)
+            | Input::Forgotten(_)
+            | Input::GoHome
+            | Input::Home) => self.leave_or_begin(message),
             Input::Close { shows_list } => {
                 self.close();
                 if let Some(app) = self.root.application().filter(|_| shows_list) {
-                    big_video_converter::open(&app, open, &[]);
+                    big_video_converter::open(&app, EDITOR, &[]);
                 }
             }
             Input::Relayout => self.fit_tray(),
-            _ if self.film.len() == 0 => {}
+            _ if self.film.len() == 0 && self.starting.is_none() => {}
             Input::ChooseFiles => self.choose_files(),
             Input::Add(paths) => self.add(paths),
+            _ if self.film.len() == 0 => {}
             Input::ChooseClip(id, share) => self.choose_clip(id, share),
             Input::LeaveParts => self.show_parts(false),
             Input::Tick => self.tick(),
@@ -447,20 +483,16 @@ impl Editor {
             && self
                 .reported
                 .as_ref()
-                .is_some_and(|reported| is_same(reported, &request.video));
+                .is_some_and(|reported| reported.is_same(&request.video));
         if is_same {
             self.request = Some(request);
             return;
         }
         self.finish_changes();
-        self.put_clip_away();
         self.films_over();
         self.film = Film::of(&request.video, self.ids.by_ref());
-        self.reported = None;
-        self.parts.title.set_subtitle("");
-        if let Some(mpv) = self.mpv() {
-            mpv.pause();
-        }
+        self.starting = None;
+        self.show_start(false);
         self.start = Start::File(request.position);
         self.request = Some(request);
         self.load_clip();
@@ -966,7 +998,7 @@ impl Editor {
             return;
         };
         let reported = self.reported.as_ref();
-        let is_new = reported.is_none_or(|reported| !is_same(reported, &video));
+        let is_new = reported.is_none_or(|reported| !reported.is_same(&video));
         let has_steps = self.film.can_undo() || self.film.can_redo();
         if let Some(request) = self.request.as_ref().filter(|_| is_new && has_steps) {
             (request.changed)(video.clone());
@@ -1014,13 +1046,17 @@ impl Editor {
             mpv.pause();
         }
         let input = self.input.clone();
-        let wait = if self.side.open().is_some() {
+        self.closing
+            .arm(self.rows_wait(), move || _ = input.send(Input::Closed));
+    }
+
+    /// How long until mpv has all of what an open tool changed.
+    fn rows_wait(&self) -> Duration {
+        if self.side.open().is_some() {
             ROWS_WAIT
         } else {
             Duration::ZERO
-        };
-        self.closing
-            .arm(wait, move || _ = input.send(Input::Closed));
+        }
     }
 
     fn end(&mut self) {
@@ -1028,12 +1064,11 @@ impl Editor {
         if let Some(request) = self.request.take() {
             (request.closed)();
         }
+        if let Some(starting) = self.starting.take() {
+            (starting.closed)();
+        }
         close_after_writes(&self.root);
     }
-}
-
-fn is_same(video: &Edited, other: &Edited) -> bool {
-    video.path == other.path && video.edits == other.edits && video.joined == other.joined
 }
 
 /// Have mpv come up on `screen` once `root` is realized, and go with it.
@@ -1094,6 +1129,18 @@ fn add_actions(root: &adw::ApplicationWindow, settings: &Settings, input: &relm4
     };
     root.add_action_entries([
         act("add", || Input::ChooseFiles),
+        act("home", || Input::GoHome),
+        gio::ActionEntry::builder("forget")
+            .parameter_type(Some(glib::VariantTy::UINT64))
+            .activate({
+                let input = input.clone();
+                move |_: &adw::ApplicationWindow, _, id| {
+                    if let Some(id) = id.and_then(glib::Variant::get) {
+                        let _ = input.send(Input::Forget(id));
+                    }
+                }
+            })
+            .build(),
         act("clear", || Input::Clear),
         act("clear-clip", || Input::Clear),
         gio::ActionEntry::builder("show-shortcuts")
@@ -1110,10 +1157,12 @@ fn add_actions(root: &adw::ApplicationWindow, settings: &Settings, input: &relm4
     ]);
 }
 
-/// The keys the video is played and marked with, where what has the focus has
-/// no use for them. In the tools the arrows move between the controls.
+/// The keys the video, all of it in `column`, is played and marked with, where
+/// what has the focus has no use for them. In the tools the arrows move between
+/// the controls.
 fn follow_keys(
     root: &adw::ApplicationWindow,
+    column: &gtk::Box,
     side: &impl IsA<gtk::Widget>,
     settings: &Settings,
     input: &relm4::Sender<Input>,
@@ -1150,19 +1199,21 @@ fn follow_keys(
     unfocused.set_propagation_phase(gtk::PropagationPhase::Capture);
     unfocused.connect_key_pressed({
         let press = Rc::clone(&press);
-        move |keys, key, _, state| match focus_beside(keys) {
-            None => press(None, key, state),
-            Some(_) => glib::Propagation::Proceed,
+        let column = column.downgrade();
+        move |keys, key, _, state| {
+            let has_video = column.upgrade().is_some_and(|column| column.is_visible());
+            match focus_beside(keys) {
+                None if has_video => press(None, key, state),
+                _ => glib::Propagation::Proceed,
+            }
         }
     });
     root.add_controller(unfocused);
-    if let Some(content) = adw::prelude::AdwApplicationWindowExt::content(root) {
-        let focused = gtk::EventControllerKey::new();
-        focused.connect_key_pressed(move |keys, key, _, state| {
-            press(focus_beside(keys).as_ref(), key, state)
-        });
-        content.add_controller(focused);
-    }
+    let focused = gtk::EventControllerKey::new();
+    focused.connect_key_pressed(move |keys, key, _, state| {
+        press(focus_beside(keys).as_ref(), key, state)
+    });
+    column.add_controller(focused);
 }
 
 /// Alt with an arrow moves the open photo or video that way in the row.
@@ -1208,7 +1259,9 @@ mod tests {
     use big_converter_ui::PauseStage;
     use big_gtk_kit::widget_tree::descendants;
     use big_media_convert::Turn;
+    use big_video_converter::Begun;
     use relm4::{ComponentController, Controller};
+    use serde_json::json;
 
     use super::*;
 
@@ -1239,23 +1292,26 @@ mod tests {
         assert!(made.success());
     }
 
-    /// The editor of the video at `path`, once its picture is there, what the
-    /// list took of its changes and what ends them.
-    fn edit(path: PathBuf) -> (Controller<Editor>, Rc<RefCell<Edited>>, gio::Cancellable) {
+    fn launch() -> Controller<Editor> {
         // mpv needs the C locale of the test.
         gtk::disable_setlocale();
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         big_media_runtime::app::register_resource_bytes(crate::resources::VIDEO_PLAYER_SHELL);
-        let video = Edited {
-            path,
-            edits: Edits::NONE,
-            joined: None,
-            sources: Vec::new(),
-        };
+        let window = Editor::builder().launch(()).detach();
+        window.widget().present();
+        window
+    }
+
+    /// Have `window` change `video` until its picture is there. Gives what the
+    /// list took of its changes and what ends them.
+    fn change(
+        window: &Controller<Editor>,
+        video: Edited,
+    ) -> (Rc<RefCell<Edited>>, gio::Cancellable) {
         let taken = Rc::new(RefCell::new(video.clone()));
         let over = gio::Cancellable::new();
-        let window: Controller<Editor> = Editor::builder().launch(()).detach();
+        let input = window.sender().clone();
         window.emit(Input::Open(Box::new(EditRequest {
             video,
             position: 0.0,
@@ -1263,15 +1319,46 @@ mod tests {
                 let taken = Rc::clone(&taken);
                 move |changed| _ = taken.replace(changed)
             }),
+            home: Box::new(move || {
+                let _ = input.send(Input::Start(Box::new(started(|_| {}).0)));
+            }),
             closed: Box::new(|| {}),
             over: over.clone(),
         })));
-        window.widget().present();
         wait("picture", || {
             let model = window.model();
             model.is_loaded && model.picture.seen(&Edits::NONE).is_some()
         });
+        (taken, over)
+    }
+
+    /// The editor of the video at `path`, as [`change`] opens it.
+    fn edit(path: PathBuf) -> (Controller<Editor>, Rc<RefCell<Edited>>, gio::Cancellable) {
+        let window = launch();
+        let video = Edited {
+            path,
+            edits: Edits::NONE,
+            joined: None,
+            sources: Vec::new(),
+        };
+        let (taken, over) = change(&window, video);
         (window, taken, over)
+    }
+
+    /// One kept edit, of files that are gone, and what ends the start page.
+    fn started(begin: impl Fn(Begun) + 'static) -> (StartRequest, gio::Cancellable) {
+        let own = json!({"preset": null, "is_trimmed": false, "left_out": []});
+        let video = json!({"path": "/gone.mkv", "own": own, "is_forced": false});
+        let kept = json!({"id": 7, "changed": 0, "seconds": 2.0, "video": video});
+        let over = gio::Cancellable::new();
+        let request = StartRequest {
+            kept: vec![serde_json::from_value(kept).expect("a kept edit")],
+            begin: Box::new(begin),
+            forget: Box::new(|_| {}),
+            closed: Box::new(|| {}),
+            over: over.clone(),
+        };
+        (request, over)
     }
 
     fn wait(what: &str, is_done: impl Fn() -> bool) {
@@ -1436,6 +1523,51 @@ mod tests {
         }
         wait("one video", || taken.borrow().joined.is_none());
         wait("its tray", || window.model().marking.is_open());
+        goes_with_all_it_has(window, &over, mpv);
+    }
+
+    /// Files added to the start page become a video, which is left for those
+    /// kept with all that was changed in it.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn a_video_begins_and_is_left() {
+        let folder = tempfile::tempdir().expect("folder");
+        let named = |name: &str| folder.path().join(name);
+        let files = ["VID_20240102_101010.mkv", "VID_20240101_101010.mkv"].map(named);
+        for path in &files {
+            video(path);
+        }
+        let window = launch();
+        let begun = Rc::new(RefCell::new(None));
+        let (request, _) = started({
+            let begun = Rc::clone(&begun);
+            move |what| _ = begun.replace(Some(what))
+        });
+        let has_start = || window.model().start_page.root.is_mapped();
+        window.emit(Input::Start(Box::new(request)));
+        wait("start page", has_start);
+        window.emit(Input::GoOn(7));
+        let dialog = || window.widget().visible_dialog();
+        wait("what is missing", || dialog().is_some());
+        assert!(begun.borrow().is_none());
+        dialog().expect("a dialog").force_close();
+
+        window.emit(Input::Add([&files[..], &[named("none")]].concat()));
+        wait("video", || begun.borrow().is_some());
+        let Some(Begun::New(made)) = begun.take() else {
+            panic!("a new video");
+        };
+        assert_eq!((&made.path, made.sources.len()), (&files[1], 2));
+        let (taken, _) = change(&window, *made);
+        assert!(!has_start());
+        window.emit(Input::Turn { is_right: true });
+        window.emit(Input::GoHome);
+        wait("start page again", has_start);
+        assert_eq!(taken.borrow().edits.turn, Turn::Right);
+
+        let mpv = window.model().mpv().expect("mpv");
+        let (request, over) = started(|_| {});
+        window.emit(Input::Start(Box::new(request)));
         goes_with_all_it_has(window, &over, mpv);
     }
 

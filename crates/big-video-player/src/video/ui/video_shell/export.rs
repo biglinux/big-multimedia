@@ -12,7 +12,7 @@ use crate::video::ui::editor;
 pub(super) fn add_to_converter(paths: &[String]) {
     let files: Vec<_> = paths.iter().map(gio::File::for_commandline_arg).collect();
     if let Some(app) = application().filter(|_| !files.is_empty()) {
-        big_video_converter::open(&app, editor::open, &files);
+        big_video_converter::open(&app, editor::EDITOR, &files);
     }
 }
 
@@ -34,14 +34,21 @@ impl VideoShell {
         let cuts = ranges.iter().map(|&(start, stop)| Cut { start, stop });
         edits.cuts = cuts.collect();
         if let Some(app) = application() {
-            big_video_converter::open_edited(&app, editor::open, path, edits);
+            big_video_converter::open_edited(&app, editor::EDITOR, path, edits);
         }
     }
 
     /// Open the playing file in the editor where it is, keeping what the open
-    /// cutting screen keeps.
+    /// cutting screen keeps. Without one, open what was edited before.
     pub(in crate::video::ui::video_shell) fn edit_playing(&self) {
-        let (Some(path), Some(app)) = (self.playing_file(), application()) else {
+        let Some(app) = application() else {
+            return;
+        };
+        if self.current_file().is_none() {
+            big_video_converter::start(&app, editor::EDITOR);
+            return;
+        }
+        let Some(path) = self.playing_file() else {
             return;
         };
         let position = self.mpv.borrow().as_ref().map_or(0.0, |mpv| {
@@ -52,7 +59,7 @@ impl VideoShell {
             cuts: self.marked_parts(),
             ..Edits::NONE
         };
-        big_video_converter::edit(&app, editor::open, path, edits, position);
+        big_video_converter::edit(&app, editor::EDITOR, path, edits, position);
     }
 
     /// What the open cutting screen keeps; empty for all of the video.
@@ -75,7 +82,7 @@ impl VideoShell {
     /// Add the playing file to the converter's list as it is.
     pub(in crate::video::ui::video_shell) fn convert_playing(&self) {
         if let (Some(path), Some(app)) = (self.playing_file(), application()) {
-            big_video_converter::open(&app, editor::open, &[gio::File::for_path(path)]);
+            big_video_converter::open(&app, editor::EDITOR, &[gio::File::for_path(path)]);
         }
     }
 

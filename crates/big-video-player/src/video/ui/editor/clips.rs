@@ -15,7 +15,7 @@ use big_video_converter::{Edits, Shape, title};
 use super::cards::CardView;
 use super::clip_pane::ClipShown;
 use super::files::FileRead;
-use super::film::Clip;
+use super::film::{Clip, Film};
 use super::photo_clock::PhotoClock;
 use super::{Editor, Input};
 use crate::i18n::i18n;
@@ -88,8 +88,15 @@ impl Editor {
         self.marking.close();
     }
 
-    /// Forget all that is of the video shown until now.
+    /// Forget all that is of the video shown until now, which the list has.
     pub(super) fn films_over(&mut self) {
+        self.put_clip_away();
+        self.film = Film::default();
+        self.reported = None;
+        self.parts.title.set_subtitle("");
+        if let Some(mpv) = self.mpv() {
+            mpv.pause();
+        }
         self.files.clear();
         self.adding = None;
         self.is_marking = false;
@@ -568,10 +575,12 @@ impl Editor {
             // Drawn, not photographed: FFmpeg cannot read it.
             .filter(|suffix| *suffix != "svg")
             .collect();
-        let folder = self.film.open().path.parent().unwrap_or(Path::new("/"));
-        let request = FileRequest::open_files()
-            .titled(i18n("Add Photos and Videos"))
-            .starting_in(folder)
+        let mut request = FileRequest::open_files().titled(i18n("Add Photos and Videos"));
+        if self.film.len() > 0 {
+            let folder = self.film.open().path.parent();
+            request = request.starting_in(folder.unwrap_or(Path::new("/")));
+        }
+        let request = request
             .offering_suffixes(i18n("Photos and videos"), &media)
             .offering(i18n("All files"), &["*"]);
         let input = self.input.clone();
@@ -582,15 +591,20 @@ impl Editor {
 
     /// Read the files at `paths` to put them into the video.
     pub(super) fn add(&mut self, paths: Vec<PathBuf>) {
-        if self.film.len() == 0 || paths.is_empty() {
+        if paths.is_empty() {
             return;
+        }
+        let is_first = self.film.len() == 0;
+        if is_first {
+            self.start_page.wait();
         }
         let ids: Vec<_> = self.ids.by_ref().take(paths.len()).collect();
         for (id, path) in ids.iter().zip(&paths) {
             self.film.expect(*id, path);
         }
         let added = ids.iter().filter_map(|id| self.film.expected(*id));
-        self.files.ask(added, true);
+        // A new video has its pictures once it is open.
+        self.files.ask(added, !is_first);
         let adding = self.adding.get_or_insert_default();
         adding.waiting += ids.len();
         adding.clips.extend(ids);
@@ -651,7 +665,9 @@ impl Editor {
             (self.files.order(*id), name)
         });
         self.show_saved();
-        if !clips.is_empty() {
+        if self.film.len() == 0 {
+            self.begin_video(&clips);
+        } else if !clips.is_empty() {
             self.finish_rows();
             self.film.add(&clips, &mut self.marking.marks);
             self.arranged();

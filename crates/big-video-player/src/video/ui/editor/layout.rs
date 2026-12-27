@@ -12,6 +12,7 @@ use super::Input;
 use super::bottom::Bottom;
 use super::crop_frame::CropFrame;
 use super::sides::Sides;
+use super::start_page::StartPage;
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::render::Screen;
 
@@ -20,6 +21,8 @@ const SIDE_WIDTH: f64 = 340.0;
 
 /// The widgets that change.
 pub(super) struct Parts {
+    /// All there is of a video, in the place of which others are offered.
+    pub(super) column: gtk::Box,
     pub(super) title: adw::WindowTitle,
     pub(super) undo: gtk::Button,
     pub(super) redo: gtk::Button,
@@ -35,12 +38,13 @@ pub(super) struct Parts {
 }
 
 /// Fill `root` with what `screen` shows, `side` beside it and `bottom` under
-/// both.
+/// both, or with `start`.
 pub(super) fn build(
     root: &adw::ApplicationWindow,
     screen: &Screen,
     side: &gtk::Stack,
     bottom: &Bottom,
+    start: &StartPage,
     input: &relm4::Sender<Input>,
 ) -> Parts {
     let crop_frame = CropFrame::new({
@@ -67,13 +71,6 @@ pub(super) fn build(
     layers.add_overlay(&beside);
     layers.add_overlay(&corners);
     layers.add_overlay(&crop_frame);
-    take_drops(root, &layers, || true, {
-        let input = input.clone();
-        move |files| {
-            let paths = files.iter().filter_map(FileExt::path).collect();
-            let _ = input.send(Input::Add(paths));
-        }
-    });
     let picture = gtk::AspectFrame::builder()
         .obey_child(false)
         .ratio(16.0 / 9.0)
@@ -99,13 +96,26 @@ pub(super) fn build(
     let column = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .build();
+    take_drops(&column, &layers, || true, {
+        let input = input.clone();
+        move |files| {
+            let paths = files.iter().filter_map(FileExt::path).collect();
+            let _ = input.send(Input::Add(paths));
+        }
+    });
     column.append(&header.bar);
     column.append(notice.widget());
     column.append(&split);
     column.append(&bottom.root);
-    root.set_content(Some(&column));
+    let content = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .build();
+    content.append(&start.root);
+    content.append(&column);
+    root.set_content(Some(&content));
     header.fold_with(root, &split, &bottom.transport.words);
     Parts {
+        column,
         title: header.title,
         undo: header.undo,
         redo: header.redo,
@@ -121,6 +131,7 @@ pub(super) fn build(
 struct Header {
     bar: adw::HeaderBar,
     title: adw::WindowTitle,
+    home: gtk::Button,
     add_name: gtk::Label,
     undo: gtk::Button,
     undo_name: gtk::Label,
@@ -143,6 +154,8 @@ impl Header {
         };
         let (add, add_name) = named("list-add-symbolic", i18n("Add Photos and Videos"));
         add.set_action_name(Some("win.add"));
+        let home = icon_button("go-home-symbolic", &i18n("Your Edits"), &["image-button"]);
+        home.set_action_name(Some("win.home"));
         let (undo, undo_name) = named("edit-undo-symbolic", i18n("Undo"));
         let redo = icon_button("edit-redo-symbolic", &i18n("Redo"), &["image-button"]);
         let finish = gtk::Button::builder()
@@ -160,6 +173,7 @@ impl Header {
         let menu = icon_menu_button("open-menu-symbolic", &i18n("Main menu"), &[]);
         menu.set_primary(true);
         let items = gio::Menu::new();
+        items.append(Some(&i18n("Your Edits")), Some("win.home"));
         // One of them, as there are other clips or none.
         for (name, action) in [
             (i18n("Undo All Changes"), "win.clear"),
@@ -192,6 +206,7 @@ impl Header {
                 .decoration_layout(":minimize,maximize,close")
                 .title_widget(&title),
         );
+        bar.pack_start(&home);
         bar.pack_start(&add);
         bar.pack_start(&undo);
         bar.pack_start(&redo);
@@ -201,6 +216,7 @@ impl Header {
         Self {
             bar,
             title,
+            home,
             add_name,
             undo,
             undo_name,
@@ -243,6 +259,7 @@ impl Header {
         for word in words {
             least.add_setter(word, "visible", Some(&false.to_value()));
         }
+        least.add_setter(&self.home, "visible", Some(&false.to_value()));
         least.add_setter(&self.bar, "decoration-layout", Some(&":close".to_value()));
         big_gtk_kit::breakpoint::add(root, least);
     }

@@ -196,6 +196,16 @@ shot {
 .clip-card:checked shot {
   box-shadow: 0 0 0 3px var(--accent-bg-color);
 }
+.kept-edit {
+  padding: 0;
+  font-weight: normal;
+}
+.kept-edit shot {
+  border-radius: 0;
+}
+.kept-words {
+  padding: 8px 12px 12px;
+}
 .clip-badge {
   margin: 4px;
   padding: 4px;
