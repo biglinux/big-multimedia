@@ -29,6 +29,9 @@ const PARTS_PER_RUN: usize = 256;
 /// Seconds of sound that cost as much to decode as opening the file once more:
 /// 2 for FLAC, 5 for AAC and 13 for MP3 by instructions, less only for Opus.
 const SECONDS_PER_OPENING: f64 = 2.0;
+/// Openings an MP4 file is worth. Each reads the index of all its packets and
+/// keeps it: 13 MB for an hour of video.
+const MOST_OPENINGS_OF_MP4: f64 = 32.0;
 /// A lossy decoder needs the sound before a part to get the part right.
 const PREROLL: f64 = 0.5;
 /// Seconds missing from a stream that become silence: more than the millisecond
@@ -101,10 +104,13 @@ impl Piece<'_> {
         if self.cuts.is_empty() {
             return vec![input(Part::All)];
         }
+        let mut apart = SECONDS_PER_OPENING;
+        if self.media.format.starts_with("mov,") {
+            apart = apart.max(self.media.seconds(self.stream) / MOST_OPENINGS_OF_MP4);
+        }
         // Parts near each other are picked from one decoder.
         let are_near = |one: &Cut, next: &Cut| {
-            one.samples(rate).1 <= next.samples(rate).0
-                && next.start - one.stop <= SECONDS_PER_OPENING + preroll
+            one.samples(rate).1 <= next.samples(rate).0 && next.start - one.stop <= apart + preroll
         };
         let seeks = if rate.is_multiple_of(SEEKS_PER_SECOND) {
             SEEKS_PER_SECOND
