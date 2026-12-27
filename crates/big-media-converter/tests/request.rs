@@ -172,7 +172,11 @@ fn a_crash_keeps_what_was_done() {
     let folder = tempfile::tempdir().unwrap();
     let program = folder.path().join("crashes");
     let done = r#"{"News":{"Finished":[0,{"Ok":{"outputs":[{"Unix":[47,97]}],"warnings":[],"notes":[],"original":null}}]}}"#;
-    std::fs::write(&program, format!("#!/bin/sh\necho '{done}'\nexit 3\n")).unwrap();
+    std::fs::write(
+        &program,
+        format!("#!/bin/sh\nread -r job\necho '{done}'\nexit 3\n"),
+    )
+    .unwrap();
     std::fs::set_permissions(&program, PermissionsExt::from_mode(0o700)).unwrap();
     let asked = job(&[Path::new("/a.wav"), Path::new("/b.wav")]);
     let outcomes = Converter::at(program).run(asked, &Cancel::default(), &|_| {});
