@@ -14,6 +14,9 @@ use super::crop_frame::CropFrame;
 use super::saving::Finish;
 use super::sides::Sides;
 use super::start_page::StartPage;
+use super::title_layer::TitleLayer;
+use super::titles::TitleAct;
+use super::transport::Transport;
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::render::Screen;
 
@@ -35,6 +38,7 @@ pub(super) struct Parts {
     pub(super) cover: gtk::Picture,
     /// What is beside a picture of another shape.
     pub(super) beside: Sides,
+    pub(super) titles: TitleLayer,
     pub(super) crop_frame: CropFrame,
     /// Has the tools beside the picture, or over it where there is no room.
     pub(super) split: adw::OverlaySplitView,
@@ -70,8 +74,13 @@ pub(super) fn build(
         .visible(false)
         .build();
     let beside = Sides::new();
+    let titles = TitleLayer::new({
+        let input = input.clone();
+        move |touched| _ = input.send(Input::Title(TitleAct::Touch(touched)))
+    });
     layers.add_overlay(&cover);
     layers.add_overlay(&beside);
+    layers.add_overlay(&titles);
     layers.add_overlay(&corners);
     layers.add_overlay(&crop_frame);
     let picture = gtk::AspectFrame::builder()
@@ -116,7 +125,7 @@ pub(super) fn build(
     content.append(&start.root);
     content.append(&column);
     root.set_content(Some(&content));
-    header.fold_with(root, &split, &bottom.transport.words);
+    header.fold_with(root, &split, &bottom.transport);
     Parts {
         column,
         title: header.title,
@@ -127,6 +136,7 @@ pub(super) fn build(
         picture,
         cover,
         beside,
+        titles,
         crop_frame,
         split,
     }
@@ -229,12 +239,12 @@ impl Header {
 
     /// Where `root` is narrow the side goes over the picture, and what the
     /// buttons say becomes short.
-    /// The `words` under the picture go last.
+    /// The words of the `transport` go in two steps, last the ones of its middle.
     fn fold_with(
         &self,
         root: &adw::ApplicationWindow,
         split: &adw::OverlaySplitView,
-        words: &[gtk::Label],
+        transport: &Transport,
     ) {
         let under = |width| {
             let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
@@ -254,13 +264,17 @@ impl Header {
             narrow.add_setter(&self.undo_name, "visible", Some(&false.to_value()));
             narrow.add_setter(&self.finish.long, "visible", Some(&false.to_value()));
             narrow.add_setter(&self.finish.short, "visible", Some(&true.to_value()));
+            for word in &transport.adding_words {
+                narrow.add_setter(word, "visible", Some(&false.to_value()));
+            }
             narrow
         };
         big_gtk_kit::breakpoint::add(root, folded(820.0));
         let least = folded(620.0);
-        for word in words {
+        for word in &transport.middle_words {
             least.add_setter(word, "visible", Some(&false.to_value()));
         }
+        least.add_setter(&transport.watch, "width-request", Some(&(-1).to_value()));
         least.add_setter(&self.home, "visible", Some(&false.to_value()));
         least.add_setter(&self.bar, "decoration-layout", Some(&":close".to_value()));
         big_gtk_kit::breakpoint::add(root, least);

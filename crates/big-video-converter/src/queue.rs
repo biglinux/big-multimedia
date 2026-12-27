@@ -22,6 +22,7 @@ use crate::estimates::MOST_ESTIMATED;
 use crate::joined::Joined;
 use crate::own_choices::OwnChoices;
 use crate::plan::{Fate, Plan, is_accepted, smaller_picture};
+use crate::title::lay_titles;
 use crate::unfinished::Left;
 
 /// An entry by its [`QueueEntry::id`], and its files.
@@ -243,6 +244,10 @@ impl EntryState {
         video.music.clone_from(&self.music);
         let inside = self.inside.as_ref().and_then(|inside| inside.as_ref().ok());
         self.own.apply(&mut video, inside.copied().flatten());
+        let then = self.joined.iter().flat_map(|joined| &joined.then);
+        let titles = then.map(|then| &then.edits.titles);
+        let titles = std::iter::once(&edits.titles).chain(titles);
+        lay_titles(&mut video, self.source().map(Arc::as_ref), titles);
         if let Some(outlook) = &self.outlook {
             video.accepted = (outlook.losses.iter().copied())
                 .filter(|loss| is_accepted(*loss))

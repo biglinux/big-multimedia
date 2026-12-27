@@ -13,6 +13,7 @@ use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::confirm::{confirm_destructive, confirm_suggested};
 use big_relm4_components::text::file_size;
 
+use crate::edits::Edits;
 use crate::plan::is_accepted;
 use crate::queue::{EntryState, Queue, QueueEntry};
 
@@ -87,6 +88,10 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
     }
     if state.music.is_some() {
         return Some(i18n("The new one has a song over the sound"));
+    }
+    let has_title = |edits: &Edits| !edits.titles.is_empty();
+    if state.edits.as_ref().is_some_and(has_title) {
+        return Some(i18n("The new one has a title over the picture"));
     }
     let cuts = state.edits.as_ref().map_or(0, |edits| edits.cuts.len());
     if cuts > 0 {

@@ -8,14 +8,17 @@ use big_video_converter::Shape;
 
 use super::Input;
 use super::shapes::ShapeButton;
+use super::titles::TitleAct;
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
 
 pub(super) struct Transport {
     pub(super) root: gtk::CenterBox,
-    /// What the buttons say beside their icons.
-    pub(super) words: [gtk::Label; 3],
-    watch: gtk::Button,
+    /// What the buttons say beside their icons: the ones that add something,
+    /// then the ones in the middle.
+    pub(super) adding_words: [gtk::Label; 2],
+    pub(super) middle_words: [gtk::Label; 2],
+    pub(super) watch: gtk::Button,
     icon: gtk::Image,
     time: gtk::Label,
     mark: gtk::Button,
@@ -40,7 +43,8 @@ impl Transport {
         };
         let icon = gtk::Image::new();
         let (watch, watch_word) = named(&icon, "");
-        watch.add_css_class("watch");
+        // One width for both of its words, or what is beside it would move.
+        watch.set_width_request(136);
         watch.connect_clicked(send(CutAction::TogglePlay));
         let time = gtk::Label::builder().css_classes(["numeric"]).build();
         let name = i18n("Mark From Here");
@@ -61,20 +65,31 @@ impl Transport {
         );
         name_control(&music, &name);
         music.set_tooltip_text(Some(&i18n("Choose a song for all of the video")));
-        music.set_margin_end(12);
         music.connect_clicked({
             let input = input.clone();
             move |_| _ = input.send(Input::Music)
         });
+        let name = i18n("Title");
+        let (title, title_word) = named(&gtk::Image::from_icon_name("insert-text-symbolic"), &name);
+        name_control(&title, &name);
+        title.set_tooltip_text(Some(&i18n("Put words over the picture for a time")));
+        title.connect_clicked({
+            let input = input.clone();
+            move |_| _ = input.send(Input::Title(TitleAct::Add))
+        });
+        let adding = gtk::Box::builder().spacing(8).margin_end(12).build();
+        adding.append(&title);
+        adding.append(&music);
         let root = gtk::CenterBox::builder()
-            .start_widget(&music)
+            .start_widget(&adding)
             .center_widget(&middle)
             .end_widget(&shape.root)
             .css_classes(["film-transport"])
             .build();
         let transport = Self {
             root,
-            words: [watch_word, mark_word, music_word],
+            adding_words: [title_word, music_word],
+            middle_words: [watch_word, mark_word],
             watch,
             icon,
             time,
@@ -92,7 +107,7 @@ impl Transport {
             ("media-playback-pause-symbolic", i18n("Pause"))
         };
         self.icon.set_icon_name(Some(icon));
-        self.words[0].set_label(&word);
+        self.middle_words[0].set_label(&word);
         name_control(&self.watch, &word);
     }
 

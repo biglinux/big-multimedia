@@ -158,6 +158,30 @@ pub(super) fn wire_keyboard_shortcuts(
     big_media_app::keybindings::attach_to_window(root, window_controller);
 }
 
+/// Have `act` undo and redo from `entry` too while `is_free` says that nothing
+/// typed waits in it. An entry takes these keys even with no undo of its own.
+pub(in crate::video::ui) fn undo_from_entry(
+    entry: &gtk::Entry,
+    is_free: impl Fn(&gtk::Entry) -> bool + 'static,
+    act: impl Fn(super::cutting::CutAction) + 'static,
+) {
+    use super::cutting::CutAction;
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let field = entry.downgrade();
+    keys.connect_key_pressed(move |_, key, _, state| {
+        let is_free = field.upgrade().is_some_and(|entry| is_free(&entry));
+        match cutting_action(key, state) {
+            Some(step @ (CutAction::Undo | CutAction::Redo)) if is_free => {
+                act(step);
+                gtk::glib::Propagation::Stop
+            }
+            _ => gtk::glib::Propagation::Proceed,
+        }
+    });
+    entry.add_controller(keys);
+}
+
 /// What a key does on the cutting screen.
 pub(in crate::video::ui) fn cutting_action(
     key: gtk::gdk::Key,

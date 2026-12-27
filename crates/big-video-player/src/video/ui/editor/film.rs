@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use big_media_convert::{Cut, Fill, Music, Turn, VideoSource};
-use big_video_converter::{Edited, Edits, Joined, JoinedClip, Shape};
+use big_media_convert::{Cut, Fill, Music, VideoSource};
+use big_video_converter::{Edited, Edits, Joined, JoinedClip, Shape, changed_size};
 
 use crate::video::ui::video_shell::cutting::marks::Marks;
 
@@ -297,13 +297,7 @@ impl Film {
     fn size(&self, place: usize, out: &Marks) -> Option<(u32, u32)> {
         let source = self.clip(place).source.as_ref()?;
         let edits = self.edits(place, out);
-        let (width, height) = edits
-            .crop
-            .map_or(source.size(), |crop| (crop.width, crop.height));
-        Some(match edits.turn {
-            Turn::None | Turn::Half => (width, height),
-            Turn::Right | Turn::Left => (height, width),
-        })
+        Some(changed_size(source.size(), edits.crop, edits.turn))
     }
 
     /// Whether the clip at `place` leaves something of the picture empty.
@@ -606,7 +600,7 @@ impl Film {
 mod tests {
     use std::process::Command;
 
-    use big_media_convert::Cancel;
+    use big_media_convert::{Cancel, Turn};
 
     use super::*;
 

@@ -10,7 +10,8 @@ use super::side::{boxed_list, column, foot_box, heading};
 use crate::i18n::i18n;
 
 /// How long a photo may be shown, by the name the choice has.
-const SECONDS: [(&str, f64); 3] = [("short", 3.0), ("usual", 5.0), ("long", 10.0)];
+const SECONDS: [(&str, f64); 3] = [("short", 3.0), ("usual", 5.0), ("long", LONGEST_PHOTO)];
+pub(super) const LONGEST_PHOTO: f64 = 10.0;
 
 /// The chosen clip, as part of the video.
 #[derive(Clone, Copy, Debug, PartialEq)]

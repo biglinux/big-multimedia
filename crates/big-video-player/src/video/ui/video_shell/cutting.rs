@@ -24,6 +24,7 @@ mod save_dialog;
 mod saving;
 mod shell;
 mod stripes;
+pub(in crate::video::ui) mod time_entry;
 pub(in crate::video::ui) mod tray;
 
 use edge_control::EdgeStep;

@@ -2,15 +2,14 @@
 //! mean and what comes of them, the strip of the whole video, and the next
 //! step. Adjusting an edge and showing the result change the outer rows.
 
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
 use big_media_components::playback::set_play_pause;
-use big_media_components::time::{parse_playback_time, playback_time};
+use big_media_components::time::playback_time;
 
-use super::super::keyboard::cutting_action;
 use super::super::menus::keep_focus_off_clicks;
 use super::CutAction;
 use super::clock::clock_text;
@@ -19,11 +18,10 @@ use super::edge_control::EdgeStep;
 use super::marks::{Marks, Outcome};
 use super::parts::{Edge, PartsMode};
 use super::reel::{Reel, ReelView};
+use super::time_entry::{TIME_CHARS, TimeEntry};
 use crate::i18n::{i18n, ni18n};
 
 const ROW_SPACING: i32 = 12;
-/// Room for "0:00:00.0", so the time does not move its row.
-const TIME_CHARS: i32 = 9;
 /// The least width the tray takes with its names hidden.
 const LEAST_WIDTH: i32 = 480;
 /// Under this height a window has no room for both strips and the video.
@@ -93,9 +91,7 @@ struct ChosenPart {
 struct AdjustingRow {
     title: gtk::Label,
     edge: adw::ToggleGroup,
-    time: gtk::Entry,
-    /// The time as last written: any other text was typed.
-    shown: Rc<RefCell<String>>,
+    time: TimeEntry,
     play: gtk::Button,
 }
 
@@ -470,12 +466,7 @@ impl AdjustingRow {
             Edge::End => ("end", i18n("Play Up to Here")),
         };
         self.edge.set_active_name(Some(name));
-        let text = clock_text(time);
-        if self.time.text() != text {
-            self.time.set_text(&text);
-        }
-        self.shown.replace(text);
-        self.time.remove_css_class("error");
+        self.time.show(time);
         self.play.set_label(&play);
     }
 }
@@ -786,14 +777,17 @@ fn adjusting_row(
     start.append(&edge);
 
     let center = side(6);
-    let time = gtk::Entry::builder()
-        .css_classes(["numeric"])
-        .width_chars(TIME_CHARS)
-        .max_width_chars(TIME_CHARS)
-        .xalign(0.5)
-        .build();
-    time.update_property(&[gtk::accessible::Property::Label(&i18n("Time of this end"))]);
-    let (shown, commit) = type_time(&time, act);
+    let time = TimeEntry::new(
+        &i18n("Time of this end"),
+        {
+            let act = Rc::clone(act);
+            move |action| act(action)
+        },
+        {
+            let act = Rc::clone(act);
+            move |time| act(CutAction::PlaceHeld(time))
+        },
+    );
     for (label, name, step) in [
         (i18n("−1 s"), i18n("One Second Back"), EdgeStep::Seconds(-1)),
         (
@@ -811,7 +805,7 @@ fn adjusting_row(
         let button = worded(&label, act, move || CutAction::StepHeld(step));
         tooltip::name_control(&button, &name);
         if step == EdgeStep::Frames(1) {
-            center.append(&time);
+            center.append(&time.entry);
         }
         center.append(&button);
     }
@@ -820,12 +814,9 @@ fn adjusting_row(
     let play = worded("", act, || CutAction::PlayEdge);
     let done = gtk::Button::with_label(&i18n("Done"));
     done.connect_clicked({
-        let (act, time) = (Rc::clone(act), time.downgrade());
+        let (act, time) = (Rc::clone(act), time.clone());
         move |_| {
-            // A click leaves the focus, and so a time just typed, in the field.
-            if let Some(time) = time.upgrade() {
-                commit(&time);
-            }
+            time.commit();
             act(CutAction::Done);
         }
     });
@@ -841,63 +832,9 @@ fn adjusting_row(
             title,
             edge,
             time,
-            shown,
             play,
         },
     )
-}
-
-/// Enter, or leaving the field, moves the edge to the time typed; a text that
-/// is no time stays marked for the person to correct. Returns where to keep the
-/// text written here, which is rounded and so never taken for a typed one, and
-/// what commits the text typed.
-fn type_time(entry: &gtk::Entry, act: &Act) -> (Rc<RefCell<String>>, impl Fn(&gtk::Entry) + use<>) {
-    let shown: Rc<RefCell<String>> = Rc::default();
-    let commit = {
-        let (act, shown) = (Rc::clone(act), Rc::clone(&shown));
-        move |entry: &gtk::Entry| {
-            let text = entry.text();
-            if *shown.borrow() == text.as_str() {
-                return;
-            }
-            match parse_playback_time(&text) {
-                Some(time) => act(CutAction::PlaceHeld(time)),
-                None => entry.add_css_class("error"),
-            }
-        }
-    };
-    entry.connect_activate(commit.clone());
-    let on_leave = commit.clone();
-    let focus = gtk::EventControllerFocus::new();
-    focus.connect_leave({
-        let entry = entry.downgrade();
-        move |_| {
-            if let Some(entry) = entry.upgrade() {
-                on_leave(&entry);
-            }
-        }
-    });
-    entry.add_controller(focus);
-    // With nothing typed since, undo and redo are those of the parts.
-    let keys = gtk::EventControllerKey::new();
-    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-    keys.connect_key_pressed({
-        let (act, shown, entry) = (Rc::clone(act), Rc::clone(&shown), entry.downgrade());
-        move |_, key, _, state| {
-            let is_untouched = entry
-                .upgrade()
-                .is_some_and(|entry| *shown.borrow() == entry.text().as_str());
-            match cutting_action(key, state) {
-                Some(action @ (CutAction::Undo | CutAction::Redo)) if is_untouched => {
-                    act(action);
-                    glib::Propagation::Stop
-                }
-                _ => glib::Propagation::Proceed,
-            }
-        }
-    });
-    entry.add_controller(keys);
-    (shown, commit)
 }
 
 fn watching_rows(act: &Act, names: &mut Names) -> (gtk::CenterBox, gtk::CenterBox, WatchingRow) {
@@ -954,6 +891,8 @@ fn watching_rows(act: &Act, names: &mut Names) -> (gtk::CenterBox, gtk::CenterBo
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+
     use super::*;
 
     fn tray() -> (Tray, Rc<RefCell<Vec<CutAction>>>) {
@@ -1022,7 +961,7 @@ mod tests {
         done.emit_clicked();
         assert!(matches!(acted.take()[..], [CutAction::Done]));
 
-        tray.adjusting.time.set_text("0:12.5");
+        tray.adjusting.time.entry.set_text("0:12.5");
         done.emit_clicked();
         let placed = acted.take();
         let [CutAction::PlaceHeld(time), CutAction::Done] = placed[..] else {
@@ -1031,7 +970,7 @@ mod tests {
         assert!((time - 12.5).abs() < 1e-9);
 
         let undo = || {
-            let keys = tray.adjusting.time.observe_controllers();
+            let keys = tray.adjusting.time.entry.observe_controllers();
             (0..keys.n_items())
                 .filter_map(|at| keys.item(at)?.downcast::<gtk::EventControllerKey>().ok())
                 .any(|keys| {
@@ -1043,14 +982,13 @@ mod tests {
                 })
         };
         assert!(!undo(), "what is being typed is undone by the field");
-        let written = tray.adjusting.shown.borrow().clone();
-        tray.adjusting.time.set_text(&written);
+        tray.adjusting.time.show(12.5);
         assert!(undo());
         assert!(matches!(acted.take()[..], [CutAction::Undo]));
 
-        tray.adjusting.time.set_text("soon");
+        tray.adjusting.time.entry.set_text("soon");
         done.emit_clicked();
-        assert!(tray.adjusting.time.has_css_class("error"));
+        assert!(tray.adjusting.time.entry.has_css_class("error"));
     }
 
     impl Tray {

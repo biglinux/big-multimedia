@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 14:23-0300\n"
+"POT-Creation-Date: 2026-12-27 14:53-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1750,6 +1750,8 @@ msgstr "Verificação da biblioteca"
 #: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/editor/transport.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Title"
@@ -3337,6 +3339,7 @@ msgid "Balanced (recommended)"
 msgstr "Equilibrado (recomendado)"
 
 #: crates/big-video-converter/src/names.rs
+#: crates/big-video-player/src/video/ui/editor/titles.rs
 msgid "Medium"
 msgstr "Médio"
 
@@ -3589,6 +3592,7 @@ msgstr[1] ""
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #: crates/big-video-player/src/video/ui/editor/saving.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/titles.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Done"
@@ -3606,6 +3610,10 @@ msgstr "Uma parte dele pode não ter sido lida"
 #: crates/big-video-converter/src/originals.rs
 msgid "The new one has a song over the sound"
 msgstr "O novo tem uma música por cima do som"
+
+#: crates/big-video-converter/src/originals.rs
+msgid "The new one has a title over the picture"
+msgstr "O novo tem um título sobre a imagem"
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
@@ -5671,8 +5679,18 @@ msgstr "{name}, foto, {length}"
 
 #: crates/big-video-player/src/video/ui/editor/cards.rs
 #, rust-format
+msgid "{name}, photo with a title, {length}"
+msgstr "{name}, foto com título, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/cards.rs
+#, rust-format
 msgid "{name}, video, {length}"
 msgstr "{name}, vídeo, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/cards.rs
+#, rust-format
+msgid "{name}, video with a title, {length}"
+msgstr "{name}, vídeo com título, {length}"
 
 #: crates/big-video-player/src/video/ui/editor/clip_pane.rs
 msgid "Short, 3 s"
@@ -6041,6 +6059,11 @@ msgid "Under the picture you mark the parts that stay or that leave."
 msgstr "Embaixo da imagem você marca as partes que ficam ou que saem."
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
+#, rust-format
+msgid "From {start} to {end}"
+msgstr "De {start} a {end}"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Used in All"
 msgstr "Usado em todos"
 
@@ -6083,6 +6106,15 @@ msgstr "Parte anterior"
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Next Part"
 msgstr "Próxima parte"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+msgid "Add a Title"
+msgstr "Adicionar título"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/transport.rs
+msgid "Put words over the picture for a time"
+msgstr "Põe um texto sobre a imagem, por um tempo"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Stabilize the Picture"
@@ -6164,6 +6196,86 @@ msgstr "Suas fotos e seus vídeos ficam onde estão."
 #, rust-format
 msgid "Video, {length}"
 msgstr "Vídeo, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "Drag the text on the picture"
+msgstr "Arraste o texto na imagem"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Text"
+msgstr "Texto"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "Appears"
+msgstr "Aparece"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "Disappears"
+msgstr "Some"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "Small"
+msgstr "Pequeno"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "Large"
+msgstr "Grande"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Size"
+msgstr "Tamanho"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "At the Top"
+msgstr "Em cima"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "In the Middle"
+msgstr "No meio"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "At the Bottom"
+msgstr "Embaixo"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "Place"
+msgstr "Lugar"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "Band Behind the Text"
+msgstr "Faixa atrás do texto"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Font"
+msgstr "Fonte"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Color"
+msgstr "Cor"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "Remove Title"
+msgstr "Remover título"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+#, rust-format
+msgid "{name}: one second before"
+msgstr "{name}: um segundo antes"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+#, rust-format
+msgid "{name}: one second after"
+msgstr "{name}: um segundo depois"
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgid "Your Text"
+msgstr "Seu texto"
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
 msgid "Choose the parts that stay or that leave"
@@ -6265,11 +6377,6 @@ msgstr "Exige mais do computador enquanto ligado"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "These effects use more processing power while on"
 msgstr "Estes efeitos exigem mais do computador enquanto ligados"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Color"
-msgstr "Cor"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vintage"
@@ -7633,14 +7740,6 @@ msgid "How far the shadow falls"
 msgstr "Distância da sombra"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Text"
-msgstr "Texto"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Font"
-msgstr "Fonte"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Border"
 msgstr "Borda"
 
@@ -7651,11 +7750,6 @@ msgstr "Crescer com a janela"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Larger windows show larger subtitles"
 msgstr "Janelas maiores mostram legendas maiores"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Size"
-msgstr "Tamanho"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Height"
@@ -9486,6 +9580,10 @@ msgstr "“{key}” tem um valor que não pode ser usado."
 msgid "The new video has a song over the sound, so the original was kept."
 msgstr ""
 "O vídeo novo tem uma música por cima do som, por isso o original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "The new video has something over the picture, so the original was kept."
+msgstr "O vídeo novo tem algo sobre a imagem, por isso o original foi mantido."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "This video has no subtitles that can become text."

@@ -13,6 +13,7 @@ use big_media_runtime::audio_effects::{
     bands_text, equalizer_preset_matching, equalizer_preset_names,
 };
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_media_widgets::time::playback_time;
 use big_relm4_components::input::spin_row;
 use big_video_converter::{Edits, Shape};
 use gtk::gdk;
@@ -24,6 +25,7 @@ use super::crop_pane::CropPane;
 use super::music::{MusicPane, song_name};
 use super::pauses::Finder;
 use super::shapes::ShapeButton;
+use super::titles::{TitleAct, TitlePane};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::video::ui::filters::convertible_groups;
@@ -36,6 +38,7 @@ use crate::video::ui::video_shell::cutting::CutAction;
 const LIST: &str = "list";
 const TOOL: &str = "tool";
 const MUSIC: &str = "music";
+const TITLE: &str = "title";
 
 /// A tool with choices of its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -124,7 +127,7 @@ pub(super) fn size_text(across: i64, down: i64) -> String {
 
 pub(super) struct Side {
     pub(super) root: gtk::Stack,
-    title: gtk::Label,
+    name: gtk::Label,
     length: gtk::Label,
     tools: gtk::ListBox,
     mirror: (adw::SwitchRow, gtk::glib::SignalHandlerId),
@@ -134,12 +137,18 @@ pub(super) struct Side {
     /// Leads to the song of a video that is alone.
     song: adw::ActionRow,
     pub(super) music: MusicPane,
+    /// The titles of what is open, and what puts another one there.
+    titles: (gtk::ListBox, Vec<TitleRow>),
+    pub(super) title: TitlePane,
     /// Tells of the marks, where the strip for them is in sight.
     hint: gtk::Label,
     clip: ClipPane,
     open: Option<OpenTool>,
     input: relm4::Sender<Input>,
 }
+
+/// The words of a title, and the seconds between which it shows.
+pub(super) type TitleRow = (String, (f64, f64));
 
 /// The tool in the place of the list.
 pub(super) struct OpenTool {
@@ -223,6 +232,7 @@ impl Side {
             .sync_create()
             .build();
         let clip = ClipPane::new(input);
+        let titles = boxed_list(&[add_title_row(input).upcast_ref()]);
         let hint = gtk::Label::builder()
             .label(i18n(
                 "Under the picture you mark the parts that stay or that leave.",
@@ -234,10 +244,11 @@ impl Side {
         let content = column(&[
             clip.root.upcast_ref(),
             tools.upcast_ref(),
+            titles.upcast_ref(),
             whole.upcast_ref(),
             hint.upcast_ref(),
         ]);
-        let (head, title, length) = heads("", "");
+        let (head, name, length) = heads("", "");
         let root = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::SlideLeftRight)
             .build();
@@ -246,9 +257,11 @@ impl Side {
         root.add_named(&list, Some(LIST));
         let music = MusicPane::new(input);
         root.add_named(&music.root, Some(MUSIC));
+        let title = TitlePane::new(input);
+        root.add_named(&title.root, Some(TITLE));
         Self {
             root,
-            title,
+            name,
             length,
             tools,
             mirror: (mirror, mirrored),
@@ -256,6 +269,8 @@ impl Side {
             shape: (shape, shape_button),
             song,
             music,
+            titles: (titles, Vec::new()),
+            title,
             hint,
             clip,
             open: None,
@@ -265,7 +280,7 @@ impl Side {
 
     /// Name the video, as nothing can be changed in it until it is shown.
     pub(super) fn name(&self, title: &str, length: &str) {
-        self.title.set_label(title);
+        self.name.set_label(title);
         self.length.set_label(length);
     }
 
@@ -293,23 +308,70 @@ impl Side {
         }
     }
 
-    pub(super) fn shows_music(&self) -> bool {
-        self.root
-            .visible_child_name()
-            .is_some_and(|name| name == MUSIC)
+    fn shows(&self, page: &str) -> bool {
+        let shown = self.root.visible_child_name();
+        shown.is_some_and(|name| name == page)
     }
 
-    /// Put the choices of the song in the place of the tools, or those back.
-    pub(super) fn show_music(&self, is_shown: bool) {
-        if self.shows_music() != is_shown {
+    /// Put `page` in the place of the tools, or those back.
+    fn set_shown(&self, page: &str, is_shown: bool) {
+        if self.shows(page) != is_shown {
             self.root
-                .set_visible_child_name(if is_shown { MUSIC } else { LIST });
+                .set_visible_child_name(if is_shown { page } else { LIST });
+        }
+    }
+
+    pub(super) fn shows_music(&self) -> bool {
+        self.shows(MUSIC)
+    }
+
+    pub(super) fn show_music(&self, is_shown: bool) {
+        self.set_shown(MUSIC, is_shown);
+    }
+
+    /// Put the choices of a title in the place of the tools, or those back.
+    pub(super) fn show_title(&self, is_shown: bool) {
+        self.set_shown(TITLE, is_shown);
+    }
+
+    /// Have a row for each of the titles.
+    pub(super) fn show_titles(&mut self, rows: Vec<TitleRow>) {
+        let (list, shown) = &mut self.titles;
+        if *shown == rows {
+            return;
+        }
+        while let Some(row) = list.row_at_index(0).filter(|_| !shown.is_empty()) {
+            list.remove(&row);
+            shown.pop();
+        }
+        for (place, (text, (from, until))) in rows.iter().enumerate() {
+            let time = i18n("From {start} to {end}")
+                .replace("{start}", &playback_time(*from))
+                .replace("{end}", &playback_time(*until));
+            let row = BigNavigationRow::new(BigNavigationRowSpec::new(text).subtitle(time));
+            let row = row.root().clone();
+            row.set_use_markup(false);
+            row.set_title_lines(1);
+            let input = self.input.clone();
+            row.connect_activated(move |_| {
+                let _ = input.send(Input::Title(TitleAct::Choose(place)));
+            });
+            list.insert(&row, i32::try_from(place).unwrap_or(-1));
+        }
+        *shown = rows;
+    }
+
+    /// Put the keyboard on the titles, once their list is back.
+    pub(super) fn focus_titles(&self) {
+        if let Some(row) = self.titles.0.row_at_index(0) {
+            row.grab_focus();
         }
     }
 
     /// Say what is changed.
     pub(super) fn show(&self, edits: &Edits, seen: Option<Seen>) {
         self.tools.set_sensitive(seen.is_some());
+        self.titles.0.set_sensitive(seen.is_some());
         let (mirror, mirrored) = &self.mirror;
         mirror.block_signal(mirrored);
         mirror.set_active(edits.is_mirrored);
@@ -526,6 +588,17 @@ fn neighbor_buttons(input: &relm4::Sender<Input>) -> [gtk::Button; 2] {
         });
         button
     })
+}
+
+fn add_title_row(input: &relm4::Sender<Input>) -> adw::ButtonRow {
+    let add = adw::ButtonRow::builder()
+        .title(i18n("Add a Title"))
+        .start_icon_name("insert-text-symbolic")
+        .build();
+    add.set_tooltip_text(Some(&i18n("Put words over the picture for a time")));
+    let input = input.clone();
+    add.connect_activated(move |_| _ = input.send(Input::Title(TitleAct::Add)));
+    add
 }
 
 fn steady_group(edits: &Edits, input: &relm4::Sender<Input>) -> gtk::ListBox {

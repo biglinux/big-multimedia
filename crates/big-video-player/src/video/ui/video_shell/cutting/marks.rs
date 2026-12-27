@@ -3,7 +3,7 @@
 
 use big_media_convert::{Cut, between};
 use big_player_ui::cut_list::Cut as Part;
-use big_video_converter::Edits;
+use big_video_converter::{Edits, Title};
 
 use super::parts::{Edge, MIN_PART, Parts, PartsMode, kept_ranges};
 
@@ -93,6 +93,10 @@ impl Marks {
             cuts: kept.map(|(start, stop)| Cut { start, stop }).collect(),
             ..self.now.edits.clone()
         }
+    }
+
+    pub(in crate::video::ui) fn titles(&self) -> &[Title] {
+        &self.now.edits.titles
     }
 
     /// Change what is no mark. `level` names the one thing moved, so that

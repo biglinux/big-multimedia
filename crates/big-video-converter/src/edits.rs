@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::joined::Joined;
 use crate::kept::KeptEdit;
+use crate::title::Title;
 
 /// The window in which a person edits, one video at a time.
 #[derive(Clone, Copy, Debug)]
@@ -178,6 +179,9 @@ pub struct Edits {
     pub equalizer: Option<[f64; EQ_BAND_COUNT]>,
     /// The parts to keep, joined. Empty keeps all of it.
     pub cuts: Vec<Cut>,
+    /// The words over its picture; the last ones are above the others.
+    #[serde(default)]
+    pub titles: Vec<Title>,
 }
 
 impl Edits {
@@ -192,6 +196,7 @@ impl Edits {
         volume: 1.0,
         equalizer: None,
         cuts: Vec::new(),
+        titles: Vec::new(),
     };
 
     /// Turn the picture a quarter more on screen, to the right or to the left.
@@ -208,7 +213,7 @@ impl Edits {
             }
     }
 
-    /// Change `clip`, all but the equalizer.
+    /// Change `clip`, all but the equalizer and the titles.
     pub(crate) fn apply(&self, clip: &mut Clip) {
         clip.crop = self.crop;
         clip.turn = self.turn;
@@ -237,11 +242,14 @@ pub(crate) fn quarter((turn, is_mirrored): (Turn, bool), is_right: bool) -> (Tur
 mod tests {
     use super::*;
 
-    /// Guards: persisted format: edits kept before there was a volume.
+    /// Guards: persisted format: edits kept before there was a volume, or titles.
     #[test]
-    fn edits_without_a_volume_leave_it() {
+    fn older_edits_are_read() {
         let mut kept = serde_json::to_value(Edits::NONE).expect("written");
-        kept.as_object_mut().expect("fields").remove("volume");
+        let fields = kept.as_object_mut().expect("fields");
+        for later in ["volume", "titles"] {
+            fields.remove(later).expect("a field");
+        }
         let read: Edits = serde_json::from_value(kept).expect("read");
         assert_eq!(read, Edits::NONE);
     }

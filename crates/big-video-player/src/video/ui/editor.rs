@@ -30,6 +30,8 @@ mod start_page;
 mod starting;
 mod taken;
 mod tiles;
+mod title_layer;
+mod titles;
 mod transport;
 
 use std::cell::Cell;
@@ -67,6 +69,7 @@ use self::photo_clock::PhotoClock;
 use self::picture::Picture;
 use self::side::{Shown, Side, Tool};
 use self::start_page::StartPage;
+use self::titles::TitleAct;
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
 use crate::settings::{Settings, keys};
@@ -221,6 +224,8 @@ enum Input {
     /// Have what the tool changed here in the other clips too.
     UseInAll(Tool),
 
+    Title(TitleAct),
+
     /// Show the song's choices, or ask for one where there is none.
     Music,
     /// Ask for a song in the place of the one there is.
@@ -307,6 +312,9 @@ struct Editor {
     start: Start,
     /// Runs while a photo is open.
     photo: Option<PhotoClock>,
+    /// The title whose choices are beside the picture, by its place among those
+    /// of the open clip.
+    title: Option<usize>,
     /// Plays the music along with the video.
     song: Option<Song>,
     /// The parts of one clip of several are marked.
@@ -423,6 +431,7 @@ impl Component for Editor {
             picking: None,
             start: Start::File(0.0),
             photo: None,
+            title: None,
             song: None,
             is_marking: false,
             beside: None,
@@ -513,6 +522,7 @@ impl Component for Editor {
                 }
             }
             Input::Pauses(act) => self.act_on_pauses(act),
+            Input::Title(act) => self.change_title(act),
             message => {
                 if let Some(mpv) = self.mpv() {
                     self.change(message, &mpv);
@@ -614,6 +624,7 @@ impl Editor {
             self.follow_song();
         }
         self.follow_beside();
+        self.show_titles();
     }
 
     fn show_paused(&mut self) {
@@ -712,6 +723,8 @@ impl Editor {
                     }
                 } else if self.side.shows_music() {
                     self.side.show_music(false);
+                } else if self.title.is_some() {
+                    self.change_title(TitleAct::Leave);
                 } else if self.is_marking && self.side.open().is_none() {
                     self.show_parts(false);
                 } else {
@@ -1058,6 +1071,7 @@ impl Editor {
                 pane.show(seen, inside, self.ratio);
             }
         }
+        self.list_titles();
         self.show_steps();
     }
 
@@ -1377,6 +1391,7 @@ mod tests {
     use relm4::{ComponentController, Controller};
     use serde_json::json;
 
+    use super::title_layer::Touched;
     use super::*;
 
     thread_local! {
@@ -1624,6 +1639,52 @@ mod tests {
         let (_, over) = change(&window, kept);
         wait("the song again", || window.model().song.is_some());
         Settings::for_video().put_string(keys::AUDIO_OUTPUT, "");
+        over.cancel();
+        wait("end", || !window.widget().is_realized());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn a_title_shows_in_its_time() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("film.mkv");
+        video(&path);
+        let (window, taken, over) = edit(path);
+        let act = |act| window.emit(Input::Title(act));
+        let titles = || taken.borrow().edits.titles.clone();
+        let seen = || window.model().parts.titles.places();
+        act(TitleAct::Add);
+        for text in ["N", "Na", "Natal"] {
+            act(TitleAct::Text(text.to_owned()));
+        }
+        act(TitleAct::Until(1.0));
+        wait("title", || {
+            let titles = titles();
+            titles
+                .first()
+                .is_some_and(|title| title.text == "Natal" && title.shown.stop == 1.0)
+        });
+        assert_eq!(seen(), [0]);
+        window.emit(Input::Cut(CutAction::Seek(1.5)));
+        wait("its end", || seen().is_empty());
+        act(TitleAct::Add);
+        wait("another", || titles().len() == 2);
+        assert_eq!((seen(), window.model().title), (vec![1], Some(1)));
+
+        // Chosen from the list, it is gone to.
+        act(TitleAct::Choose(0));
+        wait("the first", || seen() == [0]);
+        act(TitleAct::Touch(Touched::Moved(0, (0.25, 0.75))));
+        wait("moved", || titles()[0].center == (0.25, 0.75));
+        act(TitleAct::Remove);
+        wait("one less", || titles().len() == 1);
+        assert_eq!(window.model().title, None);
+        // Each word typed is no step of its own.
+        for left in [2, 2, 1, 1, 1, 0] {
+            window.emit(Input::Undo);
+            wait("a step back", || titles().len() == left);
+        }
+        assert!(!window.model().film.can_undo());
         over.cancel();
         wait("end", || !window.widget().is_realized());
     }

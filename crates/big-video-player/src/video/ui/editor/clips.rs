@@ -77,6 +77,7 @@ impl Editor {
     /// Be done with what is open: nothing of it can change from here on.
     pub(super) fn put_clip_away(&mut self) {
         self.leave_tool();
+        self.title = None;
         self.is_loaded = false;
         self.is_ended = false;
         self.borderless = None;
@@ -201,6 +202,7 @@ impl Editor {
             self.marking.seek(start, Some(mpv));
         }
         self.show_time();
+        self.show_titles();
     }
 
     /// The second of the whole video that is shown.
@@ -266,6 +268,7 @@ impl Editor {
             self.ticking.arm(wait, move || _ = input.send(Input::Tick));
         }
         self.show_time();
+        self.show_titles();
     }
 
     /// Follow the video that plays as part of the whole, where `position` is:
@@ -356,7 +359,7 @@ impl Editor {
         }
     }
 
-    fn go_to_in_clip(&mut self, second: f64) {
+    pub(super) fn go_to_in_clip(&mut self, second: f64) {
         self.is_ended = false;
         if !self.is_loaded {
             self.start = Start::Left(second);
@@ -459,6 +462,7 @@ impl Editor {
                     seconds: self.film.seconds(place, marks),
                     is_empty: self.film.leaves_nothing(place, marks),
                     picture: self.files.picture(clip, &self.film.edits(place, marks)),
+                    has_title: !self.film.edits(place, marks).titles.is_empty(),
                     is_covering: self.film.fill(place) == Fill::Covering
                         || !self.film.has_sides(place, marks),
                 }
@@ -580,6 +584,8 @@ impl Editor {
             return;
         };
         self.side.show_music(false);
+        self.title = None;
+        self.list_titles();
         if place != self.film.place() || !self.is_loaded {
             self.turn_to(place, Start::Left(0.0));
         } else if let Some(share) = share {

@@ -354,6 +354,8 @@ impl Editor {
         match (message, &mut music) {
             (Input::Music, Some(_)) => {
                 self.leave_tool();
+                self.title = None;
+                self.list_titles();
                 self.side.show_music(true);
                 self.parts.split.set_show_sidebar(true);
                 self.side.music.done.grab_focus();

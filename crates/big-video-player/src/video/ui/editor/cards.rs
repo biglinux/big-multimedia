@@ -30,6 +30,7 @@ pub(super) struct CardView {
     pub(super) is_empty: bool,
     /// With its changes; `None` until it was read.
     pub(super) picture: Option<gdk::Paintable>,
+    pub(super) has_title: bool,
     /// The picture fills the shape of the video.
     pub(super) is_covering: bool,
 }
@@ -46,7 +47,8 @@ struct Card {
     id: u64,
     button: gtk::ToggleButton,
     shot: Shot,
-    badge: gtk::Image,
+    photo: gtk::Image,
+    title: gtk::Image,
     name: gtk::Label,
     length: gtk::Label,
 }
@@ -151,18 +153,26 @@ impl Cards {
 
     fn card(&self, id: u64) -> Card {
         let shot = Shot::default();
-        let badge = gtk::Image::builder()
-            .icon_name("image-x-generic-symbolic")
-            .css_classes(["clip-badge"])
+        let badges = gtk::Box::builder()
             .halign(gtk::Align::End)
             .valign(gtk::Align::End)
             .can_target(false)
             .build();
+        let badge = |icon: &str| {
+            let badge = gtk::Image::builder()
+                .icon_name(icon)
+                .css_classes(["clip-badge"])
+                .build();
+            badges.append(&badge);
+            badge
+        };
+        let title = badge("insert-text-symbolic");
+        let photo = badge("image-x-generic-symbolic");
         let picture = gtk::Overlay::builder()
             .child(&shot)
             .halign(gtk::Align::Center)
             .build();
-        picture.add_overlay(&badge);
+        picture.add_overlay(&badges);
         let name = gtk::Label::builder()
             .xalign(0.0)
             .hexpand(true)
@@ -201,7 +211,8 @@ impl Cards {
             id,
             button,
             shot,
-            badge,
+            photo,
+            title,
             name,
             length,
         }
@@ -250,7 +261,8 @@ impl Card {
         self.button.set_width_request(width.max(LEAST_WIDTH));
         self.shot
             .set_picture(view.picture.as_ref(), view.is_covering);
-        self.badge.set_visible(view.is_photo);
+        self.photo.set_visible(view.is_photo);
+        self.title.set_visible(view.has_title);
         let stem = Path::new(&view.name).file_stem();
         let short = stem.map_or_default(|stem| stem.to_string_lossy().into_owned());
         self.name.set_label(&short);
@@ -262,10 +274,11 @@ impl Card {
             playback_time(view.seconds)
         };
         self.length.set_label(&length);
-        let told = if view.is_photo {
-            i18n("{name}, photo, {length}")
-        } else {
-            i18n("{name}, video, {length}")
+        let told = match (view.is_photo, view.has_title) {
+            (true, false) => i18n("{name}, photo, {length}"),
+            (true, true) => i18n("{name}, photo with a title, {length}"),
+            (false, false) => i18n("{name}, video, {length}"),
+            (false, true) => i18n("{name}, video with a title, {length}"),
         };
         let told = told
             .replace("{length}", &length)
