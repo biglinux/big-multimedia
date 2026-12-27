@@ -12,6 +12,7 @@ members = [
     "crates/big-audio-player",
     "crates/big-video-player",
     "crates/big-audio-converter",
+    "crates/big-video-converter",
     "crates/big-media-converter",
     # Media engine + shared component crates.
     "crates/media-runtime",

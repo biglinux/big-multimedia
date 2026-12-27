@@ -1,0 +1,620 @@
+//! The queue on screen: a picture of each video, what it is, what becomes of
+//! it and what may be done with it. Only the rows that show have widgets.
+
+use std::ffi::OsStr;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use adw::prelude::*;
+use adw::subclass::prelude::*;
+use big_converter_ui::{Ordering, order_by_dragging, order_with_keys};
+use big_gtk_kit::tooltip::{icon_button, name_control};
+use big_media_convert::ConvertedVideo;
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_engines::url::path_text;
+use big_media_runtime::media::thumbnail::load_texture;
+use big_relm4_components::layout::hamburger_menu::{
+    BigContextMenu, BigContextMenuContent, BigMenuModelPopoverLabels, attach_context_menu,
+};
+use big_relm4_components::text::file_size;
+use gtk::{gdk, gio, glib, pango};
+
+use crate::conversion_details::running;
+use crate::plan::{Fate, about};
+use crate::queue::{EntryState, Queue, QueueEntry, Work};
+
+/// The window's actions on one video, each taking its [`QueueEntry::id`].
+pub mod actions {
+    /// Take it out of the queue.
+    pub const REMOVE: &str = "remove-entry";
+    /// Play it, or what was made of it.
+    pub const PLAY: &str = "play-entry";
+    /// Convert it even though it already is as wanted.
+    pub const CONVERT_ANYWAY: &str = "convert-anyway";
+    /// Tell how its conversion goes, or went.
+    pub const SHOW_DETAILS: &str = "show-details";
+    /// Tell all about the file.
+    pub const DESCRIBE: &str = "describe-entry";
+    /// Show the source in the file manager.
+    pub const SHOW_SOURCE: &str = "show-source";
+    /// Move the file to the Trash, or delete it.
+    pub const DELETE: &str = "delete-entry";
+}
+
+/// The picture of a video, in pixels.
+const THUMBNAIL: (i32, i32) = (128, 72);
+/// Width under which the words of a row keep no button beside them.
+const LEAST_WORDS: i32 = 180;
+
+/// What the rows share.
+pub struct Shared {
+    /// How the queue is put in order.
+    pub ordering: Rc<Ordering<QueueEntry>>,
+    /// Play the file at this path.
+    pub play: Box<dyn Fn(PathBuf)>,
+}
+
+/// A list of the videos of `queue`, whose menus open on `host`, a widget that
+/// holds it and does not scroll.
+#[must_use]
+pub fn queue_list(
+    queue: &Queue,
+    shared: &Rc<Shared>,
+    host: &impl IsA<gtk::Widget>,
+) -> gtk::ListView {
+    let factory = gtk::SignalListItemFactory::new();
+    let menu = BigContextMenu::new(host);
+    factory.connect_setup({
+        let shared = Rc::clone(shared);
+        move |_, item| {
+            if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
+                item.set_child(Some(&QueueRow::new(&shared, &menu)));
+                item.set_activatable(false);
+            }
+        }
+    });
+    let row_of = |item: &glib::Object| {
+        let item = item.downcast_ref::<gtk::ListItem>()?.clone();
+        Some((item.child().and_downcast::<QueueRow>()?, item))
+    };
+    factory.connect_bind(move |_, item| {
+        if let Some((row, item)) = row_of(item)
+            && let Some(entry) = item.item().and_downcast::<QueueEntry>()
+        {
+            item.set_accessible_label(&entry.state().title());
+            row.bind(entry);
+        }
+    });
+    factory.connect_unbind(move |_, item| {
+        if let Some((row, _)) = row_of(item) {
+            row.unbind();
+        }
+    });
+    let list = gtk::ListView::builder()
+        .model(&gtk::NoSelection::new(Some(queue.model().clone())))
+        .factory(&factory)
+        .css_classes(["conversion-queue"])
+        .build();
+    list.update_property(&[gtk::accessible::Property::Label(&i18n("Videos to convert"))]);
+    order_with_keys(&list, &shared.ordering, entry_of);
+    list
+}
+
+/// The entry `row` shows.
+fn entry_of(row: &gtk::Widget) -> Option<QueueEntry> {
+    row.downcast_ref::<QueueRow>()?.entry()
+}
+
+mod imp {
+    use std::cell::{OnceCell, RefCell};
+    use std::rc::Rc;
+
+    use adw::subclass::prelude::*;
+    use gtk::glib;
+
+    use super::Shared;
+    use crate::queue::QueueEntry;
+
+    #[derive(Default)]
+    pub struct QueueRow {
+        pub(super) parts: OnceCell<super::Parts>,
+        pub(super) shared: OnceCell<Rc<Shared>>,
+        pub(super) bound: RefCell<Option<(QueueEntry, glib::SignalHandlerId)>>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for QueueRow {
+        const NAME: &'static str = "BigVideoConverterQueueRow";
+        type Type = super::QueueRow;
+        type ParentType = gtk::Box;
+    }
+
+    impl ObjectImpl for QueueRow {}
+    impl WidgetImpl for QueueRow {}
+    impl BoxImpl for QueueRow {}
+}
+
+glib::wrapper! {
+    /// One video.
+    pub struct QueueRow(ObjectSubclass<imp::QueueRow>)
+        @extends gtk::Box, gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget, gtk::Orientable;
+}
+
+/// A line that starts with an icon.
+struct Line {
+    widget: gtk::Box,
+    icon: gtk::Image,
+    label: gtk::Label,
+}
+
+impl Line {
+    fn new() -> Self {
+        let icon = gtk::Image::builder()
+            .valign(gtk::Align::Start)
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build();
+        let label = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .wrap_mode(pango::WrapMode::WordChar)
+            .css_classes(["numeric"])
+            .build();
+        let widget = gtk::Box::builder().spacing(8).build();
+        widget.append(&icon);
+        widget.append(&label);
+        Self {
+            widget,
+            icon,
+            label,
+        }
+    }
+
+    /// Say `text` after the icon of `mark`; nothing shows without a text.
+    fn show(&self, text: &str, mark: Option<Mark>) {
+        self.widget.set_visible(!text.is_empty());
+        self.label.set_label(text);
+        self.icon.set_visible(mark.is_some());
+        if let Some(mark) = mark {
+            let (icon, class) = mark.icon();
+            self.icon.set_icon_name(Some(icon));
+            self.icon.set_css_classes(&[class]);
+        }
+    }
+}
+
+/// How what a line says is to be taken.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Mark {
+    Good,
+    Warning,
+    Bad,
+}
+
+impl Mark {
+    fn icon(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Good => ("object-select-symbolic", "success"),
+            Self::Warning => ("dialog-warning-symbolic", "warning"),
+            Self::Bad => ("dialog-error-symbolic", "error"),
+        }
+    }
+}
+
+struct Parts {
+    picture: gtk::Picture,
+    title: gtk::Label,
+    about: gtk::Label,
+    /// What becomes of it, or became.
+    told: Line,
+    /// What a person would miss.
+    warnings: Line,
+    anyway: gtk::Button,
+    progress: gtk::ProgressBar,
+    /// The files made, when they are several.
+    files: gtk::ListBox,
+    watch: gtk::Button,
+    details: gtk::Button,
+    copy: gtk::Button,
+    /// The buttons that act on the entry.
+    acting: Vec<gtk::Button>,
+}
+
+impl QueueRow {
+    fn new(shared: &Rc<Shared>, menu: &BigContextMenu) -> Self {
+        let row: Self = glib::Object::builder()
+            .property("spacing", 12)
+            .property("css-classes", ["queue-row", "video-row"].as_slice())
+            .build();
+        let (thumbnail, picture) = thumbnail_button();
+        let title = gtk::Label::builder()
+            .xalign(0.0)
+            .ellipsize(pango::EllipsizeMode::Middle)
+            .build();
+        let about = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .css_classes(["dimmed", "numeric"])
+            .build();
+        let (told, warnings) = (Line::new(), Line::new());
+        let anyway = gtk::Button::builder()
+            .label(i18n("Convert Anyway"))
+            .halign(gtk::Align::Start)
+            .build();
+        anyway.set_action_name(Some(&format!("win.{}", actions::CONVERT_ANYWAY)));
+        let progress = gtk::ProgressBar::new();
+        progress.update_property(&[gtk::accessible::Property::Label(&i18n("Converting"))]);
+        let files = gtk::ListBox::builder()
+            .selection_mode(gtk::SelectionMode::None)
+            .css_classes(["new-files"])
+            .build();
+        files.update_property(&[gtk::accessible::Property::Label(&i18n("New files"))]);
+        let words = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(4)
+            .hexpand(true)
+            .valign(gtk::Align::Center)
+            .width_request(LEAST_WORDS)
+            .build();
+        for part in [
+            title.upcast_ref::<gtk::Widget>(),
+            about.upcast_ref(),
+            told.widget.upcast_ref(),
+            progress.upcast_ref(),
+            warnings.widget.upcast_ref(),
+            anyway.upcast_ref(),
+            files.upcast_ref(),
+        ] {
+            words.append(part);
+        }
+
+        let watch = watch_button();
+        watch.set_action_name(Some(&format!("win.{}", actions::PLAY)));
+        let details = gtk::Button::builder()
+            .label(i18n("Details"))
+            .action_name(format!("win.{}", actions::SHOW_DETAILS))
+            .build();
+        let classes = ["flat", "circular", "image-button"];
+        let copy = icon_button("edit-copy-symbolic", &i18n("Copy the new file"), &classes);
+        copy.connect_clicked({
+            let row = row.downgrade();
+            move |_| {
+                if let Some(entry) = row.upgrade().and_then(|row| row.entry()) {
+                    copy_files(&new_videos(&entry.state()));
+                }
+            }
+        });
+        let remove = icon_button(
+            "window-close-symbolic",
+            &i18n("Remove from the List"),
+            &classes,
+        );
+        remove.set_action_name(Some(&format!("win.{}", actions::REMOVE)));
+        let offers = gtk::Box::builder()
+            .spacing(6)
+            .valign(gtk::Align::Center)
+            .build();
+        for button in [&watch, &details, &copy] {
+            offers.append(button);
+        }
+        // Under the words where the window leaves them little room.
+        let told_and_offers = adw::WrapBox::builder()
+            .child_spacing(12)
+            .line_spacing(8)
+            .wrap_policy(adw::WrapPolicy::Minimum)
+            .justify(adw::JustifyMode::Fill)
+            .justify_last_line(true)
+            .hexpand(true)
+            .valign(gtk::Align::Center)
+            .build();
+        told_and_offers.append(&words);
+        told_and_offers.append(&offers);
+        remove.set_valign(gtk::Align::Center);
+        row.append(&thumbnail);
+        row.append(&told_and_offers);
+        row.append(&remove);
+        let acting = vec![
+            thumbnail,
+            anyway.clone(),
+            watch.clone(),
+            details.clone(),
+            remove,
+        ];
+        let _ = row.imp().parts.set(Parts {
+            picture,
+            title,
+            about,
+            told,
+            warnings,
+            anyway,
+            progress,
+            files,
+            watch,
+            details,
+            copy,
+            acting,
+        });
+        let _ = row.imp().shared.set(Rc::clone(shared));
+        order_by_dragging(&row, &shared.ordering, entry_of);
+        attach_context_menu(&row, menu, |row, _, _| {
+            let entry = entry_of(row.upcast_ref())?;
+            let labels = BigMenuModelPopoverLabels::new(entry.state().title());
+            Some(BigContextMenuContent::new(entry_menu(entry.id()), labels))
+        });
+        row
+    }
+
+    /// The entry it shows.
+    #[must_use]
+    pub fn entry(&self) -> Option<QueueEntry> {
+        let bound = self.imp().bound.borrow();
+        bound.as_ref().map(|(entry, _)| entry.clone())
+    }
+
+    fn bind(&self, entry: QueueEntry) {
+        let Some(parts) = self.imp().parts.get() else {
+            return;
+        };
+        for button in &parts.acting {
+            button.set_action_target_value(Some(&entry.id().to_variant()));
+        }
+        let row = self.downgrade();
+        let changed = entry.connect_changed(move |entry| {
+            if let Some(row) = row.upgrade() {
+                row.show_state(&entry.state());
+            }
+        });
+        self.show_state(&entry.state());
+        let path = path_text(&entry.state().path).into_owned();
+        self.imp().bound.replace(Some((entry.clone(), changed)));
+        let row = self.downgrade();
+        glib::spawn_future_local(async move {
+            let texture = load_texture(path).await;
+            // The row may show another video since.
+            if let Some(row) = row.upgrade().filter(|row| row.entry() == Some(entry))
+                && let Some(parts) = row.imp().parts.get()
+            {
+                parts.picture.set_paintable(texture.as_ref());
+            }
+        });
+    }
+
+    fn unbind(&self) {
+        if let Some((entry, changed)) = self.imp().bound.take() {
+            entry.disconnect(changed);
+        }
+        if let Some(parts) = self.imp().parts.get() {
+            parts.picture.set_paintable(gdk::Paintable::NONE);
+            parts.files.remove_all();
+        }
+    }
+
+    fn show_state(&self, state: &EntryState) {
+        let (Some(parts), Some(shared)) = (self.imp().parts.get(), self.imp().shared.get()) else {
+            return;
+        };
+        let videos = new_videos(state);
+        let title = match videos.as_slice() {
+            [(video, _)] => name_of(video),
+            _ => state.title(),
+        };
+        parts.title.set_label(&title);
+        parts.title.set_tooltip_text(Some(&title));
+        let is_done = !videos.is_empty();
+        let source = state.source.as_ref().filter(|_| videos.len() != 1);
+        let source = source.map_or_default(|source| about(source));
+        parts.about.set_label(&source);
+        parts.about.set_visible(!source.is_empty());
+
+        let (text, mark) = told(state);
+        parts.told.show(&text, mark);
+        parts.warnings.show(&warnings(state), Some(Mark::Warning));
+        let is_working = state.work.is_some();
+        let stays = matches!(state.fate(), Some(Fate::Stays | Fate::IsCopied));
+        parts.anyway.set_visible(stays && !is_working);
+
+        let fraction = match &state.work {
+            Some(Work::Running { pace, .. }) => Some(pace.fraction()),
+            Some(Work::Waiting) | None => None,
+        };
+        parts.progress.set_visible(fraction.is_some());
+        parts.progress.set_fraction(fraction.unwrap_or(0.0));
+        parts.watch.set_visible(videos.len() == 1);
+        parts.copy.set_visible(is_done);
+        let has_details = state.outcome.is_some() || fraction.is_some();
+        parts.details.set_visible(has_details);
+        parts.show_files(&videos, shared);
+    }
+}
+
+impl Parts {
+    /// List `videos` when they are several.
+    fn show_files(&self, videos: &[(PathBuf, u64)], shared: &Rc<Shared>) {
+        let is_listed = videos.len() > 1;
+        self.files.set_visible(is_listed);
+        // They change only with a new conversion.
+        if is_listed == self.files.first_child().is_some() {
+            return;
+        }
+        self.files.remove_all();
+        for (path, bytes) in videos.iter().filter(|_| is_listed) {
+            let name = name_of(path);
+            let label = gtk::Label::builder()
+                .label(&name)
+                .tooltip_text(&name)
+                .xalign(0.0)
+                .hexpand(true)
+                .ellipsize(pango::EllipsizeMode::Middle)
+                .build();
+            let size = gtk::Label::builder()
+                .label(file_size(*bytes))
+                .css_classes(["dimmed", "numeric"])
+                .build();
+            let named = i18n("Watch {name}").replace("{name}", &name);
+            let watch = icon_button(
+                "media-playback-start-symbolic",
+                &named,
+                &["flat", "circular", "image-button"],
+            );
+            watch.connect_clicked({
+                let (shared, path) = (Rc::clone(shared), path.clone());
+                move |_| (shared.play)(path.clone())
+            });
+            let line = gtk::Box::builder().spacing(12).build();
+            line.append(&label);
+            line.append(&size);
+            line.append(&watch);
+            let row = gtk::ListBoxRow::builder()
+                .child(&line)
+                .activatable(false)
+                .focusable(false)
+                .build();
+            self.files.append(&row);
+        }
+    }
+}
+
+/// The picture of a video in a button that plays it.
+fn thumbnail_button() -> (gtk::Button, gtk::Picture) {
+    let picture = gtk::Picture::builder()
+        .content_fit(gtk::ContentFit::Cover)
+        .can_shrink(true)
+        .accessible_role(gtk::AccessibleRole::Presentation)
+        .build();
+    let play = gtk::Image::builder()
+        .icon_name("media-playback-start-symbolic")
+        .halign(gtk::Align::Center)
+        .valign(gtk::Align::Center)
+        .css_classes(["play-mark"])
+        .build();
+    let overlay = gtk::Overlay::builder()
+        .child(&picture)
+        .overflow(gtk::Overflow::Hidden)
+        .css_classes(["video-picture"])
+        .width_request(THUMBNAIL.0)
+        .height_request(THUMBNAIL.1)
+        .build();
+    overlay.add_overlay(&play);
+    let button = gtk::Button::builder()
+        .child(&overlay)
+        .valign(gtk::Align::Center)
+        .css_classes(["flat", "video-thumbnail"])
+        .action_name(format!("win.{}", actions::PLAY))
+        .build();
+    name_control(&button, &i18n("Play Video"));
+    (button, picture)
+}
+
+fn watch_button() -> gtk::Button {
+    let content = adw::ButtonContent::builder()
+        .icon_name("media-playback-start-symbolic")
+        .label(i18n("Watch"))
+        .build();
+    gtk::Button::builder().child(&content).build()
+}
+
+/// What may be done with the file of the entry `id`.
+fn entry_menu(id: u64) -> gio::Menu {
+    let menu = gio::Menu::new();
+    for (key, items) in [
+        (
+            "video-entry-file",
+            vec![
+                (i18n("Play Video"), actions::PLAY),
+                (i18n("Video Information"), actions::DESCRIBE),
+                (i18n("Open Containing Folder"), actions::SHOW_SOURCE),
+            ],
+        ),
+        (
+            "video-entry-queue",
+            vec![
+                (i18n("Remove from the List"), actions::REMOVE),
+                (i18n("Delete From Disk…"), actions::DELETE),
+            ],
+        ),
+    ] {
+        big_gtk_kit::menu::append_refilled_section(&menu, None, key, |section| {
+            for (label, action) in items {
+                let item = gio::MenuItem::new(Some(&label), None);
+                let action = format!("win.{action}");
+                item.set_action_and_target_value(Some(&action), Some(&id.to_variant()));
+                section.append_item(&item);
+            }
+        });
+    }
+    menu
+}
+
+fn name_of(path: &Path) -> String {
+    let name = path.file_name().unwrap_or(path.as_os_str());
+    name.to_string_lossy().into_owned()
+}
+
+/// The videos made, each with its size, without the subtitles beside them.
+fn new_videos(state: &EntryState) -> Vec<(PathBuf, u64)> {
+    let Some(Ok(made)) = &state.outcome else {
+        return Vec::new();
+    };
+    let is_video = |(path, _): &(&PathBuf, &u64)| path.extension() != Some(OsStr::new("srt"));
+    let files = made.outputs.iter().zip(&made.sizes).filter(is_video);
+    files.map(|(path, size)| (path.clone(), *size)).collect()
+}
+
+fn copy_files(videos: &[(PathBuf, u64)]) {
+    let files: Vec<_> = (videos.iter())
+        .map(|(path, _)| gio::File::for_path(path))
+        .collect();
+    if let Some(display) = gdk::Display::default() {
+        display.clipboard().set(&gdk::FileList::from_array(&files));
+    }
+}
+
+/// What becomes of a video, how that goes, or what became of it.
+fn told(state: &EntryState) -> (String, Option<Mark>) {
+    match (&state.outcome, &state.work) {
+        (Some(Ok(made)), _) => (made_of(state, made), Some(Mark::Good)),
+        (Some(Err(error)), _) => (error.to_string(), Some(Mark::Bad)),
+        (None, Some(Work::Running { .. })) => (running(state).join(" · "), None),
+        (None, Some(Work::Waiting)) => (i18n("Waiting"), None),
+        (None, None) => match &state.plan {
+            Some(plan) => {
+                let mark = (plan.fate == Fate::Refused).then_some(Mark::Bad);
+                (plan.text.clone(), mark)
+            }
+            None => (i18n("Reading…"), None),
+        },
+    }
+}
+
+/// "110 MB, was 380 MB"; the files of a split video are listed under it.
+fn made_of(state: &EntryState, made: &ConvertedVideo) -> String {
+    let videos = new_videos(state);
+    let new = file_size(videos.iter().map(|(_, size)| size).sum());
+    let mut text = if let [_] = videos.as_slice() {
+        match &state.source {
+            Some(source) => i18n("{size}, was {before}")
+                .replace("{size}", &new)
+                .replace("{before}", &file_size(source.bytes())),
+            None => new,
+        }
+    } else {
+        let count = videos.len();
+        ni18n(
+            "{count} file, {size} in all",
+            "{count} files, {size} in all",
+            count as u64,
+        )
+        .replace("{count}", &count.to_string())
+        .replace("{size}", &new)
+    };
+    if let Some(original) = &made.original {
+        text = format!("{text}\n{}", original.message);
+    }
+    text
+}
+
+/// What the person would miss, until it was converted.
+fn warnings(state: &EntryState) -> String {
+    let plan = state.plan.as_ref().filter(|_| state.outcome.is_none());
+    plan.map_or_default(|plan| plan.warnings.join("\n"))
+}

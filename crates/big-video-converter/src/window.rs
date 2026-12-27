@@ -1,0 +1,1305 @@
+//! The window: the videos, the options and what happens between them.
+
+use std::cell::Cell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use adw::prelude::*;
+use big_audio_effects::equalizer::EQ_BAND_COUNT;
+use big_converter_ui::settings_file::text;
+use big_converter_ui::{
+    Batch, Details, Inspection, KeepAwake, Log, Ordering, Refusals, SettingsFile, enable_action,
+    notify_when_away, show_file_information, tell,
+};
+use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
+use big_gtk_kit::notice::{Kind, build as build_notice};
+use big_media_app::desktop::reveal_in_file_manager;
+use big_media_app::files::{abbreviate_home, mounted_drives};
+use big_media_convert::{
+    Call, ConvertedVideo, Error, News, Pace, Running, VideoCard, VideoJob, VideoSource, video_cards,
+};
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_engines::media_files::{VIDEO_EXTENSIONS, is_video_file};
+use big_media_engines::url::{media_path, path_text};
+use big_media_runtime::app::close_after_writes;
+use big_media_runtime::audio_effects::present_equalizer;
+use big_media_runtime::media::playlist::{SCAN_LIMIT, scan_folder_recursive, trash_file};
+use big_os_kit::filesystem_capacity::filesystem_capacity;
+use big_relm4_components::feedback::confirm::confirm_destructive;
+use big_relm4_components::text::file_size;
+use gtk::{gio, glib};
+use relm4::{Component, ComponentParts, ComponentSender};
+
+use crate::app::{ABOUT, SHOW_ACTION};
+use crate::choices::Choices;
+use crate::conversion_details;
+use crate::done::Done;
+use crate::layout::{Parts, SAVE_TO, add_actions, build};
+use crate::pages::OpenPage;
+use crate::plan::Fate;
+use crate::queue::{MOST_FILES, Outcome, Queue, QueueEntry, Work};
+use crate::queue_view::{Shared, actions};
+use crate::sidebar::{Event, Page};
+
+/// The narrowest window: the sidebar over the queue.
+const LEAST_SIZE: (i32, i32) = (440, 480);
+
+/// What the window acts on.
+#[derive(Debug)]
+pub enum Input {
+    /// Files and folders handed over, by a person or another program.
+    Open {
+        /// Those on this computer.
+        paths: Vec<PathBuf>,
+        /// Some are not.
+        has_remote: bool,
+    },
+    /// Ask for videos.
+    ChooseVideos,
+    /// Ask for a folder with videos.
+    ChooseSourceFolder,
+    /// The entry with this id, and what to do with it.
+    Entry(EntryAct, u64),
+    /// Put the first where the second is.
+    Move(QueueEntry, QueueEntry),
+    /// Take everything out of the queue.
+    Clear,
+    /// Something was done in the sidebar or a dialog it opened.
+    Sidebar(Event),
+    /// The equalizer's gains, in dB.
+    Equalizer([f64; EQ_BAND_COUNT]),
+    /// The menu of places opens.
+    ListPlaces,
+    /// Ask for the folder to save in.
+    ChooseFolder,
+    /// Where to save, as text; `None` is beside each source.
+    Folder(Option<String>),
+    /// Sources leave once they are converted.
+    RemovesOriginals(bool),
+    /// Deleting does not go through the Trash.
+    SkipsTrash(bool),
+    /// Ask before every option goes back to its first value.
+    AskToReset,
+    /// Every option goes back to its first value.
+    Reset,
+    /// Convert the queue.
+    Convert,
+    /// Stop the conversion.
+    Cancel,
+    /// Convert these again.
+    TryAgain(Vec<QueueEntry>),
+    /// The file at this path goes, as the person confirmed.
+    DeleteFile(PathBuf),
+    /// The person closed the window. A conversion goes on without it.
+    Close,
+    /// The person asked the program to end.
+    Quit,
+    /// Stop converting, then close.
+    StopAndQuit,
+}
+
+/// What may be asked of one video.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntryAct {
+    /// Take it out of the queue.
+    Remove,
+    /// Play it, or what was made of it.
+    Play,
+    /// Convert it now, though it already is as wanted.
+    ConvertAnyway,
+    /// Tell how its conversion goes, or went.
+    ShowDetails,
+    /// Tell all about its file.
+    Describe,
+    /// Show it in the file manager.
+    ShowSource,
+    /// Ask before its file is deleted.
+    Delete,
+}
+
+/// What other threads tell the window.
+#[derive(Debug)]
+pub enum Heard {
+    /// The files and folders that were opened hold this.
+    Found(Found),
+    /// The file of the entry with this id was read.
+    Inspected(u64, Box<Result<VideoSource, Error>>),
+    /// The video cards and their names, for the dialog that lists them.
+    Cards(Vec<(VideoCard, String)>),
+    /// The drives there are, with the room left in each where it is known.
+    Drives(Vec<(PathBuf, Option<u64>)>),
+    /// The conversion got further.
+    Progress,
+    /// The conversion is over.
+    Finished(Vec<Outcome>),
+    /// A file was deleted, or was not.
+    Deleted(PathBuf, Result<(), String>),
+}
+
+/// Files that were handed over, those in folders too.
+#[derive(Debug, Default)]
+pub struct Found {
+    paths: Vec<PathBuf>,
+    /// Folders without a video.
+    empty: Vec<PathBuf>,
+    /// A folder has more files than are read.
+    is_cut: bool,
+}
+
+/// The window's state.
+pub struct Window {
+    root: adw::ApplicationWindow,
+    parts: Parts,
+    choices: Choices,
+    file: SettingsFile,
+    cards: Vec<VideoCard>,
+    queue: Queue,
+    inspection: Inspection<Result<VideoSource, Error>>,
+    shared: Rc<Shared>,
+    /// The dialog a row of the sidebar opened.
+    page: Option<OpenPage>,
+    equalizer: glib::WeakRef<gtk::Window>,
+    drives: Vec<(PathBuf, Option<u64>)>,
+    batch: Option<Batch<ConvertedVideo>>,
+    /// The entries it converts, in the order of its job.
+    converting: Vec<QueueEntry>,
+    awake: Option<KeepAwake>,
+    refusals: Refusals,
+    closes_when_done: bool,
+    /// Open details, and the entry they are of.
+    details: Option<(QueueEntry, Details)>,
+}
+
+impl std::fmt::Debug for Window {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.debug_struct("Window").finish_non_exhaustive()
+    }
+}
+
+impl Component for Window {
+    type CommandOutput = Heard;
+    type Input = Input;
+    type Output = ();
+    type Init = ();
+    type Root = adw::ApplicationWindow;
+    type Widgets = ();
+
+    fn init_root() -> Self::Root {
+        adw::ApplicationWindow::builder()
+            .title(ABOUT.app_name)
+            .width_request(LEAST_SIZE.0)
+            .height_request(LEAST_SIZE.1)
+            .build()
+    }
+
+    fn init((): (), root: Self::Root, sender: ComponentSender<Self>) -> ComponentParts<Self> {
+        let path = big_os_kit::settings::config_home().join("big-video-converter/settings.json");
+        let file = SettingsFile::open(path);
+        let cards = video_cards();
+        let choices = Choices::read(file.values(), &cards);
+        root.set_default_size(choices.window_size.0, choices.window_size.1);
+        root.set_maximized(choices.is_maximized);
+
+        let input = sender.input_sender().clone();
+        let removed = input.clone();
+        let app = root.downgrade();
+        let shared = Rc::new(Shared {
+            ordering: Rc::new(Ordering {
+                is_open: Cell::new(true),
+                moved: Box::new(move |entry, target| {
+                    let _ = input.send(Input::Move(entry, target));
+                }),
+                removed: Box::new(move |entry| {
+                    let _ = removed.send(Input::Entry(EntryAct::Remove, entry.id()));
+                }),
+            }),
+            play: Box::new(move |path| {
+                if let Some(app) = app.upgrade().and_then(|root| root.application()) {
+                    app.open(&[gio::File::for_path(path)], "");
+                }
+            }),
+        });
+        let queue = Queue::default();
+        add_actions(&root, &choices, sender.input_sender());
+        let parts = build(&root, &queue, &shared, sender.input_sender());
+        root.connect_close_request({
+            let input = sender.input_sender().clone();
+            move |_| {
+                let _ = input.send(Input::Close);
+                glib::Propagation::Stop
+            }
+        });
+
+        let heard = sender.command_sender().clone();
+        let mut model = Self {
+            root,
+            parts,
+            choices,
+            file,
+            cards,
+            queue,
+            inspection: Inspection::new(VideoSource::open, move |id, source| {
+                let _ = heard.send(Heard::Inspected(id, Box::new(source)));
+            }),
+            shared,
+            page: None,
+            equalizer: glib::WeakRef::new(),
+            drives: Vec::new(),
+            batch: None,
+            converting: Vec::new(),
+            awake: None,
+            refusals: Refusals::default(),
+            closes_when_done: false,
+            details: None,
+        };
+        if model.file.was_unreadable {
+            let told = i18n("Settings could not be read and were reset");
+            model.say(Kind::Warn, &told, None, &[]);
+        }
+        model.show_choices();
+        model.show_queue();
+        ComponentParts { model, widgets: () }
+    }
+
+    fn update(&mut self, input: Input, sender: ComponentSender<Self>, _: &Self::Root) {
+        match input {
+            Input::Open { paths, has_remote } => {
+                if has_remote {
+                    tell(
+                        &self.root,
+                        &i18n("Local files only"),
+                        &i18n("Some selected files are remote. Download them before adding them."),
+                    );
+                }
+                sender.spawn_oneshot_command(move || Heard::Found(find(paths)));
+            }
+            Input::ChooseVideos => self.choose_videos(&sender),
+            Input::ChooseSourceFolder => {
+                let request = FileRequest::select_folder().titled(i18n("Add a Folder"));
+                let input = sender.input_sender().clone();
+                present(Some(self.root.upcast_ref()), request, move |answer| {
+                    let paths: Vec<_> = local_path(answer).into_iter().collect();
+                    let _ = input.send(Input::Open {
+                        paths,
+                        has_remote: false,
+                    });
+                });
+            }
+            Input::Entry(act, id) => self.act_on(act, id, &sender),
+            Input::Sidebar(Event::Card(event)) => self.parts.sidebar.handle(event),
+            Input::ListPlaces => sender.spawn_oneshot_command(|| Heard::Drives(drives())),
+            // What converts was decided when it began.
+            Input::Move(..)
+            | Input::Clear
+            | Input::Sidebar(_)
+            | Input::Equalizer(_)
+            | Input::ChooseFolder
+            | Input::Folder(_)
+            | Input::RemovesOriginals(_)
+            | Input::AskToReset
+            | Input::Reset
+                if self.batch.is_some() => {}
+            Input::Move(entry, target) => self.queue.move_to(&entry, &target),
+            Input::Clear => {
+                self.inspection.clear();
+                self.queue.clear();
+                self.queue_changed();
+            }
+            Input::Sidebar(Event::Change(change)) => self.choose(|choices| change.apply(choices)),
+            Input::Sidebar(Event::Open(Page::Picture)) => {
+                let cards = self.cards.clone();
+                // Their names are in a large file.
+                sender.spawn_oneshot_command(move || {
+                    let named = cards.into_iter().map(|card| {
+                        let name = card.name();
+                        (card, name)
+                    });
+                    Heard::Cards(named.collect())
+                });
+            }
+            Input::Sidebar(Event::Open(page)) => self.open_page(page, &[], &sender),
+            Input::Sidebar(Event::Equalizer) => self.open_equalizer(&sender),
+            Input::Equalizer(gains) => self.choose(|choices| choices.equalizer.value = gains),
+            Input::ChooseFolder => self.choose_folder(&sender),
+            Input::Folder(folder) => {
+                let folder = folder.map(|folder| media_path(&folder).into_owned());
+                self.choose(|choices| choices.folder = folder);
+            }
+            Input::RemovesOriginals(removes) => {
+                self.choices.removes_originals = removes;
+                self.save();
+                self.show_removal();
+            }
+            Input::SkipsTrash(skips) => {
+                self.choices.skips_trash = skips;
+                self.save();
+                self.show_removal();
+            }
+            Input::AskToReset => self.ask(
+                &i18n("Reset all settings?"),
+                &i18n(
+                    "Every option returns to its default, with the output folder and the deleting of originals. The list and your videos are kept.",
+                ),
+                &i18n("Reset"),
+                Input::Reset,
+                &sender,
+            ),
+            Input::Reset => self.reset(),
+            Input::Convert => {
+                let ready = self.queue.to_convert();
+                if ready.is_forced {
+                    self.force(&ready.entries);
+                }
+                self.convert(ready.entries, &sender);
+            }
+            Input::Cancel => self.cancel(),
+            Input::TryAgain(entries) => {
+                // Videos taken out since then stay out.
+                let queued = |entry: &QueueEntry| self.queue.find(entry.id()).is_some();
+                let entries = entries.into_iter().filter(queued).collect();
+                self.convert(entries, &sender);
+            }
+            Input::DeleteFile(path) => self.delete(path, &sender),
+            Input::Close if self.batch.is_some() => self.root.set_visible(false),
+            Input::Quit if self.batch.is_some() => self.ask(
+                &i18n("Stop the conversion?"),
+                &i18n(
+                    "Quitting stops the conversion in progress. Files that already finished are kept.",
+                ),
+                &i18n("Stop and Quit"),
+                Input::StopAndQuit,
+                &sender,
+            ),
+            Input::StopAndQuit if self.batch.is_some() => {
+                self.closes_when_done = true;
+                self.cancel();
+            }
+            Input::Close | Input::Quit | Input::StopAndQuit => self.close(),
+        }
+    }
+
+    fn update_cmd(&mut self, heard: Heard, sender: ComponentSender<Self>, _: &Self::Root) {
+        match heard {
+            Heard::Found(found) => self.add(found),
+            Heard::Inspected(id, source) => {
+                match *source {
+                    Ok(source) => self.queue.inspected(id, source, &self.choices),
+                    Err(error) => {
+                        if let Some(entry) = self.queue.refused(id) {
+                            let name = entry.state().title();
+                            self.refusals.add(&self.root, name, error.to_string());
+                        }
+                    }
+                }
+                self.show_queue();
+            }
+            Heard::Cards(cards) => self.open_page(Page::Picture, &cards, &sender),
+            Heard::Drives(drives) => {
+                self.drives = drives;
+                self.show_folder();
+            }
+            Heard::Progress => self.show_news(),
+            Heard::Finished(outcomes) => self.finish(outcomes, &sender),
+            Heard::Deleted(path, Ok(())) => {
+                let entry = self.queue.iter().find(|entry| entry.state().path == path);
+                if let Some(entry) = entry {
+                    self.queue.remove(&entry);
+                    self.queue_changed();
+                }
+            }
+            Heard::Deleted(_, Err(problem)) => {
+                tell(
+                    &self.root,
+                    &i18n("Could not move the file to Trash"),
+                    &format!("{}\n\n{problem}", i18n("The file could not be deleted.")),
+                );
+            }
+        }
+    }
+}
+
+/// The videos handed over and to be handed over.
+impl Window {
+    fn add(&mut self, found: Found) {
+        let (added, has_room) = self.queue.add(found.paths);
+        self.inspection.add(added);
+        self.queue_changed();
+        let warning = if !has_room {
+            let most = i18n("The list holds up to {count} videos. The others were left out.");
+            most.replace("{count}", &MOST_FILES.to_string())
+        } else if found.is_cut {
+            let most = i18n("Only the first {count} files of the folder were looked at.");
+            most.replace("{count}", &SCAN_LIMIT.to_string())
+        } else if let Some(folder) = found.empty.first() {
+            let folder = folder.file_name().unwrap_or(folder.as_os_str());
+            i18n("There are no videos in “{folder}”").replace("{folder}", &folder.to_string_lossy())
+        } else {
+            return;
+        };
+        self.say(Kind::Warn, &warning, None, &[]);
+    }
+
+    fn choose_videos(&self, sender: &ComponentSender<Self>) {
+        let request = FileRequest::open_files()
+            .titled(i18n("Select Videos"))
+            .offering_suffixes(i18n("Videos"), VIDEO_EXTENSIONS)
+            .offering(i18n("All files"), &["*"]);
+        let input = sender.input_sender().clone();
+        present_multiple(Some(self.root.upcast_ref()), request, move |answer| {
+            let files = match answer {
+                Ok(files) => files,
+                Err(error) => {
+                    log::warn!("the videos could not be selected: {error}");
+                    return;
+                }
+            };
+            let _ = input.send(opened(&files));
+        });
+    }
+
+    fn act_on(&mut self, act: EntryAct, id: u64, sender: &ComponentSender<Self>) {
+        let Some(entry) = self.queue.find(id) else {
+            return;
+        };
+        match act {
+            EntryAct::Remove => {
+                // One that is being converted stays until that is over.
+                if entry.state().work.is_none() {
+                    self.queue.remove(&entry);
+                    self.queue_changed();
+                }
+            }
+            EntryAct::Play => {
+                let state = entry.state();
+                let made = match &state.outcome {
+                    Some(Ok(made)) => made.outputs.first(),
+                    _ => None,
+                };
+                (self.shared.play)(made.unwrap_or(&state.path).clone());
+            }
+            EntryAct::ConvertAnyway => {
+                let entries = vec![entry];
+                self.force(&entries);
+                self.convert(entries, sender);
+            }
+            EntryAct::ShowDetails => {
+                let details = conversion_details::show(&self.root, &entry);
+                self.details = Some((entry, details));
+            }
+            EntryAct::Describe => {
+                let state = entry.state();
+                let seconds = state.source.as_ref().and_then(|source| source.seconds());
+                show_file_information(&self.root, state.path.clone(), seconds.unwrap_or(0.0));
+            }
+            EntryAct::ShowSource => reveal_in_file_manager(&entry.state().path),
+            EntryAct::Delete => self.ask_to_delete(&entry, sender),
+        }
+    }
+
+    fn ask_to_delete(&self, entry: &QueueEntry, sender: &ComponentSender<Self>) {
+        let path = entry.state().path.clone();
+        let (heading, body, verb) = if self.choices.skips_trash {
+            (
+                i18n("Delete File Permanently?"),
+                i18n(
+                    "“{name}” will be deleted without going to the Trash and cannot be recovered.",
+                ),
+                i18n("Delete Permanently"),
+            )
+        } else {
+            (
+                i18n("Move File to Trash?"),
+                i18n("“{name}” also leaves the list."),
+                i18n("Move to Trash"),
+            )
+        };
+        let body = body.replace("{name}", &entry.state().title());
+        self.ask(&heading, &body, &verb, Input::DeleteFile(path), sender);
+    }
+
+    fn delete(&self, path: PathBuf, sender: &ComponentSender<Self>) {
+        if self.batch.is_some() {
+            return;
+        }
+        let permanently = self.choices.skips_trash;
+        // A drive may take long to answer.
+        sender.spawn_oneshot_command(move || {
+            let deleted = if permanently {
+                std::fs::remove_file(&path).map_err(|error| error.to_string())
+            } else {
+                trash_file(&path).map_err(|error| error.to_string())
+            };
+            Heard::Deleted(path, deleted)
+        });
+    }
+}
+
+/// The options.
+impl Window {
+    fn save(&mut self) {
+        let (choices, cards) = (&self.choices, &self.cards);
+        self.file.save(|values| choices.write(values, cards));
+    }
+
+    /// Change what the new videos are like.
+    fn choose(&mut self, change: impl FnOnce(&mut Choices)) {
+        let before = self.choices.clone();
+        change(&mut self.choices);
+        // Showing a choice reports it too.
+        if self.choices != before {
+            self.save();
+            self.queue.plan(&self.choices);
+            self.show_choices();
+            self.queue_changed();
+        }
+    }
+
+    fn reset(&mut self) {
+        self.close_equalizer();
+        let (skips_trash, window_size, is_maximized) = (
+            self.choices.skips_trash,
+            self.choices.window_size,
+            self.choices.is_maximized,
+        );
+        self.choose(|choices| {
+            *choices = Choices {
+                skips_trash,
+                window_size,
+                is_maximized,
+                ..Choices::default()
+            };
+        });
+    }
+
+    fn open_page(
+        &mut self,
+        page: Page,
+        cards: &[(VideoCard, String)],
+        sender: &ComponentSender<Self>,
+    ) {
+        let input = sender.input_sender().clone();
+        let page = OpenPage::new(page, &self.root, &self.choices, cards, move |event| {
+            let _ = input.send(Input::Sidebar(event));
+        });
+        self.page = Some(page);
+    }
+
+    fn open_equalizer(&self, sender: &ComponentSender<Self>) {
+        let input = sender.input_sender().clone();
+        let gains = self.choices.equalizer.value;
+        let window = present_equalizer(&self.root, gains, move |gains| {
+            let _ = input.send(Input::Equalizer(gains));
+        });
+        if let Some(window) = window {
+            self.equalizer.set(Some(&window));
+        }
+    }
+
+    fn close_equalizer(&self) {
+        if let Some(window) = self.equalizer.upgrade() {
+            window.close();
+        }
+    }
+
+    fn choose_folder(&self, sender: &ComponentSender<Self>) {
+        let mut request = FileRequest::select_folder().titled(i18n("Choose Output Folder"));
+        if let Some(folder) = &self.choices.folder {
+            request = request.starting_in(folder);
+        }
+        let input = sender.input_sender().clone();
+        present(Some(self.root.upcast_ref()), request, move |answer| {
+            // Without an answer the files go where they went.
+            if let Some(folder) = local_path(answer) {
+                let _ = input.send(Input::Folder(Some(path_text(&folder).into_owned())));
+            }
+        });
+    }
+
+    fn show_choices(&mut self) {
+        self.parts.sidebar.show(&self.choices);
+        self.page = self.page.take().filter(|page| page.show(&self.choices));
+        self.show_folder();
+        self.show_removal();
+    }
+
+    /// The place of `folder` for a person, with the room left when it is a
+    /// drive.
+    fn place_told(&self, folder: &Path) -> String {
+        let drive = self.drives.iter().find(|(drive, _)| drive == folder);
+        let name = folder.file_name().map(|name| name.to_string_lossy());
+        match (drive, name) {
+            (Some((_, Some(room))), Some(name)) => i18n("{drive}, {size} free")
+                .replace("{drive}", &name)
+                .replace("{size}", &file_size(*room)),
+            (Some(_), Some(name)) => name.into_owned(),
+            _ => abbreviate_home(&path_text(folder)),
+        }
+    }
+
+    fn show_folder(&self) {
+        let foot = &self.parts.foot;
+        let folder = self.choices.folder.as_deref();
+        let label = folder.map_or_else(
+            || i18n("Save in the same folder as the original"),
+            |folder| i18n("Save to {place}").replace("{place}", &self.place_told(folder)),
+        );
+        foot.place.set_label(&label);
+        foot.place
+            .set_tooltip_text(folder.map(|folder| folder.to_string_lossy()).as_deref());
+        let chosen = folder.map_or_default(path_text);
+        if let Some(action) = self.root.lookup_action(SAVE_TO)
+            && let Ok(action) = action.downcast::<gio::SimpleAction>()
+        {
+            action.set_state(&chosen.to_variant());
+        }
+
+        let last = PathBuf::from(text(self.file.values(), "output-folder"));
+        let mut folders: Vec<_> = folder.map(Path::to_owned).into_iter().collect();
+        if last.is_absolute() {
+            folders.push(last);
+        }
+        folders.extend(self.drives.iter().map(|(drive, _)| drive.clone()));
+        let mut offered: Vec<PathBuf> = Vec::new();
+        for folder in folders {
+            if !offered.contains(&folder) {
+                offered.push(folder);
+            }
+        }
+        foot.places.remove_all();
+        let keys = ["converter-places", "converter-other-place"];
+        big_gtk_kit::menu::append_refilled_section(&foot.places, None, keys[0], |section| {
+            let same = (i18n("In the same folder as the original"), String::new());
+            let others = offered
+                .iter()
+                .map(|folder| (self.place_told(folder), path_text(folder).into_owned()));
+            for (label, place) in std::iter::once(same).chain(others) {
+                let item = gio::MenuItem::new(Some(&label), None);
+                let action = format!("win.{SAVE_TO}");
+                item.set_action_and_target_value(Some(&action), Some(&place.to_variant()));
+                section.append_item(&item);
+            }
+        });
+        big_gtk_kit::menu::append_refilled_section(&foot.places, None, keys[1], |section| {
+            section.append(Some(&i18n("Other Folder…")), Some("win.choose-folder"));
+        });
+    }
+
+    /// Say when originals leave, while they do, and for where.
+    fn show_removal(&self) {
+        let foot = &self.parts.foot;
+        let removes = self.choices.removes_originals;
+        big_gtk_kit::switch::set_active(&foot.removes_originals, removes);
+        foot.removal.set_visible(removes);
+        let told = if self.choices.skips_trash {
+            i18n("Without the Trash, only after checking each new video")
+        } else {
+            i18n("Only after checking each new video")
+        };
+        foot.removal.set_label(&told);
+    }
+}
+
+/// Converting.
+impl Window {
+    /// Encode `entries` even though they already are as wanted.
+    fn force(&self, entries: &[QueueEntry]) {
+        for entry in entries {
+            entry.update(|state| {
+                state.is_forced = true;
+                state.plan(&self.choices);
+            });
+        }
+    }
+
+    fn convert(&mut self, entries: Vec<QueueEntry>, sender: &ComponentSender<Self>) {
+        if self.batch.is_some() || entries.is_empty() {
+            return;
+        }
+        for entry in &entries {
+            entry.update(|state| {
+                state.outcome = None;
+                state.work = Some(Work::Waiting);
+                state.log = Rc::new(Log::default());
+            });
+        }
+        let job = VideoJob {
+            entries: entries
+                .iter()
+                .map(|entry| entry.state().asked(&self.choices))
+                .collect(),
+            originals: self.choices.originals(),
+        };
+        let seconds: Vec<_> = entries.iter().map(seconds_of).collect();
+        let heard = sender.command_sender().clone();
+        let running = Running::videos(job, move |call| {
+            let _ = heard.send(match call {
+                Call::News => Heard::Progress,
+                Call::Done(outcomes) => Heard::Finished(outcomes),
+            });
+        });
+        self.batch = Some(Batch::new(running, &seconds));
+        self.converting = entries;
+        self.awake = KeepAwake::new(&self.root, &i18n("Converting videos"));
+        self.parts.say(None);
+        self.show_running();
+    }
+
+    fn cancel(&mut self) {
+        if let Some(batch) = &mut self.batch {
+            batch.cancel();
+            self.parts.band.show(Some(batch.work()));
+            enable_action(&self.root, "cancel-conversion", false);
+        }
+    }
+
+    /// Show what is new since the last time in the videos it is about.
+    fn show_news(&mut self) {
+        let Some(batch) = &mut self.batch else {
+            return;
+        };
+        for news in batch.take_news() {
+            match news {
+                News::Progress(progress) => {
+                    if let Some(entry) = self.converting.get(progress.entry) {
+                        let seconds = seconds_of(entry);
+                        entry.update(|state| {
+                            let mut pace = match state.work.take() {
+                                Some(Work::Running { pace, .. }) => pace,
+                                Some(Work::Waiting) | None => Pace::new([seconds]),
+                            };
+                            pace.reached(0, progress.fraction);
+                            state.work = Some(Work::Running {
+                                pace,
+                                frames_per_second: progress.frames_per_second,
+                            });
+                        });
+                    }
+                }
+                News::Log { entry, line } => {
+                    if let Some(entry) = self.converting.get(entry) {
+                        entry.state().log.push(&line);
+                    }
+                }
+                News::Finished(entry, outcome) => {
+                    if let Some(entry) = self.converting.get(entry) {
+                        entry.update(|state| state.finish(outcome));
+                    }
+                }
+            }
+        }
+        self.parts.band.show(Some(batch.work()));
+        self.show_details();
+    }
+
+    fn finish(&mut self, outcomes: Vec<Outcome>, sender: &ComponentSender<Self>) {
+        if self.batch.take().is_none() {
+            return;
+        }
+        self.awake = None;
+        let done = Done::of(&self.converting, &outcomes);
+        for (entry, outcome) in self.converting.drain(..).zip(outcomes) {
+            entry.update(|state| state.finish(outcome));
+        }
+        if self.closes_when_done {
+            self.close();
+            return;
+        }
+        self.show_running();
+        self.show_queue();
+        let went_well = done.failed.is_empty();
+        self.show_outcome(done, sender);
+        if !self.root.is_visible() {
+            if went_well {
+                self.close();
+            } else {
+                self.root.present();
+            }
+        }
+    }
+
+    fn show_outcome(&self, done: Done, sender: &ComponentSender<Self>) {
+        let Some(title) = done.title() else {
+            return;
+        };
+        let folder = self.choices.folder.as_deref();
+        let told = done.told(folder.map(|folder| self.place_told(folder)));
+        let failed = done.failed.len();
+        let kind = if failed > 0 { Kind::Warn } else { Kind::Good };
+        let mut buttons = Vec::new();
+        if failed > 0 {
+            let again = gtk::Button::with_label(&i18n("Try Again"));
+            let input = sender.input_sender().clone();
+            let entries = done.failed;
+            again.connect_clicked(move |_| {
+                let _ = input.send(Input::TryAgain(entries.clone()));
+            });
+            buttons.push(again);
+        }
+        if let Some(file) = done.files.into_iter().next() {
+            let show = gtk::Button::with_label(&i18n("Open Folder"));
+            if failed == 0 {
+                show.add_css_class("suggested-action");
+            }
+            show.connect_clicked(move |_| reveal_in_file_manager(&file));
+            buttons.push(show);
+        }
+        self.say(kind, &title, Some(&told), &buttons);
+        notify_when_away(&self.root, &title, ABOUT.app_icon, SHOW_ACTION);
+    }
+}
+
+/// What shows.
+impl Window {
+    /// Ask before `act`, named `verb`, is sent.
+    fn ask(
+        &self,
+        heading: &str,
+        body: &str,
+        verb: &str,
+        act: Input,
+        sender: &ComponentSender<Self>,
+    ) {
+        // Closing asks to go on, not to cancel what runs.
+        let refusal = if matches!(act, Input::StopAndQuit) {
+            i18n("Keep Converting")
+        } else {
+            i18n("Cancel")
+        };
+        let input = sender.input_sender().clone();
+        confirm_destructive(
+            Some(&self.root),
+            heading,
+            body,
+            verb,
+            &refusal,
+            move |yes| {
+                if yes {
+                    let _ = input.send(act);
+                }
+            },
+        );
+    }
+
+    /// Say `title` and `text` over the queue, with `buttons` to act on it.
+    fn say(&self, kind: Kind, title: &str, text: Option<&str>, buttons: &[gtk::Button]) {
+        let notice = build_notice(kind, title, text, buttons.first());
+        for button in buttons.iter().skip(1) {
+            button.set_valign(gtk::Align::Center);
+            notice.append(button);
+        }
+        self.parts.say(Some((&notice, title)));
+    }
+
+    fn close(&mut self) {
+        self.choices.is_maximized = self.root.is_maximized();
+        if !self.choices.is_maximized {
+            // The size it had when it was last on screen.
+            self.choices.window_size = self.root.default_size();
+        }
+        self.save();
+        close_after_writes(&self.root);
+    }
+
+    /// The queue is not what the last notice told of.
+    fn queue_changed(&self) {
+        if self.batch.is_none() {
+            self.parts.say(None);
+        }
+        self.show_queue();
+    }
+
+    /// What may be done while converting, and what waits.
+    fn show_running(&mut self) {
+        let is_converting = self.batch.is_some();
+        self.shared.ordering.is_open.set(!is_converting);
+        if is_converting {
+            self.parts.sidebar.close();
+            self.close_equalizer();
+        }
+        self.parts.sidebar.widget().set_sensitive(!is_converting);
+        self.parts.foot.options.set_sensitive(!is_converting);
+        for name in [
+            "add-files",
+            "add-folder",
+            "reset-settings",
+            actions::REMOVE,
+            actions::CONVERT_ANYWAY,
+            actions::DELETE,
+        ] {
+            enable_action(&self.root, name, !is_converting);
+        }
+        enable_action(&self.root, "cancel-conversion", is_converting);
+        self.parts.band.show(self.batch.as_ref().map(Batch::work));
+        self.show_details();
+        self.show_queue();
+    }
+
+    /// Bring open details up to date.
+    fn show_details(&mut self) {
+        let is_open = self.details.as_ref().is_some_and(|(entry, details)| {
+            details.tell(&conversion_details::text(&entry.state()))
+        });
+        if !is_open {
+            self.details = None;
+        }
+    }
+
+    fn show_queue(&self) {
+        let is_empty = self.queue.is_empty();
+        let is_converting = self.batch.is_some();
+        let page = if is_empty { "empty" } else { "videos" };
+        self.parts.pages.set_visible_child_name(page);
+        self.parts.acting.set_visible(!is_empty);
+        self.parts.foot.widget.set_visible(!is_empty);
+        enable_action(&self.root, "clear-queue", !is_empty && !is_converting);
+
+        let ready = self.queue.to_convert();
+        let count = ready.entries.len();
+        let can_convert = count > 0 && !is_converting;
+        // The band over the queue cancels it.
+        self.parts.convert.set_visible(can_convert);
+        enable_action(
+            &self.root,
+            "convert",
+            can_convert && !self.queue.is_pending(),
+        );
+        let is_only_copied =
+            (ready.entries.iter()).all(|entry| entry.state().fate() == Some(Fate::IsCopied));
+        let label = if ready.is_forced {
+            i18n("Convert Anyway")
+        } else if is_only_copied {
+            ni18n("Copy {count} video", "Copy {count} videos", count as u64)
+        } else {
+            ni18n(
+                "Convert {count} video",
+                "Convert {count} videos",
+                count as u64,
+            )
+        };
+        let label = label.replace("{count}", &count.to_string());
+        self.parts.convert.set_label(&label);
+        let ready = if can_convert { &*ready.entries } else { &[] };
+        self.show_sum(ready);
+    }
+
+    /// Say what the videos to convert come to, `ready`, and how many stay.
+    fn show_sum(&self, ready: &[QueueEntry]) {
+        let foot = &self.parts.foot;
+        foot.sum.set_visible(!ready.is_empty());
+        let stay = self.queue.iter().filter(|entry| {
+            !ready.is_empty() && entry.state().fate() == Some(Fate::Stays) && !ready.contains(entry)
+        });
+        let stay = stay.count();
+        foot.rest.set_visible(stay > 0);
+        if stay > 0 {
+            let told = ni18n(
+                "{count} video stays as it is",
+                "{count} videos stay as they are",
+                stay as u64,
+            );
+            foot.rest
+                .set_label(&told.replace("{count}", &stay.to_string()));
+        }
+        let sizes = ready.iter().map(|entry| {
+            let state = entry.state();
+            let before = state.source.as_ref().map_or(0, |source| source.bytes());
+            (before, state.new_bytes())
+        });
+        let mut before = 0;
+        // Known only when that of each one is.
+        let mut after = Some(0);
+        for (old, new) in sizes {
+            before += old;
+            after = after.zip(new).map(|(sum, new)| sum + new);
+        }
+        let count = ready.len();
+        let told = match after {
+            Some(_) => ni18n(
+                "{count} video: from {before} to about {after}",
+                "{count} videos: from {before} to about {after}",
+                count as u64,
+            ),
+            None => ni18n(
+                "{count} video: {before}",
+                "{count} videos: {before}",
+                count as u64,
+            ),
+        };
+        let told = told
+            .replace("{count}", &count.to_string())
+            .replace("{before}", &file_size(before))
+            .replace("{after}", &file_size(after.unwrap_or(0)));
+        foot.sum.set_label(&told);
+    }
+}
+
+/// How long the video of `entry` is; 0 when that is not known.
+fn seconds_of(entry: &QueueEntry) -> f64 {
+    let state = entry.state();
+    let seconds = state.source.as_ref().and_then(|source| source.seconds());
+    seconds.unwrap_or(0.0)
+}
+
+/// Files a person picked or dropped.
+pub fn opened(files: &[gio::File]) -> Input {
+    let paths: Vec<_> = files.iter().filter_map(FileExt::path).collect();
+    Input::Open {
+        has_remote: paths.len() < files.len(),
+        paths,
+    }
+}
+
+/// What `paths` hold: files, and folders with the videos in and under them.
+fn find(paths: Vec<PathBuf>) -> Found {
+    let mut found = Found::default();
+    for path in paths {
+        if !path.is_dir() {
+            found.paths.push(path);
+            continue;
+        }
+        let scanned = scan_folder_recursive(&path);
+        found.is_cut |= scanned.truncated;
+        let before = found.paths.len();
+        let videos = scanned.files.iter().filter(|file| is_video_file(file));
+        found
+            .paths
+            .extend(videos.map(|file| media_path(file).into_owned()));
+        if found.paths.len() == before {
+            found.empty.push(path);
+        }
+    }
+    found
+}
+
+/// The drives there are, with the room left in each.
+fn drives() -> Vec<(PathBuf, Option<u64>)> {
+    let with_room = |drive: PathBuf| {
+        let room = filesystem_capacity(&drive).ok();
+        (drive, room.map(|room| room.available_bytes))
+    };
+    mounted_drives().into_iter().map(with_room).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::process::Command;
+    use std::time::{Duration, Instant};
+
+    use big_gtk_kit::widget_tree::descendants;
+    use big_media_convert::Encoder;
+    use relm4::{ComponentController, Controller};
+
+    use super::*;
+    use crate::controls::Change;
+
+    /// A window whose videos the processor encodes. The tests of a session
+    /// share one home.
+    fn open_window() -> Controller<Window> {
+        gtk::init().expect("GTK");
+        adw::init().expect("libadwaita");
+        let window = Window::builder().launch(()).detach();
+        window.widget().present();
+        window.emit(Input::Reset);
+        let encoder = Change::new(|choices| choices.encoder = Encoder::Processor);
+        window.emit(Input::Sidebar(Event::Change(encoder)));
+        window
+    }
+
+    /// Run the main loop until `is_done`.
+    fn wait(window: &Controller<Window>, what: &str, is_done: impl Fn(&Window) -> bool) {
+        let started = Instant::now();
+        while !is_done(&window.model()) {
+            assert!(started.elapsed() < Duration::from_secs(60), "{what}");
+            glib::MainContext::default().iteration(false);
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    }
+
+    fn open(window: &Controller<Window>, paths: &[&Path], count: usize) {
+        window.emit(Input::Open {
+            paths: paths.iter().map(|path| (*path).to_owned()).collect(),
+            has_remote: false,
+        });
+        wait(window, "inspection", |window| {
+            window.queue.len() == count && !window.queue.is_pending()
+        });
+    }
+
+    fn act(window: &Controller<Window>, name: &str) {
+        WidgetExt::activate_action(window.widget(), name, None).expect(name);
+    }
+
+    fn video(path: &Path, codec: &str, seconds: u32) {
+        let source = format!("testsrc2=size=320x180:rate=25:duration={seconds}");
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i", &source])
+            .args(["-pix_fmt", "yuv420p", "-c:v", codec])
+            .arg(path)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+    }
+
+    fn names(folder: &Path) -> Vec<String> {
+        let entries = std::fs::read_dir(folder).expect("folder");
+        let mut names: Vec<_> = entries
+            .map(|entry| {
+                let name = entry.expect("entry").file_name();
+                name.into_string().expect("text")
+            })
+            .collect();
+        names.sort_unstable();
+        names
+    }
+
+    /// The buttons on what is said over the queue.
+    fn offered(window: &Window) -> Vec<gtk::Button> {
+        descendants(&window.parts.notices)
+            .filter_map(|widget| widget.downcast::<gtk::Button>().ok())
+            .collect()
+    }
+
+    fn convert_label(window: &Window) -> String {
+        window.parts.convert.label().unwrap_or_default().into()
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn only_what_is_not_as_wanted_is_converted() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [ready, old] = ["ready.mp4", "old.avi"].map(|name| folder.path().join(name));
+        video(&ready, "libx264", 1);
+        video(&old, "mpeg4", 1);
+        let window = open_window();
+        open(&window, &[&ready, &old], 2);
+        assert_eq!(convert_label(&window.model()), "Convert 1 video");
+        let rest = window.model().parts.foot.rest.label();
+        assert_eq!(rest, "1 video stays as it is");
+        act(&window, "win.convert");
+        wait(&window, "start", |window| window.batch.is_some());
+        assert!(window.model().parts.band.widget().is_visible());
+        assert!(!window.model().parts.sidebar.widget().is_sensitive());
+        wait(&window, "end", |window| window.batch.is_none());
+        let made = names(folder.path());
+        assert_eq!(made, ["old.avi", "old.mp4", "ready.mp4"]);
+        let model = window.model();
+        assert_eq!(offered(&model).len(), 1, "the folder");
+        // What is left already is as wanted.
+        assert_eq!(convert_label(&model), "Convert Anyway");
+        let entry = model.queue.iter().nth(1).expect("entry");
+        assert!(matches!(entry.state().outcome, Some(Ok(_))));
+        assert!(entry.state().log.text().starts_with("$ "));
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn a_video_that_is_as_wanted_is_copied_to_another_folder() {
+        let folder = tempfile::tempdir().expect("folder");
+        let other = tempfile::tempdir().expect("folder");
+        let ready = folder.path().join("ready.mp4");
+        video(&ready, "libx264", 1);
+        let window = open_window();
+        open(&window, &[&ready], 1);
+        assert_eq!(convert_label(&window.model()), "Convert Anyway");
+        let place = path_text(other.path()).into_owned();
+        window.emit(Input::Folder(Some(place)));
+        wait(&window, "plan", |window| {
+            convert_label(window) == "Copy 1 video"
+        });
+        act(&window, "win.convert");
+        wait(&window, "end", |window| {
+            window.batch.is_none() && !offered(window).is_empty()
+        });
+        assert_eq!(names(other.path()), ["ready.mp4"]);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn a_cancelled_conversion_can_start_again() {
+        let folder = tempfile::tempdir().expect("folder");
+        let old = folder.path().join("old.avi");
+        video(&old, "mpeg4", 600);
+        let window = open_window();
+        open(&window, &[&old], 1);
+        act(&window, "win.convert");
+        let entry = window.model().queue.iter().next().expect("entry");
+        wait(&window, "progress", |_| {
+            matches!(entry.state().work, Some(Work::Running { .. }))
+        });
+        act(&window, "win.cancel-conversion");
+        wait(&window, "end", |window| window.batch.is_none());
+        assert_eq!(names(folder.path()), ["old.avi"]);
+        let model = window.model();
+        assert_eq!(convert_label(&model), "Convert 1 video");
+        assert!(!model.parts.notices.is_visible());
+        assert!(model.parts.sidebar.widget().is_sensitive());
+        assert!(entry.state().work.is_none());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn a_video_that_failed_is_tried_again() {
+        let folder = tempfile::tempdir().expect("folder");
+        let old = folder.path().join("old.avi");
+        video(&old, "mpeg4", 1);
+        let window = open_window();
+        open(&window, &[&old], 1);
+        // Something else has the name of the folder.
+        let place = folder.path().join("place");
+        std::fs::write(&place, "").expect("written");
+        window.emit(Input::Folder(Some(path_text(&place).into_owned())));
+        act(&window, "win.convert");
+        wait(&window, "start", |window| window.batch.is_some());
+        wait(&window, "failure", |window| window.batch.is_none());
+        let entry = window.model().queue.iter().next().expect("entry");
+        assert!(matches!(entry.state().outcome, Some(Err(_))));
+        std::fs::remove_file(&place).expect("removed");
+        std::fs::create_dir(&place).expect("folder");
+        offered(&window.model())[0].emit_clicked();
+        wait(&window, "start", |window| window.batch.is_some());
+        wait(&window, "end", |window| window.batch.is_none());
+        assert_eq!(names(&place), ["old.mp4"]);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn folders_give_the_videos_in_them() {
+        let folder = tempfile::tempdir().expect("folder");
+        let below = folder.path().join("a/b");
+        std::fs::create_dir_all(&below).expect("folders");
+        std::fs::create_dir(folder.path().join("empty")).expect("folder");
+        video(&below.join("old.avi"), "mpeg4", 1);
+        std::fs::write(below.join("notes.txt"), "x").expect("written");
+        let window = open_window();
+        open(&window, &[folder.path()], 1);
+        assert!(!window.model().parts.notices.is_visible());
+        window.emit(Input::Open {
+            paths: vec![folder.path().join("empty")],
+            has_remote: false,
+        });
+        wait(&window, "notice", |window| {
+            window.parts.notices.is_visible()
+        });
+        assert_eq!(window.model().queue.len(), 1);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn a_closed_window_goes_on_converting() {
+        let folder = tempfile::tempdir().expect("folder");
+        let old = folder.path().join("old.avi");
+        video(&old, "mpeg4", 120);
+        let window = open_window();
+        let root = window.widget().clone();
+        open(&window, &[&old], 1);
+        act(&window, "win.convert");
+        wait(&window, "start", |window| window.batch.is_some());
+        root.close();
+        wait(&window, "closing", |_| !root.is_visible());
+        assert!(window.model().batch.is_some());
+        wait(&window, "end", |_| {
+            !gtk::Window::list_toplevels().contains(root.upcast_ref())
+        });
+        assert_eq!(names(folder.path()), ["old.avi", "old.mp4"]);
+    }
+}

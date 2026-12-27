@@ -1,0 +1,18 @@
+//! The BigLinux video converter: a window over `big-media-convert`, opened by
+//! the program it shares with the video player.
+
+mod app;
+mod choices;
+mod controls;
+mod conversion_details;
+mod done;
+mod layout;
+mod names;
+mod pages;
+mod plan;
+mod queue;
+mod queue_view;
+mod sidebar;
+mod window;
+
+pub use app::{is_named, is_open, open};

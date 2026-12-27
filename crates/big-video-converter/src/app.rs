@@ -1,0 +1,136 @@
+//! The converter in the program it shares with the video player: the command
+//! it answers to, and its one window.
+
+use std::ffi::{CStr, OsStr};
+use std::path::{Path, PathBuf};
+
+use adw::prelude::*;
+use big_converter_ui::OnlyWindow;
+use big_media_runtime::app::{AboutDialogConfig, name_window, register_resource_bytes};
+use gtk::gio;
+use relm4::Component;
+
+use crate::window::{Input, Window};
+
+/// The command that opens the converter: a second name of the player's program.
+const COMMAND: &str = "big-video-converter-gui";
+/// Names the desktop entry.
+const APP_ID: &CStr = c"br.com.biglinux.converter";
+/// Shows the window: what a click on a notification does.
+pub(crate) const SHOW_ACTION: &str = "show-video-converter";
+
+pub(crate) const ABOUT: AboutDialogConfig = AboutDialogConfig {
+    app_name: "Big Video Converter",
+    app_icon: "big-video-converter",
+    comments: "",
+    credits: None,
+};
+
+/// The keys of the window.
+const KEYS: [(&str, &str); 3] = [
+    ("win.quit", "<Control>q"),
+    ("win.add-files", "<Control>o"),
+    ("win.convert", "<Control>Return"),
+];
+
+thread_local! {
+    static OPEN: OnlyWindow<Input> = const { OnlyWindow::new() };
+}
+
+/// Whether `program`, the first word of a command line, asks for the converter.
+#[must_use]
+pub fn is_named(program: &OsStr) -> bool {
+    Path::new(program).file_name() == Some(OsStr::new(COMMAND))
+}
+
+/// Whether the converter's window is open, on screen or converting without it.
+#[must_use]
+pub fn is_open() -> bool {
+    OPEN.with(|open| open.get().is_some())
+}
+
+/// Bring the window forward, made when there is none, and add `files`, folders
+/// among them, to its list.
+pub fn open(app: &gtk::Application, files: &[gio::File]) {
+    let (window, input) = OPEN
+        .with(OnlyWindow::get)
+        .unwrap_or_else(|| build_window(app));
+    window.present();
+    if files.is_empty() {
+        return;
+    }
+    let paths: Vec<PathBuf> = files.iter().filter_map(FileExt::path).collect();
+    // A window that is closing takes nothing more.
+    let _ = input.send(Input::Open {
+        has_remote: paths.len() < files.len(),
+        paths,
+    });
+}
+
+fn build_window(app: &gtk::Application) -> (adw::ApplicationWindow, relm4::Sender<Input>) {
+    if app.lookup_action(SHOW_ACTION).is_none() {
+        register_resource_bytes(include_bytes!(concat!(
+            env!("OUT_DIR"),
+            "/video-converter.gresource"
+        )));
+        let action = gio::ActionEntry::builder(SHOW_ACTION)
+            .activate(|app: &gtk::Application, _, _| open(app, &[]))
+            .build();
+        app.add_action_entries([action]);
+    }
+    big_gtk_kit::css::install(
+        include_str!("style.css"),
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+    );
+    let content = Window::builder().launch(()).detach();
+    // The player's style sheet leaves out the windows of this class.
+    let (window, input) = OPEN.with(|open| open.open(app, content, "big-video-converter", &KEYS));
+    name_window(&window, APP_ID);
+    (window, input)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    use big_gtk_kit::widget_tree::descendants;
+    use gtk::glib;
+
+    use super::*;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn closed_window_leaves_nothing() {
+        gtk::init().expect("GTK");
+        adw::init().expect("libadwaita");
+        let app = adw::Application::builder()
+            .application_id("br.com.biglinux.VideoConverterTest")
+            .build();
+        app.register(gio::Cancellable::NONE).expect("a session bus");
+        let other = gtk::Window::builder().application(&app).build();
+
+        open(app.upcast_ref(), &[]);
+        let window = OPEN.with(OnlyWindow::get).expect("an open window").0;
+        open(app.upcast_ref(), &[]);
+        assert_eq!(app.windows().len(), 2, "one converter beside the other");
+        let widgets: Vec<_> = std::iter::once(window.clone().upcast())
+            .chain(descendants(&window))
+            .map(|widget: gtk::Widget| (widget.type_(), widget.downgrade()))
+            .collect();
+
+        window.close();
+        drop(window);
+        let kept = || -> Vec<_> {
+            let mut kept = widgets.clone();
+            kept.retain(|(_, widget)| widget.upgrade().is_some());
+            kept.into_iter().map(|(kind, _)| kind).collect()
+        };
+        let end = Instant::now() + Duration::from_secs(5);
+        while !kept().is_empty() && Instant::now() < end {
+            glib::MainContext::default().iteration(false);
+        }
+        assert!(kept().is_empty(), "still here: {:?}", kept());
+        assert!(!is_open());
+        assert_eq!(app.windows(), [other]);
+    }
+}

@@ -1,0 +1,160 @@
+//! What formats, codecs and sizes are called on screen.
+
+use big_media_convert::{Fitting, PictureCodec, Quality, SoundCodec, Speed, VideoFormat};
+use big_media_data::i18n::i18n;
+use big_relm4_components::text::file_size;
+
+use crate::choices::{Choices, Limit, Target};
+
+/// Names of the usual picture sizes, each with the longer and shorter side of
+/// the largest picture called so.
+const SIZES: [(&str, u32, u32); 6] = [
+    ("SD", 1024, 576),
+    ("HD", 1280, 720),
+    ("Full HD", 1920, 1088),
+    ("2K", 2560, 1440),
+    ("4K", 4096, 2304),
+    ("8K", 8192, 4608),
+];
+
+pub fn format(format: VideoFormat) -> &'static str {
+    match format {
+        VideoFormat::Mp4 => "MP4",
+        VideoFormat::Mkv => "MKV",
+        VideoFormat::Mov => "MOV",
+        VideoFormat::Webm => "WebM",
+    }
+}
+
+pub fn codec(codec: PictureCodec) -> &'static str {
+    match codec {
+        PictureCodec::H264 => "H.264",
+        PictureCodec::Hevc => "H.265",
+        PictureCodec::Av1 => "AV1",
+        PictureCodec::Vp9 => "VP9",
+        PictureCodec::ProRes => "ProRes",
+    }
+}
+
+pub fn sound_codec(codec: SoundCodec) -> &'static str {
+    match codec {
+        SoundCodec::Aac => "AAC",
+        SoundCodec::Opus => "Opus",
+        SoundCodec::Ac3 => "AC3",
+    }
+}
+
+pub fn quality(quality: Quality) -> String {
+    match quality {
+        Quality::Highest => i18n("Very High"),
+        Quality::High => i18n("High"),
+        Quality::Medium => i18n("Good (recommended)"),
+        Quality::Low => i18n("Low"),
+        Quality::Lower => i18n("Very Low"),
+        Quality::Lowest => i18n("Super Low"),
+    }
+}
+
+pub fn speed(speed: Speed) -> String {
+    match speed {
+        Speed::Fast => i18n("Balanced (recommended)"),
+        Speed::Medium => i18n("Medium"),
+        Speed::Slow => i18n("Slow (smaller file)"),
+        Speed::Slowest => i18n("Very slow (smallest file)"),
+    }
+}
+
+pub fn rate(rate: u32) -> String {
+    i18n("{count} fps").replace("{count}", &rate.to_string())
+}
+
+/// How a video is made to fit in the largest file wanted.
+pub fn fitting(fitting: Fitting) -> String {
+    match fitting {
+        Fitting::Automatic => i18n("Automatic"),
+        Fitting::Detail => i18n("Keep the resolution"),
+        Fitting::Files => i18n("Split into parts"),
+    }
+}
+
+/// "Full HD", or the width and height of a picture larger than any with a name.
+pub fn size((width, height): (u32, u32)) -> String {
+    let (longer, shorter) = (width.max(height), width.min(height));
+    let fits = |(_, most_long, most_short): &&(&str, u32, u32)| {
+        longer <= *most_long && shorter <= *most_short
+    };
+    match SIZES.iter().find(fits) {
+        Some((name, ..)) => (*name).to_owned(),
+        None => in_pixels((width, height)),
+    }
+}
+
+/// `before` and `after` by their names, or in pixels when one name serves both.
+pub fn two_sizes(before: (u32, u32), after: (u32, u32)) -> (String, String) {
+    let names = (size(before), size(after));
+    if names.0 == names.1 {
+        (in_pixels(before), in_pixels(after))
+    } else {
+        names
+    }
+}
+
+fn in_pixels((width, height): (u32, u32)) -> String {
+    format!("{width}×{height}")
+}
+
+/// The place `target` stands for.
+pub fn target(target: &Target) -> String {
+    match target.key {
+        "whatsapp" => i18n("Video on WhatsApp"),
+        "discord" => "Discord".to_owned(),
+        "email" => i18n("Email"),
+        "100mb" => i18n("Upload sites"),
+        "telegram" => i18n("Telegram, or a document on WhatsApp"),
+        "telegram-premium" => i18n("Telegram Premium document"),
+        _ => i18n("Pen drive or card (FAT32)"),
+    }
+}
+
+/// "64 MB" and "4 GB", where a size told to be exact would be "4.0 GB".
+pub fn whole_size(bytes: u64) -> String {
+    let size = file_size(bytes);
+    let round = size.split_once([',', '.']).and_then(|(whole, rest)| {
+        let unit = rest.strip_prefix("0 ")?;
+        Some(format!("{whole} {unit}"))
+    });
+    round.unwrap_or(size)
+}
+
+/// The largest file wanted, in a few words.
+pub fn limit(choices: &Choices) -> String {
+    let Some(bytes) = choices.most_bytes() else {
+        return i18n("No limit");
+    };
+    match choices.limit {
+        Limit::Place(place) => format!("{}, {}", target(place), whole_size(bytes)),
+        Limit::None | Limit::Custom => whole_size(bytes),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pictures_have_the_names_of_their_boxes() {
+        for (picture, name) in [
+            ((720, 576), "SD"),
+            ((1280, 720), "HD"),
+            ((1920, 800), "Full HD"),
+            ((1080, 1920), "Full HD"),
+            ((1440, 1080), "Full HD"),
+            ((2560, 1440), "2K"),
+            ((4096, 2160), "4K"),
+            ((7680, 4320), "8K"),
+            ((9000, 100), "9000×100"),
+        ] {
+            assert_eq!(size(picture), name, "{picture:?}");
+        }
+    }
+}

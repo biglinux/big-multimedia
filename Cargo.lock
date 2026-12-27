@@ -576,6 +576,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "big-video-converter"
+version = "0.1.0"
+dependencies = [
+ "big-audio-effects",
+ "big-converter-ui",
+ "big-gtk-kit",
+ "big-media-app",
+ "big-media-components",
+ "big-media-convert",
+ "big-media-data",
+ "big-media-engines",
+ "big-media-runtime",
+ "big-media-widgets",
+ "big-os-kit",
+ "big-relm4-components",
+ "gtk4",
+ "libadwaita",
+ "log",
+ "relm4",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "big-video-player"
 version = "0.1.0"
 dependencies = [
