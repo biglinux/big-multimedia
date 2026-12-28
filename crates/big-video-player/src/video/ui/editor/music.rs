@@ -334,7 +334,7 @@ impl Editor {
             return;
         };
         match event {
-            PlayerEvent::FileLoaded(_) => {
+            PlayerEvent::FileLoaded => {
                 song.step.loaded();
                 let lasts = song.mpv.get_duration();
                 self.side.music.show_length(lasts);

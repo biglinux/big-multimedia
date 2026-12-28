@@ -293,13 +293,8 @@ impl MpvBackend {
     fn set_glsl_shaders(&self, shaders: &str) {
         log::info!("Setting glsl-shaders: {shaders:?}");
         self.with_mpv(|m| {
-            let result = m.set_property("glsl-shaders", shaders.to_string());
-            match result {
-                Ok(()) => {
-                    let actual = m.get_property::<String>("glsl-shaders").unwrap_or_default();
-                    log::info!("glsl-shaders confirmed: {actual:?}");
-                }
-                Err(e) => log::error!("Failed to set glsl-shaders: {e}"),
+            if let Err(error) = m.set_property("glsl-shaders", shaders.to_string()) {
+                log::error!("Failed to set glsl-shaders: {error}");
             }
         });
     }
@@ -310,7 +305,7 @@ impl MpvBackend {
         self.set_glsl_shaders(&shader_list(files));
     }
 
-    pub fn get_glsl_shaders(&self) -> String {
+    fn get_glsl_shaders(&self) -> String {
         self.with_mpv(|m| m.get_property::<String>("glsl-shaders").unwrap_or_default())
     }
 

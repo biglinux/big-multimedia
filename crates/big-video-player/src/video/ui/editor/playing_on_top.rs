@@ -183,7 +183,7 @@ impl Editor {
             return;
         };
         match event {
-            PlayerEvent::FileLoaded(_) => {
+            PlayerEvent::FileLoaded => {
                 video.step.loaded();
                 self.follow_on_top();
             }

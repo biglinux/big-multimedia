@@ -75,7 +75,7 @@ impl VideoShell {
                 self.osd.is_paused.set(paused);
                 self.osd.show_and_schedule_hide();
             }
-            PlayerEvent::FileLoaded(_title) => {
+            PlayerEvent::FileLoaded => {
                 self.set_opening(false);
                 // The next file of a folder loads at once, before the failure
                 // of the last one was read.
@@ -106,9 +106,7 @@ impl VideoShell {
                 self.controls.emit(VideoControlsBarInput::SetHasMedia(true));
                 self.osd_buttons.set_has_media(true, &self.settings);
                 // Hand the loaded *path* to the controls bar so the seek-hover
-                // preview can render thumbnail frames (local files only). The
-                // `FileLoaded` payload is the media title, not the path: read
-                // the real path from mpv (`path` property).
+                // preview can render thumbnail frames (local files only).
                 let current_file = self
                     .mpv
                     .borrow()
@@ -183,7 +181,7 @@ impl VideoShell {
                 self.controls.emit(VideoControlsBarInput::SetMuted(muted));
             }
             PlayerEvent::MetadataChanged(_) => self.refresh_now_playing(root),
-            PlayerEvent::ScreenshotFinished { result, .. } => match result {
+            PlayerEvent::ScreenshotFinished(result) => match result {
                 crate::player::mpv_backend::ScreenshotResult::Saved {
                     path,
                     durability_confirmed,
@@ -201,7 +199,7 @@ impl VideoShell {
                 }
                 crate::player::mpv_backend::ScreenshotResult::Cancelled => {}
             },
-            PlayerEvent::ScreenshotTimedOut { .. } => {
+            PlayerEvent::ScreenshotTimedOut => {
                 self.notify(&i18n("The screenshot took too long and was not saved"));
             }
             // mpv quit on its own (idle mode "close player" at the end of the

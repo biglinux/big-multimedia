@@ -73,13 +73,8 @@ impl Screenshots {
         if state.requests.len() >= LIMIT {
             return Err(ScreenshotRequestError::Busy);
         }
-        let id = loop {
-            let id = state.next;
-            state.next = state.next.wrapping_add(1).max(1);
-            if id != 0 && !state.requests.contains_key(&id) {
-                break id;
-            }
-        };
+        let id = state.next;
+        state.next += 1;
         state.requests.insert(
             id,
             Request {

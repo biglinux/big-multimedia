@@ -91,11 +91,11 @@ fn opens(backend: &MpvBackend, rx: &async_channel::Receiver<PlayerEvent>, path: 
     wait_for_event(rx, &mut seen, "an answer", |event| {
         matches!(
             event,
-            PlayerEvent::FileLoaded(_) | PlayerEvent::EndFile(EndReason::Error)
+            PlayerEvent::FileLoaded | PlayerEvent::EndFile(EndReason::Error)
         )
     });
     seen.iter()
-        .any(|event| matches!(event, PlayerEvent::FileLoaded(_)))
+        .any(|event| matches!(event, PlayerEvent::FileLoaded))
 }
 
 fn external_tracks(backend: &MpvBackend) -> i64 {

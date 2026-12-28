@@ -308,7 +308,7 @@ impl Preview {
     pub fn handle(&mut self, signal: Signal) -> Option<News> {
         match signal {
             Signal::PartEnded => self.end_part(),
-            Signal::Player(PlayerEvent::FileLoaded(_)) if self.player == Player::Opening => {
+            Signal::Player(PlayerEvent::FileLoaded) if self.player == Player::Opening => {
                 self.start();
                 None
             }
