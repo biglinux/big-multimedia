@@ -53,6 +53,11 @@ impl OptionRow {
         for image in descendants(&row.row).filter(ObjectExt::is::<gtk::Image>) {
             image.set_valign(gtk::Align::Center);
         }
+        // A long value takes width from the title, which would break its words.
+        let labels = descendants(&row.row).filter_map(|one| one.downcast::<gtk::Label>().ok());
+        for label in labels {
+            label.set_wrap_mode(gtk::pango::WrapMode::Word);
+        }
         let tiles = gtk::Grid::builder()
             .row_spacing(6)
             .column_spacing(6)
