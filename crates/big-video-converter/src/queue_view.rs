@@ -9,6 +9,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_converter_ui::{Ordering, Shot, order_by_dragging, order_with_keys};
 use big_gtk_kit::tooltip::{icon_button, name_control};
+use big_media_app::files::file_name;
 use big_media_convert::{ConvertedVideo, Crop, Turn};
 use big_media_data::i18n::{i18n, ni18n};
 use big_relm4_components::feedback::announce::announce;
@@ -339,7 +340,7 @@ impl QueueRow {
                     .as_ref()
                     .map(QueueEntry::state)
                     .as_deref()
-                    .and_then(made)
+                    .and_then(EntryState::made)
                 {
                     copy_files(made, copy);
                     copy.set_icon_name("object-select-symbolic");
@@ -476,10 +477,10 @@ impl QueueRow {
             return;
         };
         self.show_picture(parts, state);
-        let made = made(state);
+        let made = state.made();
         let videos: Vec<_> = made.map_or_default(|made| made.videos().collect());
         let title = match videos.as_slice() {
-            [(video, _)] => name_of(video),
+            [(video, _)] => file_name(video),
             _ => state.title(),
         };
         parts.title.set_label(&title);
@@ -545,7 +546,7 @@ impl Parts {
         }
         self.files.remove_all();
         for (path, bytes) in videos.iter().filter(|_| is_listed) {
-            let name = name_of(path);
+            let name = file_name(path);
             let label = gtk::Label::builder()
                 .label(&name)
                 .tooltip_text(&name)
@@ -645,15 +646,6 @@ fn entry_menu(id: u64, is_joined: bool) -> gio::Menu {
         });
     }
     menu
-}
-
-fn name_of(path: &Path) -> String {
-    let name = path.file_name().unwrap_or(path.as_os_str());
-    name.to_string_lossy().into_owned()
-}
-
-fn made(state: &EntryState) -> Option<&ConvertedVideo> {
-    state.outcome.as_ref()?.as_ref().ok()
 }
 
 /// Copy the new videos or, where there is none, the files of their subtitles,

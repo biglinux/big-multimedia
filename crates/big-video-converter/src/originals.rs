@@ -13,7 +13,6 @@ use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::confirm::{confirm_destructive, confirm_suggested};
 use big_relm4_components::text::file_size;
 
-use crate::edits::Edits;
 use crate::kept::{KeptEdit, KeptEdits};
 use crate::plan::is_accepted;
 use crate::queue::{EntryState, Queue, QueueEntry};
@@ -109,7 +108,7 @@ fn replaceable(state: &EntryState) -> Option<&ConvertedVideo> {
     if state.joined.is_some() {
         return None;
     }
-    let made = state.outcome.as_ref()?.as_ref().ok()?;
+    let made = state.made()?;
     let has_video = made.videos().next().is_some();
     (made.original.is_none() && has_video).then_some(made)
 }
@@ -135,16 +134,13 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
     if state.music.is_some() {
         return Some(i18n("The new one has a song over the sound"));
     }
-    let has_title = |edits: &Edits| !edits.titles.is_empty();
-    if state.edits.as_ref().is_some_and(has_title) {
+    if edits.is_some_and(|edits| !edits.titles.is_empty()) {
         return Some(i18n("The new one has a title over the picture"));
     }
-    let has_on_top = |edits: &Edits| !edits.on_top.is_empty();
-    if state.edits.as_ref().is_some_and(has_on_top) {
+    if edits.is_some_and(|edits| !edits.on_top.is_empty()) {
         return Some(i18n("The new one has something over the picture"));
     }
-    let has_cover = |edits: &Edits| !edits.covers.is_empty();
-    if state.edits.as_ref().is_some_and(has_cover) {
+    if edits.is_some_and(|edits| !edits.covers.is_empty()) {
         return Some(i18n("The new one hides a part of the picture"));
     }
     let subtitles = state.source().map(|source| source.subtitles());

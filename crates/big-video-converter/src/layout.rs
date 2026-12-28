@@ -7,6 +7,7 @@ use big_converter_ui::{
     WorkBand, action, action_on_id, add_button, show_shortcuts, switch_action, take_drops,
 };
 use big_media_data::i18n::i18n;
+use big_media_engines::url::media_path;
 use big_media_runtime::app::about_dialog;
 use big_media_widgets::layout::menu::append_items;
 use big_relm4_components::feedback::announce::announce_from_window;
@@ -76,7 +77,7 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
             let input = input.clone();
             move |_: &adw::ApplicationWindow, _, state| {
                 if let Some(folder) = state.and_then(glib::Variant::get::<String>) {
-                    let folder = (!folder.is_empty()).then_some(folder);
+                    let folder = (!folder.is_empty()).then(|| media_path(&folder).into_owned());
                     let _ = input.send(Input::Folder(folder));
                 }
             }

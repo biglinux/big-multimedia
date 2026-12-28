@@ -396,12 +396,12 @@ impl Asking {
 
         let plan = state.plan.as_ref();
         let has_none = plan.is_none_or(|plan| matches!(plan.fate, Fate::HasNone | Fate::Refused));
-        let (failure, mark) = match (&state.outcome, plan) {
-            (Some(Err(error)), _) if *error != Error::Cancelled => (error.to_string(), Mark::Bad),
-            (_, Some(plan)) if has_none => (plan.text.clone(), Mark::Bad),
-            _ => (String::new(), Mark::Bad),
+        let failure = match (&state.outcome, plan) {
+            (Some(Err(error)), _) if *error != Error::Cancelled => error.to_string(),
+            (_, Some(plan)) if has_none => plan.text.clone(),
+            _ => String::new(),
         };
-        self.failure.show(&failure, Some(mark));
+        self.failure.show(&failure, Some(Mark::Bad));
         self.details
             .set_visible(matches!(state.outcome, Some(Err(_))));
 
