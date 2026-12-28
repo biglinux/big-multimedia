@@ -276,12 +276,16 @@ impl Header {
                 .decoration_layout(":minimize,maximize,close")
                 .title_widget(&title),
         );
-        bar.pack_start(&home);
-        bar.pack_start(&add);
-        bar.pack_start(&undo);
-        bar.pack_start(&redo);
-        bar.pack_end(&menu);
-        bar.pack_end(&tools);
+        // Two lines of large text make the bar higher than its buttons.
+        for button in [&home, &add, &undo, &redo] {
+            button.set_valign(gtk::Align::Center);
+            bar.pack_start(button);
+        }
+        for button in [menu.upcast_ref::<gtk::Widget>(), tools.upcast_ref()] {
+            button.set_valign(gtk::Align::Center);
+            bar.pack_end(button);
+        }
+        finish.button.set_valign(gtk::Align::Center);
         bar.pack_end(&finish.button);
         Self {
             bar,
