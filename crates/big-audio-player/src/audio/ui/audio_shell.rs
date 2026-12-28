@@ -57,7 +57,7 @@ use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
 use crate::audio::library_query;
 use crate::audio::library_scan_engine;
 use crate::audio::lyrics_fetch_engine;
-use crate::audio::mpris_state::{SharedMprisState, save_mpris_art};
+use crate::audio::mpris_state::{MprisState, save_mpris_art};
 use crate::audio::queue_undo::QueueHistory;
 use crate::audio::ui::library_panel::{LibraryPanel, LibraryPanelInput, LibraryPanelOutput};
 use crate::audio::ui::library_tree::{LibraryTreeSelection, LibraryTreeSnapshot};
@@ -202,7 +202,7 @@ pub struct AudioShell {
     /// MPRIS2 D-Bus service, inactive if the session bus is unavailable.
     mpris: Mpris,
     /// Playback-state snapshot read by the MPRIS `StateCallback` (D-Bus thread).
-    mpris_state: Arc<SharedMprisState>,
+    mpris_state: MprisState,
     /// System tray icon (None while the setting is off).
     tray: Option<big_media_app::tray::Tray>,
     /// Duration of the loaded track (seek-percent → seconds conversion).

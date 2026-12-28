@@ -135,7 +135,7 @@ impl Journey {
     fn wait_loaded(&self, path: &str) {
         self.wait(path, |shell| {
             shell.current_file == path
-                && shell.mpris_state.track_id.lock().unwrap().is_some()
+                && shell.mpris_state.track_id.is_some()
                 && shell.mpv.as_ref().unwrap().get_current_file().as_deref() == Some(path)
         });
     }
@@ -714,9 +714,8 @@ fn station_has_no_cover_or_length() {
     let journey = Journey::open();
     journey.play(&[song(dir.path(), "a.wav", 30)]);
     settle(Duration::from_millis(500));
-    journey.shell(|shell| {
-        *shell.mpris_state.art_url.lock().unwrap() = "file:///cover.jpg".into();
-    });
+    let state = journey.player.controller.state();
+    state.get_mut().model.mpris_state.art_url = "file:///cover.jpg".into();
     let published = || journey.shell(|shell| shell.mpris_state.snapshot.lock().unwrap().clone());
     assert!(published().duration_secs > 29.0);
 

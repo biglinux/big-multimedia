@@ -481,8 +481,8 @@ impl Component for AudioShell {
         save_volume_on_close(&root, mpv.as_ref(), &settings);
         let recording_path = Rc::default();
         super::sources::finish_recording_on_close(&root, mpv.as_ref(), &recording_path);
-        let mpris_state = Arc::new(SharedMprisState::default());
-        let mpris = build_mpris_service(&sender, &mpris_state, &settings);
+        let mpris_state = MprisState::default();
+        let mpris = build_mpris_service(&sender, &mpris_state.snapshot, &settings);
         let tray = super::tray::build_tray(&sender, settings.get_bool(keys::TRAY_ICON), false);
 
         // Files opened from the desktop, the command line or a host reach this

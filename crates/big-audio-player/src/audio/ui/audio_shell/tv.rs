@@ -73,12 +73,7 @@ impl AudioShell {
         command: MprisCommand,
         sender: &ComponentSender<Self>,
     ) {
-        let track_id = self
-            .mpris_state
-            .track_id
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone();
+        let track_id = self.mpris_state.track_id.clone();
         match self.tv_session.command(command, track_id.as_deref()) {
             TvCommand::Done => {}
             TvCommand::Skip {

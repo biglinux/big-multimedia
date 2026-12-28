@@ -159,11 +159,7 @@ impl AudioShell {
     pub(super) fn apply_resolved_art(&mut self, art: Option<ResolvedArt>) {
         let Some(art) = art else {
             self.last_blur_art = None;
-            self.mpris_state
-                .art_url
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .clear();
+            self.mpris_state.art_url.clear();
             self.playback_bar
                 .emit(AudioPlaybackBarInput::SetBlurArt(None));
             self.np_art.set_icon_name(Some("audio-x-generic-symbolic"));
@@ -176,17 +172,8 @@ impl AudioShell {
             None => self.np_art.set_icon_name(Some("audio-x-generic-symbolic")),
         }
         if let Some(url) = art.url {
-            self.apply_mpris_art_url(url);
+            self.mpris_state.art_url = url;
         }
-    }
-
-    /// Store the cached `artUrl`; the next MPRIS snapshot publishes it.
-    fn apply_mpris_art_url(&self, url: String) {
-        *self
-            .mpris_state
-            .art_url
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner) = url;
     }
 }
 

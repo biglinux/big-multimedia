@@ -631,11 +631,7 @@ impl AudioShell {
     /// A queue track that plays or is paused keeps its queue on every tab:
     /// browsing never stops it, playing something else does.
     pub(super) fn handle_tab_changed(&mut self, name: &str, sender: &ComponentSender<Self>) {
-        let status = *self
-            .mpris_state
-            .status
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let status = self.mpris_state.status;
         if !self.is_stream && status != PlaybackStatus::Stopped {
             return;
         }

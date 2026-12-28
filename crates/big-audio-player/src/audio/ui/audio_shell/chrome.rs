@@ -32,11 +32,7 @@ impl AudioShell {
     /// is "playing", so clear it. Before anything was opened, the song Play
     /// starts is marked as paused.
     pub(super) fn sync_now_playing(&self) {
-        let status = *self
-            .mpris_state
-            .status
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let status = self.mpris_state.status;
         let is_waiting = self.current_file.is_empty() && !self.queue.tracks().is_empty();
         let playback = if self.is_stream {
             PlaybackStatus::Stopped

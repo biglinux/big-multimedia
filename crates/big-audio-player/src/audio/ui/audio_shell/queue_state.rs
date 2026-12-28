@@ -187,16 +187,8 @@ impl AudioShell {
         if status == PlaybackStatus::Stopped {
             // Select the next item without starting decoder/audio output.
             self.mpris_state.selected();
-            *self
-                .mpris_state
-                .status
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner) = status;
-            *self
-                .mpris_state
-                .position
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner) = 0.0;
+            self.mpris_state.status = status;
+            self.mpris_state.position = 0.0;
         } else if loads && let Some(mpv) = &self.mpv {
             // Either queue mixes files the person opened with list entries;
             // a feed's entries were checked as a network list when parsed.
@@ -280,11 +272,7 @@ impl AudioShell {
         if self.tv_session.receiver().is_some() {
             return false;
         }
-        let status = *self
-            .mpris_state
-            .status
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let status = self.mpris_state.status;
         is_idle(&self.current_file, self.is_playing, status)
     }
 
@@ -597,11 +585,7 @@ impl AudioShell {
             .iter()
             .position(|track| track.file_path == self.current_file);
         let cursor = self.queue.current().map(|track| track.file_path.clone());
-        let status = *self
-            .mpris_state
-            .status
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let status = self.mpris_state.status;
         self.queue.set_tracks(tracks);
         if let Some(index) = selected {
             self.queue.jump_to(index);
