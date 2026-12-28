@@ -334,30 +334,43 @@ fn a_turned_video_stays_turned_and_keeps_its_tags() {
     assert_eq!(report["streams"][1]["tags"]["language"], "por");
 }
 
-/// Interlaced or not, since no frame is encoded.
+/// Interlaced or not, since no frame is encoded; the sound to the sample.
 #[test]
 fn whole_frames_are_copied_at_any_place() {
+    const RATE: f64 = 8000.0;
     let folder = tempfile::tempdir().unwrap();
     let camera = ["-c:v", "mjpeg", "-q:v", "3", "-pix_fmt", "yuvj420p"];
     let studio = ["-c:v", "prores_ks", "-pix_fmt", "yuv422p10le"];
     let fields = ["-flags", "+ildct", "-field_order", "tt"];
-    let sound = ["-c:a", "pcm_s16le"];
-    for (name, options, extension) in [
-        ("camera.avi", &[&camera[..], &sound].concat(), "mov"),
-        ("camera.mkv", &[&camera[..], &sound].concat(), "mkv"),
-        (
-            "studio.mov",
-            &[&studio[..], &fields, &sound].concat(),
-            "mov",
-        ),
+    let sound = |codec| ["-c:a", codec, "-ac", "1", "-ar", "8000"];
+    let studio = [&studio[..], &fields].concat();
+    for (name, picture, codec, extension) in [
+        ("old.avi", &camera[..], "pcm_u8", "mov"),
+        ("old.mov", &camera, "pcm_mulaw", "mov"),
+        ("camera.mkv", &camera, "pcm_s16le", "mkv"),
+        ("studio.mov", &studio, "pcm_s24be", "mov"),
     ] {
-        let source = video(folder.path(), name, 6, options);
+        let source = video(folder.path(), name, 6, &[picture, &sound(codec)].concat());
         let kept = [cut(0.7, 2.3), cut(3.1, 5.05)];
         let plan = plan(&source, &kept, Ends::Exact).unwrap();
         assert_eq!(plan.extension(), extension, "{name}");
         assert!(plan.encoded_seconds() <= 0.0, "{name}");
         let made = save(&plan, "made", &source);
         assert_eq!(assert_frames(&source, &made, &kept), frames(&made).len());
+
+        let (all, made) = (samples(&source), samples(&made));
+        let place = |seconds: f64| (seconds * RATE).round() as usize;
+        let mut shown = 0.0;
+        for part in plan.parts() {
+            // The ends, which Matroska rounds to the millisecond.
+            let inside = 20..place(part.stop - part.start) - 20;
+            let own = &all[place(part.start) + 20..][..inside.len()];
+            let near = place(shown) + 20 - 8..=place(shown) + 20 + 8;
+            let is_there = |at: usize| made[at..][..inside.len()] == *own;
+            assert!(near.into_iter().any(is_there), "{name} {part:?}");
+            shown += part.stop - part.start;
+        }
+        assert!(made.len().abs_diff(place(shown)) <= 16, "{name}");
     }
 }
 

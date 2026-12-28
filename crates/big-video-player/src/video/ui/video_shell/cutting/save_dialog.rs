@@ -50,7 +50,7 @@ pub(super) struct SaveRequest {
 /// What looking into the file found.
 enum Looked {
     Asked,
-    CanCopy(VideoCut),
+    CanCopy(Box<VideoCut>),
     CannotCopy(Obstacle),
     Failed(String),
 }
@@ -409,7 +409,7 @@ impl Form {
                     return;
                 };
                 let looked = match planned {
-                    Ok(Ok(cut)) => Looked::CanCopy(cut),
+                    Ok(Ok(cut)) => Looked::CanCopy(Box::new(cut)),
                     Ok(Err(obstacle)) => Looked::CannotCopy(obstacle),
                     Err(error) => {
                         log::warn!("the video could not be looked into: {error:?}");
@@ -547,7 +547,7 @@ impl Form {
                 let (text, folder) = (self.name.text(), self.folder.borrow());
                 if let (Ok(name), Some(folder)) = (file_name(&text), &*folder) {
                     (self.act)(CutAction::Write {
-                        cut: Box::new(cut.clone()),
+                        cut: cut.clone(),
                         wanted: folder.join(format!("{name}.{}", cut.extension())),
                     });
                 }

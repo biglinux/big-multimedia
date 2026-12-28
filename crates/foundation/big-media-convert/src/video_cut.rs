@@ -125,6 +125,10 @@ impl TimeBase {
     fn seconds(self, ticks: i64) -> f64 {
         ticks as f64 * self.numerator as f64 / self.denominator as f64
     }
+
+    fn ticks(self, seconds: f64) -> i64 {
+        (seconds * self.denominator as f64 / self.numerator as f64).round() as i64
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -195,6 +199,9 @@ pub(crate) fn is_whole_frames(codec: &str) -> bool {
 struct Track {
     index: u32,
     base: TimeBase,
+    /// The codec of sound that loses nothing when it is encoded again, so it is
+    /// cut between any two samples.
+    samples: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -438,6 +445,17 @@ fn heard_in(
 ) -> Option<(Span, f64)> {
     let packets = || around.iter().filter(|packet| packet.stream == track.index);
     let at = |ticks| track.base.seconds(ticks);
+    if track.samples.is_some() {
+        let first = packets().map(|packet| packet.shown).min()?;
+        let last = packets().map(|packet| packet.shown + packet.lasts).max()?;
+        let span = Span {
+            from: track.base.ticks(wanted.start).max(first),
+            to: track.base.ticks(wanted.stop).min(last),
+        };
+        let begins = shown + at(span.from) - wanted.start;
+        *heard = begins + at(span.to - span.from);
+        return (span.to > span.from).then_some((span, begins.max(0.0)));
+    }
     let start = wanted.start + (*heard - shown);
     let nearest = |time: f64, of: fn(&Packet) -> i64| {
         packets().min_by(|one, other| {
@@ -487,16 +505,27 @@ impl Source {
                 == Some(1);
             let track = number(stream, "index")
                 .zip(TimeBase::read(stream))
-                .map(|(index, base)| Track { index, base });
+                .map(|(index, base)| Track {
+                    index,
+                    base,
+                    samples: None,
+                });
             match text(stream, "codec_type").as_str() {
                 "video" if !is_image && picture.is_none() => {
                     picture = Some((stream, track.ok_or(Obstacle::Picture)?));
                 }
                 "audio" if taken.has(number(stream, "index")) => {
-                    if !is_copied_sound(&text(stream, "codec_name")) {
+                    let codec = text(stream, "codec_name");
+                    // The order of bytes on a disc is in its own files alone.
+                    let is_samples = codec.starts_with("pcm_")
+                        && !matches!(codec.as_str(), "pcm_bluray" | "pcm_dvd");
+                    if !is_samples && !is_copied_sound(&codec) {
                         return Err(Obstacle::Sound);
                     }
-                    sounds.push(track.ok_or(Obstacle::Sound)?);
+                    sounds.push(Track {
+                        samples: is_samples.then_some(codec),
+                        ..track.ok_or(Obstacle::Sound)?
+                    });
                 }
                 "subtitle" => {
                     left_out.insert(LeftOut::Subtitles);
@@ -526,6 +555,8 @@ impl Source {
             left_out.insert(LeftOut::Chapters);
         }
         let format = report.get("format").unwrap_or(&Value::Null);
+        // Few programs know PCM in an MP4 file.
+        let needs_mov = codec == Codec::Whole || sounds.iter().any(|one| one.samples.is_some());
         let source = Self {
             picture,
             codec,
@@ -537,7 +568,7 @@ impl Source {
                 (name, Some("webm")) if name.starts_with("matroska") => "webm",
                 (name, _) if name.starts_with("matroska") => "mkv",
                 (name, Some("mov")) if name.starts_with("mov") => "mov",
-                (name, _) if !name.starts_with("mov") && codec == Codec::Whole => "mov",
+                (name, _) if !name.starts_with("mov") && needs_mov => "mov",
                 _ => "mp4",
             },
         };
@@ -550,7 +581,7 @@ impl Source {
 pub(crate) fn is_copied_sound(codec: &str) -> bool {
     matches!(
         codec,
-        "aac" | "ac3" | "eac3" | "opus" | "flac" | "alac" | "mp2" | "pcm_s16le" | "pcm_s24le"
+        "aac" | "ac3" | "eac3" | "opus" | "flac" | "alac" | "mp2"
     )
 }
 

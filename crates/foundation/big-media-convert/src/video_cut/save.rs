@@ -156,10 +156,33 @@ impl Saving<'_> {
             let filter = cut.source.codec.filter();
             piece(picture, copied.span, filter, &copied.decoding(delay), &name);
         }
-        for (sound, (track, copied)) in cut.source.sounds.iter().zip(&stretch.sounds).enumerate() {
-            if let Some((span, _)) = copied {
+        let sounds = || cut.source.sounds.iter().zip(&stretch.sounds).enumerate();
+        for (sound, (track, copied)) in sounds() {
+            if let Some((span, _)) = copied
+                && track.samples.is_none()
+            {
                 let decoded = format!("DTS-({})", span.from);
-                piece(track, *span, "", &decoded, &sound_piece(sound, number));
+                piece(
+                    track,
+                    *span,
+                    "",
+                    &decoded,
+                    &sound_piece(track, sound, number),
+                );
+            }
+        }
+        for (sound, (track, copied)) in sounds() {
+            if let (Some((span, _)), Some(codec)) = (copied, &track.samples) {
+                let [from, to] = [span.from, span.to].map(|ticks| track.base.seconds(ticks));
+                command
+                    .args(["-map", &format!("0:{}", track.index), "-c", codec, "-af"])
+                    .arg(format!(
+                        "atrim=start={from:.9}:end={to:.9},asetpts=PTS-STARTPTS"
+                    ))
+                    .args(["-map_metadata", "-1", "-map_chapters", "-1"])
+                    .args(if has_output { &[][..] } else { &PROGRESS })
+                    .arg(sound_piece(track, sound, number));
+                has_output = true;
             }
         }
         if !has_output {
@@ -239,7 +262,7 @@ impl Saving<'_> {
             for (place, &(number, (span, from))) in copied.iter().enumerate() {
                 let own = track.base.seconds(span.to - span.from);
                 let next = copied.get(place + 1).map(|(_, (_, next))| next - from);
-                files.add(sound_piece(sound, number), next.unwrap_or(own));
+                files.add(sound_piece(track, sound, number), next.unwrap_or(own));
             }
             sounds.push(SoundPieces {
                 stream: track.index,
@@ -365,8 +388,13 @@ impl Saving<'_> {
 }
 
 /// The file with the packets of one sound for one part.
-fn sound_piece(sound: usize, part: usize) -> String {
-    format!("sound-{sound}-{part}.mp4")
+fn sound_piece(track: &Track, sound: usize, part: usize) -> String {
+    let container = if track.samples.is_some() {
+        "mov"
+    } else {
+        "mp4"
+    };
+    format!("sound-{sound}-{part}.{container}")
 }
 
 /// Whether FFmpeg warned in `text` that it changed the time of a packet.
