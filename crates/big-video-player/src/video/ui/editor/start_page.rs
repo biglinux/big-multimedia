@@ -142,6 +142,22 @@ impl StartPage {
         let bar = header();
         bar.pack_start(&back);
         root.add_top_bar(&bar);
+        let leave = gtk::CallbackAction::new({
+            let back = back.downgrade();
+            move |_, _| {
+                let Some(back) = back.upgrade().filter(WidgetExt::get_visible) else {
+                    return glib::Propagation::Proceed;
+                };
+                back.emit_clicked();
+                glib::Propagation::Stop
+            }
+        });
+        let keys = gtk::ShortcutController::new();
+        keys.add_shortcut(gtk::Shortcut::new(
+            gtk::ShortcutTrigger::parse_string("Escape"),
+            Some(leave),
+        ));
+        root.add_controller(keys);
         Self {
             back,
             menu: BigContextMenu::new(&layer),

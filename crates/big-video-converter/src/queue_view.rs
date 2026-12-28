@@ -11,6 +11,7 @@ use big_converter_ui::{Ordering, Shot, order_by_dragging, order_with_keys};
 use big_gtk_kit::tooltip::{icon_button, name_control};
 use big_media_convert::{ConvertedVideo, Crop, Turn};
 use big_media_data::i18n::{i18n, ni18n};
+use big_relm4_components::feedback::announce::announce;
 use big_relm4_components::layout::hamburger_menu::{
     BigContextMenu, BigContextMenuContent, BigMenuModelPopoverLabels, attach_context_menu,
 };
@@ -332,7 +333,7 @@ impl QueueRow {
         let copy = icon_button("edit-copy-symbolic", &i18n("Copy the new file"), &classes);
         copy.connect_clicked({
             let row = row.downgrade();
-            move |_| {
+            move |copy| {
                 let entry = row.upgrade().and_then(|row| row.entry());
                 if let Some(made) = entry
                     .as_ref()
@@ -340,7 +341,8 @@ impl QueueRow {
                     .as_deref()
                     .and_then(made)
                 {
-                    copy_files(made);
+                    copy_files(made, copy);
+                    copy.set_icon_name("object-select-symbolic");
                 }
             }
         });
@@ -516,6 +518,7 @@ impl QueueRow {
         }
         parts.watch.set_visible(videos.len() == 1);
         parts.copy.set_visible(made.is_some());
+        parts.copy.set_icon_name("edit-copy-symbolic");
         let has_details = state.outcome.is_some() || fraction.is_some();
         parts.details.set_visible(has_details);
         parts.show_files(&videos, shared);
@@ -653,8 +656,9 @@ fn made(state: &EntryState) -> Option<&ConvertedVideo> {
     state.outcome.as_ref()?.as_ref().ok()
 }
 
-/// Copy the new videos or, where there is none, the files of their subtitles.
-pub fn copy_files(made: &ConvertedVideo) {
+/// Copy the new videos or, where there is none, the files of their subtitles,
+/// and say so where `button` was pressed.
+pub fn copy_files(made: &ConvertedVideo, button: &gtk::Button) {
     let mut files: Vec<_> = made
         .videos()
         .map(|(path, _)| gio::File::for_path(path))
@@ -662,9 +666,9 @@ pub fn copy_files(made: &ConvertedVideo) {
     if files.is_empty() {
         files.extend(made.outputs.iter().map(gio::File::for_path));
     }
-    if let Some(display) = gdk::Display::default() {
-        display.clipboard().set(&gdk::FileList::from_array(&files));
-    }
+    button.clipboard().set(&gdk::FileList::from_array(&files));
+    let priority = gtk::AccessibleAnnouncementPriority::Medium;
+    announce(button, &i18n("New file copied"), priority);
 }
 
 /// What becomes of a video, how that goes, or what became of it.

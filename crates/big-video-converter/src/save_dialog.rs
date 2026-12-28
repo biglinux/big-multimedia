@@ -97,6 +97,7 @@ struct Writing {
 pub struct Made {
     about: gtk::Label,
     watch: gtk::Button,
+    copy: gtk::Button,
     pub to_drive: ToDrive,
     video: Rc<RefCell<Option<ConvertedVideo>>>,
 }
@@ -628,8 +629,16 @@ impl Made {
                 reveal_in_file_manager(file);
             }
         }));
-        let copy = gtk::Button::with_label(&i18n("Copy the new file"));
-        copy.connect_clicked(act(|video, _| copy_files(video)));
+        let copy = gtk::Button::new();
+        copy.connect_clicked({
+            let video = Rc::clone(&video);
+            move |copy| {
+                if let Some(video) = &*video.borrow() {
+                    copy_files(video, copy);
+                    copy.set_label(&i18n("New file copied"));
+                }
+            }
+        });
         let others = wrapping(8);
         others.set_justify(adw::JustifyMode::Fill);
         others.set_justify_last_line(true);
@@ -653,12 +662,14 @@ impl Made {
         Self {
             about,
             watch,
+            copy,
             to_drive,
             video,
         }
     }
 
     fn show(&self, state: &EntryState, video: &ConvertedVideo) {
+        self.copy.set_label(&i18n("Copy the new file"));
         let count = video.videos().count();
         let name = |path: &Path| {
             path.file_name()
