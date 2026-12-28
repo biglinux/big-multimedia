@@ -12,12 +12,12 @@ use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_converter_ui::settings_file::text;
 use big_converter_ui::{
     Batch, Details, Inspection, KeepAwake, Log, Ordering, Refusals, SettingsFile, enable_action,
-    least_window, notify_when_away, show_file_information, tell,
+    least_window, not_deleted, notify_when_away, show_file_information, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_gtk_kit::notice::{Kind, build as build_notice};
 use big_media_app::desktop::{BigSystemPowerAction, reveal_in_file_manager};
-use big_media_app::files::{abbreviate_home, mounted_drives};
+use big_media_app::files::{abbreviate_home, file_name, mounted_drives};
 use big_media_convert::{
     Call, ConvertedVideo, Error, Estimate, FfmpegOptions, Fitting, News, Original, Pace, Removal,
     Running, VideoCard, VideoJob, VideoSource, remove_sources, video_cards,
@@ -25,10 +25,10 @@ use big_media_convert::{
 use big_media_data::background::{Watch, watch};
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{VIDEO_EXTENSIONS, is_video_file};
-use big_media_engines::url::{media_path, path_text};
+use big_media_engines::url::path_text;
 use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
-use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, trash_file};
+use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, take_away};
 use big_media_runtime::power::{COUNTDOWN_SECS, ask_system, countdown_text};
 use big_os_kit::filesystem_capacity::filesystem_capacity;
 use big_relm4_components::feedback::announce::announce_from_window;
@@ -116,8 +116,8 @@ pub enum Input {
     ListPlaces,
     /// Ask for the folder to save in.
     ChooseFolder,
-    /// Where to save, as text; `None` is beside each source.
-    Folder(Option<String>),
+    /// Where to save; `None` is beside each source.
+    Folder(Option<PathBuf>),
     /// Save in this folder, and convert again what had no room.
     TryIn(PathBuf),
     /// Sources leave once they are converted.
@@ -263,12 +263,6 @@ pub struct Window {
     closes_when_done: bool,
     /// Open details, and the entry they are of.
     details: Option<(QueueEntry, Details)>,
-}
-
-impl std::fmt::Debug for Window {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.debug_struct("Window").finish_non_exhaustive()
-    }
 }
 
 impl Component for Window {
@@ -461,10 +455,10 @@ impl Component for Window {
                     welcome::show(&self.root);
                 }
             }
-            Input::ChooseVideos => self.choose_videos(&sender),
+            Input::ChooseVideos => self.choose_videos(),
             Input::ChooseSourceFolder => {
                 let request = FileRequest::select_folder().titled(i18n("Add a Folder"));
-                let input = sender.input_sender().clone();
+                let input = self.input.clone();
                 present(Some(self.root.upcast_ref()), request, move |answer| {
                     let paths: Vec<_> = local_path(answer).into_iter().collect();
                     let _ = input.send(Input::Open {
@@ -526,27 +520,22 @@ impl Component for Window {
                 self.choose(|choices| choices.use_preset(preset, &cards));
             }
             Input::Sidebar(Event::Open(Page::Picture)) => self.name_cards(&sender, Heard::Cards),
-            Input::Sidebar(Event::Open(page)) => self.open_page(page, &[], &sender),
-            Input::Sidebar(Event::Equalizer) => self.open_equalizer(&sender),
+            Input::Sidebar(Event::Open(page)) => self.open_page(page, &[]),
+            Input::Sidebar(Event::Equalizer) => self.open_equalizer(),
             Input::Equalizer(gains) => self.choose(|choices| choices.equalizer.value = gains),
-            Input::ChooseFolder => self.choose_folder(|folder| {
-                Input::Folder(Some(path_text(&folder).into_owned()))
-            }),
+            Input::ChooseFolder => self.choose_folder(|folder| Input::Folder(Some(folder))),
             Input::TryIn(folder) => {
                 self.choices.folder = Some(folder);
                 self.save();
                 self.show_folder();
-                let is_made = |entry: &QueueEntry| matches!(entry.state().outcome, Some(Ok(_)));
+                let is_made = |entry: &QueueEntry| entry.state().made().is_some();
                 let entries: Vec<_> = self.queue.iter().filter(|entry| entry.state().lacked_room()).collect();
                 for entry in self.queue.iter().filter(|entry| !is_made(entry)) {
                     entry.update(|state| state.plan(&self.choices));
                 }
                 self.convert(entries, &sender);
             }
-            Input::Folder(folder) => {
-                let folder = folder.map(|folder| media_path(&folder).into_owned());
-                self.choose(|choices| choices.folder = folder);
-            }
+            Input::Folder(folder) => self.choose(|choices| choices.folder = folder),
             Input::RemovesOriginals(removes) => {
                 self.choices.removes_originals = removes;
                 self.save();
@@ -584,7 +573,6 @@ impl Component for Window {
                 ),
                 &i18n("Reset"),
                 Input::Reset,
-                &sender,
             ),
             Input::Reset => self.reset(),
             Input::Convert => {
@@ -602,7 +590,7 @@ impl Component for Window {
                 self.convert(entries, &sender);
             }
             Input::AskForOriginals => {
-                let input = sender.input_sender().clone();
+                let input = self.input.clone();
                 let spares = originals::spare(&self.queue, &self.kept);
                 originals::ask(&self.root, spares, self.choices.skips_trash, move |entries| {
                     let _ = input.send(Input::RemoveOriginals(entries));
@@ -626,14 +614,12 @@ impl Component for Window {
                 ),
                 &i18n("Stop and Quit"),
                 Input::StopAndQuit,
-                &sender,
             ),
             Input::Quit if self.saving.is_copying() => self.ask(
                 &i18n("Stop copying the video?"),
                 &i18n("The new video stays on this computer, and the drive does not get it."),
                 &i18n("Stop and Quit"),
                 Input::StopAndQuit,
-                &sender,
             ),
             Input::StopAndQuit if self.is_at_work() => {
                 self.closes_when_done = true;
@@ -688,8 +674,8 @@ impl Component for Window {
                     self.show_saving();
                 }
             }
-            Heard::Presets(id, presets) => self.show_options(id, presets, &sender),
-            Heard::Cards(cards) => self.open_page(Page::Picture, &cards, &sender),
+            Heard::Presets(id, presets) => self.show_options(id, presets),
+            Heard::Cards(cards) => self.open_page(Page::Picture, &cards),
             Heard::CardsToSave(cards) => self.open_save_page(Page::Picture, &cards),
             Heard::Drives(drives) => {
                 self.drives = drives;
@@ -724,7 +710,7 @@ impl Component for Window {
                 }
                 self.show_queue();
                 if self.batch.is_none() {
-                    self.show_outcome(&sender);
+                    self.show_outcome();
                 } else if let Some(outcomes) = self.outcomes.take() {
                     self.finish(outcomes, &sender);
                 }
@@ -742,11 +728,8 @@ impl Component for Window {
                 self.queue_changed();
             }
             Heard::Deleted(_, Err(problem)) => {
-                tell(
-                    &self.root,
-                    &i18n("Could not move the file to Trash"),
-                    &format!("{}\n\n{problem}", i18n("The file could not be deleted.")),
-                );
+                let (heading, body) = not_deleted(self.choices.skips_trash, &problem);
+                tell(&self.root, &heading, &body);
             }
         }
     }
@@ -774,8 +757,7 @@ impl Window {
             let most = i18n("Only the first {count} files of the folder were looked at.");
             most.replace("{count}", &SCAN_LIMIT.to_string())
         } else if let Some(folder) = found.empty.first() {
-            let folder = folder.file_name().unwrap_or(folder.as_os_str());
-            i18n("There are no videos in “{folder}”").replace("{folder}", &folder.to_string_lossy())
+            i18n("There are no videos in “{folder}”").replace("{folder}", &file_name(folder))
         } else {
             return self.offer_changes();
         };
@@ -859,12 +841,12 @@ impl Window {
         self.say(Kind::Warn, &title, Some(&text), &[go_on]);
     }
 
-    fn choose_videos(&self, sender: &ComponentSender<Self>) {
+    fn choose_videos(&self) {
         let request = FileRequest::open_files()
             .titled(i18n("Select Videos"))
             .offering_suffixes(i18n("Videos"), VIDEO_EXTENSIONS)
             .offering(i18n("All files"), &["*"]);
-        let input = sender.input_sender().clone();
+        let input = self.input.clone();
         present_multiple(Some(self.root.upcast_ref()), request, move |answer| {
             let files = match answer {
                 Ok(files) => files,
@@ -901,10 +883,10 @@ impl Window {
                 }
             }
             EntryAct::Play => {
-                let made = match &entry.state().outcome {
-                    Some(Ok(made)) => made.videos().next().map(|(path, _)| path.to_owned()),
-                    _ => None,
-                };
+                let made = entry.state().made().and_then(|made| {
+                    let (path, _) = made.videos().next()?;
+                    Some(path.to_owned())
+                });
                 let is_joined = entry.state().joined.is_some();
                 match made {
                     Some(made) => (self.shared.play)(made),
@@ -938,7 +920,7 @@ impl Window {
                 show_file_information(&self.root, state.path.clone(), seconds.unwrap_or(0.0));
             }
             EntryAct::ShowSource => reveal_in_file_manager(&entry.state().path),
-            EntryAct::Delete => self.ask_to_delete(&entry, sender),
+            EntryAct::Delete => self.ask_to_delete(&entry),
         }
     }
 
@@ -948,7 +930,7 @@ impl Window {
         let began_so = |entry: &QueueEntry| {
             let state = entry.state();
             state.path == path
-                && !matches!(state.outcome, Some(Ok(_)))
+                && state.made().is_none()
                 && (*edits == Edits::NONE || state.first_edits.as_ref() == Some(edits))
         };
         let known = self.queue.iter().filter(began_so).last();
@@ -974,11 +956,7 @@ impl Window {
             return;
         }
         let entry = edited.and_then(|(entry, _)| entry);
-        let waits = |entry: &QueueEntry| {
-            let state = entry.state();
-            state.is_edited() && !matches!(state.outcome, Some(Ok(_)))
-        };
-        if entry.is_some_and(|entry| waits(&entry)) {
+        if entry.is_some_and(|entry| entry.state().waits_edited()) {
             self.root.present();
         } else {
             self.close();
@@ -1096,18 +1074,18 @@ impl Window {
         }
     }
 
-    fn show_options(&self, id: u64, presets: Vec<Listed>, sender: &ComponentSender<Self>) {
+    fn show_options(&self, id: u64, presets: Vec<Listed>) {
         let entry = self.queue.find(id).filter(|_| self.batch.is_none());
         let Some(entry) = entry.filter(|entry| entry.state().source().is_some()) else {
             return;
         };
         self.look_for_borders(&entry);
         let choose = {
-            let (input, entry) = (sender.input_sender().clone(), entry.clone());
+            let (input, entry) = (self.input.clone(), entry.clone());
             move |change| _ = input.send(Input::ChooseFor(entry.clone(), change))
         };
         let share = {
-            let (input, entry) = (sender.input_sender().clone(), entry.clone());
+            let (input, entry) = (self.input.clone(), entry.clone());
             move || _ = input.send(Input::ShareChoices(entry.clone()))
         };
         let presets = presets.into_iter().map(Rc::new).collect();
@@ -1172,7 +1150,7 @@ impl Window {
         sender.spawn_oneshot_command(move || Heard::Lacking(lacking(needed)));
     }
 
-    fn ask_to_delete(&self, entry: &QueueEntry, sender: &ComponentSender<Self>) {
+    fn ask_to_delete(&self, entry: &QueueEntry) {
         let path = entry.state().path.clone();
         let (heading, body, verb) = if self.choices.skips_trash {
             (
@@ -1190,7 +1168,7 @@ impl Window {
             )
         };
         let body = body.replace("{name}", &title(&path, 0));
-        self.ask(&heading, &body, &verb, Input::DeleteFile(path), sender);
+        self.ask(&heading, &body, &verb, Input::DeleteFile(path));
     }
 
     /// Take the originals of `entries` out. Unless that `is_confirmed`, one stays
@@ -1203,7 +1181,7 @@ impl Window {
     ) {
         let made = entries.iter().filter_map(|entry| {
             let state = entry.state();
-            let made = state.outcome.as_ref()?.as_ref().ok()?;
+            let made = state.made()?;
             Some((entry.id(), (state.path.clone(), made.clone())))
         });
         let (ids, videos): (Vec<_>, Vec<_>) = made.unzip();
@@ -1217,13 +1195,8 @@ impl Window {
         self.removing += 1;
         self.show_queue();
         sender.spawn_oneshot_command(move || {
-            let originals = remove_sources(&videos, &removal, &|path| {
-                if permanently {
-                    std::fs::remove_file(path)
-                } else {
-                    trash_file(path).map_err(std::io::Error::other)
-                }
-            });
+            let take = |path: &Path| take_away(path, permanently);
+            let originals = remove_sources(&videos, &removal, &take);
             Heard::OriginalsRemoved(ids, originals)
         });
     }
@@ -1235,11 +1208,7 @@ impl Window {
         let permanently = self.choices.skips_trash;
         // A drive may take long to answer.
         sender.spawn_oneshot_command(move || {
-            let deleted = if permanently {
-                std::fs::remove_file(&path).map_err(|error| error.to_string())
-            } else {
-                trash_file(&path).map_err(|error| error.to_string())
-            };
+            let deleted = take_away(&path, permanently).map_err(|error| error.to_string());
             Heard::Deleted(path, deleted)
         });
     }
@@ -1284,13 +1253,8 @@ impl Window {
         });
     }
 
-    fn open_page(
-        &mut self,
-        page: Page,
-        cards: &[(VideoCard, String)],
-        sender: &ComponentSender<Self>,
-    ) {
-        let input = sender.input_sender().clone();
+    fn open_page(&mut self, page: Page, cards: &[(VideoCard, String)]) {
+        let input = self.input.clone();
         let place = Place::Over(self.root.upcast_ref());
         let page = OpenPage::new(page, &place, &self.choices, cards, move |event| {
             let _ = input.send(Input::Sidebar(event));
@@ -1314,8 +1278,8 @@ impl Window {
         });
     }
 
-    fn open_equalizer(&self, sender: &ComponentSender<Self>) {
-        let input = sender.input_sender().clone();
+    fn open_equalizer(&self) {
+        let input = self.input.clone();
         let gains = self.choices.equalizer.value;
         let window = present_equalizer(&self.front(), gains, move |gains| {
             let _ = input.send(Input::Equalizer(gains));
@@ -1578,7 +1542,7 @@ impl Window {
     /// Keep the videos that are not over, in case the program ends before they
     /// are, and those edited that wait for another time.
     fn keep_rest(&mut self) {
-        let is_ready = |entry: &&QueueEntry| matches!(entry.state().outcome, Some(Ok(_)));
+        let is_ready = |entry: &&QueueEntry| entry.state().made().is_some();
         let ready = self.converting.iter().filter(is_ready).count();
         let mut left = self.converting.clone();
         left.retain(|entry| entry.state().work.is_some() && self.queue.find(entry.id()).is_some());
@@ -1622,13 +1586,13 @@ impl Window {
             .filter(|_| self.shuts_down && saved.is_none() && !self.saving.is_copying())
             .filter(|_| !batch.work().is_cancelling)
         {
-            self.count_down(title, &done, sender);
+            self.count_down(title, &done);
             self.done = Some(done);
-            self.show_outcome(sender);
+            self.show_outcome();
             return;
         }
         self.done = Some(done);
-        self.show_outcome(sender);
+        self.show_outcome();
         if title.is_none() {
             self.announce(&i18n("Cancelled"));
         }
@@ -1650,7 +1614,7 @@ impl Window {
 
     /// Shut the computer down in a while, unless the person stops it. The next
     /// window tells of the videos that failed.
-    fn count_down(&mut self, title: &str, done: &Done, sender: &ComponentSender<Self>) {
+    fn count_down(&mut self, title: &str, done: &Done) {
         if !done.failed.is_empty() {
             let mut left = done.failed.clone();
             left.extend(self.edited_but(&done.failed));
@@ -1658,7 +1622,7 @@ impl Window {
             self.unfinished.keep(&rest);
         }
         self.root.present();
-        let input = sender.input_sender().clone();
+        let input = self.input.clone();
         count_down(&self.root, title, move |shuts_down| {
             let _ = input.send(Input::ShutDown(shuts_down));
         });
@@ -1667,7 +1631,7 @@ impl Window {
     }
 
     /// Say what the last conversion came to.
-    fn show_outcome(&self, sender: &ComponentSender<Self>) {
+    fn show_outcome(&self) {
         let Some((done, title)) = self
             .done
             .as_ref()
@@ -1686,7 +1650,7 @@ impl Window {
         let mut buttons = Vec::new();
         if failed > 0 {
             let again = gtk::Button::with_label(&i18n("Try Again"));
-            let input = sender.input_sender().clone();
+            let input = self.input.clone();
             let entries = done.failed.clone();
             again.connect_clicked(move |_| {
                 let _ = input.send(Input::TryAgain(entries.clone()));
@@ -1708,21 +1672,14 @@ impl Window {
 /// What shows.
 impl Window {
     /// Ask before `act`, named `verb`, is sent.
-    fn ask(
-        &self,
-        heading: &str,
-        body: &str,
-        verb: &str,
-        act: Input,
-        sender: &ComponentSender<Self>,
-    ) {
+    fn ask(&self, heading: &str, body: &str, verb: &str, act: Input) {
         // Closing asks to go on, not to cancel what runs.
         let refusal = match act {
             Input::StopAndQuit if self.batch.is_none() => i18n("Keep Copying"),
             Input::StopAndQuit => i18n("Keep Converting"),
             _ => i18n("Cancel"),
         };
-        let input = sender.input_sender().clone();
+        let input = self.input.clone();
         confirm_destructive(
             Some(&self.front()),
             heading,
@@ -1786,10 +1743,7 @@ impl Window {
     /// The videos that were changed and not converted, but for `others`.
     fn edited_but(&self, others: &[QueueEntry]) -> Vec<QueueEntry> {
         let mut edited: Vec<_> = self.queue.iter().collect();
-        edited.retain(|entry| {
-            let state = entry.state();
-            state.is_edited() && !matches!(state.outcome, Some(Ok(_))) && !others.contains(entry)
-        });
+        edited.retain(|entry| entry.state().waits_edited() && !others.contains(entry));
         edited
     }
 
@@ -2468,8 +2422,7 @@ mod tests {
         let window = open_window();
         open(&window, &[&ready], 1);
         assert_eq!(convert_label(&window.model()), "Convert Anyway");
-        let place = path_text(other.path()).into_owned();
-        window.emit(Input::Folder(Some(place)));
+        window.emit(Input::Folder(Some(other.path().to_owned())));
         wait(&window, "plan", |window| {
             convert_label(window) == "Copy 1 video"
         });
@@ -2657,7 +2610,7 @@ mod tests {
         // Something else has the name of the folder.
         let place = folder.path().join("place");
         std::fs::write(&place, "").expect("written");
-        window.emit(Input::Folder(Some(path_text(&place).into_owned())));
+        window.emit(Input::Folder(Some(place.clone())));
         act(&window, "win.convert");
         wait(&window, "start", |window| window.batch.is_some());
         wait(&window, "failure", |window| window.batch.is_none());

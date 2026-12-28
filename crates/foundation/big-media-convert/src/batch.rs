@@ -318,11 +318,7 @@ impl Batch<'_> {
             ..
         } = &finished;
         for one in opened {
-            if Identity::of(&one.entry.path).ok() != Some(one.identity) {
-                return Err(Error::new(i18n(
-                    "The source changed during conversion. No output was published; add the file again.",
-                )));
-            }
+            one.identity.check(&one.entry.path)?;
         }
         let (outputs, is_durable) = publish(staged, self.cancel)?;
         (self.report)(Step::at(1.0).news(first));

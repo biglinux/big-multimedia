@@ -2,7 +2,7 @@
 //!
 //! Reusable media widgets live in `big-media-components` / `big-relm4-components`
 //! and engine-free player panels in `big-player-ui`; only video-specific wiring
-//! (the `VideoShell` root, IPTV browser, cast overlays, the GL video surface,
+//! (the `VideoShell` root, IPTV browser, the GL video surface,
 //! filter/shader dialogs) lives here.
 
 /// `glGetIntegerv` access for the GLArea fallback render path.

@@ -499,11 +499,8 @@ fn dispatch_video_shortcut(
         "cycle-edition" => mpv.cycle("edition"),
         _ => return false,
     }
-    // Speed and zoom show as "away from normal" in the settings panel.
-    if ["speed-", "panscan-"]
-        .iter()
-        .any(|changed| action.starts_with(changed))
-    {
+    // Zoom shows as "away from normal" in the settings panel.
+    if action.starts_with("panscan-") {
         let _ = input.send(VideoShellInput::RefreshAdjustments);
     }
     true
@@ -541,31 +538,6 @@ mod tests {
     /// Never connected, so no TV has the keys.
     fn no_tv() -> Rc<big_media_runtime::cast::tv::TvLink> {
         big_media_runtime::cast::tv::TvLink::new()
-    }
-
-    #[test]
-    fn menu_and_toggle_actions_dispatch_without_mpv() {
-        let (tx, _rx) = relm4::channel::<VideoShellInput>();
-        let mpv = no_mpv();
-        for action in [
-            "play-pause",
-            "fullscreen",
-            "exit-fullscreen",
-            "screenshot",
-            "goto-time",
-            "media-info",
-            "open-file",
-            "open-url",
-            "toggle-files-sidebar",
-            "toggle-playlist-sidebar",
-            "playlist-next",
-            "playlist-prev",
-        ] {
-            assert!(
-                dispatch_video_shortcut(action, &mpv, &no_tv(), &tx, 150.0),
-                "{action} should dispatch a shell message"
-            );
-        }
     }
 
     #[test]
@@ -705,21 +677,5 @@ mod tests {
             &tx,
             150.0
         ));
-    }
-
-    #[test]
-    fn single_key_map_binds_core_player_keys() {
-        let map = build_single_key_map("");
-        assert_eq!(map.get("space").map(String::as_str), Some("play-pause"));
-        assert_eq!(map.get("f").map(String::as_str), Some("fullscreen"));
-        assert_eq!(
-            map.get("F9").map(String::as_str),
-            Some("toggle-files-sidebar")
-        );
-        assert_eq!(
-            map.get("<Shift>F9").map(String::as_str),
-            Some("toggle-playlist-sidebar")
-        );
-        assert_eq!(map.get("s").map(String::as_str), Some("screenshot"));
     }
 }

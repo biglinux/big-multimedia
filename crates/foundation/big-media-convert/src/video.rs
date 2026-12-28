@@ -508,6 +508,15 @@ impl FrameRate {
         f64::from(self.frames) / f64::from(self.seconds)
     }
 
+    /// The one of fewer frames.
+    fn slower(self, other: Self) -> Self {
+        if self.per_second() < other.per_second() {
+            self
+        } else {
+            other
+        }
+    }
+
     /// Whether a person would see another rate: 29.97 and 30 are one.
     fn differs(self, other: Self) -> bool {
         (self.per_second() / other.per_second() - 1.0).abs() > 0.005

@@ -304,9 +304,7 @@ mod resolve_open_files_tests {
 }
 
 mod dispatch_logic_tests {
-    use crate::video::ui::video_shell::playback::{
-        is_same_playlist, playlist_index_of, seek_target_secs,
-    };
+    use crate::video::ui::video_shell::playback::{playlist_index_of, seek_target_secs};
 
     #[test]
     fn seek_target_none_until_duration_known() {
@@ -319,14 +317,6 @@ mod dispatch_logic_tests {
         assert_eq!(seek_target_secs(0.0, 200.0), Some(0.0));
         assert_eq!(seek_target_secs(0.25, 200.0), Some(50.0));
         assert_eq!(seek_target_secs(1.0, 200.0), Some(200.0));
-    }
-
-    #[test]
-    fn same_playlist_compares_full_lists() {
-        let a = vec!["x".to_string(), "y".to_string()];
-        assert!(is_same_playlist(&a, &a.clone()));
-        assert!(!is_same_playlist(&a, &["x".to_string()]));
-        assert!(!is_same_playlist(&a, &["y".to_string(), "x".to_string()]));
     }
 
     #[test]

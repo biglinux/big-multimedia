@@ -120,7 +120,7 @@ pub fn find_speech(
         return Err(Error::new(message));
     }
     let later = Media::probe(path, cancel)?.later(stream);
-    on_clock(path, (stream, later), RATE, |mut decode, filters| {
+    on_clock(path, (stream, later), RATE, None, |mut decode, filters| {
         decode.args(["-af", filters, "-ac", "1"]).args([
             "-c:a",
             "pcm_f32le",
@@ -256,9 +256,9 @@ mod tests {
         pauses.iter().map(|cut| (cut.start, cut.stop)).collect()
     }
 
-    /// Expected as the Python converter finds them in the same levels.
+    /// A pause ends 0.15 s from the speech beside it.
     #[test]
-    fn pauses_are_found_where_the_converter_before_found_them() {
+    fn a_pause_leaves_room_beside_speech() {
         let edges = [
             (-80.0, 100),
             (-6.0, 200),

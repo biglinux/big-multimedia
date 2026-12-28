@@ -16,6 +16,19 @@ pub fn ffmpeg(arguments: &[&str], output: &Path) {
     assert!(status.success());
 }
 
+/// What FFmpeg writes of the file at `path` with these `options` after it.
+pub fn decoded(path: &Path, options: &[&str]) -> Vec<u8> {
+    let output = Command::new("ffmpeg")
+        .args(["-v", "error", "-nostdin", "-i"])
+        .arg(path)
+        .args(options)
+        .arg("-")
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    output.stdout
+}
+
 /// What ffprobe reports on the file at `path` when asked with `arguments`.
 pub fn probe(path: &Path, arguments: &[&str]) -> Value {
     let output = Command::new("ffprobe")

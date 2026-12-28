@@ -21,7 +21,7 @@ impl PlaylistPanel {
         let card = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .width_request(PANEL_WIDTH)
-            .css_classes([super::panel::SETTINGS_PANEL, "playlist-panel"])
+            .css_classes([super::panel::SETTINGS_PANEL])
             .build();
         content.set_vexpand(true);
         card.append(content);

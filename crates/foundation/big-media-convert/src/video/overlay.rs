@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use super::VideoEntry;
+use super::parts::SAME;
 use super::picture::own_rate;
 use super::source::{Range, VideoSource};
 use crate::error::Result;
@@ -12,10 +13,8 @@ use crate::filters::invalid;
 use crate::media::Cut;
 use crate::process::Cancel;
 
-/// How far an overlay may reach, in sides of the picture under it.
+/// How far what goes over a picture may reach, in sides of that picture.
 const MOST: f64 = 4.0;
-/// Times this near are one, rounded differently.
-pub(super) const SAME: f64 = 0.002;
 /// The longer side of a photo that goes over a video of any size, in pixels.
 const LONGEST_PHOTO: u32 = 3840;
 
@@ -103,10 +102,16 @@ impl Under<'_> {
     }
 }
 
+pub(super) fn is_place(share: f64) -> bool {
+    (-MOST..=MOST).contains(&share)
+}
+
+pub(super) fn is_side(share: f64) -> bool {
+    share > 0.0 && share <= MOST
+}
+
 impl Overlay {
     pub(super) fn check(&self) -> Result<()> {
-        let is_place = |share: f64| (-MOST..=MOST).contains(&share);
-        let is_side = |share: f64| share > 0.0 && share <= MOST;
         let is_valid = self.shown.is_valid()
             && is_place(self.left)
             && is_place(self.top)
@@ -288,12 +293,10 @@ pub(super) fn place(
     folder: &Path,
     cancel: &Cancel,
 ) -> Result<()> {
-    let files = files
-        .iter()
-        .map(Option::as_ref)
-        .chain(std::iter::repeat(None));
     let mut numbered = overlays.iter().zip(files).enumerate();
-    numbered.try_for_each(|(number, (overlay, file))| overlay.place(file, number, folder, cancel))
+    numbered.try_for_each(|(number, (overlay, file))| {
+        overlay.place(file.as_ref(), number, folder, cancel)
+    })
 }
 
 /// The filters that lay `overlays`, which show `files`, in order on a picture

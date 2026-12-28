@@ -47,17 +47,7 @@ class BigAudioConverterExtension(GObject.GObject, Nautilus.MenuProvider):
         )
 
     def _launch_application(self, item, files):
-        selected = [
-            Gio.File.new_for_uri(info.get_uri())
-            for info in files
-            if self._is_supported_file(info)
-        ]
-        if not selected:
-            self._show_error_notification(
-                _("No local media files"),
-                _("Download remote files before converting them."),
-            )
-            return
+        selected = [Gio.File.new_for_uri(info.get_uri()) for info in files]
         try:
             application = Gio.DesktopAppInfo.new(
                 "br.com.biglinux.audio.converter.desktop"
