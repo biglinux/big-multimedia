@@ -127,6 +127,29 @@ fn sound_is_copied_with_its_picture() {
     }
 }
 
+/// FFmpeg finds the files of a list from its path as from a URL.
+#[test]
+fn a_folder_named_like_a_url_serves() {
+    let folder = tempfile::tempdir().unwrap();
+    let folder = folder.path().join("what? #1");
+    std::fs::create_dir(&folder).unwrap();
+    let talk = grouped(&folder, "talk.mp4", 12.0, &["-c:a", "aac", "-b:a", "128k"]);
+    let parts = [cut(0.52, 5.0), cut(7.0, 12.0)];
+    let mut whole = job(&talk, VideoFormat::Mp4, Picture::Kept);
+    whole.entries[0].clip.cuts = parts.to_vec();
+    let several = limited(whole.clone(), 130_000, Fitting::Files);
+    let clips = parts.map(|part| joined::clip(&talk, &[part]));
+    let film = joined::joined(&clips, (64, 64), joined::rate(25));
+    for (job, files) in [(whole, 1), (several, 2), (film, 1)] {
+        let converted = converted(&job);
+        assert!(converted.is_complete);
+        assert!(converted.outputs.len() >= files, "{:?}", converted.outputs);
+        let found = converted.outputs.iter().flat_map(|path| numbers(path));
+        let shown = expected(&parts).0.into_iter().map(|(_, number)| number);
+        assert!(found.map(|(_, number)| number).eq(shown));
+    }
+}
+
 #[test]
 fn all_else_follows_a_kept_picture() {
     let folder = tempfile::tempdir().unwrap();

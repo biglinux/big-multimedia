@@ -35,7 +35,7 @@ use crate::media::{self, Cut, Identity, ffprobe, report};
 use crate::news::Step;
 use crate::process::{Cancel, Printed, Tell, all_of, beside, run_in_background, together};
 use crate::render::{PROGRESS, advanced, ffmpeg};
-use crate::sequence::Sequence;
+use crate::sequence::{Sequence, open_own};
 use crate::video_cut::VideoCut;
 
 /// A new file shorter than its source by more than this many seconds, or this
@@ -167,6 +167,13 @@ impl Writer {
             .args(LOCAL_INPUT_PROTOCOLS)
             .arg("-i")
             .arg(path);
+        self.inputs += 1;
+        self.inputs - 1
+    }
+
+    /// [`Self::open`] a file made before, or FFmpeg's list of several.
+    fn open_made(&mut self, options: &[impl AsRef<OsStr>], path: &Path) -> u32 {
+        open_own(self.command.args(options), path);
         self.inputs += 1;
         self.inputs - 1
     }
@@ -957,9 +964,6 @@ impl Making<'_> {
             return Ok((input, index));
         };
         let mut options = Vec::new();
-        if pictures.list.is_some() {
-            options.extend(["-f".to_owned(), "concat".to_owned()]);
-        }
         if let Some(turn) = self.written_turn().filter(|_| self.cut.is_some()) {
             options.extend(["-display_rotation:0".to_owned(), turn.to_string()]);
         }
@@ -977,15 +981,17 @@ impl Making<'_> {
         } else if pictures.begins > 0.0 {
             options.extend(["-itsoffset".to_owned(), format!("{:.6}", pictures.begins)]);
         }
-        Ok((writer.open(&options, &path), 0))
+        Ok((writer.open_made(&options, &path), 0))
     }
 
     fn open_made(&self, writer: &mut Writer, sound: &MadeSound) -> u32 {
         let MadeSound { path, begins } = sound;
         match self.piece {
-            Some(piece) => writer.open(&piece.of(*begins).input(), path),
-            None if *begins > 0.0 => writer.open(&["-itsoffset", &format!("{begins:.6}")], path),
-            None => writer.open(&PLAIN, path),
+            Some(piece) => writer.open_made(&piece.of(*begins).input(), path),
+            None if *begins > 0.0 => {
+                writer.open_made(&["-itsoffset", &format!("{begins:.6}")], path)
+            }
+            None => writer.open_made(&PLAIN, path),
         }
     }
 

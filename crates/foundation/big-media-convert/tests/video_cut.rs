@@ -460,6 +460,18 @@ fn nothing_is_left_when_it_is_cancelled_or_the_source_changes() {
     assert_eq!(left(), 1);
 }
 
+/// FFmpeg finds the files of a list from its path as from a URL.
+#[test]
+fn parts_are_joined_in_a_folder_named_like_a_url() {
+    let folder = tempfile::tempdir().unwrap();
+    let folder = folder.path().join("what? #1");
+    std::fs::create_dir(&folder).unwrap();
+    let source = video(&folder, "talk.mp4", 8, &H264);
+    let kept = [cut(1.0, 3.0), cut(5.0, 8.0)];
+    let made = save(&plan(&source, &kept, Ends::Exact).unwrap(), "made", &source);
+    assert_frames(&source, &made, &kept);
+}
+
 #[test]
 fn a_taken_name_is_not_written_over() {
     let folder = tempfile::tempdir().unwrap();
