@@ -14,8 +14,6 @@ big-media-convert.workspace = true
 big-os-kit.workspace = true
 gettext-rs.workspace = true
 gio.workspace = true
-libc.workspace = true
-# The signals that end the program.
 rustix = { workspace = true, features = ["process"] }
 serde.workspace = true
 serde_json.workspace = true

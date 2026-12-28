@@ -11,6 +11,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU8, Ordering};
 
 use big_media_convert::{
     Answer, Cancel, News, Originals, Request, TAKES_REQUEST, convert_videos, estimate_videos, run,
@@ -75,7 +76,8 @@ fn answer() -> io::Result<()> {
         }
         leash.cancel();
     });
-    cancel_on_signals(Arc::clone(&cancel))?;
+    let signals = [Signal::INT, Signal::TERM, Signal::HUP];
+    cancel_on_signals(&signals, Arc::clone(&cancel))?;
     match request {
         Request::Sound(job) => {
             let remove = |path: &Path| remove(path, job.originals);
@@ -99,19 +101,20 @@ fn answer() -> io::Result<()> {
     }
 }
 
-/// Ask for `cancel` when a person or the system ends the program.
-fn cancel_on_signals(cancel: Arc<Cancel>) -> io::Result<()> {
-    let mut signals = File::from(signal_pipe::install(&[
-        Signal::INT,
-        Signal::TERM,
-        Signal::HUP,
-    ])?);
+/// Ask for `cancel` when one of `signals` ends the program, which is then told
+/// the signal. 0 is none.
+fn cancel_on_signals(signals: &[Signal], cancel: Arc<Cancel>) -> io::Result<Arc<AtomicU8>> {
+    let mut signals = File::from(signal_pipe::install(signals)?);
+    let ended_by = Arc::new(AtomicU8::new(0));
+    let told = Arc::clone(&ended_by);
     std::thread::spawn(move || {
-        if signals.read_exact(&mut [0]).is_ok() {
+        let mut signal = [0];
+        while signals.read_exact(&mut signal).is_ok() {
+            told.store(signal[0], Ordering::Release);
             cancel.cancel();
         }
     });
-    Ok(())
+    Ok(ended_by)
 }
 
 /// Says what a job tells, and stops the job once nobody hears it.

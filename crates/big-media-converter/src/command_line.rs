@@ -5,13 +5,11 @@ use std::collections::{BTreeMap, HashMap};
 use std::ffi::{OsStr, OsString};
 use std::fmt::Display;
 use std::io::{self, IsTerminal, Write};
-use std::mem::MaybeUninit;
 use std::ops::RangeInclusive;
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, PoisonError};
-use std::thread;
 
 use big_media_convert::names::{
     self, CODECS, FORMATS, NOISE_MODELS, SOUND_CODECS, SUBTITLES, named, parse_kilobits,
@@ -25,6 +23,9 @@ use big_media_convert::{
     convert_videos, video_cards,
 };
 use big_os_kit::subprocess::find_program;
+use rustix::process::Signal;
+
+use crate::cancel_on_signals;
 
 /// What the program is called when a person starts it.
 pub const NAME: &str = "big-video-converter";
@@ -629,7 +630,12 @@ fn prefer_ffmpeg(settings: &Settings) -> Result<()> {
 /// Convert the video at `path` as `settings` say, until a signal ends it.
 fn convert(path: PathBuf, settings: Settings) -> Status {
     let cancel = Arc::new(Cancel::default());
-    let ended_by = cancel_on_signals(Arc::clone(&cancel));
+    // Not SIGHUP, which `nohup` has ignored.
+    let signals = [Signal::INT, Signal::TERM];
+    let ended_by = match cancel_on_signals(&signals, Arc::clone(&cancel)) {
+        Ok(ended_by) => ended_by,
+        Err(error) => return fail(&error),
+    };
     match (
         work(path, settings, &cancel),
         ended_by.load(Ordering::Acquire),
@@ -639,33 +645,6 @@ fn convert(path: PathBuf, settings: Settings) -> Status {
         // As a shell tells of a program that a signal ended.
         (_, signal) => 128 + signal,
     }
-}
-
-/// Ask for `cancel` when a person or the system ends the program, which is
-/// then told the signal. 0 is none.
-fn cancel_on_signals(cancel: Arc<Cancel>) -> Arc<AtomicU8> {
-    let mut signals = MaybeUninit::uninit();
-    // SAFETY: `sigemptyset` fills `signals` before anything reads it. Threads
-    // that start later block the signals too, and programs do not: `Command`
-    // starts them with none blocked.
-    let signals: libc::sigset_t = unsafe {
-        libc::sigemptyset(signals.as_mut_ptr());
-        libc::sigaddset(signals.as_mut_ptr(), libc::SIGINT);
-        libc::sigaddset(signals.as_mut_ptr(), libc::SIGTERM);
-        libc::pthread_sigmask(libc::SIG_BLOCK, signals.as_ptr(), std::ptr::null_mut());
-        signals.assume_init()
-    };
-    let ended_by = Arc::new(AtomicU8::new(0));
-    let told = Arc::clone(&ended_by);
-    thread::spawn(move || {
-        let mut signal = 0;
-        // SAFETY: both pointers are to values that outlive the call.
-        while unsafe { libc::sigwait(&raw const signals, &raw mut signal) } == 0 {
-            told.store(signal as u8, Ordering::Release);
-            cancel.cancel();
-        }
-    });
-    ended_by
 }
 
 fn work(path: PathBuf, settings: Settings, cancel: &Cancel) -> Status {
