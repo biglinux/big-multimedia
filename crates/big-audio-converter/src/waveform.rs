@@ -5,10 +5,11 @@ use std::sync::Arc;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
+use big_media_components::text::precise_time;
 use big_media_convert::{Cut, Peaks};
 use big_media_data::i18n::i18n;
+use big_media_widgets::time::playback_time;
 use big_media_widgets::time::view::View;
-use big_media_widgets::time::{playback_time, playback_time_hundredths};
 use gtk::{gdk, glib, graphene, gsk, pango};
 
 use crate::parts_marking::{Marking, Place, between_clicks};
@@ -437,7 +438,7 @@ impl Waveform {
         cursor.set_started(started.map(|time| view.x_of(time, width)));
         let pointer = imp.pointer.get().filter(|_| has_sound);
         cursor.set_pointer(pointer.map(|(x, _)| x), |x| {
-            playback_time_hundredths(view.time_at(x, width))
+            precise_time(view.time_at(x, width))
         });
     }
 
@@ -883,7 +884,7 @@ impl Waveform {
             for time in [cut.start, cut.stop] {
                 let edge = view.x_of(time, width);
                 if (0.0..=width).contains(&edge) {
-                    let words = words_at(self, &playback_time_hundredths(time), 0.75);
+                    let words = words_at(self, &precise_time(time), 0.75);
                     let label = words.1 + 8.0;
                     let left = (edge - label / 2.0).clamp(1.0, (width - label - 1.0).max(1.0));
                     // Below those it would cover.
@@ -918,7 +919,7 @@ impl Waveform {
             let x = imp.view.get().x_of(time, width);
             if (0.0..=width).contains(&x) {
                 snapshot.append_color(&START_LINE, &area(x - 1.0, 0.0, 2.0, height));
-                let words = words_at(self, &playback_time_hundredths(time), 0.75);
+                let words = words_at(self, &precise_time(time), 0.75);
                 let label = words.1 + 8.0;
                 let left = (x - label / 2.0).clamp(1.0, (width - label - 1.0).max(1.0));
                 put_label(snapshot, &words, left, 2.0);
@@ -994,7 +995,7 @@ impl Waveform {
             snapshot.append_color(&faded(WHITE, 0.3), &area(x, foot - tall, 1.0, tall));
             if is_labeled {
                 let words = if step < 0.2 {
-                    playback_time_hundredths(time)
+                    precise_time(time)
                 } else {
                     playback_time(time)
                 };

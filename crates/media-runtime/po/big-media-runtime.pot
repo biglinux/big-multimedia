@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:48-0300\n"
+"POT-Creation-Date: 2026-12-28 01:20-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -613,6 +613,11 @@ msgid "{quality}, about {size} MB per minute"
 msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
+#, rust-format
+msgid "{bitrate} in mono"
+msgstr ""
+
+#: crates/big-audio-converter/src/sidebar.rs
 msgid "Lossless"
 msgstr ""
 
@@ -634,10 +639,6 @@ msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Add a file first."
-msgstr ""
-
-#: crates/big-audio-converter/src/sidebar.rs
-msgid "Mark a segment on the waveform first."
 msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -3109,6 +3110,13 @@ msgstr[1] ""
 
 #: crates/big-video-converter/src/done.rs
 #, rust-format
+msgid "{count} video was not converted"
+msgid_plural "{count} videos were not converted"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
 msgid "{ready}, in {count} file"
 msgid_plural "{ready}, in {count} files"
 msgstr[0] ""
@@ -3494,6 +3502,14 @@ msgstr ""
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
 msgid "The new one has only {length} of it"
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
+msgid "The new one has only a part of the picture"
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
+msgid "The new one has its sound moved, without one of its ends"
 msgstr ""
 
 #: crates/big-video-converter/src/originals.rs
@@ -4864,6 +4880,26 @@ msgid "There are no videos in “{folder}”"
 msgstr ""
 
 #: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "You changed “{name}” before"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "You changed {count} of these videos before"
+msgid_plural "You changed {count} of these videos before"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "They are here as they are in the files."
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
+msgid "Use My Changes"
+msgstr ""
+
+#: crates/big-video-converter/src/window.rs
 msgid "The videos you edited are here again"
 msgstr ""
 
@@ -5175,6 +5211,7 @@ msgid "Cycle Closed Captions"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Screenshot"
@@ -5593,11 +5630,6 @@ msgstr ""
 msgid "Photo"
 msgstr ""
 
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Some Files Could Not Be Added"
-msgstr ""
-
 #: crates/big-video-player/src/video/ui/editor/color_table.rs
 msgid "Remove the Color File"
 msgstr ""
@@ -5810,7 +5842,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #, rust-format
-msgid "{length}, ends together with the video"
+msgid "Lasts {length}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
@@ -5819,6 +5851,14 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
 msgid "through all of the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "once from the start, lower when someone speaks"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "once from the start"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
@@ -6065,13 +6105,6 @@ msgstr ""
 msgid "Saving: {percent}%"
 msgstr ""
 
-#: crates/big-video-player/src/video/ui/editor/saving.rs
-#: crates/ui/media/big-converter-ui/src/pauses.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-#, rust-format
-msgid "{percent}%"
-msgstr ""
-
 #: crates/big-video-player/src/video/ui/editor/shapes.rs
 #, rust-format
 msgid "Shape of the video: {shape}"
@@ -6271,6 +6304,10 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Start Another"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Back to the List"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
@@ -8109,6 +8146,11 @@ msgid "Import Subtitle…"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgctxt "subtitle"
+msgid "Off"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Second Subtitle"
 msgstr ""
 
@@ -8333,7 +8375,6 @@ msgid "TV Channels (IPTV)…"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/clock.rs
-#: crates/ui/media/big-media-components/src/preference_rows.rs
 #: crates/ui/media/big-media-components/src/text.rs
 msgctxt "decimal separator"
 msgid "."
@@ -8388,7 +8429,7 @@ msgid "In the folder {folder}. The original does not change."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "Continue in Video Converter"
+msgid "Continue in Big Video Converter"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -8870,6 +8911,10 @@ msgstr ""
 msgid "Cannot export a network stream"
 msgstr ""
 
+#: crates/big-video-player/src/video/ui/video_shell/export.rs
+msgid "This file is only sound. Cut and convert it in Big Audio Converter."
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Save Only the Sound"
 msgstr ""
@@ -9103,6 +9148,12 @@ msgstr ""
 msgid ""
 "The converted file does not have the chapters of the original, so the "
 "original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The converted file does not have all tags and artwork of the original, so "
+"the original was kept."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
@@ -9549,6 +9600,21 @@ msgid "Another video you are editing needs this original, so it was kept."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "The new video has only a part of the picture, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid ""
+"The sound of the new video was moved, which cuts one of its ends, so the "
+"original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid ""
+"The additional options may leave something out, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "The new video has a song over the sound, so the original was kept."
 msgstr ""
 
@@ -9586,6 +9652,10 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/video/sound.rs
 msgid ""
 "This video does not tell how long it is, so a song cannot be its only sound."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/source.rs
+msgid "This file is only sound. Big Audio Converter converts it."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/source.rs
@@ -10315,7 +10385,8 @@ msgid "Takes about a minute for each hour of audio."
 msgstr ""
 
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
-msgid "Made for speech. Pauses are found on the voice cleaned by DPDFNet."
+msgid ""
+"Made for speech. Pauses are found on the voice without its background noise."
 msgstr ""
 
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
@@ -10339,9 +10410,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid ""
-"Other valid files remain in the queue. Check these files and add them again."
-msgstr ""
+msgid "One File Could Not Be Added"
+msgid_plural "Some Files Could Not Be Added"
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -10418,6 +10490,11 @@ msgstr ""
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise: Off"
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+#, rust-format
+msgid "{percent}%"
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs

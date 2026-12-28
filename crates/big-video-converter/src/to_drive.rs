@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use adw::prelude::*;
 use big_converter_ui::KeepAwake;
+use big_media_components::player_chrome::percent_text;
 use big_media_convert::{Cancel, ConvertedVideo, Error, copy_files};
 use big_media_data::i18n::i18n;
 use big_relm4_components::feedback::announce::announce_from_window;
@@ -270,8 +271,8 @@ impl ToDrive {
             });
             self.stop.set_sensitive(!is_stopping);
             self.progress.set_fraction(*fraction);
-            let percent = (fraction * 100.0) as u32;
-            self.percent.set_label(&format!("{percent}%"));
+            let percent = (fraction * 100.0).floor();
+            self.percent.set_label(&percent_text(percent));
             self.result.show("", None);
             if !was_running {
                 self.stop.grab_focus();

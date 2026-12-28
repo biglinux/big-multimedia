@@ -340,7 +340,8 @@ fn append_container_group(
     {
         group.add(&copyable_metadata_row(
             &labels.format,
-            name,
+            // FFmpeg's word for sound without a container around it.
+            name.trim_prefix("raw "),
             labels,
             copyable_metadata_lines,
         ));
@@ -545,23 +546,15 @@ pub fn format_fps(raw: &str) -> String {
     }
 }
 
-/// Render a channel count with a human label suffix when known.
-///
-/// `1` → `"1 (Mono)"`, `2` → `"2 (Stereo)"`, `6` → `"6 (5.1)"`,
-/// `8` → `"8 (7.1)"`. Other values are formatted as bare numbers.
+/// "Mono", "Stereo", "5.1" and "7.1", and the bare number of others.
 #[must_use]
 pub fn channel_label(channels: u64) -> String {
-    let name = match channels {
+    match channels {
         1 => crate::text::text("Mono"),
         2 => crate::text::text("Stereo"),
         6 => "5.1".to_owned(),
         8 => "7.1".to_owned(),
-        _ => String::new(),
-    };
-    if name.is_empty() {
-        channels.to_string()
-    } else {
-        format!("{channels} ({name})")
+        _ => channels.to_string(),
     }
 }
 
@@ -582,7 +575,7 @@ mod tests {
         assert_eq!(duration_hms(3_661.5), "1:01:01");
         assert_eq!(format_fps("30000/1001"), "29.97 fps");
         assert_eq!(format_fps("bad"), "bad fps");
-        assert_eq!(channel_label(2), "2 (Stereo)");
+        assert_eq!(channel_label(2), "Stereo");
         assert_eq!(channel_label(3), "3");
     }
 }

@@ -53,6 +53,7 @@ impl Editor {
             .over
             .connect_cancelled_local(move |_| _ = input.send(Input::Over));
         self.show_start(true);
+        self.start_page.back.set_visible(request.is_from_list);
         if self.adding.is_none() {
             self.start_page.show(&request.kept);
         }

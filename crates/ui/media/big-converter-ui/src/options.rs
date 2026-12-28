@@ -143,13 +143,6 @@ impl OptionRow {
         }
     }
 
-    /// Take the other of two choices.
-    pub fn take_other(&self) {
-        if let Some(other) = self.tiles().iter().find(|tile| !tile.is_active()) {
-            other.set_active(true);
-        }
-    }
-
     /// What its card holds: `description`, the choices and, in a list of their
     /// own, `more`.
     #[must_use]

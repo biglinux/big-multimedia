@@ -1,6 +1,6 @@
 //! What the person chose, under the keys of the program before this one.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_audio_effects::noise_reduction::NoiseModel;
@@ -9,6 +9,7 @@ use big_converter_ui::settings_file::{self, Values};
 use big_media_convert::{
     BITRATES, Channels, CutUse, Cuts, Effects, Entry, Format, Job, Noise, Originals, Output,
 };
+use big_media_engines::url::{media_path, path_text};
 
 /// How far each step of Lift Quiet Parts goes; the first is off.
 pub const COMPRESSOR_STEPS: [f64; 4] = [0.0, 0.35, 0.65, 1.0];
@@ -151,7 +152,7 @@ impl Choices {
             },
             sample_rate: number("sample_rate", 1.0..=768_000.0).map(|rate| rate as u32),
             allow_precision_loss: is_on("allow_precision_reduction", false),
-            folder: Some(PathBuf::from(named("output_directory")))
+            folder: Some(media_path(named("output_directory")).into_owned())
                 .filter(|folder| folder.is_absolute()),
             removes_originals: is_on("delete_originals", false),
             skips_trash: is_on("skip_trash", false),
@@ -184,7 +185,7 @@ impl Choices {
     /// Put them in `values`.
     pub fn write(&self, values: &mut Values) {
         let name = FORMATS.iter().find(|(format, _)| *format == self.format);
-        let folder = self.folder.as_deref().map(Path::to_string_lossy);
+        let folder = self.folder.as_deref().map(path_text);
         let rate = self
             .sample_rate
             .map_or("original".into(), |rate| rate.to_string());
@@ -335,6 +336,10 @@ impl Choices {
 
 #[cfg(test)]
 mod tests {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+    use std::path::Path;
+
     use super::*;
 
     fn read(json: &str) -> Choices {
@@ -401,7 +406,7 @@ mod tests {
             channels: Some(Channels::Stereo),
             sample_rate: Some(48_000),
             allow_precision_loss: true,
-            folder: Some("/tmp/out".into()),
+            folder: Some(OsStr::from_bytes(b"/tmp/out \xe7").into()),
             removes_originals: true,
             skips_trash: true,
             standard_volume: true,

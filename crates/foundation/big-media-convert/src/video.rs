@@ -117,6 +117,8 @@ pub struct Clip {
     pub path: PathBuf,
     /// Taken from the picture as it is shown, before any other change.
     pub crop: Option<Crop>,
+    /// The crop leaves only black borders out.
+    pub is_borderless: bool,
     /// How far the picture turns.
     pub turn: Turn,
     /// Left and right change places, after the turn.
@@ -150,6 +152,7 @@ impl Clip {
         Self {
             path,
             crop: None,
+            is_borderless: false,
             turn: Turn::None,
             is_mirrored: false,
             brightness: Brightness::AsWritten,
@@ -304,6 +307,12 @@ impl VideoOutput {
     fn options_of(&self, name: &str) -> FfmpegOptions {
         let own = self.encoder_options.get(name).cloned();
         self.options.clone().then(own.unwrap_or_default())
+    }
+
+    /// Whether options of the person may leave a part of the source out.
+    fn may_leave_out(&self) -> bool {
+        let of_encoders = self.encoder_options.values();
+        (of_encoders.chain([&self.options])).any(FfmpegOptions::may_leave_out)
     }
 
     /// Whether something runs over the sound before it is encoded.

@@ -38,14 +38,21 @@ impl VideoControlsBar {
         ));
         main.append(&separator());
         main.append(&heading(&i18n("Subtitle")));
-        let primary = track_items(&main, &i18n("Off"), subtitles, &labels, popover, {
-            let mpv = self.mpv.clone();
-            move |id| {
-                if let Some(mpv) = mpv.borrow().as_ref() {
-                    mpv.set_subtitle_track(id);
+        let primary = track_items(
+            &main,
+            &pi18n("subtitle", "Off"),
+            subtitles,
+            &labels,
+            popover,
+            {
+                let mpv = self.mpv.clone();
+                move |id| {
+                    if let Some(mpv) = mpv.borrow().as_ref() {
+                        mpv.set_subtitle_track(id);
+                    }
                 }
-            }
-        });
+            },
+        );
 
         let stack = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::SlideLeftRight)
@@ -105,7 +112,7 @@ impl VideoControlsBar {
         });
 
         let mpv = self.mpv.clone();
-        let names: Vec<(i64, String)> = std::iter::once((-1, i18n("Off")))
+        let names: Vec<(i64, String)> = std::iter::once((-1, pi18n("subtitle", "Off")))
             .chain(
                 subtitles
                     .iter()
@@ -148,7 +155,7 @@ impl VideoControlsBar {
         let mpv = self.mpv.clone();
         let marks = track_items(
             &list,
-            &i18n("Off"),
+            &pi18n("subtitle", "Off"),
             subtitles,
             labels,
             &self.subtitle_menu_popover,
@@ -532,7 +539,7 @@ fn menu_labels(tracks: &[&TrackMetadata]) -> Vec<(String, String)> {
         &facts,
         TrackLabelText {
             track: &i18n("Track"),
-            imported: &crate::i18n::pi18n("media track", "Imported"),
+            imported: &pi18n("media track", "Imported"),
         },
     )
 }

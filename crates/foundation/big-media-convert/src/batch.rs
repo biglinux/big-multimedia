@@ -346,7 +346,10 @@ impl Batch<'_> {
         loss: Option<&String>,
     ) -> Vec<(Converted, Read)> {
         let Finished {
-            opened, encoding, ..
+            opened,
+            encoding,
+            lost_tags,
+            ..
         } = finished;
         let into = outputs
             .first()
@@ -381,6 +384,10 @@ impl Batch<'_> {
             } else if self.loses_chapters(one, opened, encoding) {
                 Some(i18n(
                     "The converted file does not have the chapters of the original, so the original was kept.",
+                ))
+            } else if loses_artwork(one, encoding) || !lost_tags.is_empty() {
+                Some(i18n(
+                    "The converted file does not have all tags and artwork of the original, so the original was kept.",
                 ))
             } else {
                 loss.cloned()
@@ -438,9 +445,7 @@ impl Batch<'_> {
                 "This raw audio format cannot preserve all tags or artwork.",
             ));
         } else {
-            let is_lost =
-                |image: &Stream| !(takes_cover(encoding.extension) && image.is_common_image());
-            if source.media.images().any(is_lost) {
+            if loses_artwork(source, encoding) {
                 notes.push(i18n("Artwork is not preserved by this output profile."));
             }
             if !lost_tags.is_empty() {
@@ -485,6 +490,11 @@ impl Batch<'_> {
             cuts: parts,
         })
     }
+}
+
+fn loses_artwork(one: &Opened<'_>, encoding: &Encoding) -> bool {
+    let is_kept = |image: &Stream| takes_cover(encoding.extension) && image.is_common_image();
+    one.media.images().any(|image| !is_kept(image))
 }
 
 impl Opened<'_> {

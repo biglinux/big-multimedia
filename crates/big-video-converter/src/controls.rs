@@ -1,5 +1,6 @@
 //! Controls that show one of the [`Choices`] and change it.
 
+use std::cell::RefCell;
 use std::fmt;
 use std::rc::Rc;
 
@@ -184,13 +185,15 @@ impl Controls {
             }
         });
         let field = entry.downgrade();
+        let known = RefCell::new(None);
         self.follow(&drop_down, move |drop_down, choices| {
             let Some(entry) = field.upgrade() else {
                 return;
             };
             let value = get(choices);
+            let is_known = known.replace(Some(value.clone())).as_ref() == Some(&value);
             if drop_down.selected() == typed_place
-                && parse(&entry.text()).is_none_or(|typed| typed == value)
+                && parse(&entry.text()).map_or(is_known, |typed| typed == value)
             {
                 // It was typed, or something else is about to be.
                 return;
@@ -297,7 +300,9 @@ impl Controls {
             }
             emit(Change::new(move |choices| set(choices, value)));
         });
-        value.set_label(&tell(scale.value()));
+        let text = tell(scale.value());
+        scale.update_property(&[gtk::accessible::Property::ValueText(&text)]);
+        value.set_label(&text);
         self.follow(&scale, move |scale, choices| scale.set_value(get(choices)));
         line(&[label.upcast_ref(), scale.upcast_ref(), value.upcast_ref()])
     }

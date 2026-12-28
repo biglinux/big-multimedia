@@ -7,6 +7,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_converter_ui::{Ordering, order_by_dragging, order_with_keys};
 use big_gtk_kit::tooltip::{icon_button, name_control};
+use big_media_components::player_chrome::percent_text;
 use big_media_convert::Error;
 use big_media_data::i18n::i18n;
 use gtk::{glib, pango};
@@ -318,8 +319,8 @@ impl QueueRow {
         parts.progress.set_visible(state.progress.is_some());
         if let Some(progress) = state.progress {
             parts.progress.set_fraction(progress);
-            let percent = (progress * 100.0) as u32;
-            parts.progress.set_text(Some(&format!("{percent}%")));
+            let percent = (progress * 100.0).floor();
+            parts.progress.set_text(Some(&percent_text(percent)));
         }
         let outcome = state.outcome.as_ref();
         parts

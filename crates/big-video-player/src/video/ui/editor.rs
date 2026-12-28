@@ -1636,6 +1636,7 @@ mod tests {
         let over = gio::Cancellable::new();
         let request = StartRequest {
             kept: vec![serde_json::from_value(kept).expect("a kept edit")],
+            is_from_list: true,
             begin: Box::new(begin),
             forget: Box::new(|_| {}),
             closed: Box::new(|| {}),
@@ -2546,7 +2547,10 @@ mod tests {
             let begun = Rc::clone(&begun);
             move |what| _ = begun.replace(Some(what))
         });
-        let has_start = || window.model().start_page.root.is_mapped();
+        let has_start = || {
+            let page = &window.model().start_page;
+            page.root.is_mapped() && page.back.is_mapped()
+        };
         window.emit(Input::Start(Box::new(request)));
         wait("start page", has_start);
         window.emit(Input::GoOn(7));

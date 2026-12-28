@@ -2,6 +2,7 @@
 
 use big_audio_effects::noise_reduction::{NoiseModel, any_model_available};
 use big_media_components::audio::voice_detection::voice_level_names;
+use big_media_components::player_chrome::percent_text;
 use big_media_data::i18n::i18n;
 use big_media_runtime::audio_effects::noise_model_choice;
 use gtk::prelude::*;
@@ -206,5 +207,5 @@ fn noise(controls: &mut Controls, choices: &Choices, emit: impl Fn(Event) + 'sta
 }
 
 fn percent(value: f64) -> String {
-    format!("{:.0}%", value * 100.0)
+    percent_text(value * 100.0)
 }

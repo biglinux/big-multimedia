@@ -217,7 +217,9 @@ impl PauseCard {
             }
             PauseStage::Ready => (
                 i18n("Takes about a minute for each hour of audio."),
-                i18n("Made for speech. Pauses are found on the voice cleaned by DPDFNet."),
+                i18n(
+                    "Made for speech. Pauses are found on the voice without its background noise.",
+                ),
                 Some(&self.find),
             ),
             PauseStage::Searching(percent) => {

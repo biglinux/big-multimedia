@@ -393,6 +393,19 @@ impl Queue {
         None
     }
 
+    /// Whether there are files, all with one channel as far as is known.
+    #[must_use]
+    pub fn is_mono(&self) -> bool {
+        let is_mono = |entry: QueueEntry| {
+            let state = entry.state();
+            state
+                .sound
+                .as_ref()
+                .is_some_and(|sound| sound.channels == 1)
+        };
+        !self.is_empty() && self.iter().all(is_mono)
+    }
+
     /// Whether some entry has marked parts.
     #[must_use]
     pub fn has_cuts(&self) -> bool {

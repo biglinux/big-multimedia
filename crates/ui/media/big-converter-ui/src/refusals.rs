@@ -2,7 +2,7 @@
 
 use adw::prelude::*;
 use big_gtk_kit::alert::Alert;
-use big_media_data::i18n::i18n;
+use big_media_data::i18n::{i18n, ni18n};
 
 /// Files named in one message.
 const MOST_NAMED: usize = 5;
@@ -27,18 +27,17 @@ impl Refusals {
         }
         self.files.push((name, reason));
         let from = self.files.len().saturating_sub(MOST_NAMED);
-        let mut told: Vec<_> = self.files[from..]
+        let told: Vec<_> = self.files[from..]
             .iter()
             .map(|(name, reason)| format!("{name}\n{reason}"))
             .collect();
-        told.push(i18n(
-            "Other valid files remain in the queue. Check these files and add them again.",
-        ));
         let body = told.join("\n\n");
+        let heading = not_added(self.files.len());
         if let Some(alert) = open {
+            alert.dialog().set_heading(Some(&heading));
             alert.dialog().set_body(&body);
         } else {
-            self.alert = Some(tell(parent, &i18n("Some Files Could Not Be Added"), &body));
+            self.alert = Some(tell(parent, &heading, &body));
         }
     }
 
@@ -47,6 +46,16 @@ impl Refusals {
     pub fn is_told(&self) -> bool {
         self.alert.is_some()
     }
+}
+
+/// The heading over `count` files that were refused.
+#[must_use]
+pub fn not_added(count: usize) -> String {
+    ni18n(
+        "One File Could Not Be Added",
+        "Some Files Could Not Be Added",
+        count as u64,
+    )
 }
 
 /// Say something over `parent` that only has to be read.

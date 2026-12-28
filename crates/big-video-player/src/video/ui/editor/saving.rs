@@ -3,6 +3,7 @@
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip::name_control;
+use big_media_components::player_chrome::percent_text;
 use big_video_converter::Saving;
 use gtk::glib;
 
@@ -119,10 +120,11 @@ impl Editor {
             }
             Saving::No => (i18n("Save New Video…"), i18n("Save…")),
             Saving::Running(part) => {
-                let percent = format!("{:.0}", (part * 100.0).floor());
+                let percent = (part * 100.0).floor();
+                let whole = i18n("Saving: {percent}%");
                 (
-                    i18n("Saving: {percent}%").replace("{percent}", &percent),
-                    i18n("{percent}%").replace("{percent}", &percent),
+                    whole.replace("{percent}", &format!("{percent:.0}")),
+                    percent_text(percent),
                 )
             }
             Saving::Ready => (i18n("Video Ready"), i18n("Video Ready")),

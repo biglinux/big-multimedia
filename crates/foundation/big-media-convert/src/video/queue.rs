@@ -323,6 +323,18 @@ fn convert(
         ))
     } else if !entry.clip.cuts.is_empty() || !losses.is_subset(&entry.accepted) {
         Some(only_part())
+    } else if entry.clip.crop.is_some() && !entry.clip.is_borderless {
+        Some(i18n(
+            "The new video has only a part of the picture, so the original was kept.",
+        ))
+    } else if entry.clip.sound_delay != 0.0 {
+        Some(i18n(
+            "The sound of the new video was moved, which cuts one of its ends, so the original was kept.",
+        ))
+    } else if entry.output.may_leave_out() {
+        Some(i18n(
+            "The additional options may leave something out, so the original was kept.",
+        ))
     } else if entry.music.is_some() {
         Some(i18n(
             "The new video has a song over the sound, so the original was kept.",

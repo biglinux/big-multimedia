@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use big_media_components::player_chrome::percent_text;
 use big_media_convert::{Cancel, Cut, Error, Speech, can_find_speech, find_speech};
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::time::playback_time;
@@ -60,9 +61,7 @@ impl PauseStage<'_> {
     #[must_use]
     pub fn brief(&self) -> Option<String> {
         match self {
-            Self::Searching(percent) => {
-                Some(i18n("{percent}%").replace("{percent}", &percent.to_string()))
-            }
+            Self::Searching(percent) => Some(percent_text(f64::from(*percent))),
             Self::Failed(_) => Some(i18n("Failed")),
             Self::Used { brief, .. } => Some(brief.clone()),
             _ => None,

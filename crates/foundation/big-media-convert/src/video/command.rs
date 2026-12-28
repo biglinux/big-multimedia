@@ -39,9 +39,11 @@ use crate::sequence::Sequence;
 use crate::video_cut::VideoCut;
 
 /// A new file shorter than its source by more than this many seconds, or this
-/// part of it, misses what could not be read.
+/// part of it, misses what could not be read. A part is never more than the
+/// most, however long the source.
 const LEAST_MISSING: f64 = 1.0;
 const PART_MISSING: f64 = 0.02;
+const MOST_MISSING: f64 = 10.0;
 /// Part of the time that changing the sound takes where the picture waits for
 /// it, by a guess: far less than the picture, except to clean it or beside one
 /// that is only copied.
@@ -1171,7 +1173,8 @@ impl Making<'_> {
         }
         let wanted = self.seconds();
         let missing = wanted - made.seconds().unwrap_or(0.0);
-        let is_long = wanted > 0.0 && missing <= LEAST_MISSING.max(wanted * PART_MISSING);
+        let is_long =
+            wanted > 0.0 && missing <= (wanted * PART_MISSING).clamp(LEAST_MISSING, MOST_MISSING);
         Ok(is_long && !printed.has_errors)
     }
 }
