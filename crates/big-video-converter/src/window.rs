@@ -2913,6 +2913,8 @@ mod tests {
         wait(&window, "the one that is cut", |_| told() == 1);
         window.emit(Input::RemovesOriginals(false));
         wait(&window, "none", |_| told() == 0);
+        window.emit(Input::Clear);
+        wait(&window, "nothing left", |window| window.queue.is_empty());
     }
 
     /// Its files stay, and the next window has it with all of them.
