@@ -90,7 +90,7 @@ pub fn fill(
         &switch,
     ));
 
-    let title = i18n("Compressor");
+    let title = i18n("Even Volume");
     let switch = controls.switch(Bound {
         name: title.clone(),
         get: |choices| choices.compressor.is_on,
@@ -135,7 +135,7 @@ pub fn fill(
 }
 
 fn noise(controls: &mut Controls, choices: &Choices, emit: impl Fn(Event) + 'static) -> gtk::Box {
-    let title = i18n("Remove Background Noise");
+    let title = i18n("Reduce Background Noise");
     let switch = controls.switch(Bound {
         name: title.clone(),
         get: |choices| choices.noise.is_on,
@@ -156,7 +156,7 @@ fn noise(controls: &mut Controls, choices: &Choices, emit: impl Fn(Event) + 'sta
             choices.noise_model = model;
         })));
     });
-    let name = i18n("Only Voices");
+    let name = i18n("Mute When No One Speaks");
     let voices = controls.switch(Bound {
         name: name.clone(),
         get: |choices| choices.voice_only.is_on,

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:34-0300\n"
+"POT-Creation-Date: 2026-12-27 21:43-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -259,6 +259,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3629,7 +3630,10 @@ msgid ""
 msgstr ""
 
 #: crates/big-video-converter/src/pages/effects.rs
-msgid "Compressor"
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Even Volume"
 msgstr ""
 
 #: crates/big-video-converter/src/pages/effects.rs
@@ -3649,10 +3653,6 @@ msgid ""
 msgstr ""
 
 #: crates/big-video-converter/src/pages/effects.rs
-msgid "Remove Background Noise"
-msgstr ""
-
-#: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
@@ -3660,7 +3660,10 @@ msgid "Strength"
 msgstr ""
 
 #: crates/big-video-converter/src/pages/effects.rs
-msgid "Only Voices"
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mute When No One Speaks"
 msgstr ""
 
 #: crates/big-video-converter/src/pages/effects.rs
@@ -5442,18 +5445,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs
 msgid "Changes saved"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Volume"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mute When No One Speaks"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs

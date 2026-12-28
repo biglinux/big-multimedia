@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:34-0300\n"
+"POT-Creation-Date: 2026-12-27 21:43-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -41,7 +41,7 @@ msgstr "Converter"
 #: crates/media-runtime/src/playback_shortcuts.rs
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Play / Pause"
-msgstr "Tocar / Pausar"
+msgstr "Reproduzir / Pausar"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/player_bar.rs
@@ -263,6 +263,7 @@ msgstr "Velocidade"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1494,7 +1495,7 @@ msgstr "Um arquivo de 20 minutos ou mais continua de onde parou"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Find Covers and Lyrics Online"
-msgstr "Buscar capas e letras na internet"
+msgstr "Pesquisar capas e letras na internet"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
@@ -2679,7 +2680,7 @@ msgstr "Você ainda pode abrir arquivos e ouvir rádio e podcasts."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
-msgstr "Tocar tudo"
+msgstr "Reproduzir tudo"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Or drag music into this window."
@@ -3805,8 +3806,11 @@ msgstr ""
 "padrões de TV e streaming."
 
 #: crates/big-video-converter/src/pages/effects.rs
-msgid "Compressor"
-msgstr "Compressor"
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Even Volume"
+msgstr "Volume uniforme"
 
 #: crates/big-video-converter/src/pages/effects.rs
 msgid ""
@@ -3829,10 +3833,6 @@ msgstr ""
 "prontos, como Podcast ou De-esser."
 
 #: crates/big-video-converter/src/pages/effects.rs
-msgid "Remove Background Noise"
-msgstr "Remover ruído de fundo"
-
-#: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
@@ -3840,8 +3840,11 @@ msgid "Strength"
 msgstr "Intensidade"
 
 #: crates/big-video-converter/src/pages/effects.rs
-msgid "Only Voices"
-msgstr "Só as vozes"
+#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mute When No One Speaks"
+msgstr "Silenciar sem voz"
 
 #: crates/big-video-converter/src/pages/effects.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
@@ -5708,18 +5711,6 @@ msgstr "Lendo os arquivos adicionados…"
 #: crates/big-video-player/src/video/ui/editor.rs
 msgid "Changes saved"
 msgstr "Alterações guardadas"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Volume"
-msgstr "Volume uniforme"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mute When No One Speaks"
-msgstr "Silenciar sem voz"
 
 #: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/color_table.rs
@@ -8975,11 +8966,11 @@ msgstr "Desmarcar a parte {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play From Here"
-msgstr "Tocar daqui"
+msgstr "Reproduzir daqui"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play Up to Here"
-msgstr "Tocar até aqui"
+msgstr "Reproduzir até aqui"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
@@ -11875,6 +11866,15 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Compressor"
+#~ msgstr "Compressor"
+
+#~ msgid "Remove Background Noise"
+#~ msgstr "Remover ruído de fundo"
+
+#~ msgid "Only Voices"
+#~ msgstr "Só as vozes"
 
 # File: big-video-converter/big-video-converter/usr/share/big-video-
 # converter/ui/conversion_page.py, line: 270
