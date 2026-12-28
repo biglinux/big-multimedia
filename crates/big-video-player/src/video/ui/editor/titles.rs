@@ -5,6 +5,7 @@ use adw::prelude::*;
 use big_video_converter::{Title, TitleSize};
 use gtk::{glib, pango};
 
+use super::film::USUAL_SECONDS;
 use super::laid::{Laid, LaidAct};
 use super::on_top::{rgb, rgba};
 use super::shown_times::ShownTimes;
@@ -16,8 +17,6 @@ use super::{Editor, Input};
 use crate::i18n::{i18n, pi18n};
 use crate::video::ui::video_shell::keyboard::undo_from_entry;
 
-/// How long a title shows at first, in seconds.
-const USUAL_SECONDS: f64 = 5.0;
 /// Letters one title may have.
 const MOST_LETTERS: i32 = 300;
 

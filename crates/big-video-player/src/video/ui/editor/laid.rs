@@ -7,9 +7,11 @@ use big_video_converter::Edits;
 use super::Editor;
 use super::clip_pane::LONGEST_PHOTO;
 use super::clips::Start;
+use super::film::USUAL_SECONDS;
 use super::on_top;
 use super::side::LaidRow;
 use crate::i18n::i18n;
+use crate::video::ui::video_shell::cutting::marks::Outcome;
 
 /// The least it shows, in seconds.
 pub(super) const LEAST_SECONDS: f64 = 0.5;
@@ -245,12 +247,13 @@ impl Editor {
                 stop: LONGEST_PHOTO,
             };
         }
-        let duration = self.marking.marks.duration();
-        let start = self.second_of_file().min(duration - LEAST_SECONDS).max(0.0);
-        let stop = (start + seconds).min(duration);
-        Cut {
-            start,
-            stop: stop.max(start + LEAST_SECONDS),
+        let position = self.second_of_file();
+        match self.marking.marks.left() {
+            Some(left) => lasting_in(&left, position, seconds),
+            None => Cut {
+                start: position,
+                stop: position + LEAST_SECONDS,
+            },
         }
     }
 
@@ -311,5 +314,46 @@ impl Editor {
             self.marking.seek(second, mpv.as_deref());
         }
         self.show_laid();
+    }
+}
+
+/// `seconds` of what is `left` of a video from its second `position`. At its end they
+/// are the last ones, so what is added there is seen.
+fn lasting_in(left: &Outcome, position: f64, seconds: f64) -> Cut {
+    let all = left.seconds();
+    let elapsed = left.elapsed(position);
+    let begin = if all - elapsed < LEAST_SECONDS {
+        (all - seconds.min(USUAL_SECONDS)).max(0.0)
+    } else {
+        elapsed
+    };
+    let start = left.position(begin);
+    Cut {
+        start,
+        stop: left.position(begin + seconds).max(start + LEAST_SECONDS),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_is_added_at_the_end_is_seen() {
+        let whole = Outcome::of(vec![(0.0, 60.0)]).expect("whole");
+        let cut = Outcome::of(vec![(0.0, 20.0), (30.0, 50.0)]).expect("cut");
+        for (left, position, seconds, expected) in [
+            (&whole, 10.0, 5.0, (10.0, 15.0)),
+            (&whole, 58.0, 5.0, (58.0, 60.0)),
+            (&whole, 60.0, 5.0, (55.0, 60.0)),
+            (&whole, 60.0, f64::INFINITY, (55.0, 60.0)),
+            // What was cut out takes none of its time.
+            (&cut, 18.0, 5.0, (18.0, 33.0)),
+            (&cut, 50.0, 5.0, (45.0, 50.0)),
+            (&cut, 60.0, 5.0, (45.0, 50.0)),
+        ] {
+            let shown = lasting_in(left, position, seconds);
+            assert_eq!((shown.start, shown.stop), expected, "at {position}");
+        }
     }
 }

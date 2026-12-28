@@ -2044,7 +2044,7 @@ mod tests {
                 .is_some_and(|title| title.text == "Natal" && title.shown.stop == 1.0)
         });
         assert_eq!(seen(), [0]);
-        window.emit(Input::Cut(CutAction::Seek(1.5)));
+        window.emit(Input::Cut(CutAction::Seek(1.25)));
         wait("its end", || seen().is_empty());
         act(TitleAct::Add);
         wait("another", || titles().len() == 2);

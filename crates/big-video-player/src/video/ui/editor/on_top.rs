@@ -15,6 +15,7 @@ use gtk::{gdk, gio, glib};
 
 use super::box_layer::{Face, Handled, LEAST_SIDE, Part, Shown};
 use super::exact_place::ExactPlace;
+use super::film::USUAL_SECONDS;
 use super::laid::{LEAST_SECONDS, Laid, LaidAct};
 use super::pick_dialog::{Wanted, pick};
 use super::shown_times::{ShownTimes, time_field};
@@ -27,8 +28,6 @@ use crate::player::mpv_backend::PlayerEvent;
 use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec, level_list};
 use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
 
-/// How long something shows at first, in seconds.
-const USUAL_SECONDS: f64 = 5.0;
 /// The longer side of a photo on the screen, in pixels.
 const LONGEST: u16 = 1600;
 /// The longer side of a photo or a video in a corner, as a part of that of the picture.

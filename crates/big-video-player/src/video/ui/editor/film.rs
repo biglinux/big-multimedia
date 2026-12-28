@@ -11,7 +11,8 @@ use big_video_converter::{Edited, Edits, Joined, JoinedClip, Shape, changed_size
 
 use crate::video::ui::video_shell::cutting::marks::{Marks, Outcome};
 
-/// How long a photo is shown before a person says so, in seconds.
+/// How long a photo, a title or something over the picture shows before a person says so,
+/// in seconds.
 pub(super) const USUAL_SECONDS: f64 = 5.0;
 /// Two shapes this near are the same: no border shows between them.
 const SLIVER: f64 = 0.02;
