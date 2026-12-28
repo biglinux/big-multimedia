@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 15:23-0300\n"
+"POT-Creation-Date: 2026-12-28 15:48-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1429,6 +1429,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/editor/cards.rs
+#: crates/ui/generic/big-media-widgets/src/time.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #, rust-format
 msgid "{seconds} s"
@@ -8884,7 +8885,7 @@ msgid "Adjust Ends"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "End of the segment to adjust"
+msgid "Which end of the segment to adjust"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -10415,6 +10416,16 @@ msgstr ""
 #: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, right"
+msgstr ""
+
+#: crates/ui/generic/big-media-widgets/src/time.rs
+#, rust-format
+msgid "{hours}h {minutes}min"
+msgstr ""
+
+#: crates/ui/generic/big-media-widgets/src/time.rs
+#, rust-format
+msgid "{minutes} min"
 msgstr ""
 
 #: crates/ui/generic/big-media-widgets/src/time.rs

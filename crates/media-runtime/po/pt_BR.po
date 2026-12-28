@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 15:23-0300\n"
+"POT-Creation-Date: 2026-12-28 15:48-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1489,6 +1489,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/editor/cards.rs
+#: crates/ui/generic/big-media-widgets/src/time.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #, rust-format
 msgid "{seconds} s"
@@ -9237,7 +9238,7 @@ msgid "Adjust Ends"
 msgstr "Ajustar pontas"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "End of the segment to adjust"
+msgid "Which end of the segment to adjust"
 msgstr "Ponta do trecho a ajustar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -10922,6 +10923,16 @@ msgid "{bar}, right"
 msgstr "{bar}, direita"
 
 #: crates/ui/generic/big-media-widgets/src/time.rs
+#, rust-format
+msgid "{hours}h {minutes}min"
+msgstr "{hours}h {minutes}min"
+
+#: crates/ui/generic/big-media-widgets/src/time.rs
+#, rust-format
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: crates/ui/generic/big-media-widgets/src/time.rs
 msgid "Less than a minute left"
 msgstr "Falta menos de um minuto"
 
@@ -12129,6 +12140,9 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "End of the segment to adjust"
+#~ msgstr "Ponta do trecho a ajustar"
 
 #~ msgid ""
 #~ "Higher quality keeps more detail but creates larger files. 'Good' is a "

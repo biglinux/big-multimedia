@@ -840,7 +840,7 @@ fn adjusting_row(
     let start = side(8);
     let title = heading();
     let edge = choice(
-        &i18n("End of the segment to adjust"),
+        &i18n("Which end of the segment to adjust"),
         [("start", i18n("Start")), ("end", i18n("End"))],
         is_syncing,
         {

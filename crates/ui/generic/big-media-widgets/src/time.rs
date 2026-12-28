@@ -34,11 +34,14 @@ pub fn duration_hm(total_secs: f64) -> String {
     let hours = total_mins / 60;
     let mins = total_mins % 60;
     if hours > 0 {
-        format!("{hours}h {mins:02}min")
+        t("{hours}h {minutes}min")
+            .replace("{hours}", &hours.to_string())
+            .replace("{minutes}", &format!("{mins:02}"))
     } else if mins > 0 {
-        format!("{mins} min")
+        t("{minutes} min").replace("{minutes}", &mins.to_string())
     } else {
-        format!("{} s", total_secs.max(0.0) as u64)
+        let seconds = total_secs.max(0.0) as u64;
+        t("{seconds} s").replace("{seconds}", &seconds.to_string())
     }
 }
 
