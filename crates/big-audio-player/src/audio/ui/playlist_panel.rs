@@ -119,19 +119,19 @@ fn is_rows_without(
         && kept.next().is_none()
 }
 
-/// The queue's title: its playlist's name or "Queue" while empty, else how
+/// The queue's title: its feed's name or "Queue" while empty, else how
 /// many songs (episodes in the podcast queue) and how long.
 fn playlist_header_label(
     track_count: u32,
     total_secs: f64,
-    playlist_name: &str,
+    podcast_title: &str,
     podcasts: bool,
 ) -> String {
     if track_count == 0 {
-        if playlist_name.is_empty() {
-            i18n("Queue")
+        if podcasts && !podcast_title.is_empty() {
+            podcast_title.to_string()
         } else {
-            playlist_name.to_string()
+            i18n("Queue")
         }
     } else if podcasts {
         let count = u64::from(track_count);
@@ -162,8 +162,8 @@ pub enum PlaylistPanelInput {
         tracks: Vec<Track>,
         /// Index of the currently-playing track, if any.
         current_idx: Option<usize>,
-        /// Active saved-playlist name (empty = ad-hoc queue).
-        playlist_name: String,
+        /// Title of the feed whose episodes the podcast queue holds.
+        podcast_title: String,
         /// The queue holds podcast episodes, not music.
         podcasts: bool,
         /// The last [`PlaylistPanelOutput::MoveRows`] these tracks include.
@@ -324,16 +324,16 @@ pub struct PlaylistPanel {
     /// Scroll area of the list; holds the empty-state widget instead while the
     /// queue is empty (the view is put back, never rebuilt).
     scroll: gtk::ScrolledWindow,
-    /// Toolbar header label: playlist name when empty, "N tracks · duration"
+    /// Toolbar header label: feed title or "Queue" when empty, "N tracks · duration"
     /// when the queue has items.
     header_label: gtk::Label,
     /// The currently-playing store object (identity target for the emphasis).
     current_track_identity: Rc<RefCell<Option<glib::Object>>>,
     /// How the current track plays.
     playback: Rc<Cell<PlaybackStatus>>,
-    /// Active saved-playlist name (shown in the toolbar header when the queue
-    /// is empty).
-    playlist_name: String,
+    /// Title of the feed whose episodes the podcast queue holds; heads that
+    /// queue while it is empty.
+    podcast_title: String,
     /// Library-has-tracks flag; picks the empty-queue placeholder variant.
     library_has_items: bool,
     /// The library database could not be opened.
@@ -475,7 +475,7 @@ impl PlaylistPanel {
         self.header_label.set_label(&playlist_header_label(
             count,
             total_secs,
-            &self.playlist_name,
+            &self.podcast_title,
             self.podcasts,
         ));
     }
@@ -754,7 +754,7 @@ impl Component for PlaylistPanel {
             header_label,
             current_track_identity,
             playback,
-            playlist_name: String::new(),
+            podcast_title: String::new(),
             library_has_items: false,
             library_failed: false,
             found_music: None,
@@ -780,7 +780,7 @@ impl Component for PlaylistPanel {
             PlaylistPanelInput::SetQueue {
                 tracks,
                 current_idx,
-                playlist_name,
+                podcast_title,
                 podcasts,
                 moves,
             } => {
@@ -788,7 +788,7 @@ impl Component for PlaylistPanel {
                 if moves < self.moves.get() {
                     return;
                 }
-                self.playlist_name = playlist_name;
+                self.podcast_title = podcast_title;
                 self.podcasts = podcasts;
                 let path_of = |identity: &Option<glib::Object>| {
                     let track = track_of(identity.as_ref()?)?;
@@ -972,7 +972,8 @@ mod tests {
     #[test]
     fn header_label_uses_name_or_summary() {
         assert_eq!(playlist_header_label(0, 0.0, "", false), "Queue");
-        assert_eq!(playlist_header_label(0, 0.0, "Road Mix", false), "Road Mix");
+        assert_eq!(playlist_header_label(0, 0.0, "Road Mix", true), "Road Mix");
+        assert_eq!(playlist_header_label(0, 0.0, "Road Mix", false), "Queue");
 
         assert_eq!(
             playlist_header_label(1, 40.0, "Road Mix", false),
@@ -1011,7 +1012,7 @@ mod tests {
             panel.emit(PlaylistPanelInput::SetQueue {
                 tracks: names.iter().map(|name| track(name, name, 1.0)).collect(),
                 current_idx: names.iter().position(|name| *name == playing),
-                playlist_name: String::new(),
+                podcast_title: String::new(),
                 podcasts: false,
                 moves: 0,
             });
@@ -1078,7 +1079,7 @@ mod tests {
             panel.emit(PlaylistPanelInput::SetQueue {
                 tracks: names.map(|name| track(&name, &name, 1.0)).collect(),
                 current_idx: Some(playing),
-                playlist_name: String::new(),
+                podcast_title: String::new(),
                 podcasts: false,
                 moves: 0,
             });

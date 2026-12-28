@@ -622,7 +622,7 @@ impl AudioShell {
             &mut self.saved_music_queue,
             podcast_episode_tracks(&title, episodes),
         );
-        self.current_playlist_name = title;
+        self.podcast_title = title;
         self.play_current();
         self.commit_queue();
     }

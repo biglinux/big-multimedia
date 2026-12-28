@@ -270,9 +270,8 @@ pub struct AudioShell {
     skip_mixes: bool,
     /// Queue tracks that failed to open in a row; bounds skipping past them.
     failed_loads: usize,
-    /// Active saved-playlist name (empty = ad-hoc queue); shown in the queue
-    /// toolbar header. Set when a saved playlist is loaded (later commit).
-    current_playlist_name: String,
+    /// The title of the feed last played, which heads its queue while empty.
+    podcast_title: String,
 }
 
 impl Drop for AudioShell {

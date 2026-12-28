@@ -601,7 +601,7 @@ impl Component for AudioShell {
                 is_stream: false,
                 skip_mixes: false,
                 failed_loads: 0,
-                current_playlist_name: String::new(),
+                podcast_title: String::new(),
             },
             widgets: (),
         }

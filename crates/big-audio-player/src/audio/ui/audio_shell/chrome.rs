@@ -9,7 +9,7 @@ impl AudioShell {
         self.playlist.emit(PlaylistPanelInput::SetQueue {
             tracks,
             current_idx,
-            playlist_name: self.current_playlist_name.clone(),
+            podcast_title: self.podcast_title.clone(),
             podcasts: self.podcast_mode,
             moves: self.queue_moves,
         });
