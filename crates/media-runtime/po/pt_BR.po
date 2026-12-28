@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:43-0300\n"
+"POT-Creation-Date: 2026-12-27 22:29-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -398,8 +398,10 @@ msgid "Files to convert"
 msgstr "Arquivos para converter"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Remove from queue"
-msgstr "Remover da fila"
+#: crates/big-video-converter/src/queue_view.rs
+#: crates/ui/media/big-converter-ui/src/shortcuts.rs
+msgid "Remove from the List"
+msgstr "Tirar da lista"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Play this file"
@@ -4712,11 +4714,6 @@ msgstr "Opções"
 #: crates/big-video-converter/src/save_dialog.rs
 msgid "Copy the new file"
 msgstr "Copiar o arquivo novo"
-
-#: crates/big-video-converter/src/queue_view.rs
-#: crates/ui/media/big-converter-ui/src/shortcuts.rs
-msgid "Remove from the List"
-msgstr "Tirar da lista"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Cancel This Video"
@@ -11866,6 +11863,9 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Remove from queue"
+#~ msgstr "Remover da fila"
 
 #~ msgid "Compressor"
 #~ msgstr "Compressor"

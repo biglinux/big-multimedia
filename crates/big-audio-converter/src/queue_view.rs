@@ -166,8 +166,8 @@ impl QueueRow {
             button
         };
         let remove = acting(
-            "edit-delete-symbolic",
-            &i18n("Remove from queue"),
+            "window-close-symbolic",
+            &i18n("Remove from the List"),
             actions::REMOVE,
             &["flat", "image-button"],
         );
@@ -230,13 +230,13 @@ impl QueueRow {
             hidden.append(button);
         }
         for part in [
-            remove.upcast_ref::<gtk::Widget>(),
-            play.upcast_ref(),
+            play.upcast_ref::<gtk::Widget>(),
             text.upcast_ref(),
             progress.upcast_ref(),
             told.upcast_ref(),
             output.upcast_ref(),
             hidden.upcast_ref(),
+            remove.upcast_ref(),
         ] {
             row.append(part);
         }

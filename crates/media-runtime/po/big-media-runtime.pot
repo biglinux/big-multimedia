@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:43-0300\n"
+"POT-Creation-Date: 2026-12-27 22:29-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -392,7 +392,9 @@ msgid "Files to convert"
 msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Remove from queue"
+#: crates/big-video-converter/src/queue_view.rs
+#: crates/ui/media/big-converter-ui/src/shortcuts.rs
+msgid "Remove from the List"
 msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -4462,11 +4464,6 @@ msgstr ""
 #: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-converter/src/save_dialog.rs
 msgid "Copy the new file"
-msgstr ""
-
-#: crates/big-video-converter/src/queue_view.rs
-#: crates/ui/media/big-converter-ui/src/shortcuts.rs
-msgid "Remove from the List"
 msgstr ""
 
 #: crates/big-video-converter/src/queue_view.rs
