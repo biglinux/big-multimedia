@@ -82,10 +82,7 @@ impl AudioShell {
     pub(super) fn handle_trim(&mut self, output: TrimBarOutput) {
         match output {
             TrimBarOutput::SegmentsChanged { segments, pending } => {
-                self.trim_ranges = segments
-                    .iter()
-                    .map(|(_, start, end)| (*start, *end))
-                    .collect();
+                self.trim_ranges = segments.iter().map(|cut| (cut.start, cut.end)).collect();
                 self.playback_bar
                     .emit(AudioPlaybackBarInput::SetCutSegments(segments));
                 self.playback_bar
@@ -106,12 +103,6 @@ impl AudioShell {
             TrimBarOutput::ExportRequested { ranges } => self.open_in_converter(&ranges),
             TrimBarOutput::Exit => self.exit_trim_mode(),
         }
-    }
-
-    /// Apply a segment drag emitted by the shared playback timeline.
-    pub(super) fn adjust_trim_segment(&self, id: u64, start: f64, end: f64) {
-        self.trim
-            .emit(TrimBarInput::SetSegmentTimes(id, start, end));
     }
 
     /// Feed live playhead updates to the trim bar and apply play-selection mode.

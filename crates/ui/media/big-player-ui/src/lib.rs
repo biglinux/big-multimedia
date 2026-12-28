@@ -10,9 +10,9 @@
 //! - [`audio_preferences`]: shared audio preferences page plus live-player callback
 //!   types.
 //! - `browser_node`: `BrowserNode` GObject node type for the file/library browser tree.
-//! - [`cut_edit_dialog`]: the Edit Cut dialog both trim modes open from a cut chip.
-//! - [`cut_list`]: the cuts both trim modes mark, and "Play only marked cuts" stepping.
-//! - [`cut_timeline`]: shared cut timeline drawing and pointer interaction.
+//! - `cut_edit_dialog`: the Edit Cut dialog the trim mode opens from a cut chip.
+//! - [`cut_list`]: the cuts both players mark, and "Play only marked cuts" stepping.
+//! - `cut_timeline`: cut timeline drawing and pointer interaction.
 //! - `download`: generic HTTP download-manager backend (worker + per-task
 //!   state/widgets).
 //! - `download_panel`: slide-up download-manager panel.
@@ -30,7 +30,7 @@
 //!   categories.
 //! - `radio_panel`: radio tab: saved stations + Radio-Browser search/explore.
 //! - `search_notice`: what the radio and podcast panels show when a search lists nothing.
-//! - [`trim_bar`]: the trim controls both players show in trim mode.
+//! - `trim_bar`: the trim controls of the audio player's trim mode.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
@@ -40,8 +40,10 @@ pub mod appearance;
 pub mod audio_preferences;
 #[cfg(feature = "audio-panels")]
 pub mod browser_node;
+#[cfg(feature = "audio-panels")]
 pub mod cut_edit_dialog;
 pub mod cut_list;
+#[cfg(feature = "audio-panels")]
 pub mod cut_timeline;
 #[cfg(feature = "audio-panels")]
 pub mod download;
@@ -63,4 +65,5 @@ pub mod preferences_window;
 pub mod radio_panel;
 #[cfg(feature = "audio-panels")]
 mod search_notice;
+#[cfg(feature = "audio-panels")]
 pub mod trim_bar;

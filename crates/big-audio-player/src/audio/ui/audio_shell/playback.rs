@@ -56,8 +56,9 @@ impl AudioShell {
                     mpv.seek_absolute(pct / 100.0 * self.duration_secs);
                 }
             }
-            AudioPlaybackBarOutput::SegmentEdgeAdjusted { id, start, end } => {
-                self.adjust_trim_segment(id, start, end);
+            AudioPlaybackBarOutput::SegmentEdgeAdjusted(cut) => {
+                self.trim
+                    .emit(TrimBarInput::SetSegmentTimes(cut.id, cut.start, cut.end));
             }
             AudioPlaybackBarOutput::VolumeChanged(vol) => {
                 if let Some(mpv) = &self.mpv {

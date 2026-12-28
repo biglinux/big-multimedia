@@ -3,8 +3,8 @@
 //! Push-model Component: the transport buttons and hover popovers emit typed
 //! `AudioPlaybackBarOutput` intents; the shell owns mpv/MPRIS/settings and
 //! pushes display state back via `AudioPlaybackBarInput`. The component owns
-//! its three hover popovers internally (volume/speed/voice), built with the
-//! shared `big-media-runtime` factories, so the side effects stay app-side.
+//! its hover popovers (volume, speed and voice), built by
+//! [`big_media_components::player_chrome`], so the side effects stay app-side.
 //! Manual `impl Component` idiom (no `view!` macro).
 
 use std::cell::{Cell, RefCell};
@@ -13,9 +13,9 @@ use std::rc::Rc;
 use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use big_media_components::playback::audio_transport::{BigAudioTransport, BigAudioTransportSpec};
-use big_media_components::playback::queue::RepeatMode;
+use big_media_components::playback::audio_transport::{BigAudioTransport, BigAudioTransportLabels};
 use big_media_data::i18n::i18n;
+use big_media_engines::queue::RepeatMode;
 
 use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover, name_mute_button,
@@ -23,13 +23,14 @@ use big_media_components::player_chrome::{
 };
 use big_media_components::seek_bar::{set_key_steps, show_time_under_pointer, tell_time};
 
+use crate::cut_list::Cut;
 use crate::cut_timeline::{install_cut_timeline_draw, wire_cut_timeline_interaction};
 
 /// Construction parameters for [`AudioPlaybackBar`].
 #[derive(Clone)]
 pub struct AudioPlaybackBarInit {
-    /// Transport widget spec (translated labels + whether voice is available).
-    pub spec: BigAudioTransportSpec,
+    /// The bar's texts, translated.
+    pub labels: BigAudioTransportLabels,
     /// Maximum volume percent the volume slider allows (e.g. 150).
     pub max_volume: f64,
     /// Initial volume percent for the slider.
@@ -58,8 +59,8 @@ pub enum AudioPlaybackBarInput {
     SetSeekValue(f64),
     /// Set the media duration in seconds for trim timeline geometry.
     SetDurationSecs(f64),
-    /// Trim mode: each cut's `(id, start, end)` to paint on the cut timeline.
-    SetCutSegments(Vec<(u64, f64, f64)>),
+    /// Trim mode: the cuts to paint on the cut timeline.
+    SetCutSegments(Vec<Cut>),
     /// Trim mode: pending first mark, if any.
     SetPendingMark(Option<f64>),
     /// Trim mode on/off: swaps the seek scale for the cut timeline and reveals
@@ -110,15 +111,8 @@ pub enum AudioPlaybackBarOutput {
     Previous,
     /// Seek slider moved by the user; carries the raw `0..=100` value.
     SeekChanged(f64),
-    /// A cut's edge/body was dragged on the cut timeline.
-    SegmentEdgeAdjusted {
-        /// Segment id.
-        id: u64,
-        /// New start in seconds.
-        start: f64,
-        /// New end in seconds.
-        end: f64,
-    },
+    /// A cut's edge/body was dragged on the cut timeline; carries its new times.
+    SegmentEdgeAdjusted(Cut),
     /// Shuffle toggled; carries the new active state.
     ToggleShuffle(bool),
     /// Repeat button clicked: advance to the next repeat mode.
@@ -145,7 +139,7 @@ pub enum AudioPlaybackBarOutput {
 pub struct AudioPlaybackBar {
     transport: BigAudioTransport,
     trim_controls_revealer: gtk::Revealer,
-    cut_segments: Rc<RefCell<Vec<(u64, f64, f64)>>>,
+    cut_segments: Rc<RefCell<Vec<Cut>>>,
     pending_mark: Rc<RefCell<Option<f64>>>,
     seek_fraction: Rc<Cell<f64>>,
     duration_secs: Rc<Cell<f64>>,
@@ -195,7 +189,7 @@ impl Component for AudioPlaybackBar {
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let AudioPlaybackBarInit {
-            spec,
+            labels,
             max_volume,
             initial_volume,
             initial_voice_pct,
@@ -203,7 +197,7 @@ impl Component for AudioPlaybackBar {
             voice_settings,
         } = init;
 
-        let transport = BigAudioTransport::new(spec);
+        let transport = BigAudioTransport::new(labels);
         let trim_controls_revealer = gtk::Revealer::builder()
             .transition_type(gtk::RevealerTransitionType::SlideUp)
             .reveal_child(false)
@@ -212,7 +206,7 @@ impl Component for AudioPlaybackBar {
             trim_controls_revealer.set_child(Some(&trim_content));
         }
         root.append(&trim_controls_revealer);
-        root.append(transport.root());
+        root.append(&transport.root);
 
         let updating = Rc::new(Cell::new(false));
         let cut_segments = Rc::new(RefCell::new(Vec::new()));
@@ -220,10 +214,10 @@ impl Component for AudioPlaybackBar {
         let seek_fraction = Rc::new(Cell::new(0.0));
         let duration_secs = Rc::new(Cell::new(0.0));
         let shown_duration = Rc::new(Cell::new(0.0));
-        show_time_under_pointer(transport.seek_bar(), &shown_duration);
-        tell_time(transport.seek_bar(), &shown_duration);
+        show_time_under_pointer(&transport.seek_bar, &shown_duration);
+        tell_time(&transport.seek_bar, &shown_duration);
         install_cut_timeline_draw(
-            transport.cut_timeline().upcast_ref(),
+            transport.cut_timeline.upcast_ref(),
             &cut_segments,
             &pending_mark,
             &seek_fraction,
@@ -232,18 +226,14 @@ impl Component for AudioPlaybackBar {
         let seek_sender = sender.clone();
         let segment_sender = sender.clone();
         wire_cut_timeline_interaction(
-            transport.cut_timeline(),
+            &transport.cut_timeline,
             &cut_segments,
             &duration_secs,
             move |fraction| {
                 let _ = seek_sender.output(AudioPlaybackBarOutput::SeekChanged(fraction * 100.0));
             },
-            move |adjustment| {
-                let _ = segment_sender.output(AudioPlaybackBarOutput::SegmentEdgeAdjusted {
-                    id: adjustment.id,
-                    start: adjustment.start,
-                    end: adjustment.end,
-                });
+            move |cut| {
+                let _ = segment_sender.output(AudioPlaybackBarOutput::SegmentEdgeAdjusted(cut));
             },
         );
 
@@ -290,27 +280,27 @@ impl Component for AudioPlaybackBar {
         let t = &self.transport;
         match message {
             AudioPlaybackBarInput::SetControlsSensitive(on) => {
-                t.play_button().set_sensitive(on);
-                t.previous_button().set_sensitive(on);
-                t.next_button().set_sensitive(on);
-                t.shuffle_button().set_sensitive(on);
-                t.repeat_button().set_sensitive(on);
-                t.trim_export_button().set_sensitive(on);
-                t.seek_bar().set_sensitive(on);
-                t.cut_timeline().set_sensitive(on);
+                t.play_button.set_sensitive(on);
+                t.previous_button.set_sensitive(on);
+                t.next_button.set_sensitive(on);
+                t.shuffle_button.set_sensitive(on);
+                t.repeat_button.set_sensitive(on);
+                t.trim_export_button.set_sensitive(on);
+                t.seek_bar.set_sensitive(on);
+                t.cut_timeline.set_sensitive(on);
             }
             AudioPlaybackBarInput::SetPaused(paused) => t.set_paused(paused),
-            AudioPlaybackBarInput::SetPosition(text) => t.position_label().set_text(Some(&text)),
+            AudioPlaybackBarInput::SetPosition(text) => t.position_label.set_text(Some(&text)),
             AudioPlaybackBarInput::SetDuration(secs) => {
                 self.shown_duration.set(secs);
-                set_key_steps(t.seek_bar(), secs);
+                set_key_steps(&t.seek_bar, secs);
                 let text = big_media_components::time::playback_time(secs);
                 let chars =
                     big_media_components::playback::audio_transport::time_label_chars(&text);
-                t.position_label().set_min_chars(chars);
-                t.position_label().set_nat_chars(chars);
-                t.duration_label().set_width_chars(chars.cast_signed());
-                t.duration_label().set_label(&text);
+                t.position_label.set_min_chars(chars);
+                t.position_label.set_nat_chars(chars);
+                t.duration_label.set_width_chars(chars.cast_signed());
+                t.duration_label.set_label(&text);
             }
             AudioPlaybackBarInput::SetSeekValue(value) => {
                 let value = value.clamp(0.0, 100.0);
@@ -319,32 +309,32 @@ impl Component for AudioPlaybackBar {
                 // second, while a long track moves the knob a pixel every few
                 // seconds, and GTK places the knob on whole pixels: a smaller
                 // step repaints an identical frame.
-                let bar = t.seek_bar();
-                let width = f64::from(bar.width().max(t.cut_timeline().width()));
+                let bar = &t.seek_bar;
+                let width = f64::from(bar.width().max(t.cut_timeline.width()));
                 // Unallocated (hidden) bars draw nothing: keep them current.
                 if width > 0.0 && ((value - bar.value()) / 100.0 * width).abs() < 1.0 {
                     return;
                 }
                 self.with_guard(|| bar.set_value(value));
                 let duration = self.duration_secs.get();
-                t.cut_timeline()
+                t.cut_timeline
                     .set_position(value / 100.0 * duration, duration);
-                t.cut_timeline().queue_draw();
+                t.cut_timeline.queue_draw();
             }
             AudioPlaybackBarInput::SetDurationSecs(secs) => {
                 let duration = secs.max(0.0);
                 self.duration_secs.set(duration);
-                t.cut_timeline()
+                t.cut_timeline
                     .set_position(self.seek_fraction.get() * duration, duration);
-                t.cut_timeline().queue_draw();
+                t.cut_timeline.queue_draw();
             }
             AudioPlaybackBarInput::SetCutSegments(segments) => {
                 self.cut_segments.replace(segments);
-                t.cut_timeline().queue_draw();
+                t.cut_timeline.queue_draw();
             }
             AudioPlaybackBarInput::SetPendingMark(mark) => {
                 self.pending_mark.replace(mark);
-                t.cut_timeline().queue_draw();
+                t.cut_timeline.queue_draw();
             }
             AudioPlaybackBarInput::SetEditMode(on) => {
                 t.set_cut_timeline_visible(on);
@@ -352,19 +342,19 @@ impl Component for AudioPlaybackBar {
             }
             AudioPlaybackBarInput::SetLive(live) => t.set_live(live),
             AudioPlaybackBarInput::SetShuffleActive(active) => {
-                self.with_guard(|| t.shuffle_button().set_active(active));
+                self.with_guard(|| t.shuffle_button.set_active(active));
             }
             AudioPlaybackBarInput::SetRepeat(mode) => {
                 let (active, icon, name) = repeat_indicator(mode);
                 self.with_guard(|| {
-                    t.repeat_button().set_active(active);
+                    t.repeat_button.set_active(active);
                     t.set_repeat_mode(icon, &name);
                 });
             }
-            AudioPlaybackBarInput::SetStatus(text) => t.status_label().set_label(&text),
+            AudioPlaybackBarInput::SetStatus(text) => t.status_label.set_label(&text),
             AudioPlaybackBarInput::SetVolumeIndicator { volume, muted } => {
-                t.volume_label().set_label(&volume_readout(volume, muted));
-                t.volume_button()
+                t.volume_label.set_label(&volume_readout(volume, muted));
+                t.volume_button
                     .set_icon_name(volume_icon_name(volume, muted));
                 name_mute_button(&self.mute_button, muted);
             }
@@ -405,20 +395,19 @@ impl Component for AudioPlaybackBar {
                 if let Some((volume, muted)) = pc {
                     let scale = self.pc_volume_scale.clone();
                     self.with_guard(|| scale.set_value(volume));
-                    t.pc_volume_label()
-                        .set_label(&volume_readout(volume, muted));
-                    t.pc_volume_button()
+                    t.pc_volume_label.set_label(&volume_readout(volume, muted));
+                    t.pc_volume_button
                         .set_icon_name(volume_icon_name(volume, muted));
                     name_mute_button(&self.pc_mute_button, muted);
                 }
                 t.set_pc_volume_visible(pc.is_some());
             }
             AudioPlaybackBarInput::SetLyricsActive(active) => {
-                self.with_guard(|| t.lyrics_button().set_active(active));
+                self.with_guard(|| t.lyrics_button.set_active(active));
             }
             AudioPlaybackBarInput::SetBlurArt(texture) => {
-                t.blur_bg().set_paintable(texture.as_ref());
-                t.blur_bg().set_visible(texture.is_some());
+                t.blur_bg.set_paintable(texture.as_ref());
+                t.blur_bg.set_visible(texture.is_some());
             }
         }
     }
@@ -441,25 +430,24 @@ fn wire_transport_signals(
     updating: &Rc<Cell<bool>>,
 ) {
     let s = sender.clone();
-    transport.play_button().connect_clicked(move |button| {
-        big_media_components::player_chrome::pulse_play_button(button);
+    transport.play_button.connect_clicked(move |_| {
         let _ = s.output(AudioPlaybackBarOutput::TogglePlay);
     });
 
     let s = sender.clone();
-    transport.previous_button().connect_clicked(move |_| {
+    transport.previous_button.connect_clicked(move |_| {
         let _ = s.output(AudioPlaybackBarOutput::Previous);
     });
 
     let s = sender.clone();
-    transport.next_button().connect_clicked(move |_| {
+    transport.next_button.connect_clicked(move |_| {
         let _ = s.output(AudioPlaybackBarOutput::Next);
     });
 
     let s = sender.clone();
     let guard = updating.clone();
     transport
-        .seek_bar()
+        .seek_bar
         .connect_change_value(move |_scale, _scroll, value| {
             if guard.get() {
                 return gtk::glib::Propagation::Proceed;
@@ -470,7 +458,7 @@ fn wire_transport_signals(
 
     let s = sender.clone();
     let guard = updating.clone();
-    transport.shuffle_button().connect_toggled(move |button| {
+    transport.shuffle_button.connect_toggled(move |button| {
         if guard.get() {
             return;
         }
@@ -479,7 +467,7 @@ fn wire_transport_signals(
 
     let s = sender.clone();
     let guard = updating.clone();
-    transport.repeat_button().connect_toggled(move |_| {
+    transport.repeat_button.connect_toggled(move |_| {
         if guard.get() {
             return;
         }
@@ -488,7 +476,7 @@ fn wire_transport_signals(
 
     let s = sender.clone();
     let guard = updating.clone();
-    transport.lyrics_button().connect_toggled(move |button| {
+    transport.lyrics_button.connect_toggled(move |button| {
         if guard.get() {
             return;
         }
@@ -496,7 +484,7 @@ fn wire_transport_signals(
     });
 
     let s = sender.clone();
-    transport.trim_export_button().connect_clicked(move |_| {
+    transport.trim_export_button.connect_clicked(move |_| {
         let _ = s.output(AudioPlaybackBarOutput::ShowTrimExport);
     });
 }
@@ -524,7 +512,7 @@ fn build_hover_popovers(
     updating: &Rc<Cell<bool>>,
 ) -> HoverPopovers {
     let (vol_popover, volume_scale, mute_button) = build_volume_popover(
-        transport.volume_hover_box(),
+        &transport.volume_hover_box,
         big_media_components::text::text("Volume"),
         big_media_components::text::text("Volume level"),
         max_volume,
@@ -541,7 +529,7 @@ fn build_hover_popovers(
         }
         let _ = s.output(AudioPlaybackBarOutput::VolumeChanged(scale.value()));
     });
-    for button in [transport.volume_button(), &mute_button] {
+    for button in [&transport.volume_button, &mute_button] {
         let s = sender.clone();
         button.connect_clicked(move |_| {
             let _ = s.output(AudioPlaybackBarOutput::VolumeMuteToggled);
@@ -550,7 +538,7 @@ fn build_hover_popovers(
 
     let pc_volume_title = big_media_components::text::text("PC Volume");
     let (pc_volume_popover, pc_volume_scale, pc_mute_button) = build_volume_popover(
-        transport.pc_volume_hover_box(),
+        &transport.pc_volume_hover_box,
         pc_volume_title.clone(),
         pc_volume_title,
         max_volume,
@@ -564,7 +552,7 @@ fn build_hover_popovers(
         }
         let _ = s.output(AudioPlaybackBarOutput::PcVolumeChanged(scale.value()));
     });
-    for button in [transport.pc_volume_button(), &pc_mute_button] {
+    for button in [&transport.pc_volume_button, &pc_mute_button] {
         let s = sender.clone();
         button.connect_clicked(move |_| {
             let _ = s.output(AudioPlaybackBarOutput::PcVolumeMuteToggled);
@@ -573,9 +561,9 @@ fn build_hover_popovers(
 
     let s = sender.clone();
     let (spd_popover, speed_scale) = build_speed_popover(
-        transport.speed_hover_box(),
-        transport.speed_button(),
-        transport.speed_label(),
+        &transport.speed_hover_box,
+        &transport.speed_button,
+        &transport.speed_label,
         move |speed| {
             let _ = s.output(AudioPlaybackBarOutput::SpeedChanged(speed));
         },
@@ -583,8 +571,8 @@ fn build_hover_popovers(
 
     let s_value = sender.clone();
     let (voice_popover, _) = build_voice_popover(
-        transport.voice_hover_box(),
-        transport.voice_button(),
+        &transport.voice_hover_box,
+        &transport.voice_button,
         initial_voice_pct,
         move |pct| {
             let _ = s_value.output(AudioPlaybackBarOutput::VoiceChanged(pct));
@@ -593,10 +581,10 @@ fn build_hover_popovers(
     );
 
     let popovers = setup_exclusive_hover_popover_group([
-        (transport.volume_hover_box(), &vol_popover),
-        (transport.speed_hover_box(), &spd_popover),
-        (transport.voice_hover_box(), &voice_popover),
-        (transport.pc_volume_hover_box(), &pc_volume_popover),
+        (&transport.volume_hover_box, &vol_popover),
+        (&transport.speed_hover_box, &spd_popover),
+        (&transport.voice_hover_box, &voice_popover),
+        (&transport.pc_volume_hover_box, &pc_volume_popover),
     ]);
 
     HoverPopovers {
@@ -612,7 +600,6 @@ fn build_hover_popovers(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use big_media_components::playback::audio_transport::BigAudioTransportLabels;
     use relm4::ComponentController;
 
     #[test]
@@ -666,7 +653,7 @@ mod tests {
         let heard = toggled.clone();
         let bar = AudioPlaybackBar::builder()
             .launch(AudioPlaybackBarInit {
-                spec: BigAudioTransportSpec::new(labels),
+                labels,
                 max_volume: 100.0,
                 initial_volume: 50.0,
                 initial_voice_pct: 0.0,

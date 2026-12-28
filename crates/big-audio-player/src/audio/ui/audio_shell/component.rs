@@ -92,7 +92,7 @@ impl Component for AudioShell {
             .forward(sender.input_sender(), AudioShellInput::Trim);
         let playback_bar = AudioPlaybackBar::builder()
             .launch(AudioPlaybackBarInit {
-                spec: BigAudioTransportSpec::new(transport_labels()),
+                labels: transport_labels(),
                 max_volume: f64::from(settings.volume_max_percent()),
                 initial_volume,
                 initial_voice_pct: (initial_noise * 100.0).clamp(0.0, 100.0),
@@ -111,7 +111,7 @@ impl Component for AudioShell {
         playback_bar.emit(AudioPlaybackBarInput::SetPaused(true));
         let files = FileBrowser::builder()
             .launch(FileBrowserConfig {
-                is_media_file: big_media_components::media::files::is_audio_file,
+                is_media_file: big_media_engines::media_files::is_audio_file,
                 settings: crate::settings::Settings::for_audio(),
                 // With no home folder at all the browser starts at the root.
                 fallback_dir: super::sources::music_dir().unwrap_or_else(|| PathBuf::from("/")),
