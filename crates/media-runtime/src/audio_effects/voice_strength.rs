@@ -30,7 +30,7 @@ impl VoiceStrength {
     }
 
     /// Show `while_on` while the voice is on, and `while_off` in its place.
-    pub fn show_by_state(&self, while_on: &gtk::Widget, while_off: &gtk::Widget) {
+    pub(super) fn show_by_state(&self, while_on: &gtk::Widget, while_off: &gtk::Widget) {
         self.by_state
             .replace(Some([while_on.downgrade(), while_off.downgrade()]));
         self.show_state();

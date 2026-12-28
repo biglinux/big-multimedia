@@ -136,7 +136,7 @@ impl AudioShell {
                         self.handle_mpris_command(MprisCommand::Next, sender);
                     }
                 } else if let Some(mpv) = &self.mpv {
-                    mpv.seek_absolute_async(target.max(0.0));
+                    mpv.seek_absolute(target.max(0.0));
                 }
             }
             MprisCommand::SetPosition {
@@ -154,7 +154,7 @@ impl AudioShell {
                     return;
                 }
                 if let Some(mpv) = &self.mpv {
-                    mpv.seek_absolute_async(target);
+                    mpv.seek_absolute(target);
                 }
             }
             MprisCommand::OpenUri(path) => self.open_paths(vec![path], sender),

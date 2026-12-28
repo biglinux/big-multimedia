@@ -22,8 +22,8 @@ fn list_subfolders_returns_visible_directories_only() {
     assert!(dirs[0].ends_with("albums"));
 }
 
-/// Guards: regression: text read from a name that is not UTF-8 named files that
-/// do not exist.
+/// Guards: regression: a name that is not UTF-8 is listed as an address that
+/// opens its file.
 #[test]
 fn recursive_scan_names_files_on_disk() {
     use std::os::unix::ffi::OsStrExt as _;

@@ -37,31 +37,18 @@ pub use big_media_data::library;
 pub use big_media_data::media_probe;
 // Root paths for consumers: `big_media_runtime::Error` / `Result<T>`.
 pub use big_media_data::{Error, Result};
-#[cfg(feature = "ui-core")]
 pub mod app;
-#[cfg(feature = "ui-core")]
 pub mod audio_effects;
-#[cfg(feature = "ui-core")]
 pub mod converter_handoff;
 #[cfg(feature = "audio")]
 pub mod db_query;
-#[cfg(feature = "ui-core")]
 pub mod media;
-#[cfg(feature = "ui-core")]
 pub mod playback_shortcuts;
-#[cfg(feature = "ui-core")]
 pub mod player;
-#[cfg(feature = "ui-core")]
 pub mod power;
-#[cfg(feature = "ui-core")]
 pub mod recent;
-#[cfg(feature = "ui-core")]
 pub mod resources;
-#[cfg(feature = "ui-core")]
 pub mod settings;
-#[cfg(feature = "ui-core")]
 pub mod shortcut_capture;
-#[cfg(feature = "ui-core")]
 pub mod sleep_timer;
-#[cfg(feature = "ui-core")]
 pub mod theming;

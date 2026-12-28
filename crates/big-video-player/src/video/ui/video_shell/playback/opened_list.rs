@@ -1,8 +1,6 @@
 //! What an open request resolves to: a playlist file read, a single file's
 //! folder scanned, streams and IPTV channels with their played URLs.
 
-use std::sync::atomic::AtomicBool;
-
 use crate::media::iptv::keyring::SecretService;
 use big_media_engines::url::ListOrigin;
 use big_media_runtime::media::playlist::PlaylistItem;
@@ -203,11 +201,7 @@ fn listed_together(paths: Vec<String>, sort: &(String, bool)) -> Option<OpenedLi
 /// `list` with the played URLs of the IPTV channels it names by their stored
 /// URL. Blocking, reads the keyring.
 pub(super) fn with_played_channels(mut list: OpenedList, providers: &[IptvProvider]) -> OpenedList {
-    let cancelled = AtomicBool::new(false);
-    let vault = SecretService {
-        cancelled: &cancelled,
-    };
-    match played_channels(&list.entries, providers, &vault) {
+    match played_channels(&list.entries, providers, &SecretService) {
         Ok(channels) => list.channels = channels,
         Err(error) => list.channel_error = Some(error),
     }

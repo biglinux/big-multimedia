@@ -270,7 +270,7 @@ impl MpvBackend {
         self.with_mpv(|m| m.get_property(name).unwrap_or(0.0))
     }
 
-    #[cfg(feature = "video")]
+    #[cfg(any(feature = "video", test))]
     pub(crate) fn get_property_string(&self, name: &str) -> String {
         self.with_mpv(|m| m.get_property::<String>(name).unwrap_or_default())
     }
@@ -414,7 +414,7 @@ impl MpvBackend {
         });
     }
 
-    pub fn set_audio_cache_profile(&self, profile: super::types::AudioCacheProfile) {
+    pub(super) fn set_audio_cache_profile(&self, profile: super::types::AudioCacheProfile) {
         let _ = self.queue_command("set", &["demuxer-max-bytes", profile.forward_bytes()]);
         let _ = self.queue_command("set", &["demuxer-max-back-bytes", profile.back_bytes()]);
     }

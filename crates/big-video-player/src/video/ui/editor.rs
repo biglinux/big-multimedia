@@ -658,7 +658,7 @@ impl Editor {
             return;
         };
         match event {
-            PlayerEvent::FileLoaded(_) => self.loaded(&mpv),
+            PlayerEvent::FileLoaded => self.loaded(&mpv),
             PlayerEvent::VideoChanged if self.is_loaded => self.video_changed(&mpv),
             PlayerEvent::DurationChanged(seconds) if self.is_loaded && self.photo.is_none() => {
                 self.marking.marks.set_duration(seconds);
@@ -2602,7 +2602,7 @@ mod tests {
         let ids = [0, 1].map(|place| window.model().film.clip(place).id);
         window.emit(Input::ChooseClip(ids[1], None));
         // As when mpv tells of the first one too late.
-        window.emit(Input::Player(PlayerEvent::FileLoaded(String::new())));
+        window.emit(Input::Player(PlayerEvent::FileLoaded));
         wait("the second", || window.model().film.place() == 1);
         wait("its picture", || is_at(1));
         let duration = window.model().marking.marks.duration();

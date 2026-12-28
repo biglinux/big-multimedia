@@ -7,7 +7,6 @@ mod control;
 mod effects;
 mod music;
 
-pub use chain::build_audio_filter_chain;
 #[cfg(feature = "video")]
 pub(super) use control::{order_video_filters, software_hwdec};
 #[cfg(feature = "video")]

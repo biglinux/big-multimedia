@@ -11,7 +11,6 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::atomic::AtomicBool;
 
 use crate::media::iptv::keyring::{SecretService, Vault};
 use adw::prelude::*;
@@ -34,7 +33,7 @@ use gtk::glib;
 use relm4::ComponentSender;
 
 use crate::i18n::i18n;
-use crate::media::iptv::{IptvKind, IptvProvider, IptvProviderStore, SECRET_SCOPE};
+use crate::media::iptv::{IptvKind, IptvProvider, IptvProviderStore};
 use crate::video::ui::iptv::fetcher::provider_identifier;
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserInput};
 
@@ -328,13 +327,7 @@ fn forget_secret(
 fn clear_secret(secret_id: String, note: glib::WeakRef<gtk::Label>) {
     crate::settings::saving::acknowledged_task(
         true,
-        move || {
-            let cancelled = AtomicBool::new(false);
-            SecretService {
-                cancelled: &cancelled,
-            }
-            .clear(SECRET_SCOPE, &secret_id)
-        },
+        move || SecretService.clear(&secret_id),
         move |result| {
             if result.is_err()
                 && let Some(note) = note.upgrade()
@@ -424,11 +417,8 @@ where
         crate::settings::saving::acknowledged_task(
             true,
             move || {
-                let cancelled = AtomicBool::new(false);
                 provider
-                    .protect_secret(&SecretService {
-                        cancelled: &cancelled,
-                    })
+                    .protect_secret(&SecretService)
                     .map(|()| provider)
             },
             move |result| {

@@ -35,19 +35,12 @@ impl MpvBackend {
 
     pub fn get_audio_metadata(&self) -> AudioMetadata {
         self.with_mpv(|mpv| AudioMetadata {
-            codec: mpv
-                .get_property::<String>("audio-codec-name")
-                .unwrap_or_default(),
             sample_rate: mpv
                 .get_property::<i64>("audio-params/samplerate")
                 .unwrap_or(0),
             channels: mpv
                 .get_property::<String>("audio-params/channels")
                 .unwrap_or_default(),
-            channel_count: mpv
-                .get_property::<i64>("audio-params/channel-count")
-                .unwrap_or(0),
-            bitrate: mpv.get_property::<i64>("audio-bitrate").unwrap_or(0),
             format: mpv
                 .get_property::<String>("audio-params/format")
                 .unwrap_or_default(),
@@ -57,7 +50,7 @@ impl MpvBackend {
     pub fn get_metadata(&self) -> HashMap<String, String> {
         self.with_mpv(|mpv| {
             let mut meta = HashMap::new();
-            for key in &["title", "artist", "album", "genre", "date", "track"] {
+            for key in ["artist", "album", "genre", "date", "track"] {
                 let prop = format!("metadata/by-key/{key}");
                 if let Ok(value) = mpv.get_property::<String>(&prop) {
                     meta.insert(key.to_string(), value);
@@ -65,10 +58,6 @@ impl MpvBackend {
             }
             meta
         })
-    }
-
-    pub fn get_current_ao(&self) -> String {
-        self.with_mpv(|mpv| mpv.get_property::<String>("current-ao").unwrap_or_default())
     }
 
     /// Avoids LADSPA-plugin crashes at teardown by quiescing the audio

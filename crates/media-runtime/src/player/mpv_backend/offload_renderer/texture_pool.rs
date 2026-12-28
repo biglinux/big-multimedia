@@ -32,6 +32,19 @@ impl Drop for CurrentContext {
     }
 }
 
+/// Delete the GL sync object `fence` names; 0 names none.
+///
+/// # Safety
+/// The context `gl` was loaded for is current, and nothing uses `fence` any more.
+unsafe fn delete_fence(gl: &GlFns, fence: usize) {
+    if fence != 0
+        && let Some(delete) = gl.delete_sync
+    {
+        // SAFETY: forwarded from the caller.
+        unsafe { delete(fence as *mut std::ffi::c_void) };
+    }
+}
+
 #[derive(Default)]
 struct Signals {
     pending: Cell<bool>,
@@ -115,11 +128,7 @@ impl TexturePool {
                 // SAFETY: the texture and fence belong to this context, which
                 // is current, and no lease uses them any more.
                 unsafe {
-                    if fence != 0
-                        && let Some(delete) = gl.delete_sync
-                    {
-                        delete(fence as *mut std::ffi::c_void);
-                    }
+                    delete_fence(&gl, fence);
                     (gl.delete_textures)(1, &raw const id);
                 }
             }
@@ -145,7 +154,7 @@ impl TexturePool {
         }
     }
 
-    pub(super) fn acquire(&self, gl: &GlFns) -> Option<(usize, TextureLease)> {
+    pub(super) fn acquire(&self) -> Option<(usize, TextureLease)> {
         for (i, resource) in self.resources.iter().enumerate() {
             if resource
                 .busy
@@ -154,13 +163,9 @@ impl TexturePool {
             {
                 // The previous GDK consumer is finished; its fence may now go.
                 let fence = resource.fence.swap(0, Ordering::AcqRel);
-                if fence != 0
-                    && let Some(delete) = gl.delete_sync
-                {
-                    // SAFETY: render_frame calls this with the pool's context
-                    // current, after GDK released the fence's last reader.
-                    unsafe { delete(fence as *mut std::ffi::c_void) };
-                }
+                // SAFETY: render_frame calls this with the pool's context
+                // current, after GDK released the fence's last reader.
+                unsafe { delete_fence(&self.gl, fence) };
                 return Some((i, TextureLease(Arc::clone(resource))));
             }
         }
@@ -242,11 +247,7 @@ impl Drop for TexturePool {
         while let Ok((id, fence)) = self.retired_rx.try_recv() {
             // SAFETY: as in the retirement future of `new`.
             unsafe {
-                if fence != 0
-                    && let Some(delete) = self.gl.delete_sync
-                {
-                    delete(fence as *mut std::ffi::c_void);
-                }
+                delete_fence(&self.gl, fence);
                 (self.gl.delete_textures)(1, &raw const id);
             }
         }

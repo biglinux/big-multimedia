@@ -3,7 +3,7 @@
 //! than its window (FSR, RAVU or Anime4K), with whether it acts at the size
 //! the picture has now.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -17,7 +17,7 @@ use super::vf_row::{filter_expander, level_row, wire_filter_expander};
 use crate::config;
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
-use crate::player::mpv_backend::shader_gen::{self, ShaderParam};
+use crate::player::mpv_backend::shader_gen;
 use crate::settings::{Settings, keys};
 
 /// mpv's `sharpen` at 100% strength.
@@ -153,7 +153,7 @@ impl Upscaler {
         match self {
             Self::Off => true,
             Self::Fsr => Path::new(config::SHADERS_DIR).is_dir(),
-            Self::Ravu => shader_gen::neural_shaders_available(),
+            Self::Ravu => shader_gen::ravu_dir().is_dir(),
             Self::Anime => shader_gen::anime4k_dir().is_dir(),
         }
     }
@@ -179,26 +179,16 @@ impl Upscaler {
     }
 
     /// The shaders it puts on the picture, in order.
-    fn shaders(self) -> Vec<String> {
+    fn shaders(self) -> Vec<PathBuf> {
         match self {
             Self::Off => Vec::new(),
-            // At full sharpening, the strength asked for these upscalers.
-            Self::Fsr => vec![shader_gen::shader_path(
-                "FSR.glsl",
-                &[ShaderParam {
-                    define_name: "SHARPNESS",
-                    value: 0.0,
-                    precision: 2,
-                }],
-            )],
-            Self::Ravu => shader_gen::neural_upscaler_path("ravu-r4")
-                .into_iter()
-                .collect(),
+            Self::Fsr => vec![shader_gen::fsr_shader()],
+            Self::Ravu => shader_gen::ravu_shader().into_iter().collect(),
             Self::Anime => {
                 let dir = shader_gen::anime4k_dir();
-                shader_gen::anime4k_preset_shaders("a")
+                shader_gen::ANIME4K_SHADERS
                     .iter()
-                    .filter_map(|name| dir.join(name).to_str().map(str::to_owned))
+                    .map(|name| dir.join(name))
                     .collect()
             }
         }
@@ -207,23 +197,18 @@ impl Upscaler {
 
 /// Take every enlargement shader off the picture and put `upscaler`'s on.
 fn apply_upscaler(mpv: &MpvBackend, upscaler: Upscaler) {
-    let anime4k = shader_gen::anime4k_dir();
-    let ravu = shader_gen::ravu_dir();
     // Only these files of the system directory: a prefix of the whole
     // directory would also take a person's own shaders kept beside them.
-    let template = Path::new(config::SHADERS_DIR).join("FSR.glsl");
-    let generated = shader_gen::user_shaders_dir();
-    let prefixes = [
-        Some(anime4k.as_path()),
-        Some(ravu.as_path()),
-        Some(template.as_path()),
-        generated.as_deref(),
+    let shipped = [
+        shader_gen::anime4k_dir(),
+        shader_gen::ravu_dir(),
+        shader_gen::fsr_shader(),
     ];
-    for prefix in prefixes.into_iter().flatten().filter_map(Path::to_str) {
+    for prefix in shipped.iter().filter_map(|path| path.to_str()) {
         mpv.glsl_shader_remove_prefix(prefix);
     }
     for shader in upscaler.shaders() {
-        mpv.glsl_shader_append(&shader);
+        mpv.glsl_shader_append(&shader.to_string_lossy());
     }
 }
 

@@ -56,7 +56,7 @@ fn listed_seconds(text: &str) -> Option<f64> {
     (seconds.is_finite() && seconds > 0.0).then_some(seconds)
 }
 
-/// Largest playlist file read.
+/// Largest playlist file read or written.
 const MAX_PLAYLIST_FILE_BYTES: u64 = 16 * 1024 * 1024;
 const PLAYLIST_FETCH_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -316,7 +316,7 @@ fn without_dots(path: &Path) -> PathBuf {
 }
 
 /// Extensions of the files [`write_m3u`] writes, offered by export pickers.
-pub const M3U_EXTENSIONS: &[&str] = &["m3u8", "m3u"];
+pub(in crate::media) const M3U_EXTENSIONS: &[&str] = &["m3u8", "m3u"];
 
 /// Worker-only export. Never overwrite an existing user document and never
 /// report success from an ignored filesystem error. Embedded newlines in paths
@@ -327,7 +327,6 @@ pub const M3U_EXTENSIONS: &[&str] = &["m3u8", "m3u"];
 /// `items` holds too many entries or a line break, the list exceeds 16 MiB,
 /// or the file cannot be written or published.
 pub fn write_m3u(path: &Path, items: &[PlaylistItem]) -> Result<()> {
-    const MAX_BYTES: usize = 16 * 1024 * 1024;
     if items.len() > MAX_PLAYLIST_ENTRIES {
         return Err(crate::Error::internal("Too many playlist entries"));
     }
@@ -345,7 +344,7 @@ pub fn write_m3u(path: &Path, items: &[PlaylistItem]) -> Result<()> {
             .replace(['\r', '\n'], " ");
         // A length no list has stands for one not known.
         let seconds = item.seconds.map_or(-1, |seconds| seconds.round() as i64);
-        if content.len() + address.len() + name.len() + 32 > MAX_BYTES {
+        if (content.len() + address.len() + name.len() + 32) as u64 > MAX_PLAYLIST_FILE_BYTES {
             return Err(crate::Error::internal("Playlist export exceeds its limit"));
         }
         content.push_str(&format!("#EXTINF:{seconds},{name}\n{address}\n"));

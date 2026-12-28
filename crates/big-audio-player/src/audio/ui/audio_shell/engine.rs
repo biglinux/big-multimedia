@@ -193,7 +193,7 @@ impl AudioShell {
                     self.playback_bar.emit(volume_indicator(vol, muted));
                 }
             }
-            PlayerEvent::FileLoaded(_) => {
+            PlayerEvent::FileLoaded => {
                 self.failed_loads = 0;
                 self.play_count = PlayCount::Loaded;
                 if self.is_stream {
@@ -231,8 +231,8 @@ impl AudioShell {
                 self.tv_follow_loaded();
                 self.tv_catch_up_loaded();
             }
-            PlayerEvent::MetadataChanged(mut tags) if self.is_stream => {
-                let song = tags.remove("song").unwrap_or_default().trim().to_owned();
+            PlayerEvent::MetadataChanged(song) if self.is_stream => {
+                let song = song.unwrap_or_default().trim().to_owned();
                 if song != self.radio_station_name && song != self.radio_song {
                     self.radio_song = song;
                     self.sync_now_playing_card();

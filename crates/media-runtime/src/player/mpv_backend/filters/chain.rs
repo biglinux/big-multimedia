@@ -5,7 +5,7 @@ use crate::player::mpv_backend::AudioEffects;
 
 /// Build the lavfi audio filter chain string from AudioEffects.
 /// Returns individual filter entries, joined with `,` into one lavfi graph.
-pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
+pub(super) fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
     let mut filters = Vec::new();
 
     if fx.nr_strength > 0.0 {
@@ -36,6 +36,7 @@ mod tests {
     use super::*;
     use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES_F64;
     use big_audio_effects::noise_reduction::NoiseModel;
+    use proptest::prelude::*;
 
     fn effects(normalize: bool, nr_strength: f64, eq_points: [f64; 10]) -> AudioEffects {
         AudioEffects {
@@ -142,6 +143,30 @@ mod tests {
                 let off = level - (point - highest);
                 assert!(off.abs() < 1.0, "{off} dB off at {frequency} Hz");
             }
+        }
+    }
+
+    proptest! {
+        #[test]
+        #[cfg_attr(miri, ignore)]
+        fn any_curve_joins_into_one_graph(
+            normalize in any::<bool>(),
+            points in proptest::array::uniform10(-12.0_f64..=12.0),
+        ) {
+            let chain = build_audio_filter_chain(&effects(normalize, 0.0, points));
+            prop_assert!(chain.iter().all(|filter| !filter.is_empty()));
+            let graph = format!(",{},", chain.join(","));
+            prop_assert!(chain.is_empty() || !graph.contains(",,"), "{graph}");
+            prop_assert!(!graph.contains("[]") && !graph.contains("()"), "{graph}");
+        }
+
+        #[test]
+        #[cfg_attr(miri, ignore)]
+        fn inaudible_bands_build_empty_chain(
+            points in proptest::array::uniform10(-0.03_f64..=0.03),
+        ) {
+            let chain = build_audio_filter_chain(&effects(false, 0.0, points));
+            prop_assert!(chain.is_empty(), "{chain:?}");
         }
     }
 }

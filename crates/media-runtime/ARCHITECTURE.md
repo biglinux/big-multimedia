@@ -2,9 +2,6 @@
 
 ## Modules
 
-Everything except the `big-media-data` re-exports is behind a feature (see the
-README).
-
 - `player/`: `mpv_backend/` (libmpv client, properties, audio filter chain,
   screenshots, GL/EGL render paths: `fast_render`, `offload_renderer`,
   `egl_dmabuf`, `software_frames`, `video_surface`), `queue.rs` (audio play
@@ -62,7 +59,7 @@ compositor gets an activation token and raises its window.
 
 | Site | Program |
 |---|---|
-| `player/thumbnail.rs`, `media/thumbnail.rs` | `ffmpeg`, `ffprobe` |
+| `player/thumbnail.rs`, `media/thumbnail.rs` | `ffmpeg` |
 | `media/metadata_cache/` | `ffprobe`, through `big_media_data::media_probe` |
 | `media/iptv/keyring.rs` | `secret-tool` |
 | `converter_handoff.rs` | `big-audio-converter-gui` |
@@ -79,12 +76,11 @@ elements, after `--` where the tool accepts it.
   `/proc`, `/sys`, `/dev`, `/root` or `/boot` are dropped.
 - Strings from the cast daemon are validated against the expected D-Bus types
   and escaped before they reach markup.
-- SQL goes through parameterized queries in `big-media-data`;
+- SQL goes through parameterized queries in `big-media-data`, whose
   `tests/sql_injection.rs` is the regression test.
 
 ## Tests
 
-Unit tests live next to the code. `tests/sql_injection.rs` needs `ui`;
-`tests/filter_chain_props.rs` (proptest) needs `ui` and `fuzz`. Tests that
-need a session, a sound server, a Secret Service, GVfs or a BigNetScreen daemon
-of their own are `#[ignore]`d with the environment they expect.
+Unit tests live next to the code. Tests that need a session, a sound server, a
+Secret Service, GVfs or a BigNetScreen daemon of their own are `#[ignore]`d with
+the environment they expect.

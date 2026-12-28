@@ -16,6 +16,10 @@ autobins = false
 name = "big_media_data"
 path = "src/lib.rs"
 
+[[test]]
+name = "sql_injection"
+required-features = ["db"]
+
 [dependencies]
 big-os-kit = { workspace = true, features = ["http-client", "text-fold"] }
 # Pure parsers (Radio-Browser feed, media file-type knowledge, URL policy): a

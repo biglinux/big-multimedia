@@ -114,8 +114,8 @@ fn orders_chapters(file: &mut (impl Read + Seek)) -> Option<bool> {
     seek_to_matroska_segment_payload(file)?;
     let mut kept_further_on = false;
     for _ in 0..MAX_HEADER_ELEMENTS {
-        let (id, _) = ebml_read_id(file)?;
-        let (size, _) = ebml_read_vint(file)?;
+        let id = ebml_read_id(file)?;
+        let size = ebml_read_vint(file)?;
         let end = file.stream_position().ok()?.checked_add(size)?;
         match id {
             CHAPTERS_ID => {

@@ -68,10 +68,12 @@ fn native_sound_server_volume_tracks_external_changes() {
         backend.set_mute(false);
         wait_until("unmute applied", || !backend.get_property_bool("ao-mute"));
         backend.stop();
-        wait_until("output closed", || backend.get_current_ao().is_empty());
+        wait_until("output closed", || {
+            backend.get_property_string("current-ao").is_empty()
+        });
         backend.load_file(input.to_str().unwrap(), TargetSource::Person);
         wait_until("controls after reopening", || {
-            backend.get_current_ao() == driver
+            backend.get_property_string("current-ao") == driver
                 && (backend.get_volume() - 72.0).abs() < 0.1
                 && !backend.get_mute()
         });
@@ -104,7 +106,7 @@ fn muted_at_37_percent(
     });
     backend.load_file(input.to_str().unwrap(), TargetSource::Person);
     wait_until("native output and transferred controls", || {
-        backend.get_current_ao() == driver
+        backend.get_property_string("current-ao") == driver
             && (backend.get_volume() - 37.0).abs() < 0.1
             && backend.get_property_bool("ao-mute")
             && backend.get_property_f64("volume") == 100.0
@@ -322,7 +324,7 @@ fn a_rotation_and_a_crop_last_one_file() {
     for _ in 0..2 {
         backend.load_file(&input, TargetSource::Person);
         wait_for_event(&rx, &mut Vec::new(), "load", |event| {
-            matches!(event, PlayerEvent::FileLoaded(_))
+            matches!(event, PlayerEvent::FileLoaded)
         });
         assert_eq!(backend.get_video_rotate(), 0);
         assert_eq!(backend.video_crop(), "");
@@ -373,7 +375,7 @@ fn a_step_reaches_a_line_seconds_away() {
     let (backend, rx) = null_output_backend("test-sub-step");
     backend.load_file(&input, TargetSource::Person);
     wait_for_event(&rx, &mut Vec::new(), "load", |event| {
-        matches!(event, PlayerEvent::FileLoaded(_))
+        matches!(event, PlayerEvent::FileLoaded)
     });
     backend.set_subtitle_track(1);
     backend.set_demuxer_readahead_secs(MpvBackend::SUB_DELAY_LIMIT_SECONDS);
@@ -398,7 +400,7 @@ fn paused_event_thread_waits_for_mpv() {
     let mut seen = Vec::new();
     backend.load_audio_paused(&input, TargetSource::Person, AudioCacheProfile::Music, true);
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     wait_for_event(
         &rx,
@@ -507,7 +509,9 @@ fn close_keeps_position_forgets_finished() {
         true,
     );
     // Seek once audio output is up; sent earlier, mpv sometimes drops it.
-    wait_until("playback started", || !backend.get_current_ao().is_empty());
+    wait_until("playback started", || {
+        !backend.get_property_string("current-ao").is_empty()
+    });
     backend.seek_absolute(1.5);
     backend.with_mpv(|m| m.set_property("af", "volume=0.5".to_string()).unwrap());
     wait_until("seek", || {
@@ -535,8 +539,7 @@ fn close_keeps_position_forgets_finished() {
     );
 }
 
-/// Guards: regression: `loadfile replace` saved a finished song's end, so the
-/// song reopened there and ended at once every time it was played again.
+/// Guards: regression: a finished song replaced by another keeps no saved place.
 #[test]
 fn next_file_forgets_finished() {
     let temp = tempfile::tempdir().unwrap();
@@ -561,12 +564,14 @@ fn next_file_forgets_finished() {
         AudioCacheProfile::Podcast,
         true,
     );
-    wait_until("playback started", || !backend.get_current_ao().is_empty());
+    wait_until("playback started", || {
+        !backend.get_property_string("current-ao").is_empty()
+    });
     backend.seek_absolute(4.0);
     wait_until("end of file", || backend.get_property_bool("eof-reached"));
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "first file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     seen.clear();
     backend.load_audio_paused(
@@ -576,7 +581,7 @@ fn next_file_forgets_finished() {
         true,
     );
     wait_for_event(&rx, &mut seen, "next file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     // A synchronous command runs after every command queued before it.
     backend.with_mpv(|m| m.command("ignore", &[]).unwrap());
@@ -614,7 +619,9 @@ fn song_starts_from_its_beginning() {
         });
     };
     let halfway = |backend: &MpvBackend| {
-        wait_until("audio output", || !backend.get_current_ao().is_empty());
+        wait_until("audio output", || {
+            !backend.get_property_string("current-ao").is_empty()
+        });
         backend.seek_absolute(1.5);
         wait_until("seek", || {
             (backend.get_property_f64("time-pos") - 1.5).abs() < 0.01
@@ -640,12 +647,13 @@ fn song_starts_from_its_beginning() {
     assert_eq!(saved_watch_later_lines(&watch_dir), ["start=1.500000"]);
     let (backend, _rx) = open();
     load(&backend, &song, AudioCacheProfile::Music);
-    wait_until("audio output", || !backend.get_current_ao().is_empty());
+    wait_until("audio output", || {
+        !backend.get_property_string("current-ao").is_empty()
+    });
     assert!(backend.get_property_f64("time-pos") < 0.5);
 }
 
-/// Guards: recovery: a position saved at a file's end made the file end as it
-/// opened.
+/// Guards: recovery: a position saved at a file's end is not resumed.
 #[test]
 fn resume_at_end_starts_over() {
     let temp = tempfile::tempdir().unwrap();
@@ -675,7 +683,7 @@ fn resume_at_end_starts_over() {
     );
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     wait_until("playback restarted", || {
         backend.get_property_f64("time-pos") < 0.5
@@ -683,8 +691,7 @@ fn resume_at_end_starts_over() {
     assert!(!backend.get_property_bool("eof-reached"));
 }
 
-/// Guards: regression: the start-over check also cleared a `start` the
-/// person set, with resume off.
+/// Guards: regression: a `start` the person set holds with resume off.
 #[test]
 fn start_kept_without_resume() {
     let temp = tempfile::tempdir().unwrap();
@@ -702,16 +709,15 @@ fn start_kept_without_resume() {
     backend.load_audio_paused(&input, TargetSource::Person, AudioCacheProfile::Music, true);
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     wait_until("start reached", || {
         backend.get_property_f64("time-pos") >= 3.4
     });
 }
 
-/// Guards: regression: a name that is not UTF-8 read back as no file, no
-/// playlist entry and no title, so the video editor called the playing file
-/// one not on this computer.
+/// Guards: regression: a name that is not UTF-8 is read back as a path, a
+/// playlist entry and a title.
 #[test]
 fn current_file_names_legacy_encoding() {
     use std::os::unix::ffi::OsStrExt as _;
@@ -733,7 +739,7 @@ fn current_file_names_legacy_encoding() {
     backend.load_audio_paused(&uri, TargetSource::Person, AudioCacheProfile::Music, true);
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     let current = backend.get_current_file().unwrap();
     assert!(current.ends_with("/silence%FF.wav"), "{current}");
@@ -797,7 +803,7 @@ fn list_targets_never_reach_loadfile() {
     backend.load_file(&file_writing_graph(&control), TargetSource::Person);
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     wait_until("the person's graph writes", || control.exists());
     let written: Vec<_> = std::fs::read_dir(temp.path())
@@ -1019,7 +1025,7 @@ fn negative_track_id_disables_track() {
     let mut seen = Vec::new();
     backend.load_file(&input, TargetSource::Person);
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     assert!(backend.add_subtitle_file(subtitle.to_str().unwrap()));
     let track = |property| backend.with_mpv(|mpv| mpv.get_property::<String>(property).unwrap());
@@ -1047,7 +1053,7 @@ fn reload_reports_no_empty_tracks() {
         let mut seen = Vec::new();
         backend.load_file(&input, TargetSource::Person);
         wait_for_event(&rx, &mut seen, "file loaded", |e| {
-            matches!(e, PlayerEvent::FileLoaded(_))
+            matches!(e, PlayerEvent::FileLoaded)
         });
         wait_for_event(
             &rx,
@@ -1083,7 +1089,9 @@ fn held_file_stops_at_its_end() {
         TargetSource::Person,
         None,
     );
-    wait_until("playback started", || !backend.get_current_ao().is_empty());
+    wait_until("playback started", || {
+        !backend.get_property_string("current-ao").is_empty()
+    });
     backend.play();
     backend.seek_absolute(3.8);
     wait_until("end of file", || backend.eof_reached());
@@ -1142,7 +1150,7 @@ fn delays_last_one_file() {
         while rx.try_recv().is_ok() {}
         backend.load_file(path, TargetSource::Person);
         wait_for_event(&rx, &mut Vec::new(), "file loaded", |e| {
-            matches!(e, PlayerEvent::FileLoaded(_))
+            matches!(e, PlayerEvent::FileLoaded)
         });
     };
     let delays = || (backend.sub_delay(), backend.audio_delay());
@@ -1171,7 +1179,7 @@ fn second_subtitle_trades_places_with_the_main_one() {
     let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-second", "test second", false);
     backend.load_file(&input, TargetSource::Person);
     wait_for_event(&rx, &mut Vec::new(), "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     for name in ["one.srt", "two.srt"] {
         let path = temp.path().join(name);
@@ -1227,7 +1235,7 @@ fn heard_mix(dir: &std::path::Path, first: &str, next: &str) -> (Vec<PlayerEvent
     let mut seen = Vec::new();
     backend.load_audio_paused(first, TargetSource::Person, AudioCacheProfile::Music, true);
     wait_for_event(&rx, &mut seen, "first song", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     assert!(backend.mix_into(first, next, TargetSource::Person, 2.0, 2.0));
     backend.play();
@@ -1257,7 +1265,7 @@ fn a_song_mixes_into_the_next() {
     let order: Vec<_> = seen
         .iter()
         .filter_map(|event| match event {
-            PlayerEvent::FileLoaded(_) => Some("loaded"),
+            PlayerEvent::FileLoaded => Some("loaded"),
             PlayerEvent::MixingInto(path) if *path == next => Some("mixing"),
             PlayerEvent::EndFile(_) => Some("ended"),
             _ => None,
@@ -1322,7 +1330,7 @@ fn a_mix_follows_seeks_and_effects() {
     backend.pause();
     backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
     wait_for_event(&rx, &mut seen, "first song", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     let missing = temp.path().join("missing.wav");
     let missing = missing.to_str().unwrap();
@@ -1371,7 +1379,7 @@ fn a_surround_song_keeps_its_channels() {
     let heard = |path: &str| {
         backend.load_audio_paused(path, TargetSource::Person, AudioCacheProfile::Music, true);
         wait_for_event(&rx, &mut Vec::new(), "song", |e| {
-            matches!(e, PlayerEvent::FileLoaded(_))
+            matches!(e, PlayerEvent::FileLoaded)
         });
         let output = |name: &str| backend.get_property_string(&format!("audio-out-params/{name}"));
         wait_until("output open", || !output("samplerate").is_empty());
@@ -1402,7 +1410,7 @@ fn a_past_mix_is_not_heard_again() {
     let mut seen = Vec::new();
     backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
     wait_for_event(&rx, &mut seen, "first song", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     assert!(backend.mix_into(&first, &next, TargetSource::Person, 1.0, 1.0));
     backend.play();

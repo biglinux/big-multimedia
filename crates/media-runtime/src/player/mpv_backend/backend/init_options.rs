@@ -1,5 +1,5 @@
-//! Per-mode mpv `MpvInitializer` option helpers (video, audio-only,
-//! playback, watch-later, IPC, custom).
+//! mpv options set before it initializes: video, audio-only, playback,
+//! watch-later and custom.
 
 use log::{error, warn};
 
@@ -19,7 +19,8 @@ pub(super) fn audio_client_name() -> String {
 
 /// Parse `key=value,key2="a,b"` into owned pairs: a comma between quotes
 /// belongs to the value, and quotes around a whole value are taken off. Quotes
-/// open right after a `=` and close before a comma or the end. A bare key means `yes`, and empty segments are dropped.
+/// open right after a `=` and close before a comma or the end. A bare key means
+/// `yes`, and empty segments are dropped.
 pub(super) fn parse_custom_options(custom: &str) -> Vec<(String, String)> {
     let mut rest = custom;
     std::iter::from_fn(move || {
@@ -178,7 +179,8 @@ pub(super) fn apply_playback_options(init: &MpvInitializer) -> Result<(), MpvErr
 }
 
 /// Audio-only variant: no video output, with the demuxer cache of
-/// [`AudioCacheProfile::Music`](crate::player::mpv_backend::AudioCacheProfile::Music). Loads switch the profile through
+/// [`AudioCacheProfile::Music`](crate::player::mpv_backend::AudioCacheProfile::Music).
+/// Loads switch the profile through
 /// [`super::MpvBackend::set_audio_cache_profile`].
 pub(super) fn apply_audio_only_options(init: &MpvInitializer) -> Result<(), MpvError> {
     apply_shared_options(init)?;

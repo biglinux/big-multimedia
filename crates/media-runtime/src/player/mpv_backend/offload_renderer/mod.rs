@@ -5,7 +5,6 @@
 mod backend;
 mod gl_fns;
 mod slot_buffers;
-mod stats;
 mod texture_pool;
 
 use super::egl_dmabuf::{self, DmaBufExport, EglDmaBufFns, FenceError};
@@ -15,7 +14,9 @@ use gtk::glib::translate::{ToGlibPtr, from_glib_full};
 use gtk::{gdk, prelude::*};
 use log::{debug, error, info, warn};
 use std::cell::Cell;
+use std::os::fd::AsRawFd;
 use std::rc::Rc;
+use std::time::Duration;
 pub(super) use texture_pool::CurrentContext;
 use texture_pool::{SLOT_COUNT, TextureLease, TexturePool};
 
@@ -24,9 +25,10 @@ use gl_fns::{
     GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_TEXTURE_MIN_FILTER, GL_UNSIGNED_BYTE, GlFns,
 };
 use slot_buffers::SlotBuffers;
-use stats::{RenderStatsSurfacePath, render_stats_report_for_interval};
 
 pub use backend::VideoBackend;
+
+const STATS_LOG_INTERVAL: Duration = Duration::from_secs(5);
 
 /// A bounded three-slot GPU pool. GDK owns a lease on each published texture;
 /// neither resize, overwrite nor deletion is permitted until release.
@@ -39,7 +41,7 @@ pub struct OffloadRenderer {
     egl: Option<EglDmaBufFns>,
     /// True after the first successful DMA-BUF export.
     dmabuf_active: Cell<bool>,
-    /// True after an unsupported/non-linear modifier; locks the GL fallback.
+    /// True once an export failed or GDK refused a dma-buf; locks the GL fallback.
     dmabuf_rejected: Cell<bool>,
     /// True after the kernel refused a dma-buf write fence; locks `glFinish`.
     fence_unsupported: Cell<bool>,
@@ -56,7 +58,7 @@ pub struct OffloadRenderer {
 impl OffloadRenderer {
     /// `None` when GL context creation fails, GL fns are missing, or the driver
     /// is proprietary NVIDIA or draws on the CPU and offload is not `forced`.
-    pub fn try_new(display: &gdk::Display, forced: bool) -> Option<Self> {
+    pub(crate) fn try_new(display: &gdk::Display, forced: bool) -> Option<Self> {
         let gl_context = display
             .create_gl_context()
             .map_err(|e| {
@@ -152,7 +154,7 @@ impl OffloadRenderer {
     }
 
     /// The callback must use weak UI/backend references to avoid a cycle.
-    pub fn set_retry_callback(&self, callback: Rc<dyn Fn()>) {
+    pub(crate) fn set_retry_callback(&self, callback: Rc<dyn Fn()>) {
         self.pool.set_redraw(callback);
     }
 
@@ -163,7 +165,7 @@ impl OffloadRenderer {
     }
 
     /// Used by `init_render_context_offload` so mpv can resolve GL fns.
-    pub fn make_context_current(&self) {
+    pub(crate) fn make_context_current(&self) {
         self.gl_context.make_current();
     }
 
@@ -207,7 +209,7 @@ impl OffloadRenderer {
 
     /// Called from the main thread (via `glib::idle_add_once`). Renders into
     /// the back-buffer, then exports as DMA-BUF or wraps as GdkGLTexture.
-    pub fn render_frame(&self, render_context: &FastRenderContext, width: i32, height: i32) {
+    pub(crate) fn render_frame(&self, render_context: &FastRenderContext, width: i32, height: i32) {
         let _current = CurrentContext::enter(&self.gl_context);
         // update() must run with this exact context, including forced redraws.
         let new_frame = render_context.has_new_frame();
@@ -240,7 +242,7 @@ impl OffloadRenderer {
                 self.pool.set_dimensions(index, 0, 0);
             }
         }
-        let Some((index, lease)) = self.pool.acquire(&self.gl) else {
+        let Some((index, lease)) = self.pool.acquire() else {
             self.skip_count.set(self.skip_count.get() + 1);
             return; // release callback retries the latest frame, never overwrites
         };
@@ -272,22 +274,17 @@ impl OffloadRenderer {
         let count = self.frame_count.get() + 1;
         self.frame_count.set(count);
         let now = std::time::Instant::now();
-        if let Some(report) = render_stats_report_for_interval(
-            count,
-            self.skip_count.get(),
-            now.duration_since(self.last_fps_log.get()),
-            width,
-            height,
-            RenderStatsSurfacePath::from_dmabuf_active(self.dmabuf_active.get()),
-        ) {
+        let elapsed = now.duration_since(self.last_fps_log.get());
+        if elapsed >= STATS_LOG_INTERVAL {
             info!(
-                "Render stats: {:.1} fps, {} rendered, {} skipped, {}x{} ({})",
-                report.frames_per_second,
-                report.rendered_frames,
-                report.skipped_frames,
-                report.width,
-                report.height,
-                report.surface_path.label()
+                "Render stats: {:.1} fps, {count} rendered, {} skipped, {width}x{height} ({})",
+                count as f64 / elapsed.as_secs_f64(),
+                self.skip_count.get(),
+                if self.dmabuf_active.get() {
+                    "DMA-BUF"
+                } else {
+                    "GL"
+                }
             );
             self.frame_count.set(0);
             self.skip_count.set(0);
@@ -407,7 +404,7 @@ impl OffloadRenderer {
                 .set_fourcc(opaque_fourcc(export.fourcc))
                 .set_modifier(export.modifier)
                 .set_n_planes(1)
-                .set_fd(0, export.fd)
+                .set_fd(0, export.fd.as_raw_fd())
                 .set_stride(0, export.stride)
                 .set_offset(0, export.offset)
                 .set_premultiplied(false)
@@ -481,7 +478,7 @@ impl OffloadRenderer {
     }
 
     /// Replaces GLArea's `queue_render` from the mpv update callback.
-    pub fn request_render(
+    pub(crate) fn request_render(
         &self,
         render_context: &FastRenderContext,
         overlay_width: i32,

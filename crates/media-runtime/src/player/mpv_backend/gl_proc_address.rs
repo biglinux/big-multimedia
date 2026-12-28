@@ -80,7 +80,7 @@ pub(crate) unsafe fn egl_function<F: Copy>(name: &CStr) -> Option<F> {
 
 /// Address of the GL function or EGL extension function `name`, null when no
 /// EGL is installed.
-pub fn gl_proc_address(name: &CStr) -> *mut c_void {
+pub(super) fn gl_proc_address(name: &CStr) -> *mut c_void {
     static GET_PROC_ADDRESS: OnceLock<Option<EglGetProcAddressFn>> = OnceLock::new();
     // SAFETY: `eglGetProcAddress` has this signature in every EGL version.
     let resolved = *GET_PROC_ADDRESS.get_or_init(|| unsafe { egl_function(c"eglGetProcAddress") });
