@@ -12,7 +12,7 @@ use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_converter_ui::settings_file::text;
 use big_converter_ui::{
     Batch, Details, Inspection, KeepAwake, Log, Ordering, Refusals, SettingsFile, enable_action,
-    least_window, notify_when_away, show_file_information, tell,
+    least_window, not_deleted, notify_when_away, show_file_information, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_gtk_kit::notice::{Kind, build as build_notice};
@@ -742,11 +742,8 @@ impl Component for Window {
                 self.queue_changed();
             }
             Heard::Deleted(_, Err(problem)) => {
-                tell(
-                    &self.root,
-                    &i18n("Could not move the file to Trash"),
-                    &format!("{}\n\n{problem}", i18n("The file could not be deleted.")),
-                );
+                let (heading, body) = not_deleted(self.choices.skips_trash, &problem);
+                tell(&self.root, &heading, &body);
             }
         }
     }
