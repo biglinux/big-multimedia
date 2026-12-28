@@ -121,7 +121,7 @@ trap 'kill $(jobs -p)' EXIT
 for _ in {1..50}; do pactl info >/dev/null 2>&1 && break; sleep 0.2; done
 pactl list short sinks |
 	awk '$2 != "test-null-sink" && $2 != "auto_null" { bad = 1 } END { exit bad || NR == 0 }'
-BIG_MEDIA_TEST_AUDIO_ISOLATED=1 cargo test --locked -p big-media-runtime --features ui-core \
+BIG_MEDIA_TEST_AUDIO_ISOLATED=1 cargo test --locked -p big-media-runtime --all-features \
 	--lib native_sound_server_volume_tracks_external_changes -- --ignored
 EOF
 env -u PULSE_SERVER -u PIPEWIRE_REMOTE -u DISPLAY -u WAYLAND_DISPLAY "${isolated_home[@]}" \
@@ -142,7 +142,7 @@ Exec=$daemon
 EOF
 env "${isolated_home[@]}" BIG_MEDIA_TEST_BNS_DAEMON="$daemon" \
 	dbus-run-session --config-file "$scratch/bus.conf" -- \
-	cargo test --locked -p big-media-runtime --features ui-core --lib daemon_exposes_player_contract -- --ignored
+	cargo test --locked -p big-media-runtime --all-features --lib daemon_exposes_player_contract -- --ignored
 ```
 
 The tray icon and MPRIS instance-name tests play the other side of the
@@ -164,7 +164,7 @@ mkdir -p -m 700 "$scratch/runtime"
 cat >"$scratch/keyring.sh" <<'EOF'
 printf throwaway | gnome-keyring-daemon --replace --unlock --components=secrets >/dev/null
 sleep 1
-BIG_MEDIA_TEST_KEYRING_ISOLATED=1 cargo test --locked -p big-media-runtime --lib secret_service_round_trip -- --ignored
+BIG_MEDIA_TEST_KEYRING_ISOLATED=1 cargo test --locked -p big-media-runtime --all-features --lib secret_service_round_trip -- --ignored
 EOF
 env -u SECRET_SERVICE_BUS_NAME -u DISPLAY -u WAYLAND_DISPLAY "${isolated_home[@]}" \
 	XDG_RUNTIME_DIR="$scratch/runtime" \
@@ -180,7 +180,7 @@ mkdir -p -m 700 "$scratch/runtime"
 ln -s /usr/share/dbus-1/services/org.gtk.vfs.*.service "$scratch/services/"
 env -u DISPLAY -u WAYLAND_DISPLAY "${isolated_home[@]}" XDG_RUNTIME_DIR="$scratch/runtime" \
 	dbus-run-session --config-file "$scratch/bus.conf" -- \
-	cargo test --locked -p big-media-runtime --features ui-core --lib undo_restores_latest_trashing -- --ignored
+	cargo test --locked -p big-media-runtime --all-features --lib undo_restores_latest_trashing -- --ignored
 ```
 
 ### FAT and exFAT publication

@@ -9,8 +9,9 @@ pub use screenshots::{ScreenshotRequestError, ScreenshotResult};
 mod types;
 
 pub use backend::{MpvBackend, MpvError, SONG_SECONDS};
+pub(crate) use types::AudioEffects;
 pub use types::{
-    AudioCacheProfile, AudioEffects, AudioMetadata, EndReason, PlayerEvent, TargetSource, TrackMetadata,
+    AudioCacheProfile, AudioMetadata, EndReason, PlayerEvent, TargetSource, TrackMetadata,
     TrackStream,
 };
 
