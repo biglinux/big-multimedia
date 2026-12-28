@@ -195,6 +195,26 @@ fn every_format_keeps_sound_tags_and_image() {
     }
 }
 
+/// FFmpeg decodes Speex without saying where its channels go.
+#[test]
+fn speex_becomes_any_format() {
+    let folder = tempfile::tempdir().unwrap();
+    let plain = folder.path().join("plain.flac");
+    sweep(&plain, 1.0);
+    let inputs = ["-i", plain.to_str().unwrap(), "-ar", "16000"];
+    for channels in ["1", "2"] {
+        let source = folder.path().join("voice.spx");
+        ffmpeg(&[&inputs[..], &["-ac", channels]].concat(), &source);
+        let parts = [cut(0.1, 0.3), cut(0.5, 0.9)];
+        for format in [Format::Mp3, Format::Ogg, Format::M4a, Format::Opus] {
+            for cuts in [&[][..], &parts] {
+                let made = output(&job(format, vec![entry(&source, cuts)]));
+                assert_eq!(sound(&made)["channels"].to_string(), channels, "{format:?}");
+            }
+        }
+    }
+}
+
 #[test]
 fn cuts_are_exact_to_the_sample() {
     let folder = tempfile::tempdir().unwrap();
@@ -397,6 +417,26 @@ fn encoded_sound_is_copied_as_it_is() {
 
     job.effects.volume = 2.0;
     assert!(failure(&job).contains("cannot apply effects"));
+}
+
+/// Ogg has the time at the end of each page only.
+#[test]
+fn copied_ogg_parts_are_as_marked() {
+    let folder = tempfile::tempdir().unwrap();
+    let one = [cut(5.4, 8.0)];
+    let two = [cut(2.3, 3.0), cut(14.6, 16.0)];
+    for name in ["song.ogg", "song.opus"] {
+        let source = folder.path().join(name);
+        sweep(&source, 20.0);
+        for cuts in [&one[..], &two] {
+            let path = output(&job(Format::Original, vec![entry(&source, cuts)]));
+            let wanted: f64 = cuts.iter().map(|cut| cut.stop - cut.start).sum();
+            let played = samples(&path).len() as f64 / 2.0 / RATE as f64;
+            for heard in [seconds(&path), played] {
+                assert!((heard - wanted).abs() < 0.1, "{name} {cuts:?}: {heard}");
+            }
+        }
+    }
 }
 
 #[test]

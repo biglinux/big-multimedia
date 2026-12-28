@@ -37,6 +37,9 @@ const SECONDS_PER_OPENING: f64 = 2.0;
 const MOST_OPENINGS_OF_MP4: f64 = 32.0;
 /// A lossy decoder needs the sound before a part to get the part right.
 const PREROLL: f64 = 0.5;
+/// Ogg tells the time at the end of a page only, so the packets where a seek
+/// lands have none and would all be copied. No page lasts this long.
+const OGG_PREROLL: f64 = 12.0;
 /// Seconds missing from a stream that become silence: more than the millisecond
 /// Matroska rounds to, less than a packet.
 const LEAST_GAP: f64 = 0.01;
@@ -203,6 +206,8 @@ impl Piece<'_> {
             // Damaged sound of these decodes without an error. Others tell by
             // themselves, and the check costs FLAC half of its decoding again.
             "wavpack" | "tta" | "ape" => &["-err_detect", "crccheck"],
+            // FFmpeg's own names no channel layout, which filters and AAC need.
+            "speex" => &["-c:a", "libspeex"],
             _ => &[],
         }
     }
@@ -809,11 +814,20 @@ impl Render<'_> {
     fn copy(&self) -> Result<()> {
         let first = self.first()?;
         let sound = format!("0:{}", first.stream.index);
+        let is_ogg = first.media.format == "ogg";
+        let preroll = |cut: &Cut| {
+            if is_ogg {
+                cut.start.min(OGG_PREROLL)
+            } else {
+                0.0
+            }
+        };
         let source = |cut: Option<&Cut>| {
             let mut command = ffmpeg()?;
             if let Some(cut) = cut {
-                command.args(["-ss", &format!("{:.9}", cut.start)]);
-                command.args(["-t", &format!("{:.9}", cut.seconds())]);
+                let preroll = preroll(cut);
+                command.args(["-ss", &format!("{:.9}", cut.start - preroll)]);
+                command.args(["-t", &format!("{:.9}", preroll + cut.seconds())]);
             }
             command
                 .args(LOCAL_INPUT_PROTOCOLS)
@@ -826,6 +840,9 @@ impl Render<'_> {
             let cover = self.open_cover(&mut command, 1, first)?;
             command.args(["-map", &sound]);
             self.describe(&mut command, 0, cover, first);
+            if let Some(cut) = first.cuts.first().filter(|_| is_ogg) {
+                command.args(["-ss", &format!("{:.9}", preroll(cut))]);
+            }
             command
                 .args(&self.encoding.arguments)
                 .args(PROGRESS)
@@ -841,9 +858,13 @@ impl Render<'_> {
             let mut command = source(Some(cut))?;
             command
                 .args(["-map", &sound, "-map_chapters", "-1"])
-                .args(&self.encoding.arguments)
-                .args(PROGRESS)
-                .arg(work.join(&name));
+                .args(&self.encoding.arguments);
+            if is_ogg {
+                command.args(["-ss", &format!("{:.9}", preroll(cut))]);
+                // Each part in Ogg would begin another Ogg stream in the output.
+                command.args(["-f", "nut"]);
+            }
+            command.args(PROGRESS).arg(work.join(&name));
             self.ffmpeg_run(vec![command], 0.0..0.0)?;
             let _ = writeln!(list, "file '{name}'");
             (self.tell)(Step::at(0.9 * (number + 1) as f64 / count));
