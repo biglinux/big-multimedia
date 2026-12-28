@@ -115,7 +115,7 @@ fn at_work(source: &Path) -> (Child, PathBuf) {
     let mut long = job(&[source]);
     long.effects.speed = 0.1;
     long.output.format = Format::Opus;
-    let mut program = Command::new(env!("CARGO_BIN_EXE_big-media-converter"))
+    let program = Command::new(env!("CARGO_BIN_EXE_big-media-converter"))
         .arg(TAKES_REQUEST)
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
@@ -124,6 +124,11 @@ fn at_work(source: &Path) -> (Child, PathBuf) {
     let request = serde_json::to_string(&Request::Sound(Box::new(long))).unwrap();
     let mut input = program.stdin.as_ref().unwrap();
     writeln!(input, "{request}").unwrap();
+    let encoder = encoder_of(&program);
+    (program, encoder)
+}
+
+fn encoder_of(program: &Child) -> PathBuf {
     let tasks = PathBuf::from(format!("/proc/{}/task", program.id()));
     let encoder = || {
         let mut tasks = std::fs::read_dir(&tasks).unwrap();
@@ -137,7 +142,7 @@ fn at_work(source: &Path) -> (Child, PathBuf) {
     let begun = Instant::now();
     loop {
         if let Some(encoder) = encoder() {
-            return (program, encoder);
+            return encoder;
         }
         assert!(begun.elapsed() < Duration::from_secs(20), "nothing encodes");
         std::thread::sleep(Duration::from_millis(5));

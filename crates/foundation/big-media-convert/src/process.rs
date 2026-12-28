@@ -331,7 +331,7 @@ impl Children<'_> {
                         .filter_map(|(_, bytes)| bytes.parse::<u64>().ok())
                         .sum::<u64>();
                 }
-                Err(error) => log::debug!("bytes of a child: {error}"),
+                Err(error) => log::warn!("bytes of a child: {error}"),
             }
         }
         moved
@@ -755,7 +755,7 @@ mod tests {
     }
 
     #[test]
-    fn silent_work_on_files_is_no_stall() {
+    fn silent_work_counts_as_advancing() {
         let folder = tempfile::tempdir().unwrap();
         let limit = Duration::from_millis(1000);
         let run = |limit, script: &str| {

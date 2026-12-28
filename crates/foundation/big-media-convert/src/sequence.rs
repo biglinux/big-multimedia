@@ -49,12 +49,9 @@ impl Sequence {
     }
 }
 
-/// Give `command` as its next input the file of ours at `path`, or the files that
-/// a list of ours there names.
-///
-/// FFmpeg finds the files of a list from its path as from a URL, where a folder
-/// with `?` or `#` in its name would end early. So the command runs in the folder
-/// of the list and has the name alone.
+/// Give `command` our file at `path` as its next input, or the files our list there
+/// names. FFmpeg reads the path of a list as a URL, which `?` and `#` would end, so
+/// the command runs in the folder of the list and has its name alone.
 pub(crate) fn open_own(command: &mut Command, path: &Path) {
     let list = path.extension().filter(|kind| *kind == "ffconcat");
     if let (Some(_), Some(folder), Some(name)) = (list, path.parent(), path.file_name()) {

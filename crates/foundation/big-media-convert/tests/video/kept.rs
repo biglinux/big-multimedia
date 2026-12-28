@@ -129,7 +129,7 @@ fn sound_is_copied_with_its_picture() {
 
 /// FFmpeg finds the files of a list from its path as from a URL.
 #[test]
-fn a_folder_named_like_a_url_serves() {
+fn url_like_folder_name_serves() {
     let folder = tempfile::tempdir().unwrap();
     let folder = folder.path().join("what? #1");
     std::fs::create_dir(&folder).unwrap();

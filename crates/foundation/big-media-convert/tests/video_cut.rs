@@ -462,7 +462,7 @@ fn nothing_is_left_when_it_is_cancelled_or_the_source_changes() {
 
 /// FFmpeg finds the files of a list from its path as from a URL.
 #[test]
-fn parts_are_joined_in_a_folder_named_like_a_url() {
+fn parts_joined_in_url_like_folder() {
     let folder = tempfile::tempdir().unwrap();
     let folder = folder.path().join("what? #1");
     std::fs::create_dir(&folder).unwrap();

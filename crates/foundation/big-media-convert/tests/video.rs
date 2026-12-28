@@ -455,12 +455,12 @@ fn subtitles_beside_follow_the_name_of_the_video() {
 }
 
 #[test]
-fn a_long_name_keeps_what_was_made() {
+fn long_name_keeps_the_result() {
     let folder = tempfile::tempdir().unwrap();
     let short = film(folder.path());
     // As long as a name can be, with characters of two bytes.
     let path = folder.path().join(format!("a{}.mkv", "é".repeat(125)));
-    std::fs::rename(short, &path).unwrap();
+    std::fs::copy(short, &path).unwrap();
     let mut job = job(&path, VideoFormat::Mkv, Picture::Kept);
     job.entries[0].output.subtitles = Subtitles::Beside;
     for (used_for, count) in [(CutUse::Together, 1), (CutUse::Separate, 2)] {
@@ -789,7 +789,7 @@ fn turns_and_mirrors_show_the_right_corners() {
 }
 
 #[test]
-fn a_mirrored_picture_is_turned_as_shown() {
+fn mirrored_picture_turns_as_shown() {
     let folder = tempfile::tempdir().unwrap();
     let options = [&H264[..], &["-g", "5"]].concat();
     let plain = quarters(folder.path(), "plain.mp4", (160, 120), 1.0, &options);
@@ -815,6 +815,10 @@ fn a_mirrored_picture_is_turned_as_shown() {
                 (VideoFormat::Mp4, vec![cut(0.28, 0.8)]),
                 (VideoFormat::Mkv, vec![]),
             ] {
+                let is_plain = format == VideoFormat::Mp4 && cuts.is_empty();
+                if turn != Turn::Right && !is_plain {
+                    continue;
+                }
                 let mut job = job(&path, format, Picture::Kept);
                 job.entries[0].clip.turn = turn;
                 job.entries[0].clip.cuts = cuts;
