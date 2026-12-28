@@ -647,6 +647,7 @@ impl Editor {
         self.film = Film::of(&request.video, self.ids.by_ref());
         self.starting = None;
         self.show_start(false);
+        self.side.scroll_to_top();
         self.start = Start::File(request.position);
         self.request = Some(request);
         self.load_clip();

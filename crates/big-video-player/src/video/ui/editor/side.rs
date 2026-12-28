@@ -375,6 +375,14 @@ impl Side {
         self.shows(MUSIC)
     }
 
+    /// Bring the first tools back in sight for another video.
+    pub(super) fn scroll_to_top(&self) {
+        let list = self.tools.ancestor(gtk::ScrolledWindow::static_type());
+        if let Some(list) = list.and_downcast::<gtk::ScrolledWindow>() {
+            list.vadjustment().set_value(0.0);
+        }
+    }
+
     pub(super) fn show_music(&self, is_shown: bool) {
         self.set_shown(MUSIC, is_shown);
     }
