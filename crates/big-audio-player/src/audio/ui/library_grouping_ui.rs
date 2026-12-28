@@ -17,6 +17,7 @@ use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
 use crate::i18n::i18n;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
+use super::pick_music_folder;
 
 fn grouping_preset_index(grouping: &LibraryGrouping) -> u32 {
     LibraryGrouping::presets()
@@ -182,16 +183,9 @@ fn build_add_folder_button(sender: &ComponentSender<LibraryPanel>) -> gtk::Butto
     add_folder_button.connect_clicked(move |button| {
         let parent = button.root().and_downcast::<gtk::Window>();
         let out = out.clone();
-        big_gtk_kit::file_dialog::present(
-            parent.as_ref(),
-            big_gtk_kit::file_dialog::FileRequest::select_folder().titled(i18n("Add music folder")),
-            move |answer| {
-                let Some(path) = big_gtk_kit::file_dialog::local_path(answer) else {
-                    return;
-                };
-                let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
-            },
-        );
+        pick_music_folder(parent.as_ref(), i18n("Add music folder"), move |path| {
+            let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
+        });
     });
     add_folder_button
 }

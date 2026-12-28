@@ -13,7 +13,9 @@ use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
 use crate::audio::ui::library_tree::{
     self, LibraryTreeHandle, LibraryTreeSelection, LibraryTreeSnapshot,
 };
-use crate::audio::ui::{library_dialogs, library_grouping_ui, library_io, library_tag_editor};
+use crate::audio::ui::{
+    library_dialogs, library_grouping_ui, library_io, library_tag_editor, pick_music_folder,
+};
 use crate::db::models::{Track, WatchFolder};
 use crate::i18n::i18n;
 use crate::library::tags::TagField;
@@ -194,16 +196,9 @@ impl Component for LibraryPanel {
             choose_folder.connect_clicked(move |button| {
                 let parent = button.root().and_downcast::<gtk::Window>();
                 let out = out.clone();
-                big_gtk_kit::file_dialog::present(
-                    parent.as_ref(),
-                    big_gtk_kit::file_dialog::FileRequest::select_folder()
-                        .titled(i18n("Select Music Folder")),
-                    move |answer| {
-                        if let Some(path) = big_gtk_kit::file_dialog::local_path(answer) {
-                            let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
-                        }
-                    },
-                );
+                pick_music_folder(parent.as_ref(), i18n("Select Music Folder"), move |path| {
+                    let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
+                });
             });
         }
         let empty = adw::StatusPage::builder()

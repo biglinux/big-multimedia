@@ -12,6 +12,7 @@ use relm4::ComponentSender;
 
 use crate::i18n::{i18n, ni18n};
 
+use super::pick_music_folder;
 use super::playlist_panel::{FoundMusic, PlaylistPanel, PlaylistPanelOutput};
 use big_player_ui::radio_panel::RADIO_ICON;
 
@@ -324,15 +325,9 @@ fn build_welcome(
             }
             let parent = button.root().and_downcast::<gtk::Window>();
             let out = out.clone();
-            file_dialog::present(
-                parent.as_ref(),
-                FileRequest::select_folder().titled(i18n("Select Music Folder")),
-                move |answer| {
-                    if let Some(path) = file_dialog::local_path(answer) {
-                        let _ = out.output(PlaylistPanelOutput::AddMusicFolder(path));
-                    }
-                },
-            );
+            pick_music_folder(parent.as_ref(), i18n("Select Music Folder"), move |path| {
+                let _ = out.output(PlaylistPanelOutput::AddMusicFolder(path));
+            });
         });
     }
 

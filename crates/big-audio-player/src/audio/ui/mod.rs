@@ -39,8 +39,25 @@ mod unavailable_dialog;
 /// Import progress and cooperative cancellation without blocking GTK.
 mod scan_progress;
 
+use std::path::PathBuf;
+
 use crate::i18n::ni18n;
+use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_components::time::duration_hm;
+
+/// Ask for a folder and hand its path on; a canceled dialog does nothing.
+fn pick_music_folder(
+    parent: Option<&gtk::Window>,
+    title: String,
+    on_path: impl FnOnce(PathBuf) + 'static,
+) {
+    let request = FileRequest::select_folder().titled(title);
+    file_dialog::present(parent, request, |answer| {
+        if let Some(path) = file_dialog::local_path(answer) {
+            on_path(path);
+        }
+    });
+}
 
 /// "3 tracks" in the locale's plural form for `count`.
 fn track_count_text(count: u64) -> String {

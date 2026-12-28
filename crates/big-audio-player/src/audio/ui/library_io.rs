@@ -16,7 +16,6 @@ use adw::prelude::*;
 use big_relm4_components::feedback::announce::announce_from_window;
 use gtk::glib;
 
-use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
@@ -27,6 +26,7 @@ use crate::db::models::WatchFolder;
 use crate::i18n::i18n;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
+use super::pick_music_folder;
 
 const MUSIC_FOLDERS_DIALOG_WIDTH: i32 = 600;
 const MUSIC_FOLDERS_DIALOG_HEIGHT: i32 = 560;
@@ -297,19 +297,12 @@ fn build_folder_buttons(
         };
         let out = out_add.clone();
         let button = button.downgrade();
-        file_dialog::present(
-            Some(window.upcast_ref::<gtk::Window>()),
-            FileRequest::select_folder().titled(i18n("Select Music Folder")),
-            move |answer| {
-                let Some(path) = file_dialog::local_path(answer) else {
-                    return;
-                };
-                if let Some(button) = button.upgrade() {
-                    close_enclosing_dialog(&button);
-                }
-                let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
-            },
-        );
+        pick_music_folder(Some(&window), i18n("Select Music Folder"), move |path| {
+            if let Some(button) = button.upgrade() {
+                close_enclosing_dialog(&button);
+            }
+            let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
+        });
     });
     buttons.append(&add_folder_button);
 
