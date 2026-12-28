@@ -387,15 +387,14 @@ impl Editor {
     pub(super) fn show_on_top(&mut self) {
         let second = self.second_of_file();
         let is_cropping = self.side.crop_pane().is_some();
-        let marks = &self.marking.marks;
-        for path in marks.on_top().iter().filter_map(|one| one.kind.file()) {
+        let on_top = &self.marking.marks.changes().on_top;
+        for path in on_top.iter().filter_map(|one| one.kind.file()) {
             self.stills.ask(path, &self.input);
         }
         self.ready_on_top();
-        let marks = &self.marking.marks;
+        let on_top = &self.marking.marks.changes().on_top;
         let is_now = |one: &OnTop| (one.shown.start..one.shown.stop).contains(&second);
-        let boxes = marks
-            .on_top()
+        let boxes = on_top
             .iter()
             .enumerate()
             .filter(|(_, one)| is_now(one) && self.is_loaded && !is_cropping)
@@ -425,7 +424,7 @@ impl Editor {
 
     /// Show the choices of the one at `place`.
     pub(super) fn show_on_top_pane(&self, place: usize) {
-        let Some(one) = self.marking.marks.on_top().get(place) else {
+        let Some(one) = self.marking.marks.changes().on_top.get(place) else {
             return;
         };
         let (problem, size) = match one.kind.file() {
@@ -514,7 +513,7 @@ impl Editor {
                 }
             }),
             OnTopAct::PlayFrom(second) => {
-                let one = chosen.and_then(|place| self.marking.marks.on_top().get(place));
+                let one = chosen.and_then(|place| self.marking.marks.changes().on_top.get(place));
                 let still = one.and_then(|one| self.stills.still(one.kind.file()?));
                 let lasts = still.and_then(|still| still.seconds);
                 let last = lasts.map_or(f64::MAX, |lasts| (lasts - LEAST_SECONDS).max(0.0));
@@ -596,7 +595,7 @@ impl Editor {
     fn add_mark(&mut self) {
         let stage = self.stage();
         let (width, height) = (NEW_MARK / stage.max(1.0), NEW_MARK * stage.min(1.0));
-        let beside = BESIDE * (self.marking.marks.on_top().len() % 5) as f64;
+        let beside = BESIDE * (self.marking.marks.changes().on_top.len() % 5) as f64;
         // It points at the middle.
         let place = [0.5 - width + beside, 0.5 - height + beside, width, height];
         let mark = Mark {
@@ -613,7 +612,7 @@ impl Editor {
             place,
         };
         let marks = &mut self.marking.marks;
-        let last = marks.on_top().len();
+        let last = marks.changes().on_top.len();
         marks.edit(None, |edits| edits.on_top.push(one));
         self.choose_laid(Laid::OnTop(last));
         self.show_edits();
@@ -622,7 +621,7 @@ impl Editor {
 
     fn size_file(&mut self, size: Size) {
         let chosen = self.chosen_on_top();
-        let one = chosen.and_then(|place| self.marking.marks.on_top().get(place));
+        let one = chosen.and_then(|place| self.marking.marks.changes().on_top.get(place));
         let Some(path) = one.and_then(|one| one.kind.file()) else {
             return;
         };

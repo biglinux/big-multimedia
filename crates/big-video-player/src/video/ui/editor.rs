@@ -764,8 +764,8 @@ impl Editor {
         let Some(source) = self.film.open().source.as_ref() else {
             return false;
         };
-        let left_out = self.marking.marks.edits().left_out;
-        let track = source.first_sound(&left_out);
+        let left_out = &self.marking.marks.changes().left_out;
+        let track = source.first_sound(left_out);
         let stream = track.map_or(-1, |track| i64::from(track.stream));
         if self.heard_track == Some(stream) {
             return false;
@@ -994,7 +994,7 @@ impl Editor {
                 return;
             }
             Input::ChooseEqualizer => {
-                let gains = marks.edits().equalizer.unwrap_or_default();
+                let gains = marks.changes().equalizer.unwrap_or_default();
                 self.choose_equalizer(gains);
                 return;
             }

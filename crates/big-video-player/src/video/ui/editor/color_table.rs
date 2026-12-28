@@ -101,7 +101,7 @@ impl Editor {
         let mut request = FileRequest::open_file()
             .titled(i18n("Choose the Color File"))
             .offering_suffixes(i18n("Color Files"), &SUFFIXES);
-        if let Some(table) = self.marking.marks.edits().look.table {
+        if let Some(table) = &self.marking.marks.changes().look.table {
             request = request.selecting(table);
         } else if let Some(downloads) = user_dir(UserDir::Downloads) {
             request = request.starting_in(downloads);

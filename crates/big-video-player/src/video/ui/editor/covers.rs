@@ -211,13 +211,12 @@ impl Editor {
     /// Show the boxes whose time it is, and hide what is under all of them but
     /// the one that is held.
     pub(super) fn show_covers(&mut self) {
-        let marks = &self.marking.marks;
-        let covers = marks.covers();
+        let edits = self.marking.marks.changes();
+        let covers = &edits.covers;
         let chosen = self.chosen_cover();
         let second = self.second_of_cover();
-        let edits = (!covers.is_empty() && self.is_loaded).then(|| marks.edits());
-        let seen = edits.and_then(|edits| Some((self.picture.seen(&edits)?, edits.crop)));
-        let Some((seen, crop)) = seen else {
+        let is_shown = !covers.is_empty() && self.is_loaded;
+        let Some(seen) = self.picture.seen(edits).filter(|_| is_shown) else {
             self.parts.covers.show(Vec::new(), None);
             if let Some(mpv) = self.mpv().filter(|_| covers.is_empty()) {
                 self.picture.hide(Vec::new(), &mpv);
@@ -228,7 +227,7 @@ impl Editor {
         let is_now = |cover: &Cover| (cover.shown.start..cover.shown.stop).contains(&now);
         let part_of = |cover: &Cover| {
             let (left, top) = cover.at(second);
-            seen.part([left, top, cover.width, cover.height], crop)
+            seen.part([left, top, cover.width, cover.height], edits.crop)
         };
         if let Some(cover) = chosen.and_then(|place| covers.get(place)) {
             let is_near = |place: &Place| (place.second - second).abs() <= SAME;
@@ -320,7 +319,7 @@ impl Editor {
             CoverAct::Side(side, share) => self.set_side(side, share),
             CoverAct::GoToPlace { is_next } => {
                 let second = self.second_of_cover();
-                let cover = chosen.and_then(|place| self.marking.marks.covers().get(place));
+                let cover = chosen.and_then(|place| self.marking.marks.changes().covers.get(place));
                 if let Some(second) = cover.and_then(|cover| neighbor(cover, second, is_next)) {
                     self.go_to_in_file(second);
                 }
@@ -354,8 +353,8 @@ impl Editor {
 
     /// `part` of the picture in sight, in that of its file.
     fn in_file(&self, part: Part) -> Option<Part> {
-        let edits = self.marking.marks.edits();
-        let seen = self.picture.seen(&edits)?;
+        let edits = self.marking.marks.changes();
+        let seen = self.picture.seen(edits)?;
         Some(seen.part_of_file(part, edits.crop))
     }
 
@@ -381,10 +380,10 @@ impl Editor {
 
     fn set_side(&mut self, side: usize, share: f64) {
         let second = self.second_of_cover();
-        let edits = self.marking.marks.edits();
+        let edits = self.marking.marks.changes();
         let place = self.chosen_cover();
         let cover = place.and_then(|place| edits.covers.get(place));
-        let (Some(place), Some(cover), Some(seen)) = (place, cover, self.picture.seen(&edits))
+        let (Some(place), Some(cover), Some(seen)) = (place, cover, self.picture.seen(edits))
         else {
             return;
         };
@@ -408,7 +407,7 @@ impl Editor {
     fn add_cover(&mut self) {
         // What it hides may be there for long.
         let shown = self.lasting(f64::INFINITY);
-        let place = self.marking.marks.covers().len();
+        let place = self.marking.marks.changes().covers.len();
         let [left, top, width, height] = FIRST;
         let beside = BESIDE * (place % 5) as f64;
         let Some(part) = self.in_file([left + beside, top + beside, width, height]) else {

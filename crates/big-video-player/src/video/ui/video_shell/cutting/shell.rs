@@ -8,6 +8,7 @@ use std::sync::atomic::AtomicI64;
 use adw::prelude::*;
 use big_media_convert::{Cancel, Cut, Error, VideoCut};
 use big_relm4_components::task::spawn_blocking_result;
+use big_video_converter::Edits;
 use relm4::{ComponentController, ComponentSender};
 
 use super::super::VideoShell;
@@ -252,11 +253,7 @@ impl VideoShell {
         });
         Some(SaveRequest {
             path,
-            kept: marks
-                .kept()
-                .into_iter()
-                .map(|(start, stop)| Cut { start, stop })
-                .collect(),
+            kept: marks.edits().cuts,
             mode: marks.mode(),
             seconds: outcome.seconds(),
             words: outcome_words(marks.mode(), marks.parts().list().len()),
@@ -282,12 +279,10 @@ impl VideoShell {
             self.notify(&i18n("The video changed before saving; nothing was sent"));
             return;
         }
-        let ranges: Vec<(f64, f64)> = request
-            .kept
-            .iter()
-            .map(|part| (part.start, part.stop))
-            .collect();
-        self.open_in_converter(&ranges, edits_for(changes, self.source_frame()));
+        self.open_in_converter(Edits {
+            cuts: request.kept,
+            ..edits_for(changes, self.source_frame())
+        });
         self.leave_cut();
     }
 

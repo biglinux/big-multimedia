@@ -213,7 +213,7 @@ impl TitlePane {
 impl Editor {
     /// Show the titles whose time it is.
     pub(super) fn show_titles(&self) {
-        let titles = self.marking.marks.titles();
+        let titles = &self.marking.marks.changes().titles;
         let second = self.second_of_file();
         let is_cropping = self.side.crop_pane().is_some();
         let places: Vec<_> = titles
@@ -272,7 +272,11 @@ impl Editor {
         let is_free = |down: &f64| {
             let together =
                 |other: &Title| other.shown.start < shown.stop && shown.start < other.shown.stop;
-            let mut others = marks.titles().iter().filter(|other| together(other));
+            let mut others = marks
+                .changes()
+                .titles
+                .iter()
+                .filter(|other| together(other));
             !others.any(|other| other.center.1 == *down)
         };
         let down = [0.5, 1.0, 0.0].into_iter().find(is_free).unwrap_or(0.5);
@@ -285,7 +289,7 @@ impl Editor {
             color: [255; 3],
             has_band: false,
         };
-        let place = marks.titles().len();
+        let place = marks.changes().titles.len();
         marks.edit(None, |edits| edits.titles.push(title));
         self.choose_laid(Laid::Title(place));
         self.show_edits();

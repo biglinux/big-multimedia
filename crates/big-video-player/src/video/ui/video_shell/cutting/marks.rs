@@ -1,9 +1,9 @@
 //! The parts marked for the new video, whether they stay or leave, the other
 //! changes to it, and every step back from them. No GTK.
 
-use big_media_convert::{Cover, Cut, between};
+use big_media_convert::{Cut, between};
 use big_player_ui::cut_list::Cut as Part;
-use big_video_converter::{Edits, OnTop, Title};
+use big_video_converter::Edits;
 
 use super::parts::{Edge, MIN_PART, Parts, PartsMode, kept_ranges};
 
@@ -95,16 +95,9 @@ impl Marks {
         }
     }
 
-    pub(in crate::video::ui) fn titles(&self) -> &[Title] {
-        &self.now.edits.titles
-    }
-
-    pub(in crate::video::ui) fn covers(&self) -> &[Cover] {
-        &self.now.edits.covers
-    }
-
-    pub(in crate::video::ui) fn on_top(&self) -> &[OnTop] {
-        &self.now.edits.on_top
+    /// The changes that are no marks.
+    pub(in crate::video::ui) fn changes(&self) -> &Edits {
+        &self.now.edits
     }
 
     /// Change what is no mark. `level` names the one thing moved, so that
