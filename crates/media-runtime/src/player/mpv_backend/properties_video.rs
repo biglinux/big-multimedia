@@ -186,6 +186,19 @@ impl MpvBackend {
         self.with_mpv(|m| m.get_property::<f64>("panscan").unwrap_or(0.0))
     }
 
+    /// Whether nothing is cut off the picture on the screen, whatever
+    /// [`Self::set_video_crop`] asked for.
+    pub fn shows_all(&self) -> bool {
+        self.with_mpv(|m| {
+            let param = |key: &str| m.get_property::<i64>(&format!("video-out-params/{key}"));
+            matches!(
+                (param("w"), param("h"), param("crop-w"), param("crop-h")),
+                (Ok(width), Ok(height), Ok(shown_width), Ok(shown_height))
+                    if (width, height) == (shown_width, shown_height)
+            )
+        })
+    }
+
     pub fn video_crop(&self) -> String {
         self.get_property_string("video-crop")
     }

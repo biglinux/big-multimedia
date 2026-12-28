@@ -670,6 +670,9 @@ impl Editor {
                 self.follow_position(position, &mpv);
             }
             PlayerEvent::Seeked(position) if self.is_loaded => {
+                if self.picture.misses_crop(&mpv) {
+                    mpv.seek_absolute(position);
+                }
                 self.marking.seek_landed();
                 self.follow_position(position, &mpv);
                 if self.beside.is_some() {
@@ -1706,6 +1709,57 @@ mod tests {
             PauseStage::Found(_)
         ));
         drop(model);
+        over.cancel();
+        wait("end", || !window.widget().is_realized());
+    }
+
+    /// Phones store the picture lying and tell how to turn it.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn a_kept_crop_shows_in_a_turned_file() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [flat, path] = ["flat.mp4", "phone.mp4"].map(|name| folder.path().join(name));
+        for (options, input, output) in [
+            (&["-f", "lavfi"][..], "testsrc2=s=640x360:d=2", &flat),
+            (&["-display_rotation", "90"], flat.to_str().unwrap(), &path),
+        ] {
+            let made = Command::new("ffmpeg")
+                .args(["-v", "error", "-nostdin"])
+                .args(options)
+                .args(["-i", input])
+                .args(if options[0] == "-f" {
+                    &["-c:v", "libx264"]
+                } else {
+                    &["-c", "copy"]
+                })
+                .arg(output)
+                .status()
+                .expect("ffmpeg");
+            assert!(made.success());
+        }
+        let window = launch();
+        let crop = Crop {
+            left: 60,
+            top: 100,
+            width: 200,
+            height: 300,
+        };
+        let video = Edited {
+            path,
+            edits: Edits {
+                crop: Some(crop),
+                ..Edits::NONE
+            },
+            joined: None,
+            music: None,
+            sources: Vec::new(),
+        };
+        let (_, over) = change(&window, video);
+        let mpv = window.model().mpv().expect("mpv");
+        wait("the crop", || {
+            mpv.video_display_size()
+                .is_some_and(|(width, height)| (width / height - 2.0 / 3.0).abs() < 0.01)
+        });
         over.cancel();
         wait("end", || !window.widget().is_realized());
     }

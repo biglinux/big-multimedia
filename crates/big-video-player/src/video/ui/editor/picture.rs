@@ -39,6 +39,8 @@ pub(super) struct Picture {
     pub(super) transform: VideoTransformState,
     frame: Option<Frame>,
     pixel_aspect: f64,
+    /// No seek has ended since the size of the picture is known.
+    is_first: bool,
     /// What mpv was asked to show last.
     shown: Edits,
     /// What it was asked to hide last.
@@ -63,6 +65,7 @@ impl Picture {
             transform: VideoTransformState::default(),
             frame: None,
             pixel_aspect: 1.0,
+            is_first: false,
             shown: Edits::NONE,
             hidden: Vec::new(),
             told: (Look::NONE, Brightness::AsWritten),
@@ -85,8 +88,16 @@ impl Picture {
             return false;
         }
         self.frame = mpv.source_frame();
+        self.is_first = self.frame.is_some();
         self.pixel_aspect = mpv.pixel_aspect();
         self.frame.is_some()
+    }
+
+    /// Whether mpv, at the end of the first seek, shows all of the picture though
+    /// it was asked for a part. It does when asked while it opens the file, and
+    /// obeys at the next seek.
+    pub(super) fn misses_crop(&mut self, mpv: &MpvBackend) -> bool {
+        std::mem::take(&mut self.is_first) && self.shown.crop.is_some() && mpv.shows_all()
     }
 
     /// The whole picture turned and mirrored as `edits` say, once its size is
