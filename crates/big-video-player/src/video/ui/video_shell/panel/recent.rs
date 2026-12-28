@@ -11,7 +11,7 @@ use big_relm4_components::task::spawn_blocking_result;
 /// opens one. Pictures and lengths come off the main loop. The search above
 /// them filters as it is typed, over every file the store keeps (50); with
 /// nothing typed the most recent twelve show.
-pub(super) fn recent_page(columns: usize, sender: &ComponentSender<VideoShell>) -> gtk::Widget {
+pub(super) fn recent_page(sender: &ComponentSender<VideoShell>) -> gtk::Widget {
     let page = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(10)
@@ -28,7 +28,7 @@ pub(super) fn recent_page(columns: usize, sender: &ComponentSender<VideoShell>) 
         },
         move |entries| {
             if let Some(page) = weak_page.upgrade() {
-                fill_recent_page(&page, entries, columns, &sender);
+                fill_recent_page(&page, entries, &sender);
             }
         },
     );
@@ -38,12 +38,7 @@ pub(super) fn recent_page(columns: usize, sender: &ComponentSender<VideoShell>) 
 /// Enough to find the recent one without a list to scroll through.
 const SHOWN: usize = 12;
 
-fn fill_recent_page(
-    page: &gtk::Box,
-    paths: Vec<String>,
-    columns: usize,
-    sender: &ComponentSender<VideoShell>,
-) {
+fn fill_recent_page(page: &gtk::Box, paths: Vec<String>, sender: &ComponentSender<VideoShell>) {
     if paths.is_empty() {
         show_no_recent(page);
         return;
@@ -51,8 +46,8 @@ fn fill_recent_page(
     let grid = gtk::FlowBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .homogeneous(true)
-        .min_children_per_line(u32::try_from(columns.max(2)).unwrap_or(2))
-        .max_children_per_line(u32::try_from(columns.max(2)).unwrap_or(2))
+        .min_children_per_line(2)
+        .max_children_per_line(2)
         .column_spacing(8)
         .row_spacing(8)
         .build();

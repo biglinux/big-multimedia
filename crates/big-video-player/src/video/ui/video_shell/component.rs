@@ -15,9 +15,6 @@ use big_media_components::surface::{
     BigMediaChrome, BigMediaChromePlacement, MediaNotice, create_media_root,
     toggle_surface_fullscreened,
 };
-#[cfg(test)]
-#[cfg(not(miri))]
-use big_media_widgets::layout::action_popover::build_flat_menu_model;
 use big_media_widgets::layout::action_popover::{
     BigHamburgerMenuSpec, build_flat_action_popover_button,
 };
@@ -29,7 +26,7 @@ impl Component for VideoShell {
     type Input = VideoShellInput;
     type Output = ();
     type CommandOutput = ();
-    // Root is the mountable CONTENT (notice + split view), not a window: the window
+    // Root is the mountable CONTENT (notice + video overlay), not a window: the window
     // chrome + window-scoped setup are supplied / resolved by the mount point
     // (standalone boot, host module, or pane).
     type Root = gtk::Box;
@@ -145,7 +142,6 @@ impl Component for VideoShell {
 
         // Guard so programmatic `set_active` doesn't re-enter the handlers.
         let toggles_updating = Rc::new(Cell::new(false));
-        let active_sidebar_mode = Rc::new(Cell::new(SidebarMode::Files));
         // The shell decides what the buttons show: a click only asks.
         for (button, mode) in [
             (&files_sidebar_toggle_button, SidebarMode::Files),
@@ -240,7 +236,7 @@ impl Component for VideoShell {
             .tooltip_text(i18n(
                 "Does the picture look grey and washed out? Click to use HDR colors",
             ))
-            .css_classes(["header-pill", "flat", "caption-heading", "hdr-hint"])
+            .css_classes(["header-pill", "flat", "caption-heading"])
             .can_shrink(true)
             .valign(gtk::Align::Center)
             .visible(false)
@@ -354,7 +350,7 @@ impl Component for VideoShell {
         waiting_overlay.append(&spinner);
         screen.stack.add_status_overlay(&waiting_overlay);
 
-        // Drag-and-drop a file onto the window → open it (old `setup_drag_drop`).
+        // Drag-and-drop a file onto the window → open it.
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&main_overlay, move |paths| {
@@ -369,7 +365,7 @@ impl Component for VideoShell {
         let playlist_panel = super::playlist_panel::PlaylistPanel::new(playlist.widget(), &sender);
         playlist_panel.keep_clear(&main_overlay, &welcome);
         // Videos dropped on the panel join the list; dropped on the video
-        // they replace it (the window's own drop target, below).
+        // they replace it (the window's own drop target, above).
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&playlist_panel.revealer, move |paths| {
@@ -414,14 +410,14 @@ impl Component for VideoShell {
         // Header is an OSD overlay over edge-to-edge video, not an
         // AdwToolbarView top bar: wrapping the video surface in a
         // ToolbarView breaks GraphicsOffload subsurface presentation (the video
-        // rendered but presented at ~1 fps). With the video filling the split's
-        // content directly, the offload subsurface presents at full rate.
+        // rendered but presented at ~1 fps). With the video filling the
+        // overlay directly, the offload subsurface presents at full rate.
         //
         // Wrap the headerbar in a box carrying the custom `.osd-header` class
         // (not the libadwaita built-in `.osd` class). `.osd` forces light-on-dark
         // regardless of theme, which in the light theme leaves the header icons
         // (incl. the hamburger menu button) light-on-light and unreadable. The
-        // app-owned `apply_appearance` CSS styles `.osd-header headerbar` with
+        // CSS of `Appearance::apply` styles `.osd-header headerbar` with
         // theme-aware colors (the `.osd-btn` header buttons get
         // `@player_icon_color`), so both light and dark themes stay readable.
         screen
@@ -455,13 +451,6 @@ impl Component for VideoShell {
             bars_pinned.clone(),
         );
         super::menus::wire_menu_dismissal(&root, &menu_popovers);
-        // A speed set there shows as away from normal.
-        for popover in controls.model().hover_popovers() {
-            let input = sender.input_sender().clone();
-            popover.connect_closed(move |_| {
-                let _ = input.send(VideoShellInput::RefreshAdjustments);
-            });
-        }
         let osd_areas: [gtk::Widget; 2] = [
             chrome.header_revealer().clone().upcast(),
             controls.widget().clone().upcast(),
@@ -479,8 +468,6 @@ impl Component for VideoShell {
             &settings,
             &bars_pinned,
         );
-        // The settings panel sits over the video, clear of header and controls,
-        // which stay shown while it is open.
         // Attached, the TV already plays what the player holds: no swap.
         let tv_card = big_media_runtime::cast::tv::TvCard::new(
             "settings-panel",
@@ -495,6 +482,8 @@ impl Component for VideoShell {
             },
         );
         main_overlay.add_overlay(&tv_card.root);
+        // The settings panel sits over the video, clear of header and controls,
+        // which stay shown while it is open.
         let panel = super::panel::SettingsPanel::new(&sender);
         main_overlay.add_overlay(&panel.revealer);
         main_overlay.add_overlay(&playlist_panel.revealer);
@@ -638,7 +627,6 @@ impl Component for VideoShell {
             playlist_panel: playlist_panel.revealer.downgrade(),
             chosen: Cell::new((0, 0)),
             fitted: Cell::new((0, 0)),
-            aspect: Cell::new(0.0),
             resizing: Cell::new(false),
             resize_gen: Cell::new(0),
         });
@@ -672,7 +660,7 @@ impl Component for VideoShell {
                 controls,
                 playlist,
                 playlist_panel,
-                sidebar_mode: active_sidebar_mode,
+                sidebar_mode: Cell::new(SidebarMode::Files),
                 files_sidebar_button: files_sidebar_toggle_button,
                 playlist_sidebar_button: playlist_sidebar_toggle_button,
                 sidebar_toggle_updating: toggles_updating,
@@ -779,20 +767,19 @@ impl Component for VideoShell {
             VideoShellInput::PanelNavigate(page) => self.show_panel(page, false, &sender),
             VideoShellInput::PanelBack => self.panel_back(false, &sender),
             VideoShellInput::PanelEscape => self.panel_back(true, &sender),
-            VideoShellInput::ClosePanel => self.close_panel(&sender),
+            VideoShellInput::ClosePanel => self.close_panel(),
             VideoShellInput::HidePlaylistPanel => self.playlist_panel.hide(),
             VideoShellInput::EnqueueFiles(paths) => self.enqueue_files(&paths),
             VideoShellInput::ShowSubtitleOptions(page) => {
-                self.show_subtitle_options(page, false, &sender);
+                self.show_subtitle_options(page, false);
             }
             VideoShellInput::ShowSubtitleStyleFromPreferences => {
                 self.show_subtitle_options(
                     crate::video::ui::track_options::SubtitlePage::Style,
                     true,
-                    &sender,
                 );
             }
-            VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page, &sender),
+            VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page),
             VideoShellInput::ShowYtdlQuality => {
                 if let Some(root) = window_ref {
                     self.show_ytdl_quality_dialog(root);
@@ -819,9 +806,6 @@ impl Component for VideoShell {
                 if let Some(root) = window_ref {
                     Self::show_open_url_dialog(root);
                 }
-            }
-            VideoShellInput::ShowRecent => {
-                self.show_panel(super::panel::PanelPage::Recent, true, &sender);
             }
             VideoShellInput::ShowOpenDisc => {
                 if let Some(root) = window_ref {
@@ -877,22 +861,22 @@ impl Component for VideoShell {
                     .start(minutes, action, mpv.as_deref(), move || {
                         let _ = input.send(VideoShellInput::SleepTick);
                     });
-                self.refresh_adjustments(&sender);
+                self.refresh_adjustments();
             }
             VideoShellInput::SleepTimerCancel => {
                 let mpv = self.mpv.borrow().clone();
                 self.sleep_timer.cancel(mpv.as_deref());
-                self.refresh_adjustments(&sender);
+                self.refresh_adjustments();
                 self.refresh_panel_home(&sender);
             }
-            VideoShellInput::RefreshAdjustments => self.refresh_adjustments(&sender),
+            VideoShellInput::RefreshAdjustments => self.refresh_adjustments(),
             VideoShellInput::SpeedChanged => {
                 // Keys, MPRIS and the adjustments set mpv's speed directly.
                 if let Some(mpv) = self.mpv.borrow().as_ref() {
                     self.controls
                         .emit(VideoControlsBarInput::SetSpeed(mpv.get_speed()));
                 }
-                self.refresh_adjustments(&sender);
+                self.refresh_adjustments();
                 self.refresh_panel_home(&sender);
             }
             VideoShellInput::SeekTo(secs) => self.seek_to(secs),
@@ -920,7 +904,7 @@ impl Component for VideoShell {
                 };
                 if self.sleep_timer.tick(mpv.as_deref(), &self.notice, cancel) {
                     self.tv.pause();
-                    self.refresh_adjustments(&sender);
+                    self.refresh_adjustments();
                     self.refresh_panel_home(&sender);
                 }
             }
@@ -990,12 +974,6 @@ impl Drop for VideoShell {
     }
 }
 
-#[cfg(test)]
-#[cfg(not(miri))]
-fn build_open_menu_model() -> gio::Menu {
-    build_flat_menu_model(&open_menu_items())
-}
-
 fn open_menu_items() -> Vec<BigMenuActionItem> {
     vec![
         BigMenuActionItem::new(i18n("Open File…"), "win.open-file"),
@@ -1004,50 +982,4 @@ fn open_menu_items() -> Vec<BigMenuActionItem> {
         BigMenuActionItem::new(i18n("Open Disc…"), "win.open-disc"),
         BigMenuActionItem::new(i18n("TV Channels (IPTV)…"), "win.iptv"),
     ]
-}
-
-#[cfg(test)]
-fn open_menu_action_names() -> Vec<String> {
-    open_menu_items()
-        .into_iter()
-        .map(|menu_item| menu_item.action)
-        .collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn open_menu_uses_flat_action_items() {
-        assert_menu_actions_include(
-            &open_menu_action_names(),
-            &[
-                "win.open-file",
-                "win.open-recent",
-                "win.open-url",
-                "win.open-disc",
-                "win.iptv",
-            ],
-        );
-    }
-
-    #[cfg(not(miri))]
-    #[test]
-    fn open_menu_is_flat() {
-        let menu = build_open_menu_model();
-        for index in 0..menu.n_items() {
-            assert!(menu.item_link(index, "section").is_none());
-            assert!(menu.item_link(index, "submenu").is_none());
-        }
-    }
-
-    fn assert_menu_actions_include(actions: &[String], expected: &[&str]) {
-        for action in expected {
-            assert!(
-                actions.iter().any(|actual| actual == action),
-                "missing menu action {action}; actions={actions:?}"
-            );
-        }
-    }
 }

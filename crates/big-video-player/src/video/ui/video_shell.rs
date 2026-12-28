@@ -4,7 +4,7 @@
 //! plumbing: offload with GLArea fallback), and the OSD controls bar
 //! (`video_controls_bar`). Push-model: the controls emit intents → the shell
 //! drives mpv; mpv events flow back into the controls display. The playlist
-//! sidebar, IPTV browser, cast picker, and filter/info/shortcut dialogs hang
+//! sidebar, IPTV browser, TV card, and filter/info/shortcut dialogs hang
 //! off the same shell.
 
 use std::cell::{Cell, RefCell};
@@ -87,7 +87,7 @@ pub struct VideoShell {
     /// the OSD header is auto-hidden.
     playlist_panel: playlist_panel::PlaylistPanel,
     /// Last sidebar mode requested by a button, keyboard shortcut, or GAction.
-    sidebar_mode: Rc<Cell<SidebarMode>>,
+    sidebar_mode: Cell<SidebarMode>,
     /// Header Files toggle, mirrored when keyboard/GAction opens the sidebar.
     files_sidebar_button: gtk::ToggleButton,
     /// Header Playlist toggle, mirrored when keyboard/GAction opens the sidebar.
@@ -156,11 +156,11 @@ pub struct VideoShell {
     /// OSD palette and layout CSS, re-applied by the Appearance dialog.
     appearance: crate::video::ui::appearance::Appearance,
     /// Live transform state for values mpv does not expose back directly
-    /// (currently flip/crop), shared with cast snapshot construction.
+    /// (currently flip/crop).
     video_transform: media_adjust::VideoTransformState,
     /// OSD reveal/auto-hide state (shared with the motion controllers).
     osd: Rc<OsdState>,
-    /// Animated idle gradient behind the welcome screen (None-safe teardown).
+    /// Static background behind the welcome screen.
     idle_bg: Rc<IdleBackground>,
     /// Centered spinner, shown while an address opens or its data runs out.
     waiting_overlay: gtk::Box,

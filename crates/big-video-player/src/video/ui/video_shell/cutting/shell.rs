@@ -58,7 +58,7 @@ impl VideoShell {
                 self.open_files(&[path.to_string_lossy().into_owned()], sender);
             }
             CutAction::HandOver { changes } => self.hand_over(changes),
-            CutAction::Toggle if !self.cut.active.get() => self.enter_cut(sender),
+            CutAction::Toggle if !self.cut.active.get() => self.enter_cut(),
             _ if !self.cut.active.get() => {}
             CutAction::Toggle | CutAction::Leave => self.leave_cut(),
             CutAction::OpenEditor => {
@@ -120,7 +120,7 @@ impl VideoShell {
         }
     }
 
-    fn enter_cut(&mut self, sender: &ComponentSender<Self>) {
+    fn enter_cut(&mut self) {
         if self.current_local_input().is_none() {
             self.notify(&i18n("Open a video file on this computer to cut it"));
             return;
@@ -133,7 +133,7 @@ impl VideoShell {
             self.notify(&i18n("This video has no length to cut"));
             return;
         }
-        self.close_panel(sender);
+        self.close_panel();
         self.playlist_panel.hide();
         self.cut.active.set(true);
         self.bars_pinned.set(true);

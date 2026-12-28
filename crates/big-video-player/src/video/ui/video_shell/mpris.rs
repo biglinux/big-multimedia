@@ -54,7 +54,7 @@ pub(super) fn build_mpris_service(
     )
 }
 
-fn finite(value: f64) -> f64 {
+pub(super) fn finite(value: f64) -> f64 {
     if value.is_finite() {
         value.max(0.0)
     } else {

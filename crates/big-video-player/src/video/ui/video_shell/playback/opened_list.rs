@@ -61,9 +61,8 @@ impl OpenedList {
     }
 }
 
-/// Resolve an open request off the main thread. Pure + `Send` (captures only
-/// `String`s); the blocking folder scan / playlist parse run here. Returns
-/// `None` when nothing playable was found.
+/// Resolve an open request off the main thread: the blocking folder scan and
+/// playlist parse run here. Returns `None` when nothing playable was found.
 pub(super) fn resolve_open_files(paths: Vec<String>, sort: &(String, bool)) -> Option<OpenedList> {
     use big_media_runtime::media::playlist;
 
