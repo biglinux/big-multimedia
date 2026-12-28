@@ -3,6 +3,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::ffi::OsStr;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -119,6 +120,17 @@ impl Tiles {
         view.set_sections(true);
         view.set_toggle_selection(true);
         view.set_enable_rubberband(true);
+        // A dialog keeps the motion that `ItemPresenter::tooltip` waits for.
+        view.set_has_tooltip(true);
+        let tiles = Rc::downgrade(self);
+        view.connect_query_tooltip(move |view, x, y, is_keyboard, tooltip| {
+            let at = view.position_at(f64::from(x), f64::from(y));
+            let at = at.filter(|_| !is_keyboard);
+            let file = at.and_then(|at| tiles.upgrade()?.file(at));
+            let name = file.as_ref().and_then(|file| file.path.file_name());
+            tooltip.set_text(name.map(OsStr::to_string_lossy).as_deref());
+            name.is_some()
+        });
         let tiles = Rc::downgrade(self);
         view.connect_visible_range_changed(move |_, shown| {
             if let Some(tiles) = tiles.upgrade() {
@@ -255,11 +267,6 @@ impl ItemPresenter for Presenter {
                 glyph: Glyph::Icon("media-playback-start-symbolic".into()),
             });
         }
-    }
-
-    fn tooltip(&self, position: u32, _item: &glib::Object) -> Option<String> {
-        let file = self.0.file(position)?;
-        Some(file.path.file_name()?.to_string_lossy().into_owned())
     }
 
     fn section_title(&self, position: u32, _item: &glib::Object) -> Option<String> {
