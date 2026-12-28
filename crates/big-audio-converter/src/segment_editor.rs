@@ -53,6 +53,7 @@ struct Editor {
     list: gtk::Box,
     problem: gtk::Label,
     add: gtk::Button,
+    clear: gtk::Button,
 }
 
 /// What is edited: the sound `seconds` long, heard at `position`, and its
@@ -115,6 +116,7 @@ pub fn present(
     let clear = gtk::Button::builder()
         .label(i18n("Delete All"))
         .css_classes(["destructive-action"])
+        .sensitive(false)
         .build();
     let acting = gtk::Box::builder().spacing(8).margin_top(12).build();
     acting.append(&add);
@@ -134,6 +136,7 @@ pub fn present(
         list,
         problem,
         add,
+        clear,
     });
     for cut in edited.cuts {
         editor.append(*cut);
@@ -144,7 +147,8 @@ pub fn present(
         move |_| {
             if let (Some(editor), Some(position)) = (editor.upgrade(), position.upgrade()) {
                 position.update();
-                let start = position.value().min((editor.seconds - 1.0).max(0.0));
+                let start = editor.free_from(position.value());
+                let start = start.min((editor.seconds - 1.0).max(0.0));
                 editor.append(Cut {
                     start,
                     stop: (start + 1.0).min(editor.seconds),
@@ -155,13 +159,15 @@ pub fn present(
             }
         }
     });
-    clear.connect_clicked({
+    editor.clear.connect_clicked({
         let editor = Rc::downgrade(&editor);
         move |_| {
             if let Some(editor) = editor.upgrade() {
                 for fields in editor.parts.take() {
                     editor.list.remove(&fields.group);
                 }
+                editor.add.grab_focus();
+                editor.number();
             }
         }
     });
@@ -281,8 +287,24 @@ impl Editor {
         start.grab_focus();
     }
 
+    /// The first second from `position` on that is in no part, or `position`
+    /// where none is left.
+    fn free_from(&self, position: f64) -> f64 {
+        let parts = self.parts.borrow();
+        let mut free = position;
+        while let Some(taken) = parts
+            .iter()
+            .map(Fields::cut)
+            .find(|cut| cut.start <= free && free < cut.stop)
+        {
+            free = taken.stop;
+        }
+        if free < self.seconds { free } else { position }
+    }
+
     fn number(&self) {
         let parts = self.parts.borrow();
+        self.clear.set_sensitive(!parts.is_empty());
         for (fields, number) in parts.iter().zip(1..) {
             let title = i18n("Segment {number}").replace("{number}", &number.to_string());
             fields.group.set_title(&title);
@@ -348,12 +370,12 @@ mod tests {
             move |cuts| _ = applied.replace(Some(cuts))
         });
         let dialog = window.visible_dialog().expect("dialog");
-        let click = |name: &str| {
+        let click = |dialog: &adw::Dialog, name: &str| {
             let named = |button: &gtk::Button| {
                 button.label().as_deref() == Some(name)
                     || button.tooltip_text().as_deref() == Some(name)
             };
-            descendants(&dialog)
+            descendants(dialog)
                 .filter_map(|widget| widget.downcast::<gtk::Button>().ok())
                 .find(named)
                 .expect("button")
@@ -374,12 +396,28 @@ mod tests {
             shown,
             ["0:00.00", "0:01.00", "0:02.00", "0:04.00", "0:05.00"]
         );
-        click("Move segment down");
+        click(&dialog, "Move segment down");
         set_last_end(0.5);
-        click("Apply");
+        click(&dialog, "Apply");
         assert!(applied.borrow().is_none());
         set_last_end(2.0);
-        click("Apply");
+        click(&dialog, "Apply");
         assert_eq!(applied.take(), Some(vec![second, first]));
+
+        // A new part begins where the one before it ends.
+        let edited = Edited {
+            cuts: &[],
+            ..edited
+        };
+        present(&window, &edited, |_| {}, {
+            let applied = Rc::clone(&applied);
+            move |cuts| _ = applied.replace(Some(cuts))
+        });
+        let dialog = window.visible_dialog().expect("dialog");
+        click(&dialog, "Add Segment");
+        click(&dialog, "Add Segment");
+        click(&dialog, "Apply");
+        let added = [(0.0, 1.0), (1.0, 2.0)].map(|(start, stop)| Cut { start, stop });
+        assert_eq!(applied.take(), Some(added.to_vec()));
     }
 }
