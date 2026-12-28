@@ -63,7 +63,7 @@ pub enum Asked {
 /// What there is of the waveform.
 #[derive(Debug, Clone, Default)]
 pub enum Levels {
-    /// It is being read, so far to here.
+    /// Nothing of it was read yet.
     #[default]
     Reading,
     /// Up to where it was read.

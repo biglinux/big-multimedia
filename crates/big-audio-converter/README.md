@@ -27,9 +27,9 @@ over files this way.
 
 ## Settings
 
-`~/.config/audio-converter/config.json`, with the keys of the Python
-converter it replaces. Keys this program does not know are kept, and a file it cannot read
-is set aside as `config.invalid.json`.
+`~/.config/audio-converter/config.json`. The names of its keys stay, as files
+written by earlier versions have them. Keys this program does not know are kept,
+and a file it cannot read is set aside as `config.invalid.json`.
 
 ## Validate a change
 
