@@ -206,7 +206,12 @@ impl VideoShell {
     /// A file loaded: the screen closes, and each video keeps its own marks.
     pub(in crate::video::ui::video_shell) fn show_cut_file(&mut self) {
         self.leave_cut();
-        self.cut.show_file(self.current_file());
+        let file = self.current_file();
+        // What is being written goes on; why it failed stays to be read.
+        if self.cut.file != file && !matches!(self.cut.saving, Some(Saving::Failed(_))) {
+            self.close_save_dialog();
+        }
+        self.cut.show_file(file);
     }
 
     fn present_cut_save(&mut self, root: Option<&adw::ApplicationWindow>) {
