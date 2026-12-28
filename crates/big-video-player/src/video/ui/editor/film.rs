@@ -641,10 +641,9 @@ impl Film {
 
 #[cfg(test)]
 mod tests {
-    use std::process::Command;
-
     use big_media_convert::{Cancel, Turn};
 
+    use super::super::tests::make;
     use super::*;
 
     /// A film of the files `names`, of which those in JPEG are photos and the
@@ -660,12 +659,12 @@ mod tests {
                     ("320x180", "2")
                 };
                 let picture = format!("testsrc2=size={size}:rate=25:duration={seconds}");
-                let made = Command::new("ffmpeg")
-                    .args(["-v", "error", "-y", "-f", "lavfi", "-i", &picture])
-                    .args(["-pix_fmt", "yuvj420p"])
-                    .arg(&path)
-                    .status();
-                assert!(made.expect("ffmpeg").success());
+                make(|ffmpeg| {
+                    ffmpeg
+                        .args(["-y", "-f", "lavfi", "-i", &picture])
+                        .args(["-pix_fmt", "yuvj420p"])
+                        .arg(&path)
+                });
                 Arc::new(VideoSource::open(&path, &Cancel::default()).expect("a source"))
             })
             .collect();

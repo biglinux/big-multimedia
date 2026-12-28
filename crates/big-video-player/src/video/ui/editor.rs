@@ -1566,31 +1566,36 @@ mod tests {
         static SAVED: Cell<bool> = const { Cell::new(false) };
     }
 
+    /// Have ffmpeg make the file that `arguments` ask for.
+    pub(super) fn make(arguments: impl FnOnce(&mut Command) -> &mut Command) {
+        let mut ffmpeg = Command::new("ffmpeg");
+        arguments(ffmpeg.args(["-v", "error", "-nostdin"]));
+        assert!(ffmpeg.status().expect("ffmpeg").success());
+    }
+
     /// Two seconds with black borders of 20 pixels above and below.
     fn video(path: &Path) {
         let source = "testsrc2=size=320x160:rate=25:duration=2,pad=320:200:0:20:black";
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i", source])
-            .args(["-pix_fmt", "yuv420p", "-c:v", "mpeg4", "-q:v", "2"])
-            .arg(path)
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| {
+            ffmpeg
+                .args(["-f", "lavfi", "-i", source])
+                .args(["-pix_fmt", "yuv420p", "-c:v", "mpeg4", "-q:v", "2"])
+                .arg(path)
+        });
     }
 
     /// Two words two seconds apart, over one color.
     fn speech(path: &Path) {
         let word = "/usr/share/sounds/alsa/Front_Center.wav";
         let sound = "[0:a]apad=pad_dur=2[a];[a][1:a]concat=n=2:v=0:a=1[a]";
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-i", word, "-i", word])
-            .args(["-f", "lavfi", "-i", "color=c=gray:s=160x90:r=25"])
-            .args(["-filter_complex", sound, "-map", "2:v", "-map", "[a]"])
-            .args(["-c:v", "mpeg4", "-c:a", "flac", "-shortest"])
-            .arg(path)
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| {
+            ffmpeg
+                .args(["-i", word, "-i", word])
+                .args(["-f", "lavfi", "-i", "color=c=gray:s=160x90:r=25"])
+                .args(["-filter_complex", sound, "-map", "2:v", "-map", "[a]"])
+                .args(["-c:v", "mpeg4", "-c:a", "flac", "-shortest"])
+                .arg(path)
+        });
     }
 
     fn launch() -> Controller<Editor> {
@@ -1718,19 +1723,18 @@ mod tests {
             (&["-f", "lavfi"][..], "testsrc2=s=640x360:d=2", &flat),
             (&["-display_rotation", "90"], flat.to_str().unwrap(), &path),
         ] {
-            let made = Command::new("ffmpeg")
-                .args(["-v", "error", "-nostdin"])
-                .args(options)
-                .args(["-i", input])
-                .args(if options[0] == "-f" {
-                    &["-c:v", "libx264"]
-                } else {
-                    &["-c", "copy"]
-                })
-                .arg(output)
-                .status()
-                .expect("ffmpeg");
-            assert!(made.success());
+            let codec = if options[0] == "-f" {
+                &["-c:v", "libx264"]
+            } else {
+                &["-c", "copy"]
+            };
+            make(|ffmpeg| {
+                ffmpeg
+                    .args(options)
+                    .args(["-i", input])
+                    .args(codec)
+                    .arg(output)
+            });
         }
         let window = launch();
         let crop = Crop {
@@ -1885,20 +1889,19 @@ mod tests {
         let folder = tempfile::tempdir().expect("folder");
         let [path, other] = ["talk.mkv", "other.mkv"].map(|name| folder.path().join(name));
         video(&other);
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-i"])
-            .arg(&other)
-            .args(["-f", "lavfi", "-i", "sine=d=2"])
-            .args(["-f", "lavfi", "-i", "sine=f=900:d=2"])
-            .args(["-map", "0", "-map", "1", "-map", "2", "-c:v", "copy"])
-            .args(["-metadata:s:a:0", "title=Microphone"])
-            .args(["-metadata:s:a:0", "language=eng", "-c:a", "flac"])
-            // Players begin with this one.
-            .args(["-disposition:a:0", "0", "-disposition:a:1", "default"])
-            .arg(&path)
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| {
+            ffmpeg
+                .arg("-i")
+                .arg(&other)
+                .args(["-f", "lavfi", "-i", "sine=d=2"])
+                .args(["-f", "lavfi", "-i", "sine=f=900:d=2"])
+                .args(["-map", "0", "-map", "1", "-map", "2", "-c:v", "copy"])
+                .args(["-metadata:s:a:0", "title=Microphone"])
+                .args(["-metadata:s:a:0", "language=eng", "-c:a", "flac"])
+                // Players begin with this one.
+                .args(["-disposition:a:0", "0", "-disposition:a:1", "default"])
+                .arg(&path)
+        });
         Settings::for_video().put_string(keys::AUDIO_OUTPUT, "null");
         let (window, taken, over) = edit(path);
         let left_out = || taken.borrow().edits.left_out.clone();
@@ -1962,12 +1965,7 @@ mod tests {
         let folder = tempfile::tempdir().expect("folder");
         let [path, song] = ["film.mkv", "song.wav"].map(|name| folder.path().join(name));
         video(&path);
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i", "sine=d=9"])
-            .arg(&song)
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| ffmpeg.args(["-f", "lavfi", "-i", "sine=d=9"]).arg(&song));
         Settings::for_video().put_string(keys::AUDIO_OUTPUT, "null");
         let (window, taken, over) = edit(path);
         window.emit(Input::MusicRead(song, Ok(())));
@@ -2410,13 +2408,12 @@ mod tests {
         let photo = named("IMG_20240103_101010.png");
         video(&first);
         video(&later);
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i"])
-            .args(["color=c=red:s=90x160", "-frames:v", "1"])
-            .arg(&photo)
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| {
+            ffmpeg
+                .args(["-f", "lavfi", "-i"])
+                .args(["color=c=red:s=90x160", "-frames:v", "1"])
+                .arg(&photo)
+        });
         let (window, taken, over) = edit(first);
         let mpv = window.model().mpv().expect("mpv");
         let then = || -> Vec<PathBuf> {
@@ -2574,14 +2571,13 @@ mod tests {
         let folder = tempfile::tempdir().expect("folder");
         let files = ["first.mkv", "later.mkv"].map(|name| folder.path().join(name));
         video(&files[0]);
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-i"])
-            .arg(&files[0])
-            .args(["-t", "1", "-c", "copy"])
-            .arg(&files[1])
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| {
+            ffmpeg
+                .arg("-i")
+                .arg(&files[0])
+                .args(["-t", "1", "-c", "copy"])
+                .arg(&files[1])
+        });
         let (window, taken, over) = edit(files[0].clone());
         let mpv = window.model().mpv().expect("mpv");
         window.emit(Input::OnTop(OnTopAct::AddFile(files[1].clone())));
