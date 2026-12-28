@@ -28,7 +28,6 @@ mod xtream;
 use big_gtk_kit::tooltip;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::sync::atomic::AtomicBool;
 
 use adw::prelude::*;
 use big_relm4_components::feedback::announce::announce_from_window;
@@ -40,7 +39,7 @@ use crate::media::iptv::keyring::{SecretService, Vault};
 use big_media_engines::url::ListOrigin;
 
 use crate::media::iptv::{
-    IptvChannel, IptvProvider, IptvProviderStore, SECRET_SCOPE, left_out_notice, parse_channel_list,
+    IptvChannel, IptvProvider, IptvProviderStore, left_out_notice, parse_channel_list,
 };
 
 use channel_list::ChannelListView;
@@ -386,12 +385,8 @@ impl Component for VideoIptvBrowser {
                 if !orphaned.is_empty() {
                     spawn_blocking_result(
                         move || {
-                            let cancelled = AtomicBool::new(false);
-                            let vault = SecretService {
-                                cancelled: &cancelled,
-                            };
                             for secret_id in &orphaned {
-                                if let Err(error) = vault.clear(SECRET_SCOPE, secret_id) {
+                                if let Err(error) = SecretService.clear(secret_id) {
                                     log::warn!("an unused IPTV keyring item stays: {error}");
                                 }
                             }
@@ -431,14 +426,10 @@ impl VideoIptvBrowser {
         crate::settings::saving::acknowledged_task(
             true,
             move || {
-                let cancelled = AtomicBool::new(false);
-                let vault = SecretService {
-                    cancelled: &cancelled,
-                };
                 let mut protected = Vec::new();
                 for (index, original) in unprotected {
                     let mut provider = original.clone();
-                    match provider.protect_secret(&vault) {
+                    match provider.protect_secret(&SecretService) {
                         Ok(()) => {}
                         // The keyring cannot take this value; it may take the next.
                         Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => continue,
@@ -512,13 +503,7 @@ impl VideoIptvBrowser {
         let this_activation = activation.get();
         let root = root.downgrade();
         spawn_blocking_result(
-            move || {
-                let cancelled = AtomicBool::new(false);
-                let vault = SecretService {
-                    cancelled: &cancelled,
-                };
-                channel_urls(&provider, &url, &vault)
-            },
+            move || channel_urls(&provider, &url, &SecretService),
             move |urls: std::io::Result<ChannelUrls>| match urls {
                 _ if activation.get() != this_activation => {}
                 Ok(urls) => {

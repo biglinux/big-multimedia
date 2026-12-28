@@ -17,9 +17,6 @@ use std::path::PathBuf;
 use super::keyring::Vault;
 use serde::{Deserialize, Serialize};
 
-/// Keyring scope of the provider secrets.
-pub const SECRET_SCOPE: &str = super::keyring::IPTV_SCOPE;
-
 /// Source kinds understood by the IPTV subsystem.
 ///
 /// `M3uUrl` / `M3uLocal` cover the vast majority of real-world usage;
@@ -95,10 +92,10 @@ pub struct IptvProvider {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub referer: String,
     /// User-set ordering for the management dialog. Smaller = earlier.
-    /// Deserialises to 0 if absent; reassigned on every save.
+    /// Deserializes to 0 if absent; reassigned on every save.
     #[serde(default)]
     pub order: u32,
-    /// Keyring item, in [`SECRET_SCOPE`], holding the Xtream password or the
+    /// Keyring item holding the Xtream password or the
     /// M3U URL with its credentials.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub secret_id: String,
@@ -172,7 +169,7 @@ impl IptvProvider {
             return Ok(());
         };
         let id = big_os_kit::random::random_hex_id()?;
-        vault.store(SECRET_SCOPE, &id, secret.as_bytes())?;
+        vault.store(&id, secret.as_bytes())?;
         match &mut self.source {
             IptvKind::Xtream { password, .. } => password.clear(),
             IptvKind::M3uUrl { url } => *url = big_media_engines::url::redact_url(url),
@@ -192,7 +189,7 @@ impl IptvProvider {
         if self.secret_id.is_empty() {
             return Ok(source);
         }
-        let secret = String::from_utf8(vault.lookup(SECRET_SCOPE, &self.secret_id)?)
+        let secret = String::from_utf8(vault.lookup(&self.secret_id)?)
             .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "keyring item is not text"))?;
         match &mut source {
             IptvKind::Xtream { password, .. } => *password = secret,
@@ -306,7 +303,7 @@ impl IptvProviderStore {
         toml::to_string_pretty(&store).ok().map(String::into_bytes)
     }
 
-    /// Save admission only. Acknowledged disk state is exposed by `save_status`.
+    /// Queue the save; [`Self::save_status`] tells when it reached the disk.
     pub fn save(&mut self) {
         let writer = self.persistence.get_or_insert_with(|| {
             big_media_data::deferred::Document::reviewed(Self::config_path(), None)
@@ -330,7 +327,7 @@ impl IptvProviderStore {
             log::warn!("IPTV provider encoding failed");
         }
     }
-    /// Observable result; no credential bytes are exposed.
+    /// The state of the last [`Self::save`].
     pub fn save_status(&self) -> Option<big_media_data::deferred::Status> {
         self.persistence
             .as_ref()
@@ -536,36 +533,34 @@ mod tests {
         assert_eq!(store.unprotected().len(), 0);
     }
 
-    /// Secret Service stand-in: items by (scope, id), or refusing every call
+    /// Secret Service stand-in: items by id, or refusing every call
     /// as a locked keyring does.
     #[derive(Default)]
     struct MemoryVault {
-        items: std::cell::RefCell<std::collections::BTreeMap<(String, String), Vec<u8>>>,
+        items: std::cell::RefCell<std::collections::BTreeMap<String, Vec<u8>>>,
         locked: bool,
     }
 
     impl Vault for MemoryVault {
-        fn store(&self, scope: &str, id: &str, value: &[u8]) -> io::Result<()> {
+        fn store(&self, id: &str, value: &[u8]) -> io::Result<()> {
             if self.locked {
                 return Err(io::Error::other("locked"));
             }
-            self.items
-                .borrow_mut()
-                .insert((scope.into(), id.into()), value.to_vec());
+            self.items.borrow_mut().insert(id.into(), value.to_vec());
             Ok(())
         }
-        fn lookup(&self, scope: &str, id: &str) -> io::Result<Vec<u8>> {
+        fn lookup(&self, id: &str) -> io::Result<Vec<u8>> {
             if self.locked {
                 return Err(io::Error::other("locked"));
             }
             self.items
                 .borrow()
-                .get(&(scope.into(), id.into()))
+                .get(id)
                 .cloned()
                 .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))
         }
-        fn clear(&self, scope: &str, id: &str) -> io::Result<()> {
-            self.items.borrow_mut().remove(&(scope.into(), id.into()));
+        fn clear(&self, id: &str) -> io::Result<()> {
+            self.items.borrow_mut().remove(id);
             Ok(())
         }
     }
@@ -695,10 +690,7 @@ mod tests {
         assert!(!text.contains("password"), "{text}");
         assert!(text.contains(&provider.secret_id), "{text}");
         let items = vault.items.borrow();
-        assert_eq!(
-            items.get(&(SECRET_SCOPE.into(), provider.secret_id.clone())),
-            Some(&b"s3cret".to_vec())
-        );
+        assert_eq!(items.get(&provider.secret_id), Some(&b"s3cret".to_vec()));
         drop(items);
         assert_eq!(
             provider.resolved_source(&vault).unwrap(),
