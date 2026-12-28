@@ -20,8 +20,8 @@ use super::source::VideoSource;
 use super::streams::Streams;
 use super::subtitles::{extract, place, subtitle_ends};
 use super::{
-    Clip, Encoder, Loss, Music, Picture, PictureCodec, PictureEncoding, Subtitles, VideoEntry,
-    VideoJob, VideoOutput,
+    Clip, Encoder, Loss, Picture, PictureCodec, PictureEncoding, Subtitles, VideoEntry, VideoJob,
+    VideoOutput,
 };
 use crate::batch::{Original, side_by_side};
 use crate::error::{Error, Result};
@@ -316,10 +316,9 @@ pub(super) fn open(
 ) -> Result<Vec<VideoSource>> {
     let clips: Vec<_> = entry.clips().collect();
     let is_heard = |clip: &&Clip| (-10.0..=10.0).contains(&clip.sound_delay);
-    let has_wrong_volume = |music: &Music| !(0.0..=2.0).contains(&music.volume);
     if !clips.iter().all(is_heard)
         || entry.film.as_ref().is_some_and(|film| !film.is_valid())
-        || entry.music.as_ref().is_some_and(has_wrong_volume)
+        || entry.music.as_ref().is_some_and(|music| !music.is_valid())
     {
         return Err(invalid());
     }

@@ -2945,6 +2945,8 @@ mod tests {
             volume: 0.6,
             is_lower_under_voices: true,
             repeats: true,
+            starts: 0.0,
+            ends: None,
         };
         (request.changed)(Edited {
             joined: Some(joined.clone()),

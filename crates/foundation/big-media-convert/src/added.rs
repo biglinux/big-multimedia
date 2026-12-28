@@ -6,7 +6,7 @@ use std::process::Command;
 
 use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 
-/// Seconds in which a song fades away, so that it ends with the other sound.
+/// Seconds in which a song fades away at its end.
 const FADE: f64 = 3.0;
 /// Seconds in which an insert begins and ends, or it would click.
 const EDGE: f64 = 0.01;
@@ -37,7 +37,7 @@ pub(crate) struct Insert<'a> {
     pub(crate) volume: f64,
 }
 
-/// It is heard from the start, and fades away with the other sound.
+/// A song under the other sound.
 pub(crate) struct Song<'a> {
     pub(crate) path: &'a Path,
     /// FFmpeg's index of its stream.
@@ -47,6 +47,11 @@ pub(crate) struct Song<'a> {
     /// It makes room while someone speaks.
     pub(crate) is_lower_under_voices: bool,
     pub(crate) repeats: bool,
+    /// The second of the other sound at which it begins.
+    pub(crate) at: f64,
+    /// Seconds until it has faded away. `None` when the other sound does not
+    /// tell how long it is.
+    pub(crate) lasts: Option<f64>,
 }
 
 impl Added<'_> {
@@ -135,15 +140,25 @@ impl Added<'_> {
     /// before them.
     fn under(&self, song: &Song<'_>, number: usize) -> String {
         let Self { rate, channels, .. } = self;
-        let Song { stream, volume, .. } = song;
+        let Song {
+            stream,
+            volume,
+            at,
+            lasts,
+            ..
+        } = song;
         let mut heard = format!(
             "[{number}:{stream}]aformat=sample_fmts=fltp:sample_rates={rate}:\
              channel_layouts=stereo,volume={volume}"
         );
-        if self.seconds > 0.0 {
-            let fade = FADE.min(self.seconds / 4.0);
-            let start = self.seconds - fade;
+        if let Some(lasts) = lasts {
+            let fade = FADE.min(lasts / 4.0);
+            let start = lasts - fade;
             heard += &format!(",afade=t=out:st={start:.6}:d={fade:.6}");
+        }
+        if *at > 0.0 {
+            let samples = (at * f64::from(*rate)).round();
+            heard += &format!(",adelay={samples}S:all=1");
         }
         let both = if song.is_lower_under_voices {
             let lower = "sidechaincompress=threshold=0.02:ratio=6:attack=40:release=900";

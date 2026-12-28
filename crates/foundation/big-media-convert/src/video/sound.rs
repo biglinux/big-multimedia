@@ -226,7 +226,10 @@ impl Changed<'_> {
         };
         let inserts = self.inserts();
         let has_voices = !self.streams.is_only_added || !inserts.is_empty();
-        let song = self.music.map(|music| -> Result<_> {
+        let seconds: f64 = cuts.into_iter().map(|cut| cut.seconds()).sum();
+        let music = self.music.map(|music| (music, music.heard(seconds)));
+        let music = music.filter(|(_, heard)| heard.is_valid());
+        let song = music.map(|(music, heard)| -> Result<_> {
             let song = Media::probe(&music.path, self.cancel)?;
             Ok(Song {
                 path: &music.path,
@@ -234,9 +237,10 @@ impl Changed<'_> {
                 volume: music.volume,
                 is_lower_under_voices: music.is_lower_under_voices && has_voices,
                 repeats: music.repeats,
+                at: heard.start,
+                lasts: (heard.stop < LONGEST).then_some(heard.seconds()),
             })
         });
-        let seconds: f64 = cuts.into_iter().map(|cut| cut.seconds()).sum();
         let added = Added {
             inserts,
             song: song.transpose()?,

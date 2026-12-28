@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 05:31-0300\n"
+"POT-Creation-Date: 2026-12-28 06:12-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6164,6 +6164,14 @@ msgid "When it is shorter than the video"
 msgstr "Quando ela é mais curta que o vídeo"
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Starts"
+msgstr "Começa"
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Ends"
+msgstr "Termina"
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
 msgid "Change"
 msgstr "Trocar"
 
@@ -6195,6 +6203,16 @@ msgstr "uma vez, desde o início, mais baixa quando alguém fala"
 #: crates/big-video-player/src/video/ui/editor/music.rs
 msgid "once from the start"
 msgstr "uma vez, desde o início"
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+#, rust-format
+msgid "from {start} to {end}, lower when someone speaks"
+msgstr "de {start} a {end}, mais baixa nas falas"
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+#, rust-format
+msgid "from {start} to {end}"
+msgstr "de {start} a {end}"
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #, rust-format

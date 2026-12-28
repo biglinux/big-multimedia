@@ -347,10 +347,10 @@ impl Side {
     }
 
     /// Say which song is heard, if any.
-    pub(super) fn show_song(&self, music: Option<&Music>) {
+    pub(super) fn show_song(&self, music: Option<&Music>, total: f64) {
         self.song.set_subtitle(&music.map_or_default(song_name));
         match music {
-            Some(music) => self.music.show(music),
+            Some(music) => self.music.show(music, total),
             None => self.show_music(false),
         }
     }

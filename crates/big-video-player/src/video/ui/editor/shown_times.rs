@@ -1,4 +1,4 @@
-//! When something laid over the picture appears, and when it leaves.
+//! When something added to the video begins, and when it is over.
 
 use gtk::prelude::*;
 
@@ -8,22 +8,30 @@ use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
 
-/// Both ends of the time in which it shows, in the seconds that a person is
-/// told.
+/// Both ends of that time, in the seconds that a person is told.
 pub(super) struct ShownTimes {
     pub(super) root: gtk::Box,
     ends: [TimeEntry; 2],
 }
 
 impl ShownTimes {
-    /// `from` and `until` tell of an end that the person changed.
+    /// Of what lies over the picture. `from` and `until` tell of an end that the
+    /// person changed.
     pub(super) fn new(
         input: &relm4::Sender<Input>,
         from: fn(f64) -> Input,
         until: fn(f64) -> Input,
     ) -> Self {
-        let root = gtk::Box::builder().spacing(12).homogeneous(true).build();
         let ends = [(i18n("Appears"), from), (i18n("Disappears"), until)];
+        Self::named(input, ends)
+    }
+
+    /// The same, with a name for each end.
+    pub(super) fn named(
+        input: &relm4::Sender<Input>,
+        ends: [(String, fn(f64) -> Input); 2],
+    ) -> Self {
+        let root = gtk::Box::builder().spacing(12).homogeneous(true).build();
         let ends = ends.map(|(name, act)| {
             let (end, time) = time_field(&name, input, act);
             root.append(&end);

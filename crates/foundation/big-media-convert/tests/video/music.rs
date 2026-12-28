@@ -20,6 +20,8 @@ fn song(path: &Path) -> Music {
         volume: 1.0,
         is_lower_under_voices: false,
         repeats: true,
+        starts: 0.0,
+        ends: None,
     }
 }
 
@@ -88,6 +90,36 @@ fn a_song_repeats_and_fades_at_the_end() {
         music[17..].iter().all(|&level| level < full * 0.01),
         "{music:?}"
     );
+}
+
+#[test]
+fn a_song_is_heard_when_a_person_says() {
+    let folder = tempfile::tempdir().unwrap();
+    let short = tone(folder.path(), "short.wav", SONG, 1.5);
+    let mut job = spoken(folder.path(), 8.0);
+    let mut heard = |starts, ends| {
+        job.entries[0].music = Some(Music {
+            starts,
+            ends,
+            ..song(&short)
+        });
+        let made = output(&job);
+        assert_eq!(frames(&made), 200);
+        assert!(heard_at(&made, VOICE)[25] > 1000.0);
+        heard_at(&made, SONG)
+    };
+    let music = heard(2.0, Some(6.0));
+    let full = music[30];
+    let is_silent = |level: &f64| *level < full * 0.01;
+    assert!(music[..19].iter().all(is_silent), "{music:?}");
+    assert!((music[21] / full - 1.0).abs() < 0.1, "{music:?}");
+    assert!(music[48] > full * 0.8 && music[58] < full * 0.4);
+    assert!(music[61..].iter().all(is_silent), "{music:?}");
+
+    // It ends with a video that is shorter than that, or is not heard at all.
+    let music = heard(4.0, Some(60.0));
+    assert!(music[68] > full * 0.8 && music[78] < full * 0.3);
+    assert!(heard(9.0, None).iter().all(is_silent));
 }
 
 /// The sound of the film has 48000 samples a second.

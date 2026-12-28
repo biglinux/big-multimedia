@@ -197,7 +197,7 @@ pub struct Film {
     pub rate: FrameRate,
 }
 
-/// A song that is heard through all of a video and fades away at its end. The
+/// A song that is heard along with a video and fades away at its end. The
 /// original of a video that has one is never removed.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Music {
@@ -210,6 +210,29 @@ pub struct Music {
     pub is_lower_under_voices: bool,
     /// Whether it begins again when it ends before the video.
     pub repeats: bool,
+    /// The second of the new video at which it begins.
+    #[serde(default)]
+    pub starts: f64,
+    /// The second of the new video by which it is over, where that is before
+    /// the end.
+    #[serde(default)]
+    pub ends: Option<f64>,
+}
+
+impl Music {
+    /// When it is heard in a video of `seconds` seconds, unless that ends
+    /// earlier than the song begins.
+    #[must_use]
+    pub fn heard(&self, seconds: f64) -> Cut {
+        Cut {
+            start: self.starts,
+            stop: self.ends.map_or(seconds, |ends| ends.min(seconds)),
+        }
+    }
+
+    fn is_valid(&self) -> bool {
+        (0.0..=2.0).contains(&self.volume) && self.heard(f64::MAX).is_valid()
+    }
 }
 
 /// The part of a picture to keep, in pixels.

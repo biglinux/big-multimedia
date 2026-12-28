@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 05:31-0300\n"
+"POT-Creation-Date: 2026-12-28 06:12-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5894,6 +5894,14 @@ msgid "When it is shorter than the video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Starts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "Ends"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
 msgid "Change"
 msgstr ""
 
@@ -5924,6 +5932,16 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
 msgid "once from the start"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+#, rust-format
+msgid "from {start} to {end}, lower when someone speaks"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+#, rust-format
+msgid "from {start} to {end}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/music.rs

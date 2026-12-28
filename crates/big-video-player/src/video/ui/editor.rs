@@ -268,6 +268,9 @@ enum Input {
     /// Make room for who speaks.
     LowerMusic(bool),
     RepeatMusic(bool),
+    /// The second of the video at which it begins, or is over.
+    MusicFrom(f64),
+    MusicUntil(f64),
     RemoveMusic,
     /// From the song's choices to the tools.
     LeaveMusic,
@@ -555,6 +558,8 @@ impl Component for Editor {
             | Input::MusicVolume(_)
             | Input::LowerMusic(_)
             | Input::RepeatMusic(_)
+            | Input::MusicFrom(_)
+            | Input::MusicUntil(_)
             | Input::RemoveMusic
             | Input::LeaveMusic) => self.change_music(message),
             Input::Reveal => self.reveal(),
@@ -1927,6 +1932,18 @@ mod tests {
         window.emit(Input::Undo);
         wait("one step", || volume() == Some(0.6));
 
+        let heard = || {
+            let edited = taken.borrow();
+            let music = edited.music.as_ref().expect("music");
+            (music.starts, music.ends)
+        };
+        let total = window.model().total();
+        window.emit(Input::MusicFrom(0.5));
+        window.emit(Input::MusicUntil(total - 0.5));
+        wait("a part", || heard() == (0.5, Some(total - 0.5)));
+        // Past the end it goes with the video, however long that gets.
+        window.emit(Input::MusicUntil(total + 5.0));
+        wait("until the end", || heard() == (0.5, None));
         window.emit(Input::Cut(CutAction::Seek(1.0)));
         let mpv = window.model().mpv().expect("mpv");
         wait("seek", || (mpv.get_position() - 1.0).abs() < 0.05);
@@ -1935,7 +1952,7 @@ mod tests {
             let model = window.model();
             model.song.as_ref().map_or(0.0, Song::place)
         };
-        wait("the song", || place() >= 1.0);
+        wait("the song", || (0.5..0.9).contains(&place()));
         let kept = taken.borrow().clone();
         window.emit(Input::RemoveMusic);
         wait("none", || volume().is_none());

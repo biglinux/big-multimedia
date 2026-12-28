@@ -470,7 +470,7 @@ impl Editor {
         self.files.ask(self.film.clips(), is_film);
         let marks = &self.marking.marks;
         self.show_title();
-        self.side.show_song(self.film.music());
+        self.side.show_song(self.film.music(), self.total());
         let shape = self.film.shape(marks);
         let is_photo = self.film.is_photo(place);
         let photos = (0..count).filter(|place| self.film.is_photo(*place));
@@ -515,7 +515,7 @@ impl Editor {
             .collect();
         self.bottom.cards.show(&views, place, shape);
         self.show_timeline();
-        self.bottom.show_song(self.film.music());
+        self.bottom.show_song(self.film.music(), self.total());
         self.show_time();
     }
 

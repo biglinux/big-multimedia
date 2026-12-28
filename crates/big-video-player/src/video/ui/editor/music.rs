@@ -1,4 +1,4 @@
-//! The song heard through all of the video: its choices beside the picture, the
+//! The song heard along with the video: its choices beside the picture, the
 //! line that tells of it under the row, and hearing it while the video plays.
 
 use std::path::{Path, PathBuf};
@@ -14,7 +14,9 @@ use big_relm4_components::task::spawn_blocking_result;
 use gtk::glib;
 
 use super::in_step::InStep;
+use super::laid::{set_start, set_stop};
 use super::picture::decibels;
+use super::shown_times::ShownTimes;
 use super::side::{boxed_list, heads, page};
 use super::{Editor, Input};
 use crate::i18n::i18n;
@@ -41,6 +43,7 @@ pub(super) struct MusicPane {
     volume: (gtk::Adjustment, glib::SignalHandlerId),
     is_lower: (adw::SwitchRow, glib::SignalHandlerId),
     repeats: (adw::SwitchRow, glib::SignalHandlerId),
+    times: ShownTimes,
 }
 
 impl MusicPane {
@@ -89,6 +92,13 @@ impl MusicPane {
             i18n("When it is shorter than the video"),
             Input::RepeatMusic,
         );
+        let times = ShownTimes::named(
+            input,
+            [
+                (i18n("Starts"), Input::MusicFrom),
+                (i18n("Ends"), Input::MusicUntil),
+            ],
+        );
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
@@ -98,6 +108,7 @@ impl MusicPane {
             is_lower.0.upcast_ref(),
             repeats.0.upcast_ref(),
         ]));
+        content.append(&times.root);
         let foot = [
             button(&i18n("Change"), || Input::ChooseMusic),
             button(&i18n("Remove"), || Input::RemoveMusic),
@@ -113,10 +124,14 @@ impl MusicPane {
             volume: (volume.adjustment, changed),
             is_lower,
             repeats,
+            times,
         }
     }
 
-    pub(super) fn show(&self, music: &Music) {
+    /// Show the choices about `music` in a video of `total` seconds.
+    pub(super) fn show(&self, music: &Music, total: f64) {
+        let heard = music.heard(total);
+        self.times.show((heard.start, heard.stop));
         self.title.set_label(&song_name(music));
         let (volume, changed) = &self.volume;
         volume.block_signal(changed);
@@ -173,18 +188,25 @@ impl SongBar {
         Self { root, name, line }
     }
 
-    pub(super) fn show(&self, music: Option<&Music>) {
+    pub(super) fn show(&self, music: Option<&Music>, total: f64) {
         self.root.set_visible(music.is_some());
         let Some(music) = music else {
             return;
         };
         self.name.set_label(&song_name(music));
-        let line = match (music.repeats, music.is_lower_under_voices) {
-            (true, true) => i18n("through all of the video, lower when someone speaks"),
-            (true, false) => i18n("through all of the video"),
-            (false, true) => i18n("once from the start, lower when someone speaks"),
-            (false, false) => i18n("once from the start"),
+        let is_whole = music.starts == 0.0 && music.ends.is_none();
+        let line = match (is_whole, music.repeats, music.is_lower_under_voices) {
+            (true, true, true) => i18n("through all of the video, lower when someone speaks"),
+            (true, true, false) => i18n("through all of the video"),
+            (true, false, true) => i18n("once from the start, lower when someone speaks"),
+            (true, false, false) => i18n("once from the start"),
+            (false, _, true) => i18n("from {start} to {end}, lower when someone speaks"),
+            (false, _, false) => i18n("from {start} to {end}"),
         };
+        let heard = music.heard(total);
+        let line = line
+            .replace("{start}", &playback_time(heard.start))
+            .replace("{end}", &playback_time(heard.stop));
         self.line.set_label(&line);
     }
 }
@@ -247,8 +269,13 @@ impl Song {
             self.step.stop(&self.mpv);
             return;
         }
-        let fade = FADE.min(total / 4.0);
-        let left = ((total - second) / fade.max(0.01)).clamp(0.0, 1.0);
+        let heard = self.music.heard(total);
+        if !(heard.start..heard.stop).contains(&second) {
+            self.step.stop(&self.mpv);
+            return;
+        }
+        let fade = FADE.min((heard.stop - heard.start) / 4.0);
+        let left = ((heard.stop - second) / fade.max(0.01)).clamp(0.0, 1.0);
         let gain = self.music.volume * left;
         if (gain - self.gain).abs() > f64::EPSILON {
             self.gain = gain;
@@ -256,7 +283,7 @@ impl Song {
         }
         let lasts = self.mpv.get_duration();
         let repeats = self.music.repeats;
-        match place_in(second, lasts, repeats) {
+        match place_in(second - heard.start, lasts, repeats) {
             Some(place) => {
                 let repeats = repeats.then_some(lasts);
                 self.step.play_at(place, repeats, &self.mpv);
@@ -266,7 +293,8 @@ impl Song {
     }
 }
 
-/// Where a song of `lasts` seconds is after `second`; `None` once it is over.
+/// Where a song of `lasts` seconds is `second` seconds after it began; `None`
+/// once it is over.
 fn place_in(second: f64, lasts: f64, repeats: bool) -> Option<f64> {
     if repeats && lasts > 0.0 {
         return Some(second % lasts);
@@ -322,6 +350,7 @@ impl Editor {
     }
 
     pub(super) fn change_music(&mut self, message: Input) {
+        let total = self.total();
         let marks = &mut self.marking.marks;
         let mut music = self.film.music().cloned();
         match (message, &mut music) {
@@ -358,6 +387,8 @@ impl Editor {
                             volume: USUAL_VOLUME,
                             is_lower_under_voices: true,
                             repeats: true,
+                            starts: 0.0,
+                            ends: None,
                         },
                     }),
                     marks,
@@ -373,6 +404,18 @@ impl Editor {
             }
             (Input::RepeatMusic(repeats), Some(music)) => {
                 music.repeats = repeats;
+                self.film.set_music(Some(music.clone()), marks);
+            }
+            (Input::MusicFrom(second), Some(music)) => {
+                let mut heard = music.heard(total);
+                set_start(&mut heard, second);
+                music.starts = heard.start;
+                self.film.set_music(Some(music.clone()), marks);
+            }
+            (Input::MusicUntil(second), Some(music)) => {
+                let mut heard = music.heard(total);
+                set_stop(&mut heard, second);
+                music.ends = Some(heard.stop).filter(|&stop| stop < total);
                 self.film.set_music(Some(music.clone()), marks);
             }
             (Input::RemoveMusic, Some(_)) => self.film.set_music(None, marks),

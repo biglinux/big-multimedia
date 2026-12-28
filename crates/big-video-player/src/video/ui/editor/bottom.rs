@@ -104,9 +104,10 @@ impl Bottom {
         self.cards.has_focus() || self.near.timeline.has_focus()
     }
 
-    /// Show under the row the song that is heard through all of it.
-    pub(super) fn show_song(&self, music: Option<&Music>) {
-        self.song.show(music);
+    /// Show under the row the song that is heard along with it, for `total`
+    /// seconds.
+    pub(super) fn show_song(&self, music: Option<&Music>, total: f64) {
+        self.song.show(music, total);
     }
 
     /// Show the row, or the parts of the clip `name`, which is one of several
