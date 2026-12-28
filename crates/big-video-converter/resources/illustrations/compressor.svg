@@ -12,7 +12,4 @@
   <!-- Narrower threshold lines -->
   <line x1="78" y1="24" x2="110" y2="24" stroke="#26a269" stroke-width="0.8" stroke-dasharray="3,2"/>
   <line x1="78" y1="52" x2="110" y2="52" stroke="#26a269" stroke-width="0.8" stroke-dasharray="3,2"/>
-  <!-- Labels -->
-  <text x="30" y="72" font-family="sans-serif" font-size="4.5" fill="#999" text-anchor="middle">Wide range</text>
-  <text x="94" y="72" font-family="sans-serif" font-size="4.5" fill="#26a269" text-anchor="middle">Compressed</text>
 </svg>

@@ -12,8 +12,4 @@
   <line x1="10" y1="58" x2="110" y2="58" stroke="#999" stroke-width="1"/>
   <!-- EQ curve overlay -->
   <path d="M18,30 Q32,18 42,15 Q52,20 66,18 Q78,24 90,32 Q100,38 102,38" fill="none" stroke="#e5a50a" stroke-width="1.5"/>
-  <!-- Labels -->
-  <text x="18" y="72" font-family="sans-serif" font-size="4" fill="#999">Low</text>
-  <text x="56" y="72" font-family="sans-serif" font-size="4" fill="#999">Mid</text>
-  <text x="96" y="72" font-family="sans-serif" font-size="4" fill="#999">High</text>
 </svg>

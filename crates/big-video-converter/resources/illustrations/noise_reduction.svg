@@ -11,8 +11,4 @@
   <!-- Clean wave (right) -->
   <path d="M72,40 Q78,22 84,40 Q90,58 96,40 Q102,22 108,40" 
         stroke="#3584e4" stroke-width="2" fill="none"/>
-  <!-- Labels -->
-  <text x="22" y="60" font-family="sans-serif" font-size="5" fill="#999" text-anchor="middle">Noisy</text>
-  <text x="90" y="60" font-family="sans-serif" font-size="5" fill="#3584e4" text-anchor="middle">Clean</text>
-  <text x="60" y="74" font-family="sans-serif" font-size="5.5" fill="#999" text-anchor="middle">Removes background noise</text>
 </svg>

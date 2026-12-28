@@ -15,6 +15,4 @@
   <!-- Dimension hints -->
   <text x="27" y="52" font-family="sans-serif" font-size="4.5" fill="#3584e4" text-anchor="middle">3840×2160</text>
   <text x="93" y="48" font-family="sans-serif" font-size="4.5" fill="#26a269" text-anchor="middle">1920×1080</text>
-  <!-- Label -->
-  <text x="60" y="72" font-family="sans-serif" font-size="5.5" fill="#999" text-anchor="middle">Change output resolution</text>
 </svg>

@@ -21,7 +21,4 @@
   <text x="85" y="50" font-family="sans-serif" font-size="7" fill="#999">★</text>
   <text x="91" y="50" font-family="sans-serif" font-size="7" fill="#999">★</text>
   <text x="97" y="50" font-family="sans-serif" font-size="7" fill="#26a269">★★★</text>
-  <!-- Labels -->
-  <text x="35" y="50" font-family="sans-serif" font-size="5" fill="#999" text-anchor="middle">Low</text>
-  <text x="97" y="60" font-family="sans-serif" font-size="5" fill="#26a269" text-anchor="middle">High</text>
 </svg>

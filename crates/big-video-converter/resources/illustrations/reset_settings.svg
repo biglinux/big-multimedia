@@ -10,6 +10,4 @@
   <line x1="60" y1="47" x2="60" y2="49" stroke="#999" stroke-width="2"/>
   <line x1="51" y1="40" x2="53" y2="40" stroke="#999" stroke-width="2"/>
   <line x1="67" y1="40" x2="69" y2="40" stroke="#999" stroke-width="2"/>
-  <!-- Label -->
-  <text x="60" y="74" font-family="sans-serif" font-size="5" fill="#e01b24" text-anchor="middle">Reset to defaults</text>
 </svg>

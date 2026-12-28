@@ -14,10 +14,4 @@
   <!-- Speech wave right -->
   <path d="M60,36 Q63,24 66,36 Q69,48 72,36 Q75,24 78,36 Q81,48 84,36" 
         stroke="#3584e4" stroke-width="1.5" fill="none"/>
-  <!-- Gate label -->
-  <text x="45" y="14" font-family="sans-serif" font-size="5" fill="#999" text-anchor="middle">GATE</text>
-  <!-- Mute icon in gap -->
-  <text x="45" y="62" font-family="sans-serif" font-size="5" fill="#e01b24" text-anchor="middle">MUTE</text>
-  <!-- Label -->
-  <text x="60" y="74" font-family="sans-serif" font-size="5.5" fill="#999" text-anchor="middle">Silences gaps between speech</text>
 </svg>

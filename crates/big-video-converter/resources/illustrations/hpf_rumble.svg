@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80">
-  <!-- Frequency spectrum with low-cut filter -->
   <!-- X axis -->
   <line x1="15" y1="58" x2="110" y2="58" stroke="#999" stroke-width="1"/>
   <!-- Y axis -->
@@ -13,7 +12,4 @@
   <!-- Cut symbol -->
   <line x1="20" y1="35" x2="30" y2="45" stroke="#e01b24" stroke-width="1.5"/>
   <line x1="30" y1="35" x2="20" y2="45" stroke="#e01b24" stroke-width="1.5"/>
-  <!-- Labels -->
-  <text x="25" y="72" font-family="sans-serif" font-size="4.5" fill="#e01b24" text-anchor="middle">Low Hz</text>
-  <text x="75" y="72" font-family="sans-serif" font-size="4.5" fill="#3584e4" text-anchor="middle">Kept</text>
 </svg>

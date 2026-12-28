@@ -12,6 +12,4 @@
   <rect x="78" y="16" width="30" height="24" rx="2" fill="none" stroke="#26a269" stroke-width="1.5"/>
   <line x1="93" y1="16" x2="93" y2="40" stroke="#26a269" stroke-width="1"/>
   <text x="93" y="52" font-family="sans-serif" font-size="6" fill="#26a269" text-anchor="middle" font-weight="bold">24 fps</text>
-  <!-- Label -->
-  <text x="60" y="72" font-family="sans-serif" font-size="5.5" fill="#999" text-anchor="middle">Change frames per second</text>
 </svg>
