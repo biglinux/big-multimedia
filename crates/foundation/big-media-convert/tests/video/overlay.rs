@@ -31,17 +31,9 @@ fn over(path: &Path, shown: Cut) -> Overlay {
 
 /// Where among the frames of the file at `path` the first quarter is yellow.
 fn is_yellow(path: &Path) -> String {
-    let output = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(path)
-        .args([
-            "-vf",
-            "crop=iw/4:ih/4:iw/8:ih/8,scale=1:1:flags=area,format=rgb24",
-        ])
-        .args(["-f", "rawvideo", "-"])
-        .output()
-        .unwrap();
-    let (pixels, _) = output.stdout.as_chunks::<3>();
+    let quarter = "crop=iw/4:ih/4:iw/8:ih/8,scale=1:1:flags=area,format=rgb24";
+    let bytes = decoded(path, &["-vf", quarter, "-f", "rawvideo"]);
+    let (pixels, _) = bytes.as_chunks::<3>();
     let name = |[_, green, _]: &[u8; 3]| if *green > 150 { 'Y' } else { '.' };
     pixels.iter().map(name).collect()
 }
