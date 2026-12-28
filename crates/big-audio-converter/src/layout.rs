@@ -211,6 +211,11 @@ pub fn build(
     content.add_top_bar(&banner);
     content.add_bottom_bar(&place.bar);
     split.set_content(Some(&content));
+    big_gtk_kit::accessible::relate(
+        &header.convert,
+        gtk::AccessibleRelation::DescribedBy,
+        &[header.summary.upcast_ref()],
+    );
 
     let panel = PlayerPanel::new(choices, {
         let input = input.clone();

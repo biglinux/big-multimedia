@@ -13,6 +13,7 @@ use big_gtk_kit::tooltip::icon_button;
 use big_media_components::preference_rows::playback_time_row;
 use big_media_convert::Cut;
 use big_media_data::i18n::i18n;
+use gtk::glib;
 
 /// What the rows show of a second.
 const SHOWN_PARTS: f64 = 100.0;
@@ -57,6 +58,8 @@ struct Editor {
 /// What is edited: the sound `seconds` long, heard at `position`, and its
 /// parts.
 pub struct Edited<'a> {
+    /// The file's.
+    pub name: &'a str,
     /// Length of the sound.
     pub seconds: f64,
     /// Where a new part begins.
@@ -93,7 +96,10 @@ pub fn present(
         }
     });
     position_row.add_suffix(&seek);
-    let heard = adw::PreferencesGroup::builder().margin_bottom(12).build();
+    let heard = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(edited.name))
+        .margin_bottom(12)
+        .build();
     heard.add(&position_row);
     let problem = gtk::Label::builder()
         .wrap(true)
@@ -143,6 +149,9 @@ pub fn present(
                     start,
                     stop: (start + 1.0).min(editor.seconds),
                 });
+                if let Some(fields) = editor.parts.borrow().last() {
+                    fields.start.grab_focus();
+                }
             }
         }
     });
@@ -328,6 +337,7 @@ mod tests {
             stop: 5.0,
         };
         let edited = Edited {
+            name: "talk.flac",
             seconds: 10.0,
             position: 0.0,
             cuts: &[first, second],

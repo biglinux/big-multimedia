@@ -204,6 +204,11 @@ pub fn build(
     column.append(&notices);
     column.append(&pages);
     let foot = foot(input);
+    big_gtk_kit::accessible::relate(
+        &header.convert,
+        gtk::AccessibleRelation::DescribedBy,
+        &[foot.sum.upcast_ref(), foot.rest.upcast_ref()],
+    );
     content.set_content(Some(&column));
     content.add_top_bar(&header.bar);
     content.add_bottom_bar(&foot.widget);
@@ -236,13 +241,14 @@ pub fn build(
 }
 
 impl Parts {
-    /// Say `title` over the queue in `notice`, or nothing there.
+    /// Show the notice over the queue and have its words read aloud, or show
+    /// nothing there.
     pub fn say(&self, notice: Option<(&gtk::Box, &str)>) {
         self.notices.set_child(notice.map(|(widget, _)| widget));
         self.notices.set_visible(notice.is_some());
-        if let Some((widget, title)) = notice {
+        if let Some((widget, words)) = notice {
             let priority = gtk::AccessibleAnnouncementPriority::Medium;
-            announce_from_window(widget, title, priority);
+            announce_from_window(widget, words, priority);
         }
     }
 }

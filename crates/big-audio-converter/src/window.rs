@@ -25,6 +25,7 @@ use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
 use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, is_media_file, trash_file};
 use big_media_widgets::time::duration_hms;
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::feedback::confirm::confirm_destructive;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
@@ -349,7 +350,12 @@ impl Component for Window {
             Input::Sidebar(Event::Pauses(act)) => self.act_on_pauses(act, &sender),
             Input::Bar(event) => self.act_on_bar(event, &sender),
             Input::Preview(signal) => self.hear(signal, &sender),
-            Input::Parts(id, cuts) => self.set_parts(id, |marked| *marked = cuts),
+            Input::Parts(id, cuts) => {
+                let count = cuts.len();
+                let told = ni18n("{count} segment", "{count} segments", count as u64);
+                self.set_parts(id, |marked| *marked = cuts);
+                self.announce(&told.replace("{count}", &count.to_string()));
+            }
             Input::RemovePart(id, cut) => {
                 self.set_parts(id, |marked| marked.retain(|other| *other != cut));
             }
@@ -550,6 +556,11 @@ impl Window {
             let folder = folder.file_name().unwrap_or(folder.as_os_str());
             let none = i18n("There is no audio or video in “{folder}”");
             self.toast(&none.replace("{folder}", &folder.to_string_lossy()));
+        }
+        if !added.is_empty() {
+            let count = added.len();
+            let told = ni18n("{count} file added", "{count} files added", count as u64);
+            self.announce(&told.replace("{count}", &count.to_string()));
         }
         self.inspection.add(added);
         if let Some((cuts, join)) = marked {
@@ -798,7 +809,14 @@ impl Window {
     fn cancel(&mut self) {
         if let Some(batch) = &mut self.batch {
             batch.cancel();
-            self.parts.band.show(Some(batch.work()));
+            let Parts {
+                band,
+                convert,
+                pages,
+                ..
+            } = &self.parts;
+            band.show(Some(batch.work()));
+            band.hand_focus(false, convert, pages);
             enable_action(&self.root, "cancel-conversion", false);
         }
     }
@@ -914,7 +932,14 @@ impl Window {
         };
         banner.set_title(&title);
         banner.set_revealed(true);
+        self.announce(&title);
         notify_when_away(&self.root, &title, ABOUT.app_icon, SHOW_ACTION);
+    }
+
+    /// Have a screen reader say `text`, which others see.
+    fn announce(&self, text: &str) {
+        let priority = gtk::AccessibleAnnouncementPriority::Medium;
+        announce_from_window(&self.root, text, priority);
     }
 
     /// Let the conversion go on without the window.
@@ -1016,6 +1041,8 @@ impl Window {
     /// What may be done while converting, and what waits.
     fn show_running(&mut self) {
         let is_converting = self.batch.is_some();
+        let (convert, pages) = (&self.parts.convert, &self.parts.pages);
+        self.parts.band.hand_focus(is_converting, convert, pages);
         self.shared.ordering.is_open.set(!is_converting);
         if is_converting {
             self.parts.sidebar.close();
@@ -1477,10 +1504,12 @@ impl Window {
             return;
         };
         let id = entry.id();
+        let state = entry.state();
         let edited = Edited {
+            name: state.title(),
             seconds: self.parts.panel.waveform.seconds(),
             position: self.preview.position(),
-            cuts: &entry.state().cuts,
+            cuts: &state.cuts,
         };
         let input = sender.input_sender().clone();
         let listen = move |position| {

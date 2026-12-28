@@ -76,7 +76,7 @@ pub fn fill(
         &[frequency.upcast_ref()],
     ));
 
-    let title = i18n("Uniform Volume");
+    let title = i18n("Standard Volume");
     let switch = controls.switch(Bound {
         name: title.clone(),
         get: |choices| choices.standard_volume,

@@ -14,6 +14,7 @@ use big_media_convert::{
     Cancel, Crop, Fitting, Picture, Sound, Subtitles, Turn, VideoEntry, VideoFormat,
 };
 use big_media_data::i18n::{i18n, language_name, ni18n, pi18n};
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::input::dropdown::choice_row;
 use gtk::{gdk, glib, graphene, gsk};
 
@@ -39,7 +40,7 @@ struct Parts {
     still: gtk::Picture,
     texture: RefCell<Option<gdk::Texture>>,
     turns: [gtk::Button; 2],
-    mirror: gtk::Button,
+    mirror: gtk::ToggleButton,
     group: adw::PreferencesGroup,
     preset: Choice<Option<Rc<Listed>>>,
     size: Choice<Option<OwnSize>>,
@@ -228,7 +229,12 @@ impl Parts {
                     &i18n("Rotate Right"),
                 ),
             ],
-            mirror: picture_button("object-flip-horizontal", &i18n("Flip"), &i18n("Flip")),
+            mirror: {
+                let mirror = gtk::ToggleButton::new();
+                draw_button(&mirror, "object-flip-horizontal", &i18n("Flip"));
+                name_control(&mirror, &i18n("Flip"));
+                mirror
+            },
             group: adw::PreferencesGroup::builder()
                 .title(i18n("Only in This Video"))
                 .build(),
@@ -248,9 +254,11 @@ impl Parts {
         let (id, is_joined) = (entry.id(), entry.state().joined.is_some());
         for (button, is_right) in self.turns.iter().zip([false, true]) {
             let (entry, choose) = (entry.clone(), Rc::clone(choose));
-            button.connect_clicked(move |_| {
+            button.connect_clicked(move |button| {
                 let to = quarter(turned(&entry.state()), is_right);
                 choose(OwnChange::new(move |own| own.turn = Some(to)));
+                let priority = gtk::AccessibleAnnouncementPriority::Medium;
+                announce_from_window(button, &names::turned_text(is_right), priority);
             });
         }
         let (entry, choose) = (entry.clone(), Rc::clone(choose));
@@ -261,9 +269,10 @@ impl Parts {
             }));
         });
         let buttons = gtk::Box::builder().spacing(8).homogeneous(true).build();
-        for button in self.turns.iter().chain([&self.mirror]) {
+        for button in &self.turns {
             buttons.append(button);
         }
+        buttons.append(&self.mirror);
         let more = gtk::Label::builder()
             .label(i18n(
                 "To cut parts out, crop, or change the colors or the sound, use the editor.",
@@ -326,6 +335,7 @@ impl Parts {
             button.set_sensitive(has_picture);
         }
         self.mirror.set_sensitive(has_picture);
+        self.mirror.set_active(turned(state).1);
         let copied = has_picture && !is_encoded;
         let copied = copied.then(|| {
             i18n("Fast Copy keeps the picture as it is. Changes other than turning and cutting encode it again.")
@@ -590,14 +600,19 @@ pub fn still(
 }
 
 fn picture_button(icon: &str, label: &str, name: &str) -> gtk::Button {
+    let button = gtk::Button::new();
+    draw_button(&button, icon, label);
+    name_control(&button, name);
+    button
+}
+
+fn draw_button(button: &impl IsA<gtk::Button>, icon: &str, label: &str) {
     let content = adw::ButtonContent::builder()
         .icon_name(format!("{icon}-symbolic"))
         .label(label)
         .can_shrink(true)
         .build();
-    let button = gtk::Button::builder().child(&content).build();
-    name_control(&button, name);
-    button
+    button.set_child(Some(&content));
 }
 
 fn half(parts: &[&gtk::Widget]) -> gtk::Box {

@@ -11,7 +11,7 @@ use big_media_components::player_chrome::{
     setup_exclusive_hover_popover_group,
 };
 use big_media_components::seek_bar::{show_time_under_pointer, tell_time};
-use big_media_components::text::decimal_text;
+use big_media_components::text::times_text;
 use big_media_data::i18n::i18n;
 use big_media_runtime::audio_effects::{mute_without_voice, noise_model_choice};
 use big_media_widgets::input::preference_cards::BigSpinRange;
@@ -125,12 +125,6 @@ fn percent_at(place: f64) -> f64 {
 
 fn place_of_percent(percent: f64) -> f64 {
     (percent / 1000.0).sqrt() * 100.0
-}
-
-/// 1×, 1.5×, 32×, for zooms and speeds: a decimal only where it tells zooms apart.
-fn times_label(zoom: f64) -> String {
-    let decimals = usize::from(zoom < 9.95 && (zoom - zoom.round()).abs() >= 0.05);
-    format!("{}×", decimal_text(zoom, decimals))
 }
 
 /// A box with an icon button and a value, the anchor of a slider.
@@ -266,6 +260,16 @@ fn tell_percent(slider: &gtk::Scale, value: &gtk::Label, percent: f64) {
     value.set_label(&text);
 }
 
+impl Control {
+    /// Say `times`, which its places do not tell, as [`tell_percent`] does.
+    fn tell_times(&self, times: f64) {
+        let text = times_text(times);
+        self.slider
+            .update_property(&[gtk::accessible::Property::ValueText(&text)]);
+        self.value.set_label(&text);
+    }
+}
+
 /// Move `slider` unless it stands for `percent` where it is.
 fn show_percent(slider: &gtk::Scale, percent: f64) {
     if percent_at(slider.value()) != percent {
@@ -280,7 +284,7 @@ fn speed_control(tell: &Tell) -> (Control, gtk::Popover) {
         // Steps add up to hundredths that are not exact.
         tell(BarEvent::Speed((speed * 100.0).round() / 100.0));
     });
-    value.set_label(&times_label(1.0));
+    value.set_label(&times_text(1.0));
     // A file may be made slower and faster than a person listens.
     slider.set_range(0.1, 5.0);
     let range = BigSpinRange::new(0.1, 5.0, 0.05, 0.5);
@@ -493,7 +497,7 @@ impl PlayerPanel {
                 }
             }
         });
-        zoom.value.set_label(&times_label(1.0));
+        zoom.tell_times(1.0);
         setup_exclusive_hover_popover_group([
             (&volume.place, &volume_popover),
             (&speed.place, &speed_popover),
@@ -739,7 +743,7 @@ impl PlayerPanel {
     /// The waveform shows this much closer.
     pub fn set_zoom(&self, zoom: f64) {
         self.showing(|panel| panel.zoom.slider.set_value(place_of_zoom(zoom, MOST_ZOOM)));
-        self.zoom.value.set_label(&times_label(zoom));
+        self.zoom.tell_times(zoom);
         self.reset_zoom.set_sensitive(zoom > 1.0);
     }
 }
@@ -753,11 +757,5 @@ mod tests {
         for percent in [0.0, 1.0, 50.0, 100.0, 237.0, 1000.0] {
             assert_eq!(percent_at(place_of_percent(percent)), percent);
         }
-    }
-
-    #[test]
-    fn a_zoom_has_a_decimal_only_while_small() {
-        let labels = [1.0, 1.2, 1.44, 9.96, 32.4].map(times_label);
-        assert_eq!(labels, ["1×", "1.2×", "1.4×", "10×", "32×"]);
     }
 }

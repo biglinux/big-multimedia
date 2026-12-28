@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 01:20-0300\n"
+"POT-Creation-Date: 2026-12-28 02:06-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -87,6 +87,7 @@ msgid "Converted"
 msgstr "Convertido"
 
 #: crates/big-audio-converter/src/conversion_details.rs
+#: crates/big-video-converter/src/window.rs
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancelled"
 msgstr "Cancelado"
@@ -141,6 +142,7 @@ msgstr "Limpar fila"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Main menu"
@@ -228,6 +230,7 @@ msgstr[1] "Fala marcada em {count} trechos"
 
 #: crates/big-audio-converter/src/pauses.rs
 #: crates/big-audio-converter/src/queue.rs
+#: crates/big-audio-converter/src/window.rs
 #, rust-format
 msgid "{count} segment"
 msgid_plural "{count} segments"
@@ -435,6 +438,10 @@ msgstr "Mais informações…"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Move to Trash"
 msgstr "Mover para a lixeira"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Shown in the waveform"
+msgstr "Mostrado na forma de onda"
 
 #: crates/big-audio-converter/src/queue_view.rs
 #, rust-format
@@ -768,6 +775,7 @@ msgstr ""
 "específica."
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "Standard Volume"
 msgstr "Volume padrão"
@@ -1000,6 +1008,13 @@ msgstr "Só os primeiros {count} arquivos da pasta foram examinados."
 #, rust-format
 msgid "There is no audio or video in “{folder}”"
 msgstr "Não há áudio nem vídeo em “{folder}”"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file added"
+msgid_plural "{count} files added"
+msgstr[0] "{count} arquivo adicionado"
+msgstr[1] "{count} arquivos adicionados"
 
 #: crates/big-audio-converter/src/window.rs
 #, rust-format
@@ -3048,12 +3063,15 @@ msgstr "Procurando músicas…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/keyboard.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Playing"
 msgstr "Tocando agora"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/video_shell/keyboard.rs
 msgid "Paused"
 msgstr "Em pausa"
 
@@ -3468,6 +3486,14 @@ msgstr[1] "{count} legendas, em arquivos .srt"
 msgid "No limit"
 msgstr "Sem limite"
 
+#: crates/big-video-converter/src/names.rs
+msgid "Turned to the right"
+msgstr "Girado para a direita"
+
+#: crates/big-video-converter/src/names.rs
+msgid "Turned to the left"
+msgstr "Girado para a esquerda"
+
 #: crates/big-video-converter/src/one_video.rs
 msgctxt "preset"
 msgid "As for all videos"
@@ -3836,10 +3862,6 @@ msgid ""
 msgstr ""
 "Corta ruídos de baixa frequência, como vento, ar condicionado ou vibrações "
 "de manuseio."
-
-#: crates/big-video-converter/src/pages/effects.rs
-msgid "Uniform Volume"
-msgstr "Volume uniforme"
 
 #: crates/big-video-converter/src/pages/effects.rs
 msgid ""
@@ -5138,6 +5160,13 @@ msgstr "O vídeo novo continua neste computador, mas não vai para o pen drive."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
+msgid "{count} video added"
+msgid_plural "{count} videos added"
+msgstr[0] "{count} vídeo adicionado"
+msgstr[1] "{count} vídeos adicionados"
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
 msgid "There are no videos in “{folder}”"
 msgstr "Não há vídeos em “{folder}”"
 
@@ -5772,6 +5801,14 @@ msgid "Edit Video"
 msgstr "Editar vídeo"
 
 #: crates/big-video-player/src/video/ui/editor.rs
+msgid "Undone"
+msgstr "Desfeito"
+
+#: crates/big-video-player/src/video/ui/editor.rs
+msgid "Done again"
+msgstr "Refeito"
+
+#: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Reading the files added…"
 msgstr "Lendo os arquivos adicionados…"
@@ -5896,6 +5933,23 @@ msgstr "Vídeo de {date}"
 #: crates/big-video-player/src/video/ui/editor/tiles.rs
 msgid "Photo"
 msgstr "Foto"
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+#, rust-format
+msgid "Place {place} of {count}"
+msgstr "Posição {place} de {count}"
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+#, rust-format
+msgid "“{name}” left the video"
+msgstr "“{name}” saiu do vídeo"
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+#, rust-format
+msgid "{count} added"
+msgid_plural "{count} added"
+msgstr[0] "{count} adicionado"
+msgstr[1] "{count} adicionados"
 
 #: crates/big-video-player/src/video/ui/editor/color_table.rs
 msgid "Remove the Color File"
@@ -8822,12 +8876,6 @@ msgid "{name}, in the folder {folder}. The original did not change."
 msgstr "{name}, na pasta {folder}. O original não mudou."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "You can close this and go back to watching: it goes on saving."
-msgstr ""
-"Você pode fechar esta janela e voltar a assistir: o vídeo continua sendo "
-"salvo."
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "The new video was not saved"
 msgstr "O vídeo novo não foi salvo"
@@ -8835,6 +8883,12 @@ msgstr "O vídeo novo não foi salvo"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "New video ready"
 msgstr "Vídeo novo pronto"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "You can close this and go back to watching: it goes on saving."
+msgstr ""
+"Você pode fechar esta janela e voltar a assistir: o vídeo continua sendo "
+"salvo."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Open the Video"
@@ -11979,6 +12033,9 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Uniform Volume"
+#~ msgstr "Volume uniforme"
 
 #~ msgid "Mark a segment on the waveform first."
 #~ msgstr "Marque primeiro um trecho na forma de onda."

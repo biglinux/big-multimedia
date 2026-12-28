@@ -3,6 +3,8 @@
 use std::cell::Cell;
 use std::time::Duration;
 
+use big_gtk_kit::focus::holds_focus;
+use big_gtk_kit::widget_tree::descendants;
 use big_media_components::player_chrome::percent_text;
 use big_media_data::i18n::i18n;
 use big_media_widgets::time::time_left;
@@ -36,8 +38,8 @@ pub struct WorkBand {
     percent: gtk::Label,
     /// What comes after the last file.
     ending: gtk::Label,
-    /// The file last announced.
-    current: Cell<usize>,
+    /// The file last announced, and that all of it is being cancelled.
+    announced: Cell<(usize, bool)>,
 }
 
 impl WorkBand {
@@ -113,7 +115,7 @@ impl WorkBand {
             progress,
             percent,
             ending,
-            current: Cell::new(0),
+            announced: Cell::default(),
         };
         band.show_ending(false);
         band
@@ -135,23 +137,54 @@ impl WorkBand {
         &self.widget
     }
 
+    /// Hand the keyboard to a row of `queue` before what holds it goes:
+    /// `convert` as a conversion begins, this card once it is cancelled or over.
+    pub fn hand_focus(
+        &self,
+        is_converting: bool,
+        convert: &gtk::Button,
+        queue: &impl IsA<gtk::Widget>,
+    ) {
+        let going: &gtk::Widget = if is_converting {
+            convert.upcast_ref()
+        } else {
+            self.widget.upcast_ref()
+        };
+        // Not to a button of a row, which the row may hide while it converts.
+        let list = descendants(queue).find_map(|part| part.downcast::<gtk::ListView>().ok());
+        if let Some(list) = list.filter(|_| holds_focus(going)) {
+            list.grab_focus();
+        }
+    }
+
     /// Show where the conversion is, or nothing once there is none.
     pub fn show(&self, work: Option<Work>) {
         self.widget.set_visible(work.is_some());
         let Some(work) = work else {
-            self.current.set(0);
+            self.announced.take();
             return;
         };
         let title = i18n("Converting {current} of {total}")
             .replace("{current}", &work.current.to_string())
             .replace("{total}", &work.total.to_string());
         self.title.set_label(&title);
-        if self.current.replace(work.current) != work.current {
+        let cancelling = i18n("Cancelling…");
+        let news = if work.is_cancelling {
+            (0, true)
+        } else {
+            (work.current, false)
+        };
+        if self.announced.replace(news) != news {
+            let told = if work.is_cancelling {
+                &cancelling
+            } else {
+                &title
+            };
             let priority = gtk::AccessibleAnnouncementPriority::Low;
-            announce_from_window(&self.widget, &title, priority);
+            announce_from_window(&self.widget, told, priority);
         }
         self.left.set_label(&match work.left {
-            _ if work.is_cancelling => i18n("Cancelling…"),
+            _ if work.is_cancelling => cancelling,
             Some(left) => time_to_end(left),
             None => i18n("Working out how long it takes…"),
         });

@@ -213,7 +213,11 @@ impl SaveDialog {
             self.made.to_drive.watch();
             self.made.show(&self.entry.state(), video);
             self.made.watch.grab_focus();
-            announce(&self.stages, &i18n("Video Ready"));
+            let ready = i18n("Video Ready");
+            announce(
+                &self.stages,
+                &format!("{ready}. {}", self.made.about.label()),
+            );
         }
     }
 

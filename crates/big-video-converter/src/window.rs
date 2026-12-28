@@ -31,6 +31,7 @@ use big_media_runtime::audio_effects::present_equalizer;
 use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, trash_file};
 use big_media_runtime::power::{COUNTDOWN_SECS, ask_system, countdown_text};
 use big_os_kit::filesystem_capacity::filesystem_capacity;
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::feedback::confirm::confirm_destructive;
 use big_relm4_components::text::file_size;
 use gtk::{gio, glib};
@@ -742,6 +743,11 @@ impl Window {
     /// Add the videos of `found`, changed as `edits` say.
     fn add(&mut self, found: Gathered, edits: Option<&Edits>) {
         let (added, has_room) = self.queue.add(found.paths, edits);
+        if !added.is_empty() {
+            let count = added.len();
+            let told = ni18n("{count} video added", "{count} videos added", count as u64);
+            self.announce(&told.replace("{count}", &count.to_string()));
+        }
         self.inspection.add(added);
         if self.is_resumed {
             self.show_queue();
@@ -1467,7 +1473,14 @@ impl Window {
     fn cancel(&mut self) {
         if let Some(batch) = &mut self.batch {
             batch.cancel();
-            self.parts.band.show(Some(batch.work()));
+            let Parts {
+                band,
+                convert,
+                pages,
+                ..
+            } = &self.parts;
+            band.show(Some(batch.work()));
+            band.hand_focus(false, convert, pages);
             enable_action(&self.root, "cancel-conversion", false);
         }
     }
@@ -1562,6 +1575,9 @@ impl Window {
         }
         self.done = Some(done);
         self.show_outcome(sender);
+        if title.is_none() {
+            self.announce(&i18n("Cancelled"));
+        }
         if let Some(saved) = saved.filter(|_| self.editing.is_some()) {
             self.tell_of_saving(&saved, title.as_deref(), went_well);
             return;
@@ -1667,6 +1683,12 @@ impl Window {
         );
     }
 
+    /// Have a screen reader say `text`, which others see.
+    fn announce(&self, text: &str) {
+        let priority = gtk::AccessibleAnnouncementPriority::Medium;
+        announce_from_window(&self.root, text, priority);
+    }
+
     /// Say `title` and `text` over the queue, with `buttons` to act on it.
     fn say(&self, kind: Kind, title: &str, text: Option<&str>, buttons: &[gtk::Button]) {
         let notice = build_notice(kind, title, text, buttons.first());
@@ -1674,7 +1696,8 @@ impl Window {
             button.set_valign(gtk::Align::Center);
             notice.append(button);
         }
-        self.parts.say(Some((&notice, title)));
+        let words = text.map_or_else(|| title.to_owned(), |text| format!("{title}. {text}"));
+        self.parts.say(Some((&notice, &words)));
     }
 
     fn close(&mut self) {
@@ -1719,6 +1742,8 @@ impl Window {
     /// What may be done while converting, and what waits.
     fn show_running(&mut self) {
         let is_converting = self.batch.is_some();
+        let (convert, pages) = (&self.parts.convert, &self.parts.pages);
+        self.parts.band.hand_focus(is_converting, convert, pages);
         self.shared.ordering.is_open.set(!is_converting);
         if is_converting {
             self.parts.sidebar.close();
@@ -1954,6 +1979,7 @@ mod tests {
     use crate::to_drive::Drive;
 
     use big_converter_ui::Shot;
+    use big_gtk_kit::focus::holds_focus;
     use big_gtk_kit::widget_tree::descendants;
     use big_media_convert::{
         Cancel, Crop, Cut, Encoder, Fill, Music, PictureCodec, Turn, VideoSource,
@@ -2408,13 +2434,20 @@ mod tests {
         video(&old, "mpeg4", 600);
         let window = open_window();
         open(&window, &[&old], 1);
+        let convert = window.model().parts.convert.clone();
+        assert!(convert.grab_focus());
         act(&window, "win.convert");
         let entry = window.model().queue.iter().next().expect("entry");
         wait(&window, "progress", |_| {
             matches!(entry.state().work, Some(Work::Running(_)))
         });
+        let on_queue = || holds_focus(&window.model().parts.pages);
+        assert!(on_queue(), "the button that converts took the focus along");
+        let band = window.model().parts.band.widget().clone();
+        assert!(band.child_focus(gtk::DirectionType::TabForward));
         act(&window, "win.cancel-conversion");
         wait(&window, "end", |window| window.batch.is_none());
+        assert!(on_queue(), "the button that cancels took the focus along");
         assert_eq!(names(folder.path()), ["old.avi"]);
         let model = window.model();
         assert_eq!(convert_label(&model), "Convert 1 video");

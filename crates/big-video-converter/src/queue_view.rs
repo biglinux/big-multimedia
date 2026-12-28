@@ -78,7 +78,7 @@ pub fn queue_list(
         let shared = Rc::clone(shared);
         move |_, item| {
             if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
-                item.set_child(Some(&QueueRow::new(&shared, &menu)));
+                item.set_child(Some(&QueueRow::new(&shared, &menu, item)));
                 item.set_activatable(false);
             }
         }
@@ -91,7 +91,6 @@ pub fn queue_list(
         if let Some((row, item)) = row_of(item)
             && let Some(entry) = item.item().and_downcast::<QueueEntry>()
         {
-            item.set_accessible_label(&entry.state().title());
             row.bind(entry);
         }
     });
@@ -129,6 +128,8 @@ mod imp {
     pub struct QueueRow {
         pub(super) parts: OnceCell<super::Parts>,
         pub(super) shared: OnceCell<Rc<Shared>>,
+        /// What a screen reader stops at.
+        pub(super) item: glib::WeakRef<gtk::ListItem>,
         pub(super) bound: RefCell<Option<(QueueEntry, glib::SignalHandlerId)>>,
     }
 
@@ -272,7 +273,7 @@ struct Parts {
 }
 
 impl QueueRow {
-    fn new(shared: &Rc<Shared>, menu: &BigContextMenu) -> Self {
+    fn new(shared: &Rc<Shared>, menu: &BigContextMenu, item: &gtk::ListItem) -> Self {
         let row: Self = glib::Object::builder()
             .property("spacing", 12)
             .property("css-classes", ["queue-row", "video-row"].as_slice())
@@ -401,6 +402,7 @@ impl QueueRow {
             acting,
         });
         let _ = row.imp().shared.set(Rc::clone(shared));
+        row.imp().item.set(Some(item));
         order_by_dragging(&row, &shared.ordering, entry_of);
         attach_context_menu(&row, menu, |row, _, _| {
             let entry = entry_of(row.upcast_ref())?;
@@ -480,6 +482,9 @@ impl QueueRow {
         };
         parts.title.set_label(&title);
         parts.title.set_tooltip_text(Some(&title));
+        if let Some(item) = self.imp().item.upgrade() {
+            item.set_accessible_label(&title);
+        }
         let about = if videos.len() == 1 {
             String::new()
         } else {
