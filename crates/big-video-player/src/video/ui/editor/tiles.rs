@@ -283,7 +283,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn files_are_numbered_as_they_are_chosen() {
+    fn chosen_files_get_running_numbers() {
         let mut chosen = Chosen::default();
         let mut change = |files: &[(&str, bool)]| {
             let files = files.iter();

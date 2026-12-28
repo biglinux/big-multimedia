@@ -798,7 +798,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn sleeping_drive_does_not_hold_the_window() {
+    fn window_opens_beside_sleeping_drive() {
         let window = window();
         let card = tempfile::tempdir().unwrap();
         std::fs::write(card.path().join("IMG_20241224_101010.png"), "").unwrap();
