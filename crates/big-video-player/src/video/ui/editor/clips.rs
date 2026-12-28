@@ -6,7 +6,9 @@ use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use big_converter_ui::{not_added, tell};
+use big_media_app::files::file_name;
 use big_media_convert::{Error, Fill};
+use big_media_engines::media_files::is_audio_file;
 use big_media_widgets::time::playback_time;
 use big_video_converter::{Edits, Shape, title};
 
@@ -50,6 +52,8 @@ pub(super) struct Adding {
     /// A person gave them their order.
     is_ordered: bool,
     waiting: usize,
+    /// Heard with the video that begins.
+    song: Option<PathBuf>,
     refused: Vec<(String, String)>,
 }
 
@@ -674,7 +678,7 @@ impl Editor {
     }
 
     /// Read the files at `paths` to put them into the video, in that order or
-    /// else in the one they were made.
+    /// else in the one they were made. A song among them becomes its music.
     pub(super) fn add(&mut self, paths: Vec<PathBuf>, is_ordered: bool) {
         if paths.is_empty() {
             return;
@@ -683,6 +687,9 @@ impl Editor {
         if is_first {
             self.start_page.wait();
         }
+        let (songs, paths): (Vec<_>, Vec<_>) = paths
+            .into_iter()
+            .partition(|path| is_audio_file(&path.to_string_lossy()));
         let ids: Vec<_> = self.ids.by_ref().take(paths.len()).collect();
         for (id, path) in ids.iter().zip(&paths) {
             self.film.expect(*id, path);
@@ -694,6 +701,19 @@ impl Editor {
         adding.is_ordered |= is_ordered;
         adding.waiting += ids.len();
         adding.clips.extend(ids);
+        if let [song] = songs.as_slice() {
+            if is_first {
+                adding.song = Some(song.clone());
+            } else {
+                self.read_music(song.clone());
+            }
+        } else {
+            let refused = songs
+                .iter()
+                .map(|song| (file_name(song), i18n("A video has only one song.")));
+            adding.refused.extend(refused);
+        }
+        self.end_adding();
         self.show_saved();
     }
 
@@ -745,15 +765,21 @@ impl Editor {
             let name = self.film.expected(id).map(Clip::name);
             adding.refused.push((name.unwrap_or_default(), problem));
         }
-        if adding.waiting > 0 {
-            return;
-        }
-        let Adding {
+        self.end_adding();
+    }
+
+    /// Put what was added into the video once all of it was read.
+    fn end_adding(&mut self) {
+        let Some(Adding {
             mut clips,
             is_ordered,
-            refused,
+            song,
+            mut refused,
             ..
-        } = self.adding.take().unwrap_or_default();
+        }) = self.adding.take_if(|adding| adding.waiting == 0)
+        else {
+            return;
+        };
         if !is_ordered {
             clips.sort_by_cached_key(|id| {
                 let name = self.film.expected(*id).map(Clip::name);
@@ -762,7 +788,11 @@ impl Editor {
         }
         self.show_saved();
         if self.film.len() == 0 {
-            self.begin_video(&clips);
+            if let Some(song) = song.as_ref().filter(|_| clips.is_empty()) {
+                let why = i18n("Add a photo or a video first, and then the song.");
+                refused.push((file_name(song), why));
+            }
+            self.begin_video(&clips, song);
         } else if !clips.is_empty() {
             self.finish_rows();
             self.film.add(&clips, &mut self.marking.marks);

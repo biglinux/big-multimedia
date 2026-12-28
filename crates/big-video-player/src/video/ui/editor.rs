@@ -344,6 +344,8 @@ struct Editor {
     ids: RangeFrom<u64>,
     files: Files,
     adding: Option<Adding>,
+    /// Files to begin a video with once the start page is there.
+    to_begin: Vec<PathBuf>,
     /// The dialog that asks for files.
     picking: Option<WeakDialog>,
     /// Where to start in the clip that mpv loads.
@@ -478,6 +480,7 @@ impl Component for Editor {
             ids: 1..,
             files,
             adding: None,
+            to_begin: Vec::new(),
             picking: None,
             start: Start::File(0.0),
             photo: None,
@@ -1662,6 +1665,7 @@ mod tests {
         let over = gio::Cancellable::new();
         let request = StartRequest {
             kept: vec![serde_json::from_value(kept).expect("a kept edit")],
+            files: Vec::new(),
             is_from_list: true,
             begin: Box::new(begin),
             forget: Box::new(|_| {}),
@@ -2709,6 +2713,52 @@ mod tests {
         let (request, over) = started(|_| {});
         window.emit(Input::Start(Box::new(request)));
         goes_with_all_it_has(window, &over, mpv);
+    }
+
+    /// With photos and videos it goes into the new video, and into the one that
+    /// is open; alone it begins none.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn an_added_song_is_the_music() {
+        let folder = tempfile::tempdir().expect("folder");
+        let named = |name: &str| folder.path().join(name);
+        let [path, song, other] = ["film.mkv", "song.wav", "other.wav"].map(named);
+        video(&path);
+        for song in [&song, &other] {
+            make(|ffmpeg| ffmpeg.args(["-f", "lavfi", "-i", "sine=d=3"]).arg(song));
+        }
+        Settings::for_video().put_string(keys::AUDIO_OUTPUT, "null");
+        let window = launch();
+        let dialog = || window.widget().visible_dialog();
+        let (mut request, _) = started(|_| panic!("a video of a song alone"));
+        request.files = vec![song.clone()];
+        window.emit(Input::Start(Box::new(request)));
+        wait("why not", || dialog().is_some());
+        dialog().expect("a dialog").force_close();
+
+        let begun = Rc::new(RefCell::new(None));
+        let (mut request, _) = started({
+            let begun = Rc::clone(&begun);
+            move |what| _ = begun.replace(Some(what))
+        });
+        request.files = vec![song.clone(), path.clone()];
+        window.emit(Input::Start(Box::new(request)));
+        wait("video", || begun.borrow().is_some());
+        let Some(Begun::New(made)) = begun.take() else {
+            panic!("a new video");
+        };
+        assert_eq!((&made.path, made.sources.len()), (&path, 1));
+        let heard = |video: &Edited| video.music.as_ref().map(|music| music.path.clone());
+        assert_eq!(heard(&made), Some(song));
+
+        let (taken, over) = change(&window, *made);
+        window.emit(Input::Add(vec![other.clone()]));
+        wait("the other", || {
+            heard(&taken.borrow()).as_ref() == Some(&other)
+        });
+        assert!(taken.borrow().joined.is_none() && dialog().is_none());
+        over.cancel();
+        wait("end", || !window.widget().is_realized());
     }
 
     /// The list takes no more, and every widget of the window goes.

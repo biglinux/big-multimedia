@@ -379,14 +379,7 @@ impl Editor {
                 self.film.set_music(
                     Some(match chosen.take() {
                         Some(before) => Music { path, ..before },
-                        None => Music {
-                            path,
-                            volume: USUAL_VOLUME,
-                            is_lower_under_voices: true,
-                            repeats: true,
-                            starts: 0.0,
-                            ends: None,
-                        },
+                        None => usual(path),
                     }),
                     marks,
                 );
@@ -433,15 +426,35 @@ impl Editor {
         }
         let input = self.input.clone();
         file_dialog::present(Some(self.root.upcast_ref()), request, move |answer| {
-            let Some(path) = file_dialog::local_path(answer) else {
-                return;
-            };
-            let read = path.clone();
-            spawn_blocking_result(
-                move || can_be_heard(&read),
-                move |heard| _ = input.send(Input::MusicRead(path, heard)),
-            );
+            if let Some(path) = file_dialog::local_path(answer) {
+                read(path, input);
+            }
         });
+    }
+
+    /// Have the song at `path` be the music if it can be heard.
+    pub(super) fn read_music(&self, path: PathBuf) {
+        read(path, self.input.clone());
+    }
+}
+
+fn read(path: PathBuf, input: relm4::Sender<Input>) {
+    let song = path.clone();
+    spawn_blocking_result(
+        move || can_be_heard(&song),
+        move |heard| _ = input.send(Input::MusicRead(path, heard)),
+    );
+}
+
+/// The song at `path` as it is heard until the person changes that.
+pub(super) fn usual(path: PathBuf) -> Music {
+    Music {
+        path,
+        volume: USUAL_VOLUME,
+        is_lower_under_voices: true,
+        repeats: true,
+        starts: 0.0,
+        ends: None,
     }
 }
 

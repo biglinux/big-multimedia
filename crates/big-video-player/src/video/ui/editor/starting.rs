@@ -9,7 +9,7 @@ use big_video_converter::{Begun, StartRequest};
 use gtk::{gio, glib};
 
 use super::start_page::missing;
-use super::{Editor, Input};
+use super::{Editor, Input, music};
 use crate::i18n::{i18n, ni18n};
 
 impl Editor {
@@ -41,8 +41,9 @@ impl Editor {
     }
 
     /// Offer the edits kept, once the list has all of the video that is open.
-    fn offer(&mut self, request: StartRequest) {
+    fn offer(&mut self, mut request: StartRequest) {
         self.closing.cancel();
+        self.to_begin.append(&mut request.files);
         if self.request.is_some() {
             self.go_home();
             return;
@@ -57,6 +58,8 @@ impl Editor {
             self.start_page.show(&request.kept);
         }
         self.starting = Some(request);
+        let files = std::mem::take(&mut self.to_begin);
+        self.add(files, false);
     }
 
     /// Leave the video. The list asks for the edits kept to be offered.
@@ -132,13 +135,17 @@ impl Editor {
         );
     }
 
-    /// Begin a video with the files named by `ids`, which were read. The list
-    /// gives it back to be changed.
-    pub(super) fn begin_video(&mut self, ids: &[u64]) {
+    /// Begin a video with the files named by `ids`, which were read, and `song`
+    /// for its music. The list gives it back to be changed.
+    pub(super) fn begin_video(&mut self, ids: &[u64], song: Option<PathBuf>) {
         let Some(starting) = &self.starting else {
             return;
         };
-        self.film.add(ids, &mut self.marking.marks);
+        let marks = &mut self.marking.marks;
+        self.film.add(ids, marks);
+        if let Some(song) = song.filter(|_| !ids.is_empty()) {
+            self.film.set_music(Some(music::usual(song)), marks);
+        }
         let begun = if ids.is_empty() {
             None
         } else {

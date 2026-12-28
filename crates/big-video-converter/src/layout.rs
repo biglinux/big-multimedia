@@ -100,7 +100,7 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
         welcome,
         simple("add-files", || Input::ChooseVideos),
         simple("add-folder", || Input::ChooseSourceFolder),
-        simple("make-video", || Input::Start),
+        simple("make-video", || Input::Start(Vec::new())),
         simple("choose-folder", || Input::ChooseFolder),
         simple("convert", || Input::Convert),
         simple("cancel-conversion", || Input::Cancel),

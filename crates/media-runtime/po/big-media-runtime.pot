@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 10:17-0300\n"
+"POT-Creation-Date: 2026-12-28 11:38-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5673,6 +5673,14 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/editor/clips.rs
 #, rust-format
 msgid "“{name}” left the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+msgid "A video has only one song."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+msgid "Add a photo or a video first, and then the song."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/clips.rs

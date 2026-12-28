@@ -39,7 +39,7 @@ impl VideoShell {
             return;
         };
         if self.current_file().is_none() {
-            big_video_converter::start(&app, editor::EDITOR);
+            big_video_converter::start(&app, editor::EDITOR, Vec::new());
             return;
         }
         let Some(path) = self.playing_video() else {

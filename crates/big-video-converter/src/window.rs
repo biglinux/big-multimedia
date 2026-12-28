@@ -84,8 +84,8 @@ pub enum Input {
     Edit(PathBuf, Box<Edits>, f64),
     /// The editor changed the entry with this id.
     Edited(u64, Box<Edited>),
-    /// Offer the edits kept in the editor.
-    Start,
+    /// Offer the edits kept in the editor, or begin another with these files.
+    Start(Vec<PathBuf>),
     /// The person chose there what to edit.
     Begin(Begun),
     /// The person deleted the kept edit with this id.
@@ -423,7 +423,7 @@ impl Component for Window {
             Input::Edit(path, edits, position) => self.edit_from_outside(path, &edits, position),
             Input::Save(act) => self.act_on_saving(act, &sender),
             Input::Begin(begun) => self.begin(begun),
-            Input::Start => self.start(),
+            Input::Start(files) => self.start(files),
             Input::Forget(id) => {
                 self.kept.forget(id);
                 let named = |entry: &QueueEntry| entry.state().kept == Some(id);
@@ -981,7 +981,7 @@ impl Window {
             save: Box::new(move |window| {
                 let _ = save.send(Input::Save(SaveAct::Open(window.clone())));
             }),
-            home: Box::new(move || _ = home.send(Input::Start)),
+            home: Box::new(move || _ = home.send(Input::Start(Vec::new()))),
             closed: Box::new(move || _ = closed.send(Input::EditorClosed)),
             over: over.clone(),
         };
@@ -990,8 +990,8 @@ impl Window {
         self.show_saving();
     }
 
-    /// Offer the edits kept in the editor.
-    fn start(&mut self) {
+    /// Offer the edits kept in the editor, or begin another with `files`.
+    fn start(&mut self, files: Vec<PathBuf>) {
         let app = self.root.application();
         let Some(app) = app.filter(|_| self.may_edit()) else {
             // The list tells why it does not open.
@@ -1002,6 +1002,7 @@ impl Window {
         let [begun, forgotten, closed] = std::array::from_fn(|_| self.input.clone());
         let request = StartRequest {
             kept: self.kept.list(),
+            files,
             is_from_list: self.root.is_visible(),
             begin: Box::new(move |begin| _ = begun.send(Input::Begin(begin))),
             forget: Box::new(move |id| _ = forgotten.send(Input::Forget(id))),
@@ -1037,7 +1038,7 @@ impl Window {
         } else {
             self.root.present();
             self.say(Kind::Warn, &too_many(), None, &[]);
-            self.start();
+            self.start(Vec::new());
         }
     }
 
@@ -2992,7 +2993,7 @@ mod tests {
         let app = application();
         let started = |window: &Controller<Window>| {
             window.widget().set_application(Some(&app));
-            window.emit(Input::Start);
+            window.emit(Input::Start(Vec::new()));
             wait(window, "start", |_| STARTED.with_borrow(Option::is_some));
             STARTED.take().expect("the start page")
         };

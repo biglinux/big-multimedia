@@ -86,6 +86,8 @@ impl fmt::Debug for EditRequest {
 pub struct StartRequest {
     /// The one changed last comes first.
     pub kept: Vec<KeptEdit>,
+    /// What to begin another with, if anything.
+    pub files: Vec<PathBuf>,
     /// The list is on screen, to go back to.
     pub is_from_list: bool,
     /// Takes what the person chose, and has the editor change it.

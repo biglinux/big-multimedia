@@ -95,13 +95,13 @@ pub fn edit(app: &gtk::Application, editor: Editor, path: PathBuf, edits: Edits,
     let _ = input.send(Input::Edit(path, Box::new(edits), position));
 }
 
-/// Offer in `editor` the edits kept to go on with, and begin another there. The
-/// list stays off screen.
-pub fn start(app: &gtk::Application, editor: Editor) {
+/// Offer in `editor` the edits kept to go on with, and begin another there, at
+/// once where there are `files` for it. The list stays off screen.
+pub fn start(app: &gtk::Application, editor: Editor, files: Vec<PathBuf>) {
     let (window, input) = only_window(app, editor);
     // One that never was on screen can then close like the others.
     WidgetExt::realize(&window);
-    let _ = input.send(Input::Start);
+    let _ = input.send(Input::Start(files));
 }
 
 fn present(app: &gtk::Application, editor: Editor) -> relm4::Sender<Input> {

@@ -2,9 +2,10 @@
 //! command line (whose program name chooses the player or the converter),
 //! file-open (delivered to the Relm4 `VideoShell` via its thread-local
 //! broker), startup (decoration-icon strip, color-scheme, actions, accels).
-//! `--edit` after the converter's name opens its editor. `--new-window` (the
-//! desktop file's New Window action) sets `NON_UNIQUE`, so the player opens its
-//! own window instead of activating the running one.
+//! `--edit` after the converter's name opens its editor, which begins
+//! a video with the files after it. `--new-window` (the desktop file's New Window
+//! action) sets `NON_UNIQUE`, so the player opens its own window instead of
+//! activating the running one.
 //! `--maximized` maps the window this process builds maximized.
 
 use adw::prelude::*;
@@ -71,7 +72,12 @@ mod imp {
                     .get(1)
                     .is_some_and(|argument| argument == "--edit")
             {
-                big_video_converter::start(app.upcast_ref(), EDITOR);
+                let files = arguments
+                    .iter()
+                    .skip(2)
+                    .filter_map(|argument| line.create_file_for_arg(argument).path())
+                    .collect();
+                big_video_converter::start(app.upcast_ref(), EDITOR, files);
                 return glib::ExitCode::SUCCESS;
             }
             // Relative names are of the caller's folder, not this process's.
