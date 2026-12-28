@@ -1,7 +1,7 @@
 //! Save status and normal-close draining. The data store owns generations and
 //! persistence; this module only presents acknowledged state on the GTK thread.
 use super::{SavePhase, Settings};
-use crate::i18n::{gettext_noop, i18n};
+use crate::i18n::i18n;
 use adw::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -460,19 +460,27 @@ pub fn acknowledged_task<T: Send + 'static>(
     }
 }
 
-/// Small persistence indicator for independent state stores (IPTV/favorites).
-/// Refreshes only while mapped, uses weak widgets, and never displays document data.
+/// Tells that the state store `snapshot` looks at could not be saved, and lets
+/// the person `retry`. Empty while there is nothing to tell.
 pub fn document_status(
     snapshot: impl Fn() -> Option<big_media_data::deferred::Status> + 'static,
     retry: impl Fn() + 'static,
 ) -> gtk::Box {
     let root = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    let label = gtk::Label::new(None);
-    label.set_wrap(true);
-    label.set_xalign(0.0);
-    label.set_hexpand(true);
-    let button = gtk::Button::with_label(&i18n("Retry Saving"));
-    button.set_valign(gtk::Align::Center);
+    let label = gtk::Label::builder()
+        .label(i18n(
+            "Your changes work for now but could not be saved. Check free disk space, then retry.",
+        ))
+        .wrap(true)
+        .xalign(0.0)
+        .hexpand(true)
+        .visible(false)
+        .build();
+    let button = gtk::Button::builder()
+        .label(i18n("Retry Saving"))
+        .valign(gtk::Align::Center)
+        .visible(false)
+        .build();
     root.append(&label);
     root.append(&button);
     button.connect_clicked(move |_| retry());
@@ -486,15 +494,9 @@ pub fn document_status(
         let status = snapshot();
         if status != last {
             use big_media_data::deferred::Phase;
-            let phase = status.as_ref().map(|s| s.phase);
-            label.set_label(&i18n(match phase {
-                None | Some(Phase::Saved) => gettext_noop("Changes are saved."),
-                Some(Phase::Pending | Phase::Saving) => gettext_noop("Saving your changes…"),
-                Some(Phase::Failed) => {
-                    "Your changes work for now but could not be saved. Check free disk space, then retry."
-                }
-            }));
-            button.set_sensitive(matches!(phase, Some(Phase::Failed)));
+            let has_failed = (status.as_ref()).is_some_and(|status| status.phase == Phase::Failed);
+            label.set_visible(has_failed);
+            button.set_visible(has_failed);
             last = status;
         }
     });

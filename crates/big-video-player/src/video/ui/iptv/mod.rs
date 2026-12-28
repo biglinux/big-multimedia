@@ -52,6 +52,8 @@ pub enum VideoIptvBrowserInput {
     Search(String),
     /// Open the providers-management dialog.
     ManageProviders,
+    /// Ask for the first provider.
+    AddProvider,
     /// The providers dialog took the provider at this index out of the store.
     ProviderRemoved(usize),
     /// The providers dialog closed → refresh the dropdown, and reload the
@@ -113,6 +115,10 @@ pub struct VideoIptvBrowser {
     provider_selection: gtk::glib::SignalHandlerId,
     /// Index in the store of the provider the dropdown names.
     selected: usize,
+    /// In the place of the channels while there is no provider.
+    empty: adw::StatusPage,
+    channels: gtk::Box,
+    search: gtk::SearchEntry,
     /// Status caption (cached/loading/error messaging).
     status: gtk::Label,
     /// Shown while a provider's password stays in the file for want of a
@@ -166,6 +172,11 @@ impl Component for VideoIptvBrowser {
             .save_status()
             .is_some_and(|status| status.phase == big_media_data::deferred::Phase::Failed);
 
+        let empty = empty_page(&sender);
+        root.append(&empty);
+        let channels = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        root.append(&channels);
+
         let provider_row_box = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .spacing(8)
@@ -206,7 +217,7 @@ impl Component for VideoIptvBrowser {
             &["image-button"],
         );
         provider_row_box.append(&refresh_provider_button);
-        root.append(&provider_row_box);
+        channels.append(&provider_row_box);
 
         let search = gtk::SearchEntry::builder()
             .placeholder_text(i18n("Search channels"))
@@ -215,7 +226,7 @@ impl Component for VideoIptvBrowser {
             .margin_top(8)
             .build();
         search.update_property(&[gtk::accessible::Property::Label(&i18n("Search channels"))]);
-        root.append(&search);
+        channels.append(&search);
 
         let status = gtk::Label::builder()
             .wrap(true)
@@ -224,7 +235,12 @@ impl Component for VideoIptvBrowser {
             .margin_end(12)
             .css_classes(["dimmed", "caption"])
             .build();
-        root.append(&status);
+        status
+            .bind_property("label", &status, "visible")
+            .transform_to(|_, label: &str| Some(!label.is_empty()))
+            .sync_create()
+            .build();
+        channels.append(&status);
 
         let keyring_status = gtk::Label::builder()
             .label(i18n(
@@ -238,7 +254,7 @@ impl Component for VideoIptvBrowser {
             .css_classes(["caption", "warning"])
             .visible(false)
             .build();
-        root.append(&keyring_status);
+        channels.append(&keyring_status);
         let playing_status = gtk::Label::builder()
             .xalign(0.0)
             .wrap(true)
@@ -248,7 +264,7 @@ impl Component for VideoIptvBrowser {
             .css_classes(["caption"])
             .visible(false)
             .build();
-        root.append(&playing_status);
+        channels.append(&playing_status);
 
         let scrolled = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
@@ -262,9 +278,9 @@ impl Component for VideoIptvBrowser {
         let list_view = ChannelListView::new(sender.clone());
         list_view.status.set_margin_start(12);
         list_view.status.set_margin_end(12);
-        root.append(&list_view.status);
+        channels.append(&list_view.status);
         scrolled.set_child(Some(&list_view.root));
-        root.append(&scrolled);
+        channels.append(&scrolled);
 
         let provider_selection = wire_widget_signals(
             &manage_providers_button,
@@ -292,6 +308,9 @@ impl Component for VideoIptvBrowser {
             provider_dropdown,
             provider_selection,
             selected: 0,
+            empty,
+            channels,
+            search,
             status,
             keyring_status,
             playing_status,
@@ -321,6 +340,9 @@ impl Component for VideoIptvBrowser {
             }
             VideoIptvBrowserInput::Search(query) => self.list_view.apply_filter(&query),
             VideoIptvBrowserInput::ManageProviders => self.open_providers_dialog(root, &sender),
+            VideoIptvBrowserInput::AddProvider => {
+                providers_dialog::present_first_provider(root, self.store.clone(), sender);
+            }
             VideoIptvBrowserInput::ProviderRemoved(index) => {
                 if index == self.selected {
                     self.selected = 0;
@@ -543,6 +565,15 @@ impl VideoIptvBrowser {
         }
         self.provider_dropdown
             .unblock_signal(&self.provider_selection);
+
+        // One whose file could not be read is told of over the channels.
+        let is_empty = names.is_empty() && !self.store_unreadable;
+        let had_focus = self.empty.focus_child().is_some();
+        self.empty.set_visible(is_empty);
+        self.channels.set_visible(!is_empty);
+        if had_focus && !is_empty {
+            self.search.grab_focus();
+        }
     }
 
     /// Present the providers-management dialog over the browser root.
@@ -589,13 +620,11 @@ impl VideoIptvBrowser {
         let Some(provider) = provider else {
             self.loading = None;
             self.clear_rows();
-            self.status.set_label(&if self.store_unreadable {
-                i18n(
+            if self.store_unreadable {
+                self.status.set_label(&i18n(
                     "Your list of providers could not be read, and providers you add now will not be saved. Repair or delete the file iptv-providers.toml, then restart the player.",
-                )
-            } else {
-                i18n("No providers configured. Click \u{201C}Manage\u{2026}\u{201D} to add one.")
-            });
+                ));
+            }
             return;
         };
         if !(self.shown.as_ref()).is_some_and(|shown| shown.same_entry(&provider)) {
@@ -675,6 +704,25 @@ impl VideoIptvBrowser {
     }
 }
 
+fn empty_page(sender: &ComponentSender<VideoIptvBrowser>) -> adw::StatusPage {
+    let add = gtk::Button::builder()
+        .label(i18n("Add Provider"))
+        .halign(gtk::Align::Center)
+        .css_classes(["suggested-action", "pill"])
+        .build();
+    let input = sender.input_sender().clone();
+    add.connect_clicked(move |_| _ = input.send(VideoIptvBrowserInput::AddProvider));
+    adw::StatusPage::builder()
+        .icon_name("tv-symbolic")
+        .title(i18n("No Providers Yet"))
+        .description(i18n(
+            "Your TV provider gives you a web address, an M3U file or an Xtream Codes account with its channels.",
+        ))
+        .child(&add)
+        .vexpand(true)
+        .build()
+}
+
 /// Run `written` once the providers as they are now are in the file. A failed
 /// save keeps waiting: a retry may still write them.
 fn once_saved(store: &Rc<RefCell<IptvProviderStore>>, written: impl FnOnce() + 'static) {
@@ -733,7 +781,7 @@ pub(crate) fn fetch_error_text(error: &FetchError) -> String {
             "Could not read this provider's password from your keyring. Unlock your keyring, then reload the channels.",
         ),
         FetchError::NoProvider => i18n(
-            "This playlist has IPTV channels from a provider that is not set up. Add the provider under IPTV, then open the playlist again.",
+            "This playlist has IPTV channels from a provider that is not set up. Add the provider under TV Channels (IPTV), then open the playlist again.",
         ),
     }
 }
@@ -946,12 +994,37 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
+    fn first_provider_replaces_the_empty_page() {
+        let panel = browser("").detach();
+        let window = gtk::Window::builder().child(panel.widget()).build();
+        window.present();
+        let (empty, channels) = {
+            let model = panel.model();
+            (model.empty.clone(), model.channels.clone())
+        };
+        assert!(empty.is_visible() && !channels.is_visible());
+
+        let store = panel.model().store.clone();
+        store.borrow_mut().add(IptvProvider::default());
+        panel.emit(VideoIptvBrowserInput::ProvidersChanged);
+        assert!(wait_until(|| channels.is_visible() && !empty.is_visible()));
+
+        store.borrow_mut().remove(0);
+        panel.emit(VideoIptvBrowserInput::ProvidersChanged);
+        assert!(wait_until(|| empty.is_visible() && !channels.is_visible()));
+        window.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
     fn damaged_provider_file_is_reported() {
         let panel = browser("[[providers]\nname = ").detach();
         let window = gtk::Window::builder().child(panel.widget()).build();
         window.present();
         let status = panel.model().status.clone();
-        assert!(wait_until(|| !status.label().is_empty()));
+        assert!(wait_until(
+            || status.is_mapped() && !status.label().is_empty()
+        ));
         assert!(status.label().contains("iptv-providers.toml"));
         window.destroy();
     }

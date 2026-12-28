@@ -11,6 +11,10 @@ fn unreachable_text() -> String {
     i18n("Could not open this address or disc. Check that it can be reached, then try again.")
 }
 
+fn no_channel_text() -> String {
+    i18n("Could not play this TV channel. It may be off the air.")
+}
+
 pub(in crate::video::ui) fn unplayable_text() -> String {
     i18n("Could not play this file: it may be unsupported or corrupt.")
 }
@@ -79,7 +83,7 @@ impl VideoShell {
                 self.set_opening(false);
                 // The next file of a folder loads at once, before the failure
                 // of the last one was read.
-                for failure in [unreachable_text(), unplayable_text()] {
+                for failure in [no_channel_text(), unreachable_text(), unplayable_text()] {
                     self.notice.withdraw_soon(&failure);
                 }
                 self.settle_renamed_entries();
@@ -242,11 +246,19 @@ impl VideoShell {
                 // of a silent blank screen; every other reason is a normal end.
                 match reason {
                     EndReason::Error => {
-                        self.notify(&if self.opening {
-                            unreachable_text()
+                        if self.channel_generation == self.open_generation {
+                            self.notice.show_action(
+                                &no_channel_text(),
+                                &i18n("TV Channels"),
+                                || super::send_to_shell(VideoShellInput::ShowIptvBrowser),
+                            );
                         } else {
-                            unplayable_text()
-                        });
+                            self.notify(&if self.opening {
+                                unreachable_text()
+                            } else {
+                                unplayable_text()
+                            });
+                        }
                         self.set_opening(false);
                         self.reveal_pending_welcome();
                     }
@@ -966,6 +978,7 @@ impl VideoShell {
             } => {
                 if self.channel_generation == self.open_generation {
                     self.play_stream(urls, &title, TargetSource::List(origin));
+                    self.channel_generation = self.open_generation;
                 }
             }
         }

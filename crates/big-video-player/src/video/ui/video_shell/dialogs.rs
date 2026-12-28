@@ -260,7 +260,7 @@ impl VideoShell {
     /// widget is unparented on close so it can be re-presented later (a relm4
     /// `Controller`'s widget is a single long-lived instance).
     pub(super) fn show_iptv_browser(&self, root: &adw::ApplicationWindow) {
-        present_controller_dialog(self.iptv.widget(), &i18n("IPTV"), 720, 720, root);
+        present_controller_dialog(self.iptv.widget(), &i18n("TV Channels"), 720, 720, root);
     }
 
     /// Present the open-file picker (video + playlist filters, multi-select).

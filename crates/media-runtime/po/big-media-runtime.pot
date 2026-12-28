@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:38-0300\n"
+"POT-Creation-Date: 2026-12-28 12:03-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6740,10 +6740,6 @@ msgid ""
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "No providers configured. Click “Manage…” to add one."
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Reloading channels…"
 msgstr ""
 
@@ -6758,6 +6754,21 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "The channels below are from an earlier list."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid "Add Provider"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "No Providers Yet"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid ""
+"Your TV provider gives you a web address, an M3U file or an Xtream Codes "
+"account with its channels."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
@@ -6811,7 +6822,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
 "This playlist has IPTV channels from a provider that is not set up. Add the "
-"provider under IPTV, then open the playlist again."
+"provider under TV Channels (IPTV), then open the playlist again."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -6827,10 +6838,6 @@ msgid ""
 "A replaced or removed password could not be deleted from your keyring. You "
 "can delete the “Big Multimedia IPTV provider” item it left with your keyring "
 "manager."
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No Providers Yet"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -6939,6 +6946,19 @@ msgid "Referer"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Choose File…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Choose the M3U File"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "Playlist files"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "The address still shows *** in place of the username and password. Type the "
 "whole address again."
@@ -6949,7 +6969,7 @@ msgid "Type a name for this provider."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "Type the path of the M3U file."
+msgid "Choose the M3U file."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -8947,15 +8967,12 @@ msgid "Open a video to see its details"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "IPTV"
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid "TV Channels"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open Video"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Playlist files"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -9111,6 +9128,10 @@ msgstr ""
 msgid ""
 "Could not open this address or disc. Check that it can be reached, then try "
 "again."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid "Could not play this TV channel. It may be off the air."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -10275,14 +10296,6 @@ msgstr ""
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"
-msgstr ""
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Changes are saved."
-msgstr ""
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Saving your changes…"
 msgstr ""
 
 #: crates/media-runtime/src/shortcut_capture.rs

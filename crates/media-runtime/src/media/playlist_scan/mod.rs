@@ -11,10 +11,9 @@ pub use crate::media::iptv::IptvChannel;
 pub use big_media_components::playlist_order::sort_paths;
 pub use big_media_engines::media_files::{is_audio_file, is_media_file, is_video_file};
 pub use display::breadcrumb_segments;
-pub(super) use playlist_io::M3U_EXTENSIONS;
 pub use playlist_io::{
-    PlaylistItem, fetch_playlist, is_playlist_address, is_playlist_file, parse_playlist_file,
-    write_m3u,
+    M3U_EXTENSIONS, PlaylistItem, fetch_playlist, is_playlist_address, is_playlist_file,
+    parse_playlist_file, write_m3u,
 };
 pub use scan::{
     Gathered, each_file, gather, list_subfolders, scan_folder_flat, scan_folder_recursive,

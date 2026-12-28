@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:38-0300\n"
+"POT-Creation-Date: 2026-12-28 12:03-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -7022,10 +7022,6 @@ msgstr ""
 "reinicie o reprodutor."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "No providers configured. Click “Manage…” to add one."
-msgstr "Nenhum provedor configurado. Clique em “Organizar…” para adicionar um."
-
-#: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Reloading channels…"
 msgstr "Recarregando canais…"
 
@@ -7041,6 +7037,23 @@ msgstr "Mostrando os primeiros {} canais; a lista tem mais."
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "The channels below are from an earlier list."
 msgstr "Os canais abaixo são de uma lista anterior."
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid "Add Provider"
+msgstr "Adicionar provedor"
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "No Providers Yet"
+msgstr "Nenhum provedor ainda"
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid ""
+"Your TV provider gives you a web address, an M3U file or an Xtream Codes "
+"account with its channels."
+msgstr ""
+"Seu provedor de TV fornece um endereço da web, um arquivo M3U ou uma conta "
+"Xtream Codes com os canais."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Could not reach the provider. Check the address and your connection."
@@ -7098,10 +7111,10 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
 "This playlist has IPTV channels from a provider that is not set up. Add the "
-"provider under IPTV, then open the playlist again."
+"provider under TV Channels (IPTV), then open the playlist again."
 msgstr ""
-"Esta playlist tem canais de TV de um provedor que não está configurado. "
-"Adicione o provedor em Canais de TV e abra a playlist de novo."
+"Esta lista tem canais de IPTV de um provedor que não está configurado. "
+"Adicione o provedor em Canais de TV (IPTV) e abra a lista novamente."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Add provider"
@@ -7120,10 +7133,6 @@ msgstr ""
 "Não foi possível excluir do seu chaveiro uma senha substituída ou removida. "
 "Você pode excluir o item “Big Multimedia IPTV provider” que ficou para trás "
 "usando seu gerenciador de chaveiros."
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No Providers Yet"
-msgstr "Nenhum provedor ainda"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Add an IPTV provider to get started"
@@ -7244,6 +7253,19 @@ msgid "Referer"
 msgstr "Referer"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Choose File…"
+msgstr "Escolher arquivo…"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Choose the M3U File"
+msgstr "Escolha o arquivo M3U"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "Playlist files"
+msgstr "Arquivos de playlist"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "The address still shows *** in place of the username and password. Type the "
 "whole address again."
@@ -7256,8 +7278,8 @@ msgid "Type a name for this provider."
 msgstr "Digite um nome para este provedor."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "Type the path of the M3U file."
-msgstr "Digite o caminho do arquivo M3U."
+msgid "Choose the M3U file."
+msgstr "Escolha o arquivo M3U."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a full web address, starting with http:// or https://."
@@ -9296,16 +9318,13 @@ msgid "Open a video to see its details"
 msgstr "Abra um vídeo para ver os detalhes dele"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "IPTV"
-msgstr "IPTV"
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid "TV Channels"
+msgstr "Canais de TV"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open Video"
 msgstr "Abrir vídeo"
-
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Playlist files"
-msgstr "Arquivos de playlist"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Supports YouTube, HTTP streams, RTSP, RTMP, DVD, and Blu-ray URLs."
@@ -9468,6 +9487,11 @@ msgid ""
 msgstr ""
 "Não foi possível abrir este endereço ou disco. Verifique se ele está "
 "acessível e tente de novo."
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid "Could not play this TV channel. It may be off the air."
+msgstr ""
+"Não foi possível reproduzir este canal de TV. Ele pode estar fora do ar."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -10775,14 +10799,6 @@ msgstr "Algumas alterações ainda não têm confirmação de salvamento"
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Continuar sem salvar essas alterações"
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Changes are saved."
-msgstr "As alterações estão salvas."
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Saving your changes…"
-msgstr "Salvando suas alterações…"
 
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Set Shortcut"
@@ -12095,6 +12111,29 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "No providers configured. Click “Manage…” to add one."
+#~ msgstr ""
+#~ "Nenhum provedor configurado. Clique em “Organizar…” para adicionar um."
+
+#~ msgid ""
+#~ "This playlist has IPTV channels from a provider that is not set up. Add "
+#~ "the provider under IPTV, then open the playlist again."
+#~ msgstr ""
+#~ "Esta playlist tem canais de TV de um provedor que não está configurado. "
+#~ "Adicione o provedor em Canais de TV e abra a playlist de novo."
+
+#~ msgid "Type the path of the M3U file."
+#~ msgstr "Digite o caminho do arquivo M3U."
+
+#~ msgid "IPTV"
+#~ msgstr "IPTV"
+
+#~ msgid "Changes are saved."
+#~ msgstr "As alterações estão salvas."
+
+#~ msgid "Saving your changes…"
+#~ msgstr "Salvando suas alterações…"
 
 #~ msgid "Chapter, edition and recent files"
 #~ msgstr "Capítulo, edição e arquivos recentes"

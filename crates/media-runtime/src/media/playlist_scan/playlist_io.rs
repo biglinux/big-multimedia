@@ -315,8 +315,8 @@ fn without_dots(path: &Path) -> PathBuf {
     plain
 }
 
-/// Extensions of the files [`write_m3u`] writes, offered by export pickers.
-pub(in crate::media) const M3U_EXTENSIONS: &[&str] = &["m3u8", "m3u"];
+/// Extensions of the files [`write_m3u`] writes, offered by file pickers.
+pub const M3U_EXTENSIONS: &[&str] = &["m3u8", "m3u"];
 
 /// Worker-only export. Never overwrite an existing user document and never
 /// report success from an ignored filesystem error. Embedded newlines in paths

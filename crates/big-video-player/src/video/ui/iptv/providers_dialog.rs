@@ -13,8 +13,12 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::media::iptv::keyring::{SecretService, Vault};
+use crate::media::playlist_scan::M3U_EXTENSIONS;
 use adw::prelude::*;
+use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_gtk_kit::tooltip;
+use big_media_app::files::file_stem_display_name;
+use big_media_engines::url::path_text;
 use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
@@ -79,8 +83,7 @@ pub(super) fn present_providers_dialog(
         let store = store_for_add.clone();
         let sender = sender_for_add.clone();
         show_provider_form(Some(parent.dialog()), IptvProvider::default(), move |p| {
-            super::cache::admit(&provider_identifier(&p));
-            store.borrow_mut().add(p);
+            add(&store, p);
             if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
                 rebuild_list(&list, &store, &note, &sender);
             }
@@ -95,6 +98,28 @@ pub(super) fn present_providers_dialog(
             .send(VideoIptvBrowserInput::ProvidersChanged);
     });
     dialog.present();
+}
+
+/// Ask over the browser at `parent` for the provider it lacks.
+pub(super) fn present_first_provider(
+    parent: &impl IsA<gtk::Widget>,
+    store: Rc<RefCell<IptvProviderStore>>,
+    sender: ComponentSender<VideoIptvBrowser>,
+) {
+    let dialog = parent
+        .ancestor(adw::Dialog::static_type())
+        .and_downcast::<adw::Dialog>();
+    show_provider_form(dialog.as_ref(), IptvProvider::default(), move |provider| {
+        add(&store, provider);
+        let _ = sender
+            .input_sender()
+            .send(VideoIptvBrowserInput::ProvidersChanged);
+    });
+}
+
+fn add(store: &RefCell<IptvProviderStore>, provider: IptvProvider) {
+    super::cache::admit(&provider_identifier(&provider));
+    store.borrow_mut().add(provider);
 }
 
 /// Hidden until a password the keyring kept could not be deleted.
@@ -547,6 +572,7 @@ impl ProviderFormInputs {
 
         let path_group = BigPreferencesGroupSpec::untitled().build();
         let path_row = entry_row::build(adw::EntryRow::builder().title(i18n("File path")));
+        path_row.add_suffix(&choose_list_button(&path_row, &name_row));
         path_group.add(&path_row);
 
         let xtream_group = BigPreferencesGroupSpec::untitled().build();
@@ -642,6 +668,35 @@ impl ProviderFormInputs {
     }
 }
 
+/// Asks for the file of `path`, which names a provider that has no name yet.
+fn choose_list_button(path: &adw::EntryRow, name: &adw::EntryRow) -> gtk::Button {
+    let choose = tooltip::icon_button("folder-open-symbolic", &i18n("Choose File…"), &["flat"]);
+    choose.set_valign(gtk::Align::Center);
+    let (path, name) = (path.downgrade(), name.downgrade());
+    choose.connect_clicked(move |choose| {
+        let window = choose.root().and_downcast::<gtk::Window>();
+        let request = FileRequest::open_file()
+            .titled(i18n("Choose the M3U File"))
+            .offering_suffixes(i18n("Playlist files"), M3U_EXTENSIONS);
+        let (path, name) = (path.clone(), name.clone());
+        file_dialog::present(window.as_ref(), request, move |answer| {
+            let (Some(file), Some(path), Some(name)) = (
+                file_dialog::local_path(answer),
+                path.upgrade(),
+                name.upgrade(),
+            ) else {
+                return;
+            };
+            let file = path_text(&file);
+            if name.text().is_empty() {
+                name.set_text(&file_stem_display_name(&file));
+            }
+            path.set_text(&file);
+        });
+    });
+    choose
+}
+
 fn lost_login_text() -> String {
     i18n(
         "The address still shows *** in place of the username and password. Type the whole address again.",
@@ -657,7 +712,7 @@ fn form_problem(initial: &IptvProvider, provider: &IptvProvider) -> Option<Strin
     if let IptvKind::M3uLocal { path } = &provider.source
         && path.is_empty()
     {
-        return Some(i18n("Type the path of the M3U file."));
+        return Some(i18n("Choose the M3U file."));
     }
     address_problem(initial, provider)
 }

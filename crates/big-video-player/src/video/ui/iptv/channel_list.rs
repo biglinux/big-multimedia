@@ -110,7 +110,6 @@ impl ChannelListView {
             move || status_store.borrow().save_status(),
             move || retry_store.borrow().retry_save(),
         );
-        status.set_visible(false);
         Self {
             root: view.widget.clone(),
             status: status.upcast(),
@@ -137,7 +136,6 @@ impl ChannelListView {
     /// Replace the channel set, still filtered by the search the person typed:
     /// the entry keeps its text across a reload.
     pub fn set_channels(&self, channels: Vec<IptvChannel>) {
-        self.status.set_visible(!channels.is_empty());
         self.all_channels.replace(channels);
         self.resplice();
     }
@@ -201,7 +199,8 @@ fn logo_fetcher(user_agent: &str, referer: &str) -> ImageFetcher {
     Arc::new(move |url: &str| logos::fetch_bytes(url, &user_agent, &referer))
 }
 
-/// One channel row, whose id is the channel's URL.
+/// One channel row, whose id is the channel's URL. Only among the favorites
+/// does it name its group: elsewhere the header does.
 fn channel_row(channel: &IptvChannel, tag: u32, fetch_logo: &ImageFetcher) -> MediaRow {
     let image = if channel.logo.is_empty() {
         RowImage::Icon {
@@ -219,7 +218,7 @@ fn channel_row(channel: &IptvChannel, tag: u32, fetch_logo: &ImageFetcher) -> Me
     MediaRow {
         id: channel.url.clone(),
         title: channel.name.clone(),
-        subtitle: (!channel.group.is_empty()).then(|| channel.group.clone()),
+        subtitle: (tag == TAG_FAVORITE && !channel.group.is_empty()).then(|| channel.group.clone()),
         image,
         header: None,
         favicon: String::new(),
