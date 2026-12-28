@@ -86,6 +86,10 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
     if !made.is_complete {
         return Some(i18n("Part of it may not have been read"));
     }
+    if let Some(seconds) = state.only_seconds() {
+        let told = i18n("The new one has only {length} of it");
+        return Some(told.replace("{length}", &duration_hms(seconds)));
+    }
     if state.music.is_some() {
         return Some(i18n("The new one has a song over the sound"));
     }
@@ -100,19 +104,6 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
     let has_cover = |edits: &Edits| !edits.covers.is_empty();
     if state.edits.as_ref().is_some_and(has_cover) {
         return Some(i18n("The new one hides a part of the picture"));
-    }
-    let cuts = state.edits.as_ref().map_or(0, |edits| edits.cuts.len());
-    if cuts > 0 {
-        let told = ni18n(
-            "The new one has only the marked part",
-            "The new one has only the {count} marked parts",
-            cuts as u64,
-        );
-        return Some(told.replace("{count}", &cuts.to_string()));
-    }
-    if let Some(seconds) = state.only_seconds() {
-        let told = i18n("The new one has only {length} of it");
-        return Some(told.replace("{length}", &duration_hms(seconds)));
     }
     let subtitles = state.source().map(|source| source.subtitles());
     let mut losses: Vec<_> = (made.losses.iter())

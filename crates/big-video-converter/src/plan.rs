@@ -172,18 +172,9 @@ fn joined(parts: &[String]) -> String {
 
 /// "only 0:30", where not all of the video is wanted.
 fn only(video: &VideoEntry, outlook: &Outlook) -> Option<String> {
-    let count = video.clip.cuts.len();
-    if count > 0 {
-        let only = ni18n(
-            "only the marked part",
-            "only the {count} marked parts",
-            count as u64,
-        );
-        return Some(only.replace("{count}", &count.to_string()));
-    }
-    let seconds = outlook.seconds?;
-    let has_stretch = video.output.options.has_stretch();
-    has_stretch.then(|| i18n("only {length}").replace("{length}", &duration_hms(seconds)))
+    let is_cut = !video.clip.cuts.is_empty() || video.output.options.has_stretch();
+    let seconds = outlook.seconds.filter(|_| is_cut)?;
+    Some(i18n("only {length}").replace("{length}", &duration_hms(seconds)))
 }
 
 /// How many subtitles do not go along.

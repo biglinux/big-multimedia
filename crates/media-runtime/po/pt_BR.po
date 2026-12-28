@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 20:27-0300\n"
+"POT-Creation-Date: 2026-12-27 21:18-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3612,6 +3612,11 @@ msgid "Part of it may not have been read"
 msgstr "Uma parte dele pode não ter sido lida"
 
 #: crates/big-video-converter/src/originals.rs
+#, rust-format
+msgid "The new one has only {length} of it"
+msgstr "O novo tem só {length} dele"
+
+#: crates/big-video-converter/src/originals.rs
 msgid "The new one has a song over the sound"
 msgstr "O novo tem uma música por cima do som"
 
@@ -3626,18 +3631,6 @@ msgstr "O novo tem algo por cima da imagem"
 #: crates/big-video-converter/src/originals.rs
 msgid "The new one hides a part of the picture"
 msgstr "O novo esconde uma parte da imagem"
-
-#: crates/big-video-converter/src/originals.rs
-#, rust-format
-msgid "The new one has only the marked part"
-msgid_plural "The new one has only the {count} marked parts"
-msgstr[0] "O novo tem só a parte marcada"
-msgstr[1] "O novo tem só as {count} partes marcadas"
-
-#: crates/big-video-converter/src/originals.rs
-#, rust-format
-msgid "The new one has only {length} of it"
-msgstr "O novo tem só {length} dele"
 
 #: crates/big-video-converter/src/originals.rs
 msgid "The new one could not be checked in full"
@@ -4394,13 +4387,6 @@ msgid "Split into {count} Part"
 msgid_plural "Split into {count} Parts"
 msgstr[0] "Dividir em {count} parte"
 msgstr[1] "Dividir em {count} partes"
-
-#: crates/big-video-converter/src/plan.rs
-#, rust-format
-msgid "only the marked part"
-msgid_plural "only the {count} marked parts"
-msgstr[0] "só a parte marcada"
-msgstr[1] "só as {count} partes marcadas"
 
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
@@ -11886,6 +11872,18 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#, rust-format
+#~ msgid "The new one has only the marked part"
+#~ msgid_plural "The new one has only the {count} marked parts"
+#~ msgstr[0] "O novo tem só a parte marcada"
+#~ msgstr[1] "O novo tem só as {count} partes marcadas"
+
+#, rust-format
+#~ msgid "only the marked part"
+#~ msgid_plural "only the {count} marked parts"
+#~ msgstr[0] "só a parte marcada"
+#~ msgstr[1] "só as {count} partes marcadas"
 
 #~ msgid "Fast Copy keeps the picture as it is. It only turns."
 #~ msgstr "A Cópia rápida mantém a imagem como está. Só dá para girar."

@@ -2301,7 +2301,7 @@ mod tests {
         let entry = window.model().queue.iter().next().expect("entry");
         let text = entry.state().plan.as_ref().expect("a plan").text.clone();
         assert!(
-            text.ends_with("only the marked part\u{a0}· with your changes"),
+            text.ends_with("only 0:01\u{a0}· with your changes"),
             "{text}"
         );
         act(&window, "win.convert");

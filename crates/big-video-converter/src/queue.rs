@@ -424,12 +424,13 @@ impl EntryState {
         smaller_picture(self.source()?, size)
     }
 
-    /// How long the new video lasts, when the options choose a stretch of the
-    /// video.
+    /// How long the new video lasts, when it is not all of the video.
     #[must_use]
     pub fn only_seconds(&self) -> Option<f64> {
         let outlook = self.outlook.as_ref()?;
-        outlook.seconds.filter(|_| self.has_stretch)
+        let has_cuts = |edits: &Edits| !edits.cuts.is_empty();
+        let is_cut = self.has_stretch || self.edits.as_ref().is_some_and(has_cuts);
+        outlook.seconds.filter(|_| is_cut)
     }
 
     /// What becomes of it, where it can become what was asked.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 20:57-0300\n"
+"POT-Creation-Date: 2026-12-27 21:18-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3453,6 +3453,11 @@ msgid "Part of it may not have been read"
 msgstr ""
 
 #: crates/big-video-converter/src/originals.rs
+#, rust-format
+msgid "The new one has only {length} of it"
+msgstr ""
+
+#: crates/big-video-converter/src/originals.rs
 msgid "The new one has a song over the sound"
 msgstr ""
 
@@ -3466,18 +3471,6 @@ msgstr ""
 
 #: crates/big-video-converter/src/originals.rs
 msgid "The new one hides a part of the picture"
-msgstr ""
-
-#: crates/big-video-converter/src/originals.rs
-#, rust-format
-msgid "The new one has only the marked part"
-msgid_plural "The new one has only the {count} marked parts"
-msgstr[0] ""
-msgstr[1] ""
-
-#: crates/big-video-converter/src/originals.rs
-#, rust-format
-msgid "The new one has only {length} of it"
 msgstr ""
 
 #: crates/big-video-converter/src/originals.rs
@@ -4164,13 +4157,6 @@ msgstr ""
 #, rust-format
 msgid "Split into {count} Part"
 msgid_plural "Split into {count} Parts"
-msgstr[0] ""
-msgstr[1] ""
-
-#: crates/big-video-converter/src/plan.rs
-#, rust-format
-msgid "only the marked part"
-msgid_plural "only the {count} marked parts"
 msgstr[0] ""
 msgstr[1] ""
 
