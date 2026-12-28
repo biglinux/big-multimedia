@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:50-0300\n"
+"POT-Creation-Date: 2026-12-28 00:01-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4491,6 +4491,14 @@ msgstr "Sem som"
 #: crates/big-video-converter/src/plan.rs
 msgid "Fast Copy cannot do this: the picture is encoded again"
 msgstr "A Cópia rápida não faz isso: a imagem será codificada de novo"
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Without the subtitles of its videos"
+msgstr "Sem as legendas dos vídeos"
+
+#: crates/big-video-converter/src/plan.rs
+msgid "With only one sound track of each video"
+msgstr "Com só uma faixa de som de cada vídeo"
 
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
@@ -9813,6 +9821,14 @@ msgstr "A legenda em {language} perdeu cores, fontes e posições."
 #: crates/foundation/big-media-convert/src/video.rs
 msgid "Some subtitles lost their colors, fonts and places."
 msgstr "Algumas legendas perderam cores, fontes e posições."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "The subtitles of the joined videos are not in it."
+msgstr "As legendas dos vídeos juntados não estão nele."
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Of each joined video, only one sound track is in it."
+msgstr "De cada vídeo juntado, só uma faixa de som está nele."
 
 #: crates/foundation/big-media-convert/src/video.rs
 msgid "Attached files, such as fonts, are not in it."

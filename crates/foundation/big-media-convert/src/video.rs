@@ -552,6 +552,10 @@ pub enum Loss {
     Subtitles(u32),
     /// Colors, fonts and places of the subtitles at this index.
     SubtitleStyle(u32),
+    /// The subtitles of the clips of a film.
+    FilmSubtitles,
+    /// The sound tracks after the first of a clip of a film.
+    FilmSounds,
     /// Fonts and other attached files.
     Attachments,
     /// Artwork.
@@ -598,6 +602,8 @@ impl Loss {
                 i18n("The subtitles in {language} lost their colors, fonts and places."),
                 i18n("Some subtitles lost their colors, fonts and places."),
             ),
+            Self::FilmSubtitles => i18n("The subtitles of the joined videos are not in it."),
+            Self::FilmSounds => i18n("Of each joined video, only one sound track is in it."),
             Self::Attachments => i18n("Attached files, such as fonts, are not in it."),
             Self::Covers => i18n("Its cover is not in it."),
             Self::Timecode => i18n("The camera's timecode is not in it."),

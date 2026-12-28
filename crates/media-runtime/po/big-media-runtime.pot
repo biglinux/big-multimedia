@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:50-0300\n"
+"POT-Creation-Date: 2026-12-28 00:01-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4260,6 +4260,14 @@ msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
 msgid "Fast Copy cannot do this: the picture is encoded again"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "Without the subtitles of its videos"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "With only one sound track of each video"
 msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
@@ -9383,6 +9391,14 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/video.rs
 msgid "Some subtitles lost their colors, fonts and places."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "The subtitles of the joined videos are not in it."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video.rs
+msgid "Of each joined video, only one sound track is in it."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video.rs

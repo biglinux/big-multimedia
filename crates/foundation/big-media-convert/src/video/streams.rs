@@ -226,6 +226,17 @@ impl<'a> Streams<'a> {
         let mut losses = BTreeSet::new();
         for Shown { clip, source, .. } in clips {
             losses.extend(source.encoding_losses(clip, encoding, output.format, true)?);
+            let stays = |stream| !clip.left_out.contains(&stream);
+            if output.subtitles != Subtitles::None
+                && source.subtitles().iter().any(|track| stays(track.stream))
+            {
+                losses.insert(Loss::FilmSubtitles);
+            }
+            let heard = source.sounds().into_iter();
+            if output.sound != Sound::None && heard.filter(|track| stays(track.stream)).count() > 1
+            {
+                losses.insert(Loss::FilmSounds);
+            }
         }
         let mut sounds = Vec::new();
         let tracks: Vec<_> = clips.iter().filter_map(Shown::sound).collect();

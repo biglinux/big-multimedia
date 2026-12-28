@@ -196,6 +196,26 @@ fn a_film_of_kept_pictures_gets_a_new_one() {
 }
 
 #[test]
+fn tracks_a_film_has_no_place_for_are_told() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = film(folder.path());
+    let source = || VideoSource::open(&path, &Cancel::default()).unwrap();
+    let lost = [Loss::FilmSubtitles, Loss::FilmSounds];
+    let mut job = joined(&[clip(&path, &[]), clip(&path, &[])], (160, 90), rate(25));
+    let losses = converted(&job).losses;
+    assert!(lost.iter().all(|loss| losses.contains(loss)), "{losses:?}");
+    // What the person left out is not missed.
+    let own = source();
+    let sounds = own.sounds().into_iter().skip(1).map(|track| track.stream);
+    let subtitles = own.subtitles().iter().map(|track| track.stream);
+    let left_out: BTreeSet<_> = sounds.chain(subtitles).collect();
+    job.entries[0].clip.left_out.clone_from(&left_out);
+    job.entries[0].film.as_mut().unwrap().then[0].left_out = left_out;
+    let losses = job.entries[0].outlook(&[own, source()]).unwrap().losses;
+    assert!(!lost.iter().any(|loss| losses.contains(loss)), "{losses:?}");
+}
+
+#[test]
 fn a_film_stays_under_its_limit() {
     let folder = tempfile::tempdir().unwrap();
     let busy = busy(folder.path());

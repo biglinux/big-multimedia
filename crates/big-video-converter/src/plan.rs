@@ -354,6 +354,12 @@ fn warnings(source: &VideoSource, video: &VideoEntry, outlook: &Outlook) -> Vec<
             "Fast Copy cannot do this: the picture is encoded again",
         ));
     }
+    if losses.contains(&Loss::FilmSubtitles) {
+        warnings.push(i18n("Without the subtitles of its videos"));
+    }
+    if losses.contains(&Loss::FilmSounds) {
+        warnings.push(i18n("With only one sound track of each video"));
+    }
     let count = |is_it: fn(&Loss) -> bool| losses.iter().filter(|loss| is_it(loss)).count();
     let sounds = count(|loss| matches!(loss, Loss::SoundTrack(_)));
     if sounds > 0 {
