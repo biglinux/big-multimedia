@@ -426,7 +426,9 @@ impl Component for Window {
             Heard::Inspected(id, Ok(tracks)) => {
                 let before = self.queue.len();
                 self.queue.inspected(id, &tracks);
-                if self.queue.len() != before {
+                // The quality of files with one channel is told by half its
+                // rate, known once every file was read.
+                if self.queue.len() != before || !self.queue.is_pending() {
                     self.show_choices();
                 }
                 self.show_queue();
@@ -1699,6 +1701,30 @@ mod tests {
         assert_eq!(model.queue.len(), 1);
         assert!(model.refusals.is_told());
         assert!(!model.parts.sidebar.can_join());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn quality_told_for_one_channel_once_read() {
+        let folder = tempfile::tempdir().expect("folder");
+        let songs = ["one.wav", "two.wav"].map(|name| folder.path().join(name));
+        for song in &songs {
+            tone(song, 1);
+        }
+        let window = open_window();
+        // The first one is chosen as it is read, which shows everything again.
+        for (song, count) in songs.iter().zip(1..) {
+            open(&window, &[song], None);
+            wait(&window, "reading", |window| {
+                window.queue.len() == count && !window.queue.is_pending()
+            });
+        }
+        let model = window.model();
+        assert!(
+            descendants(model.parts.sidebar.widget())
+                .filter_map(|widget| widget.downcast::<gtk::Label>().ok())
+                .any(|label| label.text().ends_with(" in mono"))
+        );
     }
 
     #[test]
