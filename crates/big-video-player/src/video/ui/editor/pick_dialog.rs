@@ -2,7 +2,6 @@
 //! connected to it, to put some into the video.
 
 use std::cell::{Cell, RefCell};
-use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -22,7 +21,7 @@ use gtk::{gio, glib, pango};
 use super::Input;
 use super::found::{Found, find_in, sort};
 use super::on_top::OnTopAct;
-use super::tiles::Tiles;
+use super::tiles::{Chosen, Tiles};
 use crate::i18n::{i18n, ni18n};
 
 /// Width under which the places go over the files.
@@ -61,7 +60,6 @@ struct Picker {
     pages: gtk::Stack,
     view: ItemView,
     tiles: Rc<Tiles>,
-    chosen: RefCell<BTreeSet<PathBuf>>,
     wanted: Wanted,
     told: gtk::Label,
     add: gtk::Button,
@@ -107,7 +105,7 @@ fn open(
     input: &relm4::Sender<Input>,
     find_drives: impl FnOnce() -> Vec<Drive> + Send + 'static,
 ) -> Rc<Picker> {
-    let tiles = Rc::<Tiles>::default();
+    let tiles = Tiles::new(wanted == Wanted::PhotosAndVideos);
     let view = tiles.view();
     view.set_enable_rubberband(wanted != Wanted::OnTop);
     let other_here = other_folder();
@@ -181,7 +179,6 @@ fn open(
         pages,
         view,
         tiles,
-        chosen: RefCell::default(),
         wanted,
         told,
         add,
@@ -246,7 +243,7 @@ impl Picker {
         let picker = Rc::downgrade(self);
         self.view.connect_activate(move |view, at| {
             if let Some(picker) = picker.upgrade() {
-                if picker.chosen.borrow().is_empty()
+                if picker.tiles.chosen.borrow().len() == 0
                     && let Some(model) = view.model()
                 {
                     model.select_item(at, false);
@@ -258,14 +255,14 @@ impl Picker {
 
     /// Hand over the files chosen.
     fn finish(&self) {
-        let mut chosen = self.chosen.take();
+        let mut chosen = self.tiles.chosen.take().into_order();
         match self.wanted {
             _ if chosen.is_empty() => {}
             Wanted::PhotosAndVideos => {
-                let _ = self.input.send(Input::Add(chosen.into_iter().collect()));
+                let _ = self.input.send(Input::AddInOrder(chosen));
             }
             Wanted::OnTop => {
-                let file = chosen.pop_first().map(OnTopAct::AddFile);
+                let file = chosen.pop().map(OnTopAct::AddFile);
                 let _ = file.map(|act| self.input.send(Input::OnTop(act)));
             }
         }
@@ -494,10 +491,10 @@ impl Picker {
         let model = gtk::MultiSelection::new(Some(by_day));
         let selected = gtk::Bitset::new_empty();
         {
-            let chosen = self.chosen.borrow();
+            let chosen = self.tiles.chosen.borrow();
             for (at, _) in (0..)
                 .zip(files.iter())
-                .filter(|(_, file)| chosen.contains(&file.path))
+                .filter(|(_, file)| chosen.has(&file.path))
             {
                 selected.add(at);
             }
@@ -508,16 +505,11 @@ impl Picker {
             let Some(picker) = picker.upgrade() else {
                 return;
             };
-            {
-                let mut chosen = picker.chosen.borrow_mut();
-                for (at, file) in (from..from + count).zip(&files[from as usize..]) {
-                    if model.is_selected(at) {
-                        chosen.insert(file.path.clone());
-                    } else {
-                        chosen.remove(&file.path);
-                    }
-                }
-            }
+            let changed = (from..from + count).zip(&files[from as usize..]);
+            let changed = changed.map(|(at, file)| (&*file.path, model.is_selected(at)));
+            picker.tiles.chosen.borrow_mut().change(changed);
+            // One left out moves the numbers of those after it.
+            picker.view.refresh_all();
             picker.tell();
             announce_from_window(
                 &picker.told,
@@ -534,10 +526,8 @@ impl Picker {
         by_day: gtk::SortListModel,
         files: &Rc<[Found]>,
     ) -> gtk::SelectionModel {
-        let chosen = self.chosen.borrow().first().cloned();
-        let at = files
-            .iter()
-            .position(|file| Some(&file.path) == chosen.as_ref());
+        let chosen = self.tiles.chosen.borrow();
+        let at = files.iter().position(|file| chosen.has(&file.path));
         let at = at.and_then(|at| u32::try_from(at).ok());
         let model = gtk::SingleSelection::builder()
             .model(&by_day)
@@ -549,8 +539,10 @@ impl Picker {
         model.connect_selected_notify(move |model| {
             if let Some(picker) = picker.upgrade() {
                 let file = files.get(model.selected() as usize);
-                let chosen = file.map(|file| file.path.clone());
-                picker.chosen.replace(chosen.into_iter().collect());
+                let mut chosen = Chosen::default();
+                chosen.change(file.map(|file| (&*file.path, true)).into_iter());
+                picker.tiles.chosen.replace(chosen);
+                picker.view.refresh_all();
                 picker.tell();
             }
         });
@@ -559,7 +551,7 @@ impl Picker {
 
     /// Say how many files are chosen.
     fn tell(&self) {
-        let count = self.chosen.borrow().len();
+        let count = self.tiles.chosen.borrow().len();
         self.add.set_sensitive(count > 0);
         if self.wanted == Wanted::OnTop {
             self.told
@@ -867,12 +859,13 @@ mod tests {
         assert!(!model().is_selected(0) && model().is_selected(1));
         model().select_item(0, false);
         model().unselect_item(1);
+        model().select_item(1, false);
 
         picker.add.emit_clicked();
-        let Some(Input::Add(paths)) = asked.recv_sync() else {
+        let Some(Input::AddInOrder(paths)) = asked.recv_sync() else {
             panic!("no files");
         };
-        assert_eq!(paths, [file(names[2]), file(names[0])]);
+        assert_eq!(paths, [names[2], names[0], names[1]].map(file));
         let picker = {
             let kept = Rc::downgrade(&picker);
             drop(picker);

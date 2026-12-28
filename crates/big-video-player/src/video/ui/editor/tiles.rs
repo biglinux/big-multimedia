@@ -4,6 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::ops::Range;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use big_item_view::{
@@ -40,9 +41,50 @@ struct Look {
     seconds: Option<f64>,
 }
 
+/// The files chosen, numbered from 1 in the order a person chose them.
+#[derive(Default)]
+pub(super) struct Chosen(HashMap<PathBuf, u32>);
+
+impl Chosen {
+    pub(super) fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    pub(super) fn has(&self, path: &Path) -> bool {
+        self.0.contains_key(path)
+    }
+
+    /// Choose each of `files` or leave it out, as is said beside it.
+    pub(super) fn change<'a>(&mut self, files: impl Iterator<Item = (&'a Path, bool)>) {
+        let mut last = self.0.values().copied().max().unwrap_or_default();
+        for (path, is_chosen) in files {
+            if !is_chosen {
+                self.0.remove(path);
+            } else if !self.has(path) {
+                last += 1;
+                self.0.insert(path.to_owned(), last);
+            }
+        }
+        let mut numbers: Vec<_> = self.0.values_mut().collect();
+        numbers.sort_unstable();
+        for (number, kept) in (1..).zip(numbers) {
+            *kept = number;
+        }
+    }
+
+    pub(super) fn into_order(self) -> Vec<PathBuf> {
+        let mut files: Vec<_> = self.0.into_iter().collect();
+        files.sort_unstable_by_key(|(_, number)| *number);
+        files.into_iter().map(|(path, _)| path).collect()
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Tiles {
     files: RefCell<Rc<[Found]>>,
+    pub(super) chosen: RefCell<Chosen>,
+    /// Several can be chosen, and their order counts.
+    is_numbered: bool,
     /// By the place in `files`, with nothing while it is read.
     looks: RefCell<HashMap<u32, Option<Look>>>,
     /// Counts the times other files were shown.
@@ -52,6 +94,13 @@ pub(super) struct Tiles {
 }
 
 impl Tiles {
+    pub(super) fn new(is_numbered: bool) -> Rc<Self> {
+        Rc::new(Self {
+            is_numbered,
+            ..Self::default()
+        })
+    }
+
     /// A view of them, empty at first.
     pub(super) fn view(self: &Rc<Self>) -> ItemView {
         let geometry = Geometry {
@@ -181,6 +230,11 @@ impl ItemPresenter for Presenter {
         let name = file.path.file_name().unwrap_or_default().to_string_lossy();
         let about = Tiles::about(file, look);
         out.accessible_label = Some(format!("{about}, {name}"));
+        let chosen = self.0.chosen.borrow();
+        let number = chosen.0.get(&file.path).filter(|_| self.0.is_numbered);
+        out.accessible_description = number.map(|number| {
+            i18n("Number {number} of those chosen").replace("{number}", &number.to_string())
+        });
         out.title = name.into_owned();
         out.subtitle = Some(about);
         if file.is_video {
@@ -204,4 +258,24 @@ impl ItemPresenter for Presenter {
 
 fn themed(name: &str) -> IconSource {
     IconSource::Gicon(gio::ThemedIcon::new(name).upcast())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn files_are_numbered_as_they_are_chosen() {
+        let mut chosen = Chosen::default();
+        let mut change = |files: &[(&str, bool)]| {
+            let files = files.iter();
+            chosen.change(files.map(|(path, is_chosen)| (Path::new(path), *is_chosen)));
+        };
+        change(&[("c", true)]);
+        change(&[("a", true), ("b", true), ("c", true)]);
+        change(&[("a", false)]);
+        change(&[("d", true), ("a", true)]);
+        assert_eq!(chosen.0[Path::new("b")], 2);
+        assert_eq!(chosen.into_order(), ["c", "b", "d", "a"].map(PathBuf::from));
+    }
 }

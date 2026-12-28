@@ -206,7 +206,10 @@ enum Input {
 
     /// Ask for files to put into the video.
     ChooseFiles,
+    /// Put these into the video in the order they were made.
     Add(Vec<PathBuf>),
+    /// Put these into the video in this order.
+    AddInOrder(Vec<PathBuf>),
     /// Open this clip, or go this far through it where it is open.
     ChooseClip(u64, Option<f64>),
     /// Put this clip where the one at this place is.
@@ -531,7 +534,8 @@ impl Component for Editor {
             Input::Relayout => self.fit_tray(),
             _ if self.film.len() == 0 && self.starting.is_none() => {}
             Input::ChooseFiles => self.choose_files(),
-            Input::Add(paths) => self.add(paths),
+            Input::Add(paths) => self.add(paths, false),
+            Input::AddInOrder(paths) => self.add(paths, true),
             _ if self.film.len() == 0 => {}
             message @ (Input::News(_) | Input::Finish | Input::Save | Input::SaveNow) => {
                 self.save_or_finish(message);
@@ -2281,6 +2285,32 @@ mod tests {
         window.emit(Input::Finish);
         wait("the dialog", || SAVED.take());
         assert!(window.widget().is_visible());
+        goes_with_all_it_has(window, &over, mpv);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn files_added_in_order_keep_it() {
+        let folder = tempfile::tempdir().expect("folder");
+        let files = [
+            "first.mkv",
+            "VID_20240103_101010.mkv",
+            "VID_20240102_101010.mkv",
+        ];
+        let [first, newest, older] = files.map(|name| folder.path().join(name));
+        for path in [&first, &newest, &older] {
+            video(path);
+        }
+        let (window, taken, over) = edit(first);
+        let mpv = window.model().mpv().expect("mpv");
+        window.emit(Input::AddInOrder(vec![newest.clone(), older.clone()]));
+        wait("files", || taken.borrow().joined.is_some());
+        let then: Vec<_> = {
+            let taken = taken.borrow();
+            let joined = taken.joined.iter().flat_map(|joined| &joined.then);
+            joined.map(|clip| clip.path.clone()).collect()
+        };
+        assert_eq!(then, [newest, older]);
         goes_with_all_it_has(window, &over, mpv);
     }
 
