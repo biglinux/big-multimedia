@@ -1,7 +1,7 @@
 //! The dialog that finds the photos and videos of this computer and of what is
 //! connected to it, to put some into the video.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -54,6 +54,8 @@ struct Picker {
     list: gtk::ListBox,
     /// As they are in that list.
     places: RefCell<Vec<Rc<Place>>>,
+    /// Whether the drives are among them yet.
+    knows_drives: Cell<bool>,
     /// Where the files of the video are.
     near: Option<PathBuf>,
     pages: gtk::Stack,
@@ -94,7 +96,8 @@ pub(super) fn pick(
     wanted: Wanted,
     input: &relm4::Sender<Input>,
 ) -> WeakDialog {
-    open(window, near, wanted, input).dialog.clone()
+    let picker = open(window, near, wanted, input, mounted);
+    picker.dialog.clone()
 }
 
 fn open(
@@ -102,6 +105,7 @@ fn open(
     near: Option<&Path>,
     wanted: Wanted,
     input: &relm4::Sender<Input>,
+    find_drives: impl FnOnce() -> Vec<Drive> + Send + 'static,
 ) -> Rc<Picker> {
     let tiles = Rc::<Tiles>::default();
     let view = tiles.view();
@@ -172,6 +176,7 @@ fn open(
         title,
         list,
         places: RefCell::default(),
+        knows_drives: Cell::default(),
         near: near.map(Path::to_owned),
         pages,
         view,
@@ -185,9 +190,10 @@ fn open(
     });
     picker.connect(&[other, other_here]);
     picker.tell();
-    for place in places(near) {
-        picker.look_in(place);
+    for (at, place) in own_places().enumerate() {
+        picker.look_in(at, place);
     }
+    picker.look_for_drives(find_drives);
     cancel.connect_clicked({
         let dialog = dialog.downgrade();
         move |_| {
@@ -200,7 +206,6 @@ fn open(
     let kept = Rc::clone(&picker);
     dialog.connect_closed(move |_| kept.stop.store(true, Ordering::Relaxed));
     dialog.present();
-    picker.settle();
     picker
 }
 
@@ -292,7 +297,8 @@ impl Picker {
         let row = row.unwrap_or_else(|| {
             let place = Place::of(folder);
             let row = place.row.clone();
-            self.look_in(place);
+            let end = self.places.borrow().len();
+            self.look_in(end, place);
             row
         });
         self.choose_place(&row);
@@ -306,33 +312,78 @@ impl Picker {
         }
     }
 
-    /// Put `place` after the others, and look for its files.
-    fn look_in(self: &Rc<Self>, place: Place) {
+    /// Look for the drives beside the window: one that sleeps answers late.
+    fn look_for_drives(self: &Rc<Self>, find: impl FnOnce() -> Vec<Drive> + Send + 'static) {
+        let picker = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let drives = gio::spawn_blocking(find).await;
+            if let Some(picker) = picker.upgrade() {
+                picker.add_drives(drives.unwrap_or_default());
+            }
+        });
+    }
+
+    /// Put `drives` before the account's folders, and the folder of the video
+    /// after them where no place holds it.
+    fn add_drives(self: &Rc<Self>, drives: Vec<Drive>) {
+        let has_whatsapp = {
+            let places = self.places.borrow();
+            places.first().is_some_and(|place| place.folder.is_none())
+        };
+        for (at, drive) in (usize::from(has_whatsapp)..).zip(drives) {
+            self.look_in(at, drive.place());
+        }
+        if let Some(near) = self.near.clone() {
+            let end = {
+                let places = self.places.borrow();
+                let is_held = places.iter().any(|place| place.holds(&near));
+                (!is_held).then_some(places.len())
+            };
+            if let Some(end) = end {
+                self.look_in(end, Place::of(near));
+            }
+        }
+        self.knows_drives.set(true);
+        if self.list.selected_row().is_none() {
+            self.settle();
+        }
+    }
+
+    /// Put `place` at `at` of the list, and look for its files.
+    fn look_in(self: &Rc<Self>, at: usize, place: Place) {
         let place = Rc::new(place);
-        self.list.append(&place.row);
-        self.places.borrow_mut().push(Rc::clone(&place));
+        self.places.borrow_mut().insert(at, Rc::clone(&place));
+        self.list
+            .insert(&place.row, i32::try_from(at).unwrap_or(-1));
         let Some(folder) = place.folder.clone() else {
             return;
         };
         let (picker, place) = (Rc::downgrade(self), Rc::downgrade(&place));
         let stop = Arc::clone(&self.stop);
         glib::spawn_future_local(async move {
-            let files = gio::spawn_blocking(move || find_in(&folder, &stop)).await;
+            let look = move || folder.is_dir().then(|| find_in(&folder, &stop));
+            let files = gio::spawn_blocking(look).await;
             if let (Some(picker), Some(place)) = (picker.upgrade(), place.upgrade()) {
                 picker.found(&place, files.unwrap_or_default());
             }
         });
     }
 
-    fn found(self: &Rc<Self>, place: &Place, files: Vec<Found>) {
-        place.fill(files);
+    /// Take the `files` of `place`, or None where there is no such folder.
+    fn found(self: &Rc<Self>, place: &Place, files: Option<Vec<Found>>) {
+        if place.is_own && files.is_none() {
+            self.places.borrow_mut().retain(|it| it.row != place.row);
+            self.list.remove(&place.row);
+        } else {
+            place.fill(files.unwrap_or_default());
+        }
         if place.is_own && self.own().all(|place| place.is_known()) {
             self.gather_whatsapp();
         }
-        if place.row.is_selected() {
-            self.show_files_of(place.row.index());
-        } else if self.list.selected_row().is_none() {
-            self.settle();
+        match self.list.selected_row() {
+            Some(row) if row == place.row => self.show_files_of(row.index()),
+            Some(_) => {}
+            None => self.settle(),
         }
     }
 
@@ -373,12 +424,16 @@ impl Picker {
         if waits {
             return;
         }
+        let near = near.filter(|near| near.has_files());
+        if near.is_none() && !self.knows_drives.get() {
+            return;
+        }
         let first = || {
             let mut rest = places.iter();
             rest.find(|place| place.has_files() || !place.is_known())
                 .or(places.first())
         };
-        let Some(place) = near.filter(|near| near.has_files()).or_else(first) else {
+        let Some(place) = near.or_else(first) else {
             self.pages.set_visible_child_name(NONE);
             self.pages.child_focus(gtk::DirectionType::TabForward);
             return;
@@ -586,41 +641,48 @@ impl Place {
     }
 }
 
-/// Drives, the account's folders and, where none of these holds it, `near`.
-fn places(near: Option<&Path>) -> Vec<Place> {
-    let mut places: Vec<Place> = mounted_drives().into_iter().map(drive).collect();
+/// The account's folders, of which some may not exist.
+fn own_places() -> impl Iterator<Item = Place> {
     let own = [
         (UserDir::Downloads, "folder-download-symbolic"),
         (UserDir::Pictures, "folder-pictures-symbolic"),
         (UserDir::Videos, "folder-videos-symbolic"),
     ];
-    for (which, icon) in own {
+    own.into_iter().filter_map(|(which, icon)| {
         // An account without such a folder names its home for it.
-        let folder = user_dir(which).filter(|folder| home_dir().as_ref() != Some(folder));
-        if let Some(folder) = folder.filter(|folder| folder.is_dir()) {
-            places.push(Place {
-                is_own: true,
-                ..Place::new(name_of(&folder), icon, Some(folder))
-            });
-        }
-    }
-    if let Some(near) = near
-        && !places.iter().any(|place| place.holds(near))
-    {
-        places.push(Place::of(near.to_owned()));
-    }
-    places
+        let folder = user_dir(which).filter(|folder| home_dir().as_ref() != Some(folder))?;
+        Some(Place {
+            is_own: true,
+            ..Place::new(name_of(&folder), icon, Some(folder))
+        })
+    })
 }
 
-/// The place of a drive, which may be the card of a camera.
-fn drive(folder: PathBuf) -> Place {
-    let name = name_of(&folder);
-    if folder.join("DCIM").is_dir() {
-        let name = i18n("Camera ({drive})").replace("{drive}", &name);
-        Place::new(name, "camera-photo-symbolic", Some(folder))
-    } else {
-        Place::new(name, "drive-removable-media-symbolic", Some(folder))
+struct Drive {
+    folder: PathBuf,
+    /// It may be the card of a camera.
+    is_camera: bool,
+}
+
+impl Drive {
+    fn place(self) -> Place {
+        let name = name_of(&self.folder);
+        if self.is_camera {
+            let name = i18n("Camera ({drive})").replace("{drive}", &name);
+            Place::new(name, "camera-photo-symbolic", Some(self.folder))
+        } else {
+            Place::new(name, "drive-removable-media-symbolic", Some(self.folder))
+        }
     }
+}
+
+/// The drives that are connected, once each of them answered.
+fn mounted() -> Vec<Drive> {
+    let drives = mounted_drives().into_iter().map(|folder| Drive {
+        is_camera: folder.join("DCIM").is_dir(),
+        folder,
+    });
+    drives.collect()
 }
 
 fn name_of(folder: &Path) -> String {
@@ -726,10 +788,36 @@ mod tests {
     fn account_without_folders_is_told_so() {
         let window = window();
         let (input, _asked) = relm4::channel();
-        let picker = open(&window, None, Wanted::PhotosAndVideos, &input);
+        let picker = open(&window, None, Wanted::PhotosAndVideos, &input, Vec::new);
         wait("word that there is nothing", &|| {
             picker.pages.visible_child_name().as_deref() == Some(NONE)
         });
+        window.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn sleeping_drive_does_not_hold_the_window() {
+        let window = window();
+        let card = tempfile::tempdir().unwrap();
+        std::fs::write(card.path().join("IMG_20241224_101010.png"), "").unwrap();
+        let folder = card.path().to_owned();
+        let (wake, sleeps) = std::sync::mpsc::channel::<()>();
+        let (input, _asked) = relm4::channel();
+        let picker = open(&window, None, Wanted::PhotosAndVideos, &input, move || {
+            sleeps.recv().expect("the window goes on");
+            vec![Drive {
+                folder,
+                is_camera: true,
+            }]
+        });
+        let page = || picker.pages.visible_child_name().unwrap_or_default();
+        while glib::MainContext::default().iteration(false) {}
+        assert_eq!(page(), LOOKING);
+
+        wake.send(()).unwrap();
+        wait("files of the card", &|| page() == FILES);
+        assert!(picker.places.borrow()[0].name.starts_with("Camera ("));
         window.destroy();
     }
 
@@ -756,6 +844,7 @@ mod tests {
             Some(&file("trip")),
             Wanted::PhotosAndVideos,
             &input,
+            Vec::new,
         );
         let model = || picker.view.model().expect("files");
         let shows = |count: u32| {
