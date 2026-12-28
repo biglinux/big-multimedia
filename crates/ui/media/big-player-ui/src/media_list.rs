@@ -18,6 +18,7 @@ use gtk::subclass::prelude::*;
 use gtk::{gdk, glib};
 
 use big_media_components::initials_avatar::initials_texture;
+use big_media_widgets::theme::set_class;
 
 use crate::favicon_cache::FaviconLruCache;
 
@@ -125,8 +126,6 @@ pub struct MediaRow {
     pub header: Option<String>,
     /// Favicon URL carried for actions (radio "add to my stations"); else empty.
     pub favicon: String,
-    /// Group name carried for actions; else empty.
-    pub group: String,
     /// Panel-defined discriminator so one `build_suffix` can tell row kinds
     /// apart (e.g. saved vs explore, subscribed vs search result).
     pub tag: u32,
@@ -146,7 +145,6 @@ impl MediaRow {
             },
             header: Some(text.into()),
             favicon: String::new(),
-            group: String::new(),
             tag: 0,
         }
     }
@@ -162,7 +160,6 @@ impl MediaRow {
             && self.subtitle == other.subtitle
             && self.header == other.header
             && self.favicon == other.favicon
-            && self.group == other.group
             && self.tag == other.tag
             && self.image.shows_same(&other.image)
     }
@@ -446,7 +443,7 @@ impl MediaListView {
             .filter_map(|list_item| list_item.child().and_downcast::<gtk::Box>());
         for row in rows {
             let playing = !id.is_empty() && row.widget_name() == id;
-            toggle_class(&row, NOW_PLAYING_CLASS, playing);
+            set_class(&row, NOW_PLAYING_CLASS, playing);
         }
     }
 }
@@ -535,7 +532,7 @@ fn wire_factory(
                 title.set_label(heading);
                 title.set_css_classes(&["heading"]);
                 subtitle.set_visible(false);
-                toggle_class(&row_box, NOW_PLAYING_CLASS, false);
+                set_class(&row_box, NOW_PLAYING_CLASS, false);
                 return;
             }
 
@@ -567,7 +564,7 @@ fn wire_factory(
                 let current = now_playing.borrow();
                 !current.is_empty() && *current == media_row.id
             };
-            toggle_class(&row_box, NOW_PLAYING_CLASS, playing);
+            set_class(&row_box, NOW_PLAYING_CLASS, playing);
         }
     });
 
@@ -599,8 +596,8 @@ fn row_parts(row_box: &gtk::Box) -> Option<(gtk::Image, gtk::Box, gtk::Box)> {
 
 /// Set the row image: initials/icon are instant; a remote image shows its
 /// initials fallback immediately, serves the mem cache, and otherwise fetches
-/// off-thread for this VISIBLE row, guarded by a per-slot token so a recycle
-/// drops the stale result.
+/// off-thread for this visible row; a result that comes after the slot was
+/// recycled is only cached.
 fn bind_image(
     image: &gtk::Image,
     source: &RowImage,
@@ -681,14 +678,6 @@ fn bytes_to_texture(image_bytes: &[u8], size: i32) -> Option<gdk::Texture> {
     big_media_components::media::images::bytes_to_thumbnail(image_bytes, size.max(1))
 }
 
-fn toggle_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
-    if on {
-        widget.add_css_class(class);
-    } else {
-        widget.remove_css_class(class);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -704,7 +693,6 @@ mod tests {
             },
             header: None,
             favicon: String::new(),
-            group: String::new(),
             tag: 0,
         }
     }

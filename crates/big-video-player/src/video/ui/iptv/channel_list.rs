@@ -251,7 +251,6 @@ fn channel_row(channel: &IptvChannel, tag: u32, user_agent: &str, referer: &str)
         image,
         header: None,
         favicon: String::new(),
-        group: channel.group.clone(),
         tag,
     }
 }

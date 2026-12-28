@@ -65,17 +65,13 @@ fn query_tracks_for_node(
             let compilations = compilations(&tracks, &various_artists_names()).into_iter();
             Ok(compilations.flat_map(|(_, songs)| songs).cloned().collect())
         }
-        BrowserNodeKind::Divider | BrowserNodeKind::Station | BrowserNodeKind::Folder => {
-            Ok(Vec::new())
-        }
+        BrowserNodeKind::Divider | BrowserNodeKind::Folder => Ok(Vec::new()),
         BrowserNodeKind::File => Ok(Vec::from_iter(queries::get_track_by_path(conn, node_key)?)),
         BrowserNodeKind::Artist
         | BrowserNodeKind::Album
         | BrowserNodeKind::Genre
         | BrowserNodeKind::Year
-        | BrowserNodeKind::Format
-        | BrowserNodeKind::Playlist
-        | BrowserNodeKind::SmartPlaylist => {
+        | BrowserNodeKind::Format => {
             let mut filters: Vec<(&str, &str)> = node_secondary
                 .split(PARENT_FILTER_SEPARATOR)
                 .filter_map(|filter| filter.split_once(':'))
@@ -512,11 +508,7 @@ mod tests {
     fn query_non_track_nodes_are_empty() -> MediaResult<()> {
         let conn = setup_db()?;
         seed_library(&conn)?;
-        for kind in [
-            BrowserNodeKind::Divider,
-            BrowserNodeKind::Station,
-            BrowserNodeKind::Folder,
-        ] {
+        for kind in [BrowserNodeKind::Divider, BrowserNodeKind::Folder] {
             let tracks =
                 query_tracks_for_node(&conn, kind, "anything", "", "", None, &artist_grouping())?;
             assert!(tracks.is_empty(), "{kind:?} should resolve to no tracks");
