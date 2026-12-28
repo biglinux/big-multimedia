@@ -634,6 +634,18 @@ fn icon(
     button
 }
 
+/// What a button says, and the word of it.
+pub(in crate::video::ui) fn face(icon: &gtk::Image, name: &str) -> (gtk::Box, gtk::Label) {
+    let word = gtk::Label::new(Some(name));
+    let face = gtk::Box::builder()
+        .spacing(6)
+        .halign(gtk::Align::Center)
+        .build();
+    face.append(icon);
+    face.append(&word);
+    (face, word)
+}
+
 /// A button with an icon and a name, which goes away with the other names.
 fn named(
     icon: &str,
@@ -642,17 +654,11 @@ fn named(
     act: &Act,
     action: impl Fn() -> CutAction + 'static,
 ) -> gtk::Button {
-    let content = gtk::Box::builder()
-        .spacing(6)
-        .halign(gtk::Align::Center)
-        .build();
     let image = gtk::Image::from_icon_name(icon);
     keep_left_to_right(&image);
-    content.append(&image);
-    let label = gtk::Label::new(Some(name));
-    content.append(&label);
-    names.0.push(label);
-    let button = gtk::Button::builder().child(&content).build();
+    let (face, word) = face(&image, name);
+    names.0.push(word);
+    let button = gtk::Button::builder().child(&face).build();
     tooltip::name_control(&button, name);
     connect(&button, act, action);
     button

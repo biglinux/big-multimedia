@@ -6,7 +6,9 @@ use gtk::glib;
 
 use super::Input;
 use super::crop::{Grip, Seen};
-use super::side::{boxed_list, column, heading, size_text, undo_from_number};
+use super::side::{
+    boxed_list, choice, chosen, column, heading, quietly, size_text, undo_from_number,
+};
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::edits::Rectangle;
 
@@ -40,25 +42,18 @@ struct Side {
 
 impl CropPane {
     pub(super) fn new(input: &relm4::Sender<Input>) -> Self {
-        let shapes = adw::ToggleGroup::builder().homogeneous(true).build();
-        for (name, _) in SHAPES {
-            let label = if name == "free" {
+        let title = i18n("Proportions");
+        let labels = SHAPES.map(|(name, _)| {
+            if name == "free" {
                 i18n("Free")
             } else {
                 name.to_owned()
-            };
-            shapes.add(adw::Toggle::builder().name(name).label(label).build());
-        }
-        shapes.update_property(&[gtk::accessible::Property::Label(&i18n("Proportions"))]);
-        let chosen = shapes.connect_active_name_notify({
-            let input = input.clone();
-            move |shapes| {
-                let chosen = shapes.active_name();
-                let shape = SHAPES
-                    .iter()
-                    .find(|(name, _)| chosen.as_deref() == Some(*name));
-                let _ = input.send(Input::Shape(shape.and_then(|(_, ratio)| *ratio)));
             }
+        });
+        let shapes = choice(&title, SHAPES.map(|(name, _)| name), labels);
+        let shaped = shapes.connect_active_name_notify({
+            let input = input.clone();
+            move |shapes| _ = input.send(Input::Shape(chosen(shapes, SHAPES).flatten()))
         });
         let borders = gtk::Button::with_label(&i18n("Remove Black Borders"));
         borders.connect_clicked({
@@ -91,7 +86,7 @@ impl CropPane {
             move |_| _ = input.send(Input::UncropPicture)
         });
         let root = column(&[
-            heading(&i18n("Proportions")).upcast_ref(),
+            heading(&title).upcast_ref(),
             shapes.upcast_ref(),
             borders.upcast_ref(),
             told.upcast_ref(),
@@ -101,7 +96,7 @@ impl CropPane {
         Self {
             root,
             whole,
-            shapes: (shapes, chosen),
+            shapes: (shapes, shaped),
             borders,
             told,
             sides,
@@ -111,11 +106,11 @@ impl CropPane {
 
     /// Show that `shown` of the picture `seen` stays, in the shape `ratio`.
     pub(super) fn show(&self, seen: Seen, shown: Rectangle, ratio: Option<f64>) {
-        let (shapes, chosen) = &self.shapes;
+        let (shapes, shaped) = &self.shapes;
         let shape = SHAPES.iter().find(|(_, of)| *of == ratio);
-        shapes.block_signal(chosen);
-        shapes.set_active_name(shape.map(|(name, _)| *name));
-        shapes.unblock_signal(chosen);
+        quietly(shapes, shaped, |shapes| {
+            shapes.set_active_name(shape.map(|(name, _)| *name));
+        });
         let (all_across, all_down) = seen.size;
         let [left, top, across, down] = shown;
         let taken = [top, all_down - top - down, left, all_across - left - across];
@@ -125,10 +120,10 @@ impl CropPane {
             .zip(taken)
             .zip([all_down, all_down, all_across, all_across])
         {
-            side.row.block_signal(&side.chosen);
-            side.row.adjustment().set_upper(all as f64);
-            side.row.set_value(taken as f64);
-            side.row.unblock_signal(&side.chosen);
+            quietly(&side.row, &side.chosen, |row| {
+                row.adjustment().set_upper(all as f64);
+                row.set_value(taken as f64);
+            });
         }
         let told = i18n("The new picture has {size} pixels");
         self.left

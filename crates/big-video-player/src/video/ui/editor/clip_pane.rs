@@ -6,7 +6,7 @@ use big_media_convert::Fill;
 use gtk::glib;
 
 use super::Input;
-use super::side::{boxed_list, column, foot_box, heading};
+use super::side::{boxed_list, choice, chosen, column, foot_box, heading, quietly};
 use crate::i18n::i18n;
 
 /// How long a photo may be shown, by the name the choice has.
@@ -43,23 +43,14 @@ pub(super) struct ClipPane {
 
 impl ClipPane {
     pub(super) fn new(input: &relm4::Sender<Input>) -> Self {
-        let seconds = adw::ToggleGroup::builder().homogeneous(true).build();
-        for ((name, _), label) in
-            SECONDS
-                .iter()
-                .zip([i18n("Short, 3 s"), i18n("Normal, 5 s"), i18n("Long, 10 s")])
-        {
-            seconds.add(adw::Toggle::builder().name(*name).label(label).build());
-        }
         let title = i18n("Time on the screen");
-        seconds.update_property(&[gtk::accessible::Property::Label(&title)]);
-        let chosen = seconds.connect_active_name_notify({
+        let labels = [i18n("Short, 3 s"), i18n("Normal, 5 s"), i18n("Long, 10 s")];
+        let seconds = choice(&title, SECONDS.map(|(name, _)| name), labels);
+        let timed = seconds.connect_active_name_notify({
             let input = input.clone();
             move |group| {
-                let name = group.active_name();
-                let chosen = SECONDS.iter().find(|(of, _)| name.as_deref() == Some(*of));
-                if let Some((_, seconds)) = chosen {
-                    let _ = input.send(Input::ShowFor(*seconds));
+                if let Some(seconds) = chosen(group, SECONDS) {
+                    let _ = input.send(Input::ShowFor(seconds));
                 }
             }
         });
@@ -150,7 +141,7 @@ impl ClipPane {
             root: column(&[time.upcast_ref(), fill.upcast_ref()]),
             foot,
             time,
-            seconds: (seconds, chosen),
+            seconds: (seconds, timed),
             all,
             fill,
             fills,
@@ -162,11 +153,11 @@ impl ClipPane {
     pub(super) fn show(&self, clip: &ClipShown) {
         self.time.set_visible(clip.seconds.is_some());
         if let Some(shown) = clip.seconds {
-            let (group, chosen) = &self.seconds;
+            let (group, timed) = &self.seconds;
             let name = SECONDS.iter().find(|(_, seconds)| *seconds == shown);
-            group.block_signal(chosen);
-            group.set_active_name(name.map(|(name, _)| *name));
-            group.unblock_signal(chosen);
+            quietly(group, timed, |group| {
+                group.set_active_name(name.map(|(name, _)| *name));
+            });
         }
         self.all.set_visible(clip.has_photos);
         self.fill.set_visible(clip.fill.is_some());

@@ -31,10 +31,7 @@ impl ShapeButton {
         ];
         let offered = offered.into_iter().filter(|shape| keeps || shape.is_some());
         let row = gtk::Box::builder().spacing(8).build();
-        let popover = gtk::Popover::builder()
-            .child(&row)
-            .css_classes(["shape-menu"])
-            .build();
+        let popover = gtk::Popover::builder().child(&row).build();
         let mut shapes: Vec<(Option<Shape>, gtk::ToggleButton)> = Vec::new();
         for shape in offered {
             let button = shape_button(shape);
@@ -129,8 +126,9 @@ pub(super) fn drawn_size(shape: Shape, height: u32) -> (i32, i32) {
     let (width, height) = if shape == Shape::Tall {
         (height * 9 / 16, height)
     } else {
-        outline.remove_css_class("recorded");
-    }
+        shape.size(height)
+    };
+    (width.cast_signed(), height.cast_signed())
 }
 
 /// The name of `shape` and where it is seen best.

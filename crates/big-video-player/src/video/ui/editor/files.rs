@@ -5,16 +5,36 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use big_converter_ui::Inspection;
+use big_converter_ui::{Inspection, take_drops};
 use big_media_convert::{Cancel, Crop, Error, Turn, VideoSource};
 use big_video_converter::{Edits, still, still_of};
+use gtk::prelude::*;
 use gtk::{gdk, glib};
 
+use super::Input;
 use super::film::Clip;
 use super::taken::{changed, taken};
 
 /// The longer side of the picture of a card, in pixels.
 const LONGEST: u16 = 256;
+
+/// Add the photos and videos dropped anywhere on `root`, which `layer` covers.
+pub(super) fn add_dropped(
+    root: &impl IsA<gtk::Widget>,
+    layer: &gtk::Overlay,
+    input: &relm4::Sender<Input>,
+) {
+    let input = input.clone();
+    take_drops(
+        root,
+        layer,
+        || true,
+        move |files| {
+            let paths = files.iter().filter_map(FileExt::path).collect();
+            let _ = input.send(Input::Add(paths));
+        },
+    );
+}
 
 /// A file to read.
 struct Asked {

@@ -13,6 +13,7 @@ use big_video_converter::Shape;
 use gtk::{gdk, glib};
 
 use super::Input;
+use super::shapes::drawn_size;
 use crate::i18n::i18n;
 
 /// How high the picture of a card is.
@@ -248,15 +249,7 @@ impl Cards {
 
 impl Card {
     fn show(&self, view: &CardView, shape: Shape) {
-        let (width, height) = shape.size(HEIGHT);
-        // Two sides of a video are even, those of a card need not be.
-        let width = if shape == Shape::Tall {
-            HEIGHT * 9 / 16
-        } else {
-            width
-        };
-        let height = if shape == Shape::Tall { HEIGHT } else { height };
-        let (width, height) = (width.cast_signed(), height.cast_signed());
+        let (width, height) = drawn_size(shape, HEIGHT);
         self.shot.set_size_request(width, height);
         self.button.set_width_request(width.max(LEAST_WIDTH));
         self.shot

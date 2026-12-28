@@ -8,7 +8,9 @@ use gtk::{glib, pango};
 use super::laid::{Laid, LaidAct};
 use super::on_top::{rgb, rgba};
 use super::shown_times::ShownTimes;
-use super::side::{boxed_list, choice, chosen, column, done_button, heading, heads, page, quietly};
+use super::side::{
+    boxed_list, choice, chosen, color_button, column, done_button, heading, heads, page, quietly,
+};
 use super::title_layer::Touched;
 use super::{Editor, Input};
 use crate::i18n::i18n;
@@ -118,10 +120,7 @@ impl TitlePane {
                 act(TitleAct::Family(family.map_or_default(Into::into)));
             }
         });
-        let color = gtk::ColorDialogButton::builder()
-            .dialog(&gtk::ColorDialog::builder().with_alpha(false).build())
-            .valign(gtk::Align::Center)
-            .build();
+        let color = color_button();
         let colored = color.connect_rgba_notify({
             let act = act.clone();
             move |button| {

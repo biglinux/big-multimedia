@@ -16,7 +16,7 @@ pub(super) fn name() -> String {
 
 /// A button that says `face` and opens the menu.
 pub(super) fn button(face: &gtk::Widget, input: &relm4::Sender<Input>) -> gtk::MenuButton {
-    let popover = gtk::Popover::builder().css_classes(["put-on-menu"]).build();
+    let popover = gtk::Popover::new();
     let row = |icon: &str, title: String, line: String, act: fn() -> Input| {
         let row = adw::ActionRow::builder()
             .title(title)

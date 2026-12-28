@@ -18,7 +18,7 @@ use super::in_step::InStep;
 use super::laid::{set_start, set_stop};
 use super::picture::decibels;
 use super::shown_times::ShownTimes;
-use super::side::{boxed_list, heads, page};
+use super::side::{boxed_list, heads, page, quietly};
 use super::{Editor, Input};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
@@ -134,16 +134,14 @@ impl MusicPane {
         self.times.show((heard.start, heard.stop));
         self.title.set_label(&song_name(music));
         let (volume, changed) = &self.volume;
-        volume.block_signal(changed);
-        volume.set_value(music.volume * 100.0);
-        volume.unblock_signal(changed);
+        quietly(volume, changed, |volume| {
+            volume.set_value(music.volume * 100.0);
+        });
         for ((row, changed), is_active) in [
             (&self.is_lower, music.is_lower_under_voices),
             (&self.repeats, music.repeats),
         ] {
-            row.block_signal(changed);
-            row.set_active(is_active);
-            row.unblock_signal(changed);
+            quietly(row, changed, |row| row.set_active(is_active));
         }
     }
 

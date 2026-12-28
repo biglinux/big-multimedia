@@ -18,7 +18,9 @@ use super::exact_place::ExactPlace;
 use super::laid::{LEAST_SECONDS, Laid, LaidAct};
 use super::pick_dialog::{Wanted, pick};
 use super::shown_times::{ShownTimes, time_field};
-use super::side::{boxed_list, choice, chosen, column, done_button, heading, heads, page, quietly};
+use super::side::{
+    boxed_list, choice, chosen, color_button, column, done_button, heading, heads, page, quietly,
+};
 use super::{Editor, Input};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::PlayerEvent;
@@ -213,10 +215,7 @@ impl OnTopPane {
             button.connect_clicked(move |_| act(OnTopAct::Rotate { is_right }));
             direction.add_suffix(&button);
         }
-        let color = gtk::ColorDialogButton::builder()
-            .dialog(&gtk::ColorDialog::builder().with_alpha(false).build())
-            .valign(gtk::Align::Center)
-            .build();
+        let color = color_button();
         let colored = color.connect_rgba_notify({
             let act = act.clone();
             move |button| act(OnTopAct::Color(rgb(button.rgba())))
