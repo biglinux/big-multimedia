@@ -43,12 +43,12 @@ pub use options::FfmpegOptions;
 pub use outlook::{NewPicture, Outlook};
 pub use overlay::{Overlay, OverlayKind};
 pub use preset::{About, Preset, PresetAudio, PresetVideo, preset_text, renamed_preset};
-pub use queue::{ConvertedVideo, EncodedBy, convert_videos, remove_sources};
+pub use queue::{ConvertedVideo, EncodedBy, Removal, convert_videos, remove_sources};
 pub use source::{SubtitleTrack, VideoSource};
 
 use crate::error::Result;
 use crate::filters::{Chain, invalid};
-use crate::job::{Channels, Cuts, Effects, Originals};
+use crate::job::{Channels, Cuts, Effects};
 use crate::media::Cut;
 
 /// Everything one press of Convert does to videos.
@@ -56,10 +56,9 @@ use crate::media::Cut;
 pub struct VideoJob {
     /// The videos, in queue order.
     pub entries: Vec<VideoEntry>,
-    /// What becomes of a video once all of it is converted.
-    pub originals: Originals,
-    /// Files that stay all the same, as videos made another day need them.
-    pub needed: Vec<PathBuf>,
+    /// Whether damage in a video has to be found, as the original may leave for
+    /// the new one.
+    pub finds_damage: bool,
 }
 
 /// A video, or several and photos, and the file they become.
@@ -546,6 +545,8 @@ pub enum Loss {
     Transparency,
     /// Levels of each color past 256, which an effect does not know.
     FineShades,
+    /// What an effect covers, blurs or turns into another color.
+    UnderEffects,
     /// The picture as it was, which was to stay so but cannot be cut, joined or
     /// changed as asked without encoding it again.
     PictureAsItWas,
@@ -596,6 +597,7 @@ impl Loss {
             }
             Self::Transparency => i18n("What was transparent is not any more."),
             Self::FineShades => i18n("Some fine shades of color are gone."),
+            Self::UnderEffects => i18n("The effects took some of what the picture showed."),
             Self::PictureAsItWas => {
                 i18n("The picture was encoded again: a copy could not have these changes.")
             }

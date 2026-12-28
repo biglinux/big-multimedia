@@ -330,6 +330,10 @@ impl VideoSource {
         let picture = self.picture_on(way, entry);
         let mut losses = self.picture_losses(entry, picture, format)?;
         let mut sounds = Vec::new();
+        let is_muted = output.effects.volume == 0.0 || entry.clip.effects.volume == 0.0;
+        if is_muted && !self.sounds().is_empty() {
+            losses.insert(Loss::Sound);
+        }
         for track in self.sounds() {
             if entry.clip.left_out.contains(&track.stream) && output.sound != Sound::None {
                 losses.insert(Loss::SoundTrack(track.stream));
@@ -480,6 +484,9 @@ impl VideoSource {
         }
         if self.picture.is_deep() && clip.look.is_coarse() && can_be_deep(encoding.codec) {
             losses.insert(Loss::FineShades);
+        }
+        if clip.look.takes_away() {
+            losses.insert(Loss::UnderEffects);
         }
         Ok(losses)
     }

@@ -60,6 +60,7 @@ pub fn gains<const BANDS: usize>(values: &Values, key: &str, most: f64) -> Optio
 /// A file with choices.
 pub struct SettingsFile {
     values: Values,
+    path: PathBuf,
     document: Document,
     /// The file is there and could not be used. One that is not understood is
     /// kept under another name.
@@ -79,12 +80,13 @@ impl SettingsFile {
         let was_unreadable = document.status().phase == Phase::Failed;
         if is_refused {
             match file_io::rename(&path, path.with_extension("invalid.json")) {
-                Ok(()) => document = Document::reviewed(path, None),
+                Ok(()) => document = Document::reviewed(path.clone(), None),
                 Err(error) => log::warn!("the unreadable settings stay in place: {error}"),
             }
         }
         Self {
             values,
+            path,
             document: document.merging(merged),
             was_unreadable,
         }
@@ -94,6 +96,13 @@ impl SettingsFile {
     #[must_use]
     pub fn values(&self) -> &Values {
         &self.values
+    }
+
+    /// What the file has at this moment, other programs' changes included.
+    #[must_use]
+    pub fn on_disk(&self) -> Values {
+        let bytes = std::fs::read(&self.path).unwrap_or_default();
+        serde_json::from_slice(&bytes).unwrap_or_default()
     }
 
     /// Whether the last save did not reach the disk.
@@ -176,6 +185,7 @@ mod tests {
         let told = serde_json::json!({"first": 1, "second": 1, "both": 2});
         assert_eq!(serde_json::Value::Object(saved()), told);
         assert!(!files[1].is_failing());
+        assert!(files[0].on_disk().contains_key("second"));
 
         std::fs::remove_dir_all(folder.path()).unwrap();
         std::fs::write(folder.path(), "").unwrap();

@@ -133,11 +133,10 @@ fn a_song_leaves_the_rest_of_a_video() {
     let surround = with_sound(folder.path(), "disc.mkv", surround, "ac3");
     let mut job = job(&surround, VideoFormat::Mkv, Picture::Kept);
     job.entries[0].music = Some(song(&long));
-    job.originals = Originals::Delete;
     let converted = converted(&job);
     let made = &converted.outputs[0];
     assert!(converted.encoded_by.is_none());
-    assert!(converted.original.unwrap().is_kept && surround.exists());
+    assert!(!leaves(&surround, &converted));
     let sound = &tracks(&probe(made), "audio")[0];
     assert_eq!(
         (&sound["codec_name"], &sound["channels"]),

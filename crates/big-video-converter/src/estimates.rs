@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use big_gtk_kit::timer::OnceTimer;
 use big_media_app::files::mounted_drives;
-use big_media_convert::{Call, Error, Estimate, News, Originals, Running, VideoEntry, VideoJob};
+use big_media_convert::{Call, Error, Estimate, News, Running, VideoEntry, VideoJob};
 
 use big_os_kit::filesystem_capacity::filesystem_capacity;
 
@@ -66,8 +66,7 @@ impl Estimates {
         let turn = self.turn;
         let job = VideoJob {
             entries: wanted.iter().map(|(_, video)| video.clone()).collect(),
-            originals: Originals::Keep,
-            needed: Vec::new(),
+            finds_damage: false,
         };
         self.running = Some(Running::estimates(job, move |call| heard(turn, call)));
         self.asked = wanted.into_iter().map(Some).collect();

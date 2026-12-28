@@ -17,10 +17,9 @@ use big_media_convert::names::{
 };
 use big_media_convert::{
     Brightness, Cancel, CardMaker, ConvertedVideo, Cut, CutUse, Cuts, Effects, Encoder, Error,
-    FfmpegOptions, Fitting, FrameRate, News, Noise, Originals, Pace, Picture, PictureCodec,
-    PictureEncoding, Preset, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed,
-    Subtitles, VideoCard, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource,
-    convert_videos, video_cards,
+    FfmpegOptions, Fitting, FrameRate, News, Noise, Pace, Picture, PictureCodec, PictureEncoding,
+    Preset, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, VideoCard,
+    VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos, video_cards,
 };
 use big_os_kit::subprocess::find_program;
 use rustix::process::Signal;
@@ -661,8 +660,7 @@ fn work(path: PathBuf, settings: Settings, cancel: &Cancel) -> Status {
     }
     let job = VideoJob {
         entries: vec![asked.entry],
-        originals: Originals::Keep,
-        needed: Vec::new(),
+        finds_damage: false,
     };
     let progress = io::stderr()
         .is_terminal()
@@ -675,7 +673,7 @@ fn work(path: PathBuf, settings: Settings, cancel: &Cancel) -> Status {
             eprint!("\r{}\x1b[K", told(&pace, reached.frames_per_second));
         }
     };
-    let made = convert_videos(&job, Some(source.clone()), cancel, &tell, &|_| Ok(()));
+    let made = convert_videos(&job, Some(source.clone()), cancel, &tell);
     if progress.is_some() {
         eprint!("\r\x1b[K");
     }

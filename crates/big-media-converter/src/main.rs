@@ -83,16 +83,12 @@ fn answer() -> io::Result<()> {
             let remove = |path: &Path| remove(path, job.originals);
             say(&Answer::Done(run(&job, &cancel, &news(&cancel), &remove)))
         }
-        Request::Videos(job) => {
-            let remove = |path: &Path| remove(path, job.originals);
-            say(&Answer::Done(convert_videos(
-                &job,
-                None,
-                &cancel,
-                &news(&cancel),
-                &remove,
-            )))
-        }
+        Request::Videos(job) => say(&Answer::Done(convert_videos(
+            &job,
+            None,
+            &cancel,
+            &news(&cancel),
+        ))),
         Request::Estimates(job) => say(&Answer::Done(estimate_videos(
             &job,
             &cancel,

@@ -11,7 +11,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_converter_ui::Log;
 use big_media_convert::{
-    ConvertedVideo, Crop, Error, Estimate, Music, Outlook, Pace, VideoEntry, VideoSource,
+    ConvertedVideo, Crop, Error, Estimate, Music, Original, Outlook, Pace, VideoEntry, VideoSource,
 };
 use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
@@ -411,15 +411,16 @@ impl EntryState {
         })
     }
 
+    /// What became of its file once it was converted, where it was to leave.
+    #[must_use]
+    pub fn original(&self) -> Option<&Original> {
+        self.outcome.as_ref()?.as_ref().ok()?.original.as_ref()
+    }
+
     /// Whether its file left once it was converted.
     #[must_use]
     pub fn is_gone(&self) -> bool {
-        let made = self
-            .outcome
-            .as_ref()
-            .and_then(|outcome| outcome.as_ref().ok());
-        let original = made.and_then(|made| made.original.as_ref());
-        original.is_some_and(|original| !original.is_kept)
+        self.original().is_some_and(|original| !original.is_kept)
     }
 
     /// How much smaller the new picture is, in words.
@@ -627,6 +628,7 @@ impl Queue {
                 && !state.is_edited()
                 && state.own == OwnChoices::default()
                 && state.outcome.is_none()
+                && state.work.is_none()
         });
         let found = untouched.filter_map(|entry| {
             let edit = by_path.remove(&entry.state().path)?;

@@ -12,9 +12,9 @@ use big_media_convert::names::{
     Target, name_of, parse_kilobits, parse_rate, parse_size,
 };
 use big_media_convert::{
-    Channels, CutUse, Cuts, Effects, Encoder, FfmpegOptions, Fitting, FrameRate, Noise, Originals,
-    Picture, PictureCodec, PictureEncoding, Preset, Quality, SizeLimit, Sound, SoundCodec,
-    SoundEncoding, Speed, Subtitles, VideoCard, VideoFormat, VideoOutput,
+    Channels, CutUse, Cuts, Effects, Encoder, FfmpegOptions, Fitting, FrameRate, Noise, Picture,
+    PictureCodec, PictureEncoding, Preset, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding,
+    Speed, Subtitles, VideoCard, VideoFormat, VideoOutput,
 };
 
 use big_media_engines::url::{media_path, path_text};
@@ -657,16 +657,6 @@ impl Choices {
         }
         output
     }
-
-    /// What becomes of a source once all of it is converted.
-    #[must_use]
-    pub fn originals(&self) -> Originals {
-        match (self.removes_originals, self.skips_trash) {
-            (false, _) => Originals::Keep,
-            (true, false) => Originals::Trash,
-            (true, true) => Originals::Delete,
-        }
-    }
 }
 
 #[cfg(test)]
@@ -709,7 +699,7 @@ mod tests {
         assert_eq!(output.subtitles, Subtitles::Inside);
         assert_eq!(output.encoder, Encoder::Automatic);
         assert_eq!((output.limit, output.folder), (None, None));
-        assert_eq!(choices.originals(), Originals::Keep);
+        assert!(!choices.removes_originals);
     }
 
     /// Values written by the program before this one.

@@ -11,7 +11,6 @@ use super::overlay;
 use super::queue::{Cards, for_each_file, on_the_best, open, shown};
 use super::{Picture, Subtitles, VideoEntry, VideoJob};
 use crate::error::{Error, Result};
-use crate::job::Originals;
 use crate::news::{News, Step};
 use crate::process::{Cancel, Tell};
 
@@ -48,7 +47,7 @@ pub fn estimate_videos(
     for (number, entry) in job.entries.iter().enumerate() {
         cancel.begin(number);
         let tell = |step: Step<'_>| report(step.news(number));
-        let estimate = estimate(entry, job.originals, &mut cards, cancel, &tell);
+        let estimate = estimate(entry, job.finds_damage, &mut cards, cancel, &tell);
         report(News::Finished(number, estimate.clone()));
         estimates.push(estimate);
     }
@@ -57,7 +56,7 @@ pub fn estimate_videos(
 
 fn estimate(
     entry: &VideoEntry,
-    originals: Originals,
+    finds_damage: bool,
     cards: &mut Cards,
     cancel: &Cancel,
     tell: Tell<'_>,
@@ -74,7 +73,7 @@ fn estimate(
     let over = overlay::open(entry, cancel)?;
     let clips = shown(entry, &sources, &over)?;
     let folder = tempfile::tempdir()?;
-    let ways = cards.ways(entry, &sources[0], originals, cancel)?;
+    let ways = cards.ways(entry, &sources[0], finds_damage, cancel)?;
     let (files, _) = on_the_best(ways, |card| {
         for_each_file(entry, &clips, None, card, cancel, tell, |making, way| {
             making.estimate(way, folder.path())

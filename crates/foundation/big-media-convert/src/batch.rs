@@ -9,12 +9,13 @@ use std::sync::{Mutex, PoisonError};
 use big_media_data::i18n::i18n;
 use big_media_data::staging::StagedFile;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::encoding::{Encoding, finest, is_bare, keeps_chapters, takes_cover};
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::job::{Channels, CutUse, Effects, Entry, Format, Job, Originals};
-use crate::media::{Cut, Identity, Kind, Media, Stream, placed, rest};
+use crate::media::{Cut, Identity, Kind, Media, Stream, ffprobe, placed, rest};
 use crate::news::{News, Step};
 use crate::originals::{Read, remove_originals};
 use crate::output::{publish, wanted_name, wanted_path, with_addition};
@@ -288,10 +289,11 @@ impl Batch<'_> {
             && !rendered.iter().any(|(_, _, made)| made.has_errors);
         let kept = rendered.iter().map(|(_, _, made)| &made.tags);
         let kept = kept.fold(BTreeSet::new(), |all, tags| &all | tags);
-        let mut lost_tags = &source.media.tags - &kept;
+        let tags = source.media.tags.keys().copied();
+        let mut lost_tags: BTreeSet<_> = tags.filter(|tag| !kept.contains(tag)).collect();
         if is_joined {
             // They named the first file alone.
-            lost_tags.retain(|tag| !matches!(*tag, "title" | "track"));
+            lost_tags.retain(|tag| !names_one_file(tag));
         }
         let staged = rendered
             .into_iter()
@@ -385,7 +387,10 @@ impl Batch<'_> {
                 Some(i18n(
                     "The converted file does not have the chapters of the original, so the original was kept.",
                 ))
-            } else if loses_artwork(one, encoding) || !lost_tags.is_empty() {
+            } else if loses_artwork(one, encoding)
+                || !lost_tags.is_empty()
+                || (number > 0 && self.says_more(one, &opened[0]))
+            {
                 Some(i18n(
                     "The converted file does not have all tags and artwork of the original, so the original was kept.",
                 ))
@@ -405,6 +410,25 @@ impl Batch<'_> {
             (converted, read)
         };
         opened.iter().enumerate().map(tell).collect()
+    }
+
+    /// Whether `one` has tags or artwork that `first`, whose own a joined file
+    /// has, does not. In doubt it has.
+    fn says_more(&self, one: &Opened<'_>, first: &Opened<'_>) -> bool {
+        if self.job.originals == Originals::Keep {
+            return false;
+        }
+        let mut tags = one.media.tags.iter();
+        if tags.any(|(tag, value)| !names_one_file(tag) && first.media.tags.get(tag) != Some(value))
+        {
+            return true;
+        }
+        let artwork = |of: &Opened<'_>| {
+            let sums = artwork(&of.entry.path, self.cancel).ok();
+            sums.filter(|sums| !sums.is_empty())
+        };
+        one.media.images().next().is_some()
+            && artwork(one).is_none_or(|own| artwork(first) != Some(own))
     }
 
     /// What the output does not keep from `source`.
@@ -490,6 +514,22 @@ impl Batch<'_> {
             cuts: parts,
         })
     }
+}
+
+/// Whether `tag` tells of one file and not of what it is a part of.
+fn names_one_file(tag: &str) -> bool {
+    matches!(tag, "title" | "track")
+}
+
+/// A checksum of each image in the file at `path`, in order.
+fn artwork(path: &Path, cancel: &Cancel) -> Result<Vec<String>> {
+    let packets = ["-show_packets", "-show_data_hash", "SHA256"];
+    let arguments = [&["-select_streams", "v"][..], &packets].concat();
+    let report = ffprobe(path, &arguments, cancel)?;
+    let packets = report.get("packets").and_then(Value::as_array);
+    let sums = packets.into_iter().flatten();
+    let sums = sums.filter_map(|packet| packet.get("data_hash")?.as_str());
+    Ok(sums.map(str::to_owned).collect())
 }
 
 fn loses_artwork(one: &Opened<'_>, encoding: &Encoding) -> bool {

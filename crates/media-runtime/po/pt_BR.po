@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 03:19-0300\n"
+"POT-Creation-Date: 2026-12-28 03:48-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4812,6 +4812,11 @@ msgstr "Informações do vídeo"
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Delete From Disk…"
 msgstr "Excluir do disco…"
+
+#: crates/big-video-converter/src/queue_view.rs
+#: crates/big-video-converter/src/save_dialog.rs
+msgid "New file copied"
+msgstr "Arquivo novo copiado"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Looking for black borders…"
@@ -9922,6 +9927,10 @@ msgid "Some fine shades of color are gone."
 msgstr "Alguns tons finos de cor se perderam."
 
 #: crates/foundation/big-media-convert/src/video.rs
+msgid "The effects took some of what the picture showed."
+msgstr "Os efeitos tiraram parte do que a imagem mostrava."
+
+#: crates/foundation/big-media-convert/src/video.rs
 msgid "The picture was encoded again: a copy could not have these changes."
 msgstr ""
 "A imagem foi codificada de novo: uma cópia não poderia ter essas mudanças."
@@ -10094,10 +10103,16 @@ msgid "“{key}” has a value that cannot be used."
 msgstr "“{key}” tem um valor que não pode ser usado."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "Another video you are editing needs this original, so it was kept."
+msgid ""
+"Another video in the list or an edit kept for later needs this original, so "
+"it was kept."
 msgstr ""
-"Outro vídeo que você está editando precisa deste original, por isso ele "
-"ficou."
+"Outro vídeo da lista ou uma edição guardada precisa deste original, por isso "
+"ele foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "The new video is made of several, so their originals were kept."
+msgstr "O vídeo novo é feito de vários, por isso os originais foram mantidos."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "The new video has only a part of the picture, so the original was kept."
@@ -12038,6 +12053,11 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Another video you are editing needs this original, so it was kept."
+#~ msgstr ""
+#~ "Outro vídeo que você está editando precisa deste original, por isso ele "
+#~ "ficou."
 
 #~ msgid "Uniform Volume"
 #~ msgstr "Volume uniforme"

@@ -402,16 +402,20 @@ fn warnings(source: &VideoSource, video: &VideoEntry, outlook: &Outlook) -> Vec<
     warnings
 }
 
-/// Whether the window agrees to `loss` for the person, whom a row or the
-/// choices already told of it. The others keep the original.
+/// Whether the window agrees to `loss` for the person: a row told of it, or no
+/// player shows it. The others keep the original.
 pub fn is_accepted(loss: Loss) -> bool {
     !matches!(
         loss,
         Loss::Transparency
+            | Loss::UnderEffects
             | Loss::OtherTracks
             | Loss::Sound
             | Loss::SoundTrack(_)
             | Loss::Subtitles(_)
+            | Loss::SubtitleStyle(_)
+            | Loss::Attachments
+            | Loss::Covers
     )
 }
 

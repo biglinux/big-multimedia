@@ -55,11 +55,10 @@ fn an_overlay_goes_with_the_cuts() {
     let yellow = yellow(folder);
     let encoding = encoded(PictureCodec::H264);
     let mut whole = job(&path, VideoFormat::Mp4, Picture::Encoded(encoding));
-    whole.originals = Originals::Delete;
     whole.entries[0].clip.overlays = vec![over(&yellow, cut(0.5, 1.2))];
     let made = converted(&whole);
     assert_eq!(is_yellow(&made.outputs[0]), ".....YYYYYYY........");
-    assert!(made.original.unwrap().is_kept && path.exists());
+    assert!(!leaves(&path, &made));
 
     whole.entries[0].clip.cuts = vec![cut(0.2, 0.8), cut(1.0, 1.5)];
     assert_eq!(is_yellow(&output(&whole)), "...YYYYY...");
@@ -208,11 +207,10 @@ fn a_video_plays_over_another() {
     let top = blue_then_yellow(folder);
     let encoding = encoded(PictureCodec::H264);
     let mut whole = job(&path, VideoFormat::Mp4, Picture::Encoded(encoding));
-    whole.originals = Originals::Delete;
     whole.entries[0].clip.overlays = vec![playing(&top, cut(0.5, 1.5), 0.6, 0.0)];
     let made = converted(&whole);
     assert_eq!(is_yellow(&made.outputs[0]), ".........YYYYYY.....");
-    assert!(made.original.unwrap().is_kept && path.exists());
+    assert!(!leaves(&path, &made));
     assert_eq!(codecs(&probe(&made.outputs[0]), "audio"), [""; 0]);
 
     // What is cut out of the one below takes its time along.

@@ -73,14 +73,20 @@ impl KeptEdits {
     /// The one changed last comes first.
     pub fn list(&self) -> Vec<KeptEdit> {
         let values = self.0.iter().flat_map(|file| file.values().values());
-        let read = values.filter_map(|value| {
-            let read = KeptEdit::deserialize(value);
-            read.inspect_err(|error| log::warn!("a kept edit is not understood: {error}"))
-                .ok()
-        });
-        let mut list: Vec<_> = read.collect();
+        let mut list: Vec<_> = values.filter_map(read).collect();
         list.sort_by_key(|edit| std::cmp::Reverse((edit.changed, edit.id)));
         list
+    }
+
+    /// Those that another window of the program, a process of its own, keeps in
+    /// the file.
+    pub fn of_others(&self) -> Vec<KeptEdit> {
+        let Some(file) = &self.0 else {
+            return Vec::new();
+        };
+        let others = file.on_disk().into_iter();
+        let others = others.filter(|(id, _)| !file.values().contains_key(id));
+        others.filter_map(|(_, value)| read(&value)).collect()
     }
 
     /// Keep what `state` is now in the place of what it was. Gives its name, or
@@ -132,6 +138,12 @@ impl KeptEdits {
             file.save(change);
         }
     }
+}
+
+fn read(value: &Value) -> Option<KeptEdit> {
+    let read = KeptEdit::deserialize(value);
+    read.inspect_err(|error| log::warn!("a kept edit is not understood: {error}"))
+        .ok()
 }
 
 #[cfg(test)]

@@ -973,6 +973,40 @@ fn a_source_with_lost_tags_or_artwork_is_kept() {
     }
 }
 
+/// The first of them gives the new file its tags and artwork.
+#[test]
+fn a_joined_source_that_says_more_is_kept() {
+    let folder = tempfile::tempdir().unwrap();
+    let plain = folder.path().join("plain.flac");
+    sweep(&plain, 1.0);
+    let part = |name: &str, color: &str, tags: [&str; 2]| {
+        let path = folder.path().join(format!("{name}.mp3"));
+        let image = format!("color={color}:s=32x32:d=1:r=1");
+        let inputs = ["-i", plain.to_str().unwrap(), "-f", "lavfi", "-i", &image];
+        let marks = "-map 0 -map 1 -c:v png -disposition:v attached_pic";
+        let marks: Vec<_> = marks.split(' ').collect();
+        let tags = tags.map(|tag| ["-metadata", tag]).concat();
+        ffmpeg(&[&inputs[..], &marks, &tags].concat(), &path);
+        path
+    };
+    for (color, artist, is_kept) in [
+        ("red", "artist=Ana", false),
+        ("blue", "artist=Ana", true),
+        ("red", "artist=Bia", true),
+    ] {
+        let first = part("first", "red", ["title=One", "artist=Ana"]);
+        let second = part("second", color, ["title=Two", artist]);
+        let entries = vec![entry(&first, &[]), entry(&second, &[])];
+        let mut job = job(Format::Mp3, entries);
+        job.join = true;
+        job.originals = Originals::Delete;
+        let outcomes = outcomes(&job);
+        assert!(!original(&outcomes[0]), "{color} {artist}");
+        assert_eq!(original(&outcomes[1]), is_kept, "{color} {artist}");
+        assert_eq!(second.exists(), is_kept);
+    }
+}
+
 #[test]
 fn a_source_with_damaged_sound_is_kept() {
     let folder = tempfile::tempdir().unwrap();

@@ -14,7 +14,7 @@ use big_relm4_components::feedback::confirm::{confirm_destructive, confirm_sugge
 use big_relm4_components::text::file_size;
 
 use crate::edits::Edits;
-use crate::kept::KeptEdits;
+use crate::kept::{KeptEdit, KeptEdits};
 use crate::plan::is_accepted;
 use crate::queue::{EntryState, Queue, QueueEntry};
 use crate::unfinished::Left;
@@ -63,8 +63,7 @@ pub fn spare(queue: &Queue, kept: &KeptEdits) -> Vec<Spare> {
     if spares.is_empty() {
         return spares;
     }
-    let made: Vec<_> = spares.iter().flat_map(|spare| &spare.entries).collect();
-    for path in needed(queue, kept, &made) {
+    for path in needed(queue, kept.list()) {
         if let Some(place) = places.get(&path) {
             spares[*place].entries.clear();
         }
@@ -74,20 +73,34 @@ pub fn spare(queue: &Queue, kept: &KeptEdits) -> Vec<Spare> {
 }
 
 /// The files that the videos of `queue` and the edits in `kept` are made from,
-/// but for `these` and what was made of others.
-pub fn needed(queue: &Queue, kept: &KeptEdits, these: &[&QueueEntry]) -> HashSet<PathBuf> {
-    let (over, waiting): (Vec<_>, Vec<_>) = queue
-        .iter()
-        .partition(|entry| these.contains(&entry) || replaceable(&entry.state()).is_some());
-    let over: HashSet<_> = over.iter().filter_map(|entry| entry.state().kept).collect();
-    let waiting = waiting.iter().map(|entry| Left::of(&entry.state()));
-    let kept = kept
-        .list()
-        .into_iter()
-        .filter(|kept| !over.contains(&kept.id));
-    let all = waiting.chain(kept.map(|kept| kept.video));
-    all.flat_map(|video| video.files().map(Path::to_owned).collect::<Vec<_>>())
-        .collect()
+/// but for what a new video replaces.
+pub fn needed(queue: &Queue, kept: Vec<KeptEdit>) -> HashSet<PathBuf> {
+    let mut over = HashSet::new();
+    let mut files = HashSet::new();
+    for entry in queue.iter() {
+        let state = entry.state();
+        let is_over = replaceable(&state).is_some();
+        over.extend(state.kept.filter(|_| is_over));
+        let video = Left::of(&state);
+        // The file comes first; a song or what lies over it is no copy of it.
+        files.extend(video.files().skip(usize::from(is_over)).map(Path::to_owned));
+    }
+    for edit in kept.iter().filter(|edit| !over.contains(&edit.id)) {
+        files.extend(edit.video.files().map(Path::to_owned));
+    }
+    files
+}
+
+/// The entries of `converting` made from the same file as `entry`, just
+/// converted, once none of them is at work.
+pub fn over(converting: &[QueueEntry], entry: &QueueEntry) -> Vec<QueueEntry> {
+    let path = entry.state().path.clone();
+    let same = || converting.iter().filter(|one| one.state().path == path);
+    if same().any(|one| one.state().work.is_some()) {
+        return Vec::new();
+    }
+    let is_ready = |one: &&QueueEntry| replaceable(&one.state()).is_some();
+    same().filter(is_ready).cloned().collect()
 }
 
 /// What was made of the video in `state`, while its original waits for a

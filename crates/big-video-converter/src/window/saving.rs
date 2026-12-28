@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use big_converter_ui::{KeepAwake, notify, notify_when_away, tell};
 use big_gtk_kit::hover_card::CardEvent;
-use big_media_convert::{Cancel, ConvertedVideo, Error, Originals, VideoCard, VideoEntry};
+use big_media_convert::{Cancel, ConvertedVideo, Error, VideoCard, VideoEntry};
 use big_media_data::i18n::i18n;
 use gtk::glib;
 use gtk::prelude::*;
@@ -254,7 +254,7 @@ impl Window {
         self.saving.ready = None;
         let asked = entry.state().asked(&self.choices);
         self.saving.running = Some((entry.clone(), asked));
-        self.run(vec![entry], Originals::Keep, sender);
+        self.run(vec![entry], false, sender);
     }
 
     /// The video on its way, if there is one, is over. Gives its entry.

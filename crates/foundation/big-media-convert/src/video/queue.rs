@@ -26,10 +26,10 @@ use super::{
 use crate::batch::{Original, side_by_side};
 use crate::error::{Error, Result};
 use crate::filters::invalid;
-use crate::job::{CutUse, Originals};
+use crate::job::CutUse;
 use crate::media::Identity;
 use crate::news::{News, Step};
-use crate::originals::{Read, remove_original, remove_originals, sources};
+use crate::originals::{Read, remove_originals};
 use crate::output::{Placed, name_beside, with_addition};
 use crate::process::{Cancel, Tell, beside};
 use crate::video_cut::VideoCut;
@@ -73,16 +73,6 @@ impl ConvertedVideo {
     pub fn replaces_source(&self) -> bool {
         self.missing.is_none()
     }
-
-    fn read(&self) -> Read {
-        Read {
-            identity: self.source,
-            stream: 0,
-            tracks: 1,
-            loss: self.missing.clone(),
-            outputs: self.outputs.clone(),
-        }
-    }
 }
 
 /// What encoded a picture.
@@ -98,35 +88,15 @@ pub enum EncodedBy {
 
 /// Convert every video of `job` and give each one's outcome, in order. A
 /// failure stops only its own video. `opened` is the source of the first one,
-/// where it was looked into before. `remove` takes a source to where
-/// [`VideoJob::originals`] says, as soon as all made from it is ready.
+/// where it was looked into before.
 pub fn convert_videos(
     job: &VideoJob,
     mut opened: Option<VideoSource>,
     cancel: &Cancel,
     report: &(dyn Fn(News<ConvertedVideo>) + Sync),
-    remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<std::result::Result<ConvertedVideo, Error>> {
-    let paths: Vec<_> = job.entries.iter().map(|entry| &*entry.clip.path).collect();
-    let mut sources = sources(&paths);
-    let films = job.entries.iter().filter(|entry| entry.film.is_some());
-    let songs = job.entries.iter().filter_map(|entry| entry.music.as_ref());
-    // No film holds all of what it is made from, nor a video all of what was
-    // added to it, which others may need.
-    let clips = films.flat_map(VideoEntry::clips).map(|clip| &clip.path);
-    let overlays = job.entries.iter().flat_map(VideoEntry::clips);
-    let overlays = overlays.flat_map(|clip| &clip.overlays);
-    let added = songs.map(|song| &song.path);
-    let added = added.chain(overlays.map(|overlay| &overlay.path));
-    for path in clips.chain(added) {
-        sources.remove(&path.canonicalize().unwrap_or_else(|_| path.clone()));
-    }
-    let needed: BTreeSet<_> = (job.needed.iter())
-        .map(|path| path.canonicalize().unwrap_or_else(|_| path.clone()))
-        .collect();
     let mut cards = Cards::default();
-    let mut outcomes = Vec::with_capacity(paths.len());
-    let mut reads = Vec::with_capacity(paths.len());
+    let mut outcomes = Vec::with_capacity(job.entries.len());
     for (number, entry) in job.entries.iter().enumerate() {
         cancel.begin(number);
         let tell = |step: Step<'_>| report(step.news(number));
@@ -139,61 +109,63 @@ pub fn convert_videos(
             || next.and_then(|next| VideoSource::open(&next.clip.path, cancel).ok()),
             || {
                 let opened = opened.take();
-                convert(entry, opened, job.originals, &mut cards, cancel, &tell)
+                convert(entry, opened, job.finds_damage, &mut cards, cancel, &tell)
             },
         );
         opened = next;
-        reads.push(made.as_ref().ok().map(ConvertedVideo::read));
+        report(News::Finished(number, made.clone()));
         outcomes.push(made);
-        let is_last = |places: &Vec<usize>| places.last() == Some(&number);
-        if job.originals != Originals::Keep
-            && !cancel.is_cancelled()
-            && let Some((path, places)) = sources.iter().find(|(_, places)| is_last(places))
-        {
-            let permanently = job.originals == Originals::Delete;
-            let original = if needed.contains(path) {
-                Original {
-                    is_kept: true,
-                    message: i18n(
-                        "Another video you are editing needs this original, so it was kept.",
-                    ),
-                }
-            } else {
-                remove_original((path, places), &paths, &reads, permanently, remove)
-            };
-            for &place in places {
-                if let Ok(converted) = &mut outcomes[place] {
-                    converted.original = Some(original.clone());
-                }
-            }
-        }
-        report(News::Finished(number, outcomes[number].clone()));
     }
     outcomes
 }
 
-/// Take the sources of `videos`, converted before, out with `remove`, as a
-/// person asks who knows what the outputs lack. One that changed since then, or
-/// whose outputs did, is kept.
+/// How the sources of new videos leave.
+#[derive(Debug, Clone)]
+pub struct Removal {
+    /// Files that stay, as other videos are made of them.
+    pub needed: Vec<PathBuf>,
+    /// The person knows what the new videos lack. Else only a source that they
+    /// replace whole leaves.
+    pub is_confirmed: bool,
+    /// Without the Trash.
+    pub permanently: bool,
+}
+
+/// Take the sources of `videos`, converted before, out with `remove`. One that
+/// changed since then, or whose outputs did, is kept.
 pub fn remove_sources(
     videos: &[(PathBuf, ConvertedVideo)],
-    permanently: bool,
+    removal: &Removal,
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<Original> {
+    let real = |path: &Path| path.canonicalize().unwrap_or_else(|_| path.to_owned());
+    let needed: BTreeSet<_> = removal.needed.iter().map(|path| real(path)).collect();
     let (paths, reads): (Vec<_>, Vec<_>) = videos
         .iter()
         .map(|(path, converted)| {
             let mut outputs = converted.outputs.iter().zip(&converted.sizes);
             let is_as_made = outputs
                 .all(|(path, size)| std::fs::metadata(path).is_ok_and(|file| file.len() == *size));
+            let loss = if needed.contains(&real(path)) {
+                Some(i18n(
+                    "Another video in the list or an edit kept for later needs this original, so it was kept.",
+                ))
+            } else if !is_as_made {
+                Some(unverified())
+            } else {
+                converted.missing.clone().filter(|_| !removal.is_confirmed)
+            };
             let read = Read {
-                loss: (!is_as_made).then(unverified),
-                ..converted.read()
+                identity: converted.source,
+                stream: 0,
+                tracks: 1,
+                loss,
+                outputs: converted.outputs.clone(),
             };
             (path, Some(read))
         })
         .unzip();
-    let originals = remove_originals(&paths, &reads, permanently, remove);
+    let originals = remove_originals(&paths, &reads, removal.permanently, remove);
     originals.into_iter().flatten().collect()
 }
 
@@ -208,7 +180,7 @@ impl Cards {
         &mut self,
         entry: &VideoEntry,
         source: &VideoSource,
-        originals: Originals,
+        finds_damage: bool,
         cancel: &Cancel,
     ) -> Result<Vec<Card>> {
         let codec = source.ways(entry).into_iter().find_map(|way| {
@@ -231,8 +203,7 @@ impl Cards {
         }
         let range = source.picture.range(entry.clip.brightness);
         let needs_tone_map = is_tone_mapped(range, codec, false);
-        // Else the original could leave for a file that lost part of it.
-        let tells_damage = originals != Originals::Keep || entry.output.is_decoded_apart;
+        let tells_damage = finds_damage || entry.output.is_decoded_apart;
         // Made before the picture, and again after a way that failed.
         let makes_sound =
             entry.output.limit.is_some() || entry.changes_sound() || !entry.clip.cuts.is_empty();
@@ -265,7 +236,7 @@ impl Cards {
 fn convert(
     entry: &VideoEntry,
     opened: Option<VideoSource>,
-    originals: Originals,
+    finds_damage: bool,
     cards: &mut Cards,
     cancel: &Cancel,
     tell: Tell<'_>,
@@ -293,7 +264,7 @@ fn convert(
     };
     let (mut entry, cut) = sources[0].cut_kept(entry, cancel)?;
     let mut make = |entry: &VideoEntry, cut: Option<&VideoCut>| {
-        make_at_best(entry, &sources, cut, originals, cards, cancel, &tell)
+        make_at_best(entry, &sources, cut, finds_damage, cards, cancel, &tell)
     };
     let made = match &cut {
         Some(cut) => match make(&entry, Some(cut)) {
@@ -323,6 +294,10 @@ fn convert(
         ))
     } else if !entry.clip.cuts.is_empty() || !losses.is_subset(&entry.accepted) {
         Some(only_part())
+    } else if entry.film.is_some() {
+        Some(i18n(
+            "The new video is made of several, so their originals were kept.",
+        ))
     } else if entry.clip.crop.is_some() && !entry.clip.is_borderless {
         Some(i18n(
             "The new video has only a part of the picture, so the original was kept.",
@@ -533,7 +508,7 @@ fn make_at_best(
     entry: &VideoEntry,
     sources: &[VideoSource],
     cut: Option<&VideoCut>,
-    originals: Originals,
+    finds_damage: bool,
     cards: &mut Cards,
     cancel: &Cancel,
     tell: Tell<'_>,
@@ -544,7 +519,7 @@ fn make_at_best(
         // Sound and all else follow its frames.
         clips[0].parts = cut.parts();
     }
-    let ways = cards.ways(entry, &sources[0], originals, cancel)?;
+    let ways = cards.ways(entry, &sources[0], finds_damage, cancel)?;
     on_the_best(ways, |card| make(entry, &clips, cut, card, cancel, tell))
 }
 

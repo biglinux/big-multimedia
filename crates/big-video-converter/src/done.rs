@@ -28,6 +28,7 @@ pub struct Done {
 }
 
 impl Done {
+    /// What `entries`, which are over, came to with these `outcomes`.
     pub fn of(entries: &[QueueEntry], outcomes: &[Outcome]) -> Self {
         let mut done = Self::default();
         for (entry, outcome) in entries.iter().zip(outcomes) {
@@ -39,7 +40,7 @@ impl Done {
                     let state = entry.state();
                     done.before += state.bytes();
                     done.after += made.sizes.iter().sum::<u64>();
-                    match &made.original {
+                    match state.original() {
                         Some(original) if original.is_kept => done.kept += 1,
                         Some(_) => done.gone += 1,
                         None => {}

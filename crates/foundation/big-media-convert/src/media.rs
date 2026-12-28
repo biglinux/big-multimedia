@@ -1,6 +1,6 @@
 //! What a source holds, and the parts of it to convert.
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
@@ -226,8 +226,8 @@ pub(crate) struct Media {
     pub(crate) chapters: usize,
     /// FFmpeg's name of the container.
     pub(crate) format: String,
-    /// Which of [`TAGS`] the file or a sound of it has.
-    pub(crate) tags: BTreeSet<&'static str>,
+    /// What the file or a sound of it says in each of [`TAGS`].
+    pub(crate) tags: BTreeMap<&'static str, String>,
     /// Of the whole file, in seconds.
     pub(crate) duration: Option<f64>,
 }
@@ -407,8 +407,8 @@ impl Media {
                 .filter(|stream| stream.get("codec_type").is_some_and(|kind| kind == "audio"))
                 .chain([format])
                 .filter_map(|part| part.get("tags")?.as_object())
-                .flat_map(serde_json::Map::keys)
-                .filter_map(|key| tag(key))
+                .flatten()
+                .filter_map(|(key, value)| Some((tag(key)?, value.as_str()?.to_owned())))
                 .collect(),
             duration: seconds(format, "duration").filter(|&seconds| seconds > 0.0),
         })

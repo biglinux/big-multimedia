@@ -309,7 +309,7 @@ pub(crate) struct Rendered {
     pub(crate) seconds: f64,
     /// Part of a source could not be read.
     pub(crate) has_errors: bool,
-    /// [`Media::tags`] of it.
+    /// Which of [`Media::tags`] it has.
     pub(crate) tags: BTreeSet<&'static str>,
 }
 
@@ -350,7 +350,7 @@ impl Render<'_> {
         Ok(Rendered {
             seconds: written.seconds(sound),
             has_errors: self.state.has_errors.get(),
-            tags: written.tags,
+            tags: written.tags.into_keys().collect(),
         })
     }
 

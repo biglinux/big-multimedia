@@ -102,7 +102,6 @@ fn a_cover_moves_and_goes_with_the_cuts() {
     let path = lines(folder.path(), 3);
     let places = [(0.5, 20.0, 100.0), (1.5, 120.0, 100.0), (2.0, 120.0, 40.0)];
     let mut job = covered(&path, cover(cut(0.2, 2.8), &places));
-    job.originals = Originals::Delete;
     // Where its left and top edges are at a second of the clip.
     let place = |second: f64| {
         let across = ((second - 0.5) * 100.0).clamp(0.0, 100.0) + 20.0;
@@ -125,9 +124,8 @@ fn a_cover_moves_and_goes_with_the_cuts() {
     let tenths = |from: i32, to: i32| (from..to).map(|tenth| f64::from(tenth) / 10.0);
     let made = converted(&job);
     check(&made.outputs[0], tenths(0, 30).collect());
-    assert!(made.original.unwrap().is_kept && path.exists());
+    assert!(!leaves(&path, &made));
 
-    job.originals = Originals::Keep;
     job.entries[0].clip.cuts = vec![cut(0.0, 0.8), cut(1.2, 1.9)];
     check(&output(&job), tenths(0, 8).chain(tenths(12, 19)).collect());
 

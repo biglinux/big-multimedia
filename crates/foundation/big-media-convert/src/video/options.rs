@@ -430,11 +430,12 @@ impl FfmpegOptions {
         })
     }
 
-    /// Whether some may leave out what no check of the new file finds, such as
-    /// a filter that ends the picture before the sound.
+    /// Whether some may leave out what no check of the new file finds: a filter
+    /// that ends the picture before the sound, fewer pictures or channels.
     pub(super) fn may_leave_out(&self) -> bool {
         self.0.iter().any(|given| match &*given.name {
-            "-frames" | "-map_chapters" | "-shortest" => true,
+            "-ac" | "-ar" | "-channel_layout" | "-frames" | "-map_chapters" | "-map_metadata"
+            | "-r" | "-s" | "-shortest" => true,
             "-filter" => !keeps_all(&given.value),
             _ => false,
         })
@@ -802,13 +803,14 @@ fn seconds(text: &str) -> Option<f64> {
 }
 
 /// Filters that read or write files, load code, or take commands from outside.
-const REACHING_FILTERS: [&str; 36] = [
+const REACHING_FILTERS: [&str; 41] = [
     "amovie",
     "arnndn",
     "asendcmd",
     "asr",
     "ass",
     "azmq",
+    "cellauto",
     "cover_rect",
     "derain",
     "dnn_classify",
@@ -818,13 +820,16 @@ const REACHING_FILTERS: [&str; 36] = [
     "flite",
     "frei0r",
     "frei0r_src",
+    "fsync",
     "ladspa",
     "lensfun",
     "libvmaf",
+    "life",
     "lut1d",
     "lut3d",
     "lv2",
     "movie",
+    "nnedi",
     "ocr",
     "openclsrc",
     "program_opencl",
@@ -838,6 +843,7 @@ const REACHING_FILTERS: [&str; 36] = [
     "vidstabtransform",
     "vmafmotion",
     "whisper",
+    "xfade_opencl",
     "zmq",
 ];
 /// Filters in which a value without a name can be that of a file.
@@ -855,8 +861,9 @@ const UNNAMED_FILES: [&str; 11] = [
     "xpsnr",
 ];
 /// Options of filters that name a file without saying so.
-const FILE_OPTIONS: [&str; 10] = [
+const FILE_OPTIONS: [&str; 11] = [
     "cover",
+    "debug_kdtree",
     "destination",
     "fontsdir",
     "input",
@@ -889,28 +896,23 @@ const FILE_PARAMETERS: [&str; 17] = [
 ];
 
 /// Filters that show all of the picture and play all of the sound.
-const WHOLE_FILTERS: [&str; 22] = [
+const WHOLE_FILTERS: [&str; 17] = [
     "acompressor",
-    "aformat",
     "alimiter",
     "aresample",
     "bass",
     "bwdif",
     "dynaudnorm",
-    "eq",
     "equalizer",
-    "format",
     "hflip",
     "hqdn3d",
     "loudnorm",
-    "scale",
     "setdar",
     "setsar",
     "transpose",
     "treble",
     "unsharp",
     "vflip",
-    "volume",
     "yadif",
 ];
 
@@ -1036,7 +1038,14 @@ mod tests {
     #[test]
     fn options_that_may_lose_something_are_known() {
         for (text, may) in [
-            ("-crf 20 -vf 'scale=640:-2, hflip' -af volume=0.5", false),
+            ("-crf 20 -vf 'yadif, hflip' -af loudnorm", false),
+            ("-vf scale=16:16", true),
+            ("-vf eq=brightness=-1", true),
+            ("-af volume=0", true),
+            ("-r 1", true),
+            ("-s 2x2", true),
+            ("-ac 1", true),
+            ("-map_metadata -1", true),
             ("-vf hflip,trim=end=1", true),
             ("-af atrim=end=1", true),
             ("-shortest", true),

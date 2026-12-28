@@ -45,7 +45,7 @@ pub(crate) fn remove_originals(
 
 /// Each source, and the places of the `entries` made from it. One file can be
 /// in the queue through a link as well.
-pub(crate) fn sources(entries: &[impl AsRef<Path>]) -> BTreeMap<PathBuf, Vec<usize>> {
+fn sources(entries: &[impl AsRef<Path>]) -> BTreeMap<PathBuf, Vec<usize>> {
     let mut sources = BTreeMap::<PathBuf, Vec<usize>>::new();
     for (index, path) in entries.iter().map(AsRef::as_ref).enumerate() {
         sources
@@ -56,9 +56,8 @@ pub(crate) fn sources(entries: &[impl AsRef<Path>]) -> BTreeMap<PathBuf, Vec<usi
     sources
 }
 
-/// [`remove_originals`] for one of the [`sources`] of `entries`, all of them
-/// over.
-pub(crate) fn remove_original(
+/// [`remove_originals`] for one of the [`sources`] of `entries`.
+fn remove_original(
     (path, indexes): (&Path, &[usize]),
     entries: &[impl AsRef<Path>],
     reads: &[Option<Read>],

@@ -252,30 +252,12 @@ fn a_film_stays_under_its_limit() {
 }
 
 #[test]
-fn sources_of_a_film_are_never_removed() {
+fn a_film_replaces_none_of_its_sources() {
     let folder = tempfile::tempdir().unwrap();
     let small = quarters(folder.path(), "small.mkv", (160, 120), 0.2, &H264);
-    let other = quarters(folder.path(), "other.mkv", (160, 120), 0.2, &H264);
-    let mut job = joined(
-        &[clip(&small, &[]), clip(&other, &[])],
-        FULL_HEIGHT,
-        rate(25),
-    );
-    let picture = Picture::Encoded(encoded(PictureCodec::H264));
-    job.entries.push(
-        super::job(&other, VideoFormat::Mp4, picture)
-            .entries
-            .remove(0),
-    );
-    job.entries.swap(0, 1);
-    job.originals = Originals::Delete;
-    let remove = |path: &Path| std::fs::remove_file(path);
-    let made = convert_videos(&job, None, &Cancel::default(), &|_| {}, &remove);
-    assert!(made.iter().all(Result::is_ok), "{made:?}");
-    assert_eq!(
-        names(folder.path()),
-        ["film.mp4", "other.mkv", "other.mp4", "small.mkv"]
-    );
+    let clips = [clip(&small, &[]), clip(&small, &[])];
+    let made = converted(&joined(&clips, FULL_HEIGHT, rate(25)));
+    assert!(!leaves(&small, &made));
 }
 
 /// Two clips are encoded at once, each with files of its own for FFmpeg.

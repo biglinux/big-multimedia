@@ -70,6 +70,21 @@ pub enum PictureEffect {
 }
 
 impl PictureEffect {
+    /// Whether the picture cannot be seen under it as it was.
+    fn takes_away(self) -> bool {
+        match self {
+            Self::Monochrome
+            | Self::Vignette
+            | Self::Vintage
+            | Self::CrossProcess
+            | Self::Negative
+            | Self::Mosaic(_)
+            | Self::Blur(_)
+            | Self::MotionTrail(_) => true,
+            Self::SmoothGradients | Self::ReduceGrain(_) | Self::Sharpness(_) => false,
+        }
+    }
+
     fn is_valid(self) -> bool {
         match self {
             Self::Monochrome
@@ -145,6 +160,14 @@ impl Look {
     /// Whether a filter it needs knows only 256 levels of each color.
     pub(super) fn is_coarse(&self) -> bool {
         self.is_steady || self.effects.contains(&PictureEffect::Vignette)
+    }
+
+    /// Whether some of the picture cannot be brought back from what it becomes.
+    pub(super) fn takes_away(&self) -> bool {
+        let levels = [self.brightness, self.contrast, self.saturation, self.gamma];
+        self.table.is_some()
+            || levels.iter().any(|level| level.unsigned_abs() >= 100)
+            || self.effects.iter().any(|effect| effect.takes_away())
     }
 
     pub(super) fn has_memory(&self) -> bool {
