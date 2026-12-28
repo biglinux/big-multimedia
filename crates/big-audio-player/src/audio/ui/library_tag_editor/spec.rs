@@ -150,12 +150,3 @@ pub(super) fn musicbrainz_fill_plan(
         lookup_button_label,
     }
 }
-
-pub(super) fn should_apply_musicbrainz_result(
-    has_lookup_button: bool,
-    has_genre_row: bool,
-    has_year_row: bool,
-    has_track_row: bool,
-) -> bool {
-    has_lookup_button && has_genre_row && has_year_row && has_track_row
-}

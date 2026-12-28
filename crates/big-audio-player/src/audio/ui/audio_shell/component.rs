@@ -10,20 +10,6 @@ use big_media_widgets::layout::toolbar_pane::{
 };
 use big_media_widgets::theme::CssSlot;
 
-const PLAYBACK_SHORTCUT_ACTIONS: &[&str] = &[
-    "play-pause",
-    "seek-forward",
-    "seek-backward",
-    "seek-forward-long",
-    "seek-backward-long",
-    "next-track",
-    "prev-track",
-    "toggle-repeat",
-    "toggle-shuffle",
-    "undo",
-    "redo",
-];
-
 impl Component for AudioShell {
     type Init = ();
     type Input = AudioShellInput;
@@ -175,8 +161,9 @@ impl Component for AudioShell {
             }
         });
 
-        // Custom tab bar (4 toggle buttons, icon + full label). An `adw::ViewSwitcher` ellipsizes the labels
-        // ("Músi…", "Arqui…") at the sidebar's width; the toggle row never does.
+        // Custom tab bar (4 toggle buttons, icon + full label). An
+        // `adw::ViewSwitcher` ellipsizes the labels ("Músi…", "Arqui…") at the
+        // sidebar's width; the toggle row never does.
         let tab_bar = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .homogeneous(true)
@@ -301,12 +288,9 @@ impl Component for AudioShell {
         // and the transport bar pinned at the bottom. No header here: the queue
         // panel's own AdwHeaderBar toolbar carries the title/actions + the right
         // window controls in one row, avoiding an empty bar.
-        // The download revealer lives inside the content (just below the lyrics/
-        // queue split, above the transport) rather than as a second bottom bar:
-        // a collapsed `Revealer` bottom-bar still reserves ~3px, which left an
-        // uncovered strip under the playback bar's album-art background. Inside
-        // the content box it contributes 0 px when collapsed, so the transport
-        // (the sole bottom bar) sits flush to the window edge.
+        // The download revealer is in the content, not a second bottom bar: a
+        // collapsed one there still takes some 3 px, a bare strip under the
+        // playback bar's album art.
         let content_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content_box.append(playlist.widget());
         content_box.append(downloads.widget());
@@ -385,15 +369,6 @@ impl Component for AudioShell {
         let icon_path = format!("{}/icons", crate::config::audio::RESOURCE_PREFIX);
         if !icons.resource_path().iter().any(|path| *path == icon_path) {
             icons.add_resource_path(&icon_path);
-        }
-
-        for action in PLAYBACK_SHORTCUT_ACTIONS {
-            let input = sender.input_sender().clone();
-            big_media_app::desktop::install_action(&win_actions, action, move || {
-                if let Some(message) = super::keyboard::shortcut_message(action) {
-                    let _ = input.send(message);
-                }
-            });
         }
 
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).
@@ -504,8 +479,8 @@ impl Component for AudioShell {
         save_volume_on_close(&root, mpv.as_ref(), &settings);
         let recording_path = Rc::default();
         super::sources::finish_recording_on_close(&root, mpv.as_ref(), &recording_path);
-        let mpris_state = Arc::new(SharedMprisState::default());
-        let mpris = build_mpris_service(&sender, &mpris_state, &settings);
+        let mpris_state = MprisState::default();
+        let mpris = build_mpris_service(&sender, &mpris_state.snapshot, &settings);
         let tray = super::tray::build_tray(&sender, settings.get_bool(keys::TRAY_ICON), false);
 
         // Files opened from the desktop, the command line or a host reach this
@@ -624,7 +599,7 @@ impl Component for AudioShell {
                 is_stream: false,
                 skip_mixes: false,
                 failed_loads: 0,
-                current_playlist_name: String::new(),
+                podcast_title: String::new(),
             },
             widgets: (),
         }

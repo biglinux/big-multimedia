@@ -103,8 +103,8 @@ big-audio-player --play-pause | --next | --previous
 - `src/audio/ui/audio_shell/`: the root Relm4 component that owns the mpv
   backend and routes every panel intent.
 - `src/audio/ui/`: library, playlist, queue and dialog components.
-- `src/audio/`: display-free engines (library query/scan, lyrics fetch,
-  playlist import, queue undo, MPRIS state).
+- `src/audio/`: display-free engines (library query/scan, lyrics fetch, queue
+  undo, MPRIS state).
 - `application-assets/resources/`: GResource CSS.
 - `resources/`: desktop file, AppStream metadata and icon.
 

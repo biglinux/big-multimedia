@@ -2,8 +2,9 @@
 //!
 //! The audio player UI built on top of the shared `big-media-runtime`
 //! modules, in one program with the audio converter: the name it is started
-//! with chooses the window it opens. The thin [`main`](../big_audio_player/index.html) binary calls
-//! [`run`]; multicall hosts (big-host, big-modules) embed the player through
+//! with chooses the window it opens. The thin
+//! [`main`](../big_audio_player/index.html) binary calls [`run`]; multicall
+//! hosts (big-host, big-modules) embed the player through
 //! [`open_in_application`] and [`open_paths`].
 //!
 //! - `resources`: the player shell's GTK resource bundle.
@@ -19,8 +20,8 @@ mod resources;
 
 static EMBED_BOOT: std::sync::Once = std::sync::Once::new();
 
-/// Wrap the player content (the shell's window-agnostic `gtk::Box` Root)
-/// in an application window with the standard player geometry + title. Each mount point supplies its own window.
+/// Wrap the player content (the shell's window-agnostic `gtk::Box` root) in an
+/// application window with the standard player geometry and title.
 // kept: the video player's differs in title, geometry and class, and has a
 // minimum size where this one hides on close while the tray icon is on.
 fn build_player_window(
@@ -57,22 +58,25 @@ fn build_player_window(
 /// the module's lifetime; dropping the controller shuts the component tree down.
 pub struct AudioEmbed {
     /// The window mounting the player content (for the host's module handle).
-    // this handle is the owner the host
-    // keeps alive for the module's lifetime; a weak ref would drop the window.
     pub window: gtk::Window,
     /// The shell controller. Drives the component; dropping it tears it down.
     pub controller: relm4::Controller<audio::ui::audio_shell::AudioShell>,
+}
+
+/// The gettext domain, the resource bundles and the name of the favicon cache.
+fn boot() {
+    big_media_runtime::app::boot_player(&[
+        big_media_runtime::resources::AUDIO,
+        resources::AUDIO_PLAYER_SHELL,
+    ]);
+    big_player_ui::favicon_cache::set_cache_namespace("big-audio-player");
 }
 
 /// App-specific boot done exactly once for the embed/pane paths (gettext shared
 /// media domain, component translator, favicon namespace, GResource bundles).
 fn embed_boot() {
     EMBED_BOOT.call_once(|| {
-        big_media_runtime::app::boot_player(&[
-            big_media_runtime::resources::AUDIO,
-            resources::AUDIO_PLAYER_SHELL,
-        ]);
-        big_player_ui::favicon_cache::set_cache_namespace("big-audio-player");
+        boot();
         audio::app::install_audio_accels(&relm4::main_application());
     });
 }
@@ -127,13 +131,7 @@ pub fn run() -> gtk::glib::ExitCode {
     // CPU while scrolling the library. A renderer the session exports still wins.
     big_media_runtime::app::use_gl_renderer(false);
     big_media_runtime::app::init_process_locale();
-    big_media_runtime::app::boot_player(&[
-        big_media_runtime::resources::AUDIO,
-        resources::AUDIO_PLAYER_SHELL,
-    ]);
-    // Name the shared radio/favicon disk cache after this app (generic in the
-    // framework; the app supplies its own id).
-    big_player_ui::favicon_cache::set_cache_namespace("big-audio-player");
+    boot();
 
     // The `AudioShell` Root is mountable content (a `gtk::Box`), not a
     // window, so we boot manually instead of `RelmApp::run`

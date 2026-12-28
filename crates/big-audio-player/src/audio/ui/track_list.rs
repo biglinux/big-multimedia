@@ -54,10 +54,7 @@ impl Column {
     ];
 
     pub(super) fn id(self) -> u32 {
-        Self::ALL
-            .iter()
-            .position(|column| *column == self)
-            .unwrap_or(0) as u32
+        self as u32
     }
 
     pub(super) fn from_id(id: u32) -> Option<Self> {
@@ -388,9 +385,8 @@ pub(super) type Receive = Box<dyn Fn(Option<u32>, &glib::Value) -> bool>;
 
 /// What the queue does beyond showing tracks.
 pub(super) struct Behavior {
-    /// How `item` (holding `track`) plays: `Stopped` for every track but the
-    /// current one.
-    pub(super) playback: Box<dyn Fn(&glib::Object, &Track) -> PlaybackStatus>,
+    /// How an item plays: `Stopped` for every one but the current.
+    pub(super) playback: Box<dyn Fn(&glib::Object) -> PlaybackStatus>,
     pub(super) drag: Option<Drag>,
     pub(super) drop: Option<Receive>,
 }
@@ -406,7 +402,7 @@ impl ItemPresenter for TrackPresenter {
             return;
         };
         out.title = track.display_title().into_owned();
-        let playback = (self.behavior.playback)(item, &track);
+        let playback = (self.behavior.playback)(item);
         out.emphasized = playback != PlaybackStatus::Stopped;
         out.cells = Column::ALL
             .iter()
@@ -477,8 +473,6 @@ pub(super) struct TrackList {
     pub(super) view: ItemView,
     pub(super) header: ColumnHeader,
     pub(super) columns: Rc<RefCell<Columns>>,
-    /// Set while a saved layout is applied, so it is not saved back.
-    applying: Rc<Cell<bool>>,
 }
 
 /// What a list tells its panel.
@@ -514,7 +508,6 @@ impl TrackList {
             view,
             header,
             columns,
-            applying: Rc::new(Cell::new(false)),
         };
         list.wire(Rc::new(on_event));
         list
@@ -531,17 +524,14 @@ impl TrackList {
                 event(ListEvent::Sorted(column, way));
             }
         });
-        let (columns, applying) = (Rc::clone(&self.columns), Rc::clone(&self.applying));
-        let view = self.view.downgrade();
+        let (columns, view) = (Rc::clone(&self.columns), self.view.downgrade());
         let event = Rc::clone(&on_event);
         self.header.connect_column_resized(move |_, id, width| {
             let Some(column) = Column::from_id(id) else {
                 return;
             };
             columns.borrow_mut().resize(column, width);
-            if let Some(view) = view.upgrade()
-                && !applying.get()
-            {
+            if let Some(view) = view.upgrade() {
                 show_columns(&view, &columns.borrow());
                 save_layout(&columns, &*event);
             }
@@ -595,10 +585,8 @@ impl TrackList {
 
     /// Restore a saved layout without saving it back.
     pub(super) fn apply_layout(&self, spec: &str) {
-        self.applying.set(true);
         self.columns.borrow_mut().apply_layout(spec);
         show_columns(&self.view, &self.columns.borrow());
-        self.applying.set(false);
     }
 
     /// The headings over the list scrolled under them.
@@ -689,7 +677,7 @@ mod tests {
     fn queue_row(playback: PlaybackStatus) -> ItemContent {
         let presenter = TrackPresenter {
             behavior: Behavior {
-                playback: Box::new(move |_, _| playback),
+                playback: Box::new(move |_| playback),
                 drag: None,
                 drop: None,
             },

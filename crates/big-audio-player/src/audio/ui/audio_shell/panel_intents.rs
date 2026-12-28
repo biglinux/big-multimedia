@@ -80,8 +80,7 @@ impl AudioShell {
         }
     }
 
-    /// Resolve a queue-panel intent. Pure queue mutations are handled here;
-    /// playback, undo, DB, and file ops land in follow-up commits.
+    /// Do what the queue panel asks.
     pub(super) fn handle_playlist(
         &mut self,
         out: PlaylistPanelOutput,
@@ -124,7 +123,7 @@ impl AudioShell {
                     self.sync_queue_to_panels();
                 }
             }
-            PlaylistPanelOutput::ClearQueue { .. } => {
+            PlaylistPanelOutput::ClearQueue => {
                 self.cancel_pending_opens();
                 self.snapshot_queue();
                 let rows = (0..self.queue.len()).collect();
@@ -133,8 +132,9 @@ impl AudioShell {
                 self.commit_queue();
             }
             PlaylistPanelOutput::RemoveDuplicates => {
-                self.snapshot_queue();
+                let before = self.queue.tracks().to_vec();
                 let removed = self.queue.remove_duplicates();
+                self.snapshot_queue_change(&before);
                 self.commit_queue();
                 // A list that does not change would read as a button that failed.
                 if removed == 0 {
@@ -156,9 +156,8 @@ impl AudioShell {
                     &big_media_engines::url::media_path(&path),
                 );
             }
-            PlaylistPanelOutput::DeleteTracksFromStorage { items, permanent } => {
-                self.snapshot_queue();
-                Self::delete_tracks_from_storage(items, permanent, sender);
+            PlaylistPanelOutput::DeleteTracksFromStorage { tracks, permanent } => {
+                Self::delete_tracks_from_storage(tracks, permanent, sender);
             }
             PlaylistPanelOutput::DropPaths { insert_pos, paths } => {
                 self.resolve_and_insert(insert_pos, paths, sender);
@@ -304,7 +303,7 @@ impl AudioShell {
 
     /// Delete tracks from disk (trash or permanent), the queue, and the DB.
     pub(super) fn delete_tracks_from_storage(
-        items: Vec<(usize, Track)>,
+        tracks: Vec<Track>,
         permanent: bool,
         sender: &ComponentSender<Self>,
     ) {
@@ -313,9 +312,9 @@ impl AudioShell {
         // whole batch. Only the (id, path) pairs cross to the worker; the queue +
         // DB reconciliation happens back on the main thread, keyed by track id so
         // it stays correct even if the queue shifts during the deletes.
-        let targets: Vec<(i64, String)> = items
+        let targets: Vec<(i64, String)> = tracks
             .into_iter()
-            .map(|(_, t)| (t.id, t.file_path))
+            .map(|track| (track.id, track.file_path))
             .collect();
         let input = sender.input_sender().clone();
         spawn_blocking_result(
@@ -338,7 +337,9 @@ impl AudioShell {
         if deleted.is_empty() {
             return;
         }
+        let before = self.queue.tracks().to_vec();
         let (ids, removed) = remove_deleted_files(&mut self.queue, &deleted);
+        self.snapshot_queue_change(&before);
         self.keep_loaded_beside(removed);
         self.commit_queue();
         if ids.is_empty() {

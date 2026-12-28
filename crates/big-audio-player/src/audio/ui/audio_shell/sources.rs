@@ -213,7 +213,7 @@ impl AudioShell {
 
     /// Resolve a radio-panel intent: station CRUD (DB) + stream playback (mpv).
     /// Explore search, favicons, and the explore cache are self-contained in the
-    /// panel. Recording is deferred to the recording subsystem.
+    /// panel.
     pub(super) fn handle_radio(&mut self, out: RadioPanelOutput, sender: &ComponentSender<Self>) {
         match out {
             RadioPanelOutput::RequestStations => self.load_radio_stations(sender),
@@ -622,7 +622,7 @@ impl AudioShell {
             &mut self.saved_music_queue,
             podcast_episode_tracks(&title, episodes),
         );
-        self.current_playlist_name = title;
+        self.podcast_title = title;
         self.play_current();
         self.commit_queue();
     }
@@ -631,11 +631,7 @@ impl AudioShell {
     /// A queue track that plays or is paused keeps its queue on every tab:
     /// browsing never stops it, playing something else does.
     pub(super) fn handle_tab_changed(&mut self, name: &str, sender: &ComponentSender<Self>) {
-        let status = *self
-            .mpris_state
-            .status
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let status = self.mpris_state.status;
         if !self.is_stream && status != PlaybackStatus::Stopped {
             return;
         }
@@ -675,12 +671,6 @@ impl AudioShell {
             let _ = input.send(loaded_stations_message(stations));
         });
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct RecordingSavedPaths {
-    file_name: String,
-    folder_name: String,
 }
 
 fn folder_waits_text() -> String {
@@ -751,17 +741,6 @@ fn feed_error_text(error: FeedError) -> String {
 pub(super) fn music_dir() -> Option<PathBuf> {
     big_os_kit::settings::user_dir(big_os_kit::settings::UserDir::Music)
         .or_else(|| big_os_kit::settings::home_dir().map(|home| home.join("Music")))
-}
-
-fn recording_saved_paths(path: &Path) -> RecordingSavedPaths {
-    RecordingSavedPaths {
-        file_name: path
-            .file_name()
-            .map_or_default(|name| name.to_string_lossy().into_owned()),
-        folder_name: path
-            .parent()
-            .map_or_default(|folder| folder.to_string_lossy().into_owned()),
-    }
 }
 
 /// What the notice says while mpv records to `path`.
@@ -856,16 +835,14 @@ pub(super) fn is_open_here(path: &Path) -> bool {
 }
 
 fn recording_file_has_content(path: &Path) -> bool {
-    std::fs::metadata(path)
-        .is_ok_and(|metadata| recording_metadata_has_content(metadata.is_file(), metadata.len()))
-}
-
-fn recording_metadata_has_content(is_file: bool, byte_len: u64) -> bool {
-    is_file && byte_len > 0
+    std::fs::metadata(path).is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0)
 }
 
 fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf) {
-    let saved_paths = recording_saved_paths(&path);
+    let file_name = path.file_name().unwrap_or_default().to_string_lossy();
+    let folder_name = path
+        .parent()
+        .map_or_default(|folder| folder.to_string_lossy());
     let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Recording Saved"))
         .content_width(460)
@@ -876,14 +853,8 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
     page.append_description(&i18n("The recording was saved and is ready to open."));
 
     let rows = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    rows.append(&recording_saved_field(
-        &i18n("File"),
-        &saved_paths.file_name,
-    ));
-    rows.append(&recording_saved_field(
-        &i18n("Folder"),
-        &saved_paths.folder_name,
-    ));
+    rows.append(&recording_saved_field(&i18n("File"), &file_name));
+    rows.append(&recording_saved_field(&i18n("Folder"), &folder_name));
     page.content().append(&rows);
 
     let open_folder_button = gtk::Button::builder()
@@ -1054,28 +1025,8 @@ impl RadioRetry {
 mod tests {
     #[cfg(not(miri))]
     use super::recording_file_has_content;
-    use super::{RecordingSavedPaths, recording_metadata_has_content, recording_saved_paths};
-    use std::path::Path;
     #[cfg(not(miri))]
     use std::{fs, io::Write};
-
-    #[test]
-    fn saved_paths_split_file_and_folder() {
-        assert_eq!(
-            recording_saved_paths(Path::new("Music/Radio Recordings/show.mp3")),
-            RecordingSavedPaths {
-                file_name: "show.mp3".into(),
-                folder_name: "Music/Radio Recordings".into(),
-            }
-        );
-    }
-
-    #[test]
-    fn metadata_content_needs_file_bytes() {
-        assert!(!recording_metadata_has_content(false, 4));
-        assert!(!recording_metadata_has_content(true, 0));
-        assert!(recording_metadata_has_content(true, 4));
-    }
 
     #[test]
     #[cfg(not(miri))]

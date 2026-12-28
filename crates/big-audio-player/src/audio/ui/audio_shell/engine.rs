@@ -81,15 +81,15 @@ impl AudioShell {
                     self.handle_mpris_command(MprisCommand::Stop, sender);
                 }
             }
-            // Skip a track that could not be opened, but stop once every
-            // queued track failed in a row or the queue would come back to the
-            // same one (repeat-one, a single track).
             // Every file would fail the same way, so nothing is skipped.
             PlayerEvent::EndFile(EndReason::AudioOutputFailed) => {
                 self.failed_loads = 0;
                 self.notify(&EndReason::audio_output_failed_notice());
                 self.handle_mpris_command(MprisCommand::Stop, sender);
             }
+            // Skip a track that could not be opened, but stop once every
+            // queued track failed in a row or the queue would come back to the
+            // same one (repeat-one, a single track).
             PlayerEvent::EndFile(EndReason::Error) if !self.is_stream => {
                 self.failed_loads += 1;
                 report_unplayed(self.current_file.clone(), sender);
@@ -114,21 +114,15 @@ impl AudioShell {
                 }
             }
             PlayerEvent::PauseChanged(paused) => {
-                let mut status = self
-                    .mpris_state
-                    .status
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner);
                 // A pause-property echo after Stop does not resume playback.
-                if *status != PlaybackStatus::Stopped {
-                    *status = if paused {
+                if self.mpris_state.status != PlaybackStatus::Stopped {
+                    self.mpris_state.status = if paused {
                         PlaybackStatus::Paused
                     } else {
                         PlaybackStatus::Playing
                     };
                 }
-                self.is_playing = *status == PlaybackStatus::Playing;
-                drop(status);
+                self.is_playing = self.mpris_state.status == PlaybackStatus::Playing;
                 if self.is_playing {
                     self.notice
                         .withdraw(&big_media_runtime::sleep_timer::paused_text());
@@ -146,11 +140,7 @@ impl AudioShell {
                 {
                     self.count_play();
                 }
-                *self
-                    .mpris_state
-                    .position
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner) = secs;
+                self.mpris_state.position = secs;
 
                 if !tv {
                     self.playback_bar.emit(AudioPlaybackBarInput::SetPosition(
@@ -167,11 +157,7 @@ impl AudioShell {
             }
             PlayerEvent::DurationChanged(secs) => {
                 self.duration_secs = secs;
-                *self
-                    .mpris_state
-                    .duration
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner) = secs;
+                self.mpris_state.duration = secs;
                 if !tv {
                     self.playback_bar
                         .emit(AudioPlaybackBarInput::SetDuration(secs));
@@ -182,11 +168,7 @@ impl AudioShell {
             PlayerEvent::VolumeChanged(_) | PlayerEvent::MuteChanged(_)
                 if tv && !self.tv_session.here() => {}
             PlayerEvent::VolumeChanged(vol) => {
-                *self
-                    .mpris_state
-                    .volume
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner) = vol;
+                self.mpris_state.volume = vol;
                 let settings = self.settings.clone();
                 self.volume_save
                     .arm(big_media_runtime::settings::VOLUME_SAVE_DELAY, move || {
@@ -203,11 +185,7 @@ impl AudioShell {
                 }
             }
             PlayerEvent::MuteChanged(muted) => {
-                let vol = *self
-                    .mpris_state
-                    .volume
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner);
+                let vol = self.mpris_state.volume;
                 if tv {
                     self.playback_bar
                         .emit(AudioPlaybackBarInput::ShowPcVolume(Some((vol, muted))));
@@ -235,19 +213,12 @@ impl AudioShell {
                 if !tv {
                     self.show_paused(paused);
                 }
-                *self
-                    .mpris_state
-                    .status
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner) = if paused {
+                self.mpris_state.status = if paused {
                     PlaybackStatus::Paused
                 } else {
                     PlaybackStatus::Playing
                 };
-                self.mpris_state.seekable.store(
-                    self.mpv.as_ref().is_some_and(|mpv| mpv.is_seekable()),
-                    Ordering::Relaxed,
-                );
+                self.mpris_state.seekable = self.mpv.as_ref().is_some_and(|mpv| mpv.is_seekable());
                 self.show_trimmed_file();
                 self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
                 self.sync_now_playing();
@@ -268,32 +239,20 @@ impl AudioShell {
                 }
             }
             PlayerEvent::Seeked(position) if position.is_finite() && position >= 0.0 => {
-                *self
-                    .mpris_state
-                    .position
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner) = position;
+                self.mpris_state.position = position;
                 if self.tv.attached().is_none() {
                     self.mpris.emit_seeked(position);
                 }
             }
             PlayerEvent::RateChanged(rate) if rate.is_finite() && rate > 0.0 => {
-                *self
-                    .mpris_state
-                    .rate
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner) = rate;
+                self.mpris_state.rate = rate;
             }
             PlayerEvent::EndFile(EndReason::Eof | EndReason::Error) if self.is_stream => {
                 self.radio_dropped(sender);
             }
             PlayerEvent::Shutdown => {
                 self.mpris_state.invalidate();
-                *self
-                    .mpris_state
-                    .status
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner) = PlaybackStatus::Stopped;
+                self.mpris_state.status = PlaybackStatus::Stopped;
             }
             _ => {}
         }

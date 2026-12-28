@@ -37,8 +37,7 @@ use crate::library::tags::TagField;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
 use spec::{
-    changed_fields, musicbrainz_fill_plan, read_only_metadata_rows,
-    should_apply_musicbrainz_result, should_offer_musicbrainz_lookup,
+    changed_fields, musicbrainz_fill_plan, read_only_metadata_rows, should_offer_musicbrainz_lookup,
 };
 
 /// Weak handle used by the panel to push async MusicBrainz results into the
@@ -61,21 +60,12 @@ impl TagEditorHandle {
         &self,
         found: big_media_runtime::Result<Option<crate::library::musicbrainz::MbMetadata>>,
     ) -> bool {
-        let lookup_button = self.lookup_button.upgrade();
-        let genre_row = self.genre_row.upgrade();
-        let year_row = self.year_row.upgrade();
-        let track_row = self.track_row.upgrade();
-        if !should_apply_musicbrainz_result(
-            lookup_button.is_some(),
-            genre_row.is_some(),
-            year_row.is_some(),
-            track_row.is_some(),
-        ) {
-            return false;
-        }
-        let (Some(button), Some(genre_row), Some(year_row), Some(track_row)) =
-            (lookup_button, genre_row, year_row, track_row)
-        else {
+        let (Some(button), Some(genre_row), Some(year_row), Some(track_row)) = (
+            self.lookup_button.upgrade(),
+            self.genre_row.upgrade(),
+            self.year_row.upgrade(),
+            self.track_row.upgrade(),
+        ) else {
             return false;
         };
         apply_musicbrainz_result(&button, &genre_row, &year_row, &track_row, found);

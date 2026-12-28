@@ -2,8 +2,8 @@
 //!
 //! [`crate::audio::keybindings::SHORTCUTS`] is the catalog the shortcuts
 //! dialog shows and rebinds; this module makes every entry act. The `win.*`
-//! actions live on the content, not the window, so GTK application
-//! accelerators never reached them: the controllers here dispatch the modified
+//! actions live on the content, not the window, out of reach of GTK's
+//! application accelerators, so the controllers here dispatch the modified
 //! bindings as well as the bare keys.
 
 use std::rc::Rc;
@@ -171,8 +171,7 @@ impl Shortcuts {
 
 /// The shell message a shortcut action sends; `None` for actions handled
 /// elsewhere (`search` focuses a widget, `app.quit` is the application's).
-/// The `win.*` actions of the main menu go through here as well.
-pub(super) fn shortcut_message(action: &str) -> Option<AudioShellInput> {
+pub(crate) fn shortcut_message(action: &str) -> Option<AudioShellInput> {
     Some(match action {
         "play-pause" => AudioShellInput::Playback(AudioPlaybackBarOutput::TogglePlay),
         "seek-forward" => AudioShellInput::SeekBy(SEEK_SHORT_SECS),
@@ -211,34 +210,28 @@ fn acts_from_text(action: &str) -> bool {
     )
 }
 
+/// The focused widget of the window `widget` is in.
+fn focused(widget: &gtk::Widget) -> Option<gtk::Widget> {
+    let window = widget.root().and_downcast::<gtk::Window>()?;
+    gtk::prelude::GtkWindowExt::focus(&window)
+}
+
 /// Whether the focus is inside a menu (a popover), whose rows Space activates.
 fn focus_in_menu(widget: &gtk::Widget) -> bool {
-    widget
-        .root()
-        .and_downcast::<gtk::Window>()
-        .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
-        .is_some_and(|focus| focus.ancestor(gtk::Popover::static_type()).is_some())
+    focused(widget).is_some_and(|focus| focus.ancestor(gtk::Popover::static_type()).is_some())
 }
 
 /// The focused control is one Space presses, so a keyboard user's Space
 /// acts on it instead of pausing the music.
 fn focus_presses_on_space(widget: &gtk::Widget) -> bool {
-    widget
-        .root()
-        .and_downcast::<gtk::Window>()
-        .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
-        .is_some_and(|focus| {
-            focus.is::<gtk::Button>() || focus.is::<gtk::CheckButton>() || focus.is::<gtk::Switch>()
-        })
+    focused(widget).is_some_and(|focus| {
+        focus.is::<gtk::Button>() || focus.is::<gtk::CheckButton>() || focus.is::<gtk::Switch>()
+    })
 }
 
 /// The drawn list that has the focus.
 fn focused_list(widget: &gtk::Widget) -> Option<big_item_view::ItemView> {
-    widget
-        .root()
-        .and_downcast::<gtk::Window>()
-        .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
-        .and_downcast()
+    focused(widget).and_downcast()
 }
 
 fn media_key_action(keyval: gdk::Key) -> Option<&'static str> {
@@ -255,11 +248,7 @@ fn focus_keeps_arrows(widget: &gtk::Widget) -> bool {
     if focus_accepts_text(widget) {
         return true;
     }
-    let focus = widget
-        .root()
-        .and_downcast::<gtk::Window>()
-        .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window));
-    focus.is_some_and(|focus| {
+    focused(widget).is_some_and(|focus| {
         focus.is::<gtk::Range>()
             || focus.ancestor(gtk::Range::static_type()).is_some()
             // The library tree opens and closes rows with them.
