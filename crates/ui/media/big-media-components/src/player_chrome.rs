@@ -10,7 +10,7 @@ use std::time::Duration;
 use gtk::glib;
 use gtk::prelude::*;
 
-use crate::text::{decimal_text, text as i18n};
+use crate::text::{short_decimal_text, text as i18n};
 use big_media_widgets::feedback::hover_popover::{
     build_vertical_popover_shell, next_cyclic_preset,
 };
@@ -457,12 +457,7 @@ fn trough_style_provider_priority() -> u32 {
 /// decimal notation: "1", "1,5", "1,25".
 #[must_use]
 pub fn speed_multiplier_text(speed: f64) -> String {
-    let digits = format!("{speed:.2}");
-    let places = digits
-        .trim_end_matches('0')
-        .split_once('.')
-        .map_or(0, |(_, fraction)| fraction.len());
-    decimal_text(speed, places)
+    short_decimal_text(speed, 2)
 }
 
 /// The speed button's text: "1×", "1,5×".

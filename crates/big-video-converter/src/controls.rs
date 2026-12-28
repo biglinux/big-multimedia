@@ -46,7 +46,7 @@ pub struct Bound<T> {
 /// A choice that may also be typed.
 pub struct Typed<T> {
     /// What a person would type.
-    pub example: &'static str,
+    pub example: String,
     pub parse: fn(&str) -> Option<T>,
     pub write: fn(&T) -> String,
 }

@@ -6,7 +6,7 @@ use big_media_convert::{Encoder, FrameRate, PictureCodec, VideoCard};
 use big_media_data::i18n::i18n;
 use gtk::prelude::*;
 
-use crate::choices::{Choices, RATES, SIZES};
+use crate::choices::{Choices, FILM_RATE, RATES, SIZES};
 use crate::controls::{Bound, Controls, Typed, column, explained};
 use crate::names;
 
@@ -132,7 +132,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
         },
         rates,
         Typed {
-            example: "23.976",
+            example: names::rate_number(FILM_RATE),
             parse: |text| parse_rate(text).map(Some),
             write: |rate| rate.map_or_else(String::new, names::rate_number),
         },
@@ -236,7 +236,7 @@ fn size(controls: &mut Controls) -> gtk::Box {
         },
         sizes,
         Typed {
-            example: "1280x720",
+            example: "1280x720".to_owned(),
             parse: |text| parse_size(text).map(lying).map(Some),
             write: |size| {
                 size.map_or_else(String::new, |(width, height)| format!("{width}x{height}"))

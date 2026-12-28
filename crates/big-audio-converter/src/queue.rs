@@ -8,6 +8,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_converter_ui::Log;
 use big_media_components::ffmpeg::labels::media_codec_display_name;
+use big_media_components::text::short_decimal_text;
 use big_media_convert::{AudioTrack, Cut, Entry, Outcome, Track};
 use big_media_data::i18n::{i18n, language_name, ni18n};
 use big_media_engines::media_files::extension;
@@ -156,7 +157,7 @@ impl EntryState {
             _ => media_codec_display_name(&track.codec),
         };
         let rate = f64::from(track.sample_rate) / 1000.0;
-        let mut parts = vec![kind, format!("{rate} kHz")];
+        let mut parts = vec![kind, format!("{} kHz", short_decimal_text(rate, 3))];
         parts.extend(language_name(&track.language));
         self.kind = parts.join(" · ");
         self.sound = Some(track.clone());

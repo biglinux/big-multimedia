@@ -52,6 +52,11 @@ pub const FITTINGS: [(Fitting, &str); 3] = [
 pub const SOUND_BITRATES: [u32; 5] = [96, 128, 192, 256, 320];
 /// Whole frames per second, as offered.
 pub const RATES: [u32; 6] = [60, 50, 30, 25, 24, 15];
+/// That of films on disc and television.
+pub const FILM_RATE: FrameRate = FrameRate {
+    frames: 24_000,
+    seconds: 1001,
+};
 
 /// The largest a new video may be.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

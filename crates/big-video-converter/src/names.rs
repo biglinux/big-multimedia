@@ -1,6 +1,7 @@
 //! What formats, codecs and sizes are called on screen.
 
 use big_media_components::ffmpeg::labels::media_codec_display_name;
+use big_media_components::text::short_decimal_text;
 use big_media_convert::names::Target;
 use big_media_convert::{
     AudioTrack, Fitting, FrameRate, PictureCodec, Quality, SoundCodec, Speed, VideoFormat,
@@ -108,11 +109,7 @@ pub fn rate(rate: FrameRate) -> String {
 
 /// "30", or "23.976" for 24000 / 1001.
 pub fn rate_number(rate: FrameRate) -> String {
-    let number = format!("{:.3}", rate.per_second());
-    number
-        .trim_end_matches('0')
-        .trim_end_matches('.')
-        .to_owned()
+    short_decimal_text(rate.per_second(), 3)
 }
 
 /// How a video is made to fit in the largest file wanted.

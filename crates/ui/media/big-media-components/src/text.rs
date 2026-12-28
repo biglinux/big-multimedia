@@ -65,6 +65,17 @@ pub fn decimal_text(value: f64, places: usize) -> String {
     format!("{value:.places$}").replace('.', &separator)
 }
 
+/// [`decimal_text`] with as few decimals as tell `value`, and `most` of them:
+/// "48", "44,1".
+#[must_use]
+pub fn short_decimal_text(value: f64, most: usize) -> String {
+    let digits = format!("{value:.most$}");
+    let places = digits
+        .split_once('.')
+        .map_or(0, |(_, decimals)| decimals.trim_end_matches('0').len());
+    decimal_text(value, places)
+}
+
 /// `msgid` within `context`, as gettext's `pgettext` looks it up: the catalog
 /// keys it as `context` and `msgid` joined by U+0004, and an untranslated key
 /// gives back `msgid` alone.
@@ -115,7 +126,7 @@ pub fn search_text(text: &str) -> String {
 mod tests {
     use super::{
         clear_media_components_translator_for_tests, decimal_text,
-        install_media_components_translator, ptext, text,
+        install_media_components_translator, ptext, short_decimal_text, text,
     };
 
     #[test]
@@ -165,6 +176,15 @@ mod tests {
         });
 
         assert_eq!(decimal_text(-2.5, 1), "-2,5");
+        for (value, most, told) in [
+            (44.1, 3, "44,1"),
+            (22.05, 3, "22,05"),
+            (24_000.0 / 1001.0, 3, "23,976"),
+            (100.0, 3, "100"),
+            (10.0, 0, "10"),
+        ] {
+            assert_eq!(short_decimal_text(value, most), told);
+        }
         clear_media_components_translator_for_tests();
     }
 }

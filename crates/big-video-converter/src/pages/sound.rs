@@ -47,7 +47,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, format: VideoFormat) {
         },
         bitrates,
         Typed {
-            example: "160",
+            example: "160".to_owned(),
             parse: |text| {
                 let bitrate = text.trim().trim_end_matches('k').parse().ok();
                 bitrate
