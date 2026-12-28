@@ -12,7 +12,7 @@ goes on when the window closes, and what FFmpeg says is in the details of each v
 The window is a library: [`big-video-player`](../big-video-player/README.md)
 opens it, from its own menus or when it is started as `big-video-converter-gui`,
 and its [recipe](../../big-video-player/PKGBUILD) packages both. The player gives
-a video with the changes made in it (`Edits`: the parts to keep, the frame, the
+a video with the changes made in it (`Edits`: the segments to keep, the frame, the
 colors and the sound), and the same video may be in the list once for each.
 `resources/` holds the desktop entry, the AppStream metadata, the icon, the
 drawings of the options and the entries of the menus of Dolphin, Nemo and Files.

@@ -151,7 +151,7 @@ mod tests {
     fn accessible_value_requests_seek() {
         use gtk::subclass::prelude::AccessibleRangeImpl;
         gtk::init().expect("isolated GTK session");
-        let timeline = CutTimeline::new("Cut timeline");
+        let timeline = CutTimeline::new("Segment timeline");
         assert!(!timeline.imp().set_current_value(30.0));
         let requested = Rc::new(Cell::new(None));
         let seen = requested.clone();

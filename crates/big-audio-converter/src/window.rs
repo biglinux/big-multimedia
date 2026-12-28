@@ -379,7 +379,7 @@ impl Component for Window {
             Input::AskToReset => self.ask(
                 &i18n("Reset all settings?"),
                 &i18n(
-                    "Format, quality, output folder, deleting originals, cutting, effects and equalizer return to their defaults. The queue and your source files are kept.",
+                    "Format, quality, output folder, deleting originals, segments, effects and equalizer return to their defaults. The queue and your source files are kept.",
                 ),
                 &i18n("Reset"),
                 Input::Reset,

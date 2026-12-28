@@ -480,7 +480,7 @@ impl Form {
     }
 
     fn show_words(&self, looked: &Looked) {
-        let converter = i18n("Big Video Converter opens with the parts ready.");
+        let converter = i18n("Big Video Converter opens with the segments ready.");
         let ((title, line), is_warning) = match looked {
             _ if self.takes_changes() => (
                 (

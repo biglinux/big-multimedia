@@ -18,7 +18,7 @@ fn timeline_finalizes_with_its_controllers() {
     for size in [0, 5, 25] {
         let finalized = Rc::new(Cell::new(0));
         for _ in 0..25 {
-            let area = CutTimeline::new("Cut timeline");
+            let area = CutTimeline::new("Segment timeline");
             // SAFETY: this test owns the key and never reads or replaces its data.
             // Qdata is released at finalization, unlike dispose notifications.
             unsafe {

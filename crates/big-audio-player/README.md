@@ -8,7 +8,7 @@ radio, podcasts and lyrics.
 It plays through libmpv and takes media keys through MPRIS. A member of the
 big-multimedia workspace; see the root [README](../../README.md).
 
-Trim & Export and Convert open the track, with any marked cuts, in
+Trim & Export and Convert open the track, with any marked segments, in
 [Big Audio Converter](../big-audio-converter/README.md), a window of the same
 program. Started as `big-audio-converter-gui`, the program opens that window
 instead of the player's.

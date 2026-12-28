@@ -608,7 +608,7 @@ impl VideoSource {
         if let Some(cut) = options.stretch(self.seconds())? {
             if !entry.clip.cuts.is_empty() || entry.film.is_some() {
                 return Err(Error::new(i18n(
-                    "This video has marked parts. Remove “-ss”, “-sseof”, “-t” and “-to” from the additional options.",
+                    "This video has marked segments. Remove “-ss”, “-sseof”, “-t” and “-to” from the additional options.",
                 )));
             }
             entry.clip.cuts = vec![cut];

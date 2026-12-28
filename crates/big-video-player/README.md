@@ -65,7 +65,7 @@ Shortcuts, in the main menu, lists every shortcut and changes it.
   playback on a TV on the same network.
 - **Library at hand**: a folder browser and a play queue in a side panel,
   thumbnail previews on the seek bar, and chapters.
-- **Cutting**: the scissors button marks the parts that stay or leave on a
+- **Cutting**: the scissors button marks the segments that stay or leave on a
   filmstrip (I and O at the playhead, or by dragging) and saves them in a new
   video without closing the player.
 - **Editing and converting**: Edit Video and Convert Video in the right-click

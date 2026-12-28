@@ -1,7 +1,7 @@
 # big-media-convert
 
 The engine of the BigLinux media converters: it turns a job (files, output
-format, effects, marked parts) into finished files with FFmpeg as a separate
+format, effects, marked segments) into finished files with FFmpeg as a separate
 process. It uses no GTK.
 
 ## What it promises

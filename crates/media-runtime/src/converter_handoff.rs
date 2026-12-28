@@ -57,7 +57,7 @@ fn open_joined_in(
             && started.elapsed() < OPTIONS_READ_WITHIN;
         if refused {
             tell(open(&program, &[path], &cuts).unwrap_or_else(|| {
-                i18n("This version of Big Audio Converter does not join the cuts by itself. Choose there to join the segments, or update it.")
+                i18n("This version of Big Audio Converter does not join the segments by itself. Choose there to join them, or update it.")
             }));
         }
     });

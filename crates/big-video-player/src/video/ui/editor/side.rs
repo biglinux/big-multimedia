@@ -279,7 +279,7 @@ impl Side {
         let laid = boxed_list(&[put_on_row(input).upcast_ref()]);
         let hint = gtk::Label::builder()
             .label(i18n(
-                "Under the picture you mark the parts that stay or that leave.",
+                "Under the picture you mark the segments that stay or that leave.",
             ))
             .xalign(0.0)
             .wrap(true)
@@ -670,7 +670,11 @@ fn in_all_button(tool: Tool, input: &relm4::Sender<Input>) -> gtk::Button {
 
 /// From one marked part to the next.
 fn neighbor_buttons(input: &relm4::Sender<Input>) -> [gtk::Button; 2] {
-    [(i18n("Previous Part"), false), (i18n("Next Part"), true)].map(|(name, forward)| {
+    [
+        (i18n("Previous Segment"), false),
+        (i18n("Next Segment"), true),
+    ]
+    .map(|(name, forward)| {
         let button = gtk::Button::with_label(&name);
         let input = input.clone();
         button.connect_clicked(move |_| {

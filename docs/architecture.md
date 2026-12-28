@@ -60,7 +60,7 @@ window of the program, so its rules for bare elements leave out the converter's.
 The video player gives its converter a file with what was changed in it
 (`big_video_converter::Edits`): the engine crops, turns and colors by its own
 rules, so the player's `edits.rs` translates what mpv shows. Sound alone goes to
-the other program, `big-audio-converter-gui`, with the parts to keep
+the other program, `big-audio-converter-gui`, with the segments to keep
 (`--segments=START-END,...`), through `big_media_runtime::converter_handoff`.
 
 The converters start `big-media-converter --request` for each conversion

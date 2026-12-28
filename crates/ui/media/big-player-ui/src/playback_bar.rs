@@ -630,7 +630,7 @@ mod tests {
         let name = String::from;
         let labels = BigAudioTransportLabels {
             seek: name("Seek"),
-            cut_timeline: name("Cut timeline"),
+            cut_timeline: name("Segment timeline"),
             play: name("Play"),
             pause: name("Pause"),
             previous: name("Previous"),

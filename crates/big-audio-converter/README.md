@@ -2,7 +2,7 @@
 
 The window of the BigLinux audio converter: a queue of audio and video files,
 the options of the output, and what became of each file. A panel draws the
-sound, marks the parts to keep or remove and plays it as it will be converted.
+sound, marks the segments to keep or remove and plays it as it will be converted.
 Remove Pauses finds the silences between sentences with `dpdfnet-enhance`, of
 the `dpdfnet-native` package, and marks the speech between them.
 The conversion itself is [`big-media-convert`](../foundation/big-media-convert/README.md),
@@ -21,8 +21,8 @@ ln -s big-audio-player target/debug/big-audio-converter-gui
 target/debug/big-audio-converter-gui ~/Music/song.flac
 ```
 
-`--segments=START-END[,START-END...]` gives the files the parts to keep, in
-seconds, and `--join` puts the parts of a file into one. The video player hands
+`--segments=START-END[,START-END...]` gives the files the segments to keep, in
+seconds, and `--join` puts the segments of a file into one. The video player hands
 over files this way.
 
 ## Settings

@@ -84,8 +84,8 @@ impl Component for AudioShell {
             .launch(TrimBarInit {
                 // The audio player has no Mark key.
                 labels: big_player_ui::trim_bar::TrimBarLabels::new(
-                    i18n("Mark cut point"),
-                    i18n("Press Mark at the start and end of each cut"),
+                    i18n("Mark where a segment starts or ends"),
+                    i18n("Press Mark at the start and end of each segment"),
                 ),
                 css_class: "audio-trim-bar",
             })

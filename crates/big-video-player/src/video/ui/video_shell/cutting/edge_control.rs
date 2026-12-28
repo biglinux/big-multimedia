@@ -54,8 +54,8 @@ pub(super) fn describe(
     duration: f64,
 ) {
     let label = match edge {
-        Edge::Start => i18n("Start of part {number}"),
-        Edge::End => i18n("End of part {number}"),
+        Edge::Start => i18n("Start of segment {number}"),
+        Edge::End => i18n("End of segment {number}"),
     };
     widget.update_property(&[
         gtk::accessible::Property::Label(&label.replace("{number}", &number.to_string())),

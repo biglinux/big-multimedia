@@ -182,8 +182,8 @@ pub(super) fn copying_words(cut: &VideoCut, at_key_frames: bool) -> (String, Str
 /// Why the file cannot be copied in parts.
 pub(super) fn obstacle_words(obstacle: Obstacle) -> String {
     match obstacle {
-        Obstacle::Picture => i18n("The format of its picture does not let its parts be copied."),
-        Obstacle::Sound => i18n("The format of its sound does not let its parts be copied."),
+        Obstacle::Picture => i18n("The format of its picture does not let segments be copied."),
+        Obstacle::Sound => i18n("The format of its sound does not let segments be copied."),
         Obstacle::Interlaced => i18n("Its picture is interlaced, as in old TV recordings."),
         Obstacle::DolbyVision => i18n("Its picture is Dolby Vision, which a cut would lose."),
         Obstacle::KeyFrames => i18n("Its picture has no safe place to be cut at."),
@@ -204,8 +204,8 @@ pub(super) fn shifts(kept: &[Cut], real: &[Cut], mode: PartsMode) -> Vec<String>
     /// What the tenths shown would write as nothing.
     const LEAST: f64 = 0.05;
     let name = match mode {
-        PartsMode::Keep => i18n("Part {number}: {changes}"),
-        PartsMode::Remove => i18n("Piece {number}: {changes}"),
+        PartsMode::Keep => i18n("Segment {number}: {changes}"),
+        PartsMode::Remove => i18n("What stays, {number}: {changes}"),
     };
     let numbered = kept.iter().zip(1_usize..);
     let moved = numbered.filter_map(|(part, number)| {
@@ -293,9 +293,9 @@ mod tests {
         assert_eq!(
             shifts(&kept, &real, PartsMode::Keep),
             [
-                "Part 1: begins 1.8 s earlier",
-                "Part 2: begins 1.0 s earlier, ends 1.0 s later",
-                "Part 3: begins 1.0 s earlier, ends 0.5 s later",
+                "Segment 1: begins 1.8 s earlier",
+                "Segment 2: begins 1.0 s earlier, ends 1.0 s later",
+                "Segment 3: begins 1.0 s earlier, ends 0.5 s later",
             ]
         );
         assert_eq!(

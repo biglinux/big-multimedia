@@ -443,7 +443,7 @@ fn words(marks: &Marks, outcome: Option<&Outcome>, is_one_of_several: bool) -> (
         return (
             i18n("Marking from {time}").replace("{time}", &clock_text(start)),
             if marks.is_too_short() {
-                i18n("Too short for a part: go further ahead, then use Up to Here")
+                i18n("Too short for a segment: go further ahead, then use Up to Here")
             } else {
                 i18n("Watch, or click further ahead, then use Up to Here")
             },
@@ -452,15 +452,15 @@ fn words(marks: &Marks, outcome: Option<&Outcome>, is_one_of_several: bool) -> (
     let count = parts.list().len();
     if count == 0 {
         let title = match marks.mode() {
-            PartsMode::Keep => i18n("Go to where the part that stays begins"),
-            PartsMode::Remove => i18n("Go to where the part that leaves begins"),
+            PartsMode::Keep => i18n("Go to where the segment that stays begins"),
+            PartsMode::Remove => i18n("Go to where the segment that leaves begins"),
         };
         return (title, i18n("Then use Mark From Here"));
     }
     let Some(outcome) = outcome else {
         return (
             i18n("Nothing would be left"),
-            i18n("The marked parts take the whole video"),
+            i18n("The marked segments take the whole video"),
         );
     };
     let title = if is_one_of_several {
@@ -495,16 +495,16 @@ fn shown_length(seconds: f64) -> String {
 /// What the new video is made of, with `count` parts marked.
 pub(super) fn outcome_words(mode: PartsMode, count: usize) -> String {
     let text = match (mode, count) {
-        (PartsMode::Keep, 1) => i18n("Only the marked part"),
+        (PartsMode::Keep, 1) => i18n("Only the marked segment"),
         (PartsMode::Keep, _) => ni18n(
-            "Only the {count} part, one after the other",
-            "Only the {count} parts, one after the other",
+            "Only the {count} segment, one after the other",
+            "Only the {count} segments, one after the other",
             count as u64,
         ),
-        (PartsMode::Remove, 1) => i18n("Everything but the marked part"),
+        (PartsMode::Remove, 1) => i18n("Everything but the marked segment"),
         (PartsMode::Remove, _) => ni18n(
-            "Everything but the {count} part",
-            "Everything but the {count} parts",
+            "Everything but the {count} segment",
+            "Everything but the {count} segments",
             count as u64,
         ),
     };
@@ -517,14 +517,14 @@ impl ChosenPart {
         if let Some(number) = number {
             let number = number.to_string();
             self.title
-                .set_label(&i18n("Part {number}").replace("{number}", &number));
+                .set_label(&i18n("Segment {number}").replace("{number}", &number));
             tooltip::name_control(
                 &self.play,
-                &i18n("Play part {number}").replace("{number}", &number),
+                &i18n("Play segment {number}").replace("{number}", &number),
             );
             tooltip::name_control(
                 &self.unmark,
-                &i18n("Unmark part {number}").replace("{number}", &number),
+                &i18n("Unmark segment {number}").replace("{number}", &number),
             );
         }
     }
@@ -533,7 +533,7 @@ impl ChosenPart {
 impl AdjustingRow {
     fn show(&self, number: usize, edge: Edge, time: f64) {
         self.title
-            .set_label(&i18n("Part {number}").replace("{number}", &number.to_string()));
+            .set_label(&i18n("Segment {number}").replace("{number}", &number.to_string()));
         let (name, play) = match edge {
             Edge::Start => ("start", i18n("Play From Here")),
             Edge::End => ("end", i18n("Play Up to Here")),
@@ -723,10 +723,10 @@ fn marking_rows(
     is_syncing: &Rc<Cell<bool>>,
 ) -> (gtk::CenterBox, gtk::CenterBox, MarkingRow, ChosenPart) {
     let meaning = side(12);
-    let label = gtk::Label::new(Some(&i18n("The marked part")));
+    let label = gtk::Label::new(Some(&i18n("The marked segment")));
     names.0.push(label.clone());
     let mode = choice(
-        &i18n("The marked part"),
+        &i18n("The marked segment"),
         [("stays", i18n("Stays")), ("leaves", i18n("Leaves"))],
         is_syncing,
         {
@@ -840,7 +840,7 @@ fn adjusting_row(
     let start = side(8);
     let title = heading();
     let edge = choice(
-        &i18n("End of the part to adjust"),
+        &i18n("End of the segment to adjust"),
         [("start", i18n("Start")), ("end", i18n("End"))],
         is_syncing,
         {
@@ -1016,9 +1016,9 @@ mod tests {
         assert_eq!(tray.marking.title.label(), "The new video will have 1:30");
         assert_eq!(
             tray.marking.subtitle.label(),
-            "Everything but the marked part"
+            "Everything but the marked segment"
         );
-        assert_eq!(tray.chosen.title.label(), "Part 1");
+        assert_eq!(tray.chosen.title.label(), "Segment 1");
         assert!(tray.marking.watch.get_visible());
         tray.set_one_of_several(true);
         tray.show(&marks, Doing::Marking, 20.0);

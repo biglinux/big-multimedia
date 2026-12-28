@@ -279,7 +279,7 @@ impl Parts {
         buttons.append(&self.mirror);
         let more = gtk::Label::builder()
             .label(i18n(
-                "To cut parts out, crop, or change the colors or the sound, use the editor.",
+                "To cut segments out, crop, or change the colors or the sound, use the editor.",
             ))
             .xalign(0.0)
             .wrap(true)

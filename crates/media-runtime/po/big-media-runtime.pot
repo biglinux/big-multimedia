@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 14:54-0300\n"
+"POT-Creation-Date: 2026-12-28 14:55-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -288,7 +288,7 @@ msgid "Zoom"
 msgstr ""
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Selection Only"
+msgid "Segments Only"
 msgstr ""
 
 #: crates/big-audio-converter/src/player_bar.rs
@@ -529,6 +529,7 @@ msgid "Remove segment"
 msgstr ""
 
 #: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Segment {number}"
 msgstr ""
@@ -566,7 +567,7 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Cuts"
+msgid "Segments"
 msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -789,7 +790,7 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Segments"
+msgid "Marked Segments"
 msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -908,7 +909,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 msgid ""
-"Format, quality, output folder, deleting originals, cutting, effects and "
+"Format, quality, output folder, deleting originals, segments, effects and "
 "equalizer return to their defaults. The queue and your source files are kept."
 msgstr ""
 
@@ -1612,11 +1613,11 @@ msgid "Sleep Timer"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Mark cut point"
+msgid "Mark where a segment starts or ends"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Press Mark at the start and end of each cut"
+msgid "Press Mark at the start and end of each segment"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -1820,7 +1821,7 @@ msgid "Seek position"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-msgid "Cut timeline"
+msgid "Segment timeline"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -3403,7 +3404,7 @@ msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
 msgid ""
-"To cut parts out, crop, or change the colors or the sound, use the editor."
+"To cut segments out, crop, or change the colors or the sound, use the editor."
 msgstr ""
 
 #: crates/big-video-converter/src/one_video.rs
@@ -5512,7 +5513,7 @@ msgid "Up to Here"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs
-msgid "Unmark the Chosen Part"
+msgid "Unmark the Chosen Segment"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs
@@ -5561,7 +5562,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/bottom.rs
 #, rust-format
-msgid "Parts of {name}"
+msgid "Segments of {name}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/cards.rs
@@ -6282,7 +6283,7 @@ msgid "Shape of the Video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Under the picture you mark the parts that stay or that leave."
+msgid "Under the picture you mark the segments that stay or that leave."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
@@ -6327,11 +6328,11 @@ msgid "Change the other photos and videos like this one"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Previous Part"
+msgid "Previous Segment"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Next Part"
+msgid "Next Segment"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
@@ -6519,7 +6520,7 @@ msgid "Your Text"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Choose the parts that stay or that leave"
+msgid "Choose the segments that stay or that leave"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
@@ -8512,12 +8513,12 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
-msgid "Start of part {number}"
+msgid "Start of segment {number}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
-msgid "End of part {number}"
+msgid "End of segment {number}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
@@ -8563,7 +8564,7 @@ msgid "Continue in Big Video Converter"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "Big Video Converter opens with the parts ready."
+msgid "Big Video Converter opens with the segments ready."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -8655,11 +8656,11 @@ msgid "Keeps the original quality, ready in a moment"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
-msgid "The format of its picture does not let its parts be copied."
+msgid "The format of its picture does not let segments be copied."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
-msgid "The format of its sound does not let its parts be copied."
+msgid "The format of its sound does not let segments be copied."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
@@ -8688,12 +8689,12 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
-msgid "Part {number}: {changes}"
+msgid "Segment {number}: {changes}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
-msgid "Piece {number}: {changes}"
+msgid "What stays, {number}: {changes}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
@@ -8754,7 +8755,7 @@ msgid "Marking from {time}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Too short for a part: go further ahead, then use Up to Here"
+msgid "Too short for a segment: go further ahead, then use Up to Here"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -8762,11 +8763,11 @@ msgid "Watch, or click further ahead, then use Up to Here"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Go to where the part that stays begins"
+msgid "Go to where the segment that stays begins"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Go to where the part that leaves begins"
+msgid "Go to where the segment that leaves begins"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -8778,7 +8779,7 @@ msgid "Nothing would be left"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked parts take the whole video"
+msgid "The marked segments take the whole video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -8792,40 +8793,35 @@ msgid "The new video will have {length}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Only the marked part"
+msgid "Only the marked segment"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Only the {count} part, one after the other"
-msgid_plural "Only the {count} parts, one after the other"
+msgid "Only the {count} segment, one after the other"
+msgid_plural "Only the {count} segments, one after the other"
 msgstr[0] ""
 msgstr[1] ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Everything but the marked part"
+msgid "Everything but the marked segment"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Everything but the {count} part"
-msgid_plural "Everything but the {count} parts"
+msgid "Everything but the {count} segment"
+msgid_plural "Everything but the {count} segments"
 msgstr[0] ""
 msgstr[1] ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Part {number}"
+msgid "Play segment {number}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Play part {number}"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Unmark part {number}"
+msgid "Unmark segment {number}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -8851,7 +8847,7 @@ msgid "No more joints ahead"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked part"
+msgid "The marked segment"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -8883,7 +8879,7 @@ msgid "Adjust Ends"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "End of the part to adjust"
+msgid "End of the segment to adjust"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -9653,8 +9649,8 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/options.rs
 msgid ""
-"This video has marked parts. Remove “-ss”, “-sseof”, “-t” and “-to” from the "
-"additional options."
+"This video has marked segments. Remove “-ss”, “-sseof”, “-t” and “-to” from "
+"the additional options."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/options.rs
@@ -9835,8 +9831,8 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/video_cut/save.rs
 msgid ""
-"The parts of this video could not be joined without converting it. Convert "
-"the whole video instead."
+"The segments of this video could not be joined without converting it. "
+"Convert the whole video instead."
 msgstr ""
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -10134,8 +10130,8 @@ msgstr ""
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
-"This version of Big Audio Converter does not join the cuts by itself. Choose "
-"there to join the segments, or update it."
+"This version of Big Audio Converter does not join the segments by itself. "
+"Choose there to join them, or update it."
 msgstr ""
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
@@ -10813,11 +10809,11 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit Cut"
+msgid "Edit Segment"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut Range"
+msgid "Segment Range"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -11272,20 +11268,20 @@ msgid "Mark"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Clear all cuts"
+msgid "Clear all segments"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Play only the marked cuts"
+msgid "Play only the marked segments"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 #, rust-format
-msgid "Cut start: {t}. Mark the other end"
+msgid "Segment start: {t}. Mark the other end"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Mark more cuts or export"
+msgid "Mark more segments or export"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
@@ -11293,7 +11289,7 @@ msgid "Export"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Export the marked cuts"
+msgid "Export the marked segments"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
@@ -11301,11 +11297,11 @@ msgid "Exit trim mode"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut times"
+msgid "Edit segment times"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Remove this cut"
+msgid "Remove this segment"
 msgstr ""
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop

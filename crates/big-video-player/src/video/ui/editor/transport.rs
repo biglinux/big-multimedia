@@ -78,7 +78,7 @@ impl Transport {
         let name = i18n("Mark From Here");
         let (mark, mark_word) = named(&gtk::Image::from_icon_name("edit-cut-symbolic"), &name);
         name_control(&mark, &name);
-        mark.set_tooltip_text(Some(&i18n("Choose the parts that stay or that leave")));
+        mark.set_tooltip_text(Some(&i18n("Choose the segments that stay or that leave")));
         mark.connect_clicked(send(CutAction::Begin));
         let middle = gtk::Box::builder().spacing(12).build();
         middle.append(&watch);

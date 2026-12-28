@@ -119,7 +119,7 @@ impl Bottom {
         self.parts.set_visible(shows_parts);
         self.head.set_visible(is_film);
         self.title
-            .set_label(&i18n("Parts of {name}").replace("{name}", name));
+            .set_label(&i18n("Segments of {name}").replace("{name}", name));
         had_focus
     }
 }

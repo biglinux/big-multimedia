@@ -494,13 +494,13 @@ impl PlayerPanel {
             .child(
                 &adw::ButtonContent::builder()
                     .icon_name("selection-mode-symbolic")
-                    .label(i18n("Selection Only"))
+                    .label(i18n("Segments Only"))
                     .build(),
             )
             .valign(gtk::Align::Center)
             .css_classes(["flat"])
             .build();
-        parts_only.update_property(&[gtk::accessible::Property::Label(&i18n("Selection Only"))]);
+        parts_only.update_property(&[gtk::accessible::Property::Label(&i18n("Segments Only"))]);
         parts_only.set_tooltip_text(Some(&i18n("Preview only the marked segments.")));
         parts_only.connect_toggled({
             let choose = Rc::clone(&choose);

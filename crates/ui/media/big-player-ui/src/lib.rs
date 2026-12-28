@@ -11,7 +11,7 @@
 //!   types.
 //! - `browser_node`: `BrowserNode` GObject node type for the file/library browser tree.
 //! - `cut_edit_dialog`: the Edit Cut dialog the trim mode opens from a cut chip.
-//! - [`cut_list`]: the cuts both players mark, and "Play only marked cuts" stepping.
+//! - [`cut_list`]: the cuts both players mark, and playing only them.
 //! - `cut_timeline`: cut timeline drawing and pointer interaction.
 //! - `download`: generic HTTP download-manager backend (worker + per-task
 //!   state/widgets).

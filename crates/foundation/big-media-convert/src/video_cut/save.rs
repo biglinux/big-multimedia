@@ -401,7 +401,7 @@ fn tells_of_times(text: &[u8]) -> bool {
 fn cannot_join(details: &[u8]) -> Error {
     Error::with_details(
         i18n(
-            "The parts of this video could not be joined without converting it. Convert the whole video instead.",
+            "The segments of this video could not be joined without converting it. Convert the whole video instead.",
         ),
         String::from_utf8_lossy(details).into_owned(),
     )

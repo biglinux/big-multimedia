@@ -44,17 +44,17 @@ impl TrimBarLabels {
         Self {
             mark: i18n("Mark"),
             mark_tooltip,
-            clear_cuts: i18n("Clear all cuts"),
-            play_only_marked_cuts: i18n("Play only the marked cuts"),
-            cut_start_template: i18n("Cut start: {t}. Mark the other end"),
-            mark_more_cuts_or_export: i18n("Mark more cuts or export"),
+            clear_cuts: i18n("Clear all segments"),
+            play_only_marked_cuts: i18n("Play only the marked segments"),
+            cut_start_template: i18n("Segment start: {t}. Mark the other end"),
+            mark_more_cuts_or_export: i18n("Mark more segments or export"),
             mark_hint,
             export: i18n("Export"),
-            export_tooltip: i18n("Export the marked cuts"),
+            export_tooltip: i18n("Export the marked segments"),
             exit_trim_mode: i18n("Exit trim mode"),
-            edit_cut_times: i18n("Edit cut times"),
-            edit_cut: i18n("Edit Cut"),
-            remove_this_cut: i18n("Remove this cut"),
+            edit_cut_times: i18n("Edit segment times"),
+            edit_cut: i18n("Edit Segment"),
+            remove_this_cut: i18n("Remove this segment"),
         }
     }
 }
@@ -88,7 +88,7 @@ pub enum TrimBarInput {
     SetSegmentTimes(u64, f64, f64),
     /// Export current ranges.
     RequestExport,
-    /// Release "Play only the marked cuts" (trim mode left).
+    /// Release "Play only the marked segments" (trim mode left).
     StopPlaySelection,
 }
 
@@ -111,7 +111,7 @@ pub enum TrimBarOutput {
         /// Segment end.
         end: f64,
     },
-    /// Play only marked cuts toggled.
+    /// "Play only the marked segments" toggled.
     PlaySelection(bool),
     /// Export clicked.
     ExportRequested {

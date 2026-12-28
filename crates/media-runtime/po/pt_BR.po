@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 14:54-0300\n"
+"POT-Creation-Date: 2026-12-28 14:55-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -292,8 +292,8 @@ msgid "Zoom"
 msgstr "Zoom"
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Selection Only"
-msgstr "Só a seleção"
+msgid "Segments Only"
+msgstr "Só os trechos"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Preview only the marked segments."
@@ -537,6 +537,7 @@ msgid "Remove segment"
 msgstr "Remover trecho"
 
 #: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Segment {number}"
 msgstr "Trecho {number}"
@@ -580,7 +581,7 @@ msgstr ""
 "ignorados na prévia e na exportação."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Cuts"
+msgid "Segments"
 msgstr "Trechos"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -810,8 +811,8 @@ msgid ""
 msgstr "Encontra os silêncios entre as frases e os tira do arquivo salvo."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Segments"
-msgstr "Trechos"
+msgid "Marked Segments"
+msgstr "Trechos marcados"
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid ""
@@ -942,10 +943,10 @@ msgstr "Voltar todas as configurações ao padrão?"
 
 #: crates/big-audio-converter/src/window.rs
 msgid ""
-"Format, quality, output folder, deleting originals, cutting, effects and "
+"Format, quality, output folder, deleting originals, segments, effects and "
 "equalizer return to their defaults. The queue and your source files are kept."
 msgstr ""
-"Formato, qualidade, pasta de saída, exclusão dos originais, cortes, efeitos "
+"Formato, qualidade, pasta de saída, exclusão dos originais, trechos, efeitos "
 "e equalizador voltam ao padrão. A fila e os arquivos originais são mantidos."
 
 #: crates/big-audio-converter/src/window.rs
@@ -1679,12 +1680,12 @@ msgid "Sleep Timer"
 msgstr "Parar depois de…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Mark cut point"
-msgstr "Marcar ponto de corte"
+msgid "Mark where a segment starts or ends"
+msgstr "Marcar onde um trecho começa ou termina"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Press Mark at the start and end of each cut"
-msgstr "Pressione Marcar no início e no fim de cada corte"
+msgid "Press Mark at the start and end of each segment"
+msgstr "Pressione Marcar no início e no fim de cada trecho"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Add Current Folder to Music Library"
@@ -1908,8 +1909,8 @@ msgid "Seek position"
 msgstr "Posição na reprodução"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-msgid "Cut timeline"
-msgstr "Linha do tempo dos cortes"
+msgid "Segment timeline"
+msgstr "Linha do tempo dos trechos"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -3558,9 +3559,9 @@ msgstr "Só neste vídeo"
 
 #: crates/big-video-converter/src/one_video.rs
 msgid ""
-"To cut parts out, crop, or change the colors or the sound, use the editor."
+"To cut segments out, crop, or change the colors or the sound, use the editor."
 msgstr ""
-"Para cortar partes, recortar a imagem ou mudar as cores ou o som, use o "
+"Para tirar trechos, recortar a imagem ou mudar as cores ou o som, use o "
 "editor."
 
 #: crates/big-video-converter/src/one_video.rs
@@ -5779,8 +5780,8 @@ msgid "Up to Here"
 msgstr "Até aqui"
 
 #: crates/big-video-player/src/video/ui/editor.rs
-msgid "Unmark the Chosen Part"
-msgstr "Desmarcar a parte escolhida"
+msgid "Unmark the Chosen Segment"
+msgstr "Desmarcar o trecho escolhido"
 
 #: crates/big-video-player/src/video/ui/editor.rs
 msgid "Remove the Photo or Video"
@@ -5828,8 +5829,8 @@ msgstr "Arquivo de cor"
 
 #: crates/big-video-player/src/video/ui/editor/bottom.rs
 #, rust-format
-msgid "Parts of {name}"
-msgstr "Partes de {name}"
+msgid "Segments of {name}"
+msgstr "Trechos de {name}"
 
 #: crates/big-video-player/src/video/ui/editor/cards.rs
 msgid "Photos and videos, in order"
@@ -6138,7 +6139,7 @@ msgstr "Desfazer todas as alterações"
 
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 msgid "Undo the Changes of This Clip"
-msgstr "Desfazer as alterações deste trecho"
+msgstr "Desfazer as alterações deste item"
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
 msgid "Music Volume"
@@ -6552,8 +6553,8 @@ msgid "Shape of the Video"
 msgstr "Forma do vídeo"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Under the picture you mark the parts that stay or that leave."
-msgstr "Embaixo da imagem você marca as partes que ficam ou que saem."
+msgid "Under the picture you mark the segments that stay or that leave."
+msgstr "Embaixo da imagem você marca os trechos que ficam ou que saem."
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #, rust-format
@@ -6597,12 +6598,12 @@ msgid "Change the other photos and videos like this one"
 msgstr "Mudar as outras fotos e os outros vídeos como este"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Previous Part"
-msgstr "Parte anterior"
+msgid "Previous Segment"
+msgstr "Trecho anterior"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Next Part"
-msgstr "Próxima parte"
+msgid "Next Segment"
+msgstr "Próximo trecho"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Stabilize the Picture"
@@ -6667,8 +6668,8 @@ msgid ""
 "There is no room for more edits: starting another deletes the oldest, "
 "“{name}”. Your original files do not change."
 msgstr ""
-"Não cabem mais edições: começar outro exclui a mais antiga, “{name}”. Os "
-"seus arquivos originais não mudam."
+"Não cabem mais edições: começar outro exclui a mais antiga, “{name}”. Seus "
+"arquivos originais não mudam."
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Starting another keeps these. Your original files do not change."
@@ -6795,8 +6796,8 @@ msgid "Your Text"
 msgstr "Seu texto"
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Choose the parts that stay or that leave"
-msgstr "Escolha as partes que ficam ou que saem"
+msgid "Choose the segments that stay or that leave"
+msgstr "Escolha os trechos que ficam ou que saem"
 
 #: crates/big-video-player/src/video/ui/editor/transport.rs
 msgid "Look Closer"
@@ -8861,13 +8862,13 @@ msgstr ","
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
-msgid "Start of part {number}"
-msgstr "Início da parte {number}"
+msgid "Start of segment {number}"
+msgstr "Início do trecho {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
-msgid "End of part {number}"
-msgstr "Fim da parte {number}"
+msgid "End of segment {number}"
+msgstr "Fim do trecho {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
@@ -8912,8 +8913,8 @@ msgid "Continue in Big Video Converter"
 msgstr "Continuar no Big Video Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "Big Video Converter opens with the parts ready."
-msgstr "O Big Video Converter abre com as partes prontas."
+msgid "Big Video Converter opens with the segments ready."
+msgstr "O Big Video Converter abre com os trechos prontos."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video is made again with your changes"
@@ -9008,12 +9009,12 @@ msgid "Keeps the original quality, ready in a moment"
 msgstr "Mantém a qualidade original, pronto em instantes"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
-msgid "The format of its picture does not let its parts be copied."
-msgstr "O formato da imagem não permite copiar só partes."
+msgid "The format of its picture does not let segments be copied."
+msgstr "O formato da imagem não permite copiar só trechos."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
-msgid "The format of its sound does not let its parts be copied."
-msgstr "O formato do som não permite copiar só partes."
+msgid "The format of its sound does not let segments be copied."
+msgstr "O formato do som não permite copiar só trechos."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is interlaced, as in old TV recordings."
@@ -9041,13 +9042,13 @@ msgstr "arquivos anexados"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
-msgid "Part {number}: {changes}"
-msgstr "Parte {number}: {changes}"
+msgid "Segment {number}: {changes}"
+msgstr "Trecho {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
-msgid "Piece {number}: {changes}"
-msgstr "Pedaço {number}: {changes}"
+msgid "What stays, {number}: {changes}"
+msgstr "O que fica, {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
@@ -9107,20 +9108,20 @@ msgid "Marking from {time}"
 msgstr "Marcando desde {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Too short for a part: go further ahead, then use Up to Here"
-msgstr "Curto demais para uma parte: avance mais e use Até aqui"
+msgid "Too short for a segment: go further ahead, then use Up to Here"
+msgstr "Curto demais para um trecho: avance mais e use Até aqui"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch, or click further ahead, then use Up to Here"
 msgstr "Assista ou clique mais adiante e use Até aqui"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Go to where the part that stays begins"
-msgstr "Vá até onde começa a parte que fica"
+msgid "Go to where the segment that stays begins"
+msgstr "Vá até onde começa o trecho que fica"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Go to where the part that leaves begins"
-msgstr "Vá até onde começa a parte que sai"
+msgid "Go to where the segment that leaves begins"
+msgstr "Vá até onde começa o trecho que sai"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Then use Mark From Here"
@@ -9131,8 +9132,8 @@ msgid "Nothing would be left"
 msgstr "Não sobraria nada"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked parts take the whole video"
-msgstr "As partes marcadas ocupam o vídeo inteiro"
+msgid "The marked segments take the whole video"
+msgstr "Os trechos marcados ocupam o vídeo inteiro"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
@@ -9145,41 +9146,36 @@ msgid "The new video will have {length}"
 msgstr "O vídeo novo terá {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Only the marked part"
-msgstr "Só a parte marcada"
+msgid "Only the marked segment"
+msgstr "Só o trecho marcado"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Only the {count} part, one after the other"
-msgid_plural "Only the {count} parts, one after the other"
-msgstr[0] "Só a {count} parte, uma após a outra"
-msgstr[1] "Só as {count} partes, uma após a outra"
+msgid "Only the {count} segment, one after the other"
+msgid_plural "Only the {count} segments, one after the other"
+msgstr[0] "Só o {count} trecho, um após o outro"
+msgstr[1] "Só os {count} trechos, um após o outro"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Everything but the marked part"
-msgstr "Tudo, menos a parte marcada"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Everything but the {count} part"
-msgid_plural "Everything but the {count} parts"
-msgstr[0] "Tudo, menos a {count} parte"
-msgstr[1] "Tudo, menos as {count} partes"
+msgid "Everything but the marked segment"
+msgstr "Tudo, menos o trecho marcado"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Part {number}"
-msgstr "Parte {number}"
+msgid "Everything but the {count} segment"
+msgid_plural "Everything but the {count} segments"
+msgstr[0] "Tudo, menos o {count} trecho"
+msgstr[1] "Tudo, menos os {count} trechos"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Play part {number}"
-msgstr "Reproduzir a parte {number}"
+msgid "Play segment {number}"
+msgstr "Reproduzir o trecho {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Unmark part {number}"
-msgstr "Desmarcar a parte {number}"
+msgid "Unmark segment {number}"
+msgstr "Desmarcar o trecho {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play From Here"
@@ -9204,8 +9200,8 @@ msgid "No more joints ahead"
 msgstr "Não há mais emendas adiante"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked part"
-msgstr "A parte marcada"
+msgid "The marked segment"
+msgstr "O trecho marcado"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stays"
@@ -9236,8 +9232,8 @@ msgid "Adjust Ends"
 msgstr "Ajustar pontas"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "End of the part to adjust"
-msgstr "Ponta da parte a ajustar"
+msgid "End of the segment to adjust"
+msgstr "Ponta do trecho a ajustar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Time of this end"
@@ -10095,10 +10091,10 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/options.rs
 msgid ""
-"This video has marked parts. Remove “-ss”, “-sseof”, “-t” and “-to” from the "
-"additional options."
+"This video has marked segments. Remove “-ss”, “-sseof”, “-t” and “-to” from "
+"the additional options."
 msgstr ""
-"Este vídeo tem partes marcadas. Remova “-ss”, “-sseof”, “-t” e “-to” das "
+"Este vídeo tem trechos marcados. Remova “-ss”, “-sseof”, “-t” e “-to” das "
 "opções adicionais."
 
 #: crates/foundation/big-media-convert/src/video/options.rs
@@ -10299,10 +10295,10 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/video_cut/save.rs
 msgid ""
-"The parts of this video could not be joined without converting it. Convert "
-"the whole video instead."
+"The segments of this video could not be joined without converting it. "
+"Convert the whole video instead."
 msgstr ""
-"Não foi possível juntar as partes deste vídeo sem convertê-lo. Converta o "
+"Não foi possível juntar os trechos deste vídeo sem convertê-lo. Converta o "
 "vídeo inteiro."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -10611,11 +10607,11 @@ msgstr "Não foi possível abrir o conversor"
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
-"This version of Big Audio Converter does not join the cuts by itself. Choose "
-"there to join the segments, or update it."
+"This version of Big Audio Converter does not join the segments by itself. "
+"Choose there to join them, or update it."
 msgstr ""
 "Esta versão do Big Audio Converter não une os trechos sozinha. Escolha nele "
-"unir os trechos, ou atualize-o."
+"a opção de uni-los, ou atualize-o."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
@@ -11328,12 +11324,12 @@ msgstr "O início e o fim precisam ter pelo menos 0,1 segundo de diferença"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit Cut"
-msgstr "Editar corte"
+msgid "Edit Segment"
+msgstr "Editar trecho"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut Range"
-msgstr "Intervalo do corte"
+msgid "Segment Range"
+msgstr "Intervalo do trecho"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Use the clock buttons to copy the current playback position"
@@ -11796,41 +11792,41 @@ msgid "Mark"
 msgstr "Marcar"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Clear all cuts"
-msgstr "Limpar todos os cortes"
+msgid "Clear all segments"
+msgstr "Limpar todos os trechos"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Play only the marked cuts"
-msgstr "Reproduzir só os cortes marcados"
+msgid "Play only the marked segments"
+msgstr "Reproduzir só os trechos marcados"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 #, rust-format
-msgid "Cut start: {t}. Mark the other end"
-msgstr "Início do corte: {t} — marque a outra ponta"
+msgid "Segment start: {t}. Mark the other end"
+msgstr "Início do trecho: {t}. Marque a outra ponta"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Mark more cuts or export"
-msgstr "Marque mais cortes ou exporte"
+msgid "Mark more segments or export"
+msgstr "Marque mais trechos ou exporte"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Export"
 msgstr "Exportar"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Export the marked cuts"
-msgstr "Exporta os cortes marcados"
+msgid "Export the marked segments"
+msgstr "Exporta os trechos marcados"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Exit trim mode"
 msgstr "Sair do modo de corte"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut times"
-msgstr "Editar tempos do corte"
+msgid "Edit segment times"
+msgstr "Editar tempos do trecho"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Remove this cut"
-msgstr "Remover este corte"
+msgid "Remove this segment"
+msgstr "Remover este trecho"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
@@ -12129,6 +12125,177 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Selection Only"
+#~ msgstr "Só a seleção"
+
+#~ msgid "Cuts"
+#~ msgstr "Trechos"
+
+#~ msgid ""
+#~ "Format, quality, output folder, deleting originals, cutting, effects and "
+#~ "equalizer return to their defaults. The queue and your source files are "
+#~ "kept."
+#~ msgstr ""
+#~ "Formato, qualidade, pasta de saída, exclusão dos originais, cortes, "
+#~ "efeitos e equalizador voltam ao padrão. A fila e os arquivos originais "
+#~ "são mantidos."
+
+#~ msgid "Mark cut point"
+#~ msgstr "Marcar ponto de corte"
+
+#~ msgid "Press Mark at the start and end of each cut"
+#~ msgstr "Pressione Marcar no início e no fim de cada corte"
+
+#~ msgid "Cut timeline"
+#~ msgstr "Linha do tempo dos cortes"
+
+#~ msgid ""
+#~ "To cut parts out, crop, or change the colors or the sound, use the editor."
+#~ msgstr ""
+#~ "Para cortar partes, recortar a imagem ou mudar as cores ou o som, use o "
+#~ "editor."
+
+#~ msgid "Unmark the Chosen Part"
+#~ msgstr "Desmarcar a parte escolhida"
+
+#, rust-format
+#~ msgid "Parts of {name}"
+#~ msgstr "Partes de {name}"
+
+#~ msgid "Under the picture you mark the parts that stay or that leave."
+#~ msgstr "Embaixo da imagem você marca as partes que ficam ou que saem."
+
+#~ msgid "Previous Part"
+#~ msgstr "Parte anterior"
+
+#~ msgid "Next Part"
+#~ msgstr "Próxima parte"
+
+#~ msgid "Choose the parts that stay or that leave"
+#~ msgstr "Escolha as partes que ficam ou que saem"
+
+#, rust-format
+#~ msgid "Start of part {number}"
+#~ msgstr "Início da parte {number}"
+
+#, rust-format
+#~ msgid "End of part {number}"
+#~ msgstr "Fim da parte {number}"
+
+#~ msgid "Big Video Converter opens with the parts ready."
+#~ msgstr "O Big Video Converter abre com as partes prontas."
+
+#~ msgid "The format of its picture does not let its parts be copied."
+#~ msgstr "O formato da imagem não permite copiar só partes."
+
+#~ msgid "The format of its sound does not let its parts be copied."
+#~ msgstr "O formato do som não permite copiar só partes."
+
+#, rust-format
+#~ msgid "Part {number}: {changes}"
+#~ msgstr "Parte {number}: {changes}"
+
+#, rust-format
+#~ msgid "Piece {number}: {changes}"
+#~ msgstr "Pedaço {number}: {changes}"
+
+#~ msgid "Too short for a part: go further ahead, then use Up to Here"
+#~ msgstr "Curto demais para uma parte: avance mais e use Até aqui"
+
+#~ msgid "Go to where the part that stays begins"
+#~ msgstr "Vá até onde começa a parte que fica"
+
+#~ msgid "Go to where the part that leaves begins"
+#~ msgstr "Vá até onde começa a parte que sai"
+
+#~ msgid "The marked parts take the whole video"
+#~ msgstr "As partes marcadas ocupam o vídeo inteiro"
+
+#~ msgid "Only the marked part"
+#~ msgstr "Só a parte marcada"
+
+#, rust-format
+#~ msgid "Only the {count} part, one after the other"
+#~ msgid_plural "Only the {count} parts, one after the other"
+#~ msgstr[0] "Só a {count} parte, uma após a outra"
+#~ msgstr[1] "Só as {count} partes, uma após a outra"
+
+#~ msgid "Everything but the marked part"
+#~ msgstr "Tudo, menos a parte marcada"
+
+#, rust-format
+#~ msgid "Everything but the {count} part"
+#~ msgid_plural "Everything but the {count} parts"
+#~ msgstr[0] "Tudo, menos a {count} parte"
+#~ msgstr[1] "Tudo, menos as {count} partes"
+
+#, rust-format
+#~ msgid "Part {number}"
+#~ msgstr "Parte {number}"
+
+#, rust-format
+#~ msgid "Play part {number}"
+#~ msgstr "Reproduzir a parte {number}"
+
+#, rust-format
+#~ msgid "Unmark part {number}"
+#~ msgstr "Desmarcar a parte {number}"
+
+#~ msgid "The marked part"
+#~ msgstr "A parte marcada"
+
+#~ msgid "End of the part to adjust"
+#~ msgstr "Ponta da parte a ajustar"
+
+#~ msgid ""
+#~ "This video has marked parts. Remove “-ss”, “-sseof”, “-t” and “-to” from "
+#~ "the additional options."
+#~ msgstr ""
+#~ "Este vídeo tem partes marcadas. Remova “-ss”, “-sseof”, “-t” e “-to” das "
+#~ "opções adicionais."
+
+#~ msgid ""
+#~ "The parts of this video could not be joined without converting it. "
+#~ "Convert the whole video instead."
+#~ msgstr ""
+#~ "Não foi possível juntar as partes deste vídeo sem convertê-lo. Converta o "
+#~ "vídeo inteiro."
+
+#~ msgid ""
+#~ "This version of Big Audio Converter does not join the cuts by itself. "
+#~ "Choose there to join the segments, or update it."
+#~ msgstr ""
+#~ "Esta versão do Big Audio Converter não une os trechos sozinha. Escolha "
+#~ "nele unir os trechos, ou atualize-o."
+
+#~ msgid "Edit Cut"
+#~ msgstr "Editar corte"
+
+#~ msgid "Cut Range"
+#~ msgstr "Intervalo do corte"
+
+#~ msgid "Clear all cuts"
+#~ msgstr "Limpar todos os cortes"
+
+#~ msgid "Play only the marked cuts"
+#~ msgstr "Reproduzir só os cortes marcados"
+
+#, rust-format
+#~ msgid "Cut start: {t}. Mark the other end"
+#~ msgstr "Início do corte: {t} — marque a outra ponta"
+
+#~ msgid "Mark more cuts or export"
+#~ msgstr "Marque mais cortes ou exporte"
+
+#~ msgid "Export the marked cuts"
+#~ msgstr "Exporta os cortes marcados"
+
+#~ msgid "Edit cut times"
+#~ msgstr "Editar tempos do corte"
+
+#~ msgid "Remove this cut"
+#~ msgstr "Remover este corte"
 
 #~ msgid "No providers configured. Click “Manage…” to add one."
 #~ msgstr ""

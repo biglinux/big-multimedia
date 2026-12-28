@@ -142,7 +142,7 @@ const NAMED: [Named; 12] = [
     ("<Control>o", gettext_noop("Add Photos and Videos")),
     ("i", gettext_noop("Mark From Here")),
     ("o", gettext_noop("Up to Here")),
-    ("Delete", gettext_noop("Unmark the Chosen Part")),
+    ("Delete", gettext_noop("Unmark the Chosen Segment")),
     ("Delete", gettext_noop("Remove the Photo or Video")),
     (
         "<Alt>Left <Alt>Right",
@@ -2516,7 +2516,7 @@ mod tests {
         let tip = held().tooltip_text();
         assert_eq!(tip.as_deref(), Some("Put one place before"));
 
-        press("Choose the parts that stay or that leave");
+        press("Choose the segments that stay or that leave");
         wait("the tray", || window.model().marking.is_open());
         assert!(window.model().marking.tray.has_focus());
         window.emit(Input::LeaveParts);

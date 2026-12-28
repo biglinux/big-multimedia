@@ -166,7 +166,7 @@ impl Sidebar {
             .css_classes(["dimmed", "caption"])
             .build();
         let heading = gtk::Label::builder()
-            .label(i18n("Cuts"))
+            .label(i18n("Segments"))
             .xalign(0.0)
             .margin_top(6)
             .css_classes(["heading"])
@@ -504,7 +504,7 @@ fn descriptions() -> [(Setting, &'static str, String, String); 11] {
         (
             Setting::CutUse,
             "edit-cut-symbolic",
-            i18n("Segments"),
+            i18n("Marked Segments"),
             i18n(
                 "Keep saves only the segments you marked. Remove takes them out and saves the rest.",
             ),
