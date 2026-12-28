@@ -298,10 +298,10 @@ fn import_scan_batch(
             Err(_) => control.leave_out(&file.path, LeftOut::Unreadable),
         }
     }
-    let count = insert_scan_batch(db, &batch, cancelled)?;
+    insert_scan_batch(db, &batch, cancelled)?;
     control
         .imported
-        .fetch_add(count - retagged.len(), Ordering::Release);
+        .fetch_add(batch.len() - retagged.len(), Ordering::Release);
     control.updated.fetch_add(retagged.len(), Ordering::Release);
     control
         .retagged
@@ -314,7 +314,7 @@ fn insert_scan_batch(
     db: &DbHandle,
     tracks: &[Track],
     cancelled: &AtomicBool,
-) -> std::io::Result<usize> {
+) -> std::io::Result<()> {
     let conn = lock_db(db, cancelled).map_err(std::io::Error::other)?;
     let tx = conn
         .unchecked_transaction()
@@ -336,8 +336,7 @@ fn insert_scan_batch(
         ));
     }
     tx.commit()
-        .map_err(|_| std::io::Error::other("Library commit failed"))?;
-    Ok(tracks.len())
+        .map_err(|_| std::io::Error::other("Library commit failed"))
 }
 /// Stop monitoring only. Removing tracks/ratings/playlists is a separate,
 /// destructive user decision and must not be inferred from removing a watch.
