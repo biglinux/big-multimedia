@@ -242,7 +242,7 @@ fn a_cover_needs_a_new_picture() {
     let path = lines(folder.path(), 1);
     let mut job = covered(&path, cover(cut(0.0, 1.0), &[(0.0, 0.0, 0.0)]));
     job.entries[0].output.picture = Picture::Kept;
-    assert!(refusal(&job).contains("only be turned"));
+    assert!(converted(&job).losses.contains(&Loss::PictureAsItWas));
     job.entries[0].output.picture = Picture::Encoded(encoded(PictureCodec::H264));
     let whole = job.clone();
     let wrong: [fn(&mut Cover); 4] = [

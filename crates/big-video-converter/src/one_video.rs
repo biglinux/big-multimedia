@@ -325,10 +325,11 @@ impl Parts {
         for button in &self.turns {
             button.set_sensitive(has_picture);
         }
-        self.mirror.set_sensitive(is_encoded);
+        self.mirror.set_sensitive(has_picture);
         let copied = has_picture && !is_encoded;
-        let copied = copied
-            .then(|| i18n("Fast Copy keeps the picture as it is. It can only be turned or cut."));
+        let copied = copied.then(|| {
+            i18n("Fast Copy keeps the picture as it is. Changes other than turning and cutting encode it again.")
+        });
         self.group.set_description(copied.as_deref());
 
         let own = &state.own;
@@ -345,7 +346,7 @@ impl Parts {
         trim.block_signal(chosen);
         trim.set_active(own.is_trimmed && has_borders);
         trim.unblock_signal(chosen);
-        trim.set_sensitive(is_encoded && has_borders);
+        trim.set_sensitive(has_picture && has_borders);
         trim.set_subtitle(&borders.unwrap_or_else(|reason| reason));
 
         if let Some(sounds) = &self.sounds {

@@ -129,7 +129,7 @@ fn an_overlay_needs_a_new_picture() {
     let path = quarters(folder.path(), "clip.mkv", SIZE, 0.2, &H264);
     let mut kept = job(&path, VideoFormat::Mp4, Picture::Kept);
     kept.entries[0].clip.overlays = vec![over(&yellow(folder.path()), cut(0.0, 1.0))];
-    assert!(refusal(&kept).contains("only be turned"));
+    assert!(converted(&kept).losses.contains(&Loss::PictureAsItWas));
     kept.entries[0].output.picture = Picture::Encoded(encoded(PictureCodec::H264));
     kept.entries[0].clip.overlays[0].width = f64::NAN;
     refusal(&kept);

@@ -161,6 +161,15 @@ impl Clip {
             overlays: Vec::new(),
         }
     }
+
+    /// Whether its picture changes in more than its turn and length.
+    pub(crate) fn changes_picture(&self) -> bool {
+        self.crop.is_some()
+            || self.is_mirrored
+            || self.look != Look::NONE
+            || !self.covers.is_empty()
+            || !self.overlays.is_empty()
+    }
 }
 
 /// How a picture gets the shape of a film where it has another.
@@ -526,8 +535,8 @@ pub enum Loss {
     Transparency,
     /// Levels of each color past 256, which an effect does not know.
     FineShades,
-    /// The picture as it was, which was to stay so but cannot be cut without
-    /// encoding it again.
+    /// The picture as it was, which was to stay so but cannot be cut, joined or
+    /// changed as asked without encoding it again.
     PictureAsItWas,
     /// Pictures after the first, and tracks FFmpeg cannot read.
     OtherTracks,
@@ -573,7 +582,7 @@ impl Loss {
             Self::Transparency => i18n("What was transparent is not any more."),
             Self::FineShades => i18n("Some fine shades of color are gone."),
             Self::PictureAsItWas => {
-                i18n("The picture was encoded again: it cannot be cut as it is.")
+                i18n("The picture was encoded again: a copy could not have these changes.")
             }
             Self::OtherTracks => i18n("Other pictures or tracks of the video are not in it."),
             Self::Sound => i18n("There is no sound."),

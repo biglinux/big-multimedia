@@ -35,6 +35,13 @@ impl VideoFormat {
 }
 
 impl VideoEntry {
+    /// Whether the picture that is to stay would have to be another one.
+    fn changes_kept_picture(&self) -> bool {
+        self.output.picture == Picture::Kept
+            && self.output.subtitles != Subtitles::Alone
+            && (self.film.is_some() || self.clip.changes_picture())
+    }
+
     pub(super) fn cuts_kept_picture(&self) -> bool {
         self.output.picture == Picture::Kept
             && self.output.subtitles != Subtitles::Alone
@@ -74,11 +81,12 @@ impl VideoEntry {
 
 impl VideoSource {
     /// `entry` as this source can become it: changed by its additional options,
-    /// and with a new picture where the source's cannot be cut.
+    /// and with a new picture where a copy of the source's cannot be as asked.
     pub(super) fn settled<'a>(&self, entry: &'a VideoEntry) -> Result<Cow<'a, VideoEntry>> {
         let entry = self.with_options(entry)?;
-        let is_cut = entry.cuts_kept_picture();
-        Ok(if is_cut && !self.can_be_cut(&entry)? {
+        let is_encoded = entry.changes_kept_picture()
+            || (entry.cuts_kept_picture() && !self.can_be_cut(&entry)?);
+        Ok(if is_encoded {
             Cow::Owned(entry.into_owned().encoded_again())
         } else {
             entry

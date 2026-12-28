@@ -13,6 +13,7 @@ use super::{
     SoundCodec, SoundEncoding, Subtitles, VideoEntry, VideoFormat, VideoOutput,
 };
 use crate::error::{Error, Result};
+use crate::filters::invalid;
 use crate::job::Channels;
 use crate::media::{AudioTrack, Cut};
 
@@ -220,9 +221,7 @@ impl<'a> Streams<'a> {
         }
         let output = &entry.output;
         let Picture::Encoded(encoding) = source.picture_on(way, entry) else {
-            return Err(Error::new(i18n(
-                "Clips can only be joined in a new picture. Choose a picture format.",
-            )));
+            return Err(invalid());
         };
         let mut losses = BTreeSet::new();
         for Shown { clip, source, .. } in clips {
@@ -428,16 +427,6 @@ impl VideoSource {
         format: VideoFormat,
     ) -> Result<BTreeSet<Loss>> {
         let Picture::Encoded(encoding) = picture else {
-            if entry.clip.crop.is_some()
-                || entry.clip.is_mirrored
-                || entry.clip.look != Look::NONE
-                || !entry.clip.covers.is_empty()
-                || !entry.clip.overlays.is_empty()
-            {
-                return Err(Error::new(i18n(
-                    "A picture that stays as it is can only be turned or cut. Choose a picture format to change it.",
-                )));
-            }
             if !format.keeps_picture(&self.picture.codec) {
                 return Err(Error::new(i18n(
                     "This format cannot hold the picture as it is. Choose MKV, or a picture format.",

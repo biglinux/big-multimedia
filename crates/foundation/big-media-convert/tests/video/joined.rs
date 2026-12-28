@@ -181,6 +181,21 @@ fn every_kind_of_clip_gets_one_shape() {
 }
 
 #[test]
+fn a_film_of_kept_pictures_gets_a_new_one() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = counted(folder.path(), "clip.mov", 1.0, 1.0, &[]);
+    let clips = [clip(&path, &[]), clip(&path, &[cut(0.2, 0.6)])];
+    let mut job = joined(&clips, (64, 64), rate(25));
+    job.entries[0].output.picture = Picture::Kept;
+    let source = || VideoSource::open(&path, &Cancel::default()).unwrap();
+    let outlook = job.entries[0].outlook(&[source(), source()]).unwrap();
+    assert!(outlook.losses.contains(&Loss::PictureAsItWas));
+    let film = converted(&job);
+    assert_eq!(film.losses, outlook.losses);
+    assert_eq!(numbers(&film.outputs[0]).len(), 35);
+}
+
+#[test]
 fn a_film_stays_under_its_limit() {
     let folder = tempfile::tempdir().unwrap();
     let busy = busy(folder.path());

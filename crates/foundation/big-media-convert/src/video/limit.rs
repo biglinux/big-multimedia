@@ -16,7 +16,7 @@ use super::picture::{
 use super::queue::part_path;
 use super::source::VideoSource;
 use super::{
-    Fitting, Look, Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Turn, VideoEntry,
+    Fitting, Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Turn, VideoEntry,
 };
 use crate::error::{Error, Result};
 use crate::media::Cut;
@@ -177,12 +177,8 @@ impl VideoSource {
             && !track.is_interlaced
             && encoding.rate.is_none_or(has_rate)
             && side(&encoding) == side(&whole)
-            && entry.clip.crop.is_none()
+            && !entry.clip.changes_picture()
             && entry.clip.turn == Turn::None
-            && !entry.clip.is_mirrored
-            && entry.clip.look == Look::NONE
-            && entry.clip.covers.is_empty()
-            && entry.clip.overlays.is_empty()
             && entry.clip.cuts.is_empty()
     }
 }

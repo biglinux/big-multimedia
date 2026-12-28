@@ -753,7 +753,9 @@ fn turns_and_mirrors_show_the_right_corners() {
         job.entries[0].clip.is_mirrored = true;
         assert_eq!(seen(&output(&job)).0, mirrored, "mirrored, {turn:?}");
         job.entries[0].output.picture = Picture::Kept;
-        assert!(refusal(&job).contains("can only be turned"));
+        let kept = converted(&job);
+        assert_eq!(seen(&kept.outputs[0]).0, mirrored, "copied, {turn:?}");
+        assert!(kept.losses.contains(&Loss::PictureAsItWas));
     }
 }
 
@@ -2164,7 +2166,6 @@ fn a_look_that_cannot_be_made_is_refused() {
     let torn = folder.path().join("torn.cube");
     std::fs::write(&torn, "LUT_3D_SIZE 2\n0 0").unwrap();
     for (picture, look, because) in [
-        (Picture::Kept, bright.clone(), "can only be turned"),
         (
             h264,
             Look {

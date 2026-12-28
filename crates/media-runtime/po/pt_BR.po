@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:29-0300\n"
+"POT-Creation-Date: 2026-12-27 23:50-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3536,8 +3536,12 @@ msgid "Open in the Editor"
 msgstr "Abrir no editor"
 
 #: crates/big-video-converter/src/one_video.rs
-msgid "Fast Copy keeps the picture as it is. It can only be turned or cut."
-msgstr "A Cópia rápida mantém a imagem como está. Só dá para girar e cortar."
+msgid ""
+"Fast Copy keeps the picture as it is. Changes other than turning and cutting "
+"encode it again."
+msgstr ""
+"A Cópia rápida mantém a imagem como está. Mudanças além de girar e cortar "
+"fazem ela ser codificada de novo."
 
 #: crates/big-video-converter/src/one_video.rs
 #: crates/foundation/big-media-convert/src/video/estimate.rs
@@ -4485,8 +4489,8 @@ msgid "Without sound"
 msgstr "Sem som"
 
 #: crates/big-video-converter/src/plan.rs
-msgid "This picture cannot be cut without encoding it again"
-msgstr "Esta imagem não pode ser cortada sem recodificar"
+msgid "Fast Copy cannot do this: the picture is encoded again"
+msgstr "A Cópia rápida não faz isso: a imagem será codificada de novo"
 
 #: crates/big-video-converter/src/plan.rs
 #, rust-format
@@ -9772,8 +9776,9 @@ msgid "Some fine shades of color are gone."
 msgstr "Alguns tons finos de cor se perderam."
 
 #: crates/foundation/big-media-convert/src/video.rs
-msgid "The picture was encoded again: it cannot be cut as it is."
-msgstr "A imagem foi recodificada: não dá para cortá-la como está."
+msgid "The picture was encoded again: a copy could not have these changes."
+msgstr ""
+"A imagem foi codificada de novo: uma cópia não poderia ter essas mudanças."
 
 #: crates/foundation/big-media-convert/src/video.rs
 msgid "Other pictures or tracks of the video are not in it."
@@ -9985,24 +9990,10 @@ msgid "This file has no picture to convert."
 msgstr "Este arquivo não tem imagem para converter."
 
 #: crates/foundation/big-media-convert/src/video/streams.rs
-msgid "Clips can only be joined in a new picture. Choose a picture format."
-msgstr ""
-"Os trechos só podem ser juntados em uma imagem nova. Escolha um formato de "
-"imagem."
-
-#: crates/foundation/big-media-convert/src/video/streams.rs
 msgid ""
 "This format cannot hold the sound chosen. Choose another format or sound."
 msgstr ""
 "Este formato não aceita o som escolhido. Escolha outro formato ou outro som."
-
-#: crates/foundation/big-media-convert/src/video/streams.rs
-msgid ""
-"A picture that stays as it is can only be turned or cut. Choose a picture "
-"format to change it."
-msgstr ""
-"Uma imagem que fica como está só pode ser girada ou cortada. Escolha um "
-"formato de imagem para alterá-la."
 
 #: crates/foundation/big-media-convert/src/video/streams.rs
 msgid ""
@@ -11863,6 +11854,28 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Fast Copy keeps the picture as it is. It can only be turned or cut."
+#~ msgstr ""
+#~ "A Cópia rápida mantém a imagem como está. Só dá para girar e cortar."
+
+#~ msgid "This picture cannot be cut without encoding it again"
+#~ msgstr "Esta imagem não pode ser cortada sem recodificar"
+
+#~ msgid "The picture was encoded again: it cannot be cut as it is."
+#~ msgstr "A imagem foi recodificada: não dá para cortá-la como está."
+
+#~ msgid "Clips can only be joined in a new picture. Choose a picture format."
+#~ msgstr ""
+#~ "Os trechos só podem ser juntados em uma imagem nova. Escolha um formato "
+#~ "de imagem."
+
+#~ msgid ""
+#~ "A picture that stays as it is can only be turned or cut. Choose a picture "
+#~ "format to change it."
+#~ msgstr ""
+#~ "Uma imagem que fica como está só pode ser girada ou cortada. Escolha um "
+#~ "formato de imagem para alterá-la."
 
 #~ msgid "Remove from queue"
 #~ msgstr "Remover da fila"

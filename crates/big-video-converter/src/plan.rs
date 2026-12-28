@@ -350,7 +350,9 @@ fn warnings(source: &VideoSource, video: &VideoEntry, outlook: &Outlook) -> Vec<
         warnings.push(i18n("Without sound"));
     }
     if losses.contains(&Loss::PictureAsItWas) {
-        warnings.push(i18n("This picture cannot be cut without encoding it again"));
+        warnings.push(i18n(
+            "Fast Copy cannot do this: the picture is encoded again",
+        ));
     }
     let count = |is_it: fn(&Loss) -> bool| losses.iter().filter(|loss| is_it(loss)).count();
     let sounds = count(|loss| matches!(loss, Loss::SoundTrack(_)));
