@@ -157,13 +157,15 @@ fn playback_group(
             }
         },
     );
-    mix_row.connect_output(|row| {
+    let off = i18n("Off");
+    mix_row.set_width_chars(off.chars().count().try_into().unwrap_or(-1));
+    mix_row.connect_output(move |row| {
         let seconds = row.value();
-        row.set_text(&if seconds == 0.0 {
-            i18n("Off")
+        if seconds == 0.0 {
+            row.set_text(&off);
         } else {
-            i18n("{seconds} s").replace("{seconds}", &seconds.to_string())
-        });
+            row.set_text(&i18n("{seconds} s").replace("{seconds}", &seconds.to_string()));
+        }
         true
     });
     let resume_mpv = mpv.cloned();
