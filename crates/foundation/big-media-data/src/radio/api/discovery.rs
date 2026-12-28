@@ -1,5 +1,5 @@
-//! Radio Browser API server discovery via DNS round-robin and per-call rotation.
-//! Falls back to a hard-coded server list if DNS resolution fails.
+//! The Radio Browser servers asked, in turn: those of the settings, or while
+//! that list is empty those the DNS names, or a fixed list when it fails.
 
 use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 use log::{debug, info, warn};

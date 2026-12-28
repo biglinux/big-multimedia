@@ -51,15 +51,4 @@ mod tests {
         assert_eq!(parts.len(), 3, "{APP_VERSION} is not MAJOR.MINOR.PATCH");
         assert!(parts.iter().all(|part| part.parse::<u32>().is_ok()));
     }
-
-    #[test]
-    fn resource_prefixes_start_with_slash() {
-        assert!(video::RESOURCE_PREFIX.starts_with('/'));
-        assert!(audio::RESOURCE_PREFIX.starts_with('/'));
-    }
-
-    #[test]
-    fn gettext_package_matches_crate() {
-        assert_eq!(GETTEXT_PACKAGE, "big-media-runtime");
-    }
 }

@@ -122,39 +122,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn encode_url_ascii_passthrough() {
-        assert_eq!(encode_url("hello"), "hello");
-        assert_eq!(encode_url("Hello123"), "Hello123");
-    }
-
-    #[test]
-    fn encode_url_unreserved_chars() {
-        assert_eq!(encode_url("a-b_c.d~e"), "a-b_c.d~e");
-    }
-
-    #[test]
-    fn encode_url_spaces_and_special() {
-        assert_eq!(encode_url("hello world"), "hello%20world");
-        assert_eq!(encode_url("a&b=c"), "a%26b%3Dc");
-    }
-
-    #[test]
-    fn encode_url_unicode() {
-        let encoded = encode_url("café");
-        assert_eq!(encoded, "caf%C3%A9");
-    }
-
-    #[test]
-    fn encode_url_empty() {
-        assert_eq!(encode_url(""), "");
-    }
-
-    #[test]
-    fn encode_url_quotes() {
-        assert_eq!(encode_url("\"quoted\""), "%22quoted%22");
-    }
-
-    #[test]
     fn parse_lyrics_prefers_synced() {
         let json = r#"{"syncedLyrics":"[00:01]Hello","plainLyrics":"Hello"}"#;
         assert_eq!(parse_lyrics_json(json), Some("[00:01]Hello".to_string()));

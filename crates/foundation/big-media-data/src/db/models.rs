@@ -175,17 +175,15 @@ impl big_media_engines::queue::QueueEntry for Track {
 pub struct Playlist {
     pub id: i64,
     pub name: String,
-    pub created_at: i64,
 }
 
 #[derive(Debug, Clone)]
 pub struct WatchFolder {
     pub id: i64,
     pub path: String,
-    pub enabled: bool,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RadioStation {
     pub id: i64,
     pub name: String,
