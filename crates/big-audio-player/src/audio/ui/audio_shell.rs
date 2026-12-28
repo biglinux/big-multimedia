@@ -69,7 +69,7 @@ use crate::audio::ui::playlist_panel::{
     PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput, PlaylistPanelOutput, QUEUE_LIST_CLASS,
 };
 use crate::db::models::{RadioStation, Track, WatchFolder};
-use crate::db::queries_advanced::{TrackMetadataUpdate, update_track_metadata};
+use crate::db::queries_advanced::{SavedQueue, TrackMetadataUpdate, update_track_metadata};
 use crate::db::{self, DbHandle, queries};
 use crate::i18n::{i18n, ni18n};
 use crate::library::podcast::{FeedError, PodcastFeed};
@@ -152,9 +152,9 @@ pub struct AudioShell {
     /// The latest feed asked for; an older fetch that lands later is dropped.
     podcast_feed_request: u64,
     /// Music queue stashed on entering podcast mode (tracks + current index).
-    saved_music_queue: Option<(Vec<Track>, Option<usize>)>,
+    saved_music_queue: Option<SavedQueue>,
     /// Podcast queue stashed on leaving the podcast tab (restored on return).
-    saved_podcast_queue: Option<(Vec<Track>, Option<usize>)>,
+    saved_podcast_queue: Option<SavedQueue>,
     /// Set while the loaded track is not the queue's current entry.
     beside_queue: Option<queue_state::BesideQueue>,
     queue: PlayQueue,

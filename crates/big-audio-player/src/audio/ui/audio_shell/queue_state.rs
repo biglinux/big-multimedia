@@ -1,5 +1,6 @@
 use super::*;
 use crate::audio::queue_undo::append_new;
+use crate::db::queries_advanced::QueueSession;
 use std::collections::HashSet;
 
 impl AudioShell {
@@ -216,28 +217,17 @@ impl AudioShell {
     }
 
     pub(super) fn save_queue_to_db(&self) {
-        use crate::db::queries_advanced::{QueueSession, SavedQueue};
-        let active = SavedQueue {
-            tracks: self.queue.tracks().to_vec(),
-            current: self.queue.current_index(),
-        };
-        let stashed = |queue: &Option<(Vec<Track>, Option<usize>)>| {
-            queue
-                .as_ref()
-                .map_or_default(|(tracks, current)| SavedQueue {
-                    tracks: tracks.clone(),
-                    current: *current,
-                })
-        };
+        let active = set_aside(&self.queue);
+        let aside = |queue: &Option<SavedQueue>| queue.clone().unwrap_or_default();
         let session = if self.podcast_mode {
             QueueSession {
-                music: stashed(&self.saved_music_queue),
+                music: aside(&self.saved_music_queue),
                 podcasts: active,
             }
         } else {
             QueueSession {
                 music: active,
-                podcasts: stashed(&self.saved_podcast_queue),
+                podcasts: aside(&self.saved_podcast_queue),
             }
         };
         self.queue_persistence.replace(session);
@@ -247,7 +237,7 @@ impl AudioShell {
     /// as they were.
     pub(super) fn save_queue_position(&self) {
         let active = self.queue.current_index();
-        let stashed = |queue: &Option<StashedQueue>| queue.as_ref().and_then(|(_, at)| *at);
+        let stashed = |queue: &Option<SavedQueue>| queue.as_ref()?.current;
         let (music, podcasts) = if self.podcast_mode {
             (stashed(&self.saved_music_queue), active)
         } else {
@@ -321,7 +311,12 @@ impl AudioShell {
         self.queue
             .tracks_mut()
             .iter_mut()
-            .chain(stashed.into_iter().flatten().flat_map(|(tracks, _)| tracks))
+            .chain(
+                stashed
+                    .into_iter()
+                    .flatten()
+                    .flat_map(|queue| &mut queue.tracks),
+            )
             .chain(self.beside_queue.iter_mut().map(|beside| &mut beside.track))
     }
 
@@ -640,9 +635,6 @@ fn plan_open(queued: &[&str], resolved: &[String]) -> (Vec<String>, Option<usize
     (added, target)
 }
 
-/// A queue set aside while the other one plays, with its playing index.
-type StashedQueue = (Vec<Track>, Option<usize>);
-
 /// Join the queues of `session` with those filled before it could be read, as
 /// if it had been there first: songs opened meanwhile come after the saved
 /// ones and stay current, while a feed played meanwhile replaces the saved
@@ -650,51 +642,57 @@ type StashedQueue = (Vec<Track>, Option<usize>);
 fn join_saved_queues(
     podcast_mode: bool,
     queue: &mut PlayQueue,
-    saved_music: &mut Option<StashedQueue>,
-    saved_podcast: &mut Option<StashedQueue>,
-    session: &crate::db::queries_advanced::QueueSession,
+    saved_music: &mut Option<SavedQueue>,
+    saved_podcast: &mut Option<SavedQueue>,
+    session: &QueueSession,
 ) {
-    let live = stash(queue);
+    let live = set_aside(queue);
     let (songs, episodes) = if podcast_mode {
         (saved_music.take().unwrap_or_default(), live)
     } else {
         (live, saved_podcast.take().unwrap_or_default())
     };
     let music = join_songs(&session.music, songs);
-    let podcasts = if episodes.0.is_empty() {
-        (session.podcasts.tracks.clone(), session.podcasts.current)
+    let podcasts = if episodes.tracks.is_empty() {
+        session.podcasts.clone()
     } else {
         episodes
     };
-    let (tracks, current) = if podcast_mode {
+    let shown = if podcast_mode {
         *saved_music = Some(music);
         podcasts
     } else {
         *saved_podcast = Some(podcasts);
         music
     };
-    queue.set_tracks(tracks);
-    if let Some(index) = current {
-        queue.jump_to(index);
-    }
+    put_back(queue, shown);
 }
 
 /// The songs of `saved`, then those of `live` it lacks. The current one is
 /// that of `live`, if it has one.
-fn join_songs(
-    saved: &crate::db::queries_advanced::SavedQueue,
-    (live, live_current): StashedQueue,
-) -> StashedQueue {
-    let playing = live_current.and_then(|index| Some(live.get(index)?.file_path.clone()));
-    let tracks = append_new(saved.tracks.clone(), live);
+fn join_songs(saved: &SavedQueue, live: SavedQueue) -> SavedQueue {
+    let playing = live
+        .current
+        .and_then(|index| Some(live.tracks.get(index)?.file_path.clone()));
+    let tracks = append_new(saved.tracks.clone(), live.tracks);
     let current = playing.map_or(saved.current, |playing| {
         tracks.iter().position(|track| track.file_path == playing)
     });
-    (tracks, current)
+    SavedQueue { tracks, current }
 }
 
-fn stash(queue: &PlayQueue) -> StashedQueue {
-    (queue.tracks().to_vec(), queue.current_index())
+fn set_aside(queue: &PlayQueue) -> SavedQueue {
+    SavedQueue {
+        tracks: queue.tracks().to_vec(),
+        current: queue.current_index(),
+    }
+}
+
+fn put_back(queue: &mut PlayQueue, saved: SavedQueue) {
+    queue.set_tracks(saved.tracks);
+    if let Some(index) = saved.current {
+        queue.jump_to(index);
+    }
 }
 
 /// The feed's episodes as tracks numbered from 1, with ids counting down from
@@ -723,11 +721,11 @@ pub(super) fn podcast_episode_tracks(
 pub(super) fn start_podcast_queue(
     podcast_mode: &mut bool,
     queue: &mut PlayQueue,
-    saved_music: &mut Option<StashedQueue>,
+    saved_music: &mut Option<SavedQueue>,
     episodes: Vec<Track>,
 ) {
     if !*podcast_mode {
-        *saved_music = Some(stash(queue));
+        *saved_music = Some(set_aside(queue));
     }
     *podcast_mode = true;
     queue.set_tracks(episodes);
@@ -740,34 +738,21 @@ pub(super) fn swap_queue_for_tab(
     tab: &str,
     podcast_mode: &mut bool,
     queue: &mut PlayQueue,
-    saved_music: &mut Option<StashedQueue>,
-    saved_podcast: &mut Option<StashedQueue>,
+    saved_music: &mut Option<SavedQueue>,
+    saved_podcast: &mut Option<SavedQueue>,
 ) -> bool {
-    let (tracks, current) = if tab == "podcast" {
-        if *podcast_mode {
-            return false;
-        }
-        let Some(podcasts) = saved_podcast.take() else {
-            return false;
-        };
-        *saved_music = Some(stash(queue));
-        *podcast_mode = true;
-        podcasts
-    } else {
-        if !*podcast_mode {
-            return false;
-        }
-        *saved_podcast = Some(stash(queue));
-        *podcast_mode = false;
-        let Some(music) = saved_music.take() else {
-            return false;
-        };
-        music
-    };
-    queue.set_tracks(tracks);
-    if let Some(index) = current {
-        queue.jump_to(index);
+    if tab != "podcast" {
+        return restore_music_queue(podcast_mode, queue, saved_music, saved_podcast);
     }
+    if *podcast_mode {
+        return false;
+    }
+    let Some(podcasts) = saved_podcast.take() else {
+        return false;
+    };
+    *saved_music = Some(set_aside(queue));
+    *podcast_mode = true;
+    put_back(queue, podcasts);
     true
 }
 
@@ -776,19 +761,15 @@ pub(super) fn swap_queue_for_tab(
 fn restore_music_queue(
     podcast_mode: &mut bool,
     queue: &mut PlayQueue,
-    saved_music: &mut Option<StashedQueue>,
-    saved_podcast: &mut Option<StashedQueue>,
+    saved_music: &mut Option<SavedQueue>,
+    saved_podcast: &mut Option<SavedQueue>,
 ) -> bool {
     if !*podcast_mode {
         return false;
     }
-    *saved_podcast = Some(stash(queue));
+    *saved_podcast = Some(set_aside(queue));
     *podcast_mode = false;
-    let (tracks, current) = saved_music.take().unwrap_or_default();
-    queue.set_tracks(tracks);
-    if let Some(index) = current {
-        queue.jump_to(index);
-    }
+    put_back(queue, saved_music.take().unwrap_or_default());
     true
 }
 
@@ -916,7 +897,6 @@ mod podcast_queue_tests {
     /// the saved music waits in the stash instead of being saved over.
     #[test]
     fn early_feed_keeps_saved_music() {
-        use crate::db::queries_advanced::{QueueSession, SavedQueue};
         let session = QueueSession {
             music: SavedQueue {
                 tracks: music_queue().tracks().to_vec(),
@@ -941,9 +921,9 @@ mod podcast_queue_tests {
             &session,
         );
         assert_eq!(titles(&queue), ["Episode 0", "Episode 1"]);
-        let (music, current) = saved_music.unwrap();
-        assert_eq!(music.len(), 3);
-        assert_eq!(current, Some(2));
+        let music = saved_music.unwrap();
+        assert_eq!(music.tracks.len(), 3);
+        assert_eq!(music.current, Some(2));
         assert_eq!(saved_podcast, None);
     }
 
@@ -1014,9 +994,9 @@ mod podcast_queue_tests {
         assert!(!podcast_mode);
         assert_eq!(titles(&queue), ["Song A", "Song B", "Song C"]);
         assert_eq!(queue.current_index(), Some(2));
-        let (episodes, current) = saved_podcast.expect("podcast queue stashed");
-        assert_eq!(episodes.len(), 3);
-        assert_eq!(current, Some(1));
+        let podcasts = saved_podcast.expect("podcast queue stashed");
+        assert_eq!(podcasts.tracks.len(), 3);
+        assert_eq!(podcasts.current, Some(1));
     }
 
     /// Guards: regression: a song queued while an episode plays starts when
@@ -1088,7 +1068,7 @@ mod podcast_queue_tests {
         let mut queue = music_queue();
         let song = "/music/Song C.mp3";
         let (mut podcast_mode, mut saved_music) = (false, None);
-        let mut saved_podcast = Some((Vec::new(), None));
+        let mut saved_podcast = Some(SavedQueue::default());
         let mut switch = |tab: &str, queue: &mut PlayQueue| {
             swap_queue_for_tab(
                 tab,

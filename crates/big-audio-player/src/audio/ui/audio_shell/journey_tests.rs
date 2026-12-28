@@ -627,7 +627,8 @@ fn written_tags_reach_every_entry() {
     journey.send(podcast(&episode));
     journey.wait_loaded(&episode);
     write("Outro");
-    let set_aside = journey.shell(|shell| titles(&shell.saved_music_queue.as_ref().unwrap().0));
+    let set_aside =
+        journey.shell(|shell| titles(&shell.saved_music_queue.as_ref().unwrap().tracks));
     assert_eq!(set_aside, ["Outro"]);
 }
 
@@ -659,7 +660,7 @@ fn undo_keeps_songs_and_episodes_apart() {
     assert_eq!(queued(), [first, second, opened].map(String::as_str));
     let episodes_kept = journey.shell(|shell| {
         let podcasts = shell.saved_podcast_queue.as_ref();
-        podcasts.is_some_and(|(tracks, _)| tracks.len() == 1)
+        podcasts.is_some_and(|queue| queue.tracks.len() == 1)
     });
     assert!(episodes_kept);
     journey.send(AudioShellInput::Undo);
