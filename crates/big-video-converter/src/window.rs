@@ -43,7 +43,7 @@ use crate::conversion_details;
 use crate::done::Done;
 use crate::edits::{Begun, EditRequest, Edited, Editor, Edits, StartRequest, title};
 use crate::estimates::{Estimates, Lacking, Sum, lacking, needed};
-use crate::kept::KeptEdits;
+use crate::kept::{KeptEdits, making_way};
 use crate::layout::{Parts, SAVE_TO, SHUT_DOWN, add_actions, build};
 use crate::names;
 use crate::one_video;
@@ -635,7 +635,10 @@ impl Component for Window {
             Heard::Found(found) => self.add(found, None),
             Heard::Inspected(id, sources) => {
                 match sources {
-                    Ok(sources) => self.queue.inspected(id, sources, &self.choices),
+                    Ok(sources) => {
+                        self.queue.inspected(id, sources, &self.choices);
+                        self.keep_begun(id);
+                    }
                     Err(error) => {
                         if let Some(entry) = self.queue.refused(id) {
                             self.stop_editing_of(&entry);
@@ -1063,6 +1066,23 @@ impl Window {
         entry.update(|state| state.kept = kept);
         if kept != before {
             self.show_saving();
+        }
+    }
+
+    /// Keep what the video `id` came to the editor with, its length known now.
+    /// Without room it is kept once it changes: the editor tells first which
+    /// edit leaves.
+    fn keep_begun(&mut self, id: u64) {
+        let Some((Some(entry), _)) = &self.editing else {
+            return;
+        };
+        let entry = entry.clone();
+        let is_kept = entry.state().kept.is_some();
+        if entry.id() == id
+            && entry.state().is_edited()
+            && (is_kept || making_way(&self.kept.list()).is_none())
+        {
+            self.keep_edit(&entry);
         }
     }
 
@@ -2684,6 +2704,37 @@ mod tests {
         wait(&window, "the list", |window| window.root.is_visible());
         assert_eq!(edit(&window).video.edits, changed.edits);
         assert_eq!(window.model().queue.len(), 1);
+    }
+
+    /// What was marked in the player waits in the editor as what is changed there.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn an_edit_begun_outside_is_kept() {
+        let folder = tempfile::tempdir().expect("folder");
+        let old = folder.path().join("old.avi");
+        video(&old, "mpeg4", 1);
+        let app = application();
+        let window = window_off_screen(EDITOR);
+        window.widget().set_application(Some(&app));
+        let kept = || window.model().kept.list();
+
+        window.emit(Input::Edit(old.clone(), Box::new(Edits::NONE), 0.0));
+        requested(&window);
+        assert!(kept().is_empty(), "nothing is changed in it");
+        let mut turned = Edits::NONE;
+        turned.turn_by_quarter(true);
+        window.emit(Input::Edit(old, Box::new(turned), 0.0));
+        requested(&window);
+        wait(&window, "keeping", |window| !window.kept.list().is_empty());
+        let edits = kept();
+        assert_eq!(edits.len(), 1);
+        assert_eq!(edits[0].title(), "old.avi");
+        assert_eq!(edits[0].seconds, Some(1.0));
+        window.model().queue.iter().for_each(|entry| {
+            assert_eq!(entry.state().kept.is_some(), entry.state().is_edited());
+        });
+        KeptEdits::open().forget(edits[0].id);
+        Unfinished::open().forget();
     }
 
     /// Before the first change of a video, not once it is kept itself.
