@@ -813,6 +813,7 @@ impl Editor {
     /// The first picture tells its size; from then on it is the rows of a tool
     /// that change something.
     fn video_changed(&mut self, mpv: &MpvBackend) {
+        mpv.show_as_converted();
         if self.picture.measure(mpv) {
             self.show_edits();
         } else if !self.is_plain {

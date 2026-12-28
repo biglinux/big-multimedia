@@ -275,6 +275,21 @@ impl MpvBackend {
         });
     }
 
+    /// Show a high range video in the colors that `big_media_convert` gives it
+    /// for a standard screen. Of the curves mpv has, these come nearest to it
+    /// without a step in a smooth sky; a standard video shows as it is.
+    pub fn show_as_converted(&self) {
+        let (curve, peak) = match self.output_params().gamma.as_str() {
+            "pq" => ("bt.2390", 203),
+            "hlg" => ("hable", 150),
+            _ => ("auto", 0),
+        };
+        self.set_tone_mapping(curve);
+        self.set_target_peak(peak);
+        self.set_hdr_compute_peak(false);
+        self.set_gamut_mapping_mode("clip");
+    }
+
     fn set_glsl_shaders(&self, shaders: &str) {
         log::info!("Setting glsl-shaders: {shaders:?}");
         self.with_mpv(|m| {
