@@ -36,35 +36,8 @@ pub(super) fn show_add_to_playlist(
         .build();
     let page = BigDialogPage::scrolled_clamped(420, 320);
     page.content().set_spacing(12);
-
-    let list = gtk::ListBox::builder()
-        .selection_mode(gtk::SelectionMode::None)
-        .css_classes(["boxed-list".to_string()])
-        .build();
-    list.update_property(&[gtk::accessible::Property::Label(&i18n("Playlists"))]);
-
-    for (playlist_id, name) in playlists {
-        list.append(&playlist_row(
-            &dialog,
-            *playlist_id,
-            name,
-            track_ids,
-            sender,
-        ));
-    }
-
-    if playlists.is_empty() {
-        let empty_label = gtk::Label::builder()
-            .label(i18n("No playlists yet"))
-            .halign(gtk::Align::Center)
-            .margin_top(18)
-            .margin_bottom(18)
-            .build();
-        empty_label.add_css_class("dim-label");
-        list.append(&empty_label);
-    }
-
-    page.content().append(&list);
+    page.content()
+        .append(&playlist_list(&dialog, track_ids, playlists, sender));
 
     let footer = BigDialogFooter::new(&BigDialogFooterSpec::new(
         i18n("Close"),
@@ -95,6 +68,36 @@ pub(super) fn show_add_to_playlist(
     });
 
     dialog.present();
+}
+
+/// The playlists to choose from, or a line that says there are none.
+fn playlist_list(
+    dialog: &big_gtk_kit::dialog::Dialog,
+    track_ids: &[i64],
+    playlists: &[(i64, String)],
+    sender: &ComponentSender<LibraryPanel>,
+) -> gtk::ListBox {
+    let list = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list".to_string()])
+        .build();
+    list.update_property(&[gtk::accessible::Property::Label(&i18n("Playlists"))]);
+
+    for (playlist_id, name) in playlists {
+        list.append(&playlist_row(dialog, *playlist_id, name, track_ids, sender));
+    }
+
+    if playlists.is_empty() {
+        let empty_label = gtk::Label::builder()
+            .label(i18n("No playlists yet"))
+            .halign(gtk::Align::Center)
+            .margin_top(18)
+            .margin_bottom(18)
+            .build();
+        empty_label.add_css_class("dim-label");
+        list.append(&empty_label);
+    }
+    list
 }
 
 /// A row that adds the tracks to the playlist and closes the picker.
