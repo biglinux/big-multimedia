@@ -23,7 +23,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use adw::prelude::*;
-use big_media_app::files::{file_name, mounted_drives};
+use big_media_app::files::{abbreviate_home, file_name, mounted_drives};
 use big_os_kit::settings::{UserDir, home_dir, runtime_dir_checked, user_dir};
 use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
@@ -662,7 +662,7 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
 fn result_row(state: &Rc<BrowserState>, path: &str, name: &str) -> adw::ActionRow {
     let folder = big_media_engines::url::media_path(path)
         .parent()
-        .map_or_default(|parent| parent.to_string_lossy().into_owned());
+        .map_or_default(|parent| abbreviate_home(&parent.to_string_lossy()));
     let row = adw::ActionRow::builder()
         .title(glib::markup_escape_text(name))
         .subtitle(glib::markup_escape_text(&folder))

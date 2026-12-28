@@ -334,7 +334,8 @@ impl BrowserState {
         });
     }
 
-    /// Redraw the summary from the lengths known and the position.
+    /// Redraw the summary from the search, or the lengths known and the
+    /// position.
     fn refresh_summary(&self) {
         let Some(label) = self
             .summary
@@ -344,6 +345,10 @@ impl BrowserState {
         else {
             return;
         };
+        if let Some(matches) = self.matches_text() {
+            label.set_label(&matches);
+            return;
+        }
         let queue = self.queue.borrow();
         let count = video_count_text(queue.len());
         let lengths = self.lengths.borrow();
@@ -411,34 +416,39 @@ impl BrowserState {
         if let Some(filter) = self.filter.borrow().as_ref() {
             filter.changed(gtk::FilterChange::Different);
         }
-        if self.mode.get() == SidebarMode::Files {
-            self.show_matches();
+        match self.mode.get() {
+            SidebarMode::Files => self.refresh_folder_count(),
+            SidebarMode::Playlist => self.refresh_summary(),
         }
     }
 
-    /// Say over the open folder how many of its videos the search left, or
-    /// that nothing in it matches.
-    fn show_matches(&self) {
+    /// Say over the open folder how many videos it lists.
+    fn refresh_folder_count(&self) {
         let label = (self.count_label.borrow().as_ref()).and_then(glib::WeakRef::upgrade);
-        let view = (self.view.borrow().as_ref()).and_then(glib::WeakRef::upgrade);
-        let (Some(label), Some(view)) = (label, view) else {
-            return;
-        };
-        if self.search_text.borrow().is_empty() {
-            label.set_label(&chrome::folder_count_text(
-                self,
-                self.entries.borrow().len(),
-            ));
-            return;
+        if let Some(label) = label {
+            label.set_label(
+                &self.matches_text().unwrap_or_else(|| {
+                    chrome::folder_count_text(self, self.entries.borrow().len())
+                }),
+            );
         }
+    }
+
+    /// How many videos of the list the search left, or that nothing in it
+    /// matches; `None` without a search.
+    fn matches_text(&self) -> Option<String> {
+        if self.search_text.borrow().is_empty() {
+            return None;
+        }
+        let view = (self.view.borrow().as_ref()).and_then(glib::WeakRef::upgrade)?;
         let (videos, rows) = views::shown_counts(&view);
-        label.set_label(&if rows == 0 {
+        Some(if rows == 0 {
             i18n("Nothing here matches the search")
         } else if videos == 0 {
             String::new()
         } else {
             video_count_text(videos)
-        });
+        })
     }
 
     /// Clear and rebuild the sidebar: its header, then the body of the mode.
@@ -1037,6 +1047,34 @@ mod lifetime_tests {
         assert!(settle_until(|| state.entries.borrow().len() == 1));
         assert_eq!(controller.widget().first_child(), shown);
         assert!(state.counts.borrow().is_empty(), "counted again when shown");
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn playlist_search_tells_what_it_left() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let controller = VideoBrowserSidebar::builder()
+            .launch(Settings::memory_only())
+            .detach();
+        let state = &controller.model().state.clone();
+        controller.emit(VideoBrowserSidebarInput::SetPlaylist {
+            paths: vec!["/videos/beach.mkv".into(), "/videos/trip.mkv".into()],
+            folder: None,
+        });
+        assert!(settle_until(|| state.mode.get() == SidebarMode::Playlist));
+        let told = || {
+            let label = (state.summary.borrow().as_ref()).and_then(glib::WeakRef::upgrade);
+            label.unwrap().label().to_string()
+        };
+        for (query, text) in [
+            ("trip", video_count_text(1)),
+            ("snow", i18n("Nothing here matches the search")),
+            ("", video_count_text(2)),
+        ] {
+            schedule_search(state, query.to_owned());
+            assert!(settle_until(|| told() == text), "{query}: {}", told());
+        }
     }
 
     #[test]
