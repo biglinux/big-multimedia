@@ -4,6 +4,7 @@ use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use adw::prelude::*;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
@@ -16,8 +17,8 @@ use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multipl
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::{abbreviate_home, file_name};
 use big_media_convert::{
-    AudioTrack, Call, Channels, Converted, Cut, Effects, Error, News, Outcome, Pace, Running,
-    audio_tracks, between,
+    AudioTrack, Call, Channels, Converted, Cut, Effects, Error, News, Outcome, Pace, Peaks,
+    Running, audio_tracks, between,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
@@ -35,7 +36,7 @@ use crate::app::{ABOUT, SHOW_ACTION};
 use crate::choices::Choices;
 use crate::conversion_details;
 use crate::layout::{Parts, add_actions, build};
-use crate::levels::{Levels, Reading};
+use crate::levels::Levels;
 use crate::pauses::{Before, PauseFinder};
 use crate::player_bar::BarEvent;
 use crate::preview::{self, Preview, Signal};
@@ -145,7 +146,7 @@ pub enum Heard {
     /// The file of the entry with this id was read.
     Inspected(u64, Result<Vec<AudioTrack>, Error>),
     /// The waveform of the entry with this id.
-    Levels(u64, Reading),
+    Levels(u64, Result<Arc<Peaks>, Error>),
     /// What a search for pauses told.
     Pauses(Search, SearchNews),
     /// The conversion got further.
@@ -198,12 +199,6 @@ pub struct Window {
     closes_when_done: bool,
     /// Open details, and the entry they are of.
     details: Option<(QueueEntry, Details)>,
-}
-
-impl std::fmt::Debug for Window {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.debug_struct("Window").finish_non_exhaustive()
-    }
 }
 
 impl Component for Window {
@@ -1220,13 +1215,13 @@ impl Window {
         self.activate(nearest.cloned(), sender);
     }
 
-    fn show_levels(&mut self, id: u64, reading: Reading) {
+    fn show_levels(&mut self, id: u64, reading: Result<Arc<Peaks>, Error>) {
         if self.active.as_ref().is_none_or(|entry| entry.id() != id) {
             return;
         }
         let panel = &self.parts.panel;
         match reading {
-            Ok((peaks, _)) => {
+            Ok(peaks) => {
                 panel.waveform.set_levels(waveform::Levels::Read(peaks));
                 panel.set_seconds(panel.waveform.seconds());
             }

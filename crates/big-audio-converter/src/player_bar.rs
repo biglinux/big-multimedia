@@ -239,32 +239,21 @@ fn volume_control(tell: &Tell) -> (Control, gtk::Popover, gtk::Label) {
             let percent = exact.value().round();
             if let (Some(slider), Some(value)) = (slider.upgrade(), value.upgrade()) {
                 show_percent(&slider, percent);
-                tell_percent(&slider, &value, percent);
+                tell_value(&slider, &value, &percent_text(percent));
             }
             tell(BarEvent::Volume(percent / 100.0));
         }
     });
     show_percent(slider, 100.0);
-    tell_percent(slider, &volume.value, 100.0);
+    tell_value(slider, &volume.value, &percent_text(100.0));
     (volume, popover, notice)
 }
 
-/// Say `percent` beside `slider`, and as its value: its places are finer
-/// where people use it most, and mean nothing read out.
-fn tell_percent(slider: &gtk::Scale, value: &gtk::Label, percent: f64) {
-    let text = percent_text(percent);
-    slider.update_property(&[gtk::accessible::Property::ValueText(&text)]);
-    value.set_label(&text);
-}
-
-impl Control {
-    /// Say `times`, which its places do not tell, as [`tell_percent`] does.
-    fn tell_times(&self, times: f64) {
-        let text = times_text(times);
-        self.slider
-            .update_property(&[gtk::accessible::Property::ValueText(&text)]);
-        self.value.set_label(&text);
-    }
+/// Say `text` beside `slider`, and as its value: its places mean nothing read
+/// out.
+fn tell_value(slider: &gtk::Scale, value: &gtk::Label, text: &str) {
+    slider.update_property(&[gtk::accessible::Property::ValueText(text)]);
+    value.set_label(text);
 }
 
 /// Move `slider` unless it stands for `percent` where it is.
@@ -494,7 +483,7 @@ impl PlayerPanel {
                 }
             }
         });
-        zoom.tell_times(1.0);
+        tell_value(&zoom.slider, &zoom.value, &times_text(1.0));
         setup_exclusive_hover_popover_group([
             (&volume.place, &volume_popover),
             (&speed.place, &speed_popover),
@@ -737,7 +726,7 @@ impl PlayerPanel {
     /// The waveform shows this much closer.
     pub fn set_zoom(&self, zoom: f64) {
         self.showing(|panel| panel.zoom.slider.set_value(place_of_zoom(zoom, MOST_ZOOM)));
-        self.zoom.tell_times(zoom);
+        tell_value(&self.zoom.slider, &self.zoom.value, &times_text(zoom));
         self.reset_zoom.set_sensitive(zoom > 1.0);
     }
 }

@@ -212,10 +212,6 @@ fn area(x: f64, y: f64, width: f64, height: f64) -> graphene::Rect {
     graphene::Rect::new(x as f32, y as f32, width as f32, height as f32)
 }
 
-fn faded(color: gdk::RGBA, alpha: f32) -> gdk::RGBA {
-    color.with_alpha(alpha)
-}
-
 /// `words` at `scale` of the font of `widget`, and their size in pixels.
 fn words_at(widget: &impl IsA<gtk::Widget>, words: &str, scale: f64) -> (pango::Layout, f64, f64) {
     let layout = widget.create_pango_layout(Some(words));
@@ -229,7 +225,7 @@ fn words_at(widget: &impl IsA<gtk::Widget>, words: &str, scale: f64) -> (pango::
 fn put_words(snapshot: &gtk::Snapshot, layout: &pango::Layout, x: f64, y: f64, alpha: f32) {
     snapshot.save();
     snapshot.translate(&graphene::Point::new(x as f32, y as f32));
-    snapshot.append_layout(layout, &faded(WHITE, alpha));
+    snapshot.append_layout(layout, &WHITE.with_alpha(alpha));
     snapshot.restore();
 }
 
@@ -767,7 +763,7 @@ impl Waveform {
                 bounds,
                 BAR_HEIGHT as f32 / 2.0 - 2.0,
             ));
-            snapshot.append_color(&faded(WHITE, 0.4), &bounds);
+            snapshot.append_color(&WHITE.with_alpha(0.4), &bounds);
             snapshot.pop();
         }
     }
@@ -869,7 +865,7 @@ impl Waveform {
         let mut labels: Vec<(f64, f64, f64)> = Vec::new();
         for (index, cut, x, wide) in self.parts_in_view(width) {
             let is_hovered = hovered == Some(index);
-            let tint = faded(color, if is_hovered { 0.4 } else { 0.25 });
+            let tint = color.with_alpha(if is_hovered { 0.4 } else { 0.25 });
             snapshot.append_color(&tint, &area(x, 0.0, wide, height));
             for (time, line) in [(cut.start, &START_LINE), (cut.stop, &STOP_LINE)] {
                 let edge = view.x_of(time, width);
@@ -992,7 +988,7 @@ impl Waveform {
             let x = view.x_of(time, width);
             let is_labeled = count.is_multiple_of(5);
             let tall = if is_labeled { 8.0 } else { 4.0 };
-            snapshot.append_color(&faded(WHITE, 0.3), &area(x, foot - tall, 1.0, tall));
+            snapshot.append_color(&WHITE.with_alpha(0.3), &area(x, foot - tall, 1.0, tall));
             if is_labeled {
                 let words = if step < 0.2 {
                     precise_time(time)
@@ -1009,16 +1005,11 @@ impl Waveform {
 
 impl CursorLayer {
     fn set_playhead(&self, x: Option<f64>) {
-        let before = self.imp().playhead.replace(x);
         // Under half a pixel nothing would change on screen.
-        let is_same = match (before, x) {
-            (Some(before), Some(x)) => (before * 2.0).round() == (x * 2.0).round(),
-            (None, None) => true,
-            _ => false,
-        };
-        if is_same {
-            self.imp().playhead.set(before);
-        } else {
+        let half_pixels = |x: Option<f64>| x.map(|x| (x * 2.0).round());
+        let playhead = &self.imp().playhead;
+        if half_pixels(playhead.get()) != half_pixels(x) {
+            playhead.set(x);
             self.queue_draw();
         }
     }
@@ -1041,15 +1032,15 @@ impl CursorLayer {
     fn draw(&self, snapshot: &gtk::Snapshot) {
         let (width, height) = (f64::from(self.width()), f64::from(self.height()));
         if let Some(x) = self.imp().playhead.get() {
-            snapshot.append_color(&faded(WHITE, 0.1), &area(x - 3.0, 0.0, 6.0, height));
-            snapshot.append_color(&faded(WHITE, 0.92), &area(x - 1.0, 0.0, 2.0, height));
+            snapshot.append_color(&WHITE.with_alpha(0.1), &area(x - 3.0, 0.0, 6.0, height));
+            snapshot.append_color(&WHITE.with_alpha(0.92), &area(x - 1.0, 0.0, 2.0, height));
         }
         if let Some((x, time)) = &*self.imp().pointer.borrow() {
             if let Some(started) = self.imp().started.get() {
                 let part = area(started.min(*x), 0.0, (x - started).abs(), height);
-                snapshot.append_color(&faded(WHITE, 0.15), &part);
+                snapshot.append_color(&WHITE.with_alpha(0.15), &part);
             }
-            snapshot.append_color(&faded(WHITE, 0.3), &area(*x, 0.0, 1.0, height));
+            snapshot.append_color(&WHITE.with_alpha(0.3), &area(*x, 0.0, 1.0, height));
             let words = words_at(self, time, 0.75);
             let wide = words.1 + 8.0;
             let left = if x + wide + 6.0 > width {
