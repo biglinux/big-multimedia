@@ -217,9 +217,6 @@ impl MpvBackend {
         }
     }
     pub fn seek_absolute(&self, seconds: f64) {
-        self.seek_absolute_async(seconds);
-    }
-    pub fn seek_absolute_async(&self, seconds: f64) {
         if seconds.is_finite() && seconds >= 0.0 {
             self.leave_mix();
             let _ = self.queue_command("seek", &[&seconds.to_string(), "absolute"]);

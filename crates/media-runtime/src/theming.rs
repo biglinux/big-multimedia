@@ -1,8 +1,7 @@
 //! App settings adapter for shared libadwaita theme helpers.
 
-pub use big_media_widgets::theme::{
-    ColorPalette, HIGH_CONTRAST_CSS, build_adwaita_color_overrides,
-};
+pub use big_media_widgets::theme::HIGH_CONTRAST_CSS;
+use big_media_widgets::theme::{ColorPalette, build_adwaita_color_overrides};
 use big_player_ui::appearance::saved_color;
 
 /// The desktop theme's palette for the scheme in force, libadwaita's where the

@@ -26,59 +26,57 @@ struct EqPreset {
     gains: [f64; 10],
 }
 
-fn presets() -> Vec<EqPreset> {
-    vec![
-        EqPreset {
-            id: "flat",
-            name: gettext_noop("Normal"),
-            gains: [0.0; 10],
-        },
-        EqPreset {
-            id: "bass boost",
-            name: gettext_noop("More bass"),
-            gains: [6.0, 5.0, 4.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-        },
-        EqPreset {
-            id: "treble boost",
-            name: gettext_noop("More treble"),
-            gains: [0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 5.0, 6.0, 6.0],
-        },
-        EqPreset {
-            id: "pop",
-            name: gettext_noop("Pop"),
-            gains: [1.0, 3.0, 5.0, 4.0, 2.0, -1.0, -2.0, -1.0, 2.0, 4.0],
-        },
-        EqPreset {
-            id: "rock",
-            name: gettext_noop("Rock"),
-            gains: [5.0, 4.0, 2.0, 0.0, -2.0, -1.0, 0.0, 3.0, 4.0, 5.0],
-        },
-        EqPreset {
-            id: "jazz",
-            name: gettext_noop("Jazz"),
-            gains: [3.0, 2.0, 1.0, 2.0, -2.0, -2.0, 0.0, 2.0, 3.0, 4.0],
-        },
-        EqPreset {
-            id: "classical",
-            name: gettext_noop("Classical"),
-            gains: [5.0, 4.0, 3.0, 2.0, -1.0, -1.0, 0.0, 3.0, 4.0, 5.0],
-        },
-        EqPreset {
-            id: "vocal",
-            name: gettext_noop("Voices"),
-            gains: [-2.0, -1.0, 0.0, 3.0, 5.0, 5.0, 3.0, 1.0, 0.0, -1.0],
-        },
-        EqPreset {
-            id: "electronic",
-            name: gettext_noop("Electronic"),
-            gains: [5.0, 4.0, 2.0, 0.0, -2.0, 0.0, 2.0, 4.0, 5.0, 5.0],
-        },
-    ]
-}
+const PRESETS: [EqPreset; 9] = [
+    EqPreset {
+        id: "flat",
+        name: gettext_noop("Normal"),
+        gains: [0.0; 10],
+    },
+    EqPreset {
+        id: "bass boost",
+        name: gettext_noop("More bass"),
+        gains: [6.0, 5.0, 4.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    },
+    EqPreset {
+        id: "treble boost",
+        name: gettext_noop("More treble"),
+        gains: [0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 5.0, 6.0, 6.0],
+    },
+    EqPreset {
+        id: "pop",
+        name: gettext_noop("Pop"),
+        gains: [1.0, 3.0, 5.0, 4.0, 2.0, -1.0, -2.0, -1.0, 2.0, 4.0],
+    },
+    EqPreset {
+        id: "rock",
+        name: gettext_noop("Rock"),
+        gains: [5.0, 4.0, 2.0, 0.0, -2.0, -1.0, 0.0, 3.0, 4.0, 5.0],
+    },
+    EqPreset {
+        id: "jazz",
+        name: gettext_noop("Jazz"),
+        gains: [3.0, 2.0, 1.0, 2.0, -2.0, -2.0, 0.0, 2.0, 3.0, 4.0],
+    },
+    EqPreset {
+        id: "classical",
+        name: gettext_noop("Classical"),
+        gains: [5.0, 4.0, 3.0, 2.0, -1.0, -1.0, 0.0, 3.0, 4.0, 5.0],
+    },
+    EqPreset {
+        id: "vocal",
+        name: gettext_noop("Voices"),
+        gains: [-2.0, -1.0, 0.0, 3.0, 5.0, 5.0, 3.0, 1.0, 0.0, -1.0],
+    },
+    EqPreset {
+        id: "electronic",
+        name: gettext_noop("Electronic"),
+        gains: [5.0, 4.0, 2.0, 0.0, -2.0, 0.0, 2.0, 4.0, 5.0, 5.0],
+    },
+];
 
 /// The preset labels (translation msgids, "Normal" first), in dialog order.
 pub fn equalizer_preset_names() -> Vec<&'static str> {
-    presets().iter().map(|preset| preset.name).collect()
+    PRESETS.iter().map(|preset| preset.name).collect()
 }
 
 /// The preset these saved bands (`EQ_BANDS` text) match, by index
@@ -88,7 +86,7 @@ pub fn equalizer_preset_matching(bands: &str) -> Option<usize> {
 }
 
 fn preset_matching_gains(gains: &[f64; 10]) -> Option<usize> {
-    presets().iter().position(|preset| {
+    PRESETS.iter().position(|preset| {
         preset
             .gains
             .iter()
@@ -164,7 +162,7 @@ pub fn create_equalizer_content(
     let gains = parse_eq_bands(&settings.get_string(keys::EQ_BANDS));
     equalizer_view(gains, move |gains| {
         if let Some(preset) = preset_matching_gains(&gains) {
-            let _ = settings.put_string(keys::EQ_PRESET, presets()[preset].id);
+            let _ = settings.put_string(keys::EQ_PRESET, PRESETS[preset].id);
         }
         let _ = settings.put_string(keys::EQ_BANDS, &bands_text(&gains));
         if let Some(mpv) = &mpv {
@@ -203,7 +201,7 @@ fn equalizer_view(gains: [f64; 10], changed: impl Fn([f64; 10]) + 'static) -> gt
         .line_spacing(8)
         .build();
     pill_box.update_property(&[gtk::accessible::Property::Label(&i18n("Profile"))]);
-    let preset_pills: Vec<gtk::ToggleButton> = presets()
+    let preset_pills: Vec<gtk::ToggleButton> = PRESETS
         .iter()
         .map(|preset| preset_pill(&i18n(preset.name)))
         .collect();
@@ -216,9 +214,8 @@ fn equalizer_view(gains: [f64; 10], changed: impl Fn([f64; 10]) + 'static) -> gt
     }
     main_box.append(&pill_box);
 
-    let initial_gains = gains;
     let adjustments: Rc<[gtk::Adjustment; 10]> = Rc::new(std::array::from_fn(|band| {
-        gtk::Adjustment::new(initial_gains[band], -12.0, 12.0, 0.5, 3.0, 0.0)
+        gtk::Adjustment::new(gains[band], -12.0, 12.0, 0.5, 3.0, 0.0)
     }));
     bands.select_pill(&preset_pills, &custom_pill);
     let pills: Vec<gtk::ToggleButton> =
@@ -261,7 +258,7 @@ fn equalizer_view(gains: [f64; 10], changed: impl Fn([f64; 10]) + 'static) -> gt
         });
     }
 
-    for (pill, preset) in preset_pills.iter().zip(presets()) {
+    for (pill, preset) in preset_pills.iter().zip(PRESETS) {
         let (bands, adjustments) = (bands.clone(), adjustments.clone());
         pill.connect_toggled(move |pill| {
             if !pill.is_active() || bands.syncing.get() {
@@ -354,7 +351,7 @@ impl Bands {
 /// Store the "Normal" preset, the equalizer's Reset and the video player's
 /// "Back to Normal" alike. Applying it to the player is the caller's.
 pub fn store_normal_equalizer(settings: &crate::settings::Settings) {
-    let normal = &presets()[0];
+    let normal = &PRESETS[0];
     let _ = settings.put_string(keys::EQ_PRESET, normal.id);
     let _ = settings.put_string(keys::EQ_BANDS, &bands_text(&normal.gains));
 }
@@ -375,7 +372,7 @@ mod tests {
     #[test]
     fn normal_bands_keep_their_text() {
         assert_eq!(
-            super::bands_text(&super::presets()[0].gains),
+            super::bands_text(&super::PRESETS[0].gains),
             "0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0"
         );
         assert_eq!(
@@ -388,7 +385,7 @@ mod tests {
     /// ids; a renamed id would drop every saved choice back to the first.
     #[test]
     fn preset_ids_keep_saved_choices() {
-        let ids: Vec<&str> = super::presets().iter().map(|preset| preset.id).collect();
+        let ids: Vec<&str> = super::PRESETS.iter().map(|preset| preset.id).collect();
         assert_eq!(
             ids,
             [

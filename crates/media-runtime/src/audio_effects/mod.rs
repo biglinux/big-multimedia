@@ -42,11 +42,7 @@ fn noise_model(settings: &crate::settings::Settings) -> NoiseModel {
     NoiseModel::from_i32_or_default(settings.get_int(keys::NOISE_MODEL)).or_installed()
 }
 
-pub fn rebuild_filters(
-    settings: &crate::settings::Settings,
-    eq_gains: &[f64; 10],
-    mpv: &MpvBackend,
-) {
+fn rebuild_filters(settings: &crate::settings::Settings, eq_gains: &[f64; 10], mpv: &MpvBackend) {
     let nr_strength = settings.noise_strength();
 
     mpv.apply_audio_effects(&crate::player::mpv_backend::AudioEffects {
