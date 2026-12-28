@@ -58,7 +58,8 @@ impl VideoEntry {
                 "The new video is made of several, so their originals were kept.",
             ));
         }
-        if self.output.subtitles == Subtitles::Alone || !clip.cuts.is_empty() {
+        let is_part = !clip.cuts.is_empty() || self.output.options.has_stretch();
+        if is_part || self.output.subtitles == Subtitles::Alone {
             return Some(only_part());
         }
         if !losses.is_subset(&self.accepted) {

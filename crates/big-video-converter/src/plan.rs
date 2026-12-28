@@ -402,6 +402,30 @@ fn warnings(source: &VideoSource, video: &VideoEntry, outlook: &Outlook) -> Vec<
     warnings
 }
 
+/// That the original of `video` stays though others leave, and what the other
+/// [`warnings`] do not say of why.
+pub fn original_stays(video: &VideoEntry, outlook: &Outlook, source: &VideoSource) -> String {
+    if video.film.is_some() {
+        return i18n("The originals will stay, as the new video is made of several");
+    }
+    let is_untold = |loss: &&Loss| {
+        matches!(
+            loss,
+            Loss::UnderEffects
+                | Loss::OtherTracks
+                | Loss::SubtitleStyle(_)
+                | Loss::Attachments
+                | Loss::Covers
+        )
+    };
+    let untold = Loss::all_told(outlook.losses.iter().filter(is_untold), source.subtitles());
+    if untold.is_empty() {
+        i18n("The original will stay, as the new video lacks something of it")
+    } else {
+        i18n("{losses} The original will stay.").replace("{losses}", &untold.join(" "))
+    }
+}
+
 /// Whether the window agrees to `loss` for the person: a row told of it, or no
 /// player shows it. The others keep the original.
 pub fn is_accepted(loss: Loss) -> bool {

@@ -1,7 +1,7 @@
 //! The videos to convert, in order.
 
 use std::cell::Cell;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -11,7 +11,8 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_converter_ui::Log;
 use big_media_convert::{
-    ConvertedVideo, Crop, Error, Estimate, Music, Original, Outlook, Pace, VideoEntry, VideoSource,
+    ConvertedVideo, Crop, Error, Estimate, Loss, Music, Original, Outlook, Pace, VideoEntry,
+    VideoSource,
 };
 use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
@@ -22,7 +23,7 @@ use crate::estimates::MOST_ESTIMATED;
 use crate::joined::Joined;
 use crate::kept::KeptEdit;
 use crate::own_choices::OwnChoices;
-use crate::plan::{Fate, Plan, is_accepted, smaller_picture};
+use crate::plan::{Fate, Plan, is_accepted, original_stays, smaller_picture};
 use crate::unfinished::Left;
 
 /// An entry by its [`QueueEntry::id`], and its files.
@@ -81,6 +82,10 @@ pub struct EntryState {
     estimate: Option<(VideoEntry, Result<Estimate, Error>)>,
     /// The additional options take only a stretch of it.
     has_stretch: bool,
+    /// Originals leave after the conversion.
+    pub removes_original: bool,
+    /// Why this one would not, in words.
+    keeps_original: Option<String>,
     /// Where it is while a conversion with it runs.
     pub work: Option<Work>,
     /// What the last conversion made of it.
@@ -254,9 +259,7 @@ impl EntryState {
         change_sound(&mut video, all.clone());
         lay_over(&mut video, self.source().map(Arc::as_ref), all);
         if let Some(outlook) = &self.outlook {
-            video.accepted = (outlook.losses.iter().copied())
-                .filter(|loss| is_accepted(*loss))
-                .collect();
+            video.accepted = accepted(outlook);
         }
         video
     }
@@ -332,6 +335,14 @@ impl EntryState {
             let told = told.replace("{problem}", &problem.to_string());
             plan.warnings.push(told);
         }
+        self.removes_original = choices.removes_originals;
+        let is_made = |outlook: &&Outlook| !outlook.is_same || self.is_forced;
+        self.keeps_original = outlook.as_ref().ok().filter(is_made).and_then(|outlook| {
+            let mut asked = asked;
+            asked.accepted = accepted(outlook);
+            let stays = asked.reason_to_stay(&outlook.losses, &source).is_some();
+            stays.then(|| original_stays(&asked, outlook, &source))
+        });
         self.plan = Some(plan);
         self.outlook = outlook.ok();
         self.has_stretch = choices.options.has_stretch();
@@ -448,6 +459,13 @@ impl EntryState {
         self.outlook.as_ref()
     }
 
+    /// Why its original stays though the others leave.
+    #[must_use]
+    pub fn stays(&self) -> Option<&String> {
+        let stays = self.keeps_original.as_ref();
+        stays.filter(|_| self.removes_original)
+    }
+
     /// How many subtitles become files.
     #[must_use]
     pub fn subtitle_files(&self) -> usize {
@@ -479,6 +497,12 @@ impl EntryState {
     pub fn copied_bytes(&self) -> Option<u64> {
         self.outlook.as_ref()?.bytes
     }
+}
+
+/// What the window agrees to lose for the person.
+fn accepted(outlook: &Outlook) -> BTreeSet<Loss> {
+    let losses = outlook.losses.iter().copied();
+    losses.filter(|loss| is_accepted(*loss)).collect()
 }
 
 /// `video` without what changes neither the size nor the time of its conversion.

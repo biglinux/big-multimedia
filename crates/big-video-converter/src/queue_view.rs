@@ -729,6 +729,10 @@ fn answer(state: &EntryState) -> Option<(String, &'static str)> {
 
 /// What the person would miss, until it was converted.
 fn warnings(state: &EntryState) -> String {
-    let plan = state.plan.as_ref().filter(|_| state.outcome.is_none());
-    plan.map_or_default(|plan| plan.warnings.join("\n"))
+    let Some(plan) = state.plan.as_ref().filter(|_| state.outcome.is_none()) else {
+        return String::new();
+    };
+    let mut warnings = plan.warnings.clone();
+    warnings.extend(state.stays().cloned());
+    warnings.join("\n")
 }

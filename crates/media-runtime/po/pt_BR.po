@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 04:42-0300\n"
+"POT-Creation-Date: 2026-12-28 05:19-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4576,6 +4576,19 @@ msgstr "Muitas TVs não reproduzem {size} em H.264"
 #: crates/big-video-converter/src/plan.rs
 msgid "The picture is copied, so the additional options for it do nothing"
 msgstr "A imagem é copiada, então as opções adicionais para ela não têm efeito"
+
+#: crates/big-video-converter/src/plan.rs
+msgid "The originals will stay, as the new video is made of several"
+msgstr "Os originais vão ficar, porque o vídeo novo é feito de vários"
+
+#: crates/big-video-converter/src/plan.rs
+msgid "The original will stay, as the new video lacks something of it"
+msgstr "O original vai ficar, porque o vídeo novo não tem tudo o que há nele"
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "{losses} The original will stay."
+msgstr "{losses} O original vai ficar."
 
 #: crates/big-video-converter/src/presets.rs
 #, rust-format
@@ -9877,6 +9890,7 @@ msgstr "O original é um link e foi mantido; o destino dele não é movido."
 
 #: crates/foundation/big-media-convert/src/originals.rs
 #: crates/foundation/big-media-convert/src/video/queue.rs
+#: crates/ui/media/big-converter-ui/src/originals.rs
 msgid "The converted file could not be verified, so the original was kept."
 msgstr ""
 "Não foi possível verificar o arquivo convertido, então o original foi "
@@ -10067,6 +10081,47 @@ msgstr "As opções adicionais são longas demais."
 msgid "A quote in the additional options has no end."
 msgstr "Uma aspa das opções adicionais não foi fechada."
 
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid "The new video is made of several, so their originals were kept."
+msgstr "O vídeo novo é feito de vários, por isso os originais foram mantidos."
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+#, rust-format
+msgid "{losses} The original was kept."
+msgstr "{losses} O original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid "The new video has only a part of the picture, so the original was kept."
+msgstr "O vídeo novo só tem uma parte da imagem, então o original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid ""
+"The sound of the new video was moved, which cuts one of its ends, so the "
+"original was kept."
+msgstr ""
+"O som do vídeo novo foi deslocado, o que corta uma das pontas, então o "
+"original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid ""
+"The additional options may leave something out, so the original was kept."
+msgstr ""
+"As opções adicionais podem deixar algo de fora, então o original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid "The new video has a song over the sound, so the original was kept."
+msgstr ""
+"O vídeo novo tem uma música por cima do som, por isso o original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid "The new video hides a part of the picture, so the original was kept."
+msgstr ""
+"O vídeo novo esconde uma parte da imagem, por isso o original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid "The new video has something over the picture, so the original was kept."
+msgstr "O vídeo novo tem algo sobre a imagem, por isso o original foi mantido."
+
 #: crates/foundation/big-media-convert/src/video/parts.rs
 msgid "A segment extends beyond the end of the video. Adjust its end time."
 msgstr "Um trecho passa do fim do vídeo. Ajuste o fim dele."
@@ -10114,47 +10169,6 @@ msgid ""
 msgstr ""
 "Outro vídeo da lista ou uma edição guardada precisa deste original, por isso "
 "ele foi mantido."
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-#, rust-format
-msgid "{losses} The original was kept."
-msgstr "{losses} O original foi mantido."
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The new video is made of several, so their originals were kept."
-msgstr "O vídeo novo é feito de vários, por isso os originais foram mantidos."
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The new video has only a part of the picture, so the original was kept."
-msgstr "O vídeo novo só tem uma parte da imagem, então o original foi mantido."
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid ""
-"The sound of the new video was moved, which cuts one of its ends, so the "
-"original was kept."
-msgstr ""
-"O som do vídeo novo foi deslocado, o que corta uma das pontas, então o "
-"original foi mantido."
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid ""
-"The additional options may leave something out, so the original was kept."
-msgstr ""
-"As opções adicionais podem deixar algo de fora, então o original foi mantido."
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The new video has a song over the sound, so the original was kept."
-msgstr ""
-"O vídeo novo tem uma música por cima do som, por isso o original foi mantido."
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The new video hides a part of the picture, so the original was kept."
-msgstr ""
-"O vídeo novo esconde uma parte da imagem, por isso o original foi mantido."
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The new video has something over the picture, so the original was kept."
-msgstr "O vídeo novo tem algo sobre a imagem, por isso o original foi mantido."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "This video has no subtitles that can become text."

@@ -205,6 +205,7 @@ crates/foundation/big-media-convert/src/video/command.rs
 crates/foundation/big-media-convert/src/video/estimate.rs
 crates/foundation/big-media-convert/src/video/look.rs
 crates/foundation/big-media-convert/src/video/options.rs
+crates/foundation/big-media-convert/src/video/outlook.rs
 crates/foundation/big-media-convert/src/video/parts.rs
 crates/foundation/big-media-convert/src/video/picture.rs
 crates/foundation/big-media-convert/src/video/preset.rs

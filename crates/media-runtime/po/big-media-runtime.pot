@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 04:42-0300\n"
+"POT-Creation-Date: 2026-12-28 05:19-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4345,6 +4345,19 @@ msgstr ""
 
 #: crates/big-video-converter/src/plan.rs
 msgid "The picture is copied, so the additional options for it do nothing"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "The originals will stay, as the new video is made of several"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+msgid "The original will stay, as the new video lacks something of it"
+msgstr ""
+
+#: crates/big-video-converter/src/plan.rs
+#, rust-format
+msgid "{losses} The original will stay."
 msgstr ""
 
 #: crates/big-video-converter/src/presets.rs
@@ -9449,6 +9462,7 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/originals.rs
 #: crates/foundation/big-media-convert/src/video/queue.rs
+#: crates/ui/media/big-converter-ui/src/originals.rs
 msgid "The converted file could not be verified, so the original was kept."
 msgstr ""
 
@@ -9626,6 +9640,42 @@ msgstr ""
 msgid "A quote in the additional options has no end."
 msgstr ""
 
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid "The new video is made of several, so their originals were kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+#, rust-format
+msgid "{losses} The original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid "The new video has only a part of the picture, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid ""
+"The sound of the new video was moved, which cuts one of its ends, so the "
+"original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid ""
+"The additional options may leave something out, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid "The new video has a song over the sound, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid "The new video hides a part of the picture, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/outlook.rs
+msgid "The new video has something over the picture, so the original was kept."
+msgstr ""
+
 #: crates/foundation/big-media-convert/src/video/parts.rs
 msgid "A segment extends beyond the end of the video. Adjust its end time."
 msgstr ""
@@ -9670,42 +9720,6 @@ msgstr ""
 msgid ""
 "Another video in the list or an edit kept for later needs this original, so "
 "it was kept."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-#, rust-format
-msgid "{losses} The original was kept."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The new video is made of several, so their originals were kept."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The new video has only a part of the picture, so the original was kept."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid ""
-"The sound of the new video was moved, which cuts one of its ends, so the "
-"original was kept."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid ""
-"The additional options may leave something out, so the original was kept."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The new video has a song over the sound, so the original was kept."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The new video hides a part of the picture, so the original was kept."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The new video has something over the picture, so the original was kept."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/queue.rs

@@ -550,6 +550,9 @@ impl Component for Window {
             Input::RemovesOriginals(removes) => {
                 self.choices.removes_originals = removes;
                 self.save();
+                for entry in self.queue.iter() {
+                    entry.update(|state| state.removes_original = removes);
+                }
                 self.show_removal();
             }
             Input::SkipsTrash(skips) => {
@@ -2876,6 +2879,40 @@ mod tests {
         assert_eq!(again.state().title(), "Natal");
         assert!(!window.widget().is_visible());
         editor.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn an_original_that_stays_is_told_before() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [whole, part] = ["whole.avi", "part.avi"].map(|name| folder.path().join(name));
+        for path in [&whole, &part] {
+            video(path, "mpeg4", 2);
+        }
+        let window = open_window();
+        open(&window, &[&whole], 1);
+        let cut = Cut {
+            start: 0.0,
+            stop: 1.0,
+        };
+        let edits = Edits {
+            cuts: vec![cut],
+            ..Edits::NONE
+        };
+        window.emit(Input::OpenEdited(part, Box::new(edits)));
+        let told = || {
+            let labels = descendants(window.widget()).filter_map(|one| one.downcast().ok());
+            let is_it = |one: &gtk::Label| one.is_mapped() && one.label().contains("will stay");
+            labels.filter(is_it).count()
+        };
+        wait(&window, "both", |window| {
+            window.queue.len() == 2 && !window.queue.is_pending()
+        });
+        assert_eq!(told(), 0);
+        window.emit(Input::RemovesOriginals(true));
+        wait(&window, "the one that is cut", |_| told() == 1);
+        window.emit(Input::RemovesOriginals(false));
+        wait(&window, "none", |_| told() == 0);
     }
 
     /// Its files stay, and the next window has it with all of them.
