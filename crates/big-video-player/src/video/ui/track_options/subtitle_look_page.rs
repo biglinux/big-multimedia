@@ -18,7 +18,7 @@ use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
 use big_media_components::text::decimal_text;
 use big_media_runtime::i18n::gettext_noop;
-use big_media_widgets::input::radio_group::make_radio_group;
+use big_media_widgets::input::radio_group::{choice_tile, make_radio_group};
 use big_player_ui::preference_rows::add_switch_row;
 
 const TEXT_COLORS: [Swatch; 5] = [
@@ -177,7 +177,7 @@ impl LookPage {
                 },
             ),
             shadow: number_row(weak, "", |style, value| style.look.shadow_offset = value),
-            margin_row: margin_row(weak, settings),
+            margin_row: margin_row(weak),
             reset,
         }
     }
@@ -242,11 +242,10 @@ impl LookPage {
     /// chosen, or "Custom" shown and chosen when none matches.
     fn refresh_gallery(&self, style: &SubtitleStyle, matching: Option<usize>) {
         let margin = self.margin.get();
-        for (index, (tile, preview)) in self.tiles.iter().enumerate() {
-            let look = named_looks()[index].look.clone();
+        for (index, ((tile, preview), named)) in self.tiles.iter().zip(named_looks()).enumerate() {
             preview.set_style(
                 &SubtitleStyle {
-                    look,
+                    look: named.look,
                     ..style.clone()
                 },
                 margin,
@@ -451,15 +450,13 @@ fn number_row(page: &Weak<LookPage>, title: &str, set: fn(&mut SubtitleStyle, f6
     row
 }
 
-fn margin_row(page: &Weak<LookPage>, settings: &Settings) -> SliderRow {
+fn margin_row(page: &Weak<LookPage>) -> SliderRow {
     let row = SliderRow::new(
         &i18n("Height"),
         &i18n("Distance from the bottom of the video"),
         (0.0, 120.0, 2.0),
         false,
     );
-    row.scale
-        .set_value(f64::from(settings.get_int(keys::SUB_MARGIN_Y)));
     row.scale
         .connect_value_changed(on_page(page, |page, scale: &gtk::Scale| {
             if !page.updating.get() {
@@ -637,8 +634,8 @@ impl SliderRow {
 }
 
 /// What PageUp and PageDown move on a slider from `min` to `max` by `step`:
-/// about a fifth of the range, on the step grid. GTK's ten steps were most
-/// of a short range (Size went 100% to 200% in one press).
+/// about a fifth of the range, on the step grid. GTK's ten steps are most of a
+/// short range (Size from 100% to 200% in one press).
 fn page_step(min: f64, max: f64, step: f64) -> f64 {
     ((max - min) / step / 5.0).round().max(1.0) * step
 }
@@ -657,39 +654,14 @@ fn letter(class: &str) -> gtk::Label {
 fn style_tile(name: &str, still: Option<gdk::Paintable>) -> (gtk::ToggleButton, SubtitlePreview) {
     let preview = SubtitlePreview::new("Aa", still, Some(TILE_LETTERS));
     preview.set_size_request(72, 64);
-    let check = gtk::Image::builder()
-        .icon_name("object-select-symbolic")
-        .halign(gtk::Align::End)
-        .valign(gtk::Align::Start)
-        .margin_top(4)
-        .margin_end(4)
-        .css_classes(["tile-check"])
-        .build();
-    let scene = gtk::Overlay::builder().child(&preview).build();
-    scene.add_overlay(&check);
-    let label = gtk::Label::builder()
+    let caption = gtk::Label::builder()
         .label(name)
         .css_classes(["caption"])
         .wrap(true)
         .max_width_chars(12)
         .justify(gtk::Justification::Center)
         .build();
-    let content = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(8)
-        .build();
-    content.append(&scene);
-    content.append(&label);
-    let tile = gtk::ToggleButton::builder()
-        .child(&content)
-        .css_classes(["style-tile", "flat"])
-        .accessible_role(gtk::AccessibleRole::Radio)
-        .build();
-    tile.update_property(&[gtk::accessible::Property::Label(name)]);
-    tile.bind_property("active", &check, "visible")
-        .sync_create()
-        .build();
-    (tile, preview)
+    (choice_tile(&preview, &caption, 8), preview)
 }
 
 #[cfg(test)]

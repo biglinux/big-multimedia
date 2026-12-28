@@ -13,7 +13,7 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use big_media_runtime::i18n::gettext_noop;
 use big_media_widgets::input::debounce::connect_debounced_adjustment;
-use big_media_widgets::input::radio_group::make_radio_group;
+use big_media_widgets::input::radio_group::{choice_tile, make_radio_group};
 
 /// mpv's video equalizer, in the order [`Look::levels`] lists it.
 #[derive(Clone, Copy)]
@@ -77,32 +77,32 @@ impl Level {
 }
 
 /// A ready-made look: its name (a msgid), the style class that shows it on
-/// the frame, and its levels in [`LEVELS`] order.
+/// the frame if it changes any, and its levels in [`LEVELS`] order.
 struct Look {
     name: &'static str,
-    class: &'static str,
+    class: Option<&'static str>,
     levels: [i64; 5],
 }
 
 const LOOKS: [Look; 4] = [
     Look {
         name: gettext_noop("Normal"),
-        class: "look-normal",
+        class: None,
         levels: [0, 0, 0, 0, 0],
     },
     Look {
         name: gettext_noop("Vivid"),
-        class: "look-vivid",
+        class: Some("look-vivid"),
         levels: [0, 10, 35, 0, 0],
     },
     Look {
         name: gettext_noop("Cinema"),
-        class: "look-cinema",
+        class: Some("look-cinema"),
         levels: [-5, 15, -15, -10, 0],
     },
     Look {
         name: gettext_noop("Brighter"),
-        class: "look-brighter",
+        class: Some("look-brighter"),
         levels: [10, 0, 5, 20, 0],
     },
 ];
@@ -218,45 +218,19 @@ fn look_tiles(adjustments: &[gtk::Adjustment], still: Option<gdk::Paintable>) ->
     tiles
 }
 
-fn look_tile(name: &str, class: &str, still: Option<&gdk::Paintable>) -> gtk::ToggleButton {
+fn look_tile(name: &str, class: Option<&str>, still: Option<&gdk::Paintable>) -> gtk::ToggleButton {
     let scene = gtk::Picture::builder()
         .content_fit(gtk::ContentFit::Cover)
         .height_request(52)
         .overflow(gtk::Overflow::Hidden)
-        .css_classes(["look-scene", class])
+        .css_classes(class.as_slice().to_vec())
         .build();
     scene.set_paintable(still);
-    let check = gtk::Image::builder()
-        .icon_name("object-select-symbolic")
-        .halign(gtk::Align::End)
-        .valign(gtk::Align::Start)
-        .margin_top(4)
-        .margin_end(4)
-        .css_classes(["tile-check"])
+    let caption = gtk::Label::builder()
+        .label(name)
+        .css_classes(["caption"])
         .build();
-    let overlay = gtk::Overlay::builder().child(&scene).build();
-    overlay.add_overlay(&check);
-    let content = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(6)
-        .build();
-    content.append(&overlay);
-    content.append(
-        &gtk::Label::builder()
-            .label(name)
-            .css_classes(["caption"])
-            .build(),
-    );
-    let tile = gtk::ToggleButton::builder()
-        .child(&content)
-        .css_classes(["flat", "look-tile"])
-        .accessible_role(gtk::AccessibleRole::Radio)
-        .build();
-    tile.update_property(&[gtk::accessible::Property::Label(name)]);
-    tile.bind_property("active", &check, "visible")
-        .sync_create()
-        .build();
-    tile
+    choice_tile(&scene, &caption, 6)
 }
 
 #[cfg(test)]

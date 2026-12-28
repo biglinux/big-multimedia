@@ -73,7 +73,7 @@ fn show_no_recent(page: &gtk::Box) {
     page.append(
         &gtk::Label::builder()
             .label(i18n("No Recent Files"))
-            .css_classes(["dim-label"])
+            .css_classes(["dimmed"])
             .margin_top(24)
             .margin_bottom(24)
             .build(),
@@ -184,7 +184,7 @@ fn recent_card(path: String, sender: &ComponentSender<VideoShell>) -> gtk::Butto
         .xalign(0.0)
         .ellipsize(gtk::pango::EllipsizeMode::Start)
         .max_width_chars(1)
-        .css_classes(["caption", "dim-label"])
+        .css_classes(["caption", "dimmed"])
         .build();
     let texts = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -251,7 +251,7 @@ fn card_frame(path: &str) -> (gtk::Overlay, gtk::Picture, gtk::Image, gtk::Label
             "video-x-generic-symbolic"
         })
         .pixel_size(32)
-        .css_classes(["dim-label"])
+        .css_classes(["dimmed"])
         .build();
     // The box sets the height; the picture, not measured, fills it (a
     // picture's own size would make video cards taller than music ones).
@@ -345,7 +345,7 @@ fn recent_search(
     });
     let empty = gtk::Label::builder()
         .label(i18n("No recent file matches"))
-        .css_classes(["dim-label"])
+        .css_classes(["dimmed"])
         .margin_top(12)
         .margin_bottom(12)
         .visible(false)

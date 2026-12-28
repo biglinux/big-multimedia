@@ -162,7 +162,7 @@ pub(super) fn wire_neighbor_preview(button: &gtk::Button, mpv: &MpvSlot, step: i
         } else {
             i18n("Next")
         })
-        .css_classes(["caption", "dim-label"])
+        .css_classes(["caption", "dimmed"])
         .build();
     let name = gtk::Label::builder()
         .css_classes(["seek-preview-time"])
