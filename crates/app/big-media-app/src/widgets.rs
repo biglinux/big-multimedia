@@ -10,27 +10,20 @@ use std::path::PathBuf;
 
 /// Parse a `text/uri-list` payload into one entry per line.
 ///
-/// Strips blank lines and `#`-prefixed comments per RFC 2483. `max_items`
-/// caps the resulting vector; `None` means unbounded. Callers typically
-/// feed the result into [`drop_paths_from_text`] to resolve `file://` URIs.
-fn parse_uri_list(text: &str, max_items: Option<usize>) -> Vec<String> {
-    let limit = max_items.unwrap_or(usize::MAX);
+/// Strips blank lines and `#`-prefixed comments per RFC 2483.
+fn parse_uri_list(text: &str) -> impl Iterator<Item = &str> {
     text.lines()
         .map(str::trim)
         .filter(|line| !line.is_empty() && !line.starts_with('#'))
-        .take(limit)
-        .map(ToOwned::to_owned)
-        .collect()
 }
 
 /// Resolve a `text/uri-list` drop payload to local filesystem paths.
 ///
 /// Each entry is parsed by [`parse_uri_list`] and kept when
 /// [`big_media_engines::url::local_path`] reads it as a path on this computer.
-fn drop_paths_from_text(text: &str, max_items: Option<usize>) -> Vec<PathBuf> {
-    parse_uri_list(text, max_items)
-        .into_iter()
-        .filter_map(|entry| big_media_engines::url::local_path(&entry))
+fn drop_paths_from_text(text: &str) -> Vec<PathBuf> {
+    parse_uri_list(text)
+        .filter_map(big_media_engines::url::local_path)
         .collect()
 }
 
@@ -51,7 +44,7 @@ fn drop_paths_from_value(value: &glib::Value) -> Vec<PathBuf> {
             .collect();
     }
     if let Ok(text) = value.get::<String>() {
-        return drop_paths_from_text(&text, None);
+        return drop_paths_from_text(&text);
     }
     Vec::new()
 }
@@ -61,7 +54,7 @@ fn drop_paths_from_value(value: &glib::Value) -> Vec<PathBuf> {
 /// The returned target reports the supplied [`gdk::DragAction`] and recognizes
 /// `gdk::FileList`, `gio::File`, and plain string drops. Pair with
 /// [`drop_text_paths`] to read the paths from the drop signal.
-pub fn path_drop_target(action: gdk::DragAction) -> gtk::DropTarget {
+fn path_drop_target(action: gdk::DragAction) -> gtk::DropTarget {
     let drop_target = gtk::DropTarget::builder().actions(action).build();
     // GTK hands over the first of these the source offers, and a `gio::File`
     // holds only the first of several files.
@@ -158,10 +151,10 @@ mod tests {
     use gtk::glib::value::ToValue;
 
     #[test]
-    fn uri_list_parser_ignores_comments_and_limits() {
+    fn uri_list_parser_ignores_comments() {
         assert_eq!(
-            parse_uri_list("# comment\nfile:///a\n\nfile:///b\nfile:///c", Some(2)),
-            vec!["file:///a".to_string(), "file:///b".to_string()]
+            parse_uri_list("# comment\nfile:///a\n\nfile:///b").collect::<Vec<_>>(),
+            ["file:///a", "file:///b"]
         );
     }
 
@@ -169,7 +162,7 @@ mod tests {
     #[cfg_attr(miri, ignore)]
     fn text_drop_accepts_uris_and_paths() {
         assert_eq!(
-            drop_paths_from_text("file:///tmp/a.mp3\n/home/me/b.mp3", None),
+            drop_paths_from_text("file:///tmp/a.mp3\n/home/me/b.mp3"),
             vec![
                 std::path::PathBuf::from("/tmp/a.mp3"),
                 std::path::PathBuf::from("/home/me/b.mp3")
