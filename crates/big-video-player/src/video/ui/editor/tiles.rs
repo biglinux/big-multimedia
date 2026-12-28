@@ -9,7 +9,6 @@ use std::rc::Rc;
 
 use big_item_view::{
     Badge, Corner, Geometry, Glyph, IconFrame, IconSource, ItemContent, ItemPresenter, ItemView,
-    TickMode,
 };
 use big_media_engines::url::path_text;
 use big_media_runtime::media::metadata_cache::duration;
@@ -25,7 +24,8 @@ use crate::i18n::i18n;
 /// The picture of a file, in pixels, and the room around it.
 const PICTURE: (i32, i32) = (168, 126);
 const AROUND: i32 = 6;
-const TICK: i32 = 26;
+/// The highest number that fits on the mark of a chosen file.
+const MOST_WRITTEN: u32 = 99;
 /// Files read at once.
 const MOST_READ: usize = 4;
 /// Pictures kept, and how many files away from those on screen once there are
@@ -111,7 +111,6 @@ impl Tiles {
             subtitle: true,
             margin: (AROUND, AROUND),
             padding: 0,
-            tick: TickMode::Selection,
             // The room between them starts a rubber band.
             hit_drawn_only: true,
             ..Geometry::grid(PICTURE.0 + 2 * AROUND, PICTURE.0)
@@ -120,7 +119,6 @@ impl Tiles {
         view.set_sections(true);
         view.set_toggle_selection(true);
         view.set_enable_rubberband(true);
-        view.set_tick_placement(Corner::TopStart, TICK);
         let tiles = Rc::downgrade(self);
         view.connect_visible_range_changed(move |_, shown| {
             if let Some(tiles) = tiles.upgrade() {
@@ -231,7 +229,20 @@ impl ItemPresenter for Presenter {
         let about = Tiles::about(file, look);
         out.accessible_label = Some(format!("{about}, {name}"));
         let chosen = self.0.chosen.borrow();
-        let number = chosen.0.get(&file.path).filter(|_| self.0.is_numbered);
+        let number = chosen.0.get(&file.path);
+        if let Some(number) = number {
+            let is_written = self.0.is_numbered && *number <= MOST_WRITTEN;
+            out.badges.push(Badge {
+                corner: Corner::TopStart,
+                fill: gdk::RGBA::new(0.0, 0.0, 0.0, 0.75),
+                glyph: if is_written {
+                    Glyph::Text(number.to_string())
+                } else {
+                    Glyph::Icon("object-select-symbolic".into())
+                },
+            });
+        }
+        let number = number.filter(|_| self.0.is_numbered);
         out.accessible_description = number.map(|number| {
             i18n("Number {number} of those chosen").replace("{number}", &number.to_string())
         });
