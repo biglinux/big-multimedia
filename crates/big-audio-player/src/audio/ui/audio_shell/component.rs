@@ -117,6 +117,8 @@ impl Component for AudioShell {
                 add_current_label: i18n("Add Current Folder to Music Library"),
                 add_selected_label: i18n("Add This Folder to Music Library"),
                 filter_placeholder: i18n("Filter files…"),
+                empty_folder_text: i18n("No songs in “{folder}”"),
+                no_match_text: i18n("No Songs Match"),
             })
             .forward(sender.input_sender(), AudioShellInput::Files);
         let radio = RadioPanel::builder()

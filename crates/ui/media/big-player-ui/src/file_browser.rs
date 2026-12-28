@@ -49,6 +49,10 @@ pub struct FileBrowserConfig {
     pub add_selected_label: String,
     /// Placeholder text for the filter entry.
     pub filter_placeholder: String,
+    /// Said of a folder with nothing to list; `{folder}` becomes its name.
+    pub empty_folder_text: String,
+    /// Said when the filter hides everything.
+    pub no_match_text: String,
 }
 
 /// Intents emitted by the file browser.
@@ -65,11 +69,23 @@ pub enum FileBrowserOutput {
     ScanFolder(String),
 }
 
+/// The open folder and what shows it.
+struct Listing {
+    store: gio::ListStore,
+    shown: gtk::FilterListModel,
+    dir: RefCell<PathBuf>,
+    /// Counts the scans: going A, B, A starts two scans of the same folder, and
+    /// only the last one may fill the store.
+    scans: Cell<u64>,
+    path_label: gtk::Label,
+    /// Says why nothing is listed.
+    notice: gtk::Label,
+    is_media_file: fn(&str) -> bool,
+    empty_folder_text: String,
+    no_match_text: String,
+}
+
 /// Relm4 file-browser component.
-///
-/// Stateless model: the directory store lives via the widget tree
-/// (filter model → selection → list view) and the current-dir / settings
-/// handles live in the navigation closures, so nothing needs holding here.
 pub struct FileBrowser;
 
 impl Component for FileBrowser {
@@ -96,13 +112,10 @@ impl Component for FileBrowser {
             add_current_label,
             add_selected_label,
             filter_placeholder,
+            empty_folder_text,
+            no_match_text,
         } = config;
         let filter_text = Rc::new(RefCell::new(String::new()));
-        let current_dir = Rc::new(RefCell::new(PathBuf::new()));
-        // Monotonic scan generation: each populate_dir bumps it so a slow scan
-        // superseded by a newer navigation (incl. A→B→A back to the same dir)
-        // drops its result instead of double-appending to the store.
-        let scan_gen = Rc::new(Cell::new(0_u64));
 
         let path_label = gtk::Label::builder()
             .xalign(0.0)
@@ -127,7 +140,7 @@ impl Component for FileBrowser {
         toolbar.append(&path_label);
         toolbar.append(&filter_entry);
         root.append(&toolbar);
-        let unreadable = gtk::Label::builder()
+        let notice = gtk::Label::builder()
             .wrap(true)
             .margin_start(12)
             .margin_end(12)
@@ -135,7 +148,7 @@ impl Component for FileBrowser {
             .margin_bottom(12)
             .visible(false)
             .build();
-        root.append(&unreadable);
+        root.append(&notice);
 
         let store = gio::ListStore::new::<BrowserNode>();
 
@@ -155,9 +168,20 @@ impl Component for FileBrowser {
                     || search_text(&node.label()).contains(needle.as_str())
             }
         ));
-        let filter_model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
-        let selection = gtk::SingleSelection::new(Some(filter_model.clone()));
+        let shown = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
+        let selection = gtk::SingleSelection::new(Some(shown.clone()));
         let list_view = build_list_view(&selection);
+        let listing = Rc::new(Listing {
+            store,
+            shown,
+            dir: RefCell::default(),
+            scans: Cell::new(0),
+            path_label,
+            notice,
+            is_media_file,
+            empty_folder_text,
+            no_match_text,
+        });
 
         // Restore last directory from settings; fall back to the configured dir.
         // Checked off the main loop: a stale network mount can hang `stat`.
@@ -174,71 +198,70 @@ impl Component for FileBrowser {
                     big_os_kit::settings::home_dir().unwrap_or_else(|| PathBuf::from("/"))
                 }
             },
-            glib::clone!(
-                #[strong]
-                store,
-                #[strong]
-                scan_gen,
-                #[strong]
-                current_dir,
-                #[weak]
-                path_label,
-                #[weak]
-                unreadable,
-                move |start_dir: PathBuf| {
-                    current_dir.replace(start_dir.clone());
-                    populate_dir(&store, &scan_gen, &start_dir, is_media_file, &unreadable);
-                    path_label.set_label(&start_dir.to_string_lossy());
-                }
-            ),
+            {
+                let listing = listing.clone();
+                move |start_dir| listing.open(start_dir)
+            },
         );
 
-        // A folder that could not be read may be back, its drive connected again.
-        root.connect_map(glib::clone!(
-            #[strong]
-            store,
-            #[strong]
-            scan_gen,
-            #[strong]
-            current_dir,
-            #[weak]
-            unreadable,
+        // A folder with nothing to show may have changed: its drive connected
+        // again, its files copied.
+        root.connect_map({
+            let listing = listing.clone();
             move |_| {
-                if unreadable.get_visible() {
-                    let dir = current_dir.borrow().clone();
-                    populate_dir(&store, &scan_gen, &dir, is_media_file, &unreadable);
+                if listing.notice.get_visible() {
+                    let dir = listing.dir.borrow().clone();
+                    listing.open(dir);
                 }
             }
-        ));
+        });
 
-        wire_activate(
-            &list_view,
-            &filter_model,
-            &store,
-            &current_dir,
-            &scan_gen,
-            &filter_entry,
-            &filter_text,
-            &path_label,
-            &unreadable,
-            &settings,
-            is_media_file,
-            &sender,
-        );
+        list_view.connect_activate({
+            let listing = listing.clone();
+            let filter_entry = filter_entry.clone();
+            let filter_text = filter_text.clone();
+            let sender = sender.clone();
+            move |_, position| {
+                let Some(node) = listing.shown.item(position).and_downcast::<BrowserNode>() else {
+                    return;
+                };
+                match node.kind() {
+                    BrowserNodeKind::Folder | BrowserNodeKind::ParentFolder => {
+                        filter_entry.set_text("");
+                        filter_text.replace(String::new());
+                        let dir = big_media_engines::url::media_path(&node.key()).into_owned();
+                        let _ = settings.put_string(
+                            keys::FILES_LAST_DIR,
+                            &big_media_engines::url::path_text(&dir),
+                        );
+                        listing.open(dir);
+                    }
+                    _ => {
+                        let _ = sender.output(FileBrowserOutput::PlayFile {
+                            path: node.key(),
+                            title: node.label(),
+                        });
+                    }
+                }
+            }
+        });
 
         filter_entry.connect_search_changed(glib::clone!(
             #[strong] // strong: Rc filter-text data, so no widget⇄closure cycle
             filter_text,
+            #[strong]
+            listing,
             move |entry| {
                 filter_text.replace(search_text(entry.text().trim()));
                 filter.changed(gtk::FilterChange::Different);
+                listing.tell_match();
             }
         ));
 
         install_library_menu(
             &list_view,
             &selection,
-            &current_dir,
+            &listing,
             &add_current_label,
             &add_selected_label,
             &sender,
@@ -323,71 +346,12 @@ fn build_list_view(selection: &gtk::SingleSelection) -> gtk::ListView {
     list_view
 }
 
-/// Wire row activation: folders navigate in-place, files emit `PlayFile`.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "each argument is a widget or state the activation reaches"
-)]
-fn wire_activate(
-    list_view: &gtk::ListView,
-    filter_model: &gtk::FilterListModel,
-    store: &gio::ListStore,
-    current_dir: &Rc<RefCell<PathBuf>>,
-    scan_gen: &Rc<Cell<u64>>,
-    filter_entry: &gtk::SearchEntry,
-    filter_text: &Rc<RefCell<String>>,
-    path_label: &gtk::Label,
-    unreadable: &gtk::Label,
-    settings: &Settings,
-    is_media_file: fn(&str) -> bool,
-    sender: &ComponentSender<FileBrowser>,
-) {
-    let filter_model = filter_model.clone();
-    let store = store.clone();
-    let current_dir = current_dir.clone();
-    let scan_gen = scan_gen.clone();
-    let filter_entry = filter_entry.clone();
-    let filter_text = filter_text.clone();
-    let path_label = path_label.clone();
-    let unreadable = unreadable.clone();
-    let settings = settings.clone();
-    let sender = sender.clone();
-    list_view.connect_activate(move |_lv, pos| {
-        let Some(obj) = filter_model.item(pos) else {
-            return;
-        };
-        let Some(node) = obj.downcast_ref::<BrowserNode>() else {
-            return;
-        };
-        match node.kind() {
-            BrowserNodeKind::Folder | BrowserNodeKind::ParentFolder => {
-                let new_dir = big_media_engines::url::media_path(&node.key()).into_owned();
-                filter_entry.set_text("");
-                filter_text.replace(String::new());
-                current_dir.replace(new_dir.clone());
-                populate_dir(&store, &scan_gen, &new_dir, is_media_file, &unreadable);
-                path_label.set_label(&new_dir.to_string_lossy());
-                let _ = settings.put_string(
-                    keys::FILES_LAST_DIR,
-                    &big_media_engines::url::path_text(&new_dir),
-                );
-            }
-            _ => {
-                let _ = sender.output(FileBrowserOutput::PlayFile {
-                    path: node.key(),
-                    title: node.label(),
-                });
-            }
-        }
-    });
-}
-
 /// Attach the "add to library" context menu: right-click, touch long-press,
 /// Menu or Shift+F10.
 fn install_library_menu(
     list_view: &gtk::ListView,
     selection: &gtk::SingleSelection,
-    current_dir: &Rc<RefCell<PathBuf>>,
+    listing: &Rc<Listing>,
     add_current_label: &str,
     add_selected_label: &str,
     sender: &ComponentSender<FileBrowser>,
@@ -409,10 +373,10 @@ fn install_library_menu(
     unparent_popover_on_parent_teardown(list_view.upcast_ref(), &popover);
 
     let action_group = gio::SimpleActionGroup::new();
-    let dir_ref = current_dir.clone();
+    let listing = listing.clone();
     let s = sender.clone();
     install_action(&action_group, "add-current-to-library", move || {
-        let dir = big_media_engines::url::path_text(&dir_ref.borrow()).into_owned();
+        let dir = big_media_engines::url::path_text(&listing.dir.borrow()).into_owned();
         if !dir.is_empty() {
             let _ = s.output(FileBrowserOutput::ScanFolder(dir));
         }
@@ -479,71 +443,91 @@ fn install_library_menu(
     });
 }
 
-/// Populate `store` with the media files (per `is_media_file`) and sub-folders
-/// of `dir` (folders first, then case-insensitive alphabetical; `.` files
-/// skipped), and show `unreadable` when `dir` cannot be read.
-///
-/// The `read_dir` + per-entry `stat` walk runs OFF the main thread (it can hit
-/// a network mount or a huge directory and would otherwise freeze the UI on
-/// every folder activation); the store is repopulated back on the main thread.
-/// A stale-scan guard drops results once `current_dir` has moved on (rapid
-/// folder navigation), so a slow scan never overwrites a newer directory.
-fn populate_dir(
-    store: &gio::ListStore,
-    scan_gen: &Rc<Cell<u64>>,
-    dir: &Path,
-    is_media_file: fn(&str) -> bool,
-    unreadable: &gtk::Label,
-) {
-    store.remove_all();
-    unreadable.set_visible(false);
-
-    if let Some(parent) = dir.parent() {
-        store.append(&BrowserNode::parent_folder(
-            &big_media_engines::url::path_text(parent),
-        ));
+impl Listing {
+    /// List the sub-folders and media files of `dir`, read off the main thread:
+    /// it may be on a slow network mount.
+    fn open(self: &Rc<Self>, dir: PathBuf) {
+        self.path_label.set_label(&dir.to_string_lossy());
+        self.notice.set_visible(false);
+        self.store.remove_all();
+        if let Some(parent) = dir.parent() {
+            self.store.append(&BrowserNode::parent_folder(
+                &big_media_engines::url::path_text(parent),
+            ));
+        }
+        self.dir.replace(dir.clone());
+        let scan = self.scans.get().wrapping_add(1);
+        self.scans.set(scan);
+        let is_media_file = self.is_media_file;
+        let listing = self.clone();
+        spawn_blocking_result(
+            move || scan_dir_entries(&dir, is_media_file),
+            move |entries| {
+                if listing.scans.get() == scan {
+                    listing.fill(entries);
+                }
+            },
+        );
     }
 
-    // Bump the generation and capture it; only this scan's result is current.
-    // A path comparison is not enough: navigating A→B→A spawns two scans of
-    // the same dir, and both would pass a `current_dir == A` check and double
-    // the store. The generation uniquely identifies each populate_dir call.
-    let generation = scan_gen.get().wrapping_add(1);
-    scan_gen.set(generation);
-
-    let dir = dir.to_path_buf();
-    let store = store.clone();
-    let scan_gen = scan_gen.clone();
-    let unreadable = unreadable.clone();
-    spawn_blocking_result(
-        move || scan_dir_entries(&dir, is_media_file),
-        move |entries| {
-            if scan_gen.get() != generation {
+    fn fill(&self, entries: std::io::Result<Vec<(String, String, bool)>>) {
+        let entries = match entries {
+            Ok(entries) => entries,
+            Err(error) => {
+                log::warn!("[files] folder not read: {error}");
+                self.tell(&unreadable_folder_text(error.kind()));
                 return;
             }
-            let entries = match entries {
-                Ok(entries) => entries,
-                Err(error) => {
-                    log::warn!("[files] folder not read: {error}");
-                    unreadable.set_label(&unreadable_folder_text(error.kind()));
-                    unreadable.set_visible(true);
-                    announce_from_window(
-                        &unreadable,
-                        &unreadable.label(),
-                        gtk::AccessibleAnnouncementPriority::Medium,
-                    );
-                    return;
-                }
-            };
-            for (name, path_str, is_dir) in entries {
-                if is_dir {
-                    store.append(&BrowserNode::folder(&name, &path_str));
-                } else {
-                    store.append(&BrowserNode::file_node(&name, &path_str));
-                }
-            }
-        },
-    );
+        };
+        if entries.is_empty() {
+            let dir = self.dir.borrow();
+            let name = dir.file_name().unwrap_or(dir.as_os_str());
+            self.tell(
+                &self
+                    .empty_folder_text
+                    .replace("{folder}", &name.to_string_lossy()),
+            );
+            return;
+        }
+        for (name, path, is_dir) in entries {
+            self.store.append(&if is_dir {
+                BrowserNode::folder(&name, &path)
+            } else {
+                BrowserNode::file_node(&name, &path)
+            });
+        }
+        self.tell_match();
+    }
+
+    /// Say when the filter hides everything the folder has.
+    fn tell_match(&self) {
+        let has_entries = |list: &gio::ListModel| {
+            // The filter model names its items only as objects.
+            list.iter::<glib::Object>()
+                .flatten()
+                .filter_map(|item| item.downcast::<BrowserNode>().ok())
+                .any(|node| node.kind() != BrowserNodeKind::ParentFolder)
+        };
+        // An empty or unread folder keeps its own notice.
+        if !has_entries(self.store.upcast_ref()) {
+            return;
+        }
+        if has_entries(self.shown.upcast_ref()) {
+            self.notice.set_visible(false);
+        } else if !self.notice.get_visible() {
+            self.tell(&self.no_match_text);
+        }
+    }
+
+    fn tell(&self, text: &str) {
+        self.notice.set_label(text);
+        self.notice.set_visible(true);
+        announce_from_window(
+            &self.notice,
+            text,
+            gtk::AccessibleAnnouncementPriority::Medium,
+        );
+    }
 }
 
 /// Blocking directory walk run off the main thread: returns
@@ -634,6 +618,8 @@ mod tests {
                 add_current_label: String::new(),
                 add_selected_label: String::new(),
                 filter_placeholder: String::new(),
+                empty_folder_text: "Nothing in {folder}".to_owned(),
+                no_match_text: "Nothing matches".to_owned(),
             })
             .detach();
         let window = gtk::Window::builder()
@@ -660,6 +646,18 @@ mod tests {
         let shown = settled_labels(browser.widget());
         assert!(shown.contains(&i18n("Parent folder")), "{shown:?}");
         assert!(!shown.contains(&"Discos".to_owned()), "{shown:?}");
+        assert!(shown.contains(&"Nothing matches".to_owned()), "{shown:?}");
+
+        filter.set_text("disc");
+        let shown = settled_labels(browser.widget());
+        assert!(!shown.contains(&"Nothing matches".to_owned()), "{shown:?}");
+
+        let list = big_gtk_kit::widget_tree::descendants(browser.widget())
+            .find_map(|widget| widget.downcast::<gtk::ListView>().ok())
+            .unwrap();
+        list.emit_by_name::<()>("activate", &[&1_u32]);
+        let shown = settled_labels(browser.widget());
+        assert!(shown.contains(&"Nothing in Discos".to_owned()), "{shown:?}");
         window.destroy();
     }
 }

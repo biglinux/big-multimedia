@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 12:03-0300\n"
+"POT-Creation-Date: 2026-12-28 14:22-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1632,6 +1632,17 @@ msgid "Filter files…"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#, rust-format
+msgid "No songs in “{folder}”"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Songs Match"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Files"
@@ -1750,11 +1761,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 #, rust-format
 msgid "“{folder}” could not be read in full. Check its permissions."
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
-#, rust-format
-msgid "No songs in “{folder}”"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
@@ -2381,10 +2387,6 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Press Retry to try again. Your music files are not affected."
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "No Songs Match"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
@@ -8238,6 +8240,8 @@ msgid "Scanning…"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
+#: crates/ui/media/big-player-ui/src/browser_node.rs
+#: crates/ui/media/big-player-ui/src/file_browser.rs
 msgid "Parent folder"
 msgstr ""
 
