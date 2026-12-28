@@ -40,7 +40,7 @@ pub use job::{
 pub use media::{AudioTrack, Cut, audio_tracks, between, parse_segments};
 pub use news::{News, Pace, Progress};
 pub use pauses::{Speech, can_find_speech, find_speech};
-pub use peaks::{Peaks, peaks, peaks_within};
+pub use peaks::{Peaks, peaks};
 pub use process::Cancel;
 pub use video::{
     About, Brightness, CardMaker, Clip, ConvertedVideo, Cover, Crop, EncodedBy, Encoder, Estimate,

@@ -334,7 +334,7 @@ impl Editor {
         }
         self.is_ended = true;
         if let Some(mpv) = self.mpv() {
-            self.marking.pause(Some(&mpv));
+            mpv.pause();
         }
         self.show_paused();
     }

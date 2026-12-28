@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 15:48-0300\n"
+"POT-Creation-Date: 2026-12-28 17:50-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -45,7 +45,8 @@ msgstr "播放 / 暫停"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "編輯片段"
 
@@ -296,6 +297,7 @@ msgid "Preview only the marked segments."
 msgstr "僅試聽已標記的片段。"
 
 #: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
 msgstr "設定每個片段的精確時間。鍵盤快捷鍵：Ctrl+E。"
 
@@ -449,96 +451,6 @@ msgstr "詳細資訊：{status}"
 msgid "Delete Permanently"
 msgstr "永久刪除"
 
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid ""
-"Set when each segment starts and ends. Changes are applied only when you "
-"press Apply."
-msgstr "設定每個片段的開始與結束時間。按下「套用」後變更才會生效。"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "位置"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Seek"
-msgstr "跳轉"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Add Segment"
-msgstr "加入片段"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Delete All"
-msgstr "全部刪除"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-converter/src/originals.rs
-#: crates/big-video-converter/src/pages/mod.rs
-#: crates/big-video-converter/src/pages/presets.rs
-#: crates/big-video-converter/src/shut_down.rs
-#: crates/big-video-converter/src/to_drive.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-converter-ui/src/pause_card.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "取消"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Apply"
-msgstr "套用"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "開始"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "結束"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Move segment up"
-msgstr "上移片段"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Move segment down"
-msgstr "下移片段"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Remove segment"
-msgstr "移除片段"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Segment {number}"
-msgstr "片段 {number}"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#, rust-format
-msgid "Segment {number} must end after it starts."
-msgstr "片段 {number} 的結束時間必須晚於開始時間。"
-
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
 msgstr "允許轉換為 24 位元 PCM"
@@ -681,10 +593,12 @@ msgid "On"
 msgstr "開"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Keep them"
 msgstr "保留"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Remove them"
 msgstr "移除"
 
@@ -797,6 +711,7 @@ msgid ""
 msgstr "找出句子之間的靜音，並在儲存的檔案中略去。"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Marked Segments"
 msgstr "已標記的片段"
 
@@ -853,43 +768,6 @@ msgstr "最佳"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Fair"
 msgstr "普通"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Waveform"
-msgstr "波形"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid ""
-"On the upper half, click where a segment starts and where it ends, or drag "
-"across it; drag its edges or body to adjust it. Click the lower half to move "
-"the playback position. Edit Segments provides numeric and keyboard controls."
-msgstr ""
-"在上半部，點擊片段的開始處與結束處，或直接拖曳選取整段；拖曳片段的邊緣或中間"
-"可以調整。點擊下半部可移動播放位置。「編輯片段」提供數值與鍵盤操作。"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Waveform could not be generated"
-msgstr "無法產生波形"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Numeric segment editing is still available."
-msgstr "仍可透過數值編輯片段。"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Generating waveform…"
-msgstr "正在產生波形…"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click where the segment ends · Esc cancels"
-msgstr "點擊片段的結束處 · 按 Esc 取消"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click to move the position"
-msgstr "點擊以移動位置"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click where a segment starts"
-msgstr "點擊片段的開始處"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
@@ -951,6 +829,33 @@ msgstr "停止並結束"
 #: crates/big-video-converter/src/window.rs
 msgid "Keep Converting"
 msgstr "繼續轉換"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-converter/src/originals.rs
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/pages/presets.rs
+#: crates/big-video-converter/src/shut_down.rs
+#: crates/big-video-converter/src/to_drive.rs
+#: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "取消"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
@@ -3499,7 +3404,6 @@ msgstr[0] "其他 {count} 部影片會套用相同設定，聲音和字幕則維
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Done"
 msgstr "完成"
 
@@ -5998,10 +5902,12 @@ msgid "The music “{file}” cannot be read. Choose another, or remove it."
 msgstr "無法讀取音樂「{file}」。請選擇其他音樂，或將其移除。"
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 msgid "Zoom Out"
 msgstr "縮小"
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 msgid "Zoom In"
 msgstr "放大"
 
@@ -8004,6 +7910,11 @@ msgid "Border"
 msgstr "邊框"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Position"
+msgstr "位置"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "隨視窗縮放"
 
@@ -8567,24 +8478,10 @@ msgctxt "decimal separator"
 msgid "."
 msgstr "."
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
-#, rust-format
-msgid "Start of segment {number}"
-msgstr "片段 {number} 的起點"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
-#, rust-format
-msgid "End of segment {number}"
-msgstr "片段 {number} 的終點"
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
 msgstr "正在儲存… {percent}%"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
-msgid "The whole video"
-msgstr "整部影片"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
@@ -8802,10 +8699,6 @@ msgid "New video ready: {name}"
 msgstr "新影片已就緒：{name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr "拖曳放大的畫面，直到剪輯點落在彩色線上"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
 msgstr "正在從 {time} 開始標記"
@@ -8870,24 +8763,6 @@ msgstr[0] "標記的 {count} 個片段以外的所有內容"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Play segment {number}"
-msgstr "播放片段 {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Unmark segment {number}"
-msgstr "取消標記片段 {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Play From Here"
-msgstr "從這裡播放"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Play Up to Here"
-msgstr "播放到這裡"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
 msgid "{time} of {length}"
 msgstr "{time}/{length}"
 
@@ -8901,18 +8776,6 @@ msgid "No more joints ahead"
 msgstr "後面沒有接合點了"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked segment"
-msgstr "標記的片段"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Stays"
-msgstr "保留"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Leaves"
-msgstr "移除"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
 msgstr "觀看結果"
 
@@ -8923,46 +8786,6 @@ msgstr "後退一幀"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
 msgstr "前進一幀"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Give Up"
-msgstr "放棄"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Adjust Ends"
-msgstr "調整兩端"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Which end of the segment to adjust"
-msgstr "要調整片段的哪一端"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Time of this end"
-msgstr "這一端的時間"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "−1 s"
-msgstr "−1 秒"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Second Back"
-msgstr "後退一秒"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "−1 frame"
-msgstr "−1 幀"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "+1 frame"
-msgstr "+1 幀"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "+1 s"
-msgstr "+1 秒"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Second Ahead"
-msgstr "前進一秒"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
@@ -9529,6 +9352,7 @@ msgid ""
 msgstr "來源檔案在轉換過程中有所變更。未儲存最終輸出檔案；請重新加入檔案。"
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/ui/media/big-converter-ui/src/levels.rs
 msgid "This file has no supported audio track."
 msgstr "此檔案沒有支援的音軌。"
 
@@ -10654,9 +10478,101 @@ msgstr "無法將檔案移至垃圾桶"
 msgid "OK"
 msgstr "確定"
 
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid ""
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
+msgstr "設定每個片段的開始與結束時間。按下「套用」後變更才會生效。"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Seek"
+msgstr "跳轉"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Add Segment"
+msgstr "加入片段"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Delete All"
+msgstr "全部刪除"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Apply"
+msgstr "套用"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "開始"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "結束"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Move segment up"
+msgstr "上移片段"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Move segment down"
+msgstr "下移片段"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Remove segment"
+msgstr "移除片段"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number}"
+msgstr "片段 {number}"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number} must end after it starts."
+msgstr "片段 {number} 的結束時間必須晚於開始時間。"
+
 #: crates/ui/media/big-converter-ui/src/shortcuts.rs
 msgid "Move the Selected Row"
 msgstr "移動所選列"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Waveform"
+msgstr "波形"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid ""
+"On the upper half, click where a segment starts and where it ends, or drag "
+"across it; drag its edges or body to adjust it. Click the lower half to move "
+"the playback position. Edit Segments provides numeric and keyboard controls."
+msgstr ""
+"在上半部，點擊片段的開始處與結束處，或直接拖曳選取整段；拖曳片段的邊緣或中間"
+"可以調整。點擊下半部可移動播放位置。「編輯片段」提供數值與鍵盤操作。"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Waveform could not be generated"
+msgstr "無法產生波形"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Numeric segment editing is still available."
+msgstr "仍可透過數值編輯片段。"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Generating waveform…"
+msgstr "正在產生波形…"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click where the segment ends · Esc cancels"
+msgstr "點擊片段的結束處 · 按 Esc 取消"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click to move the position"
+msgstr "點擊以移動位置"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click where a segment starts"
+msgstr "點擊片段的開始處"
 
 #: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Very sensitive"
@@ -11678,6 +11594,73 @@ msgid ""
 msgstr ""
 "首個 Rust 版本，包含 libadwaita 介面、mpv 後端、硬體解碼，以及與 BigLinux 桌"
 "面的整合。"
+
+#, rust-format
+#~ msgid "Start of segment {number}"
+#~ msgstr "片段 {number} 的起點"
+
+#, rust-format
+#~ msgid "End of segment {number}"
+#~ msgstr "片段 {number} 的終點"
+
+#~ msgid "The whole video"
+#~ msgstr "整部影片"
+
+#~ msgid "Drag the enlarged pictures until the cut falls on the colored line"
+#~ msgstr "拖曳放大的畫面，直到剪輯點落在彩色線上"
+
+#, rust-format
+#~ msgid "Play segment {number}"
+#~ msgstr "播放片段 {number}"
+
+#, rust-format
+#~ msgid "Unmark segment {number}"
+#~ msgstr "取消標記片段 {number}"
+
+#~ msgid "Play From Here"
+#~ msgstr "從這裡播放"
+
+#~ msgid "Play Up to Here"
+#~ msgstr "播放到這裡"
+
+#~ msgid "The marked segment"
+#~ msgstr "標記的片段"
+
+#~ msgid "Stays"
+#~ msgstr "保留"
+
+#~ msgid "Leaves"
+#~ msgstr "移除"
+
+#~ msgid "Give Up"
+#~ msgstr "放棄"
+
+#~ msgid "Adjust Ends"
+#~ msgstr "調整兩端"
+
+#~ msgid "Which end of the segment to adjust"
+#~ msgstr "要調整片段的哪一端"
+
+#~ msgid "Time of this end"
+#~ msgstr "這一端的時間"
+
+#~ msgid "−1 s"
+#~ msgstr "−1 秒"
+
+#~ msgid "One Second Back"
+#~ msgstr "後退一秒"
+
+#~ msgid "−1 frame"
+#~ msgstr "−1 幀"
+
+#~ msgid "+1 frame"
+#~ msgstr "+1 幀"
+
+#~ msgid "+1 s"
+#~ msgstr "+1 秒"
+
+#~ msgid "One Second Ahead"
+#~ msgstr "前進一秒"
 
 #, rust-format
 #~ msgid "Drag files here or use {button}."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 15:48-0300\n"
+"POT-Creation-Date: 2026-12-28 17:50-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -44,7 +44,8 @@ msgstr "Afspelen / Pauzeren"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "Fragmenten bewerken"
 
@@ -302,6 +303,7 @@ msgid "Preview only the marked segments."
 msgstr "Beluister alleen de gemarkeerde fragmenten."
 
 #: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
 msgstr "Stel de exacte tijden van elk fragment in. Sneltoets: Ctrl+E."
 
@@ -457,98 +459,6 @@ msgstr "Details: {status}"
 msgid "Delete Permanently"
 msgstr "Definitief verwijderen"
 
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid ""
-"Set when each segment starts and ends. Changes are applied only when you "
-"press Apply."
-msgstr ""
-"Stel in wanneer elk fragment begint en eindigt. Wijzigingen worden pas "
-"toegepast als je op Toepassen drukt."
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "Positie"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Seek"
-msgstr "Ga naar"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Add Segment"
-msgstr "Fragment toevoegen"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Delete All"
-msgstr "Alles verwijderen"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-converter/src/originals.rs
-#: crates/big-video-converter/src/pages/mod.rs
-#: crates/big-video-converter/src/pages/presets.rs
-#: crates/big-video-converter/src/shut_down.rs
-#: crates/big-video-converter/src/to_drive.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-converter-ui/src/pause_card.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Annuleren"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Apply"
-msgstr "Toepassen"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "Begin"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "Einde"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Move segment up"
-msgstr "Fragment omhoog verplaatsen"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Move segment down"
-msgstr "Fragment omlaag verplaatsen"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Remove segment"
-msgstr "Fragment verwijderen"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Segment {number}"
-msgstr "Fragment {number}"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#, rust-format
-msgid "Segment {number} must end after it starts."
-msgstr "Fragment {number} moet later eindigen dan het begint."
-
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
 msgstr "Conversie naar 24-bits PCM toestaan"
@@ -695,10 +605,12 @@ msgid "On"
 msgstr "Aan"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Keep them"
 msgstr "Behouden"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Remove them"
 msgstr "Verwijderen"
 
@@ -815,6 +727,7 @@ msgstr ""
 "Zoekt de stiltes tussen zinnen en laat ze weg uit het opgeslagen bestand."
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Marked Segments"
 msgstr "Gemarkeerde fragmenten"
 
@@ -879,45 +792,6 @@ msgstr "Beste"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Fair"
 msgstr "Redelijk"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Waveform"
-msgstr "Golfvorm"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid ""
-"On the upper half, click where a segment starts and where it ends, or drag "
-"across it; drag its edges or body to adjust it. Click the lower half to move "
-"the playback position. Edit Segments provides numeric and keyboard controls."
-msgstr ""
-"Klik in de bovenste helft waar een fragment begint en waar het eindigt, of "
-"sleep eroverheen; sleep aan de randen of het midden om het aan te passen. "
-"Klik in de onderste helft om de afspeelpositie te verplaatsen. Via "
-"Fragmenten bewerken kun je tijden invoeren en het toetsenbord gebruiken."
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Waveform could not be generated"
-msgstr "Golfvorm kon niet worden aangemaakt"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Numeric segment editing is still available."
-msgstr "Numerieke bewerking van fragmenten is nog steeds beschikbaar."
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Generating waveform…"
-msgstr "Golfvorm maken…"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click where the segment ends · Esc cancels"
-msgstr "Klik waar het fragment eindigt · Esc annuleert"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click to move the position"
-msgstr "Klik om de positie te verplaatsen"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click where a segment starts"
-msgstr "Klik waar een fragment begint"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
@@ -986,6 +860,33 @@ msgstr "Stoppen en afsluiten"
 #: crates/big-video-converter/src/window.rs
 msgid "Keep Converting"
 msgstr "Blijven converteren"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-converter/src/originals.rs
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/pages/presets.rs
+#: crates/big-video-converter/src/shut_down.rs
+#: crates/big-video-converter/src/to_drive.rs
+#: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Annuleren"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
@@ -3669,7 +3570,6 @@ msgstr[1] ""
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Done"
 msgstr "Gereed"
 
@@ -6262,10 +6162,12 @@ msgstr ""
 "deze."
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 msgid "Zoom Out"
 msgstr "Uitzoomen"
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 msgid "Zoom In"
 msgstr "Inzoomen"
 
@@ -8337,6 +8239,11 @@ msgid "Border"
 msgstr "Rand"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Position"
+msgstr "Positie"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "Meegroeien met het venster"
 
@@ -8910,24 +8817,10 @@ msgctxt "decimal separator"
 msgid "."
 msgstr ","
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
-#, rust-format
-msgid "Start of segment {number}"
-msgstr "Begin van fragment {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
-#, rust-format
-msgid "End of segment {number}"
-msgstr "Einde van fragment {number}"
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
 msgstr "Opslaan… {percent}%"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
-msgid "The whole video"
-msgstr "De hele video"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
@@ -9153,10 +9046,6 @@ msgid "New video ready: {name}"
 msgstr "Nieuwe video klaar: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr "Sleep de vergrote beelden tot het knippunt op de gekleurde lijn valt"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
 msgstr "Markeren vanaf {time}"
@@ -9223,24 +9112,6 @@ msgstr[1] "Alles behalve de {count} fragmenten"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Play segment {number}"
-msgstr "Fragment {number} afspelen"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Unmark segment {number}"
-msgstr "Markering van fragment {number} opheffen"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Play From Here"
-msgstr "Vanaf hier afspelen"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Play Up to Here"
-msgstr "Tot hier afspelen"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
 msgid "{time} of {length}"
 msgstr "{time} van {length}"
 
@@ -9254,18 +9125,6 @@ msgid "No more joints ahead"
 msgstr "Geen lassen meer verderop"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked segment"
-msgstr "Het gemarkeerde fragment"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Stays"
-msgstr "Blijft"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Leaves"
-msgstr "Gaat weg"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
 msgstr "Resultaat bekijken"
 
@@ -9276,46 +9135,6 @@ msgstr "Eén beeld terug"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
 msgstr "Eén beeld vooruit"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Give Up"
-msgstr "Verwerpen"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Adjust Ends"
-msgstr "Uiteinden aanpassen"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Which end of the segment to adjust"
-msgstr "Aan te passen uiteinde van het fragment"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Time of this end"
-msgstr "Tijd van dit uiteinde"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "−1 s"
-msgstr "−1 s"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Second Back"
-msgstr "Eén seconde terug"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "−1 frame"
-msgstr "−1 beeld"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "+1 frame"
-msgstr "+1 beeld"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "+1 s"
-msgstr "+1 s"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Second Ahead"
-msgstr "Eén seconde vooruit"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
@@ -9960,6 +9779,7 @@ msgstr ""
 "opgeslagen; voeg het bestand opnieuw toe."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/ui/media/big-converter-ui/src/levels.rs
 msgid "This file has no supported audio track."
 msgstr "Dit bestand bevat geen ondersteund audiospoor."
 
@@ -11180,9 +11000,105 @@ msgstr "Het bestand kon niet naar de prullenbak worden verplaatst"
 msgid "OK"
 msgstr "OK"
 
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid ""
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
+msgstr ""
+"Stel in wanneer elk fragment begint en eindigt. Wijzigingen worden pas "
+"toegepast als je op Toepassen drukt."
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Seek"
+msgstr "Ga naar"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Add Segment"
+msgstr "Fragment toevoegen"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Delete All"
+msgstr "Alles verwijderen"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Apply"
+msgstr "Toepassen"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "Begin"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "Einde"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Move segment up"
+msgstr "Fragment omhoog verplaatsen"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Move segment down"
+msgstr "Fragment omlaag verplaatsen"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Remove segment"
+msgstr "Fragment verwijderen"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number}"
+msgstr "Fragment {number}"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number} must end after it starts."
+msgstr "Fragment {number} moet later eindigen dan het begint."
+
 #: crates/ui/media/big-converter-ui/src/shortcuts.rs
 msgid "Move the Selected Row"
 msgstr "Geselecteerde rij verplaatsen"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Waveform"
+msgstr "Golfvorm"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid ""
+"On the upper half, click where a segment starts and where it ends, or drag "
+"across it; drag its edges or body to adjust it. Click the lower half to move "
+"the playback position. Edit Segments provides numeric and keyboard controls."
+msgstr ""
+"Klik in de bovenste helft waar een fragment begint en waar het eindigt, of "
+"sleep eroverheen; sleep aan de randen of het midden om het aan te passen. "
+"Klik in de onderste helft om de afspeelpositie te verplaatsen. Via "
+"Fragmenten bewerken kun je tijden invoeren en het toetsenbord gebruiken."
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Waveform could not be generated"
+msgstr "Golfvorm kon niet worden aangemaakt"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Numeric segment editing is still available."
+msgstr "Numerieke bewerking van fragmenten is nog steeds beschikbaar."
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Generating waveform…"
+msgstr "Golfvorm maken…"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click where the segment ends · Esc cancels"
+msgstr "Klik waar het fragment eindigt · Esc annuleert"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click to move the position"
+msgstr "Klik om de positie te verplaatsen"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click where a segment starts"
+msgstr "Klik waar een fragment begint"
 
 #: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Very sensitive"
@@ -12246,6 +12162,74 @@ msgid ""
 msgstr ""
 "Eerste Rust-uitgave met libadwaita-interface, mpv-backend, "
 "hardwaredecodering en integratie met het BigLinux-bureaublad."
+
+#, rust-format
+#~ msgid "Start of segment {number}"
+#~ msgstr "Begin van fragment {number}"
+
+#, rust-format
+#~ msgid "End of segment {number}"
+#~ msgstr "Einde van fragment {number}"
+
+#~ msgid "The whole video"
+#~ msgstr "De hele video"
+
+#~ msgid "Drag the enlarged pictures until the cut falls on the colored line"
+#~ msgstr ""
+#~ "Sleep de vergrote beelden tot het knippunt op de gekleurde lijn valt"
+
+#, rust-format
+#~ msgid "Play segment {number}"
+#~ msgstr "Fragment {number} afspelen"
+
+#, rust-format
+#~ msgid "Unmark segment {number}"
+#~ msgstr "Markering van fragment {number} opheffen"
+
+#~ msgid "Play From Here"
+#~ msgstr "Vanaf hier afspelen"
+
+#~ msgid "Play Up to Here"
+#~ msgstr "Tot hier afspelen"
+
+#~ msgid "The marked segment"
+#~ msgstr "Het gemarkeerde fragment"
+
+#~ msgid "Stays"
+#~ msgstr "Blijft"
+
+#~ msgid "Leaves"
+#~ msgstr "Gaat weg"
+
+#~ msgid "Give Up"
+#~ msgstr "Verwerpen"
+
+#~ msgid "Adjust Ends"
+#~ msgstr "Uiteinden aanpassen"
+
+#~ msgid "Which end of the segment to adjust"
+#~ msgstr "Aan te passen uiteinde van het fragment"
+
+#~ msgid "Time of this end"
+#~ msgstr "Tijd van dit uiteinde"
+
+#~ msgid "−1 s"
+#~ msgstr "−1 s"
+
+#~ msgid "One Second Back"
+#~ msgstr "Eén seconde terug"
+
+#~ msgid "−1 frame"
+#~ msgstr "−1 beeld"
+
+#~ msgid "+1 frame"
+#~ msgstr "+1 beeld"
+
+#~ msgid "+1 s"
+#~ msgstr "+1 s"
+
+#~ msgid "One Second Ahead"
+#~ msgstr "Eén seconde vooruit"
 
 #~ msgid "End of the segment to adjust"
 #~ msgstr "Aan te passen uiteinde van het fragment"

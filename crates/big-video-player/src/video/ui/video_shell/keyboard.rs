@@ -204,6 +204,9 @@ pub(in crate::video::ui) fn cutting_action(
     if undoes && modifiers == ModifierType::CONTROL_MASK | ModifierType::SHIFT_MASK {
         return Some(CutAction::Redo);
     }
+    if matches!(key, Key::e | Key::E) && modifiers == ModifierType::CONTROL_MASK {
+        return Some(CutAction::EditParts);
+    }
     if !(modifiers - ModifierType::SHIFT_MASK).is_empty() {
         return None;
     }

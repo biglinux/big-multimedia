@@ -20,7 +20,6 @@ pub(in crate::video::ui) struct TimeEntry {
     pub(in crate::video::ui) entry: gtk::Entry,
     /// The time as last written, rounded: any other text was typed.
     shown: Rc<RefCell<String>>,
-    typed: Rc<dyn Fn(f64)>,
 }
 
 impl TimeEntry {
@@ -41,10 +40,10 @@ impl TimeEntry {
         let field = Self {
             entry,
             shown: Rc::default(),
-            typed: Rc::new(typed),
         };
         let commit = {
-            let (shown, typed) = (Rc::clone(&field.shown), Rc::clone(&field.typed));
+            let shown = Rc::clone(&field.shown);
+            let typed = Rc::new(typed);
             move |entry: &gtk::Entry| commit(entry, &shown, &*typed)
         };
         field.entry.connect_activate(commit.clone());
@@ -90,12 +89,6 @@ impl TimeEntry {
     /// The seconds in the field, shown or typed.
     pub(in crate::video::ui) fn second(&self) -> Option<f64> {
         parse_playback_time(&self.entry.text())
-    }
-
-    /// Take what is typed. A click on a button leaves the focus, and so a time
-    /// just typed, in the field.
-    pub(in crate::video::ui) fn commit(&self) {
-        commit(&self.entry, &self.shown, &*self.typed);
     }
 }
 

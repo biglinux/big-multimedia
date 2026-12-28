@@ -26,19 +26,16 @@ use big_media_components::seek_bar;
 
 use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata};
-use crate::player::thumbnail::{ThumbnailGenerator, ThumbnailResult};
 use crate::settings::Settings;
 pub(crate) mod named_buttons;
-mod seek_preview;
+pub(in crate::video::ui) mod seek_preview;
 mod signals;
 mod tracks;
 
 mod zones;
 
 use named_buttons::{ButtonFace, ButtonRow};
-use seek_preview::{
-    build_seek_preview, wire_neighbor_preview, wire_seek_hover, wire_thumb_consumer,
-};
+use seek_preview::{SeekPreview, wire_neighbor_preview, wire_seek_hover};
 use signals::wire_signals;
 use zones::{CenterBoxWidgets, StartBoxWidgets, build_center_box, build_end_box, build_start_box};
 
@@ -185,18 +182,13 @@ pub struct VideoControlsBar {
     /// Path of the loaded local file, for the hover preview; `None` for a
     /// stream, whose ffmpeg seek is too slow to thumbnail.
     current_file: Rc<RefCell<Option<String>>>,
-    /// Hover-preview thumbnail generator (ffmpeg-backed, on a worker thread).
-    /// Kept alive for the bar's lifetime; dropping it stops the worker.
-    thumb_gen: Rc<ThumbnailGenerator>,
-    preview_popover: gtk::Popover,
+    preview: Rc<SeekPreview>,
 }
 
 impl Drop for VideoControlsBar {
     fn drop(&mut self) {
         // GtkStack disposes pages before Widget::destroy; the preview is not a page.
-        if self.preview_popover.parent().is_some() {
-            self.preview_popover.unparent();
-        }
+        self.preview.detach();
     }
 }
 
@@ -225,11 +217,6 @@ impl Component for VideoControlsBar {
         let duration_secs = Rc::new(Cell::new(0.0_f64));
         let chapters: Rc<RefCell<Vec<(f64, String)>>> = Rc::new(RefCell::new(Vec::new()));
         let current_file: Rc<RefCell<Option<String>>> = Rc::default();
-
-        // Hover-preview thumbnail worker (ffmpeg-backed). Results stream back on
-        // an async channel and paint the preview image while it is visible.
-        let (thumb_tx, thumb_rx) = async_channel::bounded::<ThumbnailResult>(1);
-        let thumb_gen = Rc::new(ThumbnailGenerator::new(thumb_tx));
 
         // Seek row: position, scale, duration.
         let seek_row = gtk::Box::builder()
@@ -287,20 +274,15 @@ impl Component for VideoControlsBar {
         root.append(&seek_row);
 
         // Hover preview: thumbnail frame, time and chapter at the cursor.
-        let (preview_popover, preview_thumb, preview_label) =
-            build_seek_preview(seek_bar.upcast_ref());
+        let preview = Rc::new(SeekPreview::new(seek_bar.upcast_ref()));
         wire_seek_hover(
             seek_bar.upcast_ref(),
-            &preview_popover,
-            &preview_thumb,
-            &preview_label,
+            &preview,
             &duration_secs,
             &chapters,
             &current_file,
-            &thumb_gen,
             &init.settings,
         );
-        wire_thumb_consumer(thumb_rx, &preview_thumb, &thumb_gen);
 
         let StartBoxWidgets {
             start_box,
@@ -411,8 +393,7 @@ impl Component for VideoControlsBar {
             duration_secs,
             chapters,
             current_file,
-            thumb_gen,
-            preview_popover,
+            preview,
         };
         model.seek_row.set_visible(false);
 
@@ -476,8 +457,7 @@ impl Component for VideoControlsBar {
                 self.render_chapter_marks();
             }
             VideoControlsBarInput::SetCurrentFile(path) => {
-                self.thumb_gen.invalidate();
-                self.preview_popover.popdown();
+                self.preview.forget();
                 self.current_file.replace(path);
             }
             VideoControlsBarInput::SetVolume(volume) => {

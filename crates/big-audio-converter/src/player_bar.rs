@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_audio_effects::noise_reduction::{NoiseModel, any_model_available};
+use big_converter_ui::waveform::{Asked, Waveform};
 use big_gtk_kit::tooltip::{icon_button, name_control};
 use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, percent_text, scroll_moves,
@@ -24,7 +25,6 @@ use big_relm4_components::input::scale_popover::{
 use gtk::glib;
 
 use crate::choices::Choices;
-use crate::waveform::{Asked, Waveform};
 
 /// The least height of the waveform, in pixels.
 pub const LEAST_WAVEFORM: i32 = 80;

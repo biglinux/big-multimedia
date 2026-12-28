@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 15:48-0300\n"
+"POT-Creation-Date: 2026-12-28 17:50-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -44,7 +44,8 @@ msgstr "Αναπαραγωγή / Παύση"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "Επεξεργασία τμημάτων"
 
@@ -303,6 +304,7 @@ msgid "Preview only the marked segments."
 msgstr "Ακούστε μόνο τα επισημασμένα τμήματα."
 
 #: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
 msgstr ""
 "Ορισμός των ακριβών χρόνων κάθε τμήματος. Συντόμευση πληκτρολογίου: Ctrl+E."
@@ -459,98 +461,6 @@ msgstr "Λεπτομέρειες: {status}"
 msgid "Delete Permanently"
 msgstr "Οριστική διαγραφή"
 
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid ""
-"Set when each segment starts and ends. Changes are applied only when you "
-"press Apply."
-msgstr ""
-"Ορίστε πότε αρχίζει και πότε τελειώνει κάθε τμήμα. Οι αλλαγές εφαρμόζονται "
-"μόνο όταν πατήσετε «Εφαρμογή»."
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "Θέση"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Seek"
-msgstr "Μετάβαση"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Add Segment"
-msgstr "Προσθήκη τμήματος"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Delete All"
-msgstr "Διαγραφή όλων"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-converter/src/originals.rs
-#: crates/big-video-converter/src/pages/mod.rs
-#: crates/big-video-converter/src/pages/presets.rs
-#: crates/big-video-converter/src/shut_down.rs
-#: crates/big-video-converter/src/to_drive.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-converter-ui/src/pause_card.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Ακύρωση"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Apply"
-msgstr "Εφαρμογή"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "Αρχή"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "Τέλος"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Move segment up"
-msgstr "Μετακίνηση τμήματος προς τα πάνω"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Move segment down"
-msgstr "Μετακίνηση τμήματος προς τα κάτω"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Remove segment"
-msgstr "Αφαίρεση τμήματος"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Segment {number}"
-msgstr "Τμήμα {number}"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#, rust-format
-msgid "Segment {number} must end after it starts."
-msgstr "Το τμήμα {number} πρέπει να τελειώνει αφού αρχίσει."
-
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
 msgstr "Να επιτρέπεται η μετατροπή σε PCM 24 bit"
@@ -697,10 +607,12 @@ msgid "On"
 msgstr "Ενεργό"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Keep them"
 msgstr "Διατήρηση"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Remove them"
 msgstr "Αφαίρεση"
 
@@ -820,6 +732,7 @@ msgstr ""
 "αποθηκευμένο αρχείο."
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Marked Segments"
 msgstr "Επισημασμένα τμήματα"
 
@@ -882,46 +795,6 @@ msgstr "Βέλτιστη"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Fair"
 msgstr "Ικανοποιητική"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Waveform"
-msgstr "Κυματομορφή"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid ""
-"On the upper half, click where a segment starts and where it ends, or drag "
-"across it; drag its edges or body to adjust it. Click the lower half to move "
-"the playback position. Edit Segments provides numeric and keyboard controls."
-msgstr ""
-"Στο πάνω μισό, κάντε κλικ εκεί όπου αρχίζει και εκεί όπου τελειώνει ένα "
-"τμήμα ή σύρετε από πάνω του· σύρετε τις άκρες ή τη μέση του για να το "
-"προσαρμόσετε. Κάντε κλικ στο κάτω μισό για να μετακινήσετε τη θέση "
-"αναπαραγωγής. Η «Επεξεργασία τμημάτων» προσφέρει χειρισμό με αριθμούς και "
-"πληκτρολόγιο."
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Waveform could not be generated"
-msgstr "Δεν ήταν δυνατή η δημιουργία κυματομορφής"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Numeric segment editing is still available."
-msgstr "Η αριθμητική επεξεργασία τμημάτων παραμένει διαθέσιμη."
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Generating waveform…"
-msgstr "Δημιουργία κυματομορφής…"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click where the segment ends · Esc cancels"
-msgstr "Κάντε κλικ εκεί όπου τελειώνει το τμήμα · Το Esc ακυρώνει"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click to move the position"
-msgstr "Κάντε κλικ για να μετακινήσετε τη θέση"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click where a segment starts"
-msgstr "Κάντε κλικ εκεί όπου αρχίζει ένα τμήμα"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
@@ -990,6 +863,33 @@ msgstr "Διακοπή και έξοδος"
 #: crates/big-video-converter/src/window.rs
 msgid "Keep Converting"
 msgstr "Συνέχεια μετατροπής"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-converter/src/originals.rs
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/pages/presets.rs
+#: crates/big-video-converter/src/shut_down.rs
+#: crates/big-video-converter/src/to_drive.rs
+#: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Ακύρωση"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
@@ -3688,7 +3588,6 @@ msgstr[1] ""
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Done"
 msgstr "Ολοκληρώθηκε"
 
@@ -6289,10 +6188,12 @@ msgstr ""
 "την."
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 msgid "Zoom Out"
 msgstr "Σμίκρυνση"
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 msgid "Zoom In"
 msgstr "Μεγέθυνση"
 
@@ -8390,6 +8291,11 @@ msgid "Border"
 msgstr "Πλαίσιο"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Position"
+msgstr "Θέση"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "Μεγέθυνση με το παράθυρο"
 
@@ -8969,24 +8875,10 @@ msgctxt "decimal separator"
 msgid "."
 msgstr ","
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
-#, rust-format
-msgid "Start of segment {number}"
-msgstr "Αρχή του τμήματος {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
-#, rust-format
-msgid "End of segment {number}"
-msgstr "Τέλος του τμήματος {number}"
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
 msgstr "Αποθήκευση… {percent}%"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
-msgid "The whole video"
-msgstr "Ολόκληρο το βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
@@ -9212,12 +9104,6 @@ msgid "New video ready: {name}"
 msgstr "Το νέο βίντεο είναι έτοιμο: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr ""
-"Σύρετε τις μεγεθυμένες εικόνες μέχρι η αποκοπή να πέσει πάνω στη χρωματιστή "
-"γραμμή"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
 msgstr "Σήμανση από {time}"
@@ -9285,24 +9171,6 @@ msgstr[1] "Όλα εκτός από τα {count} τμήματα"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Play segment {number}"
-msgstr "Αναπαραγωγή του τμήματος {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Unmark segment {number}"
-msgstr "Κατάργηση επισήμανσης του τμήματος {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Play From Here"
-msgstr "Αναπαραγωγή από εδώ"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Play Up to Here"
-msgstr "Αναπαραγωγή έως εδώ"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
 msgid "{time} of {length}"
 msgstr "{time} από {length}"
 
@@ -9316,18 +9184,6 @@ msgid "No more joints ahead"
 msgstr "Δεν υπάρχουν άλλες ενώσεις πιο μπροστά"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked segment"
-msgstr "Το επισημασμένο τμήμα"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Stays"
-msgstr "Μένει"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Leaves"
-msgstr "Φεύγει"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
 msgstr "Προβολή αποτελέσματος"
 
@@ -9338,46 +9194,6 @@ msgstr "Ένα καρέ πίσω"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
 msgstr "Ένα καρέ μπροστά"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Give Up"
-msgstr "Απόρριψη"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Adjust Ends"
-msgstr "Προσαρμογή άκρων"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Which end of the segment to adjust"
-msgstr "Άκρο του τμήματος για ρύθμιση"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Time of this end"
-msgstr "Χρόνος αυτού του άκρου"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "−1 s"
-msgstr "−1 δ."
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Second Back"
-msgstr "Ένα δευτερόλεπτο πίσω"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "−1 frame"
-msgstr "−1 καρέ"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "+1 frame"
-msgstr "+1 καρέ"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "+1 s"
-msgstr "+1 δ."
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Second Ahead"
-msgstr "Ένα δευτερόλεπτο μπροστά"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
@@ -10037,6 +9853,7 @@ msgstr ""
 "αρχείο εξόδου· προσθέστε το αρχείο ξανά."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/ui/media/big-converter-ui/src/levels.rs
 msgid "This file has no supported audio track."
 msgstr "Αυτό το αρχείο δεν διαθέτει υποστηριζόμενο κομμάτι ήχου."
 
@@ -11268,9 +11085,106 @@ msgstr "Δεν ήταν δυνατή η μετακίνηση του αρχείο
 msgid "OK"
 msgstr "Εντάξει"
 
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid ""
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
+msgstr ""
+"Ορίστε πότε αρχίζει και πότε τελειώνει κάθε τμήμα. Οι αλλαγές εφαρμόζονται "
+"μόνο όταν πατήσετε «Εφαρμογή»."
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Seek"
+msgstr "Μετάβαση"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Add Segment"
+msgstr "Προσθήκη τμήματος"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Delete All"
+msgstr "Διαγραφή όλων"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Apply"
+msgstr "Εφαρμογή"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "Αρχή"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "Τέλος"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Move segment up"
+msgstr "Μετακίνηση τμήματος προς τα πάνω"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Move segment down"
+msgstr "Μετακίνηση τμήματος προς τα κάτω"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Remove segment"
+msgstr "Αφαίρεση τμήματος"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number}"
+msgstr "Τμήμα {number}"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number} must end after it starts."
+msgstr "Το τμήμα {number} πρέπει να τελειώνει αφού αρχίσει."
+
 #: crates/ui/media/big-converter-ui/src/shortcuts.rs
 msgid "Move the Selected Row"
 msgstr "Μετακίνηση της επιλεγμένης γραμμής"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Waveform"
+msgstr "Κυματομορφή"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid ""
+"On the upper half, click where a segment starts and where it ends, or drag "
+"across it; drag its edges or body to adjust it. Click the lower half to move "
+"the playback position. Edit Segments provides numeric and keyboard controls."
+msgstr ""
+"Στο πάνω μισό, κάντε κλικ εκεί όπου αρχίζει και εκεί όπου τελειώνει ένα "
+"τμήμα ή σύρετε από πάνω του· σύρετε τις άκρες ή τη μέση του για να το "
+"προσαρμόσετε. Κάντε κλικ στο κάτω μισό για να μετακινήσετε τη θέση "
+"αναπαραγωγής. Η «Επεξεργασία τμημάτων» προσφέρει χειρισμό με αριθμούς και "
+"πληκτρολόγιο."
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Waveform could not be generated"
+msgstr "Δεν ήταν δυνατή η δημιουργία κυματομορφής"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Numeric segment editing is still available."
+msgstr "Η αριθμητική επεξεργασία τμημάτων παραμένει διαθέσιμη."
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Generating waveform…"
+msgstr "Δημιουργία κυματομορφής…"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click where the segment ends · Esc cancels"
+msgstr "Κάντε κλικ εκεί όπου τελειώνει το τμήμα · Το Esc ακυρώνει"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click to move the position"
+msgstr "Κάντε κλικ για να μετακινήσετε τη θέση"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click where a segment starts"
+msgstr "Κάντε κλικ εκεί όπου αρχίζει ένα τμήμα"
 
 #: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Very sensitive"
@@ -12338,6 +12252,75 @@ msgid ""
 msgstr ""
 "Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποσύστημα mpv, "
 "αποκωδικοποίηση υλικού και ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
+
+#, rust-format
+#~ msgid "Start of segment {number}"
+#~ msgstr "Αρχή του τμήματος {number}"
+
+#, rust-format
+#~ msgid "End of segment {number}"
+#~ msgstr "Τέλος του τμήματος {number}"
+
+#~ msgid "The whole video"
+#~ msgstr "Ολόκληρο το βίντεο"
+
+#~ msgid "Drag the enlarged pictures until the cut falls on the colored line"
+#~ msgstr ""
+#~ "Σύρετε τις μεγεθυμένες εικόνες μέχρι η αποκοπή να πέσει πάνω στη "
+#~ "χρωματιστή γραμμή"
+
+#, rust-format
+#~ msgid "Play segment {number}"
+#~ msgstr "Αναπαραγωγή του τμήματος {number}"
+
+#, rust-format
+#~ msgid "Unmark segment {number}"
+#~ msgstr "Κατάργηση επισήμανσης του τμήματος {number}"
+
+#~ msgid "Play From Here"
+#~ msgstr "Αναπαραγωγή από εδώ"
+
+#~ msgid "Play Up to Here"
+#~ msgstr "Αναπαραγωγή έως εδώ"
+
+#~ msgid "The marked segment"
+#~ msgstr "Το επισημασμένο τμήμα"
+
+#~ msgid "Stays"
+#~ msgstr "Μένει"
+
+#~ msgid "Leaves"
+#~ msgstr "Φεύγει"
+
+#~ msgid "Give Up"
+#~ msgstr "Απόρριψη"
+
+#~ msgid "Adjust Ends"
+#~ msgstr "Προσαρμογή άκρων"
+
+#~ msgid "Which end of the segment to adjust"
+#~ msgstr "Άκρο του τμήματος για ρύθμιση"
+
+#~ msgid "Time of this end"
+#~ msgstr "Χρόνος αυτού του άκρου"
+
+#~ msgid "−1 s"
+#~ msgstr "−1 δ."
+
+#~ msgid "One Second Back"
+#~ msgstr "Ένα δευτερόλεπτο πίσω"
+
+#~ msgid "−1 frame"
+#~ msgstr "−1 καρέ"
+
+#~ msgid "+1 frame"
+#~ msgstr "+1 καρέ"
+
+#~ msgid "+1 s"
+#~ msgstr "+1 δ."
+
+#~ msgid "One Second Ahead"
+#~ msgstr "Ένα δευτερόλεπτο μπροστά"
 
 #, rust-format
 #~ msgid "Drag files here or use {button}."

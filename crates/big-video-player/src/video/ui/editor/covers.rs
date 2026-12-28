@@ -304,7 +304,9 @@ impl Editor {
             }
             CoverAct::Handle(Handled::Grasped(place)) => {
                 // Where it is put is where it is at one moment.
-                self.marking.pause(self.mpv().as_deref());
+                if let Some(mpv) = self.mpv() {
+                    mpv.pause();
+                }
                 self.grasped = Some(place);
                 self.show_covers();
             }

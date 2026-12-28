@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 15:48-0300\n"
+"POT-Creation-Date: 2026-12-28 17:50-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -44,7 +44,8 @@ msgstr "Lejátszás / Szünet"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "Szakaszok szerkesztése"
 
@@ -300,6 +301,7 @@ msgid "Preview only the marked segments."
 msgstr "Csak a megjelölt szakaszok előnézeti lejátszása."
 
 #: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
 msgstr ""
 "Az egyes szakaszok pontos időpontjainak megadása. Gyorsbillentyű: Ctrl+E."
@@ -456,98 +458,6 @@ msgstr "Részletek: {status}"
 msgid "Delete Permanently"
 msgstr "Végleges törlés"
 
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid ""
-"Set when each segment starts and ends. Changes are applied only when you "
-"press Apply."
-msgstr ""
-"Adja meg, hogy az egyes szakaszok mikor kezdődnek és végződnek. A "
-"módosítások csak az Alkalmaz gomb megnyomásakor lépnek érvénybe."
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "Pozíció"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Seek"
-msgstr "Ugrás"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Add Segment"
-msgstr "Szakasz hozzáadása"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Delete All"
-msgstr "Összes törlése"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-converter/src/originals.rs
-#: crates/big-video-converter/src/pages/mod.rs
-#: crates/big-video-converter/src/pages/presets.rs
-#: crates/big-video-converter/src/shut_down.rs
-#: crates/big-video-converter/src/to_drive.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-converter-ui/src/pause_card.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Mégse"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Apply"
-msgstr "Alkalmaz"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "Kezdet"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "Vég"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Move segment up"
-msgstr "Szakasz mozgatása felfelé"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Move segment down"
-msgstr "Szakasz mozgatása lefelé"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Remove segment"
-msgstr "Szakasz eltávolítása"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Segment {number}"
-msgstr "{number}. szakasz"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#, rust-format
-msgid "Segment {number} must end after it starts."
-msgstr "A(z) {number}. szakasznak a kezdete után kell végződnie."
-
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
 msgstr "Átalakítás engedélyezése 24 bites PCM-re"
@@ -694,10 +604,12 @@ msgid "On"
 msgstr "Be"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Keep them"
 msgstr "Megtartás"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Remove them"
 msgstr "Eltávolítás"
 
@@ -814,6 +726,7 @@ msgid ""
 msgstr "Megkeresi a mondatok közötti csendet, és kihagyja a mentett fájlból."
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Marked Segments"
 msgstr "Megjelölt szakaszok"
 
@@ -876,45 +789,6 @@ msgstr "Legjobb"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Fair"
 msgstr "Elfogadható"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Waveform"
-msgstr "Hullámforma"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid ""
-"On the upper half, click where a segment starts and where it ends, or drag "
-"across it; drag its edges or body to adjust it. Click the lower half to move "
-"the playback position. Edit Segments provides numeric and keyboard controls."
-msgstr ""
-"A felső félen kattintson oda, ahol egy szakasz kezdődik, majd oda, ahol "
-"véget ér, vagy húzza végig rajta az egeret; a szélei vagy a közepe húzásával "
-"igazíthat rajta. Az alsó félre kattintva a lejátszási pozíciót helyezheti "
-"át. A Szakaszok szerkesztése számokkal és billentyűzettel is használható."
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Waveform could not be generated"
-msgstr "A hullámforma nem hozható létre"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Numeric segment editing is still available."
-msgstr "A szakaszok számértékekkel történő szerkesztése továbbra is elérhető."
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Generating waveform…"
-msgstr "Hullámforma készítése…"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click where the segment ends · Esc cancels"
-msgstr "Kattintson oda, ahol a szakasz véget ér · Esc: mégse"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click to move the position"
-msgstr "Kattintson a pozíció áthelyezéséhez"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click where a segment starts"
-msgstr "Kattintson oda, ahol egy szakasz kezdődik"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
@@ -984,6 +858,33 @@ msgstr "Leállítás és kilépés"
 #: crates/big-video-converter/src/window.rs
 msgid "Keep Converting"
 msgstr "Átalakítás folytatása"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-converter/src/originals.rs
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/pages/presets.rs
+#: crates/big-video-converter/src/shut_down.rs
+#: crates/big-video-converter/src/to_drive.rs
+#: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Mégse"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
@@ -3673,7 +3574,6 @@ msgstr[1] ""
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Done"
 msgstr "Kész"
 
@@ -6261,10 +6161,12 @@ msgstr ""
 "A zene nem olvasható be: „{file}”. Válasszon másikat, vagy távolítsa el."
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 msgid "Zoom Out"
 msgstr "Távolítás"
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 msgid "Zoom In"
 msgstr "Közelítés"
 
@@ -8335,6 +8237,11 @@ msgid "Border"
 msgstr "Szegély"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Position"
+msgstr "Pozíció"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "Növekedés az ablakkal"
 
@@ -8909,24 +8816,10 @@ msgctxt "decimal separator"
 msgid "."
 msgstr ","
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
-#, rust-format
-msgid "Start of segment {number}"
-msgstr "{number}. szakasz kezdete"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
-#, rust-format
-msgid "End of segment {number}"
-msgstr "{number}. szakasz vége"
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
 msgstr "Mentés… {percent}%"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
-msgid "The whole video"
-msgstr "A teljes videó"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
@@ -9147,10 +9040,6 @@ msgid "New video ready: {name}"
 msgstr "Az új videó elkészült: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr "Húzza a felnagyított képeket, amíg a vágás a színes vonalra nem esik"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
 msgstr "Jelölés ettől: {time}"
@@ -9220,24 +9109,6 @@ msgstr[1] "Minden, kivéve a megjelölt {count} szakaszt"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Play segment {number}"
-msgstr "{number}. szakasz lejátszása"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Unmark segment {number}"
-msgstr "{number}. szakasz jelölésének törlése"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Play From Here"
-msgstr "Lejátszás innen"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Play Up to Here"
-msgstr "Lejátszás eddig"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
 msgid "{time} of {length}"
 msgstr "{time} / {length}"
 
@@ -9251,18 +9122,6 @@ msgid "No more joints ahead"
 msgstr "Nincs több illesztés hátra"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked segment"
-msgstr "A megjelölt szakasz"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Stays"
-msgstr "Marad"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Leaves"
-msgstr "Kikerül"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
 msgstr "Az eredmény megtekintése"
 
@@ -9273,46 +9132,6 @@ msgstr "Egy képkockával vissza"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
 msgstr "Egy képkockával előre"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Give Up"
-msgstr "Elvetés"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Adjust Ends"
-msgstr "Szélek igazítása"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Which end of the segment to adjust"
-msgstr "A szakasz igazítandó vége"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Time of this end"
-msgstr "Ennek a szélnek az időpontja"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "−1 s"
-msgstr "−1 mp"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Second Back"
-msgstr "Egy másodperccel vissza"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "−1 frame"
-msgstr "−1 képkocka"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "+1 frame"
-msgstr "+1 képkocka"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "+1 s"
-msgstr "+1 mp"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Second Ahead"
-msgstr "Egy másodperccel előre"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
@@ -9952,6 +9771,7 @@ msgstr ""
 "fájl; adja hozzá a fájlt újra."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/ui/media/big-converter-ui/src/levels.rs
 msgid "This file has no supported audio track."
 msgstr "A fájlban nincs támogatott hangsáv."
 
@@ -11162,9 +10982,105 @@ msgstr "A fájlt nem sikerült áthelyezni a Kukába"
 msgid "OK"
 msgstr "Rendben"
 
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid ""
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
+msgstr ""
+"Adja meg, hogy az egyes szakaszok mikor kezdődnek és végződnek. A "
+"módosítások csak az Alkalmaz gomb megnyomásakor lépnek érvénybe."
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Seek"
+msgstr "Ugrás"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Add Segment"
+msgstr "Szakasz hozzáadása"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Delete All"
+msgstr "Összes törlése"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Apply"
+msgstr "Alkalmaz"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "Kezdet"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "Vég"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Move segment up"
+msgstr "Szakasz mozgatása felfelé"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Move segment down"
+msgstr "Szakasz mozgatása lefelé"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Remove segment"
+msgstr "Szakasz eltávolítása"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number}"
+msgstr "{number}. szakasz"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number} must end after it starts."
+msgstr "A(z) {number}. szakasznak a kezdete után kell végződnie."
+
 #: crates/ui/media/big-converter-ui/src/shortcuts.rs
 msgid "Move the Selected Row"
 msgstr "Kijelölt sor mozgatása"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Waveform"
+msgstr "Hullámforma"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid ""
+"On the upper half, click where a segment starts and where it ends, or drag "
+"across it; drag its edges or body to adjust it. Click the lower half to move "
+"the playback position. Edit Segments provides numeric and keyboard controls."
+msgstr ""
+"A felső félen kattintson oda, ahol egy szakasz kezdődik, majd oda, ahol "
+"véget ér, vagy húzza végig rajta az egeret; a szélei vagy a közepe húzásával "
+"igazíthat rajta. Az alsó félre kattintva a lejátszási pozíciót helyezheti "
+"át. A Szakaszok szerkesztése számokkal és billentyűzettel is használható."
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Waveform could not be generated"
+msgstr "A hullámforma nem hozható létre"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Numeric segment editing is still available."
+msgstr "A szakaszok számértékekkel történő szerkesztése továbbra is elérhető."
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Generating waveform…"
+msgstr "Hullámforma készítése…"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click where the segment ends · Esc cancels"
+msgstr "Kattintson oda, ahol a szakasz véget ér · Esc: mégse"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click to move the position"
+msgstr "Kattintson a pozíció áthelyezéséhez"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click where a segment starts"
+msgstr "Kattintson oda, ahol egy szakasz kezdődik"
 
 #: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Very sensitive"
@@ -12228,6 +12144,74 @@ msgid ""
 msgstr ""
 "Első Rust-kiadás libadwaita felülettel, mpv háttérrendszerrel, hardveres "
 "dekódolással és BigLinux asztali integrációval."
+
+#, rust-format
+#~ msgid "Start of segment {number}"
+#~ msgstr "{number}. szakasz kezdete"
+
+#, rust-format
+#~ msgid "End of segment {number}"
+#~ msgstr "{number}. szakasz vége"
+
+#~ msgid "The whole video"
+#~ msgstr "A teljes videó"
+
+#~ msgid "Drag the enlarged pictures until the cut falls on the colored line"
+#~ msgstr ""
+#~ "Húzza a felnagyított képeket, amíg a vágás a színes vonalra nem esik"
+
+#, rust-format
+#~ msgid "Play segment {number}"
+#~ msgstr "{number}. szakasz lejátszása"
+
+#, rust-format
+#~ msgid "Unmark segment {number}"
+#~ msgstr "{number}. szakasz jelölésének törlése"
+
+#~ msgid "Play From Here"
+#~ msgstr "Lejátszás innen"
+
+#~ msgid "Play Up to Here"
+#~ msgstr "Lejátszás eddig"
+
+#~ msgid "The marked segment"
+#~ msgstr "A megjelölt szakasz"
+
+#~ msgid "Stays"
+#~ msgstr "Marad"
+
+#~ msgid "Leaves"
+#~ msgstr "Kikerül"
+
+#~ msgid "Give Up"
+#~ msgstr "Elvetés"
+
+#~ msgid "Adjust Ends"
+#~ msgstr "Szélek igazítása"
+
+#~ msgid "Which end of the segment to adjust"
+#~ msgstr "A szakasz igazítandó vége"
+
+#~ msgid "Time of this end"
+#~ msgstr "Ennek a szélnek az időpontja"
+
+#~ msgid "−1 s"
+#~ msgstr "−1 mp"
+
+#~ msgid "One Second Back"
+#~ msgstr "Egy másodperccel vissza"
+
+#~ msgid "−1 frame"
+#~ msgstr "−1 képkocka"
+
+#~ msgid "+1 frame"
+#~ msgstr "+1 képkocka"
+
+#~ msgid "+1 s"
+#~ msgstr "+1 mp"
+
+#~ msgid "One Second Ahead"
+#~ msgstr "Egy másodperccel előre"
 
 #, rust-format
 #~ msgid "Drag files here or use {button}."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 15:48-0300\n"
+"POT-Creation-Date: 2026-12-28 17:50-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -44,7 +44,8 @@ msgstr "Prehrať / Pozastaviť"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "Upraviť úseky"
 
@@ -303,6 +304,7 @@ msgid "Preview only the marked segments."
 msgstr "Prehrá iba označené úseky."
 
 #: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
 msgstr "Nastaví presné časy každého úseku. Klávesová skratka: Ctrl+E."
 
@@ -458,98 +460,6 @@ msgstr "Podrobnosti: {status}"
 msgid "Delete Permanently"
 msgstr "Odstrániť natrvalo"
 
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid ""
-"Set when each segment starts and ends. Changes are applied only when you "
-"press Apply."
-msgstr ""
-"Nastavte, kedy sa každý úsek začína a končí. Zmeny sa prejavia až po "
-"stlačení tlačidla Použiť."
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "Umiestnenie"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Seek"
-msgstr "Prejsť"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Add Segment"
-msgstr "Pridať úsek"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Delete All"
-msgstr "Vymazať všetko"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-converter/src/originals.rs
-#: crates/big-video-converter/src/pages/mod.rs
-#: crates/big-video-converter/src/pages/presets.rs
-#: crates/big-video-converter/src/shut_down.rs
-#: crates/big-video-converter/src/to_drive.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-converter-ui/src/pause_card.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Zrušiť"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Apply"
-msgstr "Použiť"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "Začiatok"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "Koniec"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Move segment up"
-msgstr "Posunúť úsek nahor"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Move segment down"
-msgstr "Posunúť úsek nadol"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-msgid "Remove segment"
-msgstr "Odstrániť úsek"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Segment {number}"
-msgstr "Úsek {number}"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#, rust-format
-msgid "Segment {number} must end after it starts."
-msgstr "Úsek {number} sa musí končiť neskôr, ako sa začína."
-
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
 msgstr "Povoliť konverziu na 24-bitové PCM"
@@ -694,10 +604,12 @@ msgid "On"
 msgstr "Zapnuté"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Keep them"
 msgstr "Ponechať ich"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Remove them"
 msgstr "Odstrániť ich"
 
@@ -812,6 +724,7 @@ msgid ""
 msgstr "Nájde ticho medzi vetami a vynechá ho z uloženého súboru."
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Marked Segments"
 msgstr "Označené úseky"
 
@@ -877,45 +790,6 @@ msgstr "Najvyššia"
 msgid "Fair"
 msgstr "Priemerná"
 
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Waveform"
-msgstr "Zvuková krivka"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid ""
-"On the upper half, click where a segment starts and where it ends, or drag "
-"across it; drag its edges or body to adjust it. Click the lower half to move "
-"the playback position. Edit Segments provides numeric and keyboard controls."
-msgstr ""
-"V hornej polovici kliknite tam, kde sa úsek začína a kde sa končí, alebo "
-"cezeň ťahajte myšou; ťahaním za okraje alebo stred ho upravíte. Kliknutím do "
-"dolnej polovice presuniete pozíciu prehrávania. V okne Upraviť úseky môžete "
-"zadať presné časy a používať klávesnicu."
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Waveform could not be generated"
-msgstr "Zvukovú vlnu sa nepodarilo vytvoriť"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Numeric segment editing is still available."
-msgstr "Číselná úprava úsekov je naďalej dostupná."
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Generating waveform…"
-msgstr "Vytvára sa zvuková krivka…"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click where the segment ends · Esc cancels"
-msgstr "Kliknite tam, kde sa úsek končí · Esc zruší"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click to move the position"
-msgstr "Kliknutím presuniete pozíciu"
-
-#: crates/big-audio-converter/src/waveform.rs
-msgid "Click where a segment starts"
-msgstr "Kliknite tam, kde sa úsek začína"
-
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -979,6 +853,33 @@ msgstr "Zastaviť a ukončiť"
 #: crates/big-video-converter/src/window.rs
 msgid "Keep Converting"
 msgstr "Pokračovať v konverzii"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-converter/src/originals.rs
+#: crates/big-video-converter/src/pages/mod.rs
+#: crates/big-video-converter/src/pages/presets.rs
+#: crates/big-video-converter/src/shut_down.rs
+#: crates/big-video-converter/src/to_drive.rs
+#: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Zrušiť"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
@@ -3691,7 +3592,6 @@ msgstr[2] ""
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Done"
 msgstr "Hotovo"
 
@@ -6283,10 +6183,12 @@ msgid "The music “{file}” cannot be read. Choose another, or remove it."
 msgstr "Hudba „{file}“ sa nedá prečítať. Vyberte inú alebo ju odstráňte."
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 msgid "Zoom Out"
 msgstr "Oddialiť"
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 msgid "Zoom In"
 msgstr "Priblížiť"
 
@@ -8355,6 +8257,11 @@ msgid "Border"
 msgstr "Ohraničenie"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Position"
+msgstr "Umiestnenie"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "Rásť s oknom"
 
@@ -8934,24 +8841,10 @@ msgctxt "decimal separator"
 msgid "."
 msgstr ","
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
-#, rust-format
-msgid "Start of segment {number}"
-msgstr "Začiatok úseku {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
-#, rust-format
-msgid "End of segment {number}"
-msgstr "Koniec úseku {number}"
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
 msgstr "Ukladá sa… {percent} %"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
-msgid "The whole video"
-msgstr "Celé video"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
@@ -9171,10 +9064,6 @@ msgid "New video ready: {name}"
 msgstr "Nové video je hotové: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr "Ťahajte zväčšené obrázky, kým strih nebude na farebnej čiare"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
 msgstr "Označuje sa od {time}"
@@ -9243,24 +9132,6 @@ msgstr[2] "Všetko okrem {count} úsekov"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
-msgid "Play segment {number}"
-msgstr "Prehrať úsek {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Unmark segment {number}"
-msgstr "Zrušiť označenie úseku {number}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Play From Here"
-msgstr "Prehrať odtiaľto"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Play Up to Here"
-msgstr "Prehrať až sem"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
 msgid "{time} of {length}"
 msgstr "{time} z {length}"
 
@@ -9274,18 +9145,6 @@ msgid "No more joints ahead"
 msgstr "Ďalej už nie sú žiadne spoje"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked segment"
-msgstr "Označený úsek"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Stays"
-msgstr "Zostane"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Leaves"
-msgstr "Zmizne"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
 msgstr "Prehrať výsledok"
 
@@ -9296,46 +9155,6 @@ msgstr "O snímok späť"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
 msgstr "O snímok vpred"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Give Up"
-msgstr "Zrušiť"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Adjust Ends"
-msgstr "Upraviť konce"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Which end of the segment to adjust"
-msgstr "Upravovaný okraj úseku"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Time of this end"
-msgstr "Čas tohto konca"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "−1 s"
-msgstr "−1 s"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Second Back"
-msgstr "O sekundu späť"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "−1 frame"
-msgstr "−1 snímok"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "+1 frame"
-msgstr "+1 snímok"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "+1 s"
-msgstr "+1 s"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Second Ahead"
-msgstr "O sekundu vpred"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
@@ -9949,6 +9768,7 @@ msgstr ""
 "pridajte súbor znova."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/ui/media/big-converter-ui/src/levels.rs
 msgid "This file has no supported audio track."
 msgstr "Tento súbor nemá podporovanú zvukovú stopu."
 
@@ -11150,9 +10970,105 @@ msgstr "Súbor sa nepodarilo presunúť do koša"
 msgid "OK"
 msgstr "OK"
 
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid ""
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
+msgstr ""
+"Nastavte, kedy sa každý úsek začína a končí. Zmeny sa prejavia až po "
+"stlačení tlačidla Použiť."
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Seek"
+msgstr "Prejsť"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Add Segment"
+msgstr "Pridať úsek"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Delete All"
+msgstr "Vymazať všetko"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Apply"
+msgstr "Použiť"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "Začiatok"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "Koniec"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Move segment up"
+msgstr "Posunúť úsek nahor"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Move segment down"
+msgstr "Posunúť úsek nadol"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+msgid "Remove segment"
+msgstr "Odstrániť úsek"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number}"
+msgstr "Úsek {number}"
+
+#: crates/ui/media/big-converter-ui/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number} must end after it starts."
+msgstr "Úsek {number} sa musí končiť neskôr, ako sa začína."
+
 #: crates/ui/media/big-converter-ui/src/shortcuts.rs
 msgid "Move the Selected Row"
 msgstr "Presunúť vybraný riadok"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Waveform"
+msgstr "Zvuková krivka"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid ""
+"On the upper half, click where a segment starts and where it ends, or drag "
+"across it; drag its edges or body to adjust it. Click the lower half to move "
+"the playback position. Edit Segments provides numeric and keyboard controls."
+msgstr ""
+"V hornej polovici kliknite tam, kde sa úsek začína a kde sa končí, alebo "
+"cezeň ťahajte myšou; ťahaním za okraje alebo stred ho upravíte. Kliknutím do "
+"dolnej polovice presuniete pozíciu prehrávania. V okne Upraviť úseky môžete "
+"zadať presné časy a používať klávesnicu."
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Waveform could not be generated"
+msgstr "Zvukovú vlnu sa nepodarilo vytvoriť"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Numeric segment editing is still available."
+msgstr "Číselná úprava úsekov je naďalej dostupná."
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Generating waveform…"
+msgstr "Vytvára sa zvuková krivka…"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click where the segment ends · Esc cancels"
+msgstr "Kliknite tam, kde sa úsek končí · Esc zruší"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click to move the position"
+msgstr "Kliknutím presuniete pozíciu"
+
+#: crates/ui/media/big-converter-ui/src/waveform.rs
+msgid "Click where a segment starts"
+msgstr "Kliknite tam, kde sa úsek začína"
 
 #: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Very sensitive"
@@ -12203,6 +12119,73 @@ msgid ""
 msgstr ""
 "Prvé vydanie v jazyku Rust s rozhraním libadwaita, backendom mpv, "
 "hardvérovým dekódovaním a integráciou s pracovným prostredím BigLinuxu."
+
+#, rust-format
+#~ msgid "Start of segment {number}"
+#~ msgstr "Začiatok úseku {number}"
+
+#, rust-format
+#~ msgid "End of segment {number}"
+#~ msgstr "Koniec úseku {number}"
+
+#~ msgid "The whole video"
+#~ msgstr "Celé video"
+
+#~ msgid "Drag the enlarged pictures until the cut falls on the colored line"
+#~ msgstr "Ťahajte zväčšené obrázky, kým strih nebude na farebnej čiare"
+
+#, rust-format
+#~ msgid "Play segment {number}"
+#~ msgstr "Prehrať úsek {number}"
+
+#, rust-format
+#~ msgid "Unmark segment {number}"
+#~ msgstr "Zrušiť označenie úseku {number}"
+
+#~ msgid "Play From Here"
+#~ msgstr "Prehrať odtiaľto"
+
+#~ msgid "Play Up to Here"
+#~ msgstr "Prehrať až sem"
+
+#~ msgid "The marked segment"
+#~ msgstr "Označený úsek"
+
+#~ msgid "Stays"
+#~ msgstr "Zostane"
+
+#~ msgid "Leaves"
+#~ msgstr "Zmizne"
+
+#~ msgid "Give Up"
+#~ msgstr "Zrušiť"
+
+#~ msgid "Adjust Ends"
+#~ msgstr "Upraviť konce"
+
+#~ msgid "Which end of the segment to adjust"
+#~ msgstr "Upravovaný okraj úseku"
+
+#~ msgid "Time of this end"
+#~ msgstr "Čas tohto konca"
+
+#~ msgid "−1 s"
+#~ msgstr "−1 s"
+
+#~ msgid "One Second Back"
+#~ msgstr "O sekundu späť"
+
+#~ msgid "−1 frame"
+#~ msgstr "−1 snímok"
+
+#~ msgid "+1 frame"
+#~ msgstr "+1 snímok"
+
+#~ msgid "+1 s"
+#~ msgstr "+1 s"
+
+#~ msgid "One Second Ahead"
+#~ msgstr "O sekundu vpred"
 
 #, rust-format
 #~ msgid "Drag files here or use {button}."

@@ -51,6 +51,7 @@ impl Fields {
 
 struct Editor {
     seconds: f64,
+    is_ordered: bool,
     parts: RefCell<Vec<Fields>>,
     list: gtk::Box,
     problem: gtk::Label,
@@ -69,6 +70,8 @@ pub struct Edited<'a> {
     pub position: f64,
     /// In the order they were marked.
     pub cuts: &'a [Cut],
+    /// The parts are used in their order, which can be changed.
+    pub is_ordered: bool,
 }
 
 /// Show the editor over `parent`. `listen` gets a second to listen from, and
@@ -134,6 +137,7 @@ pub fn present(
 
     let editor = Rc::new(Editor {
         seconds: edited.seconds,
+        is_ordered: edited.is_ordered,
         parts: RefCell::default(),
         list,
         problem,
@@ -256,6 +260,9 @@ impl Editor {
                 editor.add.grab_focus();
             },
         );
+        for button in [&up, &down] {
+            button.set_visible(self.is_ordered);
+        }
         group.set_header_suffix(Some(&suffix));
         self.list.append(&group);
         self.parts.borrow_mut().push(Fields {
@@ -378,6 +385,7 @@ mod tests {
             seconds: 10.0,
             position: 0.0,
             cuts: &[first, second],
+            is_ordered: true,
         };
         let applied = Rc::new(RefCell::new(None));
         present(&window, &edited, |_| {}, {

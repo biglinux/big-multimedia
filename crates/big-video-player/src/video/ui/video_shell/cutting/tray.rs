@@ -1,11 +1,12 @@
-//! What takes the controls' place while cutting. Three rows: what the marks
-//! mean and what comes of them, the strip of the whole video, and the next
-//! step. Adjusting an edge and showing the result change the outer rows.
+//! What takes the controls' place while cutting. Three rows: the graph of the
+//! sound, where parts are marked, what the marks mean and what comes of them,
+//! and the buttons. Showing the result changes the last two.
 
 use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_converter_ui::segment_editor::{self, Edited};
 use big_gtk_kit::focus::holds_focus;
 use big_gtk_kit::tooltip;
 use big_media_components::key_answer::KeyAnswer;
@@ -15,20 +16,18 @@ use big_media_components::time::playback_time;
 use super::super::menus::keep_focus_off_clicks;
 use super::CutAction;
 use super::clock::{clock_text, keep_left_to_right};
-use super::closer::{Closer, CloserView};
-use super::edge_control::EdgeStep;
+use super::graph::Graph;
 use super::marks::{Marks, Outcome};
-use super::parts::{Edge, PartsMode};
+use super::parts::{PartsMode, as_cut};
 use super::pictures::Changed;
-use super::reel::{Reel, ReelView};
-use super::time_entry::{TIME_CHARS, TimeEntry};
+use super::time_entry::TIME_CHARS;
 use crate::i18n::{i18n, ni18n};
 
-const ROW_SPACING: i32 = 12;
+const ROW_SPACING: i32 = 8;
 /// The least width the tray takes with its names hidden.
 const LEAST_WIDTH: i32 = 480;
-/// Under this height a window has no room for both strips and the video.
-const SHORT_WINDOW: i32 = 560;
+/// Seconds as wide on screen as those of most videos.
+const LONG_VIDEO: f64 = 36_000.0;
 /// The style classes of the step to take next. `flat` keeps a desktop theme's
 /// relief off its light background, where dark words read.
 const MARK_BUTTON: [&str; 2] = ["mark-button", "flat"];
@@ -38,8 +37,6 @@ const MARK_BUTTON: [&str; 2] = ["mark-button", "flat"];
 pub(in crate::video::ui) enum Doing {
     #[default]
     Marking,
-    /// Placing this end of the chosen part.
-    Adjusting(Edge),
     /// Watching the new video.
     Watching,
 }
@@ -51,15 +48,10 @@ struct Names(Vec<gtk::Label>);
 pub(in crate::video::ui) struct Tray {
     pub(in crate::video::ui) root: adw::BreakpointBin,
     rows: gtk::Box,
-    strip: gtk::Box,
-    pub(in crate::video::ui) reel: Reel,
-    pub(in crate::video::ui) closer: Closer,
+    pub(in crate::video::ui) graph: Graph,
     top: gtk::Stack,
     bottom: gtk::Stack,
-    length_labels: [gtk::Label; 2],
     marking: MarkingRow,
-    chosen: ChosenPart,
-    adjusting: AdjustingRow,
     watching: WatchingRow,
     names: Names,
     /// Without the names, and without the steps of a frame too.
@@ -73,7 +65,7 @@ pub(in crate::video::ui) struct Tray {
     key_answer: KeyAnswer,
 }
 
-/// The words and buttons over the strip while marking, and the step under it.
+/// The words and buttons under the graph while marking.
 struct MarkingRow {
     mode: adw::ToggleGroup,
     title: gtk::Label,
@@ -86,22 +78,6 @@ struct MarkingRow {
     /// A frame back and one ahead.
     frames: [gtk::Button; 2],
     step: gtk::Button,
-    give_up: gtk::Button,
-}
-
-/// What can be done with the chosen part.
-struct ChosenPart {
-    root: gtk::Box,
-    title: gtk::Label,
-    play: gtk::Button,
-    unmark: gtk::Button,
-}
-
-struct AdjustingRow {
-    title: gtk::Label,
-    edge: adw::ToggleGroup,
-    time: TimeEntry,
-    play: gtk::Button,
 }
 
 struct WatchingRow {
@@ -118,53 +94,26 @@ impl Tray {
     pub(super) fn new(act: &Act) -> Self {
         let mut names = Names::default();
         let is_syncing = Rc::new(Cell::new(false));
-        let reel = Reel::new(act);
-        let closer = Closer::new(act);
-        closer.set_visible(false);
-
-        let (marking_top, marking_bottom, marking, chosen) =
-            marking_rows(act, &mut names, &is_syncing);
-        let (adjusting_top, steps, adjusting) = adjusting_row(act, &is_syncing);
+        let graph = Graph::new(act);
+        let (marking_top, marking_bottom, marking) =
+            marking_rows(act, &graph.zoom, &mut names, &is_syncing);
         let (watching_top, watching_bottom, watching) = watching_rows(act, &mut names);
-        let hint = gtk::Label::builder()
-            .label(i18n(
-                "Drag the enlarged pictures until the cut falls on the colored line",
-            ))
-            .ellipsize(gtk::pango::EllipsizeMode::End)
-            .hexpand(true)
-            .build();
-        let under_closer = gtk::Box::builder().halign(gtk::Align::Center).build();
-        under_closer.append(&hint);
         let top = stack(&[
             ("marking", marking_top.upcast_ref()),
-            ("adjusting", adjusting_top.upcast_ref()),
             ("watching", watching_top.upcast_ref()),
         ]);
         let bottom = stack(&[
             ("marking", marking_bottom.upcast_ref()),
-            ("adjusting", under_closer.upcast_ref()),
             ("watching", watching_bottom.upcast_ref()),
         ]);
-
-        let length_labels = [(); 2].map(|()| {
-            gtk::Label::builder()
-                .css_classes(["numeric", "time-label"])
-                .build()
-        });
-        length_labels[0].set_label(&playback_time(0.0));
-        let strip = gtk::Box::builder().spacing(8).build();
-        strip.append(&length_labels[0]);
-        strip.append(&reel);
-        strip.append(&length_labels[1]);
-        keep_left_to_right(&strip);
 
         let rows = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(ROW_SPACING)
             .build();
+        // On top: the picture shown over it hides no words nor buttons.
+        rows.append(&graph.root);
         rows.append(&top);
-        rows.append(&closer);
-        rows.append(&strip);
         rows.append(&bottom);
         let root = adw::BreakpointBin::builder()
             .css_classes(["cut-tray"])
@@ -179,31 +128,6 @@ impl Tray {
             for name in &names.0 {
                 narrow.add_setter(name, "visible", Some(&false.to_value()));
             }
-            // With no room for them in one row, the steps take the hint's place.
-            for is_narrow in [true, false] {
-                let (row, steps) = (adjusting_top.downgrade(), steps.clone());
-                let (below, hint) = (under_closer.downgrade(), hint.downgrade());
-                let place = move |_: &adw::Breakpoint| {
-                    let (Some(row), Some(below), Some(hint)) =
-                        (row.upgrade(), below.upgrade(), hint.upgrade())
-                    else {
-                        return;
-                    };
-                    if is_narrow {
-                        row.set_center_widget(gtk::Widget::NONE);
-                        below.append(&steps);
-                    } else {
-                        below.remove(&steps);
-                        row.set_center_widget(Some(&steps));
-                    }
-                    hint.set_visible(!is_narrow);
-                };
-                if is_narrow {
-                    narrow.connect_apply(place);
-                } else {
-                    narrow.connect_unapply(place);
-                }
-            }
             big_gtk_kit::breakpoint::add(&root, narrow.clone());
             narrow
         });
@@ -214,15 +138,10 @@ impl Tray {
         Self {
             root,
             rows,
-            strip,
-            reel,
-            closer,
+            graph,
             top,
             bottom,
-            length_labels,
             marking,
-            chosen,
-            adjusting,
             watching,
             names,
             narrow,
@@ -259,15 +178,13 @@ impl Tray {
         if !self.names.0.iter().all(gtk::Label::get_visible) {
             return;
         }
-        // With all a marked part brings, or the names would go as it is made.
-        let brought: [&gtk::Widget; 2] = [
-            self.chosen.root.upcast_ref(),
-            self.marking.watch.upcast_ref(),
-        ];
-        let were_visible = brought.map(gtk::Widget::get_visible);
-        for widget in brought {
-            widget.set_visible(true);
-        }
+        // With what a marked part brings, or the names would go as it is made.
+        let MarkingRow { watch, title, .. } = &self.marking;
+        let was_visible = watch.get_visible();
+        let words = title.label();
+        watch.set_visible(true);
+        title.set_label(&outcome_title(LONG_VIDEO));
+        title.set_ellipsize(gtk::pango::EllipsizeMode::None);
         let needed = [true, false].map(|with_names| {
             for name in &self.names.0 {
                 name.set_visible(with_names);
@@ -277,9 +194,9 @@ impl Tray {
         for name in &self.names.0 {
             name.set_visible(true);
         }
-        for (widget, was_visible) in brought.into_iter().zip(were_visible) {
-            widget.set_visible(was_visible);
-        }
+        title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        title.set_label(&words);
+        watch.set_visible(was_visible);
         for (narrow, needed) in self.narrow.iter().zip(needed) {
             narrow.set_condition(Some(&max_width(needed - 1)));
         }
@@ -288,17 +205,13 @@ impl Tray {
     /// Show the marks of this video and what is being done with them.
     pub(super) fn show(&self, marks: &Marks, doing: Doing, position: f64) {
         self.is_syncing.set(true);
-        let parts = marks.parts();
-        let chosen = parts.selected();
         let outcome = marks.outcome();
         let page = match doing {
             Doing::Marking => "marking",
-            Doing::Adjusting(_) => "adjusting",
             Doing::Watching => "watching",
         };
         self.top.set_visible_child_name(page);
         self.bottom.set_visible_child_name(page);
-        self.length_labels[1].set_label(&playback_time(parts.duration()));
         if let Some(news) = self
             .marking
             .show(marks, outcome.as_ref(), self.is_one_of_several.get())
@@ -307,36 +220,7 @@ impl Tray {
         {
             self.key_answer.say(&self.root, &news);
         }
-        let number = chosen.and_then(|chosen| {
-            let index = parts.list().iter().position(|part| part.id == chosen.id)?;
-            Some(index + 1)
-        });
-        self.chosen
-            .show(number.filter(|_| parts.pending().is_none()));
-
-        let mut held = None;
-        if let (Doing::Adjusting(edge), Some(part), Some(number)) = (doing, chosen, number) {
-            held = Some((part.id, edge));
-            let time = edge.of(&part);
-            self.adjusting.show(number, edge, time);
-            self.closer.show_view(CloserView {
-                id: part.id,
-                edge,
-                number,
-                time,
-                leaving: marks.leaving(),
-                duration: parts.duration(),
-            });
-        }
-        self.closer.set_visible(held.is_some());
-        self.reel.show_view(ReelView {
-            parts: parts.list().to_vec(),
-            chosen: chosen.map(|part| part.id),
-            held,
-            pending: parts.pending(),
-            leaving: marks.leaving(),
-            duration: parts.duration(),
-        });
+        self.graph.show(marks);
         self.is_syncing.set(false);
         self.shown_tenths.set(-1);
         self.set_position(
@@ -347,7 +231,7 @@ impl Tray {
 
     /// Follow playback, `watched` while the new video is shown.
     pub(super) fn set_position(&self, position: f64, watched: Option<&Outcome>) {
-        self.reel.set_position(position);
+        self.graph.set_position(position);
         let tenths = (position * 10.0).round() as i64;
         if self.shown_tenths.replace(tenths) == tenths {
             return;
@@ -373,6 +257,7 @@ impl Tray {
     }
 
     pub(in crate::video::ui) fn set_paused(&self, paused: bool) {
+        self.graph.set_playing(!paused);
         for play in [&self.marking.play, &self.watching.play] {
             set_play_pause(play, paused, &i18n("Play"), &i18n("Pause"));
             // Its icon is a widget made anew.
@@ -382,8 +267,7 @@ impl Tray {
 
     /// Show the pictures of the video as it was changed.
     pub(in crate::video::ui) fn show_changed(&self, changed: Option<Changed>) {
-        self.reel.show_changed(changed);
-        self.closer.show_changed(changed);
+        self.graph.show_changed(changed);
     }
 
     /// The button of the next step.
@@ -391,11 +275,24 @@ impl Tray {
         self.marking.step.grab_focus();
     }
 
-    /// Leave the video some room in a window `height` pixels tall: the strip
-    /// goes while an edge is seen closely, unless it has the keyboard.
-    pub(in crate::video::ui) fn fit(&self, doing: Doing, height: i32) {
-        let is_short = height < SHORT_WINDOW && matches!(doing, Doing::Adjusting(_));
-        self.strip.set_visible(!is_short || holds_focus(&self.reel));
+    /// Show the exact times of the parts in a dialog, with playback at
+    /// `position`.
+    pub(super) fn edit_parts(&self, marks: &Marks, position: f64, act: &Act) {
+        let cuts: Vec<_> = marks.parts().list().iter().map(as_cut).collect();
+        let edited = Edited {
+            name: &self.graph.file_name(),
+            seconds: marks.parts().duration(),
+            position,
+            cuts: &cuts,
+            is_ordered: false,
+        };
+        let (listen, apply) = (Rc::clone(act), Rc::clone(act));
+        segment_editor::present(
+            &self.root,
+            &edited,
+            move |time| listen(CutAction::Seek(time)),
+            move |cuts| apply(CutAction::Place(cuts)),
+        );
     }
 
     pub(in crate::video::ui) fn has_focus(&self) -> bool {
@@ -431,7 +328,6 @@ impl MarkingRow {
         } else {
             i18n("Mark From Here")
         });
-        self.give_up.set_visible(pending.is_some());
         news.into_iter().flatten().next()
     }
 }
@@ -509,39 +405,6 @@ pub(super) fn outcome_words(mode: PartsMode, count: usize) -> String {
         ),
     };
     text.replace("{count}", &count.to_string())
-}
-
-impl ChosenPart {
-    fn show(&self, number: Option<usize>) {
-        self.root.set_visible(number.is_some());
-        if let Some(number) = number {
-            let number = number.to_string();
-            self.title
-                .set_label(&i18n("Segment {number}").replace("{number}", &number));
-            tooltip::name_control(
-                &self.play,
-                &i18n("Play segment {number}").replace("{number}", &number),
-            );
-            tooltip::name_control(
-                &self.unmark,
-                &i18n("Unmark segment {number}").replace("{number}", &number),
-            );
-        }
-    }
-}
-
-impl AdjustingRow {
-    fn show(&self, number: usize, edge: Edge, time: f64) {
-        self.title
-            .set_label(&i18n("Segment {number}").replace("{number}", &number.to_string()));
-        let (name, play) = match edge {
-            Edge::Start => ("start", i18n("Play From Here")),
-            Edge::End => ("end", i18n("Play Up to Here")),
-        };
-        self.edge.set_active_name(Some(name));
-        self.time.show(time);
-        self.play.set_label(&play);
-    }
 }
 
 impl WatchingRow {
@@ -661,12 +524,6 @@ fn named(
     button
 }
 
-fn worded(name: &str, act: &Act, action: impl Fn() -> CutAction + 'static) -> gtk::Button {
-    let button = gtk::Button::with_label(name);
-    connect(&button, act, action);
-    button
-}
-
 fn play_button(act: &Act) -> gtk::Button {
     let play = icon("media-playback-start-symbolic", &i18n("Play"), act, || {
         CutAction::TogglePlay
@@ -719,15 +576,19 @@ fn row(start: &gtk::Box, center: &impl IsA<gtk::Widget>, end: &gtk::Box) -> gtk:
 
 fn marking_rows(
     act: &Act,
+    zoom: &[gtk::Button; 2],
     names: &mut Names,
     is_syncing: &Rc<Cell<bool>>,
-) -> (gtk::CenterBox, gtk::CenterBox, MarkingRow, ChosenPart) {
+) -> (gtk::CenterBox, gtk::CenterBox, MarkingRow) {
     let meaning = side(12);
-    let label = gtk::Label::new(Some(&i18n("The marked segment")));
+    let label = gtk::Label::new(Some(&i18n("Marked Segments")));
     names.0.push(label.clone());
     let mode = choice(
-        &i18n("The marked segment"),
-        [("stays", i18n("Stays")), ("leaves", i18n("Leaves"))],
+        &i18n("Marked Segments"),
+        [
+            ("stays", i18n("Keep them")),
+            ("leaves", i18n("Remove them")),
+        ],
         is_syncing,
         {
             let act = Rc::clone(act);
@@ -781,31 +642,20 @@ fn marking_rows(
     }
     keep_left_to_right(&center);
     let end = side(8);
-    let give_up = worded(&i18n("Give Up"), act, || CutAction::GiveUp);
-    let part = side(8);
-    let part_title = heading();
-    names.0.push(part_title.clone());
-    let play_part = named(
-        "media-playback-start-symbolic",
-        &i18n("Play"),
+    let edit = named(
+        "document-edit-symbolic",
+        &i18n("Edit Segments"),
         names,
         act,
-        || CutAction::PlayPart,
+        || CutAction::EditParts,
     );
-    let adjust = named(
-        "edit-cut-symbolic",
-        &i18n("Adjust Ends"),
-        names,
-        act,
-        || CutAction::AdjustChosen,
-    );
-    let unmark = icon("user-trash-symbolic", "", act, || CutAction::Unmark);
-    part.append(&part_title);
-    part.append(&play_part);
-    part.append(&adjust);
-    part.append(&unmark);
-    end.append(&give_up);
-    end.append(&part);
+    edit.set_tooltip_text(Some(&i18n(
+        "Set the exact times of each segment. Keyboard shortcut: Ctrl+E.",
+    )));
+    end.append(&edit);
+    for button in zoom {
+        end.append(button);
+    }
     let bottom = row(&start, &center, &end);
     (
         top,
@@ -821,100 +671,6 @@ fn marking_rows(
             play,
             frames: [before, after],
             step,
-            give_up,
-        },
-        ChosenPart {
-            root: part,
-            title: part_title,
-            play: play_part,
-            unmark,
-        },
-    )
-}
-
-/// The row over the enlarged pictures, and the steps in its middle.
-fn adjusting_row(
-    act: &Act,
-    is_syncing: &Rc<Cell<bool>>,
-) -> (gtk::CenterBox, gtk::Box, AdjustingRow) {
-    let start = side(8);
-    let title = heading();
-    let edge = choice(
-        &i18n("Which end of the segment to adjust"),
-        [("start", i18n("Start")), ("end", i18n("End"))],
-        is_syncing,
-        {
-            let act = Rc::clone(act);
-            move |name| {
-                act(CutAction::AdjustEnd(if name == "end" {
-                    Edge::End
-                } else {
-                    Edge::Start
-                }));
-            }
-        },
-    );
-    start.append(&title);
-    start.append(&edge);
-
-    let center = side(6);
-    let time = TimeEntry::new(
-        &i18n("Time of this end"),
-        {
-            let act = Rc::clone(act);
-            move |action| act(action)
-        },
-        {
-            let act = Rc::clone(act);
-            move |time| act(CutAction::PlaceHeld(time))
-        },
-    );
-    for (label, name, step) in [
-        (i18n("−1 s"), i18n("One Second Back"), EdgeStep::Seconds(-1)),
-        (
-            i18n("−1 frame"),
-            i18n("One Frame Back"),
-            EdgeStep::Frames(-1),
-        ),
-        (
-            i18n("+1 frame"),
-            i18n("One Frame Ahead"),
-            EdgeStep::Frames(1),
-        ),
-        (i18n("+1 s"), i18n("One Second Ahead"), EdgeStep::Seconds(1)),
-    ] {
-        let button = worded(&label, act, move || CutAction::StepHeld(step));
-        tooltip::name_control(&button, &name);
-        if step == EdgeStep::Frames(1) {
-            center.append(&time.entry);
-        }
-        center.append(&button);
-    }
-    keep_left_to_right(&center);
-
-    let end = side(8);
-    let play = worded("", act, || CutAction::PlayEdge);
-    let done = gtk::Button::with_label(&i18n("Done"));
-    done.connect_clicked({
-        let (act, time) = (Rc::clone(act), time.clone());
-        move |_| {
-            time.commit();
-            act(CutAction::Done);
-        }
-    });
-    for class in MARK_BUTTON {
-        done.add_css_class(class);
-    }
-    end.append(&play);
-    end.append(&done);
-    (
-        row(&start, &center, &end),
-        center,
-        AdjustingRow {
-            title,
-            edge,
-            time,
-            play,
         },
     )
 }
@@ -1008,7 +764,6 @@ mod tests {
         marks.begin(10.0);
         tray.show(&marks, Doing::Marking, 10.0);
         assert_eq!(step(), "Up to Here");
-        assert!(tray.marking.give_up.get_visible());
         marks.finish(20.0);
         marks.set_mode(PartsMode::Remove);
         tray.show(&marks, Doing::Marking, 20.0);
@@ -1018,7 +773,6 @@ mod tests {
             tray.marking.subtitle.label(),
             "Everything but the marked segment"
         );
-        assert_eq!(tray.chosen.title.label(), "Segment 1");
         assert!(tray.marking.watch.get_visible());
         tray.set_one_of_several(true);
         tray.show(&marks, Doing::Marking, 20.0);
@@ -1044,60 +798,5 @@ mod tests {
             told(&marks).as_deref(),
             Some("The new video will have 0:10")
         );
-    }
-
-    /// A time typed moves the edge even when Done is clicked next, which
-    /// leaves the focus in the field; the rounded text shown never does.
-    #[test]
-    #[cfg(not(miri))]
-    #[ignore = "requires an isolated GTK session"]
-    fn done_takes_the_time_typed() {
-        let (tray, acted) = tray();
-        let mut marks = marks();
-        marks.begin(10.04);
-        marks.finish(20.0);
-        tray.show(&marks, Doing::Adjusting(Edge::Start), 10.0);
-        let done = tray
-            .bottom_of_adjusting()
-            .last_child()
-            .and_downcast::<gtk::Button>()
-            .unwrap();
-        done.emit_clicked();
-        assert!(matches!(acted.take()[..], [CutAction::Done]));
-
-        tray.adjusting.time.entry.set_text("0:12.5");
-        done.emit_clicked();
-        let placed = acted.take();
-        let [CutAction::PlaceHeld(time), CutAction::Done] = placed[..] else {
-            panic!("{placed:?}");
-        };
-        assert!((time - 12.5).abs() < 1e-9);
-
-        let undo = || {
-            let keys = tray.adjusting.time.entry.observe_controllers();
-            (0..keys.n_items())
-                .filter_map(|at| keys.item(at)?.downcast::<gtk::EventControllerKey>().ok())
-                .any(|keys| {
-                    let (key, control) = (gtk::gdk::Key::z, gtk::gdk::ModifierType::CONTROL_MASK);
-                    keys.emit_by_name(
-                        "key-pressed",
-                        &[&glib::translate::IntoGlib::into_glib(key), &0_u32, &control],
-                    )
-                })
-        };
-        assert!(!undo(), "what is being typed is undone by the field");
-        tray.adjusting.time.show(12.5);
-        assert!(undo());
-        assert!(matches!(acted.take()[..], [CutAction::Undo]));
-
-        tray.adjusting.time.entry.set_text("soon");
-        done.emit_clicked();
-        assert!(tray.adjusting.time.entry.has_css_class("error"));
-    }
-
-    impl Tray {
-        fn bottom_of_adjusting(&self) -> gtk::Widget {
-            self.adjusting.play.parent().unwrap()
-        }
     }
 }

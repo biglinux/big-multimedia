@@ -9,29 +9,26 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use big_media_convert::VideoCut;
+use big_media_convert::{Cut, VideoCut};
 use gtk::prelude::*;
 
 pub(in crate::video::ui) mod clock;
-pub(in crate::video::ui) mod closer;
-mod edge_control;
+mod graph;
 mod header;
 pub(in crate::video::ui) mod marking;
 pub(in crate::video::ui) mod marks;
 pub(super) mod parts;
 pub(in crate::video::ui) mod pictures;
-mod reel;
 mod save_dialog;
 mod saving;
 mod shell;
-mod stripes;
+pub(in crate::video::ui) mod sound;
 pub(in crate::video::ui) mod time_entry;
 pub(in crate::video::ui) mod tray;
 
-use edge_control::EdgeStep;
 use marking::Marking;
 use marks::Marks;
-use parts::{Edge, PartsMode};
+use parts::PartsMode;
 use save_dialog::{SaveDialog, SaveRequest};
 use saving::{Change, Saving};
 
@@ -47,12 +44,8 @@ pub enum CutAction {
     /// Go on in the editor, with these marks.
     OpenEditor,
 
-    /// A press on the strip: go there and choose the part under it, or the
-    /// nearest one within `reach` seconds.
-    Point {
-        time: f64,
-        reach: f64,
-    },
+    /// Go there, and choose the part under it.
+    Point(f64),
     Seek(f64),
     /// This many seconds ahead, or back.
     SeekBy(f64),
@@ -69,42 +62,25 @@ pub enum CutAction {
 
     /// Begin a part at the playhead.
     Begin,
+    /// Begin one at this second, on the graph.
+    BeginAt(f64),
     /// End the part begun at the playhead.
     Finish,
     /// Whichever of the two comes next.
     Mark,
     GiveUp,
+    /// These are the parts, as a hand on the graph or in the dialog left them.
+    Place(Vec<Cut>),
     SetMode(PartsMode),
     Undo,
     Redo,
 
-    /// Play the chosen part.
-    PlayPart,
     /// Unmark the chosen part.
     Unmark,
-    MoveEdge {
-        id: u64,
-        edge: Edge,
-        time: f64,
-    },
-    StepEdge {
-        id: u64,
-        edge: Edge,
-        step: EdgeStep,
-    },
-    /// Show an end of part `id` closely.
-    Adjust {
-        id: u64,
-        edge: Edge,
-    },
-    AdjustChosen,
-    /// Go to the other end of the part being adjusted.
-    AdjustEnd(Edge),
-    StepHeld(EdgeStep),
-    PlaceHeld(f64),
-    /// Play from the start being adjusted, or up to the end.
-    PlayEdge,
-    Done,
+    /// Unmark the part at this place among them.
+    UnmarkAt(usize),
+    /// The exact times of the parts, in a dialog.
+    EditParts,
 
     Watch,
     StopWatching,

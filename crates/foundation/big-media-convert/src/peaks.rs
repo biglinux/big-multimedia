@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 
 use crate::error::Result;
-use crate::media::{AudioTrack, Cut};
+use crate::media::AudioTrack;
 use crate::process::{Cancel, Printed, run};
 use crate::render::{ffmpeg, later};
 
@@ -15,8 +15,6 @@ use crate::render::{ffmpeg, later};
 const MOST_POINTS: usize = 1 << 17;
 /// Samples of each channel in a point of a short sound.
 const LEAST_BLOCK: usize = 64;
-/// The loudest sample a stretch is measured against at least.
-const QUIET: u16 = u16::MAX / 20;
 /// How often what was read so far is told.
 const TOLD_EVERY: Duration = Duration::from_millis(400);
 
@@ -86,48 +84,16 @@ pub fn peaks(
         })?;
         Ok((collector.peaks(), printed))
     };
-    on_clock(path, stream, track.sample_rate, None, read)
-}
-
-/// Read the levels of `track` of the file at `path`, which is absolute, only
-/// where `part` is: their second 0 is where it starts. Blocks until it is
-/// decoded. Sound quieter than a tenth of full scale stays low instead of
-/// filling the height.
-///
-/// # Errors
-///
-/// FFmpeg cannot read the file or is not installed, or `cancel` was asked for.
-pub fn peaks_within(path: &Path, track: &AudioTrack, part: Cut, cancel: &Cancel) -> Result<Peaks> {
-    let track = AudioTrack {
-        seconds: Some(part.seconds()),
-        ..track.clone()
-    };
-    let stream = (&*track.stream.to_string(), track.later);
-    let read = |mut decode: Command, filters: &str| {
-        decode
-            .args(["-af", filters, "-ac", &track.channels.to_string()])
-            .args(["-f", "s16le", "pipe:1"]);
-        let mut collector = Collector::new(&track);
-        let printed = run(cancel, vec![decode], |samples| {
-            collector.add(samples);
-            Ok(true)
-        })?;
-        Ok((collector.peaks(), printed))
-    };
-    let mut peaks = on_clock(path, stream, track.sample_rate, Some(part), read)?;
-    peaks.loudest = peaks.loudest.max(QUIET);
-    Ok(peaks)
+    on_clock(path, stream, track.sample_rate, read)
 }
 
 /// Give `read` FFmpeg opening `stream` of the file at `path`, and the filters
-/// that bring its sound to `rate` on the clock of the file, or of `part` alone
-/// where there is one: with silence where the track starts after the picture or
+/// that bring its sound to `rate` on the clock of the file: with silence where the track starts after the picture or
 /// has a gap. With the stream goes its [`AudioTrack::later`].
 pub(crate) fn on_clock<T>(
     path: &Path,
     (stream, begins): (&str, f64),
     rate: u32,
-    part: Option<Cut>,
     mut read: impl FnMut(Command, &str) -> Result<(T, Printed)>,
 ) -> Result<T> {
     let mut read = |filters: String| {
@@ -136,13 +102,7 @@ pub(crate) fn on_clock<T>(
             // One decoder thread: audio packets are too small to share out.
             .args(["-threads", "1"])
             .args(LOCAL_INPUT_PROTOCOLS);
-        let from = part.map_or(0.0, |part| part.start);
-        command.args(later((begins - from).max(0.0)));
-        if let Some(part) = part {
-            command
-                .args(["-ss", &format!("{from:.6}")])
-                .args(["-t", &format!("{:.6}", part.seconds())]);
-        }
+        command.args(later(begins));
         command
             .arg("-i")
             .arg(path)
@@ -358,16 +318,6 @@ mod tests {
                 levels[11..29].iter().all(|&level| level > 0.9),
                 "{levels:?}"
             );
-
-            let part = Cut {
-                start: 0.5,
-                stop: 1.5,
-            };
-            let peaks = peaks_within(&path, track, part, &cancel).unwrap();
-            assert!((peaks.seconds() - 1.0).abs() < 0.05, "{}", peaks.seconds());
-            let levels = peaks.levels(0.0, 1.0, 10);
-            assert!(levels[..4].iter().all(|&level| level < 0.01), "{levels:?}");
-            assert!(levels[6..9].iter().all(|&level| level > 0.5), "{levels:?}");
         }
     }
 }

@@ -1,19 +1,15 @@
-//! Small pictures of the video along a stretch of time, for the strip of the
-//! whole video and the one around an edge.
+//! Small pictures of the video along a stretch of time, for the editor's row.
 
-use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 
 use big_media_convert::{Crop, Turn};
-use big_media_runtime::player::thumbnail::{StripFrame, StripFrames};
+use big_media_runtime::player::thumbnail::StripFrame;
 use big_video_converter::{Edits, changed_size, still};
 use gtk::prelude::*;
-use gtk::{gdk, glib, graphene};
+use gtk::{gdk, graphene};
 
 /// Pictures kept, nearest the shown stretch first.
 const MOST_KEPT: usize = 120;
-/// The width over the height of a picture, until the first one came.
-const USUAL_ASPECT: f64 = 16.0 / 9.0;
 
 fn key(time: f64) -> i64 {
     (time * 1000.0).round() as i64
@@ -108,118 +104,6 @@ impl Shelf {
     }
 }
 
-/// The pictures of one file. Each stands for an equal share of the time, on a
-/// grid from the video's start, so they slide with the stretch shown.
-#[derive(Default)]
-pub(super) struct Pictures {
-    file: RefCell<Option<String>>,
-    /// The width over the height of its pictures, known from the first one.
-    aspect: Cell<Option<f64>>,
-    /// `None` shows them as they are.
-    changed: Cell<Option<Changed>>,
-    /// Whether each picture has to be the frame at its time.
-    is_exact: Cell<bool>,
-    decoder: RefCell<Option<StripFrames>>,
-    kept: RefCell<Shelf>,
-    asked: RefCell<Vec<i64>>,
-}
-
-impl Pictures {
-    /// Show the local `file`, or nothing; `arrived` gives a picture decoded
-    /// for it to the owner's [`Self::keep`].
-    pub(super) fn set_file(
-        &self,
-        file: Option<String>,
-        is_exact: bool,
-        arrived: impl Fn(StripFrame) + 'static,
-    ) {
-        if *self.file.borrow() == file {
-            return;
-        }
-        self.is_exact.set(is_exact);
-        self.aspect.set(None);
-        self.kept.take();
-        self.asked.borrow_mut().clear();
-        // Dropped with no file to show, which ends its thread.
-        self.decoder.replace(file.is_some().then(|| {
-            let (sender, receiver) = async_channel::bounded::<StripFrame>(64);
-            glib::spawn_future_local(async move {
-                while let Ok(frame) = receiver.recv().await {
-                    arrived(frame);
-                }
-            });
-            StripFrames::new(sender)
-        }));
-        self.file.replace(file);
-    }
-
-    /// Show the pictures so; `false` where they are already.
-    pub(super) fn show_changed(&self, changed: Option<Changed>) -> bool {
-        self.changed.replace(changed) != changed
-    }
-
-    /// Keep `frame` for the `stretch` shown; `false` when it is of a file shown
-    /// before.
-    pub(super) fn keep(&self, frame: StripFrame, stretch: Stretch) -> bool {
-        if self.file.borrow().as_deref() != Some(frame.file.as_str()) {
-            return false;
-        }
-        let center = f64::midpoint(stretch.start, stretch.end);
-        let aspect = self.kept.borrow_mut().keep(frame, center);
-        if self.aspect.get().is_none() {
-            self.aspect.set(Some(aspect));
-            // The first ones were asked for at the times of a usual picture.
-            self.ask(stretch);
-        }
-        true
-    }
-
-    fn places(&self, stretch: Stretch) -> impl Iterator<Item = Place> + use<> {
-        let changed = self.changed.get().map(|changed| changed.aspect());
-        let aspect = changed.or(self.aspect.get());
-        stretch.places(aspect.unwrap_or(USUAL_ASPECT))
-    }
-
-    /// Ask for the pictures `stretch` still lacks at this size.
-    pub(super) fn ask(&self, stretch: Stretch) {
-        let file = self.file.borrow();
-        let (Some(file), Some(decoder)) = (file.as_deref(), &*self.decoder.borrow()) else {
-            return;
-        };
-        let is_exact = self.is_exact.get();
-        let times = self.places(stretch).map(|place| place.time);
-        let missing = self.kept.borrow().missing(times, is_exact);
-        let keys: Vec<i64> = missing.iter().copied().map(key).collect();
-        if missing.is_empty() || *self.asked.borrow() == keys {
-            return;
-        }
-        self.asked.replace(keys);
-        if is_exact {
-            decoder.request_exact(file, missing);
-        } else {
-            decoder.request(file, missing);
-        }
-    }
-
-    /// Draw `stretch` from the top left: each place has its picture, or the
-    /// nearest one while it is decoded.
-    pub(super) fn draw(&self, snapshot: &gtk::Snapshot, stretch: Stretch) {
-        let kept = self.kept.borrow();
-        for place in self.places(stretch) {
-            let bounds = place.bounds(stretch.height);
-            let Some(texture) = kept.nearest(place.time) else {
-                snapshot.append_color(&gdk::RGBA::new(0.5, 0.5, 0.5, 0.2), &bounds);
-                continue;
-            };
-            let changed = self.changed.get();
-            match changed.and_then(|changed| changed.picture(texture)) {
-                Some(picture) => place.draw(snapshot, &picture, stretch.height),
-                None => snapshot.append_texture(texture, &bounds),
-            }
-        }
-    }
-}
-
 /// The time from `start` to `end` of a video, drawn `width` by `height`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(in crate::video::ui) struct Stretch {
@@ -235,20 +119,12 @@ pub(in crate::video::ui) struct Stretch {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(in crate::video::ui) struct Place {
     x: f64,
+    /// All of a picture, which the video's end may cut short.
     width: f64,
-    /// The width of those that the video's end does not cut short.
-    whole: f64,
     pub(in crate::video::ui) time: f64,
 }
 
 impl Place {
-    /// Its rectangle on a strip this high.
-    fn bounds(&self, height: f64) -> graphene::Rect {
-        // A little over the next one: no line between them.
-        let width = self.width as f32 + 0.5;
-        graphene::Rect::new(self.x as f32, 0.0, width, height as f32)
-    }
-
     /// Draw `picture` there, all of it: the video's end may cut its place short.
     pub(in crate::video::ui) fn draw(
         &self,
@@ -258,7 +134,8 @@ impl Place {
     ) {
         snapshot.save();
         snapshot.translate(&graphene::Point::new(self.x as f32, 0.0));
-        picture.snapshot(snapshot, self.whole + 0.5, height);
+        // A little over the next one: no line between them.
+        picture.snapshot(snapshot, self.width + 0.5, height);
         snapshot.restore();
     }
 }
@@ -269,14 +146,6 @@ impl Stretch {
             return 0.0;
         }
         (time - self.start) / (self.end - self.start) * self.width
-    }
-
-    pub(super) fn time_of(self, x: f64) -> f64 {
-        self.start + x * self.seconds_per_pixel()
-    }
-
-    pub(super) fn seconds_per_pixel(self) -> f64 {
-        (self.end - self.start) / self.width.max(1.0)
     }
 
     /// Where pictures go that are `aspect` times as wide as high.
@@ -299,8 +168,7 @@ impl Stretch {
             let to = (from + share).min(self.duration);
             Place {
                 x: self.x_of(from),
-                width: self.x_of(to) - self.x_of(from),
-                whole: self.x_of(from + share) - self.x_of(from),
+                width: self.x_of(from + share) - self.x_of(from),
                 time: f64::midpoint(from, to),
             }
         })
@@ -310,6 +178,8 @@ impl Stretch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const USUAL_ASPECT: f64 = 16.0 / 9.0;
 
     fn stretch(start: f64, end: f64) -> Stretch {
         Stretch {

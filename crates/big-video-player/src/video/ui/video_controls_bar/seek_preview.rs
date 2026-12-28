@@ -1,55 +1,127 @@
 use super::*;
-use crate::player::thumbnail::{THUMB_HEIGHT, THUMB_WIDTH};
+use crate::player::thumbnail::{THUMB_HEIGHT, THUMB_WIDTH, ThumbnailGenerator, ThumbnailResult};
 use crate::settings::keys;
+use crate::video::ui::video_shell::cutting::pictures::Changed;
 use big_media_components::time::playback_time;
 use gtk::{gdk, glib};
 
-/// Build the hover-preview popover: a thumbnail frame above a time (+ chapter)
-/// label, parented to the seek bar. Non-autohide so it never grabs input; the
-/// hover controller pops it up / down.
-pub(super) fn build_seek_preview(anchor: &gtk::Widget) -> (gtk::Popover, gtk::Picture, gtk::Label) {
-    let popover = gtk::Popover::builder()
-        .autohide(false)
-        .position(gtk::PositionType::Top)
-        .css_classes(["seek-preview"])
-        .build();
-    popover.set_parent(anchor);
-
-    let preview_box = gtk::Box::new(gtk::Orientation::Vertical, 4);
-    let thumb = gtk::Picture::builder()
-        .width_request(THUMB_WIDTH)
-        .height_request(THUMB_HEIGHT)
-        .css_classes(["seek-preview-thumb"])
-        .build();
-    thumb.update_property(&[gtk::accessible::Property::Label(&i18n("Seek preview"))]);
-    let label = gtk::Label::builder()
-        .css_classes(["seek-preview-time"])
-        .justify(gtk::Justification::Center)
-        .build();
-    preview_box.append(&thumb);
-    preview_box.append(&label);
-    popover.set_child(Some(&preview_box));
-    (popover, thumb, label)
+/// The picture of a moment of the video, shown over a strip where the pointer
+/// is. It never takes the pointer or the keyboard.
+pub(in crate::video::ui) struct SeekPreview {
+    popover: gtk::Popover,
+    thumb: gtk::Picture,
+    label: gtk::Label,
+    /// Runs FFmpeg on a worker thread, which ends with it.
+    pictures: Rc<ThumbnailGenerator>,
+    changed: Rc<Cell<Option<Changed>>>,
 }
 
-/// Wire the seek-bar hover preview: pointer motion over the bar shows the time
-/// (+ chapter name) at that position and requests a thumbnail frame; leave
-/// hides it.
-// Nine unrelated GTK handles + shared state cells; bundling them into a struct
-// would only rename the fan-out, not reduce it.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "each argument is a widget or state the hover reaches"
-)]
+impl SeekPreview {
+    /// Over `anchor`, hidden. [`Self::detach`] it before `anchor` goes.
+    pub(in crate::video::ui) fn new(anchor: &gtk::Widget) -> Self {
+        let popover = gtk::Popover::builder()
+            .autohide(false)
+            .position(gtk::PositionType::Top)
+            .css_classes(["seek-preview"])
+            .build();
+        popover.set_parent(anchor);
+        let thumb = gtk::Picture::builder()
+            .width_request(THUMB_WIDTH)
+            .height_request(THUMB_HEIGHT)
+            .css_classes(["seek-preview-thumb"])
+            .build();
+        thumb.update_property(&[gtk::accessible::Property::Label(&i18n("Seek preview"))]);
+        let label = gtk::Label::builder()
+            .css_classes(["seek-preview-time"])
+            .justify(gtk::Justification::Center)
+            .build();
+        let content = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        content.append(&thumb);
+        content.append(&label);
+        popover.set_child(Some(&content));
+
+        let (sender, results) = async_channel::bounded::<ThumbnailResult>(1);
+        let preview = Self {
+            popover,
+            thumb,
+            label,
+            pictures: Rc::new(ThumbnailGenerator::new(sender)),
+            changed: Rc::default(),
+        };
+        preview.take(results);
+        preview
+    }
+
+    /// Show the last picture asked for as it comes, the pointer still there or
+    /// not.
+    fn take(&self, results: async_channel::Receiver<ThumbnailResult>) {
+        // Weak: this runs until the worker ends, which it would keep.
+        let thumb = self.thumb.downgrade();
+        let pictures = Rc::downgrade(&self.pictures);
+        let changed = Rc::clone(&self.changed);
+        glib::spawn_future_local(async move {
+            while let Ok(result) = results.recv().await {
+                let (Some(thumb), Some(pictures)) = (thumb.upgrade(), pictures.upgrade()) else {
+                    break;
+                };
+                if !pictures.is_current(&result) {
+                    continue;
+                }
+                let texture = result.into_texture().upcast::<gdk::Texture>();
+                let picture = changed.get().and_then(|changed| changed.picture(&texture));
+                thumb.set_paintable(Some(&picture.unwrap_or_else(|| texture.upcast())));
+            }
+        });
+    }
+
+    /// Show the second `time` of the local `file` over the column `x`, with
+    /// `text` under the picture. Without a file there is the text alone.
+    pub(in crate::video::ui) fn show_at(&self, x: f64, file: Option<&str>, time: f64, text: &str) {
+        self.label.set_label(text);
+        self.label.set_visible(!text.is_empty());
+        self.thumb.set_visible(file.is_some());
+        if let Some(file) = file
+            && self.pictures.request(file, time)
+        {
+            self.thumb.set_paintable(gdk::Paintable::NONE);
+        }
+        self.popover
+            .set_pointing_to(Some(&gdk::Rectangle::new(x as i32, 0, 1, 1)));
+        self.popover.popup();
+    }
+
+    pub(in crate::video::ui) fn hide(&self) {
+        self.popover.popdown();
+    }
+
+    /// Forget the picture asked for: another file opens.
+    pub(in crate::video::ui) fn forget(&self) {
+        self.pictures.invalidate();
+        self.hide();
+    }
+
+    /// Show the pictures of the video as it was changed.
+    pub(in crate::video::ui) fn show_changed(&self, changed: Option<Changed>) {
+        if self.changed.replace(changed) != changed {
+            self.pictures.invalidate();
+        }
+    }
+
+    pub(in crate::video::ui) fn detach(&self) {
+        if self.popover.parent().is_some() {
+            self.popover.unparent();
+        }
+    }
+}
+
+/// Show the time, the chapter and the picture under the pointer as it moves
+/// over the seek bar.
 pub(super) fn wire_seek_hover(
     anchor: &gtk::Widget,
-    popover: &gtk::Popover,
-    thumb: &gtk::Picture,
-    label: &gtk::Label,
+    preview: &Rc<SeekPreview>,
     duration_secs: &Rc<Cell<f64>>,
     chapters: &Rc<RefCell<Vec<(f64, String)>>>,
     current_file: &Rc<RefCell<Option<String>>>,
-    thumb_gen: &Rc<ThumbnailGenerator>,
     settings: &Settings,
 ) {
     let motion = gtk::EventControllerMotion::new();
@@ -57,13 +129,10 @@ pub(super) fn wire_seek_hover(
         // Weak: this closure is held by controllers on the anchor; a strong
         // self capture pinned the controls bar subtree after close.
         let anchor = anchor.downgrade();
-        let popover = popover.clone();
-        let thumb = thumb.clone();
-        let label = label.clone();
+        let preview = preview.clone();
         let duration_secs = duration_secs.clone();
         let chapters = chapters.clone();
         let current_file = current_file.clone();
-        let thumb_gen = thumb_gen.clone();
         let settings = settings.clone();
         move |x: f64| {
             let Some(anchor) = anchor.upgrade() else {
@@ -81,22 +150,12 @@ pub(super) fn wire_seek_hover(
                 text.push('\n');
                 text.push_str(name);
             }
-            label.set_label(&text);
-
             // No file for streams: their ffmpeg seek is too slow to keep up.
             let file = current_file.borrow();
             let file = file
                 .as_deref()
                 .filter(|_| settings.get_bool(keys::SEEKBAR_THUMBNAIL));
-            thumb.set_visible(file.is_some());
-            if let Some(file) = file
-                && thumb_gen.request(file, time)
-            {
-                thumb.set_paintable(gdk::Paintable::NONE);
-            }
-
-            popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, 0, 1, 1)));
-            popover.popup();
+            preview.show_at(x, file, time, &text);
         }
     };
     {
@@ -105,34 +164,10 @@ pub(super) fn wire_seek_hover(
     }
     motion.connect_motion(move |_, x, _| update(x));
     {
-        let popover = popover.clone();
-        motion.connect_leave(move |_| popover.popdown());
+        let preview = preview.clone();
+        motion.connect_leave(move |_| preview.hide());
     }
     anchor.add_controller(motion);
-}
-
-/// Keep the latest requested preview ready, including while the pointer is away.
-pub(super) fn wire_thumb_consumer(
-    thumb_rx: async_channel::Receiver<ThumbnailResult>,
-    thumb: &gtk::Picture,
-    thumb_gen: &Rc<ThumbnailGenerator>,
-) {
-    // Weak: this main-context future outlives the bar (it ends only when
-    // the worker drops the channel); strong captures pin the preview
-    // popover (and its subtree) after window close.
-    let thumb = thumb.downgrade();
-    let thumb_gen = Rc::downgrade(thumb_gen);
-    glib::spawn_future_local(async move {
-        while let Ok(result) = thumb_rx.recv().await {
-            let (Some(thumb), Some(generator)) = (thumb.upgrade(), thumb_gen.upgrade()) else {
-                break;
-            };
-            if !generator.is_current(&result) {
-                continue;
-            }
-            thumb.set_paintable(Some(&result.into_texture()));
-        }
-    });
 }
 
 /// Hovering Previous (`step` -1) or Next (+1) shows where it goes: that

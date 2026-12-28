@@ -8,10 +8,12 @@ use std::sync::Arc;
 
 use adw::prelude::*;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
+use big_converter_ui::segment_editor::{self, Edited};
+use big_converter_ui::waveform::{self, Asked};
 use big_converter_ui::{
-    Batch, Details, Inspection, KeepAwake, Log, Ordering, PauseAct, Refusals, Search, SearchNews,
-    SettingsFile, enable_action, least_window, not_deleted, notify_when_away, originals_told,
-    show_file_information, tell,
+    Batch, Details, Inspection, KeepAwake, LevelReader, Log, Ordering, PauseAct, Refusals, Search,
+    SearchNews, SettingsFile, enable_action, least_window, not_deleted, notify_when_away,
+    originals_told, show_file_information, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
@@ -36,15 +38,12 @@ use crate::app::{ABOUT, SHOW_ACTION};
 use crate::choices::Choices;
 use crate::conversion_details;
 use crate::layout::{Parts, add_actions, build};
-use crate::levels::Levels;
 use crate::pauses::{Before, PauseFinder};
 use crate::player_bar::BarEvent;
 use crate::preview::{self, Preview, Signal};
 use crate::queue::{Queue, QueueEntry, to_convert};
 use crate::queue_view::{Shared, actions};
-use crate::segment_editor::{self, Edited};
 use crate::sidebar::{Change, Event, Session};
-use crate::waveform::{self, Asked};
 
 /// What the window acts on.
 #[derive(Debug)]
@@ -182,7 +181,7 @@ pub struct Window {
     shared: Rc<Shared>,
     /// The entry whose sound is drawn and heard.
     active: Option<QueueEntry>,
-    levels: Levels,
+    levels: LevelReader,
     pauses: PauseFinder,
     preview: Preview,
     /// Only what the marked parts leave is heard.
@@ -264,7 +263,7 @@ impl Component for Window {
             ),
             shared,
             active: None,
-            levels: Levels::default(),
+            levels: LevelReader::default(),
             pauses: PauseFinder::default(),
             preview,
             hears_parts: false,
@@ -1401,6 +1400,7 @@ impl Window {
                     sender,
                 );
             }
+            Asked::Start(_) | Asked::Drag(_) => {}
             Asked::Zoomed(zoom) => self.parts.panel.set_zoom(zoom),
         }
     }
@@ -1515,6 +1515,7 @@ impl Window {
             seconds: self.parts.panel.waveform.seconds(),
             position: self.preview.position(),
             cuts: &state.cuts,
+            is_ordered: true,
         };
         let input = sender.input_sender().clone();
         let listen = move |position| {

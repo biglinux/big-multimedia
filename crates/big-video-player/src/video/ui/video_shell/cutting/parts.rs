@@ -3,6 +3,7 @@
 //! No GTK: [`CutList`] keeps the parts sorted and merged, this adds the
 //! selection and the marking flow around it.
 
+use big_media_convert::Cut as Stretch;
 use big_player_ui::cut_list::{Cut, CutList, MIN_CUT_MILLISECONDS};
 
 /// The shortest part, in seconds. A part marked up to its neighbor stops
@@ -18,24 +19,6 @@ const MIN_KEPT_PIECE: f64 = MIN_PART * 1.5;
 pub enum PartsMode {
     Keep,
     Remove,
-}
-
-/// One end of a part.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Edge {
-    #[default]
-    Start,
-    End,
-}
-
-impl Edge {
-    /// Where this end of `part` is, in seconds.
-    pub(super) fn of(self, part: &Cut) -> f64 {
-        match self {
-            Self::Start => part.start,
-            Self::End => part.end,
-        }
-    }
 }
 
 /// The marked parts of the open video and the selected one.
@@ -121,25 +104,6 @@ impl Parts {
         self.selected = None;
     }
 
-    /// Move one edge of part `id` to `time`, short of the other edge.
-    pub(in super::super) fn move_edge(&mut self, id: u64, edge: Edge, time: f64) {
-        let Some(part) = self.list().iter().copied().find(|cut| cut.id == id) else {
-            return;
-        };
-        let time = self.clamp(time);
-        match edge {
-            Edge::Start => self.set_times(id, time.min(part.end - MIN_PART), part.end),
-            Edge::End => self.set_times(id, part.start, time.max(part.start + MIN_PART)),
-        }
-    }
-
-    /// Replace part `id`, merged with any part it now overlaps.
-    fn set_times(&mut self, id: u64, start: f64, end: f64) {
-        if self.cuts.set_cut_times(id, start, end) {
-            self.select_containing(f64::midpoint(start, end));
-        }
-    }
-
     /// Delete part `id`; when it was the selected one, its neighbor before,
     /// else after, is selected next.
     pub(in super::super) fn remove(&mut self, id: u64) {
@@ -153,14 +117,13 @@ impl Parts {
     }
 
     fn add(&mut self, start: f64, end: f64) {
-        if end - start < MIN_PART {
-            return;
-        }
-        // Both inside the video and a whole part apart: the second mark
-        // commits, so no first mark is left waiting.
         self.cuts.mark(start);
-        self.cuts.mark(end);
-        self.select_containing(f64::midpoint(start, end));
+        if self.cuts.mark(end) {
+            self.select_containing(f64::midpoint(start, end));
+        } else {
+            // Too short for a part.
+            self.cuts.cancel_pending();
+        }
     }
 
     fn select_containing(&mut self, time: f64) {
@@ -173,6 +136,14 @@ impl Parts {
 
     fn clamp(&self, time: f64) -> f64 {
         time.clamp(0.0, self.duration)
+    }
+}
+
+/// `part` as the converter and the graph take it.
+pub(super) fn as_cut(part: &Cut) -> Stretch {
+    Stretch {
+        start: part.start,
+        stop: part.end,
     }
 }
 
@@ -287,21 +258,6 @@ mod tests {
     }
 
     #[test]
-    fn edges_stop_short_of_each_other() {
-        let mut parts = parts(100.0);
-        cut(&mut parts, 10.0, 20.0);
-        let id = parts.selected().unwrap().id;
-        parts.move_edge(id, Edge::Start, 25.0);
-        assert_eq!(spans(&parts), [(19.9, 20.0)]);
-        parts.move_edge(id, Edge::End, 5.0);
-        assert_eq!(spans(&parts), [(19.9, 20.0)]);
-        parts.move_edge(id, Edge::End, 130.0);
-        assert_eq!(spans(&parts), [(19.9, 100.0)]);
-        parts.move_edge(id, Edge::Start, -1.0);
-        assert_eq!(spans(&parts), [(0.0, 100.0)]);
-    }
-
-    #[test]
     fn remove_selects_neighbor() {
         let mut parts = parts(100.0);
         for (start, end) in [(10.0, 20.0), (30.0, 40.0), (50.0, 60.0)] {
@@ -325,7 +281,7 @@ mod tests {
         let mut parts = parts(100.0);
         cut(&mut parts, 10.0, 20.0);
         parts.begin(70.0);
-        parts.replace_all(&[(0.4, 41.2), (43.0, 80.6)]);
+        parts.replace_all(&[(0.4, 41.2), (42.0, 42.05), (43.0, 80.6)]);
         assert_eq!(spans(&parts), [(0.4, 41.2), (43.0, 80.6)]);
         assert_eq!(parts.pending(), None);
         assert_eq!(parts.selected(), None);

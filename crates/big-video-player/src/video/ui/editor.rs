@@ -103,8 +103,8 @@ use crate::video::keybindings::{SHORTCUTS, build_single_key_map, resolve_accels}
 use crate::video::ui::appearance::load_style;
 use crate::video::ui::preferences::{apply_picture_preferences, mpv_options};
 use crate::video::ui::video_shell::cutting::CutAction;
-use crate::video::ui::video_shell::cutting::closer::SoundSource;
 use crate::video::ui::video_shell::cutting::marking::Marking;
+use crate::video::ui::video_shell::cutting::sound::SoundSource;
 use crate::video::ui::video_shell::dialogs::{TILE_STILL, video_still};
 use crate::video::ui::video_shell::edits::Rectangle;
 use crate::video::ui::video_shell::keyboard::{
@@ -840,14 +840,9 @@ impl Editor {
             CutAction::Seek(time) => self.marking.seek(time, mpv),
             CutAction::Relayout => self.fit_tray(),
             action => {
-                // The strip stays under the hand that drags it.
-                let is_dragging = matches!(action, CutAction::MoveEdge { .. });
                 if let Some(position) = self.marking.change(action, mpv) {
                     self.marking.show(position);
                     self.show_steps();
-                    if !is_dragging {
-                        self.fit_tray();
-                    }
                 } else if self.side.shows_music() {
                     self.side.show_music(false);
                 } else if self.chosen.is_some() {
@@ -864,7 +859,7 @@ impl Editor {
 
     fn fit_tray(&self) {
         let height = self.root.height();
-        self.marking.tray.fit(self.marking.doing, height);
+        self.marking.tray.graph.fit(height);
     }
 
     /// Have a screen reader say `text`, which others see.

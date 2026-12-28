@@ -22,7 +22,7 @@ crates/
 └── ui/
     ├── generic/big-media-widgets        Relm4/libadwaita widgets beyond big-gtk-kit's components
     └── media/big-media-components       Media chrome, transport, metadata dialogs
-        media/big-converter-ui           What the windows of the converters share
+        media/big-converter-ui           What the converters' windows share, and the graph parts are marked on
         media/big-player-ui              Panels shared by the players
 third_party/relm4/           Relm4 with a lifetime patch
 ```

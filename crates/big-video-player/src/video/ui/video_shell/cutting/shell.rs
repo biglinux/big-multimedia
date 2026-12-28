@@ -79,16 +79,12 @@ impl VideoShell {
                 self.cut.marking.seek(time, mpv.as_deref());
             }
             action => {
-                let may_hide_strip = !matches!(action, CutAction::MoveEdge { .. });
                 let mpv = self.mpv.borrow().clone();
                 let Some(at) = self.cut.marking.change(action, mpv.as_deref()) else {
                     self.leave_cut();
                     return;
                 };
                 self.cut.show(at);
-                if may_hide_strip {
-                    self.fit_tray();
-                }
             }
         }
     }
@@ -139,10 +135,10 @@ impl VideoShell {
         self.playlist_panel.hide();
         self.cut.active.set(true);
         self.bars_pinned.set(true);
-        let is_paused = self.mpv.borrow().as_ref().is_none_or(|mpv| {
+        if let Some(mpv) = &*self.mpv.borrow() {
             mpv.hold_at_end(true);
-            mpv.is_paused()
-        });
+            mpv.pause();
+        }
         self.cut.show_file(self.current_file());
         self.cut.marking.marks.set_duration(duration);
         let mpv = self.mpv.borrow().clone();
@@ -151,7 +147,7 @@ impl VideoShell {
             header.set_cutting(true);
         }
         self.controls.emit(VideoControlsBarInput::SetCutting(true));
-        self.cut.marking.tray.set_paused(is_paused || self.ended);
+        self.cut.marking.tray.set_paused(true);
         self.osd.show_and_schedule_hide();
         self.cut.show(self.position());
         self.cut.marking.tray.measure_names();
@@ -186,10 +182,7 @@ impl VideoShell {
     }
 
     fn fit_tray(&self) {
-        self.cut
-            .marking
-            .tray
-            .fit(self.cut.marking.doing, self.main_overlay.height());
+        self.cut.marking.tray.graph.fit(self.main_overlay.height());
     }
 
     /// The length of the file shown is known, or changed.
@@ -229,8 +222,9 @@ impl VideoShell {
         let Some(request) = self.cut.request.clone() else {
             return;
         };
-        let mpv = self.mpv.borrow().clone();
-        self.cut.marking.pause(mpv.as_deref());
+        if let Some(mpv) = &*self.mpv.borrow() {
+            mpv.pause();
+        }
         let act = Rc::clone(&self.cut.act);
         let dialog = SaveDialog::present(root, request, &self.cut.act, move || {
             act(CutAction::DialogClosed);

@@ -120,7 +120,7 @@ pub fn find_speech(
         return Err(Error::new(message));
     }
     let later = Media::probe(path, cancel)?.later(stream);
-    on_clock(path, (stream, later), RATE, None, |mut decode, filters| {
+    on_clock(path, (stream, later), RATE, |mut decode, filters| {
         decode.args(["-af", filters, "-ac", "1"]).args([
             "-c:a",
             "pcm_f32le",

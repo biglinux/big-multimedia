@@ -5,7 +5,7 @@ use big_media_convert::{Cut, between};
 use big_player_ui::cut_list::Cut as Part;
 use big_video_converter::Edits;
 
-use super::parts::{Edge, MIN_PART, Parts, PartsMode, kept_ranges};
+use super::parts::{MIN_PART, Parts, PartsMode, kept_ranges};
 
 /// What one step back brings again.
 #[derive(Clone, Debug)]
@@ -27,20 +27,14 @@ impl Marked {
     }
 }
 
-/// What the last step moved: moved on, it is still the same step.
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Moving {
-    Edge(u64, Edge),
-    Level(&'static str),
-}
-
 /// The marks of one video with the steps that led to them.
 #[derive(Debug)]
 pub(in crate::video::ui) struct Marks {
     now: Marked,
     before: Vec<Marked>,
     undone: Vec<Marked>,
-    moving: Option<Moving>,
+    /// The level that the last step moved: moved on, it is still that step.
+    moving: Option<&'static str>,
     /// The end last asked for was too near the start to make a part.
     is_too_short: bool,
 }
@@ -107,13 +101,12 @@ impl Marks {
         level: Option<&'static str>,
         change: impl FnOnce(&mut Edits),
     ) {
-        let moving = level.map(Moving::Level);
-        if moving.is_some() && self.moving == moving {
+        if level.is_some() && self.moving == level {
             change(&mut self.now.edits);
         } else {
             self.step(|now| change(&mut now.edits));
         }
-        self.moving = moving;
+        self.moving = level;
     }
 
     /// Back to the video as it came, as one step.
@@ -267,6 +260,24 @@ impl Marks {
         self.is_too_short
     }
 
+    /// Have these parts instead, and choose the one that is new or changed.
+    pub(super) fn place(&mut self, cuts: &[Cut]) {
+        let before = self.now.parts.ranges();
+        let chosen = self.parts().selected().map(|part| (part.start, part.end));
+        let ranges: Vec<_> = cuts.iter().map(|cut| (cut.start, cut.stop)).collect();
+        self.step(|now| now.parts.replace_all(&ranges));
+        let parts = self.parts().list();
+        let is_changed = |part: &&Part| !before.contains(&(part.start, part.end));
+        let is_chosen = |part: &&Part| chosen == Some((part.start, part.end));
+        let part = parts.iter().find(is_changed);
+        if let Some(id) = part
+            .or_else(|| parts.iter().find(is_chosen))
+            .map(|part| part.id)
+        {
+            self.choose(id);
+        }
+    }
+
     pub(super) fn give_up(&mut self) {
         self.step(|now| now.parts.give_up());
     }
@@ -279,13 +290,11 @@ impl Marks {
         self.now.parts.select(id);
     }
 
-    /// Choose the part at `time`, or the nearest one within `reach` seconds.
-    pub(super) fn choose_near(&mut self, time: f64, reach: f64) {
-        let away = |part: &Part| (part.start - time).max(time - part.end).max(0.0);
-        let parts = self.parts().list().iter();
-        let nearest = parts.min_by(|one, other| away(one).total_cmp(&away(other)));
-        let near = nearest.filter(|part| away(part) <= reach);
-        if let Some(id) = near.map(|part| part.id) {
+    /// Choose the part at `time`, if there is one.
+    pub(super) fn choose_at(&mut self, time: f64) {
+        let mut parts = self.parts().list().iter();
+        let part = parts.find(|part| (part.start..=part.end).contains(&time));
+        if let Some(id) = part.map(|part| part.id) {
             self.choose(id);
         }
     }
@@ -307,34 +316,6 @@ impl Marks {
         let (id, start) = part.map(|part| (part.id, part.start))?;
         self.choose(id);
         Some(start)
-    }
-
-    /// Move an end of part `id` to `time`, or as near as the part's other end
-    /// and its neighbors let it. Returns where it is.
-    pub(super) fn move_edge(&mut self, id: u64, edge: Edge, time: f64) -> Option<f64> {
-        let parts = self.now.parts.list();
-        let index = parts.iter().position(|part| part.id == id)?;
-        let least = index
-            .checked_sub(1)
-            .map_or(0.0, |before| parts[before].end + MIN_PART);
-        let most = parts
-            .get(index + 1)
-            .map_or(self.now.parts.duration(), |after| after.start - MIN_PART);
-        let time = time.max(least).min(most);
-        let moving = Some(Moving::Edge(id, edge));
-        if self.moving == moving {
-            self.now.parts.move_edge(id, edge, time);
-        } else {
-            self.step(|now| now.parts.move_edge(id, edge, time));
-        }
-        self.moving = moving;
-        self.edge(id, edge)
-    }
-
-    /// Where an end of part `id` is.
-    pub(super) fn edge(&self, id: u64, edge: Edge) -> Option<f64> {
-        let part = self.now.parts.list().iter().find(|part| part.id == id)?;
-        Some(edge.of(part))
     }
 
     /// What the new video takes, in the order of this one.
@@ -643,19 +624,6 @@ mod tests {
     }
 
     #[test]
-    fn a_press_beside_a_part_chooses_the_nearest() {
-        let mut marks = marked(&[(10.0, 11.0), (13.0, 14.0)]);
-        let mut chosen = |time| {
-            marks.choose_near(time, 1.5);
-            marks.parts().selected().map(|part| part.start)
-        };
-        for (time, start) in [(10.5, 10.0), (12.2, 13.0), (11.8, 10.0), (15.0, 13.0)] {
-            assert_eq!(chosen(time), Some(start), "at {time}");
-        }
-        assert_eq!(chosen(5.0), Some(13.0), "too far from any");
-    }
-
-    #[test]
     fn next_goes_from_where_the_person_is() {
         let mut marks = marked(&[(10.0, 11.0), (30.0, 40.0), (60.0, 70.0)]);
         assert_eq!(marks.choose_beside(0.0, true), Some(10.0));
@@ -668,27 +636,23 @@ mod tests {
     }
 
     #[test]
-    fn a_dragged_edge_is_one_step() {
-        let mut marks = marked(&[(10.0, 20.0)]);
-        let id = marks.parts().list()[0].id;
-        for time in [11.0, 12.0, 13.0] {
-            assert_eq!(marks.move_edge(id, Edge::Start, time), Some(time));
-        }
-        marks.move_edge(id, Edge::End, 25.0);
+    fn a_part_moved_by_hand_is_one_step_and_chosen() {
+        let cut = |(start, stop)| Cut { start, stop };
+        let mut marks = marked(&[(10.0, 20.0), (30.0, 40.0)]);
+        marks.begin(70.0);
+        marks.place(&[(10.0, 20.0), (31.0, 40.0)].map(cut));
+        assert_eq!(marks.parts().ranges(), [(10.0, 20.0), (31.0, 40.0)]);
+        assert_eq!(marks.parts().pending(), None);
+        let chosen = |marks: &Marks| marks.parts().selected().map(|part| part.start);
+        assert_eq!(chosen(&marks), Some(31.0));
         marks.undo();
-        assert_eq!(marks.parts().ranges(), [(13.0, 20.0)]);
-        marks.undo();
-        assert_eq!(marks.parts().ranges(), [(10.0, 20.0)]);
-    }
+        assert_eq!(marks.parts().ranges(), [(10.0, 20.0), (30.0, 40.0)]);
 
-    #[test]
-    fn an_edge_stops_before_its_neighbors() {
-        let mut marks = marked(&[(10.0, 20.0), (30.0, 40.0), (50.0, 60.0)]);
-        let id = marks.parts().list()[1].id;
-        assert_eq!(marks.move_edge(id, Edge::Start, 5.0), Some(20.0 + MIN_PART));
-        assert_eq!(marks.move_edge(id, Edge::End, 55.0), Some(50.0 - MIN_PART));
-        assert_eq!(marks.parts().list().len(), 3);
-        assert_eq!(marks.move_edge(99, Edge::End, 55.0), None);
+        // Dragged over the other they are one, whatever order they come in.
+        marks.place(&[(30.0, 40.0), (15.0, 35.0)].map(cut));
+        assert_eq!(marks.parts().ranges(), [(15.0, 40.0)]);
+        marks.choose_at(50.0);
+        assert_eq!(chosen(&marks), Some(15.0));
     }
 
     #[test]
