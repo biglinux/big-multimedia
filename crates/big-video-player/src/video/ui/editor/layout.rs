@@ -338,9 +338,10 @@ impl Header {
         };
         big_gtk_kit::breakpoint::add(root, folded(820.0));
         let least = folded(620.0);
-        for word in &transport.middle_words {
+        for word in transport.middle_words.iter().chain([&transport.shape.name]) {
             least.add_setter(word, "visible", Some(&false.to_value()));
         }
+        least.add_setter(&transport.middle, "spacing", Some(&6.to_value()));
         // Side by side for as long as both fit: a crop, a title and what hides
         // a part are dragged on the picture with their options in sight.
         least.add_setter(split, "collapsed", Some(&true.to_value()));

@@ -14,7 +14,7 @@ use super::laid::all_laid;
 use super::timeline::{ClipSpan, LaidSpan, Timeline, VideoSpan};
 use super::{Editor, Input};
 use crate::i18n::i18n;
-use crate::video::ui::video_shell::cutting::clock::clock_text;
+use crate::video::ui::video_shell::cutting::clock::{clock_text, keep_left_to_right};
 use crate::video::ui::video_shell::cutting::pictures::Changed;
 
 /// Under so many seconds in sight, whole seconds do not tell its ends apart
@@ -99,6 +99,7 @@ impl Near {
             .center_widget(&middle)
             .end_widget(&last)
             .build();
+        keep_left_to_right(&foot);
         let root = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(4)

@@ -109,7 +109,7 @@ impl Marking {
     pub(in crate::video::ui) fn end_begun(&mut self, mpv: Option<&MpvBackend>) -> Option<f64> {
         self.marks.parts().pending()?;
         let position = self.heading_to(mpv.map_or(0.0, MpvBackend::get_position));
-        self.marks.finish(position);
+        self.marks.finish(self.end_at(position, mpv));
         if self.marks.parts().pending().is_some() {
             self.marks.give_up();
         }
@@ -172,9 +172,10 @@ impl Marking {
                 self.doing = Doing::Marking;
                 self.play_until = None;
                 let is_begun = self.marks.parts().pending().is_some();
+                let end = self.end_at(position, mpv);
                 match action {
-                    CutAction::Mark if is_begun => self.marks.finish(position),
-                    CutAction::Finish => self.marks.finish(position),
+                    CutAction::Mark if is_begun => self.marks.finish(end),
+                    CutAction::Finish => self.marks.finish(end),
                     _ => self.marks.begin(position),
                 }
             }
@@ -211,6 +212,21 @@ impl Marking {
             action => return Some(self.change_edge(action, mpv).unwrap_or(position)),
         }
         Some(position)
+    }
+
+    /// Where a part that ends with the playhead at `position` does: the last
+    /// picture of the video begins before its end, and belongs to the part.
+    fn end_at(&self, position: f64, mpv: Option<&MpvBackend>) -> f64 {
+        let Some(mpv) = mpv else {
+            return position;
+        };
+        let duration = self.marks.parts().duration();
+        let next = step_frames(position, 1, mpv.estimated_fps(), duration);
+        if next >= duration || mpv.eof_reached() {
+            duration
+        } else {
+            position
+        }
     }
 
     /// Place an end of a part. Returns where it is when the playhead goes

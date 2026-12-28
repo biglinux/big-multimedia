@@ -1,6 +1,8 @@
 //! The times beside the marks: tenths of a second for a mark, and a
 //! frame step for its buttons.
 
+use adw::prelude::*;
+use big_gtk_kit::widget_tree::descendants;
 use big_media_components::text::ptext;
 use big_media_components::time::playback_time;
 
@@ -22,6 +24,15 @@ pub(in crate::video::ui) fn clock_text(secs: f64) -> String {
         playback_time((tenths / 10) as f64),
         tenths % 10
     )
+}
+
+/// Time runs to the right in every language, so what stands along it, as the
+/// ends of a timeline and the steps back and ahead, is never mirrored.
+pub(in crate::video::ui) fn keep_left_to_right(row: &impl IsA<gtk::Widget>) {
+    let row = row.upcast_ref::<gtk::Widget>();
+    for widget in descendants(row).chain([row.clone()]) {
+        widget.set_direction(gtk::TextDirection::Ltr);
+    }
 }
 
 /// `time` moved by `frames` whole frames of `fps` video, on the frame grid

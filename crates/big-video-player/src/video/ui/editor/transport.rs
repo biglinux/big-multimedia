@@ -12,6 +12,7 @@ use super::put_on_menu;
 use super::shapes::ShapeButton;
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
+use crate::video::ui::video_shell::cutting::clock::keep_left_to_right;
 use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
 
 pub(super) struct Transport {
@@ -20,12 +21,13 @@ pub(super) struct Transport {
     /// then the ones in the middle.
     pub(super) adding_words: [gtk::Label; 2],
     pub(super) middle_words: [gtk::Label; 2],
+    pub(super) middle: gtk::Box,
     pub(super) watch: gtk::Button,
     icon: gtk::Image,
     pub(super) time: TimeEntry,
     total: gtk::Label,
     mark: gtk::Button,
-    shape: ShapeButton,
+    pub(super) shape: ShapeButton,
     pub(super) look_closer: gtk::ToggleButton,
     pub(super) closer_word: gtk::Label,
     key_answer: KeyAnswer,
@@ -42,6 +44,7 @@ impl Transport {
             (gtk::Button::builder().child(&face).build(), word)
         };
         let icon = gtk::Image::new();
+        keep_left_to_right(&icon);
         let (watch, watch_word) = named(&icon, "");
         // One width for both of its words, or what is beside it would move.
         watch.set_width_request(136);
@@ -70,6 +73,7 @@ impl Transport {
         let times = gtk::Box::builder().spacing(6).build();
         times.append(&time.entry);
         times.append(&total);
+        keep_left_to_right(&times);
         let name = i18n("Mark From Here");
         let (mark, mark_word) = named(&gtk::Image::from_icon_name("edit-cut-symbolic"), &name);
         name_control(&mark, &name);
@@ -121,6 +125,7 @@ impl Transport {
             root,
             adding_words: [put_on_word, music_word],
             middle_words: [watch_word, mark_word],
+            middle,
             watch,
             icon,
             time,

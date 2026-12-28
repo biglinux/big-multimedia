@@ -13,7 +13,7 @@ use big_media_components::time::playback_time;
 
 use super::super::menus::keep_focus_off_clicks;
 use super::CutAction;
-use super::clock::clock_text;
+use super::clock::{clock_text, keep_left_to_right};
 use super::closer::{Closer, CloserView};
 use super::edge_control::EdgeStep;
 use super::marks::{Marks, Outcome};
@@ -61,7 +61,10 @@ pub(in crate::video::ui) struct Tray {
     adjusting: AdjustingRow,
     watching: WatchingRow,
     names: Names,
-    narrow: adw::Breakpoint,
+    /// Without the names, and without the steps of a frame too.
+    narrow: [adw::Breakpoint; 2],
+    /// The video marked is one of several put together.
+    is_one_of_several: Cell<bool>,
     /// Set while the tray shows the shell's state, so nothing is asked again.
     is_syncing: Rc<Cell<bool>>,
     /// The time last written, in tenths.
@@ -79,6 +82,8 @@ struct MarkingRow {
     watch: gtk::Button,
     time: gtk::Label,
     play: gtk::Button,
+    /// A frame back and one ahead.
+    frames: [gtk::Button; 2],
     step: gtk::Button,
     give_up: gtk::Button,
 }
@@ -150,6 +155,7 @@ impl Tray {
         strip.append(&length_labels[0]);
         strip.append(&reel);
         strip.append(&length_labels[1]);
+        keep_left_to_right(&strip);
 
         let rows = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -166,42 +172,43 @@ impl Tray {
             .visible(false)
             .child(&rows)
             .build();
-        // Its condition is measured once the tray is styled.
-        let narrow = adw::Breakpoint::new(max_width(LEAST_WIDTH));
-        for name in &names.0 {
-            narrow.add_setter(name, "visible", Some(&false.to_value()));
+        // Their conditions are measured once the tray is styled.
+        let narrow = [(); 2].map(|()| {
+            let narrow = adw::Breakpoint::new(max_width(LEAST_WIDTH));
+            for name in &names.0 {
+                narrow.add_setter(name, "visible", Some(&false.to_value()));
+            }
+            // With no room for them in one row, the steps take the hint's place.
+            for is_narrow in [true, false] {
+                let (row, steps) = (adjusting_top.downgrade(), steps.clone());
+                let (below, hint) = (under_closer.downgrade(), hint.downgrade());
+                let place = move |_: &adw::Breakpoint| {
+                    let (Some(row), Some(below), Some(hint)) =
+                        (row.upgrade(), below.upgrade(), hint.upgrade())
+                    else {
+                        return;
+                    };
+                    if is_narrow {
+                        row.set_center_widget(gtk::Widget::NONE);
+                        below.append(&steps);
+                    } else {
+                        below.remove(&steps);
+                        row.set_center_widget(Some(&steps));
+                    }
+                    hint.set_visible(!is_narrow);
+                };
+                if is_narrow {
+                    narrow.connect_apply(place);
+                } else {
+                    narrow.connect_unapply(place);
+                }
+            }
+            big_gtk_kit::breakpoint::add(&root, narrow.clone());
+            narrow
+        });
+        for step in &marking.frames {
+            narrow[1].add_setter(step, "visible", Some(&false.to_value()));
         }
-        // With no room for them in one row, the steps take the hint's place.
-        narrow.connect_apply({
-            let (row, steps) = (adjusting_top.downgrade(), steps.clone());
-            let (below, hint) = (under_closer.downgrade(), hint.downgrade());
-            move |_| {
-                if let (Some(row), Some(below), Some(hint)) =
-                    (row.upgrade(), below.upgrade(), hint.upgrade())
-                {
-                    hint.set_visible(false);
-                    row.set_center_widget(gtk::Widget::NONE);
-                    below.append(&steps);
-                }
-            }
-        });
-        narrow.connect_unapply({
-            let (row, below, hint) = (
-                adjusting_top.downgrade(),
-                under_closer.downgrade(),
-                hint.downgrade(),
-            );
-            move |_| {
-                if let (Some(row), Some(below), Some(hint)) =
-                    (row.upgrade(), below.upgrade(), hint.upgrade())
-                {
-                    below.remove(&steps);
-                    row.set_center_widget(Some(&steps));
-                    hint.set_visible(true);
-                }
-            }
-        });
-        big_gtk_kit::breakpoint::add(&root, narrow.clone());
         keep_focus_off_clicks(root.upcast_ref());
         Self {
             root,
@@ -218,6 +225,7 @@ impl Tray {
             watching,
             names,
             narrow,
+            is_one_of_several: Cell::new(false),
             is_syncing,
             shown_tenths: Cell::new(-1),
             key_answer: KeyAnswer::default(),
@@ -231,14 +239,21 @@ impl Tray {
         }
     }
 
+    /// Tell what stays of this video, one of several the new one is made of.
+    pub(in crate::video::ui) fn set_one_of_several(&self, is_one: bool) {
+        self.is_one_of_several.set(is_one);
+    }
+
     /// Hide `widget` too where the names have no room.
     pub(super) fn hide_with_names(&self, widget: &adw::WindowTitle) {
-        self.narrow
-            .add_setter(widget, "visible", Some(&false.to_value()));
+        for narrow in &self.narrow {
+            narrow.add_setter(widget, "visible", Some(&false.to_value()));
+        }
     }
 
     /// Hide the names beside icons under the width all of them need, in this
-    /// language and at this text size.
+    /// language and at this text size, and the steps of a frame, which are keys
+    /// too, under what is needed then.
     pub(in crate::video::ui) fn measure_names(&self) {
         if !self.names.0.iter().all(gtk::Label::get_visible) {
             return;
@@ -252,11 +267,21 @@ impl Tray {
         for widget in brought {
             widget.set_visible(true);
         }
-        let (needed, ..) = self.rows.measure(gtk::Orientation::Horizontal, -1);
+        let needed = [true, false].map(|with_names| {
+            for name in &self.names.0 {
+                name.set_visible(with_names);
+            }
+            self.rows.measure(gtk::Orientation::Horizontal, -1).0
+        });
+        for name in &self.names.0 {
+            name.set_visible(true);
+        }
         for (widget, was_visible) in brought.into_iter().zip(were_visible) {
             widget.set_visible(was_visible);
         }
-        self.narrow.set_condition(Some(&max_width(needed - 1)));
+        for (narrow, needed) in self.narrow.iter().zip(needed) {
+            narrow.set_condition(Some(&max_width(needed - 1)));
+        }
     }
 
     /// Show the marks of this video and what is being done with them.
@@ -273,7 +298,9 @@ impl Tray {
         self.top.set_visible_child_name(page);
         self.bottom.set_visible_child_name(page);
         self.length_labels[1].set_label(&playback_time(parts.duration()));
-        if let Some(news) = self.marking.show(marks, outcome.as_ref())
+        if let Some(news) = self
+            .marking
+            .show(marks, outcome.as_ref(), self.is_one_of_several.get())
             && doing == Doing::Marking
             && self.root.is_mapped()
         {
@@ -350,6 +377,8 @@ impl Tray {
     pub(in crate::video::ui) fn set_paused(&self, paused: bool) {
         for play in [&self.marking.play, &self.watching.play] {
             set_play_pause(play, paused, &i18n("Play"), &i18n("Pause"));
+            // Its icon is a widget made anew.
+            keep_left_to_right(play);
         }
     }
 
@@ -384,13 +413,18 @@ impl Tray {
 
 impl MarkingRow {
     /// Show the marks. Returns the words that changed, the answer to a mark.
-    fn show(&self, marks: &Marks, outcome: Option<&Outcome>) -> Option<String> {
+    fn show(
+        &self,
+        marks: &Marks,
+        outcome: Option<&Outcome>,
+        is_one_of_several: bool,
+    ) -> Option<String> {
         let pending = marks.parts().pending();
         self.mode.set_active_name(Some(match marks.mode() {
             PartsMode::Keep => "stays",
             PartsMode::Remove => "leaves",
         }));
-        let (title, subtitle) = words(marks, outcome);
+        let (title, subtitle) = words(marks, outcome, is_one_of_several);
         let news = [(&self.title, title), (&self.subtitle, subtitle)].map(|(label, words)| {
             let is_new = label.label() != words;
             label.set_label(&words);
@@ -411,7 +445,7 @@ impl MarkingRow {
 }
 
 /// What the marks come to, or what to do first.
-fn words(marks: &Marks, outcome: Option<&Outcome>) -> (String, String) {
+fn words(marks: &Marks, outcome: Option<&Outcome>, is_one_of_several: bool) -> (String, String) {
     let parts = marks.parts();
     if let Some(start) = parts.pending() {
         return (
@@ -437,20 +471,33 @@ fn words(marks: &Marks, outcome: Option<&Outcome>) -> (String, String) {
             i18n("The marked parts take the whole video"),
         );
     };
-    (
-        outcome_title(outcome.seconds()),
-        outcome_words(marks.mode(), count),
-    )
+    let title = if is_one_of_several {
+        i18n("{length} of this video will stay")
+            .replace("{length}", &outcome_length(outcome.seconds()))
+    } else {
+        outcome_title(outcome.seconds())
+    };
+    (title, outcome_words(marks.mode(), count))
 }
 
 /// Tells that the new video will have these many `seconds`.
 pub(super) fn outcome_title(seconds: f64) -> String {
-    let length = if seconds < 1.0 {
+    i18n("The new video will have {length}").replace("{length}", &outcome_length(seconds))
+}
+
+/// `seconds` as every other length on screen reads, or in tenths where that
+/// would be none.
+fn outcome_length(seconds: f64) -> String {
+    if seconds < 1.0 {
         clock_text(seconds)
     } else {
-        playback_time(seconds.round())
-    };
-    i18n("The new video will have {length}").replace("{length}", &length)
+        shown_length(seconds)
+    }
+}
+
+/// Whole seconds, those that a sum of parts misses by a hair included.
+fn shown_length(seconds: f64) -> String {
+    playback_time(seconds + 0.05)
 }
 
 /// What the new video is made of, with `count` parts marked.
@@ -510,7 +557,7 @@ impl WatchingRow {
         self.title.set_label(
             &i18n("{time} of {length}")
                 .replace("{time}", &playback_time(outcome.elapsed(position)))
-                .replace("{length}", &playback_time(outcome.seconds().round())),
+                .replace("{length}", &shown_length(outcome.seconds())),
         );
         let coming = outcome.next_joint(position);
         self.subtitle.set_visible(outcome.joints() > 0);
@@ -604,7 +651,9 @@ fn named(
         .spacing(6)
         .halign(gtk::Align::Center)
         .build();
-    content.append(&gtk::Image::from_icon_name(icon));
+    let image = gtk::Image::from_icon_name(icon);
+    keep_left_to_right(&image);
+    content.append(&image);
     let label = gtk::Label::new(Some(name));
     content.append(&label);
     names.0.push(label);
@@ -732,6 +781,7 @@ fn marking_rows(
         button.set_valign(gtk::Align::Center);
         center.append(button);
     }
+    keep_left_to_right(&center);
     let end = side(8);
     let give_up = worded(&i18n("Give Up"), act, || CutAction::GiveUp);
     let part = side(8);
@@ -771,6 +821,7 @@ fn marking_rows(
             watch,
             time,
             play,
+            frames: [before, after],
             step,
             give_up,
         },
@@ -841,6 +892,7 @@ fn adjusting_row(
         }
         center.append(&button);
     }
+    keep_left_to_right(&center);
 
     let end = side(8);
     let play = worded("", act, || CutAction::PlayEdge);
@@ -906,6 +958,7 @@ fn watching_rows(act: &Act, names: &mut Names) -> (gtk::CenterBox, gtk::CenterBo
         button.set_valign(gtk::Align::Center);
         center.append(button);
     }
+    keep_left_to_right(&center);
     (
         top,
         row(&side(0), &center, &side(0)),
@@ -969,6 +1022,9 @@ mod tests {
         );
         assert_eq!(tray.chosen.title.label(), "Part 1");
         assert!(tray.marking.watch.get_visible());
+        tray.set_one_of_several(true);
+        tray.show(&marks, Doing::Marking, 20.0);
+        assert_eq!(tray.marking.title.label(), "1:30 of this video will stay");
         assert!(acted.borrow().is_empty(), "{:?}", acted.borrow());
     }
 
@@ -980,7 +1036,7 @@ mod tests {
     fn a_mark_is_told_once() {
         let (tray, _) = tray();
         let mut marks = marks();
-        let told = |marks: &Marks| tray.marking.show(marks, marks.outcome().as_ref());
+        let told = |marks: &Marks| tray.marking.show(marks, marks.outcome().as_ref(), false);
         told(&marks);
         marks.begin(10.0);
         assert_eq!(told(&marks).as_deref(), Some("Marking from 0:10.0"));

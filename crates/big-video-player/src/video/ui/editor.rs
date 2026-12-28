@@ -93,6 +93,7 @@ use self::playing_on_top::Playing;
 use self::side::{Shown, Side, Tool};
 use self::sound_pane::SoundAct;
 use self::start_page::StartPage;
+use self::timeline::Timeline;
 use self::titles::TitleAct;
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
@@ -436,7 +437,15 @@ impl Component for Editor {
         remember_closer(&bottom.transport.look_closer, &settings, &input);
         add_actions(&root, &settings, &input);
         give_keys_back(&root);
-        follow_keys(&root, &parts.column, &side.root, &settings, &input);
+        let timeline = &bottom.near.timeline;
+        follow_keys(
+            &root,
+            &parts.column,
+            &side.root,
+            timeline,
+            &settings,
+            &input,
+        );
         for beside in [
             marking.tray.root.upcast_ref::<gtk::Widget>(),
             parts.picture.upcast_ref(),
@@ -1437,11 +1446,13 @@ fn follow_keys(
     root: &adw::ApplicationWindow,
     column: &gtk::Box,
     side: &impl IsA<gtk::Widget>,
+    timeline: &Timeline,
     settings: &Settings,
     input: &relm4::Sender<Input>,
 ) {
     let shortcuts = ShortcutKeys::new(settings.clone(), build_single_key_map);
     let side = side.upcast_ref().downgrade();
+    let timeline = timeline.downgrade();
     let input = input.clone();
     let press = Rc::new(
         move |focus: Option<&gtk::Widget>, key: gdk::Key, state: gdk::ModifierType| {
@@ -1454,11 +1465,13 @@ fn follow_keys(
                 .upgrade()
                 .is_some_and(|side| focus.is_some_and(|focus| focus.is_ancestor(&side)));
             let message = cutting_action(key, state).map(Input::Cut);
-            let message = message.or_else(|| moving(key, state)).or_else(|| {
-                let is_free = arrow_direction(key).is_none() || !is_in_tools;
-                let action = shortcuts.action_for(key, state).filter(|_| is_free)?;
-                playback_action(&action).map(Input::Cut)
-            });
+            let message = message
+                .or_else(|| moving(key, state, &timeline))
+                .or_else(|| {
+                    let is_free = arrow_direction(key).is_none() || !is_in_tools;
+                    let action = shortcuts.action_for(key, state).filter(|_| is_free)?;
+                    playback_action(&action).map(Input::Cut)
+                });
             let Some(message) = message else {
                 return glib::Propagation::Proceed;
             };
@@ -1513,14 +1526,20 @@ fn give_keys_back(root: &adw::ApplicationWindow) {
     });
 }
 
-/// Alt with an arrow moves the open photo or video that way in the row.
-fn moving(key: gdk::Key, state: gdk::ModifierType) -> Option<Input> {
+/// Alt with an arrow moves the open photo or video that way in the row, whose
+/// cards are mirrored where people read to the left and whose `timeline` is not.
+fn moving(
+    key: gdk::Key,
+    state: gdk::ModifierType,
+    timeline: &glib::WeakRef<Timeline>,
+) -> Option<Input> {
     let is_right = match key {
         gdk::Key::Right | gdk::Key::KP_Right => true,
         gdk::Key::Left | gdk::Key::KP_Left => false,
         _ => return None,
     };
-    let is_mirrored = gtk::Widget::default_direction() == gtk::TextDirection::Rtl;
+    let is_mirrored = gtk::Widget::default_direction() == gtk::TextDirection::Rtl
+        && !timeline.upgrade().is_some_and(|it| it.is_mapped());
     let is_alone = state & gtk::accelerator_get_default_mod_mask() == gdk::ModifierType::ALT_MASK;
     is_alone.then_some(Input::MoveOpen {
         is_after: is_right != is_mirrored,

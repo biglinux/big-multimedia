@@ -156,7 +156,9 @@ impl Editor {
         let is_whole = self.film.fill(place) == Fill::Whole && self.film.has_sides(place, marks);
         self.beside = shape.is_some_and(|_| is_whole).then_some(ratio);
         let is_covering = shape.is_some() && !is_whole;
-        mpv.set_panscan(if is_covering { 1.0 } else { 0.0 });
+        // In a place of its own shape too, or a line of black is left where that
+        // is not a whole number of pixels.
+        mpv.set_panscan(if self.beside.is_some() { 0.0 } else { 1.0 });
         let stage = shape.map(|shape| {
             let (width, height) = shape.size(1080);
             f64::from(width) / f64::from(height)
@@ -422,6 +424,7 @@ impl Editor {
     pub(super) fn show_bottom(&mut self) {
         let name = self.film.name(self.film.place());
         let had_focus = self.bottom.show(&name, self.is_film(), self.is_marking);
+        self.marking.tray.set_one_of_several(self.is_film());
         let is_open = self.marking.is_open();
         let wants_tray = self.is_loaded && !self.shows_cards() && self.photo.is_none();
         if !wants_tray && is_open {

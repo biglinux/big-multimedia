@@ -9,10 +9,13 @@ use crate::i18n::i18n;
 
 /// How high a shape is drawn, in pixels.
 const DRAWN: u32 = 48;
+/// The same on the button that opens them.
+const DRAWN_SMALL: u32 = 16;
 
 pub(super) struct ShapeButton {
     pub(super) root: gtk::MenuButton,
-    name: gtk::Label,
+    outline: gtk::Box,
+    pub(super) name: gtk::Label,
     shapes: Vec<(Option<Shape>, gtk::ToggleButton)>,
 }
 
@@ -48,7 +51,9 @@ impl ShapeButton {
             shapes.push((shape, button));
         }
         let name = gtk::Label::new(None);
+        let outline = outline();
         let face = gtk::Box::builder().spacing(6).build();
+        face.append(&outline);
         face.append(&name);
         face.append(&gtk::Image::from_icon_name("pan-down-symbolic"));
         let root = gtk::MenuButton::builder()
@@ -56,10 +61,16 @@ impl ShapeButton {
             .popover(&popover)
             .valign(gtk::Align::Center)
             .build();
-        Self { root, name, shapes }
+        Self {
+            root,
+            outline,
+            name,
+            shapes,
+        }
     }
 
     pub(super) fn show(&self, shape: Option<Shape>) {
+        draw(&self.outline, shape, DRAWN_SMALL);
         let (name, _) = words(shape);
         self.name.set_label(&name);
         let told = i18n("Shape of the video: {shape}").replace("{shape}", &name);
@@ -72,21 +83,8 @@ impl ShapeButton {
 
 fn shape_button(shape: Option<Shape>) -> gtk::ToggleButton {
     let (name, purpose) = words(shape);
-    let (width, height) = match shape {
-        Some(Shape::Tall) => (DRAWN * 9 / 16, DRAWN),
-        Some(shape) => shape.size(DRAWN),
-        None => Shape::Wide.size(DRAWN),
-    };
-    let outline = gtk::Box::builder()
-        .width_request(width.cast_signed())
-        .height_request(height.cast_signed())
-        .halign(gtk::Align::Center)
-        .css_classes(if shape.is_none() {
-            ["shape-outline", "recorded"].as_slice()
-        } else {
-            &["shape-outline"]
-        })
-        .build();
+    let outline = outline();
+    draw(&outline, shape, DRAWN);
     let content = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
@@ -107,6 +105,29 @@ fn shape_button(shape: Option<Shape>) -> gtk::ToggleButton {
         gtk::accessible::Property::Description(&purpose),
     ]);
     button
+}
+
+fn outline() -> gtk::Box {
+    gtk::Box::builder()
+        .halign(gtk::Align::Center)
+        .valign(gtk::Align::Center)
+        .css_classes(["shape-outline"])
+        .build()
+}
+
+/// Give `outline` the form of `shape`, `height` pixels high.
+fn draw(outline: &gtk::Box, shape: Option<Shape>, height: u32) {
+    let (width, height) = match shape {
+        Some(Shape::Tall) => (height * 9 / 16, height),
+        Some(shape) => shape.size(height),
+        None => Shape::Wide.size(height),
+    };
+    outline.set_size_request(width.cast_signed(), height.cast_signed());
+    if shape.is_none() {
+        outline.add_css_class("recorded");
+    } else {
+        outline.remove_css_class("recorded");
+    }
 }
 
 /// The name of `shape` and where it is seen best.
