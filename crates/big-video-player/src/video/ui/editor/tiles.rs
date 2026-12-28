@@ -15,7 +15,7 @@ use big_media_runtime::media::metadata_cache::duration;
 use big_media_widgets::time::playback_time;
 use big_video_converter::thumbnail;
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::{gdk, gio, glib, pango};
 
 use super::days::day_in_words;
 use super::found::Found;
@@ -56,7 +56,9 @@ impl Tiles {
     pub(super) fn view(self: &Rc<Self>) -> ItemView {
         let geometry = Geometry {
             picture_height: Some(PICTURE.1),
-            title_lines: 0,
+            title_lines: 1,
+            // The end of a name is what tells it apart.
+            title_ellipsize: pango::EllipsizeMode::Middle,
             subtitle: true,
             margin: (AROUND, AROUND),
             padding: 0,
