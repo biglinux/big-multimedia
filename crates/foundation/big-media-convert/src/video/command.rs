@@ -689,16 +689,33 @@ impl Making<'_> {
         Ok(names)
     }
 
-    /// The turn a copied picture is marked with, counterclockwise as FFmpeg
-    /// has it, where it is another than the source's.
-    fn written_turn(&self) -> Option<i32> {
+    /// The options that mark the stream `index` of an input, a copied picture, as
+    /// turned, where that is otherwise than the source's.
+    fn written_turn(&self, index: u32) -> Vec<String> {
+        // Counterclockwise, as FFmpeg has it.
         let more = match self.entry.clip.turn {
-            Turn::None => return None,
+            Turn::None => return Vec::new(),
             Turn::Right => -90,
             Turn::Half => 180,
             Turn::Left => 90,
         };
-        Some((self.source().picture.rotation + more).rem_euclid(360))
+        let picture = &self.source().picture;
+        let told = picture.rotation + more;
+        // FFmpeg mirrors a picture after it turned it. When it reads the marks of
+        // one, it tells the turn as if the mirroring were from top to bottom.
+        let turn = if picture.is_mirrored {
+            180 - told
+        } else {
+            told
+        };
+        let mut options = vec![
+            format!("-display_rotation:{index}"),
+            turn.rem_euclid(360).to_string(),
+        ];
+        if picture.is_mirrored {
+            options.push(format!("-display_hflip:{index}"));
+        }
+        options
     }
 
     /// Watch how the picture moves, where it has to be steady, for the run that
@@ -935,10 +952,7 @@ impl Making<'_> {
         }
         // AVI and raw streams tell no time for some frames.
         options.extend(["-fflags".to_owned(), "+genpts".to_owned()]);
-        if let Some(turn) = self.written_turn() {
-            options.push(format!("-display_rotation:{}", self.source().picture.index));
-            options.push(turn.to_string());
-        }
+        options.extend(self.written_turn(self.source().picture.index));
         options
     }
 
@@ -964,8 +978,8 @@ impl Making<'_> {
             return Ok((input, index));
         };
         let mut options = Vec::new();
-        if let Some(turn) = self.written_turn().filter(|_| self.cut.is_some()) {
-            options.extend(["-display_rotation:0".to_owned(), turn.to_string()]);
+        if self.cut.is_some() {
+            options.extend(self.written_turn(0));
         }
         let mut path = Cow::Borrowed(&pictures.path);
         if let Some(piece) = self.piece {

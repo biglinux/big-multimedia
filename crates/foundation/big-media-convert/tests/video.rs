@@ -761,6 +761,47 @@ fn turns_and_mirrors_show_the_right_corners() {
 }
 
 #[test]
+fn a_mirrored_picture_is_turned_as_shown() {
+    let folder = tempfile::tempdir().unwrap();
+    let options = [&H264[..], &["-g", "5"]].concat();
+    let plain = quarters(folder.path(), "plain.mp4", (160, 120), 1.0, &options);
+    for (degrees, shown) in [
+        ("0", "GRWB"),
+        ("90", "WGBR"),
+        ("180", "BWRG"),
+        ("270", "RBGW"),
+    ] {
+        let path = folder.path().join(format!("mirrored-{degrees}.mp4"));
+        let marks = ["-display_rotation:v", degrees, "-display_hflip:v", "-i"];
+        let copied = [plain.to_str().unwrap(), "-c", "copy"];
+        ffmpeg(&[&marks[..], &copied].concat(), &path);
+        assert_eq!(seen(&path).0, shown);
+        for (turn, corners) in [
+            (Turn::Right, [2, 0, 3, 1]),
+            (Turn::Half, [3, 2, 1, 0]),
+            (Turn::Left, [1, 3, 0, 2]),
+        ] {
+            let turned: String = corners.map(|corner| &shown[corner..=corner]).concat();
+            for (format, cuts) in [
+                (VideoFormat::Mp4, vec![]),
+                (VideoFormat::Mp4, vec![cut(0.28, 0.8)]),
+                (VideoFormat::Mkv, vec![]),
+            ] {
+                let mut job = job(&path, format, Picture::Kept);
+                job.entries[0].clip.turn = turn;
+                job.entries[0].clip.cuts = cuts;
+                let kept = converted(&job);
+                let found = seen(&kept.outputs[0]).0;
+                assert_eq!(found, turned, "{degrees} {turn:?} {format:?}");
+                // Players know no mirrored picture in Matroska.
+                let is_encoded = kept.losses.contains(&Loss::PictureAsItWas);
+                assert_eq!(is_encoded, format == VideoFormat::Mkv);
+            }
+        }
+    }
+}
+
+#[test]
 fn a_crop_is_of_the_picture_as_shown() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "plain.mp4", (160, 120), 0.2, &H264);
