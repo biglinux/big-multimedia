@@ -1,8 +1,8 @@
 //! Open videos in the converter's window, and the playing file with the parts
 //! to keep. The player converts nothing itself.
 
-use big_media_components::media::files::is_audio_file;
 use big_media_convert::Cut;
+use big_media_engines::media_files::is_audio_file;
 use big_video_converter::Edits;
 
 use super::edits::Frame;

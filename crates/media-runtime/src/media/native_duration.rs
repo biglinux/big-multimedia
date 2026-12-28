@@ -6,7 +6,7 @@ use std::io::{Read, Seek, SeekFrom};
 
 /// `None` for unsupported formats or parse failures.
 pub(crate) fn fast_read_duration(path: &str) -> Option<f64> {
-    let ext = big_media_components::media::files::extension(path)?;
+    let ext = big_media_engines::media_files::extension(path)?;
     let read_duration: fn(&mut File, u64) -> Option<f64> = match ext.as_str() {
         "mp4" | "m4v" | "mov" | "3gp" => mp4_duration,
         "mkv" | "webm" => mkv_duration,

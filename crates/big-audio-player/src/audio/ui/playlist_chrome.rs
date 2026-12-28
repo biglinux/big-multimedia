@@ -245,7 +245,7 @@ fn build_open_files_button(sender: &ComponentSender<PlaylistPanel>) -> gtk::Butt
                     .titled(i18n("Open Audio Files"))
                     .offering_suffixes(
                         i18n("Audio Files"),
-                        big_media_components::media::files::AUDIO_EXTENSIONS,
+                        big_media_engines::media_files::AUDIO_EXTENSIONS,
                     ),
                 move |answer| {
                     let paths: Vec<String> = file_dialog::local_paths(answer)

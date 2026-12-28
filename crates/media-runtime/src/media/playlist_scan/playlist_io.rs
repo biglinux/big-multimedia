@@ -4,8 +4,8 @@ use std::os::unix::fs::MetadataExt as _;
 use std::path::{Component, Path, PathBuf};
 use std::time::Duration;
 
-use big_media_components::media::files::extension;
 use big_media_data::staging::{CommitOutcome, StagedFile};
+use big_media_engines::media_files::extension;
 use big_media_engines::url::{ListOrigin, accepts_list_entry, is_http_url, is_stream_uri};
 use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 use big_os_kit::uri_path::local_path;
@@ -364,5 +364,5 @@ pub fn write_m3u(path: &Path, items: &[PlaylistItem]) -> Result<()> {
 
 #[must_use]
 pub fn is_playlist_file(path: &str) -> bool {
-    big_media_components::media::files::is_playlist_file(path)
+    big_media_engines::media_files::is_playlist_file(path)
 }

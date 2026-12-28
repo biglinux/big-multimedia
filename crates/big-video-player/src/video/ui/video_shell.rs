@@ -35,8 +35,8 @@ use crate::video::ui::video_browser_sidebar::{
 use crate::video::ui::video_controls_bar::{
     VideoControlsBar, VideoControlsBarInit, VideoControlsBarInput, VideoControlsBarOutput,
 };
-use big_media_components::media::files::{PLAYLIST_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_components::time::playback_time;
+use big_media_engines::media_files::{PLAYLIST_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_runtime::converter_handoff;
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 

@@ -244,9 +244,8 @@ fn largest_image_in(dir: &Path) -> Option<PathBuf> {
 
 /// True when `path`'s extension is a known image type (case-insensitive).
 fn is_image_path(path: &Path) -> bool {
-    big_media_components::media::files::extension(path).is_some_and(|ext| {
-        big_media_components::media::files::IMAGE_EXTENSIONS.contains(&ext.as_str())
-    })
+    big_media_engines::media_files::extension(path)
+        .is_some_and(|ext| big_media_engines::media_files::IMAGE_EXTENSIONS.contains(&ext.as_str()))
 }
 
 /// Where `name` is cached, the other files starting with `prefix` removed.
@@ -412,7 +411,7 @@ fn produced(converter: BigSubprocessSpec, dest: &Path) -> bool {
 
 /// True when `path` has an `.svg` extension (case-insensitive).
 fn is_svg(path: &Path) -> bool {
-    big_media_components::media::files::extension(path).is_some_and(|ext| ext == "svg")
+    big_media_engines::media_files::extension(path).is_some_and(|ext| ext == "svg")
 }
 
 #[cfg(test)]

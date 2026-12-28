@@ -36,7 +36,7 @@ fn cache_file_for_url_in_dir(cache_dir: PathBuf, url: &str) -> PathBuf {
 /// Pick a known image extension from the URL path, ignoring the query string.
 fn extension_from_url(url: &str) -> Option<&'static str> {
     let clean = url.split('?').next().unwrap_or(url);
-    let ext = big_media_components::media::files::extension(clean)?;
+    let ext = big_media_engines::media_files::extension(clean)?;
     match ext.as_str() {
         "png" => Some("png"),
         "jpg" | "jpeg" => Some("jpg"),

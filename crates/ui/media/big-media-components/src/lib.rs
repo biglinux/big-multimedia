@@ -46,14 +46,14 @@ pub mod ffmpeg;
 pub mod initials_avatar;
 /// What a screen reader is told of a key that changes what plays.
 pub mod key_answer;
-/// Generic media browsing helpers: file types, thumbnails, info grid.
+/// Generic media browsing helpers: thumbnails and file information.
 pub mod media;
 /// mpv's `#AARRGGBB` color text to and from `gdk::RGBA`.
 pub mod mpv_color;
-/// Playback controls: volume icons and the generic [`playback::queue::PlayQueue`].
+/// Playback controls: the audio transport and the cut timeline.
 pub mod playback;
-/// Player-UI chrome shared across player front-ends: off-thread spawn, play
-/// pulse, volume/speed/voice popovers.
+/// Player-UI chrome shared across player front-ends: off-thread spawn and
+/// volume/speed/voice popovers.
 pub mod player_chrome;
 /// Playlist ordering: natural and stable path sort.
 pub mod playlist_order;

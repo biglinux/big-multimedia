@@ -7,7 +7,7 @@
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
-use big_media_components::media::files::{PLAYLIST_EXTENSIONS, extension};
+use big_media_engines::media_files::{PLAYLIST_EXTENSIONS, extension};
 use big_media_engines::url::media_path;
 
 use super::native_duration::{ebml_read_id, ebml_read_vint, seek_to_matroska_segment_payload};
