@@ -72,8 +72,6 @@ pub(super) struct PictureTrack {
     has_other_transparency: bool,
     /// The second of the file its first frame is shown at.
     pub(super) begins: f64,
-    /// It is later than that by some frames: AVI only orders them.
-    pub(super) begins_later: bool,
     /// Some frames are stored in another order than they are shown.
     pub(super) is_reordered: bool,
 }
@@ -263,7 +261,7 @@ fn photographed(frame: &Value) -> Option<String> {
 }
 
 impl PictureTrack {
-    fn read(stream: &Value, origin: f64, format: &str) -> Option<Self> {
+    fn read(stream: &Value, origin: f64) -> Option<Self> {
         let stored = without_borders(
             stream,
             (number(stream, "width")?, number(stream, "height")?),
@@ -274,6 +272,8 @@ impl PictureTrack {
         let dolby_vision = side_data(stream).find(|data| data.get("dv_profile").is_some());
         let other_picture: Option<u32> =
             dolby_vision.and_then(|data| number(data, "dv_bl_signal_compatibility_id"));
+        let mean_rate = rate(stream, "avg_frame_rate");
+        let marked_rate = rate(stream, "r_frame_rate");
         let is_reordered = number::<u32>(stream, "has_b_frames") > Some(0);
         Some(Self {
             index: number(stream, "index")?,
@@ -294,8 +294,11 @@ impl PictureTrack {
                 pixel_width
             },
             is_interlaced: matches!(text(stream, "field_order"), "tt" | "bb" | "tb" | "bt"),
-            mean_rate: rate(stream, "avg_frame_rate"),
-            marked_rate: rate(stream, "r_frame_rate"),
+            // Of a raw tape it is the clock that FFmpeg gives it.
+            mean_rate: mean_rate
+                .filter(|rate| rate.per_second() <= FrameRate::MOST)
+                .or(marked_rate),
+            marked_rate,
             is_dolby_vision: dolby_vision.is_some(),
             is_only_dolby_vision: other_picture == Some(0),
             has_scene_brightness: dolby_vision.is_some(),
@@ -303,7 +306,6 @@ impl PictureTrack {
                 .pointer("/tags/alpha_mode")
                 .is_some_and(|on| on == "1"),
             begins: seconds(stream, "start_time").map_or(0.0, |begins| begins - origin),
-            begins_later: format == "avi" && is_reordered,
             is_reordered,
         })
     }
@@ -444,7 +446,7 @@ impl VideoSource {
         let has_length = seconds(format, "duration").is_some();
         let format = text(format, "format_name");
         let mut pictures = streams().filter(is_picture);
-        let picture = pictures.find_map(|stream| PictureTrack::read(stream, origin, format));
+        let picture = pictures.find_map(|stream| PictureTrack::read(stream, origin));
         // HEIC and AVIF are of the family of MP4.
         let is_single = |stream: &Value| number(stream, "nb_frames") == Some(1);
         let is_photo = format == "image2"

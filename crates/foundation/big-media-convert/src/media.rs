@@ -230,6 +230,8 @@ pub(crate) struct Media {
     pub(crate) tags: BTreeMap<&'static str, String>,
     /// Of the whole file, in seconds.
     pub(crate) duration: Option<f64>,
+    /// The second its first picture is shown at, 0 for none.
+    first_picture: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -257,6 +259,8 @@ pub(crate) struct Stream {
     language: String,
     title: String,
     duration: Option<f64>,
+    /// The second of the file it begins at.
+    begins: f64,
 }
 
 /// An audio track of a file, for a person to choose from.
@@ -276,6 +280,9 @@ pub struct AudioTrack {
     pub title: String,
     /// In seconds; `None` when the file does not say.
     pub seconds: Option<f64>,
+    /// The second of the file it begins at, where that is lost when FFmpeg reads
+    /// it alone; else 0.
+    pub later: f64,
 }
 
 /// The audio tracks of the file at `path`, which is absolute. Blocks while
@@ -312,7 +319,7 @@ impl Stream {
         self.bits > 0 && matches!(self.sample_format.trim_end_matches('p'), "flt" | "dbl")
     }
 
-    fn read(stream: &Value) -> Option<Self> {
+    fn read(stream: &Value, origin: f64) -> Option<Self> {
         let field = |key| {
             stream
                 .get(key)
@@ -362,6 +369,7 @@ impl Stream {
             language: named("/tags/language"),
             title: named("/tags/title"),
             duration: seconds(stream, "duration").filter(|&seconds| seconds > 0.0),
+            begins: seconds(stream, "start_time").map_or(0.0, |begins| begins - origin),
         })
     }
 }
@@ -391,8 +399,15 @@ impl Media {
         let streams = streams
             .ok_or_else(|| Error::new(i18n("FFprobe returned incomplete media information.")))?;
         let format = report.get("format").unwrap_or(&Value::Null);
+        // FFmpeg counts the time of everything from here.
+        let origin = seconds(format, "start_time").unwrap_or(0.0);
+        let stream = |stream| Stream::read(stream, origin);
+        let mut pictures = streams
+            .iter()
+            .filter(|stream| stream.get("codec_type").is_some_and(|kind| kind == "video"))
+            .filter_map(|stream| seconds(stream, "start_time"));
         Ok(Self {
-            streams: streams.iter().filter_map(Stream::read).collect(),
+            streams: streams.iter().filter_map(stream).collect(),
             chapters: report
                 .get("chapters")
                 .and_then(Value::as_array)
@@ -411,6 +426,7 @@ impl Media {
                 .filter_map(|(key, value)| Some((tag(key)?, value.as_str()?.to_owned())))
                 .collect(),
             duration: seconds(format, "duration").filter(|&seconds| seconds > 0.0),
+            first_picture: pictures.next().map_or(0.0, |picture| picture - origin),
         })
     }
 
@@ -425,6 +441,7 @@ impl Media {
                 language: stream.language.clone(),
                 title: stream.title.clone(),
                 seconds: stream.duration.or(self.duration),
+                later: self.offset([stream.index], 0.0),
             })
             .collect()
     }
@@ -447,6 +464,51 @@ impl Media {
     /// Length of `stream` in seconds, 0 when unknown.
     pub(crate) fn seconds(&self, stream: &Stream) -> f64 {
         stream.duration.or(self.duration).unwrap_or(0.0)
+    }
+
+    /// Whether it is of the kinds that televisions and discs have, whose clock may
+    /// start anew, so that FFmpeg takes the start of the streams it reads as that of
+    /// the file.
+    fn restarts_its_clock(&self) -> bool {
+        matches!(self.format.as_str(), "mpegts" | "mpeg" | "ogg")
+    }
+
+    /// The seconds `-itsoffset` has to add where FFmpeg reads only the streams
+    /// `read`, from the second `from` on, for them to keep the time they have in the
+    /// file.
+    pub(crate) fn offset(&self, read: impl IntoIterator<Item = u32>, from: f64) -> f64 {
+        if !self.restarts_its_clock() {
+            return 0.0;
+        }
+        let begins = read.into_iter().filter_map(|index| {
+            let stream = self.streams.iter().find(|stream| stream.index == index);
+            stream.map(|stream| stream.begins)
+        });
+        let first = begins.min_by(f64::total_cmp);
+        first.map_or(0.0, |first| (first - from).max(0.0))
+    }
+
+    /// [`AudioTrack::later`] of the stream FFmpeg calls `name`, as `1` or `a:0`.
+    pub(crate) fn later(&self, name: &str) -> f64 {
+        let index = match name.strip_prefix("a:") {
+            Some(place) => {
+                let mut sounds = self.streams.iter().filter(|it| it.kind == Kind::Audio);
+                let place = place.parse().ok();
+                place.and_then(|place| sounds.nth(place)).map(|it| it.index)
+            }
+            None => name.parse().ok(),
+        };
+        self.offset(index, 0.0)
+    }
+
+    /// Where to start reading for the sound since `from`: FFmpeg goes to the key frame
+    /// of a picture, and before the first of them it would leave out all until that.
+    pub(crate) fn sought(&self, from: f64) -> f64 {
+        if from <= self.first_picture {
+            0.0
+        } else {
+            from
+        }
     }
 
     /// The last moment a part can end at. Players measure the whole file,

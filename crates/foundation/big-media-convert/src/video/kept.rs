@@ -13,6 +13,7 @@ use super::{
     VideoEntry, VideoFormat,
 };
 use crate::error::Result;
+use crate::media::AudioTrack;
 use crate::process::Cancel;
 use crate::video_cut::{VideoCut, is_copied_sound, is_whole_frames, plan_picture_cut};
 
@@ -49,13 +50,14 @@ impl VideoEntry {
             && !self.clip.cuts.is_empty()
     }
 
-    /// Whether sound in `codec` is copied in parts along with the picture. What
+    /// Whether `track` is copied in parts along with the picture. What
     /// loses nothing when it is encoded is cut to the sample instead.
-    pub(super) fn cuts_kept_sound(&self, codec: &str) -> bool {
+    pub(super) fn cuts_kept_sound(&self, track: &AudioTrack) -> bool {
+        let codec = track.codec.as_str();
         let is_lossless = matches!(codec, "flac" | "alac") || codec.starts_with("pcm_");
         self.cuts_kept_picture()
             && self.output.sound == Sound::Kept
-            && self.output.format.keeps_sound(codec)
+            && self.output.format.keeps(track)
             && is_copied_sound(codec)
             && !is_lossless
             && !self.changes_sound()
@@ -66,6 +68,12 @@ impl VideoEntry {
     /// With a new picture instead of the one that was to stay.
     pub(super) fn encoded_again(mut self) -> Self {
         self.output.picture = self.output.format.own_picture();
+        self
+    }
+
+    /// With its sound encoded instead of copied.
+    pub(super) fn with_new_sound(mut self) -> Self {
+        self.output.sound = Sound::Encoded(self.output.format.own_encoding());
         self
     }
 
@@ -133,7 +141,7 @@ impl VideoSource {
         let parts = placed(self, &entry.clip.cuts, entry.output.marked)?;
         let sounds = self.sounds().into_iter();
         let sounds = sounds.filter(|track| {
-            !entry.clip.left_out.contains(&track.stream) && entry.cuts_kept_sound(&track.codec)
+            !entry.clip.left_out.contains(&track.stream) && entry.cuts_kept_sound(track)
         });
         let sounds: Vec<_> = sounds.map(|track| track.stream).collect();
         Ok(

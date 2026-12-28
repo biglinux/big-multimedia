@@ -20,8 +20,8 @@ use super::source::VideoSource;
 use super::streams::Streams;
 use super::subtitles::{extract, place, subtitle_ends};
 use super::{
-    Clip, Encoder, Loss, Picture, PictureCodec, PictureEncoding, Subtitles, VideoEntry, VideoJob,
-    VideoOutput,
+    Clip, Encoder, Loss, Picture, PictureCodec, PictureEncoding, Sound, Subtitles, VideoEntry,
+    VideoJob, VideoOutput,
 };
 use crate::batch::{Original, side_by_side};
 use crate::error::{Error, Result};
@@ -277,13 +277,35 @@ fn convert(
         },
         None => make(&entry, None),
     };
+    let copies_sound = entry.output.sound == Sound::Kept && entry.film.is_none();
+    let copied = if copies_sound {
+        sources[0].sounds()
+    } else {
+        Vec::new()
+    };
+    let mut resounded = Vec::new();
+    let made = match made {
+        // What a decoder passes over in a damaged sound, a file may refuse.
+        Err(error) if !copied.is_empty() && !is_lasting(&error) => {
+            log::warn!("encoding the sound after all: {error:?}");
+            entry = Cow::Owned(entry.into_owned().with_new_sound());
+            resounded = copied;
+            make(&entry, None)
+        }
+        made => made,
+    };
     let (made, encoded_by) = made?;
     let Made {
         written,
         losses,
         is_encoded,
     } = made;
-    let losses = asked.all_lost(is_encoded, losses);
+    let mut losses = asked.all_lost(is_encoded, losses);
+    losses.extend(
+        resounded
+            .iter()
+            .map(|track| Loss::SoundAsItWas(track.stream)),
+    );
     sources.iter().try_for_each(check_unchanged)?;
     let (outputs, is_durable) = publish(&written, &entry.clip.path, cancel)?;
     tell(Step::at(1.0));

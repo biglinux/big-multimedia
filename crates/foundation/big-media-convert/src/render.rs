@@ -120,6 +120,9 @@ impl Piece<'_> {
         let mut inputs = self.inputs_from(self.path, self.stream.index, preroll);
         for input in &mut inputs {
             input.options = self.options();
+            if let Part::Picked { from, .. } = input.part {
+                input.offset = self.media.offset([self.stream.index], from);
+            }
         }
         inputs
     }
@@ -139,6 +142,7 @@ impl Piece<'_> {
             stream,
             part,
             options: &[],
+            offset: 0.0,
             is_on_clock: false,
             is_filled: self.is_filled,
             filters: filters.to_vec(),
@@ -168,6 +172,7 @@ impl Piece<'_> {
                     return None;
                 };
                 let from = first.start - self.delay - preroll;
+                let from = self.media.sought(from);
                 let from = (from * seeks).floor().max(0.0) / seeks;
                 let opened = ((from + self.delay) * f64::from(rate)).round() as i64;
                 // The sound can begin after the first part does.
@@ -210,6 +215,8 @@ struct Input {
     part: Part,
     /// See [`Piece::options`].
     options: &'static [&'static str],
+    /// See [`Media::offset`].
+    offset: f64,
     /// Its time stamps count from the start of the source, which can come
     /// before its first sound.
     is_on_clock: bool,
@@ -240,6 +247,7 @@ impl Input {
             stream: 0,
             part: Part::All,
             options: &[],
+            offset: 0.0,
             is_on_clock: false,
             is_filled: false,
             filters,
@@ -487,6 +495,9 @@ impl Render<'_> {
             let format =
                 format!("aformat=sample_fmts=flt:sample_rates={rate}:channel_layouts={channels}c");
             let mut command = ffmpeg()?;
+            if !piece.cuts.is_empty() {
+                command.args(later(piece.media.offset([piece.stream.index], 0.0)));
+            }
             command
                 .args(piece.options())
                 .args(LOCAL_INPUT_PROTOCOLS)
@@ -915,6 +926,15 @@ fn opens(inputs: &[Input], path: &Path) -> bool {
     inputs.first().is_some_and(|input| input.path == path)
 }
 
+/// The options of an input that comes `seconds` later than it says, or earlier.
+pub(crate) fn later(seconds: f64) -> Vec<String> {
+    if seconds == 0.0 {
+        Vec::new()
+    } else {
+        vec!["-itsoffset".to_owned(), format!("{seconds:.6}")]
+    }
+}
+
 /// Add `inputs` to `command`. Returns the start of its filter graph and the
 /// label of each sound to join, all in the format `shape` where there is one.
 fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String, Vec<String>) {
@@ -938,6 +958,7 @@ fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String
             command.args(["-seek_timestamp", "1"]);
         }
         command
+            .args(later(input.offset))
             .args(input.options)
             .args(LOCAL_INPUT_PROTOCOLS)
             .arg("-i")

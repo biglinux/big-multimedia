@@ -360,6 +360,11 @@ impl<'a> Drawing<'a> {
         let mut encoder = encoder(attempt, size, rate);
         let options = output.options_of(&encoder[1]);
         options.add_picture(&mut encoder, attempt.bitrate.is_some());
+        let is_as_it_comes = canvas.is_none() && encoding.rate.is_none();
+        if let Some(clock) = track.clock().filter(|_| is_as_it_comes) {
+            let tick = format!("{}/{}", clock.seconds, clock.frames);
+            encoder.extend(["-enc_time_base:v:0".to_owned(), tick]);
+        }
         let mut drawing = Self {
             card: attempt.card,
             stays: false,
@@ -736,7 +741,7 @@ fn steadied(rate: FrameRate, pixels: &str) -> String {
 }
 
 /// What brings the frames of `track` to `wanted`: a filter for the start that
-/// drops some, or one for the end that blends new ones between them.
+/// drops some, or one for the end that adds some, blended from those beside them.
 fn rate_filters(track: &PictureTrack, wanted: FrameRate) -> (Option<String>, Option<String>) {
     let name = format!("{}/{}", wanted.frames, wanted.seconds);
     let drop = Some(format!("fps={name}"));
@@ -748,12 +753,32 @@ fn rate_filters(track: &PictureTrack, wanted: FrameRate) -> (Option<String>, Opt
         (drop.filter(|_| !is_steady), None)
     } else if wanted.per_second() < mean.per_second() {
         (drop, None)
-    } else {
+    } else if is_steady {
         (None, Some(format!("framerate=fps={name}")))
+    } else {
+        // One that stays for seconds would fade into the next all that time.
+        (None, drop)
     }
 }
 
 impl PictureTrack {
+    /// The rate that its times fit, where a picture stays until something moves, as
+    /// in the recording of a screen. FFmpeg would move each frame to where one of
+    /// the mean rate is, seconds away.
+    fn clock(&self) -> Option<FrameRate> {
+        let (mean, marked) = (self.mean_rate?, self.marked_rate?);
+        let stays = marked.per_second() > 2.0 * mean.per_second();
+        let finest = FrameRate {
+            frames: 1000,
+            seconds: 1,
+        };
+        stays.then_some(if marked.per_second() > finest.per_second() {
+            finest
+        } else {
+            marked
+        })
+    }
+
     /// The matrix and the primaries a player takes it to have.
     pub(super) fn known_colors(&self) -> (&str, &str) {
         let (matrix, primaries) = guess(self.stored);

@@ -21,6 +21,8 @@ use crate::media::{AudioTrack, Cut};
 /// this many kbit/s for each track, which a picture needs more.
 const MOST_FOR_SOUND: f64 = 0.25;
 const LEAST_FOR_SOUND: u32 = 64;
+/// In Hz, for MP3 and MP2 in MP4.
+const LEAST_MP3_RATE: u32 = 16_000;
 /// In Hz: every codec takes it, and phones record in it.
 const FILM_SOUND_RATE: u32 = 48_000;
 
@@ -114,7 +116,16 @@ impl VideoFormat {
         known.contains(&codec)
     }
 
-    pub(super) fn keeps_sound(self, codec: &str) -> bool {
+    /// Whether it holds `track` as it is.
+    pub(super) fn keeps(self, track: &AudioTrack) -> bool {
+        // MP3 below it is an extension that the standard of MP4 does not have.
+        let is_too_slow = matches!(track.codec.as_str(), "mp3" | "mp2")
+            && track.sample_rate < LEAST_MP3_RATE
+            && self == Self::Mp4;
+        !is_too_slow && self.keeps_sound(&track.codec)
+    }
+
+    fn keeps_sound(self, codec: &str) -> bool {
         // The byte order of a disc, which only its own files have.
         let is_disc_pcm = matches!(codec, "pcm_bluray" | "pcm_dvd");
         match self {
@@ -139,7 +150,7 @@ impl VideoFormat {
         }
     }
 
-    fn own_encoding(self) -> SoundEncoding {
+    pub(super) fn own_encoding(self) -> SoundEncoding {
         SoundEncoding {
             codec: self.own_sound(),
             bitrate: None,
@@ -306,6 +317,7 @@ fn made_sound(chosen: SoundEncoding, common: Channels) -> (AudioTrack, SoundAs) 
         language: String::new(),
         title: String::new(),
         seconds: None,
+        later: 0.0,
     };
     let sound = SoundEncoding {
         channels: Some(channels),
@@ -348,8 +360,8 @@ impl VideoSource {
                     SoundAs::Encoded(encoding)
                 }
                 Sound::Encoded(_) => return Err(unheld_sound()),
-                Sound::Kept if !is_changed && format.keeps_sound(&track.codec) => SoundAs::Copy,
-                Sound::Kept if entry.cuts_kept_sound(&track.codec) => SoundAs::Copy,
+                Sound::Kept if !is_changed && format.keeps(&track) => SoundAs::Copy,
+                Sound::Kept if entry.cuts_kept_sound(&track) => SoundAs::Copy,
                 Sound::Kept => {
                     let sound = format.changed_sound(&track.codec);
                     if (!is_changed || entry.cuts_kept_picture())

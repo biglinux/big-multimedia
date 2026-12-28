@@ -35,7 +35,7 @@ use crate::media::{self, Cut, Identity, ffprobe, report};
 use crate::news::Step;
 use crate::output::fitting;
 use crate::process::{Cancel, Printed, Tell, all_of, beside, run_in_background, together};
-use crate::render::{PROGRESS, advanced, ffmpeg};
+use crate::render::{PROGRESS, advanced, ffmpeg, later};
 use crate::sequence::{Sequence, open_own};
 use crate::video_cut::VideoCut;
 
@@ -418,13 +418,15 @@ impl Making<'_> {
             .map(|_| StagedFile::new(&wanted.with_extension("srt")))
             .collect::<io::Result<Vec<_>>>()?;
         let shots = self.shots();
+        let shown;
         let mut shot = shots[0];
         let mut begin = span.start;
         let mut is_complete = prepared.is_complete;
         match (&prepared.pictures, self.streams.picture) {
             (Some(pictures), _) => is_complete &= pictures.is_complete,
             (None, Picture::Encoded(encoding)) => {
-                shot = shot.with_key_frame(self.cancel)?;
+                shown = shot.shown_from(self.cancel)?;
+                shot = shot.led(&shown, self.cancel)?;
                 begin = self.watch(&self.attempt(encoding), shot, prepared.path(), &span)?;
             }
             (None, Picture::Kept) => {}
@@ -574,15 +576,14 @@ impl Making<'_> {
             }
             None => folder.join(name(0)),
         };
-        let picture = &self.source().picture;
         let begins = match shots {
-            // FFmpeg takes the first picture of a file as its start.
-            [Shot { run: None, .. }] if picture.begins_later => {
+            // The source does not tell it: a recording can begin with frames that
+            // cannot be decoded, and AVI only orders them.
+            [Shot { run: None, .. }] => {
                 let report = ffprobe(&path, &[], self.cancel)?;
                 let format = report.pointer("/format").unwrap_or(&Value::Null);
                 media::seconds(format, "start_time").unwrap_or(0.0)
             }
-            [Shot { run: None, .. }] => picture.begins.max(0.0),
             _ => 0.0,
         };
         Ok(Pictures {
@@ -614,7 +615,8 @@ impl Making<'_> {
         shot.shown.clip.look.place_table(folder)?;
         let Shown { clip, over, .. } = shot.shown;
         overlay::place(&clip.overlays, over, folder, self.cancel)?;
-        let shot = shot.with_key_frame(self.cancel)?;
+        let shown = shot.shown_from(self.cancel)?;
+        let shot = shot.led(&shown, self.cancel)?;
         let lasts = shot.seconds();
         let mut done = self.watch(attempt, shot, folder, &(0.0..1.0))?;
         if attempt.needs_counting() {
@@ -653,8 +655,8 @@ impl Making<'_> {
     ) -> Result<Command> {
         let mut writer = Writer::new()?;
         let drawing = self.drawing(attempt, shot)?;
-        self.open_shot(&mut writer, &drawing, shot);
         let PictureTrack { index, tiles, .. } = shot.shown.source.picture;
+        self.open_shot(&mut writer, &drawing, shot, [index]);
         if tiles.is_none() {
             writer.write((0, index), index);
         }
@@ -668,14 +670,23 @@ impl Making<'_> {
         Drawing::new(shot, &self.entry.output, attempt, canvas.as_ref())
     }
 
-    /// Open what `drawing` is made from.
-    fn open_shot(&self, writer: &mut Writer, drawing: &Drawing<'_>, shot: Shot<'_>) -> u32 {
+    /// Open what `drawing` is made from, where the streams `read` are.
+    fn open_shot(
+        &self,
+        writer: &mut Writer,
+        drawing: &Drawing<'_>,
+        shot: Shot<'_>,
+        read: impl IntoIterator<Item = u32>,
+    ) -> u32 {
         if let Some(card) = drawing.card {
             card.prepare(&mut writer.command);
         }
         let mut options = drawing.input();
         options.extend(self.entry.output.options.source());
-        options.extend(shot.picked().into_iter().flat_map(Run::input));
+        let run = shot.picked();
+        let from = run.map_or(0.0, Run::from);
+        options.extend(later(shot.shown.source.media.offset(read, from)));
+        options.extend(run.into_iter().flat_map(Run::input));
         writer.open(&options, &shot.shown.source.path)
     }
 
@@ -750,9 +761,10 @@ impl Making<'_> {
             return Ok(span.start);
         };
         let mut writer = Writer::new()?;
-        self.open_shot(&mut writer, &drawing, shot);
+        let index = shot.shown.source.picture.index;
+        self.open_shot(&mut writer, &drawing, shot, [index]);
         let mut command = writer.command;
-        command.args(["-map", &format!("0:{}", shot.shown.source.picture.index)]);
+        command.args(["-map", &format!("0:{index}")]);
         read_option(
             &mut command,
             "filter:v",
@@ -799,11 +811,18 @@ impl Making<'_> {
         match (piece, &drawing, shot.run) {
             // For its tags and attached files, which come first.
             (Some(_), ..) => writer.open(&["-t", "1"], &source.path),
-            (None, Some(drawing), None) => self.open_shot(&mut writer, drawing, shot),
-            (None, ..) => writer.open(&self.kept_options(), &source.path),
+            (None, Some(drawing), None) => {
+                self.open_shot(&mut writer, drawing, shot, self.read_first(prepared))
+            }
+            (None, ..) => {
+                let mut input = later(source.media.offset(self.read_first(prepared), 0.0));
+                input.extend(self.kept_options());
+                writer.open(&input, &source.path)
+            }
         };
         let picture_from = self.open_picture(&mut writer, prepared, drawing.as_ref(), shot)?;
         let sound_from = self.open_sound(&mut writer);
+        let is_early = self.moves_sound() && piece.is_none() && entry.clip.sound_delay < 0.0;
         let sounds: Vec<_> = prepared
             .sounds
             .iter()
@@ -814,8 +833,10 @@ impl Making<'_> {
             (Some(_), [first, .., last] | [first @ last]) if has_subtitles => {
                 let start = (first.start - LONGEST_SUBTITLE).max(0.0);
                 let length = last.stop - start;
-                let options = ["-ss", &format!("{start:.6}"), "-t", &format!("{length:.6}")];
-                (writer.open(&options, &source.path), start)
+                let mut input = later(source.media.offset(self.read_subtitles(), start));
+                input.extend(["-ss".to_owned(), format!("{start:.6}")]);
+                input.extend(["-t".to_owned(), format!("{length:.6}")]);
+                (writer.open(&input, &source.path), start)
             }
             _ => (0, 0.0),
         };
@@ -853,7 +874,7 @@ impl Making<'_> {
                 writer.write((sound_from, track.stream), track.stream);
                 writer
                     .command
-                    .args(sound.options_alone(number, track.channels));
+                    .args(sound.options_alone(number, track.channels, is_early));
                 if !sound.is_copy() {
                     writer.command.args(options.sound(number, number));
                 }
@@ -986,10 +1007,10 @@ impl Making<'_> {
             let input = match (self.piece, drawing, shot.run) {
                 (Some(piece), ..) => {
                     let mut options = self.kept_options();
-                    options.extend(piece.of(0.0).input());
+                    options.extend(self.input_of(piece, 0.0, [index]));
                     writer.open(&options, &self.source().path)
                 }
-                (None, Some(drawing), Some(_)) => self.open_shot(writer, drawing, shot),
+                (None, Some(drawing), Some(_)) => self.open_shot(writer, drawing, shot, [index]),
                 (None, ..) => 0,
             };
             return Ok((input, index));
@@ -1009,8 +1030,8 @@ impl Making<'_> {
                 files.write(&path)?;
             }
             options.extend(copied.input());
-        } else if pictures.begins > 0.0 {
-            options.extend(["-itsoffset".to_owned(), format!("{:.6}", pictures.begins)]);
+        } else {
+            options.extend(later(pictures.begins));
         }
         Ok((writer.open_made(&options, &path), 0))
     }
@@ -1019,10 +1040,7 @@ impl Making<'_> {
         let MadeSound { path, begins } = sound;
         match self.piece {
             Some(piece) => writer.open_made(&piece.of(*begins).input(), path),
-            None if *begins > 0.0 => {
-                writer.open_made(&["-itsoffset", &format!("{begins:.6}")], path)
-            }
-            None => writer.open_made(&PLAIN, path),
+            None => writer.open_made(&later(*begins), path),
         }
     }
 
@@ -1030,17 +1048,54 @@ impl Making<'_> {
     /// encoded: the source, opened again where they have to come at another time.
     fn open_sound(&self, writer: &mut Writer) -> u32 {
         let delay = self.entry.clip.sound_delay;
+        let source = self.source();
+        let tracks = self.streams.sounds.iter().map(|(track, _)| track.stream);
         if let Some(piece) = self.piece {
-            return writer.open(&piece.of(delay).input(), &self.source().path);
+            return writer.open(&self.input_of(piece, delay, tracks), &source.path);
         }
-        if delay == 0.0 || self.is_cut() || self.entry.changes_sound() {
+        if !self.moves_sound() {
             return 0;
         }
-        let option = if delay > 0.0 { "-itsoffset" } else { "-ss" };
-        writer.open(
-            &[option, &format!("{:.6}", delay.abs())],
-            &self.source().path,
-        )
+        let input = later(source.media.offset(tracks, 0.0) + delay);
+        writer.open(&input, &source.path)
+    }
+
+    /// Whether the sounds are read apart from the picture, to come at another time.
+    fn moves_sound(&self) -> bool {
+        self.entry.clip.sound_delay != 0.0 && !self.is_cut() && !self.entry.changes_sound()
+    }
+
+    /// The options that open the streams `read` of the source for `piece`, which has
+    /// them `delay` seconds later.
+    fn input_of(
+        &self,
+        piece: Piece,
+        delay: f64,
+        read: impl IntoIterator<Item = u32>,
+    ) -> Vec<String> {
+        let copied = piece.of(delay);
+        let mut input = later(self.source().media.offset(read, copied.from));
+        input.extend(copied.input());
+        input
+    }
+
+    /// The streams with a clock that the new file takes from the source where it is
+    /// opened first.
+    fn read_first(&self, prepared: &Prepared) -> impl Iterator<Item = u32> {
+        let picture = prepared.pictures.is_none() && !self.is_cut();
+        let picture = picture.then_some(self.source().picture.index);
+        let sounds = self.streams.sounds.iter().enumerate();
+        let kept = sounds.filter(|(number, _)| {
+            let made = prepared.sounds.get(*number);
+            !self.moves_sound() && made.is_none_or(Option::is_none)
+        });
+        let kept = kept.map(|(_, (track, _))| track.stream);
+        picture.into_iter().chain(kept).chain(self.read_subtitles())
+    }
+
+    fn read_subtitles(&self) -> impl Iterator<Item = u32> {
+        let tracks = self.streams.subtitles.iter().map(|(track, _)| track);
+        tracks.chain(&self.streams.beside).map(|track| track.stream)
     }
 
     /// The options for the picture. Returns the name MP4 files give it, for

@@ -22,6 +22,8 @@ use big_media_convert::{
 };
 use serde_json::Value;
 
+#[path = "video/clock.rs"]
+mod clock;
 #[path = "video/cover.rs"]
 mod cover;
 #[path = "video/joined.rs"]
@@ -1218,6 +1220,8 @@ fn sound_is_copied_or_told_as_lost() {
     let recorder = with_sound(folder.path(), "camera.mov", "sine=d=0.6", "pcm_s16le");
     let disc = "sine=r=48000:d=0.6,aformat=channel_layouts=stereo";
     let disc = with_sound(folder.path(), "disc.m2ts", disc, "pcm_bluray");
+    let slow = "sine=r=11025:d=0.6";
+    let slow = with_sound(folder.path(), "old.avi", slow, "libmp3lame");
     let cases = [
         (&recorder, VideoFormat::Mov, "pcm_s16le", None),
         (&recorder, VideoFormat::Mkv, "pcm_s16le", None),
@@ -1227,6 +1231,8 @@ fn sound_is_copied_or_told_as_lost() {
             "aac",
             Some(Loss::SoundAsItWas(1)),
         ),
+        (&slow, VideoFormat::Mp4, "aac", Some(Loss::SoundAsItWas(1))),
+        (&slow, VideoFormat::Mkv, "mp3", None),
         (&disc, VideoFormat::Mkv, "flac", None),
     ];
     for (path, format, codec, loss) in cases {
@@ -1364,6 +1370,33 @@ fn a_damaged_video_keeps_its_original() {
     job.finds_damage = true;
     let converted = converted(&job);
     assert!(!converted.is_complete && !leaves(&path, &converted));
+}
+
+/// Bad reception: what decodes with a gap can be refused by the new file.
+#[test]
+fn damaged_sound_is_encoded_where_a_copy_fails() {
+    let folder = tempfile::tempdir().unwrap();
+    let options = ["-c:a", "aac", "-ac", "1"];
+    let path = counted(folder.path(), "news.ts", 4.0, 4.0, &options);
+    let mut data = std::fs::read(&path).unwrap();
+    let packets = data.as_chunks_mut::<188>().0;
+    let late = packets.len() / 2;
+    // The second stream, after the picture.
+    let is_sound = |packet: &[u8; 188]| packet[1] & 0x1F == 1 && packet[2] == 1;
+    let found = packets[late..].iter_mut().find_map(|packet| {
+        let is_header = |bytes: &[u8]| bytes[..2] == [0xFF, 0xF1];
+        let at = is_sound(packet).then(|| packet[..180].windows(2).position(is_header));
+        Some((at.flatten()?, packet))
+    });
+    let (at, packet) = found.unwrap();
+    // Several blocks with checksums, which FFmpeg does not copy into MP4.
+    packet[at + 1] &= !1;
+    packet[at + 6] |= 1;
+    std::fs::write(&path, data).unwrap();
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let converted = converted(&job(&path, VideoFormat::Mp4, h264));
+    assert_eq!(converted.losses, BTreeSet::from([Loss::SoundAsItWas(1)]));
+    assert_eq!(numbers(&converted.outputs[0]).len(), 100);
 }
 
 #[test]

@@ -168,14 +168,30 @@ impl<'a> Shot<'a> {
         self.run.map_or_else(|| self.shown.seconds(), Run::seconds)
     }
 
-    /// The same, read from where its first frame can be decoded.
-    pub(super) fn with_key_frame(self, cancel: &Cancel) -> Result<Self> {
-        let Some(run) = self.run.filter(|run| run.start() > 0.0) else {
+    /// When the first frame of each part comes on, for [`Self::led`].
+    pub(super) fn shown_from(self, cancel: &Cancel) -> Result<Vec<f64>> {
+        self.picked().map_or(Ok(Vec::new()), |run| {
+            self.shown.source.shown_from(run.parts, cancel)
+        })
+    }
+
+    /// The same, whose parts begin with the frames that came on at `shown_from`,
+    /// read from where the first can be decoded.
+    pub(super) fn led<'b>(self, shown_from: &'b [f64], cancel: &Cancel) -> Result<Shot<'b>>
+    where
+        'a: 'b,
+    {
+        let Some(run) = self.picked() else {
             return Ok(self);
         };
-        let key = self.shown.source.key_frame_before(run.start(), cancel)?;
-        let run = Some(key.map_or(run, |key| run.led_by(key)));
-        Ok(Self { run, ..self })
+        let mut run = Run { shown_from, ..run };
+        if run.start() > 0.0 {
+            run.key = self.shown.source.key_frame_before(run.start(), cancel)?;
+        }
+        Ok(Shot {
+            run: Some(run),
+            ..self
+        })
     }
 
     /// What it shows of the clip, in order. Empty for all of it.
@@ -314,7 +330,11 @@ fn runs(parts: &[Cut], are_apart: bool) -> Vec<Run<'_>> {
     let are_near = |one: &Cut, next: &Cut| {
         !are_apart && one.stop <= next.start && next.start - one.stop <= SECONDS_PER_OPENING
     };
-    let run = |parts| Run { parts, key: None };
+    let run = |parts| Run {
+        parts,
+        shown_from: &[],
+        key: None,
+    };
     parts.chunk_by(are_near).map(run).collect()
 }
 
@@ -322,6 +342,9 @@ fn runs(parts: &[Cut], are_apart: bool) -> Vec<Run<'_>> {
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Run<'a> {
     parts: &'a [Cut],
+    /// The second at which the first frame of each part comes on, before the part
+    /// where it stays for long. Empty for the start of each.
+    shown_from: &'a [f64],
     /// The second of the key frame they are read from, where FFmpeg does not
     /// find it by itself.
     key: Option<f64>,
@@ -332,19 +355,13 @@ impl Run<'_> {
         seconds(self.parts)
     }
 
-    /// Read from the key frame at the second `key` on.
-    fn led_by(self, key: f64) -> Self {
-        Self {
-            key: Some(key),
-            ..self
-        }
-    }
-
     fn start(self) -> f64 {
-        self.parts.first().map_or(0.0, |part| part.start)
+        let part = self.parts.first().map(|part| part.start);
+        self.shown_from.first().copied().or(part).unwrap_or(0.0)
     }
 
-    fn from(self) -> f64 {
+    /// The second of the source FFmpeg starts reading at.
+    pub(super) fn from(self) -> f64 {
         (self.key.unwrap_or(self.start()) - MARGIN).max(0.0)
     }
 
@@ -368,13 +385,16 @@ impl Run<'_> {
     pub(super) fn filters(self, track: &PictureTrack) -> String {
         // The time of a frame can be written a little before the parts meet.
         let early = track.grid().map_or(0.0, |(_, frame)| frame / 2.0);
-        let picked = by_part(
-            &counted(self.parts, self.from() + early),
-            "t",
-            &|part, _| format!("gte(t,{:.6})*lt(t,{:.6})", part.start, part.stop),
-        );
+        let mut shown = self.parts.to_vec();
+        for (part, &from) in shown.iter_mut().zip(self.shown_from) {
+            part.start = from;
+        }
+        let picked = by_part(&counted(&shown, self.from() + early), "t", &|part, _| {
+            format!("gte(t,{:.6})*lt(t,{:.6})", part.start, part.stop)
+        });
         let times = kept_before(self.parts, self.from(), "T");
-        format!("select='{picked}',setpts='round(({times})/TB)'")
+        // Where nothing is shown yet when the first part begins, the first frame is.
+        format!("select='{picked}',setpts='if(eq(N,0),0,round(({times})/TB))'")
     }
 }
 

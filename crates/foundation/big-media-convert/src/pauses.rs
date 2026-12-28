@@ -11,7 +11,7 @@ use big_media_data::i18n::i18n;
 
 use crate::error::{Error, Result};
 use crate::filters::OFFLINE_DENOISER;
-use crate::media::Cut;
+use crate::media::{Cut, Media};
 use crate::peaks::on_clock;
 use crate::process::{Cancel, installed, program, run};
 
@@ -119,7 +119,8 @@ pub fn find_speech(
         let message = i18n("Unavailable: install {package}").replace("{package}", package);
         return Err(Error::new(message));
     }
-    on_clock(path, stream, RATE, |mut decode, filters| {
+    let later = Media::probe(path, cancel)?.later(stream);
+    on_clock(path, (stream, later), RATE, |mut decode, filters| {
         decode.args(["-af", filters, "-ac", "1"]).args([
             "-c:a",
             "pcm_f32le",

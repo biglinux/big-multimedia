@@ -6,6 +6,7 @@ use std::path::Path;
 
 use super::source::VideoSource;
 use crate::error::Result;
+use crate::media::Cut;
 use crate::process::{Cancel, program, run_in_background};
 use crate::render::ffmpeg;
 use crate::sequence::open_own;
@@ -15,6 +16,8 @@ use crate::sequence::open_own;
 const LOOKED_BACK: [f64; 3] = [3.0, 15.0, 60.0];
 /// Seconds read around a key frame to find it.
 const NEAR: f64 = 0.1;
+/// Seconds a frame has to stay for a person to see that it does.
+const STAYS: f64 = 0.1;
 /// Times this near are one, rounded differently.
 const SAME: f64 = 0.002;
 
@@ -57,11 +60,18 @@ impl Packets {
 }
 
 /// List the packets of the file at `path`, or of the files it lists. With
-/// `during`, only those near these times, as the file counts them.
-pub(super) fn packets(path: &Path, during: Option<Range<f64>>, cancel: &Cancel) -> Result<Packets> {
+/// `only`, those of one stream near these times, as the file counts them.
+pub(super) fn packets(
+    path: &Path,
+    only: Option<(u32, Range<f64>)>,
+    cancel: &Cancel,
+) -> Result<Packets> {
     let mut command = program("ffprobe")?;
-    if let Some(Range { start, end }) = during {
-        command.args(["-read_intervals", &format!("{start:.6}%{end:.6}")]);
+    if let Some((stream, Range { start, end })) = only {
+        // Of several, the first to reach the end would end the reading.
+        command
+            .args(["-select_streams", &stream.to_string()])
+            .args(["-read_intervals", &format!("{start:.6}%{end:.6}")]);
     }
     command
         .args(["-v", "error", "-of", "csv=p=0", "-show_entries"])
@@ -107,13 +117,48 @@ impl VideoSource {
         }
     }
 
+    /// For each of `parts`, which are in order, the second at which the frame shown
+    /// at its start came on, or the start itself where the next is about to come.
+    /// Empty where all frames last the same.
+    pub(super) fn shown_from(&self, parts: &[Cut], cancel: &Cancel) -> Result<Vec<f64>> {
+        let ([first, ..], [.., last]) = (parts, parts) else {
+            return Ok(Vec::new());
+        };
+        if self.picture.grid().is_some() {
+            return Ok(Vec::new());
+        }
+        let mut shown = Vec::new();
+        for back in LOOKED_BACK {
+            let from = (first.start - back).max(0.0);
+            let during = self.origin + from..self.origin + last.start + STAYS;
+            let found = packets(&self.path, Some((self.picture.index, during)), cancel)?;
+            shown = found
+                .of(self.picture.index, 0.0)
+                .map(|it| it.time)
+                .collect();
+            shown.sort_by(f64::total_cmp);
+            if from == 0.0 || shown.first().is_some_and(|&time| time <= first.start) {
+                break;
+            }
+        }
+        let comes_on = |part: &Cut| {
+            let next = shown.partition_point(|&time| time <= part.start + SAME);
+            let is_near = shown
+                .get(next)
+                .is_some_and(|&next| next < part.start + STAYS);
+            let before = next.checked_sub(1).filter(|_| !is_near);
+            before.map_or(part.start, |before| (shown[before] - SAME).min(part.start))
+        };
+        Ok(parts.iter().map(comes_on).collect())
+    }
+
     /// The second of the last key frame with at least `frames` after it until
     /// `time`, or the start where there is none near.
     fn key_frame(&self, frames: usize, time: f64, cancel: &Cancel) -> Result<f64> {
         for back in LOOKED_BACK {
             let from = (time - back).max(0.0);
             let during = self.origin + from..self.origin + time + SAME;
-            let found = packets(&self.path, Some(during), cancel)?;
+            let found = packets(&self.path, Some((self.picture.index, during)), cancel)?;
             let mut shown: Vec<_> = found
                 .of(self.picture.index, 0.0)
                 .filter(|packet| packet.time <= time + SAME)

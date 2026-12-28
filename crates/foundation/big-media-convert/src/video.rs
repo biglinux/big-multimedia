@@ -474,11 +474,14 @@ pub struct FrameRate {
 }
 
 impl FrameRate {
+    /// In frames a second.
+    const MOST: f64 = 240.0;
+
     /// `rate` frames per second, from 1 to 240. 23.976, 29.97 and 59.94 are
     /// short for 1000 / 1001 of a whole rate.
     #[must_use]
     pub fn from_decimal(rate: f64) -> Option<Self> {
-        if !(1.0..=240.0).contains(&rate) {
+        if !(1.0..=Self::MOST).contains(&rate) {
             return None;
         }
         let of = |frames: f64, seconds| Self {
@@ -496,7 +499,7 @@ impl FrameRate {
     }
 
     fn is_valid(self) -> bool {
-        self.seconds > 0 && (1.0..=240.0).contains(&self.per_second())
+        self.seconds > 0 && (1.0..=Self::MOST).contains(&self.per_second())
     }
 
     /// In frames.

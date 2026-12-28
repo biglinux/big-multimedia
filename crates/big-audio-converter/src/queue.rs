@@ -432,6 +432,7 @@ mod tests {
             language: language.into(),
             title: String::new(),
             seconds: Some(61.0),
+            later: 0.0,
         }
     }
 

@@ -102,12 +102,24 @@ impl SoundAs {
         options
     }
 
-    /// [`Self::options`] where no other filter runs before the encoder.
-    pub(super) fn options_alone(self, number: usize, channels: u32) -> Vec<String> {
+    /// [`Self::options`] where no other filter runs before the encoder. With
+    /// `is_early`, what comes before the video is left out.
+    pub(super) fn options_alone(self, number: usize, channels: u32, is_early: bool) -> Vec<String> {
         let mut options = self.options(number, channels);
-        if let Some(layouts) = self.layouts(channels) {
+        if self.is_copy() {
+            if is_early {
+                options.push(format!("-bsf:a:{number}"));
+                options.push("noise=drop='lt(pts,0)'".to_owned());
+            }
+            return options;
+        }
+        let layouts = self.layouts(channels);
+        let layouts = layouts.map(|layouts| format!("aformat=channel_layouts={layouts}"));
+        let trim = is_early.then(|| "atrim=start=0".to_owned());
+        let filters: Vec<_> = trim.into_iter().chain(layouts).collect();
+        if !filters.is_empty() {
             options.push(format!("-filter:a:{number}"));
-            options.push(format!("aformat=channel_layouts={layouts}"));
+            options.push(filters.join(","));
         }
         options
     }

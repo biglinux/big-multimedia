@@ -9,7 +9,7 @@ use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 use crate::error::Result;
 use crate::media::{AudioTrack, Cut};
 use crate::process::{Cancel, Printed, run};
-use crate::render::ffmpeg;
+use crate::render::{ffmpeg, later};
 
 /// Points kept, 256 KiB of them: past this two become one.
 const MOST_POINTS: usize = 1 << 17;
@@ -68,8 +68,8 @@ pub fn peaks(
     cancel: &Cancel,
     mut so_far: impl FnMut(Peaks),
 ) -> Result<Peaks> {
-    let stream = track.stream.to_string();
-    on_clock(path, &stream, track.sample_rate, |mut decode, filters| {
+    let stream = (&*track.stream.to_string(), track.later);
+    on_clock(path, stream, track.sample_rate, |mut decode, filters| {
         // FFmpeg writes each frame by itself.
         decode
             .args(["-af", &format!("{filters},asetnsamples=16384:p=0")])
@@ -101,7 +101,7 @@ pub fn peaks_within(path: &Path, track: &AudioTrack, part: Cut, cancel: &Cancel)
         seconds: Some(part.seconds()),
         ..track.clone()
     };
-    let stream = track.stream.to_string();
+    let stream = (&*track.stream.to_string(), track.later);
     let read = |mut decode: Command, filters: &str| {
         decode
             .args(["-af", filters, "-ac", &track.channels.to_string()])
@@ -113,17 +113,18 @@ pub fn peaks_within(path: &Path, track: &AudioTrack, part: Cut, cancel: &Cancel)
         })?;
         Ok((collector.peaks(), printed))
     };
-    let mut peaks = on_clock_within(path, &stream, track.sample_rate, Some(part), read)?;
+    let mut peaks = on_clock_within(path, stream, track.sample_rate, Some(part), read)?;
     peaks.loudest = peaks.loudest.max(QUIET);
     Ok(peaks)
 }
 
 /// Give `read` FFmpeg opening `stream` of the file at `path`, and the filters
 /// that bring its sound to `rate` on the clock of the file: with silence where
-/// the track starts after the picture or has a gap.
+/// the track starts after the picture or has a gap. With the stream goes its
+/// [`AudioTrack::later`].
 pub(crate) fn on_clock<T>(
     path: &Path,
-    stream: &str,
+    stream: (&str, f64),
     rate: u32,
     read: impl FnMut(Command, &str) -> Result<(T, Printed)>,
 ) -> Result<T> {
@@ -133,7 +134,7 @@ pub(crate) fn on_clock<T>(
 /// [`on_clock`], of the whole file or only `part`, on whose clock it then is.
 fn on_clock_within<T>(
     path: &Path,
-    stream: &str,
+    (stream, begins): (&str, f64),
     rate: u32,
     part: Option<Cut>,
     mut read: impl FnMut(Command, &str) -> Result<(T, Printed)>,
@@ -144,9 +145,11 @@ fn on_clock_within<T>(
             // One decoder thread: audio packets are too small to share out.
             .args(["-threads", "1"])
             .args(LOCAL_INPUT_PROTOCOLS);
+        let from = part.map_or(0.0, |part| part.start);
+        command.args(later((begins - from).max(0.0)));
         if let Some(part) = part {
             command
-                .args(["-ss", &format!("{:.6}", part.start)])
+                .args(["-ss", &format!("{from:.6}")])
                 .args(["-t", &format!("{:.6}", part.seconds())]);
         }
         command
@@ -272,6 +275,7 @@ mod tests {
             language: String::new(),
             title: String::new(),
             seconds,
+            later: 0.0,
         }
     }
 
@@ -334,33 +338,45 @@ mod tests {
     #[test]
     fn a_track_that_starts_late_is_drawn_late() {
         let folder = tempfile::tempdir().unwrap();
-        let path = folder.path().join("late.mkv");
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-f", "lavfi", "-i", "color=s=16x16:r=5:d=3"])
-            .args(["-itsoffset", "1", "-f", "lavfi"])
-            .args(["-i", "sine=r=48000:d=2", "-c:v", "mpeg4", "-c:a", "flac"])
-            .arg(&path)
-            .status();
-        assert!(made.unwrap().success());
-        let cancel = Cancel::default();
-        let track = &audio_tracks(&path, &cancel).unwrap()[0];
-        let peaks = peaks(&path, track, &cancel, |_| {}).unwrap();
-        assert!((peaks.seconds() - 3.0).abs() < 0.05, "{}", peaks.seconds());
-        let levels = peaks.levels(0.0, 3.0, 30);
-        assert!(levels[..9].iter().all(|&level| level < 0.01), "{levels:?}");
-        assert!(
-            levels[11..29].iter().all(|&level| level > 0.9),
-            "{levels:?}"
-        );
+        for (name, codecs) in [
+            ("late.mkv", ["mpeg4", "flac"]),
+            ("late.ts", ["mpeg2video", "mp2"]),
+        ] {
+            let path = folder.path().join(name);
+            let made = Command::new("ffmpeg")
+                .args(["-v", "error", "-f", "lavfi", "-i", "color=s=16x16:r=25:d=3"])
+                .args(["-itsoffset", "1", "-f", "lavfi"])
+                .args([
+                    "-i",
+                    "sine=r=48000:d=2",
+                    "-c:v",
+                    codecs[0],
+                    "-c:a",
+                    codecs[1],
+                ])
+                .arg(&path)
+                .status();
+            assert!(made.unwrap().success());
+            let cancel = Cancel::default();
+            let track = &audio_tracks(&path, &cancel).unwrap()[0];
+            let peaks = peaks(&path, track, &cancel, |_| {}).unwrap();
+            assert!((peaks.seconds() - 3.0).abs() < 0.05, "{}", peaks.seconds());
+            let levels = peaks.levels(0.0, 3.0, 30);
+            assert!(levels[..9].iter().all(|&level| level < 0.01), "{levels:?}");
+            assert!(
+                levels[11..29].iter().all(|&level| level > 0.9),
+                "{levels:?}"
+            );
 
-        let part = Cut {
-            start: 0.5,
-            stop: 1.5,
-        };
-        let peaks = peaks_within(&path, track, part, &cancel).unwrap();
-        assert!((peaks.seconds() - 1.0).abs() < 0.05, "{}", peaks.seconds());
-        let levels = peaks.levels(0.0, 1.0, 10);
-        assert!(levels[..4].iter().all(|&level| level < 0.01), "{levels:?}");
-        assert!(levels[6..9].iter().all(|&level| level > 0.5), "{levels:?}");
+            let part = Cut {
+                start: 0.5,
+                stop: 1.5,
+            };
+            let peaks = peaks_within(&path, track, part, &cancel).unwrap();
+            assert!((peaks.seconds() - 1.0).abs() < 0.05, "{}", peaks.seconds());
+            let levels = peaks.levels(0.0, 1.0, 10);
+            assert!(levels[..4].iter().all(|&level| level < 0.01), "{levels:?}");
+            assert!(levels[6..9].iter().all(|&level| level > 0.5), "{levels:?}");
+        }
     }
 }
