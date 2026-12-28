@@ -7,8 +7,9 @@ pub use big_media_app::keybindings::{
 use big_media_runtime::i18n::gettext_noop;
 use big_media_runtime::playback_shortcuts;
 
-/// `single_key: true` everywhere: the `EventControllerKey` of `ui/video_shell/keyboard.rs`
-/// dispatches them, not GTK's `set_accels_for_action`. Same-accel duplicates collapse in `build_accel_map`.
+/// `single_key: true` everywhere: the `EventControllerKey` of
+/// `ui/video_shell/keyboard.rs` dispatches them, not GTK's
+/// `set_accels_for_action`. Same-accel duplicates collapse in `build_accel_map`.
 pub const SHORTCUTS: &[ShortcutDef] = &[
     // Playback
     playback_shortcuts::PLAY_PAUSE,
@@ -327,12 +328,12 @@ pub fn present_shortcuts(
 fn category_description(category: &str) -> String {
     match category {
         "Playback" => crate::i18n::i18n("Play, pause, seek and navigate"),
-        "Navigation" => crate::i18n::i18n("Chapter, edition and recent files"),
-        "Video" => crate::i18n::i18n("Fullscreen, crop, aspect ratio"),
-        "Audio" => crate::i18n::i18n("Volume and audio track switching"),
-        "Subtitles" => crate::i18n::i18n("Subtitle track selection and timing"),
+        "Navigation" => crate::i18n::i18n("Go to the next or previous chapter"),
+        "Video" => crate::i18n::i18n("Fullscreen, crop and how the picture is decoded"),
+        "Audio" => crate::i18n::i18n("Volume, mute and audio passthrough"),
+        "Subtitles" => crate::i18n::i18n("Choose the subtitles and closed captions"),
         "Screenshots" => crate::i18n::i18n("Capture still frames"),
-        "Music" => crate::i18n::i18n("Music-mode specific controls"),
+        "Music" => crate::i18n::i18n("Shuffle and repeat"),
         _ => crate::i18n::i18n("Miscellaneous shortcuts"),
     }
 }
