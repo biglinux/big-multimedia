@@ -7,6 +7,7 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicI64, Ordering};
 
 use big_media_convert::VideoCut;
 use gtk::prelude::*;
@@ -260,14 +261,14 @@ impl CutMode {
 
 /// Send `fraction` on only when the percentage shown changes.
 struct ProgressSteps {
-    last: Cell<i64>,
+    last: AtomicI64,
     sender: async_channel::Sender<f64>,
 }
 
 impl ProgressSteps {
     fn report(&self, fraction: f64) {
         let percent = (fraction * 100.0).round() as i64;
-        if self.last.replace(percent) != percent {
+        if self.last.swap(percent, Ordering::Relaxed) != percent {
             // Closed once the shell is gone: the file is still finished.
             let _ = self.sender.try_send(fraction);
         }

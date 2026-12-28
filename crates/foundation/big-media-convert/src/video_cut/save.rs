@@ -19,7 +19,8 @@ use super::{
 };
 use crate::error::{Error, Result};
 use crate::media::{ffprobe, number};
-use crate::process::{Cancel, Printed, level, run};
+use crate::news::Step;
+use crate::process::{Cancel, Printed, Tell, level, run, run_in_background};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 use crate::sequence::Sequence;
 
@@ -34,7 +35,7 @@ const BESIDE_JOINT: f64 = 0.5;
 pub(super) struct Saving<'a> {
     pub(super) cut: &'a VideoCut,
     pub(super) cancel: &'a Cancel,
-    pub(super) report: &'a dyn Fn(f64),
+    pub(super) tell: Tell<'a>,
     pub(super) folder: &'a Path,
     pub(super) work: f64,
     pub(super) done: f64,
@@ -47,11 +48,12 @@ impl Saving<'_> {
     /// Run `command`, which writes `seconds` that weigh `weight` each.
     fn run(&mut self, mut command: Command, seconds: f64, weight: f64) -> Result<Printed> {
         command.current_dir(self.folder);
-        let (done, work, report) = (self.done, self.work, self.report);
-        let told = advanced(move |reached, _| {
-            report((done + reached.clamp(0.0, seconds) * weight) / work);
+        let (done, work, tell) = (self.done, self.work, self.tell);
+        let on_output = advanced(move |reached, _| {
+            let done = done + reached.clamp(0.0, seconds) * weight;
+            tell(Step::at(done / work));
         });
-        let printed = run(self.cancel, vec![command], told)?;
+        let printed = run_in_background(self.cancel, vec![command], tell, on_output)?;
         self.done += seconds * weight;
         if printed.has_errors || tells_of_times(&printed.text) {
             return Err(cannot_join(&printed.text));

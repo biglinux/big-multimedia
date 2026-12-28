@@ -13,7 +13,6 @@ use super::{
     VideoFormat,
 };
 use crate::error::Result;
-use crate::news::Step;
 use crate::process::Cancel;
 use crate::video_cut::{VideoCut, is_copied_sound, plan_picture_cut};
 
@@ -125,8 +124,7 @@ impl Making<'_> {
         cut: &VideoCut,
         folder: &Path,
     ) -> Result<(Pictures, BTreeMap<u32, MadeSound>)> {
-        let report = |fraction| (self.tell)(Step::at(fraction));
-        let pieces = cut.write_pieces(folder, self.cancel, &report)?;
+        let pieces = cut.write_pieces(folder, self.cancel, self.tell)?;
         let pictures = Pictures {
             path: pieces.picture,
             list: Some(pieces.pictures),

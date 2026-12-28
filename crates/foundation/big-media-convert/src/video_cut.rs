@@ -24,8 +24,9 @@ use self::look::Look;
 use self::save::{ENCODING_WEIGHT, Saving};
 use crate::error::{Error, Result};
 use crate::media::{Cut, END_TOLERANCE, Identity, check_is_file, ffprobe, number, seconds};
+use crate::news::Step;
 use crate::output::publish;
-use crate::process::Cancel;
+use crate::process::{Cancel, Tell};
 use crate::sequence::Sequence;
 
 /// Where the parts of a video begin and end.
@@ -598,18 +599,18 @@ impl VideoCut {
         }
     }
 
-    /// Write the pieces to files in `folder`. `report` gets the fraction done.
+    /// Write the pieces to files in `folder`.
     pub(crate) fn write_pieces(
         &self,
         folder: &Path,
         cancel: &Cancel,
-        report: &dyn Fn(f64),
+        tell: Tell<'_>,
     ) -> Result<Pieces> {
-        let mut saving = self.saving(folder, 1.0, cancel, report);
+        let mut saving = self.saving(folder, 1.0, cancel, tell);
         saving.pieces()?;
         let pieces = saving.lists()?;
         saving.check_joints()?;
-        report(1.0);
+        tell(Step::at(1.0));
         Ok(pieces)
     }
 
@@ -619,13 +620,13 @@ impl VideoCut {
         folder: &'a Path,
         copies: f64,
         cancel: &'a Cancel,
-        report: &'a dyn Fn(f64),
+        tell: Tell<'a>,
     ) -> Saving<'a> {
         let copied: f64 = self.parts().iter().map(|part| part.seconds()).sum();
         Saving {
             cut: self,
             cancel,
-            report,
+            tell,
             folder,
             work: copies * copied + self.encoded_seconds() * ENCODING_WEIGHT,
             done: 0.0,
@@ -646,14 +647,24 @@ impl VideoCut {
     ///
     /// The source changed since it was looked into, a joint does not decode,
     /// FFmpeg or the disk failed, or `cancel` was asked for. No file is left.
-    pub fn save(&self, wanted: &Path, cancel: &Cancel, report: &dyn Fn(f64)) -> Result<PathBuf> {
+    pub fn save(
+        &self,
+        wanted: &Path,
+        cancel: &Cancel,
+        report: &(dyn Fn(f64) + Sync),
+    ) -> Result<PathBuf> {
         self.check_source()?;
         let staged = StagedFile::new(wanted)?;
         let folder = tempfile::Builder::new()
             .prefix(&staging_prefix())
             .tempdir_in(wanted.parent().unwrap_or(Path::new("/")))?;
         // Into pieces and then into the file.
-        let mut saving = self.saving(folder.path(), 2.0, cancel, report);
+        let tell = |step: Step<'_>| {
+            if let Step::Reached { fraction, .. } = step {
+                report(fraction);
+            }
+        };
+        let mut saving = self.saving(folder.path(), 2.0, cancel, &tell);
         saving.pieces()?;
         saving.join(staged.path())?;
         saving.check(staged.path())?;

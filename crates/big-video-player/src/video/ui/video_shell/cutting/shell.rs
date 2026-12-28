@@ -1,9 +1,9 @@
 //! Shell-side cutting (`impl VideoShell`): enter and leave the screen, mark at
 //! the live mpv position, show the result and save it.
 
-use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::sync::atomic::AtomicI64;
 
 use adw::prelude::*;
 use big_media_convert::{Cancel, Cut, Error, VideoCut};
@@ -310,7 +310,7 @@ impl VideoShell {
         spawn_blocking_result(
             move || {
                 let steps = ProgressSteps {
-                    last: Cell::new(0),
+                    last: AtomicI64::new(0),
                     sender,
                 };
                 cut.save(&wanted, &cancel, &|fraction| steps.report(fraction))
