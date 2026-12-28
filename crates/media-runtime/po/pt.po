@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:34-0300\n"
+"POT-Creation-Date: 2026-12-28 20:14-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3564,9 +3564,6 @@ msgstr[1] ""
 "deles ficam como estavam."
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/bottom.rs
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Done"
 msgstr "Concluído"
@@ -6511,12 +6508,12 @@ msgid "They leave the new video"
 msgstr "Saem do novo vídeo"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Hear It Unchanged"
-msgstr "Ouvir sem alterações"
+msgid "Hear It Without Effects"
+msgstr "Ouvir sem os efeitos"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "See It Unchanged"
-msgstr "Ver sem alterações"
+msgid "See It Without Effects"
+msgstr "Ver sem os efeitos"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Change the other photos and videos like this one"
@@ -6537,6 +6534,15 @@ msgstr "Estabilizar a imagem"
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Shows only in the new video"
 msgstr "Só aparece no novo vídeo"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Back"
+msgstr "Voltar"
 
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "Improve the Sound"
@@ -8486,14 +8492,6 @@ msgstr[1] "{} vídeos encontrados"
 #, rust-format
 msgid "Showing the first {}. Type more to narrow the search."
 msgstr "A mostrar os primeiros {}. Escreva mais para restringir a pesquisa."
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back"
-msgstr "Voltar"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Video Folders"

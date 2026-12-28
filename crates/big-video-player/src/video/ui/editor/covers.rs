@@ -11,7 +11,7 @@ use super::clip_pane::LONGEST_PHOTO;
 use super::exact_place::ExactPlace;
 use super::laid::{Laid, LaidAct};
 use super::shown_times::ShownTimes;
-use super::side::{choice, chosen, column, done_button, heading, heads, page, quietly};
+use super::side::{BackHead, choice, chosen, column, heading, page, quietly};
 use super::{Editor, Input};
 use crate::i18n::i18n;
 
@@ -76,11 +76,12 @@ struct Now {
 
 impl CoverPane {
     pub(super) fn new(input: &relm4::Sender<Input>) -> Self {
-        let (head, ..) = heads(
+        let head = BackHead::new(
             &i18n("Cover or Blur"),
             &i18n("Drag the box over what you want to hide"),
+            input,
+            || Input::Laid(LaidAct::Leave),
         );
-        head.append(&done_button(input, || Input::Laid(LaidAct::Leave)));
 
         let names = WAYS.map(|(name, _)| name);
         let labels = [i18n("Cover It"), i18n("Blur It")];
@@ -112,7 +113,7 @@ impl CoverPane {
         let remove = gtk::Button::with_label(&i18n("Remove Cover"));
         let input = input.clone();
         remove.connect_clicked(move |_| _ = input.send(Input::Laid(LaidAct::Remove)));
-        let root = page(&head, &content, &[remove.upcast()]);
+        let root = page(&head.root, &content, &[remove.upcast()]);
         Self {
             root,
             way: (way, hidden),

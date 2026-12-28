@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:34-0300\n"
+"POT-Creation-Date: 2026-12-28 20:14-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3538,9 +3538,6 @@ msgstr[1] ""
 "endiseks."
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/bottom.rs
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Done"
 msgstr "Valmis"
@@ -6475,12 +6472,12 @@ msgid "They leave the new video"
 msgstr "Need jäävad uuest videost välja"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Hear It Unchanged"
-msgstr "Kuula muutmata kujul"
+msgid "Hear It Without Effects"
+msgstr "Kuula ilma efektideta"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "See It Unchanged"
-msgstr "Vaata muutmata kujul"
+msgid "See It Without Effects"
+msgstr "Vaata ilma efektideta"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Change the other photos and videos like this one"
@@ -6501,6 +6498,15 @@ msgstr "Stabiliseeri pilti"
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Shows only in the new video"
 msgstr "Nähtav ainult uues videos"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Back"
+msgstr "Tagasi"
 
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "Improve the Sound"
@@ -8435,14 +8441,6 @@ msgstr[1] "{} videot leitud"
 #, rust-format
 msgid "Showing the first {}. Type more to narrow the search."
 msgstr "Näidatakse esimest {}. Otsingu kitsendamiseks tippige rohkem."
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back"
-msgstr "Tagasi"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Video Folders"

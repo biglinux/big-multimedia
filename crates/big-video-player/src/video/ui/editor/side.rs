@@ -575,10 +575,8 @@ impl Side {
             Tool::Colors | Tool::Effects | Tool::Sound => i18n("Only in this video"),
             Tool::Pauses => i18n("They leave the new video"),
         };
-        let (head, ..) = heads(&tool.title(), &line);
-        let done = done_button(&self.input, || Input::Back);
-        head.append(&done);
-        let page = page(&head, &content, &foot);
+        let head = BackHead::new(&tool.title(), &line, &self.input, || Input::Back);
+        let page = page(&head.root, &content, &foot);
 
         if is_anew {
             self.root
@@ -594,7 +592,7 @@ impl Side {
             }
         } else {
             self.root.set_visible_child_name(TOOL);
-            done.grab_focus();
+            head.back.grab_focus();
             let priority = gtk::AccessibleAnnouncementPriority::Medium;
             announce_from_window(&self.root, &tool.title(), priority);
         }
@@ -645,12 +643,12 @@ fn widget_along(root: &gtk::Widget, way: &[usize]) -> Option<gtk::Widget> {
         .try_fold(root.clone(), |widget, place| children(&widget).nth(*place))
 }
 
-/// A button that shows the video without the changes while it is pressed in.
+/// A button that leaves out the colors, effects and sound while it is pressed in.
 fn compare_button(tool: Tool, input: &relm4::Sender<Input>) -> gtk::ToggleButton {
     let compare = gtk::ToggleButton::with_label(&if tool == Tool::Sound {
-        i18n("Hear It Unchanged")
+        i18n("Hear It Without Effects")
     } else {
-        i18n("See It Unchanged")
+        i18n("See It Without Effects")
     });
     let input = input.clone();
     compare.connect_toggled(move |compare| _ = input.send(Input::Compare(compare.is_active())));
@@ -771,15 +769,19 @@ pub(super) fn undo_from_number(row: &adw::SpinRow, input: &relm4::Sender<Input>)
     });
 }
 
-/// Goes from choices of their own back to the tools.
-pub(super) fn done_button(input: &relm4::Sender<Input>, leave: fn() -> Input) -> gtk::Button {
-    let done = gtk::Button::builder()
-        .label(i18n("Done"))
+/// Leaves choices that took the place of others.
+pub(super) fn back_button(input: &relm4::Sender<Input>, leave: fn() -> Input) -> gtk::Button {
+    let content = adw::ButtonContent::builder()
+        .icon_name("go-previous-symbolic")
+        .label(i18n("Back"))
+        .build();
+    let back = gtk::Button::builder()
+        .child(&content)
         .valign(gtk::Align::Center)
         .build();
     let input = input.clone();
-    done.connect_clicked(move |_| _ = input.send(leave()));
-    done
+    back.connect_clicked(move |_| _ = input.send(leave()));
+    back
 }
 
 pub(super) fn boxed_list(rows: &[&gtk::Widget]) -> gtk::ListBox {
@@ -836,6 +838,38 @@ pub(super) fn heads(title: &str, line: &str) -> (gtk::Box, gtk::Label, gtk::Labe
     words.append(&line);
     head.append(&words);
     (head, title, line)
+}
+
+/// The head of a page that took the place of the tools: the way back to them,
+/// and at the other end what the page is.
+pub(super) struct BackHead {
+    pub(super) root: gtk::Box,
+    pub(super) title: gtk::Label,
+    pub(super) line: gtk::Label,
+    pub(super) back: gtk::Button,
+}
+
+impl BackHead {
+    pub(super) fn new(
+        title: &str,
+        line: &str,
+        input: &relm4::Sender<Input>,
+        leave: fn() -> Input,
+    ) -> Self {
+        let (root, title, line) = heads(title, line);
+        for label in [&title, &line] {
+            label.set_xalign(1.0);
+        }
+        line.set_justify(gtk::Justification::Right);
+        let back = back_button(input, leave);
+        root.prepend(&back);
+        Self {
+            root,
+            title,
+            line,
+            back,
+        }
+    }
 }
 
 /// Holds buttons under what scrolls.

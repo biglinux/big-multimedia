@@ -109,12 +109,9 @@
 }
 
 /* The editor's window. */
-/* libadwaita has it reach over a padding that a theme may not have. */
-windowtitle.two-lines {
-  margin-top: 0;
-  margin-bottom: 0;
+.two-lines {
   /* The second line comes with the first change: the picture stays in place. */
-  min-height: 2.6em;
+  min-height: 2.9em;
 }
 .picture-stage {
   padding: 8px;

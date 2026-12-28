@@ -1278,7 +1278,8 @@ impl Editor {
         } else {
             String::new()
         };
-        self.parts.title.set_subtitle(&told);
+        self.parts.told.set_label(&told);
+        self.parts.told.set_visible(!told.is_empty());
         self.show_finish();
     }
 
@@ -2365,10 +2366,10 @@ mod tests {
         wait("news", || says().1 == "42%");
         let leaves = window.model().parts.making_way.title();
         assert!(leaves.contains("Easter"), "{leaves}");
-        let told = window.model().parts.title.subtitle();
+        let told = window.model().parts.told.label();
         assert_eq!(told, "The changes could not be saved");
         assert_eq!(says().0, "Saving: 42%");
-        assert_eq!(window.model().parts.title.title(), "Natal");
+        assert_eq!(window.model().parts.title.label(), "Natal");
         window.emit(Input::Finish);
         wait("the dialog", || SAVED.take());
         assert!(window.widget().is_visible());

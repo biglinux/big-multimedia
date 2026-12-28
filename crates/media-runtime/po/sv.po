@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:34-0300\n"
+"POT-Creation-Date: 2026-12-28 20:14-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3535,9 +3535,6 @@ msgstr[1] ""
 "förblir som de var."
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/bottom.rs
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Done"
 msgstr "Klart"
@@ -6474,12 +6471,12 @@ msgid "They leave the new video"
 msgstr "De tas bort ur den nya videon"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Hear It Unchanged"
-msgstr "Lyssna utan ändringar"
+msgid "Hear It Without Effects"
+msgstr "Lyssna utan effekter"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "See It Unchanged"
-msgstr "Titta utan ändringar"
+msgid "See It Without Effects"
+msgstr "Titta utan effekter"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Change the other photos and videos like this one"
@@ -6500,6 +6497,15 @@ msgstr "Stabilisera bilden"
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Shows only in the new video"
 msgstr "Syns bara i den nya videon"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Back"
+msgstr "Tillbaka"
 
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "Improve the Sound"
@@ -8434,14 +8440,6 @@ msgstr[1] "{} videor hittades"
 #, rust-format
 msgid "Showing the first {}. Type more to narrow the search."
 msgstr "Visar de första {}. Skriv mer för att begränsa sökningen."
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back"
-msgstr "Tillbaka"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Video Folders"

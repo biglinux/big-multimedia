@@ -31,7 +31,9 @@ const SIDE_WIDTH: f64 = 340.0;
 pub(super) struct Parts {
     /// All there is of a video, in the place of which others are offered.
     pub(super) column: gtk::Box,
-    pub(super) title: adw::WindowTitle,
+    pub(super) title: gtk::Label,
+    /// Whether the changes are kept, under the title.
+    pub(super) told: gtk::Label,
     pub(super) undo: gtk::Button,
     pub(super) redo: gtk::Button,
     pub(super) finish: Finish,
@@ -182,6 +184,7 @@ pub(super) fn build(
     Parts {
         column,
         title: header.title,
+        told: header.told,
         undo: header.undo,
         redo: header.redo,
         finish: header.finish,
@@ -200,7 +203,8 @@ pub(super) fn build(
 
 struct Header {
     bar: adw::HeaderBar,
-    title: adw::WindowTitle,
+    title: gtk::Label,
+    told: gtk::Label,
     home: gtk::Button,
     add_name: gtk::Label,
     undo: gtk::Button,
@@ -221,6 +225,8 @@ impl Header {
         };
         let (add, add_name) = named("list-add-symbolic", i18n("Add Photos and Videos"));
         add.set_action_name(Some("win.add"));
+        // Has a shape of its own in the bar, as what is written alone has.
+        add.add_css_class("text-button");
         let home = icon_button("go-home-symbolic", &i18n("Your Edits"), &["image-button"]);
         home.set_action_name(Some("win.home"));
         let (undo, undo_name) = named("edit-undo-symbolic", i18n("Undo"));
@@ -264,28 +270,51 @@ impl Header {
             .bidirectional()
             .sync_create()
             .build();
-        let title = adw::WindowTitle::builder()
+        let line = |class| {
+            gtk::Label::builder()
+                .xalign(0.0)
+                .ellipsize(gtk::pango::EllipsizeMode::Middle)
+                .css_classes([class])
+                .build()
+        };
+        let (title, told) = (line("heading"), line("caption"));
+        told.add_css_class("dimmed");
+        told.set_visible(false);
+        let words = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .valign(gtk::Align::Center)
             .css_classes(["two-lines"])
             .build();
+        for line in [&title, &told] {
+            line.set_vexpand(true);
+            words.append(line);
+        }
         let bar = header_bar(
             adw::HeaderBar::builder()
                 .decoration_layout(":minimize,maximize,close")
-                .title_widget(&title),
+                .show_title(false),
         );
-        // Two lines of large text make the bar higher than its buttons.
-        for button in [&home, &add, &undo, &redo] {
-            button.set_valign(gtk::Align::Center);
-            bar.pack_start(button);
+        bar.pack_start(&words);
+        let steps = gtk::Box::builder().css_classes(["linked"]).build();
+        for button in [&home, &undo, &redo] {
+            steps.append(button);
         }
-        for button in [menu.upcast_ref::<gtk::Widget>(), tools.upcast_ref()] {
+        let from_the_end: [&gtk::Widget; 5] = [
+            menu.upcast_ref(),
+            tools.upcast_ref(),
+            finish.button.upcast_ref(),
+            add.upcast_ref(),
+            steps.upcast_ref(),
+        ];
+        // Two lines of large text make the bar higher than its buttons.
+        for button in from_the_end {
             button.set_valign(gtk::Align::Center);
             bar.pack_end(button);
         }
-        finish.button.set_valign(gtk::Align::Center);
-        bar.pack_end(&finish.button);
         Self {
             bar,
             title,
+            told,
             home,
             add_name,
             undo,

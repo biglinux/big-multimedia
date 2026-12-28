@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:34-0300\n"
+"POT-Creation-Date: 2026-12-28 20:14-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3401,9 +3401,6 @@ msgid_plural ""
 msgstr[0] "其他 {count} 部影片會套用相同設定，聲音和字幕則維持不變。"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/bottom.rs
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Done"
 msgstr "完成"
@@ -6261,12 +6258,12 @@ msgid "They leave the new video"
 msgstr "新影片中不會包含這些停頓"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "Hear It Unchanged"
-msgstr "聆聽原聲"
+msgid "Hear It Without Effects"
+msgstr "不套用效果聆聽"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
-msgid "See It Unchanged"
-msgstr "檢視原畫面"
+msgid "See It Without Effects"
+msgstr "不套用效果觀看"
 
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Change the other photos and videos like this one"
@@ -6287,6 +6284,15 @@ msgstr "穩定畫面"
 #: crates/big-video-player/src/video/ui/editor/side.rs
 msgid "Shows only in the new video"
 msgstr "只會顯示在新影片中"
+
+#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Back"
+msgstr "返回"
 
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "Improve the Sound"
@@ -8160,14 +8166,6 @@ msgstr[0] "找到 {} 部影片"
 #, rust-format
 msgid "Showing the first {}. Type more to narrow the search."
 msgstr "僅顯示前 {} 個。輸入更多內容以縮小搜尋範圍。"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back"
-msgstr "返回"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Video Folders"

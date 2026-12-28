@@ -107,7 +107,7 @@ impl Editor {
         self.reported = None;
         self.news = NO_NEWS;
         self.show_making_way();
-        self.parts.title.set_subtitle("");
+        self.parts.told.set_visible(false);
         self.hold_clip();
         self.song = None;
         self.side.show_music(false);
@@ -455,7 +455,7 @@ impl Editor {
         if count > 0 {
             let name = self.news.name.clone();
             let name = name.unwrap_or_else(|| title(&self.film.clip(0).path, count - 1));
-            self.parts.title.set_title(&name);
+            self.parts.title.set_label(&name);
         }
     }
 

@@ -18,7 +18,7 @@ use super::in_step::InStep;
 use super::laid::{set_start, set_stop};
 use super::picture::decibels;
 use super::shown_times::ShownTimes;
-use super::side::{boxed_list, heads, page, quietly};
+use super::side::{BackHead, boxed_list, page, quietly};
 use super::{Editor, Input};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
@@ -39,7 +39,7 @@ pub(super) struct MusicPane {
     pub(super) root: gtk::Box,
     title: gtk::Label,
     line: gtk::Label,
-    done: gtk::Button,
+    back: gtk::Button,
     volume: (gtk::Adjustment, glib::SignalHandlerId),
     is_lower: (adw::SwitchRow, glib::SignalHandlerId),
     repeats: (adw::SwitchRow, glib::SignalHandlerId),
@@ -54,10 +54,7 @@ impl MusicPane {
             button.connect_clicked(move |_| _ = input.send(message()));
             button
         };
-        let (head, title, line) = heads("", "");
-        let done = button(&i18n("Done"), || Input::LeaveMusic);
-        done.set_valign(gtk::Align::Center);
-        head.append(&done);
+        let head = BackHead::new("", "", input, || Input::LeaveMusic);
         let volume = LevelRow::new(LevelSpec {
             title: i18n("Music Volume"),
             subtitle: None,
@@ -115,12 +112,12 @@ impl MusicPane {
         ];
         foot[0].set_tooltip_text(Some(&i18n("Choose another song")));
         foot[1].set_tooltip_text(Some(&i18n("Leave the video without this song")));
-        let root = page(&head, &content, &foot.map(Cast::upcast));
+        let root = page(&head.root, &content, &foot.map(Cast::upcast));
         Self {
             root,
-            title,
-            line,
-            done,
+            title: head.title,
+            line: head.line,
+            back: head.back,
             volume: (volume.adjustment, changed),
             is_lower,
             repeats,
@@ -358,7 +355,7 @@ impl Editor {
                 self.list_laid();
                 self.side.show_music(true);
                 self.parts.split.set_show_sidebar(true);
-                self.side.music.done.grab_focus();
+                self.side.music.back.grab_focus();
                 return;
             }
             (Input::LeaveMusic, _) => {

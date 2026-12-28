@@ -10,7 +10,7 @@ use super::laid::{Laid, LaidAct};
 use super::on_top::{rgb, rgba};
 use super::shown_times::ShownTimes;
 use super::side::{
-    boxed_list, choice, chosen, color_button, column, done_button, heading, heads, page, quietly,
+    BackHead, boxed_list, choice, chosen, color_button, column, heading, page, quietly,
 };
 use super::title_layer::Touched;
 use super::{Editor, Input};
@@ -63,11 +63,12 @@ impl TitlePane {
             let input = input.clone();
             move |act: TitleAct| _ = input.send(Input::Title(act))
         };
-        let (head, ..) = heads(
+        let head = BackHead::new(
             &pi18n("words over the picture", "Title"),
             &i18n("Drag the text on the picture"),
+            input,
+            || Input::Laid(LaidAct::Leave),
         );
-        head.append(&done_button(input, || Input::Laid(LaidAct::Leave)));
 
         let text = gtk::Entry::builder().max_length(MOST_LETTERS).build();
         // What is typed is undone with everything else.
@@ -164,7 +165,7 @@ impl TitlePane {
         let remove = gtk::Button::with_label(&i18n("Remove Title"));
         let input = input.clone();
         remove.connect_clicked(move |_| _ = input.send(Input::Laid(LaidAct::Remove)));
-        let root = page(&head, &content, &[remove.upcast()]);
+        let root = page(&head.root, &content, &[remove.upcast()]);
         Self {
             root,
             text: (text, typed),

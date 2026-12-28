@@ -9,6 +9,7 @@ use super::Input;
 use super::cards::Cards;
 use super::music::SongBar;
 use super::near::Near;
+use super::side::back_button;
 use super::transport::Transport;
 use crate::i18n::i18n;
 
@@ -56,17 +57,12 @@ impl Bottom {
             .ellipsize(gtk::pango::EllipsizeMode::Middle)
             .css_classes(["heading"])
             .build();
-        let done = gtk::Button::with_label(&i18n("Done"));
-        done.connect_clicked({
-            let input = input.clone();
-            move |_| _ = input.send(Input::LeaveParts)
-        });
         let head = gtk::Box::builder()
             .spacing(12)
             .css_classes(["parts-head"])
             .build();
+        head.append(&back_button(input, || Input::LeaveParts));
         head.append(&title);
-        head.append(&done);
         let parts = vertical();
         parts.append(&head);
         parts.append(tray);

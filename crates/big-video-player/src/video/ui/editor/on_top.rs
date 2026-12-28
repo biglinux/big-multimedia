@@ -20,7 +20,7 @@ use super::laid::{LEAST_SECONDS, Laid, LaidAct};
 use super::pick_dialog::{Wanted, pick};
 use super::shown_times::{ShownTimes, time_field};
 use super::side::{
-    boxed_list, choice, chosen, color_button, column, done_button, heading, heads, page, quietly,
+    BackHead, boxed_list, choice, chosen, color_button, column, heading, page, quietly,
 };
 use super::{Editor, Input};
 use crate::i18n::i18n;
@@ -178,8 +178,7 @@ impl OnTopPane {
             let input = input.clone();
             move |act: OnTopAct| _ = input.send(Input::OnTop(act))
         };
-        let (head, title, line) = heads("", "");
-        head.append(&done_button(input, || Input::Laid(LaidAct::Leave)));
+        let head = BackHead::new("", "", input, || Input::Laid(LaidAct::Leave));
 
         let sizes = [i18n("In a Corner"), i18n("Half"), i18n("Whole")];
         let size = choice(&i18n("Size"), SIZES.map(|(name, _)| name), sizes);
@@ -258,11 +257,11 @@ impl OnTopPane {
         let remove = gtk::Button::new();
         let input = input.clone();
         remove.connect_clicked(move |_| _ = input.send(Input::Laid(LaidAct::Remove)));
-        let root = page(&head, &content, &[remove.clone().upcast()]);
+        let root = page(&head.root, &content, &[remove.clone().upcast()]);
         Self {
             root,
-            title,
-            line,
+            title: head.title,
+            line: head.line,
             sized: sized_box,
             size: (size, sized),
             mark,
