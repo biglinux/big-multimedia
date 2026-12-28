@@ -465,9 +465,9 @@ impl VideoShell {
         }
         // The chip says what the home page's "Changed" lists.
         self.refresh_adjustments();
+        let layout = self.panel_layout_now();
         let (halign, valign) = page.corner();
         if !panel.is_open() || (panel.revealer.halign(), panel.card.valign()) != (halign, valign) {
-            let layout = self.panel_layout_now();
             panel.columns.set(layout.columns);
             // The card hangs at the top of the room between header and controls
             // or rests on its bottom, never past it.
@@ -488,7 +488,7 @@ impl VideoShell {
             }
         }
         // One width for every page, so the card does not jump at Back.
-        panel.card.set_width_request(self.panel_layout_now().width);
+        panel.card.set_width_request(layout.width);
         let content = match (page, mpv.as_ref()) {
             (PanelPage::Home, mpv) => self.home_page(mpv.map(AsRef::as_ref), sender),
             (PanelPage::SleepTimer, _) => self.sleep_timer_page(sender),

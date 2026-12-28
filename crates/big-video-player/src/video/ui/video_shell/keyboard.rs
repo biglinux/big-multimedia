@@ -499,11 +499,8 @@ fn dispatch_video_shortcut(
         "cycle-edition" => mpv.cycle("edition"),
         _ => return false,
     }
-    // Speed and zoom show as "away from normal" in the settings panel.
-    if ["speed-", "panscan-"]
-        .iter()
-        .any(|changed| action.starts_with(changed))
-    {
+    // Zoom shows as "away from normal" in the settings panel.
+    if action.starts_with("panscan-") {
         let _ = input.send(VideoShellInput::RefreshAdjustments);
     }
     true

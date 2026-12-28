@@ -106,7 +106,7 @@ pub enum VideoShellInput {
     /// Disarm the sleep timer.
     SleepTimerCancel,
     /// Re-read which settings are away from normal (controls shown, a
-    /// dialog closed, speed changed).
+    /// dialog closed, zoom changed).
     RefreshAdjustments,
     /// mpv applied a new speed: the header pill and the panel's home page
     /// list it.
