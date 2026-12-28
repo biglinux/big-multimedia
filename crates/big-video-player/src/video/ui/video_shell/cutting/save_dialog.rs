@@ -462,7 +462,7 @@ impl Form {
             _ => String::new(),
         });
         self.save.set_label(&if by_converter {
-            i18n("Continue in Video Converter")
+            i18n("Continue in Big Video Converter")
         } else {
             i18n("Save")
         });
@@ -811,7 +811,10 @@ mod tests {
         form.is_changed.set(true);
         form.chosen.borrow_mut()[0] = false;
         form.show();
-        assert_eq!(form.save.label().unwrap(), "Continue in Video Converter");
+        assert_eq!(
+            form.save.label().unwrap(),
+            "Continue in Big Video Converter"
+        );
         assert_eq!(form.left_out.label(), "Not in the new file: Volume.");
         form.proceed();
         let acted = acted.take();

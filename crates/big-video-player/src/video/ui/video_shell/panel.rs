@@ -732,8 +732,8 @@ impl VideoShell {
         .enumerate()
         {
             let content = gtk::Box::builder()
-                .spacing(6)
-                .halign(gtk::Align::Center)
+                .orientation(gtk::Orientation::Vertical)
+                .spacing(4)
                 .build();
             content.append(&gtk::Image::from_icon_name(icon));
             content.append(

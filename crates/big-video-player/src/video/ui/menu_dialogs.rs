@@ -20,6 +20,14 @@ pub(crate) fn screenshot_not_saved_message(error: &str) -> String {
     i18n("The screenshot was not saved: {error}").replace("{error}", error)
 }
 
+/// The moment, to tell apart those saved within a second. Names no video: its
+/// title can hold secrets or be too long.
+fn screenshot_name(now: &glib::DateTime) -> String {
+    let moment = now.format("%Y-%m-%d %H-%M-%S").unwrap_or_default();
+    let thousandths = now.microsecond() / 1000;
+    format!("{} {moment}-{thousandths:03}.png", i18n("Screenshot"))
+}
+
 // Bound setup tasks as well as accepted native requests. The global admission
 // counter covers concurrent windows in the single-process host.
 static SCREENSHOT_PREPARATIONS: std::sync::atomic::AtomicUsize =
@@ -106,14 +114,10 @@ impl VideoShell {
             ));
             return;
         };
-        // Metadata titles can contain secrets or exceed NAME_MAX. The public
-        // filename is independent of the media title/URL.
-        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
-        let target = directory.join(format!(
-            "screenshot-{}-{}.png",
-            glib::real_time(),
-            SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-        ));
+        let Ok(now) = glib::DateTime::now_local() else {
+            return;
+        };
+        let target = directory.join(screenshot_name(&now));
         let alive = self.screenshot_owner().clone();
         let input = sender.input_sender().clone();
         glib::spawn_future_local(async move {

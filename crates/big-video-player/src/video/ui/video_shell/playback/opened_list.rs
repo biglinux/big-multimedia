@@ -114,7 +114,10 @@ pub(super) fn resolve_open_files(paths: Vec<String>, sort: &(String, bool)) -> O
         let alone = OpenedList::from_entries(vec![paths[0].clone()]);
         return match opened.parent() {
             Some(parent) => {
-                let folder = sorted_folder(parent, sort);
+                let mut folder = sorted_folder(parent, sort);
+                // Songs beside a video are not its next ones, nor the reverse.
+                let is_sound = playlist::is_audio_file(&paths[0]);
+                folder.retain(|path| playlist::is_audio_file(path) == is_sound);
                 // A file the scan does not list (an extension it lacks) plays
                 // alone, never the folder's first video in its place.
                 match folder.iter().position(|p| p == &paths[0]) {
