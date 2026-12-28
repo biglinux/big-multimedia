@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 03:48-0300\n"
+"POT-Creation-Date: 2026-12-28 04:09-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1561,6 +1561,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/starting.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/media-runtime/src/media/playlist_export.rs
@@ -6665,14 +6666,27 @@ msgstr "Mudou em {date}, dura {length}"
 
 #: crates/big-video-player/src/video/ui/editor/starting.rs
 msgid ""
-"Connect the drive or card they are on, or put them back where they were."
-msgstr ""
+"Connect the drive or card it is on, or put it back where it was. If it was "
+"deleted, this edit has no more use."
+msgid_plural ""
+"Connect the drive or card they are on, or put them back where they were. If "
+"they were deleted, this edit has no more use."
+msgstr[0] ""
+"Conecte a unidade ou o cartão em que ele está, ou coloque-o de volta no "
+"lugar. Se ele foi excluído, esta edição não serve mais."
+msgstr[1] ""
 "Conecte a unidade ou o cartão em que eles estão, ou coloque-os de volta no "
-"lugar."
+"lugar. Se eles foram excluídos, esta edição não serve mais."
 
 #: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Some Files Are Missing"
-msgstr "Faltam alguns arquivos"
+msgid "A File Is Missing"
+msgid_plural "Some Files Are Missing"
+msgstr[0] "Falta um arquivo"
+msgstr[1] "Faltam alguns arquivos"
+
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+msgid "Delete the Edit"
+msgstr "Excluir a edição"
 
 #: crates/big-video-player/src/video/ui/editor/starting.rs
 msgid "Delete This Edit?"
@@ -10111,6 +10125,11 @@ msgstr ""
 "ele foi mantido."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
+#, rust-format
+msgid "{losses} The original was kept."
+msgstr "{losses} O original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "The new video is made of several, so their originals were kept."
 msgstr "O vídeo novo é feito de vários, por isso os originais foram mantidos."
 
@@ -12053,6 +12072,15 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "Connect the drive or card they are on, or put them back where they were."
+#~ msgstr ""
+#~ "Conecte a unidade ou o cartão em que eles estão, ou coloque-os de volta "
+#~ "no lugar."
+
+#~ msgid "Some Files Are Missing"
+#~ msgstr "Faltam alguns arquivos"
 
 #~ msgid "Another video you are editing needs this original, so it was kept."
 #~ msgstr ""

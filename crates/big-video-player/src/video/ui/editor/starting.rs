@@ -4,14 +4,13 @@
 use std::path::{Path, PathBuf};
 
 use adw::prelude::*;
-use big_converter_ui::tell;
 use big_relm4_components::feedback::confirm::confirm_destructive;
 use big_video_converter::{Begun, StartRequest};
 use gtk::{gio, glib};
 
 use super::start_page::missing;
 use super::{Editor, Input};
-use crate::i18n::i18n;
+use crate::i18n::{i18n, ni18n};
 
 impl Editor {
     pub(super) fn leave_or_begin(&mut self, message: Input) {
@@ -91,13 +90,29 @@ impl Editor {
             let missing = missing.unwrap_or_default();
             if missing.is_empty() {
                 let _ = input.send(Input::Begin(id));
-            } else if let Some(root) = root.upgrade() {
-                let told = i18n(
-                    "Connect the drive or card they are on, or put them back where they were.",
-                );
-                let told = format!("{}\n\n{told}", missing.join("\n"));
-                tell(&root, &i18n("Some Files Are Missing"), &told);
+                return;
             }
+            let Some(root) = root.upgrade() else {
+                return;
+            };
+            let count = missing.len() as u64;
+            let told = ni18n(
+                "Connect the drive or card it is on, or put it back where it was. If it was deleted, this edit has no more use.",
+                "Connect the drive or card they are on, or put them back where they were. If they were deleted, this edit has no more use.",
+                count,
+            );
+            confirm_destructive(
+                Some(&root),
+                &ni18n("A File Is Missing", "Some Files Are Missing", count),
+                &format!("{}\n\n{told}", missing.join("\n")),
+                &i18n("Delete the Edit"),
+                &i18n("Close"),
+                move |is_sure| {
+                    if is_sure {
+                        let _ = input.send(Input::Forgotten(id));
+                    }
+                },
+            );
         });
     }
 

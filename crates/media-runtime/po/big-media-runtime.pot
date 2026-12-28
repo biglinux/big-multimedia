@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 03:48-0300\n"
+"POT-Creation-Date: 2026-12-28 04:09-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1497,6 +1497,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/starting.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/media-runtime/src/media/playlist_export.rs
@@ -6395,11 +6396,22 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/starting.rs
 msgid ""
-"Connect the drive or card they are on, or put them back where they were."
-msgstr ""
+"Connect the drive or card it is on, or put it back where it was. If it was "
+"deleted, this edit has no more use."
+msgid_plural ""
+"Connect the drive or card they are on, or put them back where they were. If "
+"they were deleted, this edit has no more use."
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Some Files Are Missing"
+msgid "A File Is Missing"
+msgid_plural "Some Files Are Missing"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/editor/starting.rs
+msgid "Delete the Edit"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/starting.rs
@@ -9667,6 +9679,11 @@ msgstr ""
 msgid ""
 "Another video in the list or an edit kept for later needs this original, so "
 "it was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+#, rust-format
+msgid "{losses} The original was kept."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
