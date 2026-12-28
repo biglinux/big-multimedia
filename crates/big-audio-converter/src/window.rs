@@ -1018,9 +1018,11 @@ impl Window {
         self.parts.place.set_selected(u32::from(folder.is_some()));
         self.parts.folder.set_visible(folder.is_some());
         let shown = folder.map(|folder| abbreviate_home(&path_text(folder)));
-        self.parts
-            .folder_name
-            .set_label(shown.as_deref().unwrap_or_default());
+        let shown = shown.as_deref().unwrap_or_default();
+        self.parts.folder_name.set_label(shown);
+        let button = &self.parts.folder;
+        button.set_tooltip_text(Some(shown).filter(|shown| !shown.is_empty()));
+        button.update_property(&[gtk::accessible::Property::Description(shown)]);
     }
 
     /// Say where originals go: the Trash, or deleted outright.

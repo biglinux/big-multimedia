@@ -15,7 +15,7 @@ use big_relm4_components::input::dropdown;
 use big_relm4_components::input::switch::named_switch;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use big_relm4_components::layout::window_handle::header_bar;
-use gtk::{gio, glib};
+use gtk::{gio, glib, pango};
 
 use crate::app::{ABOUT, KEYS};
 use crate::choices::Choices;
@@ -42,7 +42,7 @@ pub struct Parts {
     pub destination: adw::WrapBox,
     pub place: gtk::DropDown,
     pub folder: gtk::Button,
-    pub folder_name: adw::ButtonContent,
+    pub folder_name: gtk::Label,
     pub removes_originals: gtk::Switch,
     pub removal: gtk::Box,
     pub panel: PlayerPanel,
@@ -412,7 +412,7 @@ struct Destination {
     bar: adw::WrapBox,
     choice: gtk::DropDown,
     folder: gtk::Button,
-    folder_name: adw::ButtonContent,
+    folder_name: gtk::Label,
     removes_originals: gtk::Switch,
     removal: gtk::Box,
 }
@@ -430,12 +430,15 @@ fn destination(input: &relm4::Sender<Input>) -> Destination {
             .css_classes(["flat"]),
         &i18n("Save to"),
     );
-    let folder_name = adw::ButtonContent::builder()
-        .icon_name("folder-open-symbolic")
-        .can_shrink(true)
+    // The end of a long path is the folder itself.
+    let folder_name = gtk::Label::builder()
+        .ellipsize(pango::EllipsizeMode::Start)
         .build();
+    let content = gtk::Box::builder().spacing(6).build();
+    content.append(&gtk::Image::from_icon_name("folder-open-symbolic"));
+    content.append(&folder_name);
     let folder = gtk::Button::builder()
-        .child(&folder_name)
+        .child(&content)
         .css_classes(["flat"])
         .visible(false)
         .build();
