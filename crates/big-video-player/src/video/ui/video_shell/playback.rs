@@ -381,8 +381,12 @@ impl VideoShell {
     /// Apply a resolved open request on the main thread: load the playlist into
     /// mpv and push the listing to the sidebar.
     pub(super) fn apply_open(&mut self, list: OpenedList) {
+        if let Some(reason) = self.refusal.take() {
+            self.notice.withdraw(&reason);
+        }
         if let Some(reason) = list.refusal() {
             self.notify(&reason);
+            self.refusal = Some(reason);
             self.reveal_pending_welcome();
             return;
         }

@@ -143,6 +143,8 @@ pub struct VideoShell {
     mpv: Rc<RefCell<Option<Arc<MpvBackend>>>>,
     /// Why mpv failed to start, said again whenever something is asked to play.
     engine_failure: Option<String>,
+    /// Why nothing of what was opened last plays, as the notice says it.
+    refusal: Option<String>,
     /// The GL render path, built when the first media loads.
     video_start: render::VideoStart,
     /// Duration of the loaded media (scrub fraction → seconds conversion).

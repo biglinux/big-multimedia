@@ -702,6 +702,7 @@ impl Component for VideoShell {
                 playlist_second: -1,
                 mpv,
                 engine_failure: None,
+                refusal: None,
                 video_start: screen.start,
                 duration_secs: 0.0,
                 settings,
