@@ -242,7 +242,11 @@ impl Asking {
         input: &relm4::Sender<Input>,
     ) -> Self {
         let choose = input.clone();
-        let sidebar = Sidebar::new(layer, move |event| {
+        let mixes_sounds = {
+            let state = entry.state();
+            state.joined.is_some() || state.music.is_some()
+        };
+        let sidebar = Sidebar::new(layer, mixes_sounds, move |event| {
             let _ = choose.send(Input::Save(SaveAct::Option(event)));
         });
         // As high as its rows where the options go under the rest.

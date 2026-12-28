@@ -135,7 +135,7 @@ pub fn build(
     // The cards and what is dragged in show over the whole window.
     let layer = gtk::Overlay::new();
     let emit = input.clone();
-    let sidebar = Sidebar::new(&layer, move |event| {
+    let sidebar = Sidebar::new(&layer, false, move |event| {
         let _ = emit.send(Input::Sidebar(event));
     });
     let split = adw::OverlaySplitView::builder()

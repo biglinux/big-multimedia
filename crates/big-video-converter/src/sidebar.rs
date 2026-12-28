@@ -55,6 +55,8 @@ const SOUNDS: [SoundUse; 3] = [SoundUse::Copied, SoundUse::Encoded, SoundUse::No
 pub struct Sidebar {
     mode: OptionRow,
     sound: OptionRow,
+    /// None of the sounds is copied: they are put together.
+    mixes_sounds: bool,
     /// In the card of the sound, while it is encoded.
     sound_encoding: adw::ButtonRow,
     subtitles: OptionRow,
@@ -69,8 +71,9 @@ pub struct Sidebar {
 }
 
 impl Sidebar {
-    /// The rows, their cards on `layer`, which covers the window.
-    pub fn new(layer: &gtk::Overlay, emit: impl Fn(Event) + 'static) -> Self {
+    /// The rows, their cards on `layer`, which covers the window. They are for
+    /// one video that has its sounds put together where `mixes_sounds`.
+    pub fn new(layer: &gtk::Overlay, mixes_sounds: bool, emit: impl Fn(Event) + 'static) -> Self {
         let emit: Rc<dyn Fn(Event)> = Rc::new(emit);
         let chosen = {
             let emit = Rc::clone(&emit);
@@ -91,7 +94,11 @@ impl Sidebar {
         let sound = OptionRow::new("audio-x-generic-symbolic", &i18n("Audio Encoding"));
         let sounds = SOUNDS.iter().map(|&used| {
             Choice::plain(
-                sound_name(used),
+                if mixes_sounds && used == SoundUse::Copied {
+                    i18n("Automatic")
+                } else {
+                    sound_name(used)
+                },
                 Change::new(move |choices| choices.sound = used),
             )
         });
@@ -182,6 +189,7 @@ impl Sidebar {
         Self {
             mode,
             sound,
+            mixes_sounds,
             sound_encoding,
             subtitles,
             only_subtitles,
@@ -233,6 +241,7 @@ impl Sidebar {
 
         let place = SOUNDS.iter().position(|used| *used == choices.sound);
         let told = match choices.sound {
+            SoundUse::Copied if self.mixes_sounds => i18n("Automatic"),
             SoundUse::Copied => i18n("Copy without changes"),
             SoundUse::Encoded => {
                 let codec = names::sound_codec(choices.sound_codec);
