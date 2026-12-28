@@ -224,7 +224,7 @@ fn equalizer_view(gains: [f64; 10], changed: impl Fn([f64; 10]) + 'static) -> gt
         ))
         .wrap(true)
         .xalign(0.0)
-        .css_classes(["caption", "dim-label"])
+        .css_classes(["caption", "dimmed"])
         .build();
     main_box.append(&caption);
 

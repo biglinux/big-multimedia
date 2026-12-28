@@ -233,7 +233,7 @@ fn build_art_box(file_path: &str) -> gtk::Box {
         .pixel_size(ART_EDGE_PX / 2)
         .width_request(ART_EDGE_PX)
         .height_request(ART_EDGE_PX)
-        .css_classes(["card", "dim-label"])
+        .css_classes(["card", "dimmed"])
         .build();
     none.update_property(&[gtk::accessible::Property::Label(&i18n("No album art"))]);
     art_box.append(&none);
@@ -280,7 +280,7 @@ fn append_read_only_metadata_rows(sidebar_box: &gtk::Box, track: &Track) {
 fn append_metadata_value_row(sidebar_box: &gtk::Box, label: &str, value: &str, path: bool) {
     let field_label = gtk::Label::builder().label(label).xalign(0.0).build();
     field_label.add_css_class("caption");
-    field_label.add_css_class("dim-label");
+    field_label.add_css_class("dimmed");
     sidebar_box.append(&field_label);
 
     let val = gtk::Label::builder()

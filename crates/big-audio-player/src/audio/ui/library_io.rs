@@ -194,7 +194,7 @@ fn build_folders_card(
         .wrap(true)
         .xalign(0.0)
         .build();
-    desc.add_css_class("dim-label");
+    desc.add_css_class("dimmed");
     inner.append(&desc);
 
     let (list, rows) = build_folders_list(folders, sender);
@@ -229,7 +229,7 @@ fn no_folders_row() -> adw::ActionRow {
             .prefix_icon_name("folder-new-symbolic"),
     )
     .into_root();
-    empty.add_css_class("dim-label");
+    empty.add_css_class("dimmed");
     empty
 }
 
@@ -345,7 +345,7 @@ fn build_intro_label() -> gtk::Label {
         .wrap(true)
         .xalign(0.0)
         .build();
-    intro.add_css_class("dim-label");
+    intro.add_css_class("dimmed");
     intro.set_margin_bottom(4);
     intro
 }
@@ -366,7 +366,7 @@ fn build_tips_card() -> gtk::Box {
             .wrap(true)
             .xalign(0.0)
             .build();
-        tip.add_css_class("dim-label");
+        tip.add_css_class("dimmed");
         inner.append(&tip);
     }
 

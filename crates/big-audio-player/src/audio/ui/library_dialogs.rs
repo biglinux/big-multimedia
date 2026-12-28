@@ -94,7 +94,7 @@ fn playlist_list(
             .margin_top(18)
             .margin_bottom(18)
             .build();
-        empty_label.add_css_class("dim-label");
+        empty_label.add_css_class("dimmed");
         list.append(&empty_label);
     }
     list

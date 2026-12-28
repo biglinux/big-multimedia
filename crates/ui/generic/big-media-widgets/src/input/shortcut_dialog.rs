@@ -306,7 +306,7 @@ fn shortcut_row(entry: &BigShortcutEntry) -> (adw::ActionRow, gtk::Label) {
     big_gtk_kit::list::offer_activation(&row);
 
     let key_label = gtk::Label::builder().label(&entry.current_label).build();
-    key_label.add_css_class("dim-label");
+    key_label.add_css_class("dimmed");
     key_label.add_css_class("monospace");
     row.add_suffix(&key_label);
     // A screen reader reads the row, not the labels inside it.
@@ -319,7 +319,7 @@ fn shortcut_row(entry: &BigShortcutEntry) -> (adw::ActionRow, gtk::Label) {
     });
 
     let edit_icon = gtk::Image::from_icon_name("document-edit-symbolic");
-    edit_icon.add_css_class("dim-label");
+    edit_icon.add_css_class("dimmed");
     row.add_suffix(&edit_icon);
 
     (row, key_label)

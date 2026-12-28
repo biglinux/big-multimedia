@@ -923,7 +923,7 @@ fn recording_saved_field(label: &str, value: &str) -> gtk::Box {
         .halign(gtk::Align::Start)
         .build();
     title.add_css_class("caption");
-    title.add_css_class("dim-label");
+    title.add_css_class("dimmed");
 
     let text = gtk::Label::builder()
         .label(value)

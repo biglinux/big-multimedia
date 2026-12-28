@@ -125,7 +125,7 @@ impl TvCard {
             .justify(justify)
             .build();
         let detail = gtk::Label::builder()
-            .css_classes(["dim-label"])
+            .css_classes(["dimmed"])
             .wrap(true)
             .xalign(if strip { 0.0 } else { 0.5 })
             .justify(justify)

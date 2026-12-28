@@ -103,7 +103,7 @@ impl BigContextPopover {
             .margin_start(10)
             .margin_end(10)
             .build();
-        name.add_css_class("dim-label");
+        name.add_css_class("dimmed");
         row.append(&name);
         let on_choice = std::rc::Rc::new(on_choice);
         for (index, (icon, accessible)) in choices.iter().enumerate() {

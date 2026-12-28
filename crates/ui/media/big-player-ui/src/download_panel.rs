@@ -114,7 +114,7 @@ impl Component for DownloadQueuePanel {
         header.set_margin_bottom(2);
 
         let header_icon = gtk::Image::from_icon_name("folder-download-symbolic");
-        header_icon.add_css_class("dim-label");
+        header_icon.add_css_class("dimmed");
         header.append(&header_icon);
 
         let header_label = gtk::Label::builder()
@@ -239,7 +239,7 @@ fn download_task(title: &str, progress: &Arc<DownloadProgress>) -> DownloadTask 
     let status_label = gtk::Label::builder()
         .label(i18n("Waiting…"))
         .xalign(0.0)
-        .css_classes(["caption", "dim-label"])
+        .css_classes(["caption", "dimmed"])
         .build();
 
     row_box.append(&header);

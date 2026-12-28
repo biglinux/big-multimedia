@@ -151,7 +151,7 @@ pub fn nr_settings_panel(
             .label(i18n("Recommended: the filter works better"))
             .xalign(0.0)
             .wrap(true)
-            .css_classes(["caption", "dim-label"])
+            .css_classes(["caption", "dimmed"])
             .build(),
     );
     let level = if settings.get_bool(keys::NOISE_VOICE_ONLY) {
@@ -182,7 +182,7 @@ pub fn nr_settings_panel(
         .xalign(0.0)
         .wrap(true)
         .max_width_chars(1)
-        .css_classes(["dim-label"])
+        .css_classes(["dimmed"])
         .build();
     voice.show_by_state(while_on.upcast_ref(), while_off.upcast_ref());
     panel.append(&while_on);
@@ -286,7 +286,7 @@ pub fn mute_without_voice(level: u8, changed: impl Fn(u8) + 'static) -> gtk::Box
             .xalign(0.0)
             .wrap(true)
             .max_width_chars(1)
-            .css_classes(["caption", "dim-label"])
+            .css_classes(["caption", "dimmed"])
             .build(),
     );
     scale.connect_value_changed(move |scale| {

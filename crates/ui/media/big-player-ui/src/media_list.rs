@@ -479,7 +479,7 @@ fn wire_factory(
             .xalign(0.0)
             .visible(false)
             .ellipsize(gtk::pango::EllipsizeMode::End)
-            .css_classes(["dim-label", "caption"])
+            .css_classes(["dimmed", "caption"])
             .build();
         let text = gtk::Box::new(gtk::Orientation::Vertical, 0);
         text.set_hexpand(true);

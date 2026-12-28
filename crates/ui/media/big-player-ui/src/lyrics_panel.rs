@@ -252,7 +252,7 @@ fn build_loading_box() -> gtk::Box {
     spinner_box.append(&spinner);
     let spinner_label = gtk::Label::builder()
         .label(i18n("Searching for lyrics…"))
-        .css_classes(["dim-label", "caption"])
+        .css_classes(["dimmed", "caption"])
         .build();
     spinner_box.append(&spinner_label);
     spinner_box
@@ -278,7 +278,7 @@ fn build_empty_box() -> gtk::Box {
 
     let empty_label = gtk::Label::builder()
         .label(i18n("No lyrics found"))
-        .css_classes(["lyrics-empty-label", "dim-label"])
+        .css_classes(["lyrics-empty-label", "dimmed"])
         .build();
     empty_box.append(&empty_label);
     empty_box

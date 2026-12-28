@@ -328,7 +328,7 @@ pub fn build_voice_popover(
 
     let initial_text = voice_strength_label_text(initial_strength_percent);
     let val_label = gtk::Label::new(Some(&initial_text));
-    val_label.add_css_class("dim-label");
+    val_label.add_css_class("dimmed");
     column.append(&val_label);
     scale.update_property(&[gtk::accessible::Property::ValueText(&initial_text)]);
 

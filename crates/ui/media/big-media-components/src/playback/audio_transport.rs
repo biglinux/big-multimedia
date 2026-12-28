@@ -367,7 +367,7 @@ fn build_hover_control(
 fn sound_mark(text: &str) -> gtk::Label {
     gtk::Label::builder()
         .label(text)
-        .css_classes(["caption-heading", "dim-label"])
+        .css_classes(["caption-heading", "dimmed"])
         .margin_start(4)
         .build()
 }

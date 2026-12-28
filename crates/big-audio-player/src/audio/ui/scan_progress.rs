@@ -169,7 +169,7 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
         ))
         .wrap(true)
         .justify(gtk::Justification::Center)
-        .css_classes(["caption", "dim-label"])
+        .css_classes(["caption", "dimmed"])
         .build();
     content.append(&explanation);
 
@@ -311,7 +311,7 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
                 ended.set(true);
                 cancel.add_css_class("suggested-action");
                 let (icon, class) = if cancelled {
-                    ("process-stop-symbolic", "dim-label")
+                    ("process-stop-symbolic", "dimmed")
                 } else if failed {
                     ("dialog-warning-symbolic", "warning")
                 } else {
@@ -372,7 +372,7 @@ fn stat_card(row: &gtk::Box, name: &str) -> gtk::Label {
     let caption = gtk::Label::builder()
         .label(name)
         .ellipsize(gtk::pango::EllipsizeMode::End)
-        .css_classes(["caption", "dim-label"])
+        .css_classes(["caption", "dimmed"])
         .build();
     card.append(&value);
     card.append(&caption);

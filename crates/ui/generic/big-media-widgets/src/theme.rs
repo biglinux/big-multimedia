@@ -8,7 +8,6 @@ use relm4::gtk::{self, prelude::*};
 /// Text at full strength where libadwaita dims it, for high contrast.
 pub const HIGH_CONTRAST_CSS: &str = "\
 window { --dim-opacity: 100%; }
-.dim-label { opacity: 1.0; }
 .subtitle { opacity: 1.0; }
 .caption { opacity: 1.0; }
 row.property > box.header > box.title > .subtitle { opacity: 1.0; color: @window_fg_color; }

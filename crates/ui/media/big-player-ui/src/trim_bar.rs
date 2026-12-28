@@ -254,12 +254,12 @@ impl Component for TrimBar {
         ));
 
         let count_label = gtk::Label::builder()
-            .css_classes(["dim-label", "caption"])
+            .css_classes(["dimmed", "caption"])
             .visible(false)
             .build();
         let hint_label = gtk::Label::builder()
             .label(&labels.mark_hint)
-            .css_classes(["dim-label", "caption"])
+            .css_classes(["dimmed", "caption"])
             .ellipsize(gtk::pango::EllipsizeMode::End)
             .xalign(0.0)
             .hexpand(true)

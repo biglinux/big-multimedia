@@ -29,7 +29,7 @@ pub fn voice_detection_controls(
 ) -> (gtk::Box, gtk::Scale) {
     let last_level = first_level + names.len() as i32 - 1;
     let level = level.clamp(first_level, last_level);
-    let level_name = gtk::Label::builder().css_classes(["dim-label"]).build();
+    let level_name = gtk::Label::builder().css_classes(["dimmed"]).build();
     let heading = gtk::Box::builder().spacing(12).build();
     heading.append(
         &gtk::Label::builder()

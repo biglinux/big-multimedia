@@ -284,7 +284,7 @@ pub(super) fn build_empty_state(sender: &ComponentSender<RadioPanel>) -> gtk::Bo
         &gtk::Image::builder()
             .icon_name(super::RADIO_ICON)
             .pixel_size(64)
-            .css_classes(["dim-label"])
+            .css_classes(["dimmed"])
             .build(),
     );
     empty_state.append(

@@ -223,7 +223,7 @@ fn capture_prompt(display_name: &str, labels: &BigShortcutCaptureLabels) -> Capt
     content.append(&title);
 
     let instruction = gtk::Label::builder().label(&labels.instruction).build();
-    instruction.add_css_class("dim-label");
+    instruction.add_css_class("dimmed");
     content.append(&instruction);
 
     let shown_binding = gtk::Label::builder().label(&labels.waiting).build();

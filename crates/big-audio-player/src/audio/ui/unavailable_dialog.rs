@@ -65,7 +65,7 @@ pub(super) fn show(
         ))
         .wrap(true)
         .xalign(0.0)
-        .css_classes(["dim-label"])
+        .css_classes(["dimmed"])
         .build();
     root.append(&description);
     let status = gtk::Label::builder()
@@ -402,7 +402,7 @@ fn review_row(list: &gtk::ListBox, item: &ReviewItem) -> gtk::CheckButton {
     let path = gtk::Label::new(Some(&path_text));
     path.set_xalign(0.0);
     path.set_ellipsize(pango::EllipsizeMode::Middle);
-    path.add_css_class("dim-label");
+    path.add_css_class("dimmed");
     text.append(&path);
     let reason = i18n(match item.availability {
         Availability::Missing => "Not found; select only if you want to forget this library record",
