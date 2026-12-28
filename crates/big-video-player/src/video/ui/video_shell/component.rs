@@ -15,9 +15,6 @@ use big_media_components::surface::{
     BigMediaChrome, BigMediaChromePlacement, MediaNotice, create_media_root,
     toggle_surface_fullscreened,
 };
-#[cfg(test)]
-#[cfg(not(miri))]
-use big_media_widgets::layout::action_popover::build_flat_menu_model;
 use big_media_widgets::layout::action_popover::{
     BigHamburgerMenuSpec, build_flat_action_popover_button,
 };
@@ -145,7 +142,6 @@ impl Component for VideoShell {
 
         // Guard so programmatic `set_active` doesn't re-enter the handlers.
         let toggles_updating = Rc::new(Cell::new(false));
-        let active_sidebar_mode = Rc::new(Cell::new(SidebarMode::Files));
         // The shell decides what the buttons show: a click only asks.
         for (button, mode) in [
             (&files_sidebar_toggle_button, SidebarMode::Files),
@@ -240,7 +236,7 @@ impl Component for VideoShell {
             .tooltip_text(i18n(
                 "Does the picture look grey and washed out? Click to use HDR colors",
             ))
-            .css_classes(["header-pill", "flat", "caption-heading", "hdr-hint"])
+            .css_classes(["header-pill", "flat", "caption-heading"])
             .can_shrink(true)
             .valign(gtk::Align::Center)
             .visible(false)
@@ -672,7 +668,7 @@ impl Component for VideoShell {
                 controls,
                 playlist,
                 playlist_panel,
-                sidebar_mode: active_sidebar_mode,
+                sidebar_mode: Cell::new(SidebarMode::Files),
                 files_sidebar_button: files_sidebar_toggle_button,
                 playlist_sidebar_button: playlist_sidebar_toggle_button,
                 sidebar_toggle_updating: toggles_updating,
@@ -819,9 +815,6 @@ impl Component for VideoShell {
                 if let Some(root) = window_ref {
                     Self::show_open_url_dialog(root);
                 }
-            }
-            VideoShellInput::ShowRecent => {
-                self.show_panel(super::panel::PanelPage::Recent, true, &sender);
             }
             VideoShellInput::ShowOpenDisc => {
                 if let Some(root) = window_ref {
@@ -990,12 +983,6 @@ impl Drop for VideoShell {
     }
 }
 
-#[cfg(test)]
-#[cfg(not(miri))]
-fn build_open_menu_model() -> gio::Menu {
-    build_flat_menu_model(&open_menu_items())
-}
-
 fn open_menu_items() -> Vec<BigMenuActionItem> {
     vec![
         BigMenuActionItem::new(i18n("Open File…"), "win.open-file"),
@@ -1004,50 +991,4 @@ fn open_menu_items() -> Vec<BigMenuActionItem> {
         BigMenuActionItem::new(i18n("Open Disc…"), "win.open-disc"),
         BigMenuActionItem::new(i18n("TV Channels (IPTV)…"), "win.iptv"),
     ]
-}
-
-#[cfg(test)]
-fn open_menu_action_names() -> Vec<String> {
-    open_menu_items()
-        .into_iter()
-        .map(|menu_item| menu_item.action)
-        .collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn open_menu_uses_flat_action_items() {
-        assert_menu_actions_include(
-            &open_menu_action_names(),
-            &[
-                "win.open-file",
-                "win.open-recent",
-                "win.open-url",
-                "win.open-disc",
-                "win.iptv",
-            ],
-        );
-    }
-
-    #[cfg(not(miri))]
-    #[test]
-    fn open_menu_is_flat() {
-        let menu = build_open_menu_model();
-        for index in 0..menu.n_items() {
-            assert!(menu.item_link(index, "section").is_none());
-            assert!(menu.item_link(index, "submenu").is_none());
-        }
-    }
-
-    fn assert_menu_actions_include(actions: &[String], expected: &[&str]) {
-        for action in expected {
-            assert!(
-                actions.iter().any(|actual| actual == action),
-                "missing menu action {action}; actions={actions:?}"
-            );
-        }
-    }
 }

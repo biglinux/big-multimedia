@@ -585,7 +585,7 @@ impl VideoShell {
         match out {
             VideoBrowserSidebarOutput::PlayFromList { paths, start } => {
                 // Same list already loaded → jump in place; else reload mpv.
-                if is_same_playlist(&paths, &self.playlist_paths) {
+                if paths == self.playlist_paths {
                     if let Some(path) = paths.get(start) {
                         self.jump_to(path);
                     }
@@ -1164,12 +1164,6 @@ pub(super) fn seek_fraction(pos: f64, duration: f64) -> Option<f64> {
 /// the duration is unknown (so the caller leaves mpv alone).
 pub(super) fn seek_target_secs(frac: f64, duration: f64) -> Option<f64> {
     (duration > 0.0).then_some(frac * duration)
-}
-
-/// Whether the incoming list is the one already loaded into mpv (jump in place
-/// instead of reloading).
-fn is_same_playlist(incoming: &[String], loaded: &[String]) -> bool {
-    incoming == loaded
 }
 
 /// `entries` with each file once, and where the one at `start` is among them:

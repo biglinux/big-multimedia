@@ -33,9 +33,8 @@ pub(in crate::video::ui) struct Screen {
 pub(in crate::video::ui) struct ScreenOptions {
     pub(in crate::video::ui) custom_mpv_options: String,
     pub(in crate::video::ui) audio_output: String,
-    /// Video output mode (settings `render-mode`): `"auto"` (default: best GL
-    /// backend + software fallback on failure), `"gl"` (force GL/offload), `"sw"`
-    /// (force the software/no-GL render path).
+    /// The `render-mode` setting: `"sw"` draws in software; any other value takes
+    /// the best GL backend, and software when that fails.
     pub(in crate::video::ui) render_mode: String,
     /// Where a video that cannot be drawn says so.
     pub(in crate::video::ui) notice: MediaNotice,
@@ -110,18 +109,11 @@ impl Screen {
             (options.prepare)(&mpv_backend);
             mpv.replace(Some(mpv_backend.clone()));
 
-        // Render path by mode (settings `render-mode`, default "auto"). "sw"
-        // forces the software/no-GL path directly, never touching GL/offload,
-        // so video plays where GL is not viable (e.g. a GL-less VM). "gl"/"auto"
-        // install the best GL backend; the GL paths fall back to software on a
+        // "sw" never touches GL, so video plays where GL is not viable, such as
+        // a VM without it. The GL paths fall back to software on a
         // render-context error (see `wire_render`).
-        let render_mode = match options.render_mode.as_str() {
-            "" => "auto",
-            other => other,
-        };
-        if render_mode == "sw" {
+        if options.render_mode == "sw" {
             log::info!("video: render-mode=sw, forcing the software render path");
-            video_backend.replace(None);
             wire_software_fallback(
                 &mpv_backend,
                 &gl_area,

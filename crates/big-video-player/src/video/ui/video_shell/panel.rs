@@ -360,14 +360,6 @@ fn page_of(adjustment: &Adjustment) -> Option<PanelPage> {
     }
 }
 
-fn group(title: &str, description: Option<&str>) -> adw::PreferencesGroup {
-    let group = adw::PreferencesGroup::builder().title(title).build();
-    if let Some(description) = description {
-        group.set_description(Some(description));
-    }
-    group
-}
-
 /// Focus the first control of `page` in reading order: the first focusable
 /// widget that holds no other, as a list holds its rows. GTK's own Tab order
 /// sorts by position, which a page not laid out yet does not have.
@@ -507,7 +499,7 @@ impl VideoShell {
             (PanelPage::Home, mpv) => self.home_page(mpv.map(AsRef::as_ref), sender),
             (PanelPage::SleepTimer, _) => self.sleep_timer_page(sender),
             (PanelPage::Tv, _) => self.tv_page(),
-            (PanelPage::Recent, _) => recent_page(panel.columns.get(), sender),
+            (PanelPage::Recent, _) => recent_page(sender),
             (PanelPage::Hdr, Some(mpv)) => {
                 media_adjust::build_hdr_section(mpv, &self.video_transform)
             }
@@ -863,7 +855,9 @@ impl VideoShell {
     /// undo arrow undoes it, and "Back to Normal" in the heading undoes them
     /// all.
     fn changes_group(adjustments: &[Adjustment], sender: &ComponentSender<Self>) -> gtk::Widget {
-        let changes = group(&i18n("Changed"), None);
+        let changes = adw::PreferencesGroup::builder()
+            .title(i18n("Changed"))
+            .build();
         for adjustment in adjustments {
             let label = adjustment.label();
             let row = adw::ActionRow::builder().title(&label).build();
@@ -1040,7 +1034,9 @@ const CURRENT_CHAPTER: &str = "current-chapter";
 const CHAPTER_ICON: &str = "chapter-icon";
 
 fn chapters_page(mpv: &MpvBackend, sender: &ComponentSender<VideoShell>) -> gtk::Widget {
-    let chapters = group(&i18n("Jump to a Chapter"), None);
+    let chapters = adw::PreferencesGroup::builder()
+        .title(i18n("Jump to a Chapter"))
+        .build();
     let current = mpv.get_current_chapter();
     let marked = Rc::new(glib::WeakRef::<adw::ActionRow>::new());
     for (index, (time, title)) in (0_i64..).zip(mpv.chapters()) {

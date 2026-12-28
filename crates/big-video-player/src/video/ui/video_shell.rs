@@ -87,7 +87,7 @@ pub struct VideoShell {
     /// the OSD header is auto-hidden.
     playlist_panel: playlist_panel::PlaylistPanel,
     /// Last sidebar mode requested by a button, keyboard shortcut, or GAction.
-    sidebar_mode: Rc<Cell<SidebarMode>>,
+    sidebar_mode: Cell<SidebarMode>,
     /// Header Files toggle, mirrored when keyboard/GAction opens the sidebar.
     files_sidebar_button: gtk::ToggleButton,
     /// Header Playlist toggle, mirrored when keyboard/GAction opens the sidebar.

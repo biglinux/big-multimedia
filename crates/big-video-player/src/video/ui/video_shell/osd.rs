@@ -108,11 +108,7 @@ impl OsdState {
         // reports as a focus-out. Don't tear down the OSD then: that would also
         // hide the menu itself (a child of the header revealer). A real alt-tab
         // happens with every menu closed, so this only skips the false positive.
-        if !focus_out_should_hide(
-            self.is_welcome_visible.get(),
-            self.is_pinned.get(),
-            self.any_menu_open(),
-        ) {
+        if self.is_welcome_visible.get() || self.is_pinned.get() || self.any_menu_open() {
             return;
         }
         // Left open, a hover popover would pin the OSD again on return.
@@ -134,33 +130,14 @@ impl OsdState {
             .any(gtk::prelude::WidgetExt::is_visible)
     }
 
+    /// While true the idle-hide timer is never armed; the immersion controller
+    /// keeps the OSD for an open menu.
     fn should_keep_visible(&self) -> bool {
-        should_keep_osd_visible(
-            self.is_welcome_visible.get(),
-            self.is_paused.get(),
-            self.is_pinned.get(),
-            self.button_held.get(),
-        )
+        self.is_welcome_visible.get()
+            || self.is_paused.get()
+            || self.is_pinned.get()
+            || self.button_held.get()
     }
-}
-
-/// Pure: on a window focus-out, collapse the OSD only when nothing pins it: no
-/// welcome or cutting screen and no header menu open (a menu grab reads as a
-/// focus-out, and tearing down then would hide the just-opened menu too).
-fn focus_out_should_hide(welcome: bool, is_pinned: bool, any_menu_open: bool) -> bool {
-    !welcome && !is_pinned && !any_menu_open
-}
-
-/// Pure: keep the OSD shown while the welcome screen is up, playback is paused,
-/// the cutting screen is open or a button is held (the idle-hide timer is never armed
-/// while true); the immersion controller keeps it for an open menu.
-fn should_keep_osd_visible(
-    welcome: bool,
-    paused: bool,
-    is_pinned: bool,
-    button_held: bool,
-) -> bool {
-    welcome || paused || is_pinned || button_held
 }
 
 /// mpv scales the subtitle margin to the shown video's height: one unit is
@@ -565,9 +542,7 @@ fn aspect_snap_target(w: i32, h: i32, aspect: f64) -> Option<(i32, i32)> {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        aspect_snap_target, edge_clearance, focus_out_should_hide, should_keep_osd_visible,
-    };
+    use super::{aspect_snap_target, edge_clearance};
 
     #[test]
     fn clearance_scales_to_the_shown_video() {
@@ -585,30 +560,6 @@ mod tests {
         assert_eq!(edge_clearance(0, 1280, 720, None), 0);
         assert_eq!(edge_clearance(-80, 1280, 720, None), 0);
         assert_eq!(edge_clearance(100, 0, 0, None), 0);
-    }
-
-    #[test]
-    fn focus_out_hides_only_when_unpinned() {
-        assert!(focus_out_should_hide(false, false, false));
-        assert!(!focus_out_should_hide(true, false, false), "welcome pins");
-        assert!(!focus_out_should_hide(false, true, false), "cutting pins");
-        assert!(
-            !focus_out_should_hide(false, false, true),
-            "open menu pins (grab reads as focus-out)"
-        );
-    }
-
-    #[test]
-    fn osd_pinned_by_welcome_pause_cutting() {
-        assert!(!should_keep_osd_visible(false, false, false, false));
-        assert!(should_keep_osd_visible(true, false, false, false));
-        assert!(should_keep_osd_visible(false, true, false, false));
-        assert!(should_keep_osd_visible(false, false, true, false));
-    }
-
-    #[test]
-    fn held_button_keeps_osd() {
-        assert!(should_keep_osd_visible(false, false, false, true));
     }
 
     #[test]

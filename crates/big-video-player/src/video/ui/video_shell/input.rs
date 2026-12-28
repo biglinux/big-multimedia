@@ -59,8 +59,6 @@ pub enum VideoShellInput {
     ShowOpenFile,
     /// Present the open-URL entry dialog (Open menu / welcome screen).
     ShowOpenUrl,
-    /// Present the recent-files chooser (Open menu / welcome screen).
-    ShowRecent,
     /// Present the open-disc entry dialog (Open menu).
     ShowOpenDisc,
     /// Toggle the Files sidebar, reachable without the auto-hidden OSD header.
