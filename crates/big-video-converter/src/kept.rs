@@ -62,6 +62,12 @@ impl KeptEdit {
     }
 }
 
+/// The one of `kept` that the next edit to be kept takes the place of.
+#[must_use]
+pub fn making_way(kept: &[KeptEdit]) -> Option<&KeptEdit> {
+    kept.get(MOST - 1..)?.last()
+}
+
 /// The file with them, each under its name.
 pub struct KeptEdits(Option<SettingsFile>);
 
@@ -177,11 +183,14 @@ mod tests {
         assert_eq!(kept.list()[0].video.edits, turned(2));
 
         entry.update(|state| state.kept = None);
+        let goes = |kept: &KeptEdits| making_way(&kept.list()).map(|edit| edit.id);
+        assert_eq!(goes(&kept), None);
         for _ in 0..MOST {
             assert!(kept.keep(&entry.state()).is_some());
         }
         assert_eq!(kept.list().len(), MOST);
         let last = names(&kept);
+        assert_eq!(goes(&kept).as_ref(), last.last());
         let end = std::time::Instant::now() + std::time::Duration::from_secs(5);
         while names(&open()) != last {
             assert!(std::time::Instant::now() < end, "it was not saved");

@@ -38,7 +38,7 @@ pub use edits::{
     Begun, EditRequest, Edited, Editor, Edits, News, Saving, StartRequest, changed_size, title,
 };
 pub use joined::{Joined, JoinedClip, Shape};
-pub use kept::KeptEdit;
+pub use kept::{KeptEdit, making_way};
 pub use names::{sound_names, turned_text};
 pub use on_top::{Mark, MarkShape, OnTop, OnTopKind};
 pub use one_video::still;

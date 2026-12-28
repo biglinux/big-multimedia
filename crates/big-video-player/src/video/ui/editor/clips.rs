@@ -106,6 +106,7 @@ impl Editor {
         self.bottom.near.timeline.start_over();
         self.reported = None;
         self.news = NO_NEWS;
+        self.show_making_way();
         self.parts.title.set_subtitle("");
         self.hold_clip();
         self.song = None;

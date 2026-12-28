@@ -161,6 +161,7 @@ const NO_NEWS: News = News {
     name: None,
     saving: Saving::No,
     is_unkept: false,
+    making_way: None,
 };
 
 thread_local! {
@@ -2364,8 +2365,11 @@ mod tests {
             name: Some("Natal".to_owned()),
             saving: Saving::Running(0.428),
             is_unkept: true,
+            making_way: Some("Easter".to_owned()),
         }));
         wait("news", || says().1 == "42%");
+        let leaves = window.model().parts.making_way.title();
+        assert!(leaves.contains("Easter"), "{leaves}");
         let told = window.model().parts.title.subtitle();
         assert_eq!(told, "The changes could not be saved");
         assert_eq!(says().0, "Saving: 42%");
@@ -2711,8 +2715,16 @@ mod tests {
         assert_eq!(taken.borrow().edits.turn, Turn::Right);
 
         let mpv = window.model().mpv().expect("mpv");
-        let (request, over) = started(|_| {});
+        let (mut request, over) = started(|_| {});
+        request.kept = vec![request.kept[0].clone(); 24];
+        (1..)
+            .zip(&mut request.kept)
+            .for_each(|(id, edit)| edit.id = id);
         window.emit(Input::Start(Box::new(request)));
+        let names_oldest = || window.model().start_page.note.label().contains("gone.mkv");
+        wait("which one leaves", names_oldest);
+        window.emit(Input::Forgotten(3));
+        wait("room for another", || !names_oldest());
         goes_with_all_it_has(window, &over, mpv);
     }
 

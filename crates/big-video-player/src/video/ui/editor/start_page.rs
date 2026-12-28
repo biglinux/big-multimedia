@@ -15,7 +15,7 @@ use big_relm4_components::layout::hamburger_menu::{
     popover_menu,
 };
 use big_relm4_components::layout::window_handle::header_bar;
-use big_video_converter::KeptEdit;
+use big_video_converter::{KeptEdit, making_way};
 use gtk::{gio, glib};
 
 use super::Input;
@@ -40,6 +40,8 @@ pub(super) struct StartPage {
     /// The edits by their names, in that row.
     cards: Vec<(u64, gtk::Button)>,
     all: gtk::Button,
+    /// What starting another does to them.
+    pub(super) note: gtk::Label,
     menu: BigContextMenu,
     input: relm4::Sender<Input>,
 }
@@ -87,9 +89,6 @@ impl StartPage {
                 .build()
         };
         let note = gtk::Label::builder()
-            .label(i18n(
-                "Starting another keeps these. Your original files do not change.",
-            ))
             .css_classes(["dimmed"])
             .wrap(true)
             .justify(gtk::Justification::Center)
@@ -163,6 +162,7 @@ impl StartPage {
             row,
             cards: Vec::new(),
             all,
+            note,
             input: input.clone(),
         }
     }
@@ -183,6 +183,7 @@ impl StartPage {
             self.cards.push((edit.id, card));
         }
         self.all.set_visible(kept.len() > FIRST);
+        self.tell_making_way(making_way(kept));
         let page = if kept.is_empty() { "first" } else { "kept" };
         self.pages.set_visible_child_name(page);
         self.pages.child_focus(gtk::DirectionType::TabForward);
@@ -204,6 +205,19 @@ impl StartPage {
             None => self.show(&[]),
         }
         self.row.remove(&gone);
+        self.tell_making_way(None);
+    }
+
+    /// Say that another one takes the place of `oldest`, or that all stay.
+    fn tell_making_way(&self, oldest: Option<&KeptEdit>) {
+        let told = match oldest {
+            Some(oldest) => i18n(
+                "There is no room for more edits: starting another deletes the oldest, “{name}”. Your original files do not change.",
+            )
+            .replace("{name}", &oldest.title()),
+            None => i18n("Starting another keeps these. Your original files do not change."),
+        };
+        self.note.set_label(&told);
     }
 
     fn card(&self, edit: &KeptEdit) -> gtk::Button {

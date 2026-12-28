@@ -2,7 +2,7 @@
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip::{icon_button, icon_menu_button, icon_toggle_button, name_control};
-use big_media_components::surface::MediaNotice;
+use big_media_components::surface::{MediaNotice, plain_banner};
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use big_relm4_components::layout::window_handle::header_bar;
 use gtk::gio;
@@ -36,6 +36,7 @@ pub(super) struct Parts {
     pub(super) redo: gtk::Button,
     pub(super) finish: Finish,
     pub(super) notice: MediaNotice,
+    pub(super) making_way: adw::Banner,
     /// Keeps the shape of the picture.
     pub(super) picture: gtk::AspectFrame,
     /// The last picture of a clip, until that of the next one is there.
@@ -158,6 +159,9 @@ pub(super) fn build(
         .build();
     let header = Header::new(&split, input);
     let notice = MediaNotice::new();
+    let making_way = plain_banner();
+    making_way.set_button_label(Some(&i18n("Your Edits")));
+    making_way.set_action_name(Some("win.home"));
     // Under an `AdwToolbarView` the video shows about one picture a second.
     let column = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -165,6 +169,7 @@ pub(super) fn build(
     add_dropped(&column, &layers, input);
     column.append(&header.bar);
     column.append(notice.widget());
+    column.append(&making_way);
     column.append(&split);
     column.append(&bottom.root);
     let content = gtk::Box::builder()
@@ -181,6 +186,7 @@ pub(super) fn build(
         redo: header.redo,
         finish: header.finish,
         notice,
+        making_way,
         picture,
         cover,
         beside,

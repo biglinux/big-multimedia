@@ -14,6 +14,7 @@ use relm4::ComponentSender;
 use super::{Heard, Input, Window, too_little_room};
 use crate::app::{ABOUT, SHOW_ACTION, SHOW_EDITOR_ACTION};
 use crate::edits::{News, Saving as State};
+use crate::kept::{KeptEdit, making_way};
 use crate::pages::OpenPage;
 use crate::queue::QueueEntry;
 use crate::save_dialog::{Options, SaveDialog};
@@ -311,11 +312,16 @@ impl Window {
                 None if ready(entry).is_some() => State::Ready,
                 None => State::No,
             };
-            let name = entry.state().name.clone();
+            let state = entry.state();
+            let making_way = match state.kept {
+                Some(_) => None,
+                None => making_way(&self.kept.list()).map(KeptEdit::title),
+            };
             (self.editor.tell)(News {
-                name,
+                name: state.name.clone(),
                 saving,
                 is_unkept: self.is_unkept,
+                making_way,
             });
         }
         let Some(dialog) = &self.saving.dialog else {

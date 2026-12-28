@@ -40,6 +40,8 @@ pub struct News {
     pub saving: Saving,
     /// What was changed last could not be kept.
     pub is_unkept: bool,
+    /// The title of the edit that is deleted once this video is changed.
+    pub making_way: Option<String>,
 }
 
 /// How far the video in the editor is on its way to a file.

@@ -1058,8 +1058,12 @@ impl Window {
 
     /// Keep what `entry` is now for a person to go on with another day.
     fn keep_edit(&mut self, entry: &QueueEntry) {
+        let before = entry.state().kept;
         let kept = self.kept.keep(&entry.state());
         entry.update(|state| state.kept = kept);
+        if kept != before {
+            self.show_saving();
+        }
     }
 
     /// The list takes no more changes from the editor.
@@ -2680,6 +2684,50 @@ mod tests {
         wait(&window, "the list", |window| window.root.is_visible());
         assert_eq!(edit(&window).video.edits, changed.edits);
         assert_eq!(window.model().queue.len(), 1);
+    }
+
+    /// Before the first change of a video, not once it is kept itself.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn editor_hears_which_edit_leaves() {
+        let folder = tempfile::tempdir().expect("folder");
+        let old = folder.path().join("old.avi");
+        video(&old, "mpeg4", 1);
+        let mut before = Queue::default();
+        let _ = before.add(vec!["/feast.mp4".into()], None);
+        let feast = before.iter().next().expect("entry");
+        let mut turned = Edits::NONE;
+        turned.turn_by_quarter(true);
+        feast.update(|state| state.edits = Some(turned));
+        let mut elsewhere = KeptEdits::open();
+        for _ in 0..24 {
+            assert!(elsewhere.keep(&feast.state()).is_some());
+        }
+        let started = Instant::now();
+        while KeptEdits::open().list().len() < 24 {
+            assert!(started.elapsed() < Duration::from_secs(5), "not saved");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+
+        let app = application();
+        let window = window_off_screen(EDITOR);
+        window.widget().set_application(Some(&app));
+        window.emit(Input::Edit(old, Box::new(Edits::NONE), 0.0));
+        let request = requested(&window);
+        let leaves =
+            || TOLD.with_borrow(|told| told.as_ref().and_then(|news| news.making_way.clone()));
+        wait(&window, "the oldest", |_| leaves().is_some());
+        assert_eq!(leaves().as_deref(), Some("feast.mp4"));
+        let mut changed = request.video.clone();
+        changed.edits.turn_by_quarter(true);
+        (request.changed)(changed);
+        wait(&window, "room", |_| leaves().is_none());
+        let left = window.model().kept.list();
+        assert_eq!(left.len(), 24);
+        assert_eq!(left[0].title(), "old.avi");
+        for edit in elsewhere.list().into_iter().chain(left) {
+            elsewhere.forget(edit.id);
+        }
     }
 
     /// What the editor changes counts at once and outlives the window, and the

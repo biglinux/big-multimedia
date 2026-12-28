@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 14:22-0300\n"
+"POT-Creation-Date: 2026-12-28 14:54-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6439,6 +6439,11 @@ msgid "Hides a face, a plate or an address"
 msgstr "Esconde um rosto, uma placa ou um endereço"
 
 #: crates/big-video-player/src/video/ui/editor/saving.rs
+#, rust-format
+msgid "Changing this video deletes your oldest edit, “{name}”"
+msgstr "Mudar este vídeo exclui a sua edição mais antiga, “{name}”"
+
+#: crates/big-video-player/src/video/ui/editor/saving.rs
 msgid "Finish and Return to the List"
 msgstr "Concluir e voltar à lista"
 
@@ -6649,16 +6654,25 @@ msgid "Show All"
 msgstr "Mostrar todas"
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Starting another keeps these. Your original files do not change."
-msgstr "Começar outro não apaga estes. Seus arquivos originais não mudam."
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Start Another"
 msgstr "Começar outro"
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Back to the List"
 msgstr "Voltar à lista"
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#, rust-format
+msgid ""
+"There is no room for more edits: starting another deletes the oldest, "
+"“{name}”. Your original files do not change."
+msgstr ""
+"Não cabem mais edições: começar outro exclui a mais antiga, “{name}”. Os "
+"seus arquivos originais não mudam."
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Starting another keeps these. Your original files do not change."
+msgstr "Começar outro não apaga estes. Seus arquivos originais não mudam."
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Delete This Edit…"

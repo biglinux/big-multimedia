@@ -61,7 +61,7 @@ impl Editor {
                 self.news = news;
                 self.show_title();
                 self.show_saved();
-                self.show_finish();
+                self.show_making_way();
             }
             Input::Finish if self.goes_to_list() => {
                 let _ = self.input.send(Input::Close { shows_list: true });
@@ -92,6 +92,16 @@ impl Editor {
             }
             self.show_steps();
         }
+    }
+
+    /// Tell which kept edit the first change to this video deletes.
+    pub(super) fn show_making_way(&self) {
+        let banner = &self.parts.making_way;
+        if let Some(name) = &self.news.making_way {
+            let told = i18n("Changing this video deletes your oldest edit, “{name}”");
+            banner.set_title(&told.replace("{name}", name));
+        }
+        banner.set_revealed(self.news.making_way.is_some());
     }
 
     /// Whether the person came from the list, which converts the video, and has

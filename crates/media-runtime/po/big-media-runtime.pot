@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 14:22-0300\n"
+"POT-Creation-Date: 2026-12-28 14:54-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6169,6 +6169,11 @@ msgid "Hides a face, a plate or an address"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/saving.rs
+#, rust-format
+msgid "Changing this video deletes your oldest edit, “{name}”"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/saving.rs
 msgid "Finish and Return to the List"
 msgstr ""
 
@@ -6379,15 +6384,22 @@ msgid "Show All"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Starting another keeps these. Your original files do not change."
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Start Another"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Back to the List"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#, rust-format
+msgid ""
+"There is no room for more edits: starting another deletes the oldest, "
+"“{name}”. Your original files do not change."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Starting another keeps these. Your original files do not change."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
