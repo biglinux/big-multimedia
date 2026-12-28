@@ -25,7 +25,7 @@ big-media-engines.workspace = true
 big-media-app-core.workspace = true
 
 [dev-dependencies]
-tempfile = "3"
+tempfile.workspace = true
 
 [lints]
 workspace = true

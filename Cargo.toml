@@ -30,7 +30,7 @@ members = [
     "crates/ui/media/big-player-ui",
 ]
 
-# Package fields the vendored component crates inherit via `*.workspace = true`.
+# Package fields the component crates inherit via `*.workspace = true`.
 # License MIT is the upstream license of those crates; the players and the
 # runtime declare their own GPL-3.0-or-later license explicitly.
 [workspace.package]
@@ -47,9 +47,16 @@ relm4 = { version = "0.11.0", features = ["libadwaita"] }
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+async-channel = "2.5"
+lru = "0.19"
+rusqlite = { version = "0.43.0", default-features = false }
+tempfile = "3"
+toml = "1"
 gettext-rs = { version = "0.9", features = ["gettext-system"] }
 glib = "0.22"
 gio = "0.22"
+gdk = { version = "0.11", package = "gdk4" }
+pango = "0.22"
 libc = "0.2"
 rustix = "1.1.4"
 tikv-jemalloc-sys = "0.7"
@@ -77,12 +84,6 @@ big-image = { git = "https://github.com/biglinux/big-gtk-kit", rev = "4ef0f5e9be
 # An API its library replaced: read the docs of the locked version for the successor.
 deprecated = "deny"
 unsafe_op_in_unsafe_fn = "deny"
-dead_code = "warn"
-unused_imports = "warn"
-unused_variables = "warn"
-unused_mut = "warn"
-unreachable_code = "warn"
-unreachable_patterns = "warn"
 trivial_numeric_casts = "warn"
 # cargo-fuzz sets cfg(fuzzing) for the entry points the fuzz targets call.
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
@@ -93,7 +94,6 @@ unused_dependencies = "deny"
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
-module_name_repetitions = "allow"
 must_use_candidate = "allow"
 # Sample, pixel and time arithmetic converts between widths on purpose.
 cast_possible_truncation = "allow"
@@ -106,17 +106,14 @@ similar_names = "allow"
 many_single_char_names = "allow"
 # GTK setup code declares helpers next to the widgets they serve.
 items_after_statements = "allow"
-option_if_let_else = "allow"
 needless_pass_by_value = "allow"
 format_push_string = "allow"
 too_many_lines = "allow"
 struct_excessive_bools = "allow"
 fn_params_excessive_bools = "allow"
-clone_on_ref_ptr = "allow"
 ref_option = "allow"
 # Float equality compares stored preset values exactly.
 float_cmp = "allow"
-use_debug = "allow"
 unnecessary_debug_formatting = "allow"
 large_stack_arrays = "allow"
 implicit_hasher = "allow"
@@ -134,8 +131,6 @@ exit = "deny"
 undocumented_unsafe_blocks = "deny"
 # A `SAFETY:` comment on safe code claims an invariant nothing relies on.
 unnecessary_safety_comment = "deny"
-not_unsafe_ptr_arg_deref = "deny"
-ptr_as_ptr = "warn"
 # `expect` states the invariant; `?` reports a failure that can happen.
 unwrap_used = "deny"
 # An `#[allow]` or `#[expect]` says why, so the next reader can judge it.
@@ -181,9 +176,6 @@ lto = "fat"
 codegen-units = 1
 strip = "symbols"
 panic = "abort"
-
-[workspace.metadata.cargo-machete]
-ignored = []
 
 [patch.crates-io]
 relm4 = { path = "third_party/relm4" }

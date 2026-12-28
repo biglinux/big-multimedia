@@ -50,16 +50,16 @@ big-media-data.workspace = true
 
 gettext-rs.workspace = true
 
-rusqlite = { version = "0.43.0", default-features = false, optional = true }
+rusqlite = { workspace = true, optional = true }
 
 log.workspace = true
 # No `humantime`: the journal stamps each line, and the feature's jiff dependency
 # puts defmt-macros and its unmaintained proc-macro-error2 in Cargo.lock.
 env_logger = { version = "0.11", default-features = false, features = ["auto-color", "regex"] }
-async-channel = "2.5"
+async-channel.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-toml = "1"
+toml.workspace = true
 
 
 [features]
@@ -109,10 +109,7 @@ fuzz = []
 
 [dev-dependencies]
 proptest = "1"
-tempfile = "3"
-
-[package.metadata.cargo-machete]
-ignored = ["gettext-rs"]  # imported as gettextrs
+tempfile.workspace = true
 
 [lints]
 workspace = true
