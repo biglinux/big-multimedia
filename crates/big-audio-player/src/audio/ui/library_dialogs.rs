@@ -20,10 +20,9 @@ use crate::i18n::i18n;
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
 use super::playlist_library_dialog::prompt_playlist_name;
 
-/// Present the add-to-playlist picker for the tracks of `track_ids`. Lists each `(id, name)` in
-/// `playlists` as an activatable row, plus a "New Playlist…" row that opens a
-/// name entry. `parent` is the toplevel window. The dialog closes itself on the
-/// "close" response; row activation emits an intent then dismisses the dialog.
+/// Present the add-to-playlist picker for the tracks of `track_ids`: a row for
+/// each `(id, name)` in `playlists`, and a "New Playlist" button that asks a
+/// name. `parent` is the toplevel window.
 pub(super) fn show_add_to_playlist(
     parent: &gtk::Window,
     track_ids: &[i64],
@@ -45,27 +44,13 @@ pub(super) fn show_add_to_playlist(
     list.update_property(&[gtk::accessible::Property::Label(&i18n("Playlists"))]);
 
     for (playlist_id, name) in playlists {
-        let row = BigNavigationRow::new(
-            BigNavigationRowSpec::new(name.as_str())
-                .prefix_icon_name("playlist-symbolic")
-                .action_label(i18n("Add to Playlist")),
-        )
-        .into_root();
-        let playlist_id = *playlist_id;
-        let (track_ids, name) = (track_ids.to_vec(), name.clone());
-        let out = sender.clone();
-        let dialog_weak = dialog.downgrade();
-        row.connect_activated(move |_| {
-            let _ = out.output(LibraryPanelOutput::AddTracksToPlaylist {
-                track_ids: track_ids.clone(),
-                playlist_id,
-                name: name.clone(),
-            });
-            if let Some(dialog) = dialog_weak.upgrade() {
-                dialog.close();
-            }
-        });
-        list.append(&row);
+        list.append(&playlist_row(
+            &dialog,
+            *playlist_id,
+            name,
+            track_ids,
+            sender,
+        ));
     }
 
     if playlists.is_empty() {
@@ -110,6 +95,36 @@ pub(super) fn show_add_to_playlist(
     });
 
     dialog.present();
+}
+
+/// A row that adds the tracks to the playlist and closes the picker.
+fn playlist_row(
+    dialog: &big_gtk_kit::dialog::Dialog,
+    playlist_id: i64,
+    name: &str,
+    track_ids: &[i64],
+    sender: &ComponentSender<LibraryPanel>,
+) -> adw::ActionRow {
+    let row = BigNavigationRow::new(
+        BigNavigationRowSpec::new(name)
+            .prefix_icon_name("playlist-symbolic")
+            .action_label(i18n("Add to Playlist")),
+    )
+    .into_root();
+    let (track_ids, name) = (track_ids.to_vec(), name.to_owned());
+    let out = sender.clone();
+    let dialog_weak = dialog.downgrade();
+    row.connect_activated(move |_| {
+        let _ = out.output(LibraryPanelOutput::AddTracksToPlaylist {
+            track_ids: track_ids.clone(),
+            playlist_id,
+            name: name.clone(),
+        });
+        if let Some(dialog) = dialog_weak.upgrade() {
+            dialog.close();
+        }
+    });
+    row
 }
 
 /// Name-entry dialog for "New Playlist" → `CreatePlaylistWithTracks`.
