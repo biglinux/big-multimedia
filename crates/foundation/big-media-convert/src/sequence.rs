@@ -3,6 +3,9 @@
 use std::fmt::Write as _;
 use std::io;
 use std::path::Path;
+use std::process::Command;
+
+use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 
 /// Files shown one after the other, for FFmpeg's `concat` demuxer.
 #[derive(Debug, Clone, Default)]
@@ -43,5 +46,22 @@ impl Sequence {
             let _ = writeln!(text, "file '{name}'\nduration {seconds:.6}");
         }
         std::fs::write(path, text)
+    }
+}
+
+/// Give `command` our file at `path` as its next input, or the files our list there
+/// names. FFmpeg reads the path of a list as a URL, which `?` and `#` would end, so
+/// the command runs in the folder of the list and has its name alone.
+pub(crate) fn open_own(command: &mut Command, path: &Path) {
+    let list = path.extension().filter(|kind| *kind == "ffconcat");
+    if let (Some(_), Some(folder), Some(name)) = (list, path.parent(), path.file_name()) {
+        command
+            .current_dir(folder)
+            .args(["-f", "concat"])
+            .args(LOCAL_INPUT_PROTOCOLS)
+            .arg("-i")
+            .arg(name);
+    } else {
+        command.args(LOCAL_INPUT_PROTOCOLS).arg("-i").arg(path);
     }
 }

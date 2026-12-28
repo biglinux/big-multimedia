@@ -9,8 +9,8 @@ use super::command::{MadeSound, Making, Pictures};
 use super::parts::placed;
 use super::source::VideoSource;
 use super::{
-    Loss, Picture, PictureCodec, PictureEncoding, Quality, Sound, Speed, Subtitles, VideoEntry,
-    VideoFormat,
+    Loss, Picture, PictureCodec, PictureEncoding, Quality, Sound, Speed, Subtitles, Turn,
+    VideoEntry, VideoFormat,
 };
 use crate::error::Result;
 use crate::process::Cancel;
@@ -85,12 +85,23 @@ impl VideoSource {
     pub(super) fn settled<'a>(&self, entry: &'a VideoEntry) -> Result<Cow<'a, VideoEntry>> {
         let entry = self.with_options(entry)?;
         let is_encoded = entry.changes_kept_picture()
+            || self.loses_its_mirror(&entry)
             || (entry.cuts_kept_picture() && !self.can_be_cut(&entry)?);
         Ok(if is_encoded {
             Cow::Owned(entry.into_owned().encoded_again())
         } else {
             entry
         })
+    }
+
+    /// Whether the picture could only be turned as `entry` asks with a mark that
+    /// players do not follow: mpv knows no mirrored picture in Matroska.
+    fn loses_its_mirror(&self, entry: &VideoEntry) -> bool {
+        entry.output.picture == Picture::Kept
+            && entry.output.subtitles != Subtitles::Alone
+            && entry.clip.turn != Turn::None
+            && self.picture.is_mirrored
+            && matches!(entry.output.format, VideoFormat::Mkv | VideoFormat::Webm)
     }
 
     /// Whether the picture can be copied in the parts of `entry`, as far as is

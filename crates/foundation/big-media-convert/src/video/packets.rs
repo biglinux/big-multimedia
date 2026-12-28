@@ -4,11 +4,10 @@
 use std::ops::Range;
 use std::path::Path;
 
-use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
-
 use super::source::VideoSource;
 use crate::error::Result;
 use crate::process::{Cancel, program, run_in_background};
+use crate::sequence::open_own;
 
 /// Seconds looked back for a key frame, more each time: broadcasts have one a
 /// second or two, and encoders left to themselves one in ten.
@@ -56,25 +55,15 @@ impl Packets {
 
 /// List the packets of the file at `path`, or of the files it lists. With
 /// `during`, only those near these times, as the file counts them.
-pub(super) fn packets(
-    path: &Path,
-    is_list: bool,
-    during: Option<Range<f64>>,
-    cancel: &Cancel,
-) -> Result<Packets> {
+pub(super) fn packets(path: &Path, during: Option<Range<f64>>, cancel: &Cancel) -> Result<Packets> {
     let mut command = program("ffprobe")?;
-    command.args(LOCAL_INPUT_PROTOCOLS);
-    if is_list {
-        command.args(["-f", "concat"]);
-    }
     if let Some(Range { start, end }) = during {
         command.args(["-read_intervals", &format!("{start:.6}%{end:.6}")]);
     }
     command
         .args(["-v", "error", "-of", "csv=p=0", "-show_entries"])
-        .arg("packet=stream_index,pts_time,dts_time,size,flags:format=start_time")
-        .arg("-i")
-        .arg(path);
+        .arg("packet=stream_index,pts_time,dts_time,size,flags:format=start_time");
+    open_own(&mut command, path);
     let mut packets = Vec::new();
     let mut origin = 0.0;
     let mut rest = Vec::new();
@@ -108,7 +97,7 @@ impl VideoSource {
         for back in LOOKED_BACK {
             let from = (time - back).max(0.0);
             let during = self.origin + from..self.origin + time + SAME;
-            let found = packets(&self.path, false, Some(during), cancel)?;
+            let found = packets(&self.path, Some(during), cancel)?;
             let last = found
                 .of(self.picture.index, 0.0)
                 .filter(|packet| packet.is_key && packet.time <= time + SAME)

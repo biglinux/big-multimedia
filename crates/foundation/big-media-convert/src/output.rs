@@ -2,6 +2,7 @@
 
 use std::ffi::{OsStr, OsString};
 use std::io::{self, ErrorKind};
+use std::os::unix::ffi::OsStrExt as _;
 use std::path::{Path, PathBuf};
 
 use big_media_data::staging::{CommitOutcome, StagedFile};
@@ -11,6 +12,11 @@ use crate::error::Result;
 use crate::job::{Entry, Format, Output};
 use crate::media::Identity;
 use crate::process::Cancel;
+
+/// The longest name of a file, in bytes.
+const NAME_MAX: usize = 255;
+/// Bytes left free in a name that is cut short.
+const ADDED_LATER: usize = 32;
 
 /// Where the file made from `entry` is wanted; [`publish`] numbers it when the
 /// name is taken.
@@ -33,8 +39,8 @@ pub(crate) fn wanted_path(
         ""
     };
     let mut name = name.into_os_string();
-    name.push(format!("{mark}.{made}"));
-    Ok(name.into())
+    name.push(format!(".{made}"));
+    Ok(with_addition(Path::new(&name), mark))
 }
 
 /// [`wanted_path`] without what follows the name of the source.
@@ -54,13 +60,35 @@ pub(crate) fn name_beside(source: &Path, folder: Option<&Path>, name: &OsStr) ->
 
 /// `path` with `addition` after the name, before the extension.
 pub(crate) fn with_addition(path: &Path, addition: &str) -> PathBuf {
-    let mut name = path.file_stem().unwrap_or_default().to_owned();
-    name.push(addition);
+    let mut ending = OsString::from(addition);
     if let Some(extension) = path.extension() {
-        name.push(".");
-        name.push(extension);
+        ending.push(".");
+        ending.push(extension);
     }
-    path.with_file_name(name)
+    let stem = path.file_stem().unwrap_or_default();
+    path.with_file_name(with_ending(stem, &ending))
+}
+
+/// `stem` and `ending` as the name of a file.
+pub(crate) fn with_ending(stem: &OsStr, ending: &OsStr) -> OsString {
+    let mut name = fitting(stem, ending.len()).to_owned();
+    name.push(ending);
+    name
+}
+
+/// `stem`, without its end where a name cannot hold it and an ending of `bytes`.
+/// Then it leaves room for a number and the like, which may come after it.
+pub(crate) fn fitting(stem: &OsStr, bytes: usize) -> &OsStr {
+    let stem = stem.as_bytes();
+    if stem.len() + bytes <= NAME_MAX {
+        return OsStr::from_bytes(stem);
+    }
+    let room = NAME_MAX.saturating_sub(bytes + ADDED_LATER).min(stem.len());
+    // A character of UTF-8 has up to three bytes after its first one. A name in
+    // another encoding is cut anywhere.
+    let mut ends = (room.saturating_sub(3)..=room).rev();
+    let end = ends.find(|&end| stem.get(end).is_none_or(|byte| byte & 0xC0 != 0x80));
+    OsStr::from_bytes(&stem[..end.unwrap_or(room)])
 }
 
 /// Give finished files their wanted names, or a numbered one where the name
@@ -192,6 +220,28 @@ mod tests {
             wanted(&song, Format::Mp3, "mp3", None),
             "/music/film .._ track 2.mp3"
         );
+    }
+
+    #[test]
+    fn a_long_name_loses_its_end() {
+        let named = |stem: &str, addition: &str| {
+            let path = with_addition(Path::new(&format!("/videos/{stem}.mp4")), addition);
+            path.file_name().unwrap().to_str().unwrap().to_owned()
+        };
+        let whole = "x".repeat(249);
+        assert_eq!(named(&whole, "-1"), format!("{whole}-1.mp4"));
+        // Two bytes each: 250 and the ending do not fit, nor does half of one.
+        let long = format!("a{}", "é".repeat(125));
+        let part = named(&long, ", part 2 of 3");
+        let cut = format!("a{}", "é".repeat(102));
+        assert_eq!(part, format!("{cut}, part 2 of 3.mp4"));
+        let numbered = with_addition(Path::new(&part), "-12");
+        assert_eq!(
+            numbered.to_str(),
+            Some(&*format!("{cut}, part 2 of 3-12.mp4"))
+        );
+        let old = OsStr::from_bytes(&[0xA0; 255]);
+        assert_eq!(fitting(old, 5).len(), 218);
     }
 
     #[test]

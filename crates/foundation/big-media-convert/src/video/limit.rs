@@ -80,7 +80,7 @@ impl VideoSource {
         if self.media.duration.is_some() || self.is_photo {
             return Ok(());
         }
-        let packets = packets(&self.path, false, None, cancel)?;
+        let packets = packets(&self.path, None, cancel)?;
         let pictures = packets.of(self.picture.index, 0.0);
         if let Some(last) = pictures.map(|packet| packet.time).reduce(f64::max) {
             let rate = self.picture.mean_rate.unwrap_or(USUAL_RATE);
@@ -526,7 +526,7 @@ impl Making<'_> {
         let started = shots.len().div_ceil(self.shots_at_once(attempt)?) as f64;
         let worked = (took - STARTING * started).max(took * LEAST_WORK);
         let of_all = self.seconds() / samples.iter().map(Shown::seconds).sum::<f64>();
-        let packets = packets(&pictures.path, pictures.list.is_some(), None, self.cancel)?;
+        let packets = packets(&pictures.path, None, self.cancel)?;
         let begun = attempt.begins_every.map(|every| self.seconds() / every);
         Ok(Sampled {
             bytes: whole(packets.of(0, 0.0), shots.len(), of_all, begun),
@@ -621,13 +621,13 @@ impl Making<'_> {
         let picture = &self.source().picture;
         let has_source = prepared.pictures.is_none() || prepared.sounds.iter().any(Option::is_none);
         let source = if has_source {
-            packets(&self.source().path, false, None, self.cancel)?
+            packets(&self.source().path, None, self.cancel)?
         } else {
             Packets(Vec::new())
         };
         let made = match &prepared.pictures {
             Some(made) => {
-                let packets = packets(&made.path, made.list.is_some(), None, self.cancel)?;
+                let packets = packets(&made.path, None, self.cancel)?;
                 Some((packets, made.begins))
             }
             None => None,
@@ -636,7 +636,7 @@ impl Making<'_> {
         for ((track, _), made) in self.streams.sounds.iter().zip(&prepared.sounds) {
             match made {
                 Some(MadeSound { path, begins }) => {
-                    sounds.extend(packets(path, false, None, self.cancel)?.of(0, *begins));
+                    sounds.extend(packets(path, None, self.cancel)?.of(0, *begins));
                 }
                 None => sounds.extend(source.of(track.stream, self.entry.clip.sound_delay)),
             }

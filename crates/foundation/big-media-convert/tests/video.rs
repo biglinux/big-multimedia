@@ -455,6 +455,34 @@ fn subtitles_beside_follow_the_name_of_the_video() {
 }
 
 #[test]
+fn long_name_keeps_the_result() {
+    let folder = tempfile::tempdir().unwrap();
+    let short = film(folder.path());
+    // As long as a name can be, with characters of two bytes.
+    let path = folder.path().join(format!("a{}.mkv", "é".repeat(125)));
+    std::fs::copy(short, &path).unwrap();
+    let mut job = job(&path, VideoFormat::Mkv, Picture::Kept);
+    job.entries[0].output.subtitles = Subtitles::Beside;
+    for (used_for, count) in [(CutUse::Together, 1), (CutUse::Separate, 2)] {
+        job.entries[0].clip.cuts = vec![cut(0.0, 0.4), cut(0.6, 1.0)];
+        job.entries[0].output.marked.used_for = used_for;
+        for _ in 0..2 {
+            let converted = converted(&job);
+            let (subtitles, videos): (Vec<_>, Vec<_>) =
+                (converted.outputs.iter()).partition(|path| path.extension().unwrap() == "srt");
+            assert_eq!(videos.len(), count);
+            for subtitle in subtitles {
+                let begins = |video: &&PathBuf| {
+                    let stem = video.file_stem().unwrap().to_str().unwrap();
+                    subtitle.to_str().unwrap().contains(&format!("/{stem}."))
+                };
+                assert!(videos.iter().any(begins), "{subtitle:?} {videos:?}");
+            }
+        }
+    }
+}
+
+#[test]
 fn additional_options_reach_what_they_are_for() {
     let folder = tempfile::tempdir().unwrap();
     let title = ["-metadata", "title=Old"];
@@ -757,6 +785,51 @@ fn turns_and_mirrors_show_the_right_corners() {
         let kept = converted(&job);
         assert_eq!(seen(&kept.outputs[0]).0, mirrored, "copied, {turn:?}");
         assert!(kept.losses.contains(&Loss::PictureAsItWas));
+    }
+}
+
+#[test]
+fn mirrored_picture_turns_as_shown() {
+    let folder = tempfile::tempdir().unwrap();
+    let options = [&H264[..], &["-g", "5"]].concat();
+    let plain = quarters(folder.path(), "plain.mp4", (160, 120), 1.0, &options);
+    for (degrees, shown) in [
+        ("0", "GRWB"),
+        ("90", "WGBR"),
+        ("180", "BWRG"),
+        ("270", "RBGW"),
+    ] {
+        let path = folder.path().join(format!("mirrored-{degrees}.mp4"));
+        let marks = ["-display_rotation:v", degrees, "-display_hflip:v", "-i"];
+        let copied = [plain.to_str().unwrap(), "-c", "copy"];
+        ffmpeg(&[&marks[..], &copied].concat(), &path);
+        assert_eq!(seen(&path).0, shown);
+        for (turn, corners) in [
+            (Turn::Right, [2, 0, 3, 1]),
+            (Turn::Half, [3, 2, 1, 0]),
+            (Turn::Left, [1, 3, 0, 2]),
+        ] {
+            let turned: String = corners.map(|corner| &shown[corner..=corner]).concat();
+            for (format, cuts) in [
+                (VideoFormat::Mp4, vec![]),
+                (VideoFormat::Mp4, vec![cut(0.28, 0.8)]),
+                (VideoFormat::Mkv, vec![]),
+            ] {
+                let is_plain = format == VideoFormat::Mp4 && cuts.is_empty();
+                if turn != Turn::Right && !is_plain {
+                    continue;
+                }
+                let mut job = job(&path, format, Picture::Kept);
+                job.entries[0].clip.turn = turn;
+                job.entries[0].clip.cuts = cuts;
+                let kept = converted(&job);
+                let found = seen(&kept.outputs[0]).0;
+                assert_eq!(found, turned, "{degrees} {turn:?} {format:?}");
+                // Players know no mirrored picture in Matroska.
+                let is_encoded = kept.losses.contains(&Loss::PictureAsItWas);
+                assert_eq!(is_encoded, format == VideoFormat::Mkv);
+            }
+        }
     }
 }
 

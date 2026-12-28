@@ -24,6 +24,7 @@ use crate::job::Effects;
 use crate::media::{Cut, Media, Stream, ffprobe};
 use crate::news::Step;
 use crate::process::{Cancel, Printed, Tell, program, run_in_background};
+use crate::sequence::open_own;
 
 /// Parts joined in one run. Every input costs FFmpeg a demuxer and a decoder,
 /// and every part some filters. More are joined through lossless files.
@@ -823,16 +824,11 @@ impl Render<'_> {
             let _ = writeln!(list, "file '{name}'");
             (self.tell)(Step::at(0.9 * (number + 1) as f64 / count));
         }
-        let manifest = "parts.ffconcat";
-        std::fs::write(work.join(manifest), list)?;
+        let manifest = work.join("parts.ffconcat");
+        std::fs::write(&manifest, list)?;
         let mut command = ffmpeg()?;
+        open_own(&mut command, &manifest);
         command
-            // The parts are found from the list's name as from a URL, where a
-            // folder with `?` or `#` in its name would end early.
-            .current_dir(work)
-            .args(["-f", "concat", "-safe", "1"])
-            .args(LOCAL_INPUT_PROTOCOLS)
-            .args(["-i", manifest])
             .args(LOCAL_INPUT_PROTOCOLS)
             .arg("-i")
             .arg(first.path)

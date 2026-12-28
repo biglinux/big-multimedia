@@ -26,16 +26,17 @@ use super::picture::{Attempt, Drawing, new_size};
 use super::sound::Changed;
 use super::source::{Cover, PictureTrack, SubtitleTrack, VideoSource};
 use super::streams::Streams;
-use super::subtitles::{as_text, cut_subtitle};
+use super::subtitles::{as_text, cut_subtitle, subtitle_ends};
 use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat};
 use crate::batch::side_by_side;
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::media::{self, Cut, Identity, ffprobe, report};
 use crate::news::Step;
+use crate::output::fitting;
 use crate::process::{Cancel, Printed, Tell, all_of, beside, run_in_background, together};
 use crate::render::{PROGRESS, advanced, ffmpeg};
-use crate::sequence::Sequence;
+use crate::sequence::{Sequence, open_own};
 use crate::video_cut::VideoCut;
 
 /// A new file shorter than its source by more than this many seconds, or this
@@ -169,6 +170,13 @@ impl Writer {
             .args(LOCAL_INPUT_PROTOCOLS)
             .arg("-i")
             .arg(path);
+        self.inputs += 1;
+        self.inputs - 1
+    }
+
+    /// [`Self::open`] a file made before, or FFmpeg's list of several.
+    fn open_made(&mut self, options: &[impl AsRef<OsStr>], path: &Path) -> u32 {
+        open_own(self.command.args(options), path);
         self.inputs += 1;
         self.inputs - 1
     }
@@ -403,10 +411,11 @@ impl Making<'_> {
     /// Write one file, with its picture encoded now where `prepared` has none.
     /// The fraction done goes through `span`.
     pub(super) fn write(&self, prepared: &Prepared, span: Range<f64>) -> Result<Written> {
-        let file = StagedFile::new(self.wanted)?;
+        let wanted = self.wanted_with_subtitles();
+        let file = StagedFile::new(&wanted)?;
         let beside = self.streams.beside.iter();
         let beside = beside
-            .map(|_| StagedFile::new(&self.wanted.with_extension("srt")))
+            .map(|_| StagedFile::new(&wanted.with_extension("srt")))
             .collect::<io::Result<Vec<_>>>()?;
         let shots = self.shots();
         let mut shot = shots[0];
@@ -429,10 +438,23 @@ impl Making<'_> {
         is_complete &= self.check(file.path(), &printed)?;
         Ok(Written {
             file,
-            wanted: self.wanted.to_owned(),
+            wanted,
             beside,
             is_complete,
         })
+    }
+
+    /// The name wanted, which that of each file beside it can begin with too:
+    /// players look for the subtitles there.
+    fn wanted_with_subtitles(&self) -> PathBuf {
+        let extension = self.wanted.extension().unwrap_or_default();
+        let ends = subtitle_ends(&self.streams.beside);
+        let longest = ends.iter().map(|end| end.len()).max().unwrap_or(0);
+        let stem = self.wanted.file_stem().unwrap_or_default();
+        let mut name = fitting(stem, longest.max(1 + extension.len())).to_owned();
+        name.push(".");
+        name.push(extension);
+        self.wanted.with_file_name(name)
     }
 
     pub(super) fn attempt(&self, encoding: PictureEncoding) -> Attempt<'_> {
@@ -684,16 +706,33 @@ impl Making<'_> {
         Ok(names)
     }
 
-    /// The turn a copied picture is marked with, counterclockwise as FFmpeg
-    /// has it, where it is another than the source's.
-    fn written_turn(&self) -> Option<i32> {
+    /// The options that mark the stream `index` of an input, a copied picture, as
+    /// turned, where that is otherwise than the source's.
+    fn written_turn(&self, index: u32) -> Vec<String> {
+        // Counterclockwise, as FFmpeg has it.
         let more = match self.entry.clip.turn {
-            Turn::None => return None,
+            Turn::None => return Vec::new(),
             Turn::Right => -90,
             Turn::Half => 180,
             Turn::Left => 90,
         };
-        Some((self.source().picture.rotation + more).rem_euclid(360))
+        let picture = &self.source().picture;
+        let told = picture.rotation + more;
+        // FFmpeg mirrors a picture after it turned it. When it reads the marks of
+        // one, it tells the turn as if the mirroring were from top to bottom.
+        let turn = if picture.is_mirrored {
+            180 - told
+        } else {
+            told
+        };
+        let mut options = vec![
+            format!("-display_rotation:{index}"),
+            turn.rem_euclid(360).to_string(),
+        ];
+        if picture.is_mirrored {
+            options.push(format!("-display_hflip:{index}"));
+        }
+        options
     }
 
     /// Watch how the picture moves, where it has to be steady, for the run that
@@ -930,10 +969,7 @@ impl Making<'_> {
         }
         // AVI and raw streams tell no time for some frames.
         options.extend(["-fflags".to_owned(), "+genpts".to_owned()]);
-        if let Some(turn) = self.written_turn() {
-            options.push(format!("-display_rotation:{}", self.source().picture.index));
-            options.push(turn.to_string());
-        }
+        options.extend(self.written_turn(self.source().picture.index));
         options
     }
 
@@ -959,11 +995,8 @@ impl Making<'_> {
             return Ok((input, index));
         };
         let mut options = Vec::new();
-        if pictures.list.is_some() {
-            options.extend(["-f".to_owned(), "concat".to_owned()]);
-        }
-        if let Some(turn) = self.written_turn().filter(|_| self.cut.is_some()) {
-            options.extend(["-display_rotation:0".to_owned(), turn.to_string()]);
+        if self.cut.is_some() {
+            options.extend(self.written_turn(0));
         }
         let mut path = Cow::Borrowed(&pictures.path);
         if let Some(piece) = self.piece {
@@ -979,15 +1012,17 @@ impl Making<'_> {
         } else if pictures.begins > 0.0 {
             options.extend(["-itsoffset".to_owned(), format!("{:.6}", pictures.begins)]);
         }
-        Ok((writer.open(&options, &path), 0))
+        Ok((writer.open_made(&options, &path), 0))
     }
 
     fn open_made(&self, writer: &mut Writer, sound: &MadeSound) -> u32 {
         let MadeSound { path, begins } = sound;
         match self.piece {
-            Some(piece) => writer.open(&piece.of(*begins).input(), path),
-            None if *begins > 0.0 => writer.open(&["-itsoffset", &format!("{begins:.6}")], path),
-            None => writer.open(&PLAIN, path),
+            Some(piece) => writer.open_made(&piece.of(*begins).input(), path),
+            None if *begins > 0.0 => {
+                writer.open_made(&["-itsoffset", &format!("{begins:.6}")], path)
+            }
+            None => writer.open_made(&PLAIN, path),
         }
     }
 

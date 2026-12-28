@@ -22,7 +22,7 @@ use crate::media::{ffprobe, number};
 use crate::news::Step;
 use crate::process::{Cancel, Printed, Tell, level, run, run_in_background};
 use crate::render::{PROGRESS, advanced, ffmpeg};
-use crate::sequence::Sequence;
+use crate::sequence::{Sequence, open_own};
 
 /// How much longer a second takes to encode than to copy, for the progress.
 pub(super) const ENCODING_WEIGHT: f64 = 20.0;
@@ -284,18 +284,11 @@ impl Saving<'_> {
             picture, sounds, ..
         } = self.lists()?;
         let mut command = ffmpeg()?;
-        let open = |command: &mut Command, list: &Path| {
-            command
-                .args(["-f", "concat", "-safe", "1"])
-                .args(LOCAL_INPUT_PROTOCOLS)
-                .arg("-i")
-                .arg(list);
-        };
-        open(&mut command, &picture);
+        open_own(&mut command, &picture);
         let mut streams = vec![cut.source.picture.index];
         for sound in &sounds {
             command.args(["-itsoffset", &format!("{:.6}", sound.begins)]);
-            open(&mut command, &sound.list);
+            open_own(&mut command, &sound.list);
             streams.push(sound.stream);
         }
         let source = streams.len();
@@ -349,7 +342,7 @@ impl Saving<'_> {
         }
         self.expect(frames, output)?;
         for joint in &self.joints {
-            self.decode(&[], output, (joint - BESIDE_JOINT).max(0.0))?;
+            self.decode(output, (joint - BESIDE_JOINT).max(0.0))?;
         }
         Ok(())
     }
@@ -360,22 +353,20 @@ impl Saving<'_> {
             let from = (joint - BESIDE_JOINT).max(0.0);
             let (files, begins) = self.pictures.since(from);
             let list = self.list("joint", &files)?;
-            self.decode(&["-f", "concat"], &list, from - begins)?;
+            self.decode(&list, from - begins)?;
         }
         Ok(())
     }
 
-    /// Refuse the file at `path`, opened with `options`, unless it decodes around
-    /// the joint that comes soon after `from`.
-    fn decode(&self, options: &[&str], path: &Path, from: f64) -> Result<()> {
+    /// Refuse the file at `path`, or those it lists, unless it decodes around the
+    /// joint that comes soon after `from`.
+    fn decode(&self, path: &Path, from: f64) -> Result<()> {
         let mut command = ffmpeg()?;
         command
-            .args(options)
             .args(["-ss", &format!("{from:.6}")])
-            .args(["-t", &format!("{:.6}", 2.0 * BESIDE_JOINT)])
-            .args(LOCAL_INPUT_PROTOCOLS)
-            .arg("-i")
-            .arg(path)
+            .args(["-t", &format!("{:.6}", 2.0 * BESIDE_JOINT)]);
+        open_own(&mut command, path);
+        command
             .args(["-map", "0:v:0", "-f", "null"])
             .args(PROGRESS)
             .arg("-");

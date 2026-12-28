@@ -6,16 +6,18 @@
 
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
+use std::io::Write as _;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use big_media_convert::{
     Cancel, Converted, Converter, CutUse, Cuts, Effects, Encoder, Entry, Error, FfmpegOptions,
-    Format, Job, News, Originals, Output, Picture, PictureCodec, PictureEncoding, Quality, Sound,
-    Speed, Subtitles, VideoEntry, VideoFormat, VideoJob, VideoOutput,
+    Format, Job, News, Originals, Output, Picture, PictureCodec, PictureEncoding, Quality, Request,
+    Sound, Speed, Subtitles, TAKES_REQUEST, VideoEntry, VideoFormat, VideoJob, VideoOutput,
 };
 
 fn converter() -> Converter {
@@ -106,6 +108,82 @@ fn letting_go_stops_the_program() {
     });
     assert_eq!(outcomes, [Err(Error::Cancelled)]);
     assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 1);
+}
+
+/// The program at a job that takes minutes, and its first child.
+fn at_work(source: &Path) -> (Child, PathBuf) {
+    let mut long = job(&[source]);
+    long.effects.speed = 0.1;
+    long.output.format = Format::Opus;
+    let program = Command::new(env!("CARGO_BIN_EXE_big-media-converter"))
+        .arg(TAKES_REQUEST)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .spawn()
+        .unwrap();
+    let request = serde_json::to_string(&Request::Sound(Box::new(long))).unwrap();
+    let mut input = program.stdin.as_ref().unwrap();
+    writeln!(input, "{request}").unwrap();
+    let encoder = encoder_of(&program);
+    (program, encoder)
+}
+
+fn encoder_of(program: &Child) -> PathBuf {
+    let tasks = PathBuf::from(format!("/proc/{}/task", program.id()));
+    let encoder = || {
+        let mut tasks = std::fs::read_dir(&tasks).unwrap();
+        tasks.find_map(|task| {
+            let children = std::fs::read_to_string(task.ok()?.path().join("children")).ok()?;
+            let child = Path::new("/proc").join(children.split_whitespace().next()?);
+            let command = std::fs::read_to_string(child.join("cmdline")).ok()?;
+            command.contains(".opus").then_some(child)
+        })
+    };
+    let begun = Instant::now();
+    loop {
+        if let Some(encoder) = encoder() {
+            return encoder;
+        }
+        assert!(begun.elapsed() < Duration::from_secs(20), "nothing encodes");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+fn send(signal: &str, program: &Child) {
+    let sent = Command::new("kill")
+        .args(["-s", signal, &program.id().to_string()])
+        .status()
+        .unwrap();
+    assert!(sent.success());
+}
+
+#[test]
+fn ending_the_program_leaves_nothing() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("long.wav");
+    sound(&source, 60);
+    for signal in ["TERM", "INT", "HUP"] {
+        let (mut program, encoder) = at_work(&source);
+        send(signal, &program);
+        program.wait().unwrap();
+        assert!(!encoder.exists(), "{signal}");
+        assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 1);
+    }
+}
+
+#[test]
+fn a_killed_program_takes_its_children() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("long.wav");
+    sound(&source, 60);
+    let (mut program, encoder) = at_work(&source);
+    send("KILL", &program);
+    program.wait().unwrap();
+    let killed = Instant::now();
+    while encoder.exists() {
+        assert!(killed.elapsed() < Duration::from_secs(5), "{encoder:?}");
+        std::thread::sleep(Duration::from_millis(5));
+    }
 }
 
 #[test]

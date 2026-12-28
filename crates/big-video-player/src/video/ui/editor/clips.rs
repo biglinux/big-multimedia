@@ -47,6 +47,8 @@ pub(super) enum Start {
 #[derive(Debug, Default)]
 pub(super) struct Adding {
     clips: Vec<u64>,
+    /// A person gave them their order.
+    is_ordered: bool,
     waiting: usize,
     refused: Vec<(String, String)>,
 }
@@ -681,8 +683,9 @@ impl Editor {
         open.is_some_and(|open| open.upgrade().is_some())
     }
 
-    /// Read the files at `paths` to put them into the video.
-    pub(super) fn add(&mut self, paths: Vec<PathBuf>) {
+    /// Read the files at `paths` to put them into the video, in that order or
+    /// else in the one they were made.
+    pub(super) fn add(&mut self, paths: Vec<PathBuf>, is_ordered: bool) {
         if paths.is_empty() {
             return;
         }
@@ -698,6 +701,7 @@ impl Editor {
         // A new video has its pictures once it is open.
         self.files.ask(added, !is_first);
         let adding = self.adding.get_or_insert_default();
+        adding.is_ordered |= is_ordered;
         adding.waiting += ids.len();
         adding.clips.extend(ids);
         self.show_saved();
@@ -755,12 +759,17 @@ impl Editor {
             return;
         }
         let Adding {
-            mut clips, refused, ..
+            mut clips,
+            is_ordered,
+            refused,
+            ..
         } = self.adding.take().unwrap_or_default();
-        clips.sort_by_cached_key(|id| {
-            let name = self.film.expected(*id).map(Clip::name);
-            (self.files.order(*id), name)
-        });
+        if !is_ordered {
+            clips.sort_by_cached_key(|id| {
+                let name = self.film.expected(*id).map(Clip::name);
+                (self.files.order(*id), name)
+            });
+        }
         self.show_saved();
         if self.film.len() == 0 {
             self.begin_video(&clips);

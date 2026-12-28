@@ -6,15 +6,19 @@
 mod command_line;
 
 use std::ffi::OsStr;
-use std::io::{self, Write};
+use std::fs::File;
+use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU8, Ordering};
 
 use big_media_convert::{
     Answer, Cancel, News, Originals, Request, TAKES_REQUEST, convert_videos, estimate_videos, run,
 };
+use big_os_kit::signal_pipe;
 use gio::prelude::*;
+use rustix::process::Signal;
 use serde::Serialize;
 
 fn main() -> ExitCode {
@@ -72,6 +76,8 @@ fn answer() -> io::Result<()> {
         }
         leash.cancel();
     });
+    let signals = [Signal::INT, Signal::TERM, Signal::HUP];
+    cancel_on_signals(&signals, Arc::clone(&cancel))?;
     match request {
         Request::Sound(job) => {
             let remove = |path: &Path| remove(path, job.originals);
@@ -93,6 +99,22 @@ fn answer() -> io::Result<()> {
             &news(&cancel),
         ))),
     }
+}
+
+/// Ask for `cancel` when one of `signals` ends the program, which is then told
+/// the signal. 0 is none.
+fn cancel_on_signals(signals: &[Signal], cancel: Arc<Cancel>) -> io::Result<Arc<AtomicU8>> {
+    let mut signals = File::from(signal_pipe::install(signals)?);
+    let ended_by = Arc::new(AtomicU8::new(0));
+    let told = Arc::clone(&ended_by);
+    std::thread::spawn(move || {
+        let mut signal = [0];
+        while signals.read_exact(&mut signal).is_ok() {
+            told.store(signal[0], Ordering::Release);
+            cancel.cancel();
+        }
+    });
+    Ok(ended_by)
 }
 
 /// Says what a job tells, and stops the job once nobody hears it.

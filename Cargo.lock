@@ -434,7 +434,7 @@ dependencies = [
  "big-os-kit",
  "gettext-rs",
  "gio",
- "libc",
+ "rustix",
  "serde",
  "serde_json",
  "tempfile",
