@@ -6,7 +6,8 @@
 mod command_line;
 
 use std::ffi::OsStr;
-use std::io::{self, Write};
+use std::fs::File;
+use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -14,7 +15,9 @@ use std::sync::Arc;
 use big_media_convert::{
     Answer, Cancel, News, Originals, Request, TAKES_REQUEST, convert_videos, estimate_videos, run,
 };
+use big_os_kit::signal_pipe;
 use gio::prelude::*;
+use rustix::process::Signal;
 use serde::Serialize;
 
 fn main() -> ExitCode {
@@ -72,6 +75,7 @@ fn answer() -> io::Result<()> {
         }
         leash.cancel();
     });
+    cancel_on_signals(Arc::clone(&cancel))?;
     match request {
         Request::Sound(job) => {
             let remove = |path: &Path| remove(path, job.originals);
@@ -93,6 +97,21 @@ fn answer() -> io::Result<()> {
             &news(&cancel),
         ))),
     }
+}
+
+/// Ask for `cancel` when a person or the system ends the program.
+fn cancel_on_signals(cancel: Arc<Cancel>) -> io::Result<()> {
+    let mut signals = File::from(signal_pipe::install(&[
+        Signal::INT,
+        Signal::TERM,
+        Signal::HUP,
+    ])?);
+    std::thread::spawn(move || {
+        if signals.read_exact(&mut [0]).is_ok() {
+            cancel.cancel();
+        }
+    });
+    Ok(())
 }
 
 /// Says what a job tells, and stops the job once nobody hears it.

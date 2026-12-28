@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::io::{self, ErrorKind, Read, Write};
 use std::os::fd::{AsFd, BorrowedFd};
+use std::os::unix::process::CommandExt as _;
 use std::panic::resume_unwind;
 use std::path::Path;
 use std::process::{Child, ChildStderr, ChildStdin, Command, Stdio};
@@ -15,7 +16,11 @@ use std::time::{Duration, Instant};
 use big_media_data::i18n::i18n;
 use big_os_kit::subprocess::{desktop_only_variables, find_program};
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
-use rustix::process::{Pid, Signal, WaitId, WaitIdOptions, kill_process, waitid};
+use rustix::io::Errno;
+use rustix::process::{
+    Pid, Signal, WaitId, WaitIdOptions, getpid, getppid, kill_process,
+    set_parent_process_death_signal, waitid,
+};
 
 use crate::error::{Error, Result};
 use crate::news::Step;
@@ -252,6 +257,24 @@ fn end(child: Pid) {
     }
 }
 
+/// Have the kernel end the child of `command` when this program is killed, which
+/// leaves it no time to. The kernel goes by the thread that starts the child, so
+/// that one has to wait for it.
+fn die_with_this_thread(command: &mut Command) {
+    let parent = getpid();
+    let prepare = move || {
+        set_parent_process_death_signal(Some(Signal::KILL))?;
+        // Killed before that call, it sends no signal.
+        if getppid() != Some(parent) {
+            return Err(Errno::SRCH.into());
+        }
+        Ok(())
+    };
+    // SAFETY: between `fork` and `exec` it only makes two system calls and
+    // takes no lock or memory.
+    unsafe { command.pre_exec(prepare) };
+}
+
 /// The children of one [`run`], ended and reaped when it returns early.
 struct Children<'a> {
     cancel: &'a Cancel,
@@ -261,6 +284,7 @@ struct Children<'a> {
 
 impl Children<'_> {
     fn start(&mut self, mut command: Command) -> Result<()> {
+        die_with_this_thread(&mut command);
         // Under the lock, so a cancel either comes first or finds the child.
         let mut running = self.cancel.lock();
         if running.is_over() {
