@@ -366,12 +366,6 @@ KIT=../big-gtk-kit
 breakpoint allowance in `video.toml` covers the libadwaita defect only; never
 widen it to hide retained dialog controls.
 
-`scripts/leak-perf-dialogs.sh` measures memory growth across dialog open/close
-cycles, driving the player with the tools in `ATSPI_TOOLS_DIR`: the folder of
-`run_headless_wayland_atspi.sh` and `atspi_tool.py`. It records the player's PID before exec and checks `/proc/PID/exe`
-rather than finding the player by command line, and closes the actual surface
-before sampling. Its CSV columns are phase, time, Anonymous KiB and Pss KiB.
-
 `relation_probe` and `component_probe` in `big-media-widgets` are 5/25-cycle
 heaptrack workloads. Build them with
 `CARGO_PROFILE_RELEASE_DEBUG=true CARGO_PROFILE_RELEASE_STRIP=false` and run
