@@ -419,21 +419,28 @@ impl AudioShell {
     /// Record the pre-edit queue snapshot. Call before a user-initiated queue
     /// mutation (add / remove / reorder / sort / clear / dedupe).
     pub(super) fn snapshot_queue(&mut self) {
+        let (tracks, history) = self.tracks_and_history();
+        history.snapshot(tracks);
+    }
+
+    /// Record the queue as it was before an edit that may have changed nothing.
+    pub(super) fn snapshot_queue_change(&mut self, before: &[Track]) {
+        let (after, history) = self.tracks_and_history();
+        history.snapshot_change(before, after);
+    }
+
+    fn tracks_and_history(&mut self) -> (&[Track], &mut QueueHistory) {
         let history = if self.podcast_mode {
             &mut self.podcast_history
         } else {
             &mut self.music_history
         };
-        history.snapshot(self.queue.tracks());
+        (self.queue.tracks(), history)
     }
 
     /// The history of the queue that plays.
     pub(super) fn history(&mut self) -> &mut QueueHistory {
-        if self.podcast_mode {
-            &mut self.podcast_history
-        } else {
-            &mut self.music_history
-        }
+        self.tracks_and_history().1
     }
 
     pub(super) fn cancel_pending_opens(&mut self) {

@@ -133,8 +133,9 @@ impl AudioShell {
                 self.commit_queue();
             }
             PlaylistPanelOutput::RemoveDuplicates => {
-                self.snapshot_queue();
+                let before = self.queue.tracks().to_vec();
                 let removed = self.queue.remove_duplicates();
+                self.snapshot_queue_change(&before);
                 self.commit_queue();
                 // A list that does not change would read as a button that failed.
                 if removed == 0 {
@@ -157,7 +158,6 @@ impl AudioShell {
                 );
             }
             PlaylistPanelOutput::DeleteTracksFromStorage { tracks, permanent } => {
-                self.snapshot_queue();
                 Self::delete_tracks_from_storage(tracks, permanent, sender);
             }
             PlaylistPanelOutput::DropPaths { insert_pos, paths } => {
@@ -338,7 +338,9 @@ impl AudioShell {
         if deleted.is_empty() {
             return;
         }
+        let before = self.queue.tracks().to_vec();
         let (ids, removed) = remove_deleted_files(&mut self.queue, &deleted);
+        self.snapshot_queue_change(&before);
         self.keep_loaded_beside(removed);
         self.commit_queue();
         if ids.is_empty() {

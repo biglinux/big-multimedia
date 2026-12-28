@@ -73,6 +73,14 @@ impl QueueHistory {
         self.moving = false;
     }
 
+    /// Record `before`, unless the edit left it as it was: undoing it would
+    /// change nothing.
+    pub(crate) fn snapshot_change(&mut self, before: &[Track], after: &[Track]) {
+        if before != after {
+            self.snapshot(before);
+        }
+    }
+
     /// Record the list before a step of a move by the keyboard. A held key makes
     /// some thirty steps a second: those that continue one move are undone
     /// together, and do not push older edits out.
@@ -173,6 +181,17 @@ mod tests {
         h.snapshot_step(&[track(2)], true);
         assert_eq!(ids(&h.undo(&[track(3)])), Some(vec![2]));
         assert_eq!(ids(&h.undo(&[track(2)])), Some(vec![1]));
+    }
+
+    #[test]
+    fn an_edit_that_changes_nothing_is_not_undone() {
+        let (one, two) = ([track(1)], [track(1), track(2)]);
+        let mut h = QueueHistory::default();
+        h.snapshot_change(&one, &two);
+        assert_eq!(ids(&h.undo(&two)), Some(vec![1]));
+        h.snapshot_change(&one, &one);
+        assert!(h.undo(&one).is_none());
+        assert_eq!(ids(&h.redo(&one)), Some(vec![1, 2]));
     }
 
     #[test]
