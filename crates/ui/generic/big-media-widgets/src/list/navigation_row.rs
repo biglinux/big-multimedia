@@ -147,6 +147,8 @@ impl BigNavigationRow {
             &resolved.action_label,
             &["flat", "circular"],
         );
+        // The row does the same with the keyboard, in one stop.
+        action_button.set_focusable(false);
         let root_weak = root.downgrade();
         action_button.connect_clicked(move |_| {
             if let Some(root) = root_weak.upgrade() {

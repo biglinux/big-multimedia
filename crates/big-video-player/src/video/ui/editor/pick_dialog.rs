@@ -596,8 +596,10 @@ impl Place {
         content.append(&gtk::Image::from_icon_name(icon));
         content.append(&label);
         content.append(&count);
+        let row = gtk::ListBoxRow::builder().child(&content).build();
+        row.update_property(&[gtk::accessible::Property::Label(&name)]);
         Self {
-            row: gtk::ListBoxRow::builder().child(&content).build(),
+            row,
             name,
             folder,
             is_own: false,

@@ -222,7 +222,10 @@ impl Side {
             let input = input.clone();
             move || _ = input.send(message())
         };
-        let turn = adw::ActionRow::builder().title(i18n("Rotate")).build();
+        let turn = adw::ActionRow::builder()
+            .title(i18n("Rotate"))
+            .focusable(false)
+            .build();
         for (icon, name, act) in [
             (
                 "object-rotate-left-symbolic",
