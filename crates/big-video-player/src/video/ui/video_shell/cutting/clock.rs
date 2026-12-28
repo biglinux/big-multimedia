@@ -1,30 +1,13 @@
-//! The times beside the marks: tenths of a second for a mark, and a
-//! frame step for its buttons.
+//! Steps of a frame, how lengths read, and rows that run as time does.
 
 use adw::prelude::*;
 use big_gtk_kit::widget_tree::descendants;
-use big_media_components::text::ptext;
+use big_media_components::text::precise_time;
 use big_media_components::time::playback_time;
 
 /// mpv reports no frame rate until frames decode (paused right after a file
 /// loads); a step then moves by one frame of 25 fps video.
 const UNKNOWN_FPS: f64 = 25.0;
-
-/// `secs` as `M:SS.t` or `H:MM:SS.t`, rounded to the tenth, with the decimal
-/// separator of the interface language.
-pub(in crate::video::ui) fn clock_text(secs: f64) -> String {
-    let tenths = if secs.is_finite() {
-        (secs.max(0.0) * 10.0).round() as u64
-    } else {
-        0
-    };
-    let separator = ptext("decimal separator", ".");
-    format!(
-        "{}{separator}{}",
-        playback_time((tenths / 10) as f64),
-        tenths % 10
-    )
-}
 
 /// Time runs to the right in every language, so what stands along it, as the
 /// ends of a timeline and the steps back and ahead, is never mirrored.
@@ -32,6 +15,16 @@ pub(in crate::video::ui) fn keep_left_to_right(row: &impl IsA<gtk::Widget>) {
     let row = row.upcast_ref::<gtk::Widget>();
     for widget in descendants(row).chain([row.clone()]) {
         widget.set_direction(gtk::TextDirection::Ltr);
+    }
+}
+
+/// `seconds` of video in whole ones, those that a sum of parts misses by a hair
+/// included, or in hundredths where that would be none.
+pub(in crate::video::ui) fn length_text(seconds: f64) -> String {
+    if seconds > 0.0 && seconds < 1.0 {
+        precise_time(seconds)
+    } else {
+        playback_time(seconds + 0.05)
     }
 }
 
@@ -50,26 +43,11 @@ pub(in super::super) fn step_frames(time: f64, frames: i64, fps: f64, duration: 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use big_media_components::time::parse_playback_time;
 
     #[test]
-    fn clock_text_shows_tenths() {
-        assert_eq!(clock_text(11.0), "0:11.0");
-        assert_eq!(clock_text(16.04), "0:16.0");
-        assert_eq!(clock_text(59.96), "1:00.0");
-        assert_eq!(clock_text(3723.46), "1:02:03.5");
-        assert_eq!(clock_text(-1.0), "0:00.0");
-        assert_eq!(clock_text(f64::NAN), "0:00.0");
-    }
-
-    /// Oracle: every text [`clock_text`] writes reads back to its tenth.
-    #[test]
-    fn typed_time_reads_clock_text() {
-        for tenths in (0..400_000_u32).step_by(7) {
-            let secs = f64::from(tenths) / 10.0;
-            let parsed = parse_playback_time(&clock_text(secs)).unwrap();
-            assert!((parsed - secs).abs() < 1e-9, "{secs} -> {parsed}");
-        }
+    fn a_length_reads_as_it_is_felt() {
+        let texts = [0.0, 0.4, 7.97, 59.999, 90.0].map(length_text);
+        assert_eq!(texts, ["0:00", "0:00.40", "0:08", "1:00", "1:30"]);
     }
 
     #[test]

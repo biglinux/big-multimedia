@@ -23,7 +23,7 @@ struct Picture {
 
 /// How the pictures of a file are shown, which has them `size` large.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(in crate::video::ui) struct Changed {
+pub struct Changed {
     size: (u32, u32),
     crop: Option<Crop>,
     /// With whether it is mirrored.
@@ -37,6 +37,11 @@ impl Changed {
             crop: edits.crop,
             turn: (edits.turn, edits.is_mirrored),
         }
+    }
+
+    /// Whether they differ from the file's.
+    pub(in crate::video::ui) fn is_any(&self) -> bool {
+        self.crop.is_some() || self.turn != (Turn::None, false)
     }
 
     /// The width of what is shown over the height.

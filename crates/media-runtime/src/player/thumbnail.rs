@@ -1,5 +1,5 @@
 //! Thumbnail generators backed by ffmpeg, in raw RGB24: the seek-bar hover
-//! preview (240×135) and the filmstrip of the cutting screen (within 160×90).
+//! preview (within 240×240) and the filmstrip of the editor (within 160×90).
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -12,32 +12,25 @@ use log::debug;
 
 pub const THUMB_WIDTH: i32 = 240;
 pub const THUMB_HEIGHT: i32 = 135;
-const THUMB_STRIDE: usize = THUMB_WIDTH as usize * 3; // RGB24
-const STRIP_WIDTH: i32 = 160;
-const STRIP_HEIGHT: i32 = 90;
+/// The most of a preview, which may be shown turned to its side.
+const PREVIEW: (usize, usize) = (THUMB_WIDTH as usize, THUMB_WIDTH as usize);
+const STRIP: (usize, usize) = (160, 90);
 
 pub struct ThumbnailResult {
     request: ThumbnailRequest,
-    pub rgb_data: Arc<[u8]>,
+    pixels: Pixels,
 }
 
 impl ThumbnailResult {
-    /// The frame as a texture, in the pixel layout the generator decodes.
     #[must_use]
     pub fn into_texture(self) -> gtk::gdk::MemoryTexture {
-        gtk::gdk::MemoryTexture::new(
-            THUMB_WIDTH,
-            THUMB_HEIGHT,
-            gtk::gdk::MemoryFormat::R8g8b8,
-            &gtk::glib::Bytes::from_owned(self.rgb_data),
-            THUMB_STRIDE,
-        )
+        self.pixels.into_texture()
     }
 }
 
 /// One pending hover request; decoded pixels are shared by the cache and GTK.
 pub struct ThumbnailGenerator {
-    sender: async_channel::Sender<Option<ThumbnailRequest>>,
+    sender: async_channel::Sender<Option<(ThumbnailRequest, Arc<AtomicBool>)>>,
     state: Mutex<ThumbnailState>,
     cancelled: Arc<AtomicBool>,
 }
@@ -46,7 +39,9 @@ pub struct ThumbnailGenerator {
 struct ThumbnailRequest {
     generation: u64,
     file: String,
-    time_key: i64,
+    milliseconds: i64,
+    /// The frame there is wanted, once the key frame before it was given.
+    is_exact: bool,
 }
 
 impl ThumbnailRequest {
@@ -58,7 +53,16 @@ impl ThumbnailRequest {
 #[derive(Default)]
 struct ThumbnailState {
     generation: u64,
-    requested: Option<ThumbnailRequest>,
+    /// With what tells the worker that another one took its place.
+    requested: Option<(ThumbnailRequest, Arc<AtomicBool>)>,
+}
+
+impl ThumbnailState {
+    fn give_up(&mut self) {
+        if let Some((_, is_over)) = self.requested.take() {
+            is_over.store(true, Ordering::Relaxed);
+        }
+    }
 }
 
 impl ThumbnailGenerator {
@@ -68,7 +72,7 @@ impl ThumbnailGenerator {
     ///
     /// The worker thread cannot be started.
     pub fn new(result_sender: async_channel::Sender<ThumbnailResult>) -> Self {
-        let (req_tx, req_rx) = async_channel::bounded::<Option<ThumbnailRequest>>(1);
+        let (req_tx, req_rx) = async_channel::bounded(1);
         let cancelled = Arc::new(AtomicBool::new(false));
         let worker_cancelled = cancelled.clone();
         std::thread::Builder::new()
@@ -85,8 +89,9 @@ impl ThumbnailGenerator {
 
     /// Returns whether the preview must be cleared while a new position
     /// loads: only for another video, as a frame of this one stays useful
-    /// until the new one comes.
-    pub fn request(&self, file: &str, time: f64) -> bool {
+    /// until the new one comes. That is the key frame of its second or, with
+    /// `is_exact`, then the very frame, which takes decoding all since it.
+    pub fn request(&self, file: &str, time: f64, is_exact: bool) -> bool {
         if file.is_empty() || !time.is_finite() || time < 0.0 {
             return false;
         }
@@ -97,17 +102,22 @@ impl ThumbnailGenerator {
         let request = ThumbnailRequest {
             generation: state.generation,
             file: file.to_owned(),
-            time_key: time.floor() as i64,
+            milliseconds: if is_exact {
+                (time * 1000.0) as i64
+            } else {
+                time as i64 * 1000
+            },
+            is_exact,
         };
-        if state.requested.as_ref() == Some(&request) {
+        let requested = state.requested.as_ref().map(|(requested, _)| requested);
+        if requested == Some(&request) {
             return false;
         }
-        let other_media = !state
-            .requested
-            .as_ref()
-            .is_some_and(|requested| requested.same_media(&request));
-        state.requested = Some(request.clone());
-        let _ = self.sender.force_send(Some(request));
+        let other_media = !requested.is_some_and(|requested| requested.same_media(&request));
+        state.give_up();
+        let is_over = Arc::new(AtomicBool::new(false));
+        state.requested = Some((request.clone(), Arc::clone(&is_over)));
+        let _ = self.sender.force_send(Some((request, is_over)));
         other_media
     }
 
@@ -121,7 +131,7 @@ impl ThumbnailGenerator {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .requested
             .as_ref()
-            .is_some_and(|requested| requested.same_media(&result.request))
+            .is_some_and(|(requested, _)| requested.same_media(&result.request))
     }
 
     /// Invalidate even when the same path is reopened after editing the file.
@@ -131,71 +141,95 @@ impl ThumbnailGenerator {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         state.generation = state.generation.wrapping_add(1);
-        state.requested = None;
+        state.give_up();
         let _ = self.sender.force_send(None);
     }
 }
 
 impl Drop for ThumbnailGenerator {
     fn drop(&mut self) {
+        self.state
+            .get_mut()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .give_up();
         self.cancelled.store(true, Ordering::Relaxed);
         self.sender.close();
     }
 }
 
+/// The preview's last frames, oldest first, of one video as it was opened.
+#[derive(Default)]
+struct PreviewCache {
+    media: Option<(u64, String)>,
+    /// By their milliseconds, and whether they are the very frame there.
+    frames: VecDeque<((i64, bool), Pixels)>,
+}
+
+impl PreviewCache {
+    const MOST: usize = 8 * 1024 * 1024 / (PREVIEW.0 * PREVIEW.1 * 3);
+
+    /// The frame of `request` at `key`, decoded unless it is kept.
+    fn frame(
+        &mut self,
+        request: &ThumbnailRequest,
+        key: (i64, bool),
+        cancelled: &AtomicBool,
+    ) -> Option<Pixels> {
+        let media = (request.generation, request.file.clone());
+        if self.media.as_ref() != Some(&media) {
+            self.frames.clear();
+            self.media = Some(media);
+        }
+        let kept = self.frames.iter().position(|(kept, _)| *kept == key);
+        let kept = kept.and_then(|index| self.frames.remove(index));
+        let frame = if let Some((_, frame)) = kept {
+            frame
+        } else {
+            let spec = frame_spec(&request.file, key.0 as f64 / 1000.0, PREVIEW, key.1);
+            Pixels::read(decode_frame(&spec, cancelled)?, PREVIEW)?
+        };
+        if self.frames.len() >= Self::MOST {
+            self.frames.pop_front();
+        }
+        self.frames.push_back((key, frame.clone()));
+        Some(frame)
+    }
+}
+
 /// Serve requests until the generator is dropped. `None` drops the cache.
 fn run_worker(
-    requests: &async_channel::Receiver<Option<ThumbnailRequest>>,
+    requests: &async_channel::Receiver<Option<(ThumbnailRequest, Arc<AtomicBool>)>>,
     results: &async_channel::Sender<ThumbnailResult>,
     cancelled: &AtomicBool,
 ) {
-    const MAX_CACHE: usize = 8 * 1024 * 1024 / (THUMB_STRIDE * THUMB_HEIGHT as usize);
-    let mut cache: HashMap<i64, Arc<[u8]>> = HashMap::new();
-    let mut lru_order: VecDeque<i64> = VecDeque::new();
-    let mut cached_media = None;
-
+    /// How long the pointer rests before the very frame under it is decoded.
+    const REST: Duration = Duration::from_millis(80);
+    let mut cache = PreviewCache::default();
     while let Ok(request) = requests.recv_blocking() {
         if cancelled.load(Ordering::Relaxed) {
             break;
         }
-        let Some(request) = request else {
-            cache.clear();
-            lru_order.clear();
-            cached_media = None;
+        let Some((request, is_over)) = request else {
+            cache = PreviewCache::default();
             continue;
         };
-        let media = (request.generation, request.file.clone());
-        if cached_media.as_ref() != Some(&media) {
-            cache.clear();
-            lru_order.clear();
-            cached_media = Some(media);
-        }
-
-        let pixels = if let Some(pixels) = cache.get(&request.time_key) {
-            pixels.clone()
-        } else {
-            let Some(pixels) =
-                generate_thumbnail(&request.file, request.time_key as f64, cancelled)
-            else {
-                continue;
-            };
-            let pixels: Arc<[u8]> = pixels.into();
-            if cache.len() >= MAX_CACHE
-                && let Some(oldest) = lru_order.pop_front()
-            {
-                cache.remove(&oldest);
+        let second = request.milliseconds / 1000 * 1000;
+        let mut frame = cache.frame(&request, (second, false), cancelled);
+        for is_last in [!request.is_exact, true] {
+            if let Some(pixels) = frame.take() {
+                let request = request.clone();
+                if (results.force_send(ThumbnailResult { request, pixels })).is_err() {
+                    return;
+                }
             }
-            cache.insert(request.time_key, pixels.clone());
-            pixels
-        };
-        lru_order.retain(|key| *key != request.time_key);
-        lru_order.push_back(request.time_key);
-        let result = ThumbnailResult {
-            request,
-            rgb_data: pixels,
-        };
-        if results.force_send(result).is_err() {
-            break;
+            if is_last {
+                break;
+            }
+            std::thread::sleep(REST);
+            if is_over.load(Ordering::Relaxed) {
+                break;
+            }
+            frame = cache.frame(&request, (request.milliseconds, true), &is_over);
         }
     }
 }
@@ -206,21 +240,22 @@ pub struct StripFrame {
     pub time: f64,
     /// It is the frame at `time`, not the key frame before it.
     pub exact: bool,
-    pixels: StripPixels,
+    pixels: Pixels,
 }
 
-/// As large as the strip takes them with no change to their shape.
+/// A frame no larger than asked for, in its own shape.
 #[derive(Clone)]
-struct StripPixels {
+struct Pixels {
     width: usize,
     height: usize,
     rgb: Arc<[u8]>,
 }
 
-impl StripPixels {
+impl Pixels {
     /// Read what FFmpeg writes as a binary PPM: its size and depth, each ended
-    /// by white space, before the pixels.
-    fn read(mut ppm: Vec<u8>) -> Option<Self> {
+    /// by white space, before the pixels. `None` too for one over the size
+    /// `most`.
+    fn read(mut ppm: Vec<u8>, most: (usize, usize)) -> Option<Self> {
         let mut fields = ppm.splitn(5, u8::is_ascii_whitespace);
         if fields.next()? != b"P6" {
             return None;
@@ -229,8 +264,8 @@ impl StripPixels {
         let (width, height) = (number()?, number()?);
         let depth = number()?;
         let size = fields.next()?.len();
-        let fits = (1..=STRIP_WIDTH as usize).contains(&width)
-            && (1..=STRIP_HEIGHT as usize).contains(&height)
+        let fits = (1..=most.0).contains(&width)
+            && (1..=most.1).contains(&height)
             && size == width * height * 3;
         (fits && depth == 255).then(|| Self {
             width,
@@ -238,18 +273,22 @@ impl StripPixels {
             rgb: ppm.split_off(ppm.len() - size).into(),
         })
     }
+
+    fn into_texture(self) -> gtk::gdk::MemoryTexture {
+        gtk::gdk::MemoryTexture::new(
+            self.width as i32,
+            self.height as i32,
+            gtk::gdk::MemoryFormat::R8g8b8,
+            &gtk::glib::Bytes::from_owned(self.rgb),
+            self.width * 3,
+        )
+    }
 }
 
 impl StripFrame {
     #[must_use]
     pub fn into_texture(self) -> gtk::gdk::MemoryTexture {
-        gtk::gdk::MemoryTexture::new(
-            self.pixels.width as i32,
-            self.pixels.height as i32,
-            gtk::gdk::MemoryFormat::R8g8b8,
-            &gtk::glib::Bytes::from_owned(self.pixels.rgb),
-            self.pixels.width * 3,
-        )
+        self.pixels.into_texture()
     }
 }
 
@@ -319,8 +358,8 @@ fn run_strip_worker(
     cancelled: &AtomicBool,
 ) {
     // About 4 MB of frames: a few windows of the strip to scroll back to.
-    const MAX_CACHE: usize = 4 * 1024 * 1024 / (STRIP_WIDTH * STRIP_HEIGHT * 3) as usize;
-    let mut cache: HashMap<(String, u64, i64, bool), StripPixels> = HashMap::new();
+    const MAX_CACHE: usize = 4 * 1024 * 1024 / (STRIP.0 * STRIP.1 * 3);
+    let mut cache: HashMap<(String, u64, i64, bool), Pixels> = HashMap::new();
     let mut oldest_first: VecDeque<(String, u64, i64, bool)> = VecDeque::new();
     let mut pending = None;
     loop {
@@ -358,9 +397,9 @@ fn run_strip_worker(
             let pixels = if let Some(pixels) = cache.get(&key) {
                 pixels.clone()
             } else {
-                let spec = strip_frame_spec(file, time, exact);
-                let Some(pixels) = decode_frame(&spec, cancelled).and_then(StripPixels::read)
-                else {
+                let spec = frame_spec(file, time, STRIP, exact);
+                let ppm = decode_frame(&spec, cancelled);
+                let Some(pixels) = ppm.and_then(|ppm| Pixels::read(ppm, STRIP)) else {
                     continue;
                 };
                 if cache.len() >= MAX_CACHE
@@ -385,32 +424,11 @@ fn run_strip_worker(
     }
 }
 
-fn preview_frame_spec(file: &str, time: f64) -> BigSubprocessSpec {
-    let bars = format!(",pad={THUMB_WIDTH}:{THUMB_HEIGHT}:(ow-iw)/2:(oh-ih)/2:black");
-    let output = ["-f", "rawvideo", "-pix_fmt", "rgb24"];
-    frame_spec(
-        file,
-        time,
-        (THUMB_WIDTH, THUMB_HEIGHT),
-        &bars,
-        &output,
-        false,
-    )
-}
-
-fn strip_frame_spec(file: &str, time: f64, exact: bool) -> BigSubprocessSpec {
-    // Its depth would follow that of the video.
-    let output = ["-f", "image2pipe", "-c:v", "ppm", "-pix_fmt", "rgb24"];
-    frame_spec(file, time, (STRIP_WIDTH, STRIP_HEIGHT), "", &output, exact)
-}
-
-/// One frame of `file` at `time` within the size given, then through `filters`.
+/// One frame of `file` at `time` within the size given, for [`Pixels::read`].
 fn frame_spec(
     file: &str,
     time: f64,
-    (width, height): (i32, i32),
-    filters: &str,
-    output: &[&str],
+    (width, height): (usize, usize),
     exact: bool,
 ) -> BigSubprocessSpec {
     // The keyframe at or before `time`, decoded alone on one thread: quicker
@@ -438,20 +456,16 @@ fn frame_spec(
             "-sn",
             "-vf",
             &format!(
-                "scale={width}:{height}:force_original_aspect_ratio=decrease:reset_sar=1:flags=fast_bilinear{filters}"
+                "scale={width}:{height}:force_original_aspect_ratio=decrease:reset_sar=1:flags=fast_bilinear"
             ),
         ])
-        .args(output)
+        // Its depth would follow that of the video.
+        .args(["-f", "image2pipe", "-c:v", "ppm", "-pix_fmt", "rgb24"])
         .arg("-")
         .stdout(BigSubprocessOutputMode::Capture)
         .stderr(BigSubprocessOutputMode::Null)
         .timeout(Duration::from_secs(5))
         .build()
-}
-
-fn generate_thumbnail(file: &str, time: f64, cancelled: &AtomicBool) -> Option<Vec<u8>> {
-    let pixels = decode_frame(&preview_frame_spec(file, time), cancelled)?;
-    (pixels.len() == THUMB_STRIDE * THUMB_HEIGHT as usize).then_some(pixels)
 }
 
 fn decode_frame(spec: &BigSubprocessSpec, cancelled: &AtomicBool) -> Option<Vec<u8>> {
@@ -508,7 +522,10 @@ mod tests {
                 input_protocols("https://h")[1],
             ),
         ] {
-            let argv = preview_frame_spec(input, 1.0).try_resolved().unwrap().argv;
+            let argv = frame_spec(input, 1.0, PREVIEW, false)
+                .try_resolved()
+                .unwrap()
+                .argv;
             let input_at = argv.iter().position(|arg| arg == opened).unwrap();
             assert_eq!(
                 argv[input_at - 3..input_at],
@@ -576,8 +593,8 @@ mod tests {
     }
 
     #[test]
-    fn strip_pixels_match_their_size() {
-        let read = |ppm: &[u8]| StripPixels::read(ppm.to_vec()).map(|it| (it.width, it.rgb));
+    fn pixels_match_their_size() {
+        let read = |ppm: &[u8]| Pixels::read(ppm.to_vec(), STRIP).map(|it| (it.width, it.rgb));
         // A pixel may have the value of a line's end.
         let two = read(b"P6\n2 1\n255\n\n\x02\x03\x04 \n");
         assert_eq!(two, Some((2, Arc::from(*b"\n\x02\x03\x04 \n"))));
@@ -597,11 +614,9 @@ mod tests {
         }
     }
 
-    /// The key frame comes at once, the frame asked for after it.
-    #[test]
-    fn exact_strip_frame_follows_its_key_frame() {
-        let dir = tempfile::tempdir().expect("strip fixtures");
-        let clip = dir.path().join("red-then-blue.mkv");
+    /// Red for a second, then blue for one, with a key frame at the start only.
+    fn red_then_blue(dir: &std::path::Path) -> String {
+        let clip = dir.join("red-then-blue.mkv");
         let made = std::process::Command::new("ffmpeg")
             .args(["-loglevel", "error", "-f", "lavfi", "-i"])
             .arg("color=c=red:s=64x36:r=25:d=1[a];color=c=blue:s=64x36:r=25:d=1[b];[a][b]concat")
@@ -610,9 +625,36 @@ mod tests {
             .status()
             .expect("run ffmpeg");
         assert!(made.success(), "make a clip with one keyframe");
+        clip.to_str().unwrap().to_owned()
+    }
+
+    #[test]
+    fn exact_preview_follows_its_key_frame() {
+        let dir = tempfile::tempdir().expect("preview fixtures");
+        let clip = red_then_blue(dir.path());
+        let (tx, rx) = async_channel::bounded(4);
+        let generator = ThumbnailGenerator::new(tx);
+        let is_blue = || {
+            let pixels = receive(&rx).pixels;
+            assert_eq!((pixels.width, pixels.height), (240, 135), "no bars");
+            pixels.rgb[2] > 200
+        };
+        generator.request(&clip, 1.5, true);
+        assert_eq!([is_blue(), is_blue()], [false, true]);
+        generator.request(&clip, 1.7, false);
+        assert!(!is_blue(), "a key frame is enough");
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(rx.is_empty(), "nothing follows it");
+    }
+
+    /// The key frame comes at once, the frame asked for after it.
+    #[test]
+    fn exact_strip_frame_follows_its_key_frame() {
+        let dir = tempfile::tempdir().expect("strip fixtures");
+        let clip = red_then_blue(dir.path());
         let (tx, rx) = async_channel::bounded(4);
         let frames = StripFrames::new(tx);
-        frames.request_exact(clip.to_str().unwrap(), vec![1.5]);
+        frames.request_exact(&clip, vec![1.5]);
         let deadline = std::time::Instant::now() + Duration::from_secs(10);
         let mut seen = Vec::new();
         while seen.len() < 2 {
@@ -635,22 +677,20 @@ mod tests {
         std::fs::write(&blue, b"P6\n1 1\n255\n\x00\x00\xff").unwrap();
         let (tx, rx) = async_channel::bounded(4);
         let generator = ThumbnailGenerator::new(tx);
-        generator.request(red.to_str().unwrap(), 0.0);
+        generator.request(red.to_str().unwrap(), 0.0, false);
         let first = receive(&rx);
-        generator.request(blue.to_str().unwrap(), 0.0);
+        generator.request(blue.to_str().unwrap(), 0.0, false);
         assert!(
             !generator.is_current(&first),
             "reject a result from the previous file"
         );
         let second = receive(&rx);
-        let center =
-            (THUMB_HEIGHT as usize / 2 * THUMB_WIDTH as usize + THUMB_WIDTH as usize / 2) * 3;
         assert!(
-            first.rgb_data[center] > 200,
+            first.pixels.rgb[0] > 200,
             "red media must produce red pixels"
         );
         assert!(
-            second.rgb_data[center + 2] > 200,
+            second.pixels.rgb[2] > 200,
             "changing to blue media at the same timestamp must produce blue pixels"
         );
         assert!(generator.is_current(&second));
@@ -660,10 +700,10 @@ mod tests {
             "reject results after reopening media"
         );
         std::fs::write(&blue, b"P6\n1 1\n255\n\xff\x00\x00").unwrap();
-        generator.request(blue.to_str().unwrap(), 0.0);
+        generator.request(blue.to_str().unwrap(), 0.0, false);
         let edited = receive(&rx);
         assert!(
-            edited.rgb_data[center] > 200,
+            edited.pixels.rgb[0] > 200,
             "reopening an edited path must invalidate cached pixels"
         );
     }

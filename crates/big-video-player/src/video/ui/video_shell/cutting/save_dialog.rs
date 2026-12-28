@@ -41,6 +41,7 @@ const MOST_SHIFTS: usize = 5;
 #[derive(Clone)]
 pub(super) struct SaveRequest {
     pub(super) path: PathBuf,
+    /// The parts that stay; empty for the whole video, changed.
     pub(super) kept: Vec<Cut>,
     pub(super) mode: PartsMode,
     /// How many seconds it will have, and of what.
@@ -53,6 +54,12 @@ pub(super) struct SaveRequest {
     pub(super) changes: Vec<Change>,
     /// The names of those it cannot.
     pub(super) player_only: Vec<String>,
+}
+
+impl SaveRequest {
+    fn is_whole(&self) -> bool {
+        self.kept.is_empty()
+    }
 }
 
 /// What looking into the file found.
@@ -184,7 +191,7 @@ impl Form {
         let name = entry_row::build(
             adw::EntryRow::builder()
                 .title(i18n("Name"))
-                .text(offered_name(&request.path))
+                .text(offered_name(&request.path, request.is_whole()))
                 .activates_default(true),
         );
         big_gtk_kit::accessible::relate(
@@ -196,8 +203,9 @@ impl Form {
         names.add(&name);
         content.append(&names);
 
+        // The whole video is saved for its changes alone.
         let choice = adw::PreferencesGroup::builder()
-            .visible(!request.changes.is_empty())
+            .visible(!request.changes.is_empty() && !request.is_whole())
             .build();
         let unchanged = radio(
             &choice,
@@ -272,13 +280,13 @@ impl Form {
 
         let form = Rc::new(Self {
             chosen: RefCell::new(vec![true; request.changes.len()]),
+            is_changed: Cell::new(request.is_whole()),
             request,
             act: Rc::clone(act),
             exact: RefCell::default(),
             at_key_frames: RefCell::default(),
             folder: RefCell::default(),
             cancel: Arc::default(),
-            is_changed: Cell::new(false),
             pages,
             outcome: title,
             name,
@@ -410,7 +418,15 @@ impl Form {
 
     /// Read the file on a worker, for cuts at `ends`.
     fn look_into(self: &Rc<Self>, ends: Ends) {
-        let (path, kept) = (self.request.path.clone(), self.request.kept.clone());
+        let path = self.request.path.clone();
+        let kept = if self.request.is_whole() {
+            vec![Cut {
+                start: 0.0,
+                stop: self.request.seconds,
+            }]
+        } else {
+            self.request.kept.clone()
+        };
         let cancel = Arc::clone(&self.cancel);
         let form = Rc::downgrade(self);
         spawn_blocking_result(
@@ -446,10 +462,12 @@ impl Form {
 
     /// Show what the choices lead to.
     fn show(&self) {
+        let is_whole = self.request.is_whole();
         let refusal = file_name(&self.name.text()).err();
         let is_fit = refusal.is_none();
         show_refusal(&self.name, &i18n("Name"), refusal.as_deref());
-        self.changes.set_visible(self.is_changed.get());
+        self.changes
+            .set_visible(self.is_changed.get() && !self.request.changes.is_empty());
         let looked = self.looked();
         let looked = looked.as_ref().unwrap_or(&Looked::Asked);
         let by_converter = self.takes_changes() || matches!(looked, Looked::CannotCopy(_));
@@ -465,7 +483,7 @@ impl Form {
 
         self.names.set_visible(!by_converter);
         self.advanced
-            .set_visible(!by_converter && !matches!(looked, Looked::Failed(_)));
+            .set_visible(!by_converter && !is_whole && !matches!(looked, Looked::Failed(_)));
         self.key_frames
             .set_subtitle(&self.key_frame_words(self.at_key_frames.borrow().as_ref()));
         self.folder_note.set_label(&match &*self.folder.borrow() {
@@ -480,12 +498,18 @@ impl Form {
         } else {
             i18n("Save")
         });
-        let can_save = is_fit && matches!(looked, Looked::CanCopy(_));
+        // The whole video with nothing changed is the one there is.
+        let is_new = !is_whole || self.request.turn.is_some();
+        let can_save = is_fit && is_new && matches!(looked, Looked::CanCopy(_));
         self.save.set_sensitive(by_converter || can_save);
     }
 
     fn show_words(&self, looked: &Looked) {
-        let converter = i18n("Big Video Converter opens with the segments ready.");
+        let converter = if self.request.is_whole() {
+            i18n("Big Video Converter opens with the video ready.")
+        } else {
+            i18n("Big Video Converter opens with the segments ready.")
+        };
         let ((title, line), is_warning) = match looked {
             _ if self.takes_changes() => (
                 (
@@ -824,9 +848,19 @@ mod tests {
             changes: Vec::new(),
             ..request.clone()
         };
+        let whole = SaveRequest {
+            kept: Vec::new(),
+            ..nothing_to_choose.clone()
+        };
         let form = Form::new(&BigDialogPage::scrolled(), nothing_to_choose, &act);
         form.show();
         assert!(form.left_out.get_visible());
+
+        let form = Form::new(&BigDialogPage::scrolled(), whole, &act);
+        form.show();
+        assert_eq!(form.name.text(), "Beach (turned)");
+        assert!(!form.advanced.get_visible(), "there are no cuts to move");
+        assert_eq!(form.save.label().unwrap(), "Save");
 
         let form = Form::new(&BigDialogPage::scrolled(), request, &act);
         form.show();

@@ -14,14 +14,16 @@ use relm4::{ComponentController, ComponentSender};
 
 use super::super::VideoShell;
 use super::super::adjustments::{self, Adjustment};
+use super::super::edits::edits_of;
 use super::super::osd::controls_bar_height;
+use super::pictures::Changed;
 use super::save_dialog::{SaveDialog, SaveRequest};
 use super::saving::{Change, Saving, edits_for, left_out, takeable, turned};
 use super::tray::outcome_words;
 use super::{CutAction, ProgressSteps};
 use crate::i18n::i18n;
 use crate::settings::keys;
-use crate::video::ui::filters::shader_effects;
+use crate::video::ui::filters::{ShaderEffects, shader_effects};
 use crate::video::ui::video_controls_bar::{VideoControlsBarInput, VideoControlsBarOutput};
 
 impl VideoShell {
@@ -246,21 +248,48 @@ impl VideoShell {
 
     fn cut_save_request(&self) -> Option<SaveRequest> {
         let marks = &self.cut.marking.marks;
-        let (outcome, path) = (marks.outcome()?, self.current_local_input()?);
+        let (new_video, path) = (self.cut.new_video()?, self.current_local_input()?);
         let shown = self.player_changes();
-        let effects = self.mpv.borrow().as_ref().map_or((None, None), |mpv| {
-            shader_effects(mpv, &self.settings.get_string(keys::RENDER_PROFILE))
-        });
         Some(SaveRequest {
             path,
             kept: marks.edits().cuts,
             mode: marks.mode(),
-            seconds: outcome.seconds(),
+            seconds: new_video.seconds(),
             words: outcome_words(marks.mode(), marks.parts().list().len()),
             player_only: left_out(&shown, self.player_only_sound()),
             turn: turned(&shown),
-            changes: takeable(shown, effects),
+            changes: takeable(shown, self.shown_effects()),
         })
+    }
+
+    /// The effects mpv runs on the GPU that a new video takes.
+    fn shown_effects(&self) -> ShaderEffects {
+        self.mpv.borrow().as_ref().map_or((None, None), |mpv| {
+            shader_effects(mpv, &self.settings.get_string(keys::RENDER_PROFILE))
+        })
+    }
+
+    /// The player changes the video differently: offer to save that, and have
+    /// the small pictures follow.
+    pub(in crate::video::ui::video_shell) fn show_new_look(&mut self) {
+        let shown = &self.adjustments;
+        let (width, height, file_turn) = self.source_frame();
+        let edits = edits_of(shown, (None, None), false, (width, height, file_turn));
+        let is_lying = file_turn.rem_euclid(180) != 0;
+        let (across, down) = if is_lying {
+            (height, width)
+        } else {
+            (width, height)
+        };
+        let pixels = |count| u32::try_from(count).unwrap_or_default();
+        let changed = Changed::by(&edits, (pixels(across), pixels(down)));
+        let changed = Some(changed).filter(Changed::is_any);
+        self.controls
+            .emit(VideoControlsBarInput::SetChanged(changed));
+        self.cut.marking.tray.show_changed(changed);
+        self.cut.changes_video =
+            turned(shown).is_some() || !takeable(shown.clone(), self.shown_effects()).is_empty();
+        self.cut.show_header();
     }
 
     fn close_save_dialog(&mut self) {

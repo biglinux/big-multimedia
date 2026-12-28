@@ -27,7 +27,7 @@ pub(in crate::video::ui) mod time_entry;
 pub(in crate::video::ui) mod tray;
 
 use marking::Marking;
-use marks::Marks;
+use marks::{Marks, Outcome};
 use parts::PartsMode;
 use save_dialog::{SaveDialog, SaveRequest};
 use saving::{Change, Saving};
@@ -114,6 +114,8 @@ pub(super) struct CutMode {
     pub(super) active: Rc<Cell<bool>>,
     act: Rc<dyn Fn(CutAction)>,
     pub(super) marking: Marking,
+    /// The player changes something a new video takes, cut or not.
+    changes_video: bool,
     header: Option<header::CutHeader>,
     /// The file the marks belong to.
     file: Option<String>,
@@ -134,6 +136,7 @@ impl CutMode {
         Self {
             active: Rc::default(),
             marking: Marking::new(&act),
+            changes_video: false,
             header: None,
             file: None,
             other_files: HashMap::new(),
@@ -226,10 +229,18 @@ impl CutMode {
         self.show_header();
     }
 
+    /// What a new video has: what the marks leave or, unmarked, all of one the
+    /// player changes.
+    fn new_video(&self) -> Option<Outcome> {
+        let marks = &self.marking.marks;
+        let whole = || marks.left().filter(|_| self.changes_video);
+        marks.outcome().or_else(whole)
+    }
+
     fn show_header(&self) {
         if let Some(header) = &self.header {
-            let can_save = self.marking.marks.parts().pending().is_none()
-                && self.marking.marks.outcome().is_some();
+            let can_save =
+                self.marking.marks.parts().pending().is_none() && self.new_video().is_some();
             header.show(can_save, self.saving.as_ref());
         }
     }
@@ -279,6 +290,13 @@ mod tests {
         assert_eq!(cut.marking.marks.parts().ranges(), [(5.0, 10.0)]);
         assert_eq!(cut.marking.marks.mode(), PartsMode::Remove);
         assert!(cut.marking.marks.can_undo(), "its steps come back too");
+
+        cut.marking.marks.clear();
+        assert_eq!(cut.new_video(), None, "it is the video there is");
+        cut.changes_video = true;
+        let whole = cut.new_video().unwrap();
+        assert_eq!(whole.seconds(), 60.0);
+        cut.marking.marks.undo();
 
         cut.follow_rename("/a.mkv", "/c.mkv");
         show(&mut cut, Some("/c.mkv"));

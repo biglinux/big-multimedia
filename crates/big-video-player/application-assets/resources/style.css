@@ -241,6 +241,8 @@ timeline:focus-visible {
   box-shadow: none;
 }
 .seek-preview-thumb {
+  /* Beside a picture of another shape, as around the video itself. */
+  background: black;
   border-radius: 4px;
 }
 .seek-preview-time {

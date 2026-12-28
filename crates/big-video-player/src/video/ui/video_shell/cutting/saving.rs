@@ -240,10 +240,16 @@ pub(super) fn shifts(kept: &[Cut], real: &[Cut], mode: PartsMode) -> Vec<String>
     moved.collect()
 }
 
-/// The name offered for what is cut from the video at `path`.
-pub(super) fn offered_name(path: &Path) -> String {
+/// The name offered for what is cut from the video at `path`, or for all of it
+/// turned.
+pub(super) fn offered_name(path: &Path, is_whole: bool) -> String {
     let name = path.file_stem().unwrap_or_default().to_string_lossy();
-    i18n("{name} (cut)").replace("{name}", &name)
+    let offered = if is_whole {
+        i18n("{name} (turned)")
+    } else {
+        i18n("{name} (cut)")
+    };
+    offered.replace("{name}", &name)
 }
 
 /// Longest name taken, in bytes: a file system's 255 less an extension and the
@@ -321,7 +327,9 @@ mod tests {
         }
         assert_eq!(file_name(&"a".repeat(240)).map(str::len), Ok(240));
         assert!(file_name(&"a".repeat(241)).is_err());
-        assert_eq!(offered_name(Path::new("/v/Beach.2.mp4")), "Beach.2 (cut)");
+        let beach = Path::new("/v/Beach.2.mp4");
+        assert_eq!(offered_name(beach, false), "Beach.2 (cut)");
+        assert_eq!(offered_name(beach, true), "Beach.2 (turned)");
     }
 
     #[test]

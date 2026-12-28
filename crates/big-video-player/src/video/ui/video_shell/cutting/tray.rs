@@ -11,11 +11,12 @@ use big_gtk_kit::focus::holds_focus;
 use big_gtk_kit::tooltip;
 use big_media_components::key_answer::KeyAnswer;
 use big_media_components::playback::set_play_pause;
+use big_media_components::text::precise_time;
 use big_media_components::time::playback_time;
 
 use super::super::menus::keep_focus_off_clicks;
 use super::CutAction;
-use super::clock::{clock_text, keep_left_to_right};
+use super::clock::{keep_left_to_right, length_text};
 use super::graph::Graph;
 use super::marks::{Marks, Outcome};
 use super::parts::{PartsMode, as_cut};
@@ -60,8 +61,8 @@ pub(in crate::video::ui) struct Tray {
     is_one_of_several: Cell<bool>,
     /// Set while the tray shows the shell's state, so nothing is asked again.
     is_syncing: Rc<Cell<bool>>,
-    /// The time last written, in tenths.
-    shown_tenths: Cell<i64>,
+    /// The time last written, in hundredths.
+    shown_hundredths: Cell<i64>,
     key_answer: KeyAnswer,
 }
 
@@ -147,7 +148,7 @@ impl Tray {
             narrow,
             is_one_of_several: Cell::new(false),
             is_syncing,
-            shown_tenths: Cell::new(-1),
+            shown_hundredths: Cell::new(-1),
             key_answer: KeyAnswer::default(),
         }
     }
@@ -222,7 +223,7 @@ impl Tray {
         }
         self.graph.show(marks);
         self.is_syncing.set(false);
-        self.shown_tenths.set(-1);
+        self.shown_hundredths.set(-1);
         self.set_position(
             position,
             outcome.as_ref().filter(|_| doing == Doing::Watching),
@@ -232,11 +233,11 @@ impl Tray {
     /// Follow playback, `watched` while the new video is shown.
     pub(super) fn set_position(&self, position: f64, watched: Option<&Outcome>) {
         self.graph.set_position(position);
-        let tenths = (position * 10.0).round() as i64;
-        if self.shown_tenths.replace(tenths) == tenths {
+        let hundredths = (position * 100.0).round() as i64;
+        if self.shown_hundredths.replace(hundredths) == hundredths {
             return;
         }
-        self.marking.time.set_label(&clock_text(position));
+        self.marking.time.set_label(&precise_time(position));
         if let Some(outcome) = watched {
             self.watching.show(outcome, position);
         }
@@ -337,7 +338,7 @@ fn words(marks: &Marks, outcome: Option<&Outcome>, is_one_of_several: bool) -> (
     let parts = marks.parts();
     if let Some(start) = parts.pending() {
         return (
-            i18n("Marking from {time}").replace("{time}", &clock_text(start)),
+            i18n("Marking from {time}").replace("{time}", &precise_time(start)),
             if marks.is_too_short() {
                 i18n("Too short for a segment: go further ahead, then use Up to Here")
             } else {
@@ -361,7 +362,7 @@ fn words(marks: &Marks, outcome: Option<&Outcome>, is_one_of_several: bool) -> (
     };
     let title = if is_one_of_several {
         i18n("{length} of this video will stay")
-            .replace("{length}", &outcome_length(outcome.seconds()))
+            .replace("{length}", &length_text(outcome.seconds()))
     } else {
         outcome_title(outcome.seconds())
     };
@@ -370,27 +371,13 @@ fn words(marks: &Marks, outcome: Option<&Outcome>, is_one_of_several: bool) -> (
 
 /// Tells that the new video will have these many `seconds`.
 pub(super) fn outcome_title(seconds: f64) -> String {
-    i18n("The new video will have {length}").replace("{length}", &outcome_length(seconds))
+    i18n("The new video will have {length}").replace("{length}", &length_text(seconds))
 }
 
-/// `seconds` as every other length on screen reads, or in tenths where that
-/// would be none.
-fn outcome_length(seconds: f64) -> String {
-    if seconds < 1.0 {
-        clock_text(seconds)
-    } else {
-        shown_length(seconds)
-    }
-}
-
-/// Whole seconds, those that a sum of parts misses by a hair included.
-fn shown_length(seconds: f64) -> String {
-    playback_time(seconds + 0.05)
-}
-
-/// What the new video is made of, with `count` parts marked.
+/// What the new video is made of, with `count` parts marked, or none.
 pub(super) fn outcome_words(mode: PartsMode, count: usize) -> String {
     let text = match (mode, count) {
+        (_, 0) => i18n("The whole video"),
         (PartsMode::Keep, 1) => i18n("Only the marked segment"),
         (PartsMode::Keep, _) => ni18n(
             "Only the {count} segment, one after the other",
@@ -412,7 +399,7 @@ impl WatchingRow {
         self.title.set_label(
             &i18n("{time} of {length}")
                 .replace("{time}", &playback_time(outcome.elapsed(position)))
-                .replace("{length}", &shown_length(outcome.seconds())),
+                .replace("{length}", &length_text(outcome.seconds())),
         );
         let coming = outcome.next_joint(position);
         self.subtitle.set_visible(outcome.joints() > 0);
@@ -791,7 +778,7 @@ mod tests {
         let told = |marks: &Marks| tray.marking.show(marks, marks.outcome().as_ref(), false);
         told(&marks);
         marks.begin(10.0);
-        assert_eq!(told(&marks).as_deref(), Some("Marking from 0:10.0"));
+        assert_eq!(told(&marks).as_deref(), Some("Marking from 0:10.00"));
         assert_eq!(told(&marks), None);
         marks.finish(20.0);
         assert_eq!(

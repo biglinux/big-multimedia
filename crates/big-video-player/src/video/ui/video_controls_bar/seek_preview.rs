@@ -9,43 +9,55 @@ use gtk::{gdk, glib};
 /// is. It never takes the pointer or the keyboard.
 pub(in crate::video::ui) struct SeekPreview {
     popover: gtk::Popover,
+    /// As large for every video, however its picture is shaped.
+    frame: gtk::Overlay,
     thumb: gtk::Picture,
     label: gtk::Label,
     /// Runs FFmpeg on a worker thread, which ends with it.
     pictures: Rc<ThumbnailGenerator>,
+    /// The very frame is shown once the pointer rests.
+    is_exact: bool,
     changed: Rc<Cell<Option<Changed>>>,
 }
 
 impl SeekPreview {
-    /// Over `anchor`, hidden. [`Self::detach`] it before `anchor` goes.
-    pub(in crate::video::ui) fn new(anchor: &gtk::Widget) -> Self {
+    /// Over `anchor`, hidden. Its picture is the key frame before the time or,
+    /// with `is_exact`, soon the very one. [`Self::detach`] it before `anchor`
+    /// goes.
+    pub(in crate::video::ui) fn new(anchor: &gtk::Widget, is_exact: bool) -> Self {
         let popover = gtk::Popover::builder()
             .autohide(false)
             .position(gtk::PositionType::Top)
             .css_classes(["seek-preview"])
             .build();
         popover.set_parent(anchor);
-        let thumb = gtk::Picture::builder()
+        let thumb = gtk::Picture::new();
+        let frame = gtk::Overlay::builder()
             .width_request(THUMB_WIDTH)
             .height_request(THUMB_HEIGHT)
+            .halign(gtk::Align::Center)
+            .overflow(gtk::Overflow::Hidden)
             .css_classes(["seek-preview-thumb"])
             .build();
+        frame.add_overlay(&thumb);
         thumb.update_property(&[gtk::accessible::Property::Label(&i18n("Seek preview"))]);
         let label = gtk::Label::builder()
             .css_classes(["seek-preview-time"])
             .justify(gtk::Justification::Center)
             .build();
         let content = gtk::Box::new(gtk::Orientation::Vertical, 4);
-        content.append(&thumb);
+        content.append(&frame);
         content.append(&label);
         popover.set_child(Some(&content));
 
         let (sender, results) = async_channel::bounded::<ThumbnailResult>(1);
         let preview = Self {
             popover,
+            frame,
             thumb,
             label,
             pictures: Rc::new(ThumbnailGenerator::new(sender)),
+            is_exact,
             changed: Rc::default(),
         };
         preview.take(results);
@@ -79,9 +91,9 @@ impl SeekPreview {
     pub(in crate::video::ui) fn show_at(&self, x: f64, file: Option<&str>, time: f64, text: &str) {
         self.label.set_label(text);
         self.label.set_visible(!text.is_empty());
-        self.thumb.set_visible(file.is_some());
+        self.frame.set_visible(file.is_some());
         if let Some(file) = file
-            && self.pictures.request(file, time)
+            && self.pictures.request(file, time, self.is_exact)
         {
             self.thumb.set_paintable(gdk::Paintable::NONE);
         }

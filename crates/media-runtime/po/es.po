@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:07-0300\n"
+"POT-Creation-Date: 2026-12-28 18:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3330,6 +3330,7 @@ msgstr "{count} fps"
 
 #: crates/big-video-converter/src/names.rs
 #: crates/big-video-converter/src/pages/picture.rs
+#: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -8826,12 +8827,6 @@ msgstr "Abrir disco…"
 msgid "TV Channels (IPTV)…"
 msgstr "Canales de TV (IPTV)…"
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/clock.rs
-#: crates/ui/media/big-media-components/src/text.rs
-msgctxt "decimal separator"
-msgid "."
-msgstr ","
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
@@ -8869,6 +8864,10 @@ msgstr "En la carpeta {folder}. El original no cambia."
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Continue in Big Video Converter"
 msgstr "Continuar en Big Video Converter"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "Big Video Converter opens with the video ready."
+msgstr "Big Video Converter se abre con el vídeo ya preparado."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the segments ready."
@@ -9022,6 +9021,11 @@ msgstr "termina {seconds} s después"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
+msgid "{name} (turned)"
+msgstr "{name} (girado)"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+#, rust-format
 msgid "{name} (cut)"
 msgstr "{name} (cortado)"
 
@@ -9100,6 +9104,10 @@ msgstr "Quedarán {length} de este vídeo"
 #, rust-format
 msgid "The new video will have {length}"
 msgstr "El vídeo nuevo durará {length}"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "The whole video"
+msgstr "Todo el vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked segment"
@@ -11173,6 +11181,11 @@ msgstr "{percent} %"
 msgid "No sound"
 msgstr "Sin sonido"
 
+#: crates/ui/media/big-media-components/src/text.rs
+msgctxt "decimal separator"
+msgid "."
+msgstr ","
+
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Follow System"
@@ -12157,9 +12170,6 @@ msgstr ""
 #~ msgid "End of segment {number}"
 #~ msgstr "Fin del segmento {number}"
 
-#~ msgid "The whole video"
-#~ msgstr "Todo el vídeo"
-
 #~ msgid "Drag the enlarged pictures until the cut falls on the colored line"
 #~ msgstr ""
 #~ "Arrastra las imágenes ampliadas hasta que el corte caiga en la línea de "
@@ -12335,9 +12345,6 @@ msgstr ""
 
 #~ msgid "Continue in Video Converter"
 #~ msgstr "Continuar en el conversor de vídeo"
-
-#~ msgid "Big Video Converter opens with the parts ready."
-#~ msgstr "Big Video Converter se abre con las partes listas."
 
 #~ msgid "The video has to be made again with your changes"
 #~ msgstr "Hay que rehacer el vídeo con tus cambios"

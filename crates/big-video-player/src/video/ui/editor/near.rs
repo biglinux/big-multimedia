@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip::icon_button;
-use big_media_components::text::times_text;
+use big_media_components::text::{precise_time, times_text};
 use big_media_widgets::time::playback_time;
 use big_media_widgets::time::view::{place_of_zoom, zoom_at};
 
@@ -14,7 +14,7 @@ use super::laid::all_laid;
 use super::timeline::{ClipSpan, LaidSpan, Timeline, VideoSpan};
 use super::{Editor, Input};
 use crate::i18n::i18n;
-use crate::video::ui::video_shell::cutting::clock::{clock_text, keep_left_to_right};
+use crate::video::ui::video_shell::cutting::clock::keep_left_to_right;
 use crate::video::ui::video_shell::cutting::pictures::Changed;
 
 /// Under so many seconds in sight, whole seconds do not tell its ends apart
@@ -49,7 +49,7 @@ impl Near {
             move |view, most| {
                 let told = |second| {
                     if view.shown() < FINE_UNDER {
-                        clock_text(second)
+                        precise_time(second)
                     } else {
                         playback_time(second)
                     }

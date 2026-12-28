@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:07-0300\n"
+"POT-Creation-Date: 2026-12-28 18:34-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3154,6 +3154,7 @@ msgstr ""
 
 #: crates/big-video-converter/src/names.rs
 #: crates/big-video-converter/src/pages/picture.rs
+#: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -8424,12 +8425,6 @@ msgstr ""
 msgid "TV Channels (IPTV)…"
 msgstr ""
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/clock.rs
-#: crates/ui/media/big-media-components/src/text.rs
-msgctxt "decimal separator"
-msgid "."
-msgstr ""
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
@@ -8466,6 +8461,10 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Continue in Big Video Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "Big Video Converter opens with the video ready."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -8618,6 +8617,11 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
+msgid "{name} (turned)"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+#, rust-format
 msgid "{name} (cut)"
 msgstr ""
 
@@ -8695,6 +8699,10 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "The new video will have {length}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "The whole video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -10583,6 +10591,11 @@ msgstr ""
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/text.rs
+msgctxt "decimal separator"
+msgid "."
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs

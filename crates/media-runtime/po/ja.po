@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:07-0300\n"
+"POT-Creation-Date: 2026-12-28 18:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3262,6 +3262,7 @@ msgstr "{count} fps"
 
 #: crates/big-video-converter/src/names.rs
 #: crates/big-video-converter/src/pages/picture.rs
+#: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -8700,12 +8701,6 @@ msgstr "ディスクを開く…"
 msgid "TV Channels (IPTV)…"
 msgstr "TV チャンネル (IPTV)…"
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/clock.rs
-#: crates/ui/media/big-media-components/src/text.rs
-msgctxt "decimal separator"
-msgid "."
-msgstr "."
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
@@ -8743,6 +8738,10 @@ msgstr "保存先は {folder} フォルダーです。元のビデオは変わ�
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Continue in Big Video Converter"
 msgstr "Big Video Converter で続ける"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "Big Video Converter opens with the video ready."
+msgstr "ビデオが設定された状態で Big Video Converter が開きます。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the segments ready."
@@ -8897,6 +8896,11 @@ msgstr "{seconds} 秒遅く終わります"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
+msgid "{name} (turned)"
+msgstr "{name}（回転版）"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+#, rust-format
 msgid "{name} (cut)"
 msgstr "{name}（カット版）"
 
@@ -8976,6 +8980,10 @@ msgstr "このビデオの {length} が残ります"
 #, rust-format
 msgid "The new video will have {length}"
 msgstr "新しいビデオの長さは {length} です"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "The whole video"
+msgstr "ビデオ全体"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked segment"
@@ -11021,6 +11029,11 @@ msgstr "{percent}%"
 msgid "No sound"
 msgstr "音なし"
 
+#: crates/ui/media/big-media-components/src/text.rs
+msgctxt "decimal separator"
+msgid "."
+msgstr "."
+
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Follow System"
@@ -12010,9 +12023,6 @@ msgstr ""
 #~ msgid "End of segment {number}"
 #~ msgstr "区間 {number} の終了"
 
-#~ msgid "The whole video"
-#~ msgstr "ビデオ全体"
-
 #~ msgid "Drag the enlarged pictures until the cut falls on the colored line"
 #~ msgstr ""
 #~ "カット位置が色付きの線に合うまで、拡大された画像をドラッグしてください"
@@ -12181,9 +12191,6 @@ msgstr ""
 
 #~ msgid "Continue in Video Converter"
 #~ msgstr "Video Converter で続ける"
-
-#~ msgid "Big Video Converter opens with the parts ready."
-#~ msgstr "選んだ部分が準備された状態で Big Video Converter が開きます。"
 
 #~ msgid "The video has to be made again with your changes"
 #~ msgstr "変更を反映するには、ビデオを作り直す必要があります"

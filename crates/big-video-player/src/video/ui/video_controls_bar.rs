@@ -27,6 +27,7 @@ use big_media_components::seek_bar;
 use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata};
 use crate::settings::Settings;
+use crate::video::ui::video_shell::cutting::pictures::Changed;
 pub(crate) mod named_buttons;
 pub(in crate::video::ui) mod seek_preview;
 mod signals;
@@ -89,6 +90,8 @@ pub enum VideoControlsBarInput {
     SetCurrentFile(Option<String>),
     /// The cutting screen on or off: its content, or the seek row and buttons.
     SetCutting(bool),
+    /// How the player shows the video, for the picture over the seek bar.
+    SetChanged(Option<Changed>),
     /// Give the keyboard focus to the Cut button, where leaving the cutting
     /// screen returns a focus it hid.
     FocusCutButton,
@@ -274,7 +277,7 @@ impl Component for VideoControlsBar {
         root.append(&seek_row);
 
         // Hover preview: thumbnail frame, time and chapter at the cursor.
-        let preview = Rc::new(SeekPreview::new(seek_bar.upcast_ref()));
+        let preview = Rc::new(SeekPreview::new(seek_bar.upcast_ref(), false));
         wire_seek_hover(
             seek_bar.upcast_ref(),
             &preview,
@@ -456,6 +459,7 @@ impl Component for VideoControlsBar {
                 self.chapters.replace(chapters);
                 self.render_chapter_marks();
             }
+            VideoControlsBarInput::SetChanged(changed) => self.preview.show_changed(changed),
             VideoControlsBarInput::SetCurrentFile(path) => {
                 self.preview.forget();
                 self.current_file.replace(path);

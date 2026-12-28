@@ -3,15 +3,15 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use big_media_components::text::precise_time;
 use big_media_components::time::parse_playback_time;
 use gtk::prelude::*;
 
 use super::super::keyboard::undo_from_entry;
 use super::CutAction;
-use super::clock::clock_text;
 
-/// Room for "0:00:00.0", so the time does not move its row.
-pub(super) const TIME_CHARS: i32 = 9;
+/// Room for "0:00:00.00", so the time does not move its row.
+pub(super) const TIME_CHARS: i32 = 10;
 
 /// Enter, or leaving the field, takes the time typed; a text that is no time
 /// stays marked for the person to correct.
@@ -64,7 +64,7 @@ impl TimeEntry {
     }
 
     pub(in crate::video::ui) fn show(&self, time: f64) {
-        let text = clock_text(time);
+        let text = precise_time(time);
         if self.entry.text() != text {
             self.entry.set_text(&text);
         }

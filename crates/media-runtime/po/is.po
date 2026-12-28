@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:07-0300\n"
+"POT-Creation-Date: 2026-12-28 18:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3299,6 +3299,7 @@ msgstr "{count} fps"
 
 #: crates/big-video-converter/src/names.rs
 #: crates/big-video-converter/src/pages/picture.rs
+#: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -8771,12 +8772,6 @@ msgstr "Opna disk…"
 msgid "TV Channels (IPTV)…"
 msgstr "Sjónvarpsrásir (IPTV)…"
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/clock.rs
-#: crates/ui/media/big-media-components/src/text.rs
-msgctxt "decimal separator"
-msgid "."
-msgstr ","
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
@@ -8814,6 +8809,10 @@ msgstr "Í möppunni {folder}. Upprunalega skráin breytist ekki."
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Continue in Big Video Converter"
 msgstr "Halda áfram í Big Video Converter"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "Big Video Converter opens with the video ready."
+msgstr "Big Video Converter opnast með myndskeiðið tilbúið."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the segments ready."
@@ -8974,6 +8973,11 @@ msgstr "endar {seconds} s síðar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
+msgid "{name} (turned)"
+msgstr "{name} (snúið)"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+#, rust-format
 msgid "{name} (cut)"
 msgstr "{name} (klippt)"
 
@@ -9052,6 +9056,10 @@ msgstr "{length} af þessu myndskeiði verða eftir"
 #, rust-format
 msgid "The new video will have {length}"
 msgstr "Nýja myndskeiðið verður {length}"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "The whole video"
+msgstr "Allt myndskeiðið"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked segment"
@@ -11103,6 +11111,11 @@ msgstr "{percent}%"
 msgid "No sound"
 msgstr "Ekkert hljóð"
 
+#: crates/ui/media/big-media-components/src/text.rs
+msgctxt "decimal separator"
+msgid "."
+msgstr ","
+
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Follow System"
@@ -12077,9 +12090,6 @@ msgstr ""
 #~ msgid "End of segment {number}"
 #~ msgstr "Endir búts {number}"
 
-#~ msgid "The whole video"
-#~ msgstr "Allt myndskeiðið"
-
 #~ msgid "Drag the enlarged pictures until the cut falls on the colored line"
 #~ msgstr ""
 #~ "Dragðu stækkuðu myndirnar þar til klippistaðurinn lendir á lituðu línunni"
@@ -12249,9 +12259,6 @@ msgstr ""
 
 #~ msgid "Continue in Video Converter"
 #~ msgstr "Halda áfram í Video Converter"
-
-#~ msgid "Big Video Converter opens with the parts ready."
-#~ msgstr "Big Video Converter opnast með hlutana tilbúna."
 
 #~ msgid "The video has to be made again with your changes"
 #~ msgstr "Það þarf að búa myndskeiðið til upp á nýtt með breytingunum þínum"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:07-0300\n"
+"POT-Creation-Date: 2026-12-28 18:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3291,6 +3291,7 @@ msgstr "{count} kaadrit/s"
 
 #: crates/big-video-converter/src/names.rs
 #: crates/big-video-converter/src/pages/picture.rs
+#: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -8749,12 +8750,6 @@ msgstr "Ava ketas…"
 msgid "TV Channels (IPTV)…"
 msgstr "TV-kanalid (IPTV)…"
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/clock.rs
-#: crates/ui/media/big-media-components/src/text.rs
-msgctxt "decimal separator"
-msgid "."
-msgstr ","
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
@@ -8792,6 +8787,10 @@ msgstr "Kaustas {folder}. Originaal ei muutu."
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Continue in Big Video Converter"
 msgstr "Jätka rakenduses Big Video Converter"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "Big Video Converter opens with the video ready."
+msgstr "Big Video Converter avaneb laaditud videoga."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the segments ready."
@@ -8946,6 +8945,11 @@ msgstr "lõpeb {seconds} s hiljem"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
+msgid "{name} (turned)"
+msgstr "{name} (pööratud)"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+#, rust-format
 msgid "{name} (cut)"
 msgstr "{name} (lõigatud)"
 
@@ -9025,6 +9029,10 @@ msgstr "Sellest videost jääb alles {length}"
 #, rust-format
 msgid "The new video will have {length}"
 msgstr "Uue video pikkus on {length}"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "The whole video"
+msgstr "Kogu video"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked segment"
@@ -11049,6 +11057,11 @@ msgstr "{percent}%"
 msgid "No sound"
 msgstr "Heli puudub"
 
+#: crates/ui/media/big-media-components/src/text.rs
+msgctxt "decimal separator"
+msgid "."
+msgstr ","
+
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Follow System"
@@ -12020,9 +12033,6 @@ msgstr ""
 #~ msgid "End of segment {number}"
 #~ msgstr "Lõigu {number} lõpp"
 
-#~ msgid "The whole video"
-#~ msgstr "Kogu video"
-
 #~ msgid "Drag the enlarged pictures until the cut falls on the colored line"
 #~ msgstr ""
 #~ "Lohistage suurendatud pilte, kuni lõikekoht jääb värvilisele joonele"
@@ -12191,9 +12201,6 @@ msgstr ""
 
 #~ msgid "Continue in Video Converter"
 #~ msgstr "Jätka rakenduses Video Converter"
-
-#~ msgid "Big Video Converter opens with the parts ready."
-#~ msgstr "Big Video Converter avaneb valmis osadega."
 
 #~ msgid "The video has to be made again with your changes"
 #~ msgstr "Video tuleb teie muudatustega uuesti teha"

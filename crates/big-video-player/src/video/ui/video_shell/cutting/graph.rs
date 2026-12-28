@@ -79,7 +79,7 @@ impl Graph {
             });
         }
 
-        let preview = Rc::new(SeekPreview::new(root.upcast_ref()));
+        let preview = Rc::new(SeekPreview::new(root.upcast_ref(), true));
         let file: Rc<RefCell<Option<String>>> = Rc::default();
         waveform.connect_pointer({
             let (preview, file) = (Rc::clone(&preview), Rc::clone(&file));

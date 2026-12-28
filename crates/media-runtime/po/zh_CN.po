@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:07-0300\n"
+"POT-Creation-Date: 2026-12-28 18:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3160,6 +3160,7 @@ msgstr "{count} fps"
 
 #: crates/big-video-converter/src/names.rs
 #: crates/big-video-converter/src/pages/picture.rs
+#: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -8460,12 +8461,6 @@ msgstr "打开光盘…"
 msgid "TV Channels (IPTV)…"
 msgstr "电视频道 (IPTV)…"
 
-#: crates/big-video-player/src/video/ui/video_shell/cutting/clock.rs
-#: crates/ui/media/big-media-components/src/text.rs
-msgctxt "decimal separator"
-msgid "."
-msgstr "."
-
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
@@ -8503,6 +8498,10 @@ msgstr "保存在文件夹 {folder} 中。原始视频不会改变。"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Continue in Big Video Converter"
 msgstr "在 Big Video Converter 中继续"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "Big Video Converter opens with the video ready."
+msgstr "Big Video Converter 打开时，视频已准备就绪。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the segments ready."
@@ -8654,6 +8653,11 @@ msgstr "延后 {seconds} 秒结束"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
+msgid "{name} (turned)"
+msgstr "{name}（已旋转）"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+#, rust-format
 msgid "{name} (cut)"
 msgstr "{name}（已剪切）"
 
@@ -8732,6 +8736,10 @@ msgstr "此视频将保留 {length}"
 #, rust-format
 msgid "The new video will have {length}"
 msgstr "新视频时长为 {length}"
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "The whole video"
+msgstr "整个视频"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked segment"
@@ -10639,6 +10647,11 @@ msgstr "{percent}%"
 msgid "No sound"
 msgstr "无声音"
 
+#: crates/ui/media/big-media-components/src/text.rs
+msgctxt "decimal separator"
+msgid "."
+msgstr "."
+
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Follow System"
@@ -11587,9 +11600,6 @@ msgstr ""
 #~ msgid "End of segment {number}"
 #~ msgstr "片段 {number} 的终点"
 
-#~ msgid "The whole video"
-#~ msgstr "整个视频"
-
 #~ msgid "Drag the enlarged pictures until the cut falls on the colored line"
 #~ msgstr "拖动放大的画面，直到剪切点落在彩色线上"
 
@@ -11751,9 +11761,6 @@ msgstr ""
 
 #~ msgid "Continue in Video Converter"
 #~ msgstr "在 Video Converter 中继续"
-
-#~ msgid "Big Video Converter opens with the parts ready."
-#~ msgstr "Big Video Converter 打开时，这些部分已准备就绪。"
 
 #~ msgid "The video has to be made again with your changes"
 #~ msgstr "应用您的更改需要重新生成视频"

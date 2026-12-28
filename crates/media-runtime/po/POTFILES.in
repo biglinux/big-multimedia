@@ -167,7 +167,6 @@ crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 crates/big-video-player/src/video/ui/video_shell/actions.rs
 crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 crates/big-video-player/src/video/ui/video_shell/component.rs
-crates/big-video-player/src/video/ui/video_shell/cutting/clock.rs
 crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
 crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
