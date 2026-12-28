@@ -155,6 +155,7 @@ impl VideoShell {
         self.cut.marking.tray.measure_names();
         self.relayout_cut();
         self.cut.marking.tray.focus_step();
+        self.cut.marking.tray.tell_outcome();
     }
 
     pub(in crate::video::ui::video_shell) fn leave_cut(&mut self) {
