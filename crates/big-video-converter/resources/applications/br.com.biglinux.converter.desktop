@@ -10,10 +10,14 @@ StartupNotify=true
 Terminal=false
 Type=Application
 Categories=AudioVideo;Video;AudioVideoEditing;
-Keywords=video;converter;mkv;mp4;compress;ffmpeg;
+Keywords=video;converter;editor;edit;cut;join;mkv;mp4;compress;ffmpeg;
 X-GNOME-UsesNotifications=true
 MimeType=video/mp4;video/matroska;video/x-matroska;video/webm;video/quicktime;video/vnd.avi;video/x-msvideo;video/x-ms-wmv;video/mpeg;video/x-m4v;video/mp2t;video/x-flv;video/3gpp;video/ogg;
-Actions=SoftwareRender;
+Actions=Edit;SoftwareRender;
+
+[Desktop Action Edit]
+Name=Video Editor
+Exec=big-video-converter-gui --edit
 
 [Desktop Action SoftwareRender]
 Name=Software Render

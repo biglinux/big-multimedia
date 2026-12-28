@@ -2,7 +2,7 @@
 //! command line (whose program name chooses the player or the converter),
 //! file-open (delivered to the Relm4 `VideoShell` via its thread-local
 //! broker), startup (decoration-icon strip, color-scheme, actions, accels).
-//! `--new-window` (the desktop file's New Window action) sets `NON_UNIQUE`,
+//! `--edit` after the converter's name opens its editor. `--new-window` (the desktop file's New Window action) sets `NON_UNIQUE`,
 //! so the player opens its own window instead of activating the running one.
 //! `--maximized` maps the window this process builds maximized.
 
@@ -12,6 +12,7 @@ use gtk::{gio, glib};
 
 use crate::config;
 use crate::i18n::i18n;
+use crate::video::ui::editor::EDITOR;
 
 /// Show the player with `files`, or as it is without any.
 fn open_in_player(app: &gtk::Application, files: &[gio::File]) {
@@ -63,21 +64,25 @@ mod imp {
         fn command_line(&self, line: &gio::ApplicationCommandLine) -> glib::ExitCode {
             let app = self.obj();
             let arguments = line.arguments();
+            let is_converter = arguments
+                .first()
+                .is_some_and(|program| big_video_converter::is_named(program));
+            if is_converter
+                && arguments
+                    .get(1)
+                    .is_some_and(|argument| argument == "--edit")
+            {
+                big_video_converter::start(app.upcast_ref(), EDITOR);
+                return glib::ExitCode::SUCCESS;
+            }
             // Relative names are of the caller's folder, not this process's.
             let files: Vec<_> = arguments
                 .iter()
                 .skip(1)
                 .map(|argument| line.create_file_for_arg(argument))
                 .collect();
-            if arguments
-                .first()
-                .is_some_and(|program| big_video_converter::is_named(program))
-            {
-                big_video_converter::open(
-                    app.upcast_ref(),
-                    crate::video::ui::editor::EDITOR,
-                    &files,
-                );
+            if is_converter {
+                big_video_converter::open(app.upcast_ref(), EDITOR, &files);
             } else {
                 open_in_player(app.upcast_ref(), &files);
             }

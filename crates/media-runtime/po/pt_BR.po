@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:01-0300\n"
+"POT-Creation-Date: 2026-12-28 00:14-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -11626,8 +11626,12 @@ msgid "Convert videos and make them smaller"
 msgstr "Converta vídeos e deixe-os menores"
 
 #: crates/big-video-converter/resources/applications/br.com.biglinux.converter.desktop
-msgid "video;converter;mkv;mp4;compress;ffmpeg;"
-msgstr "vídeo;video;conversor;converter;mkv;mp4;comprimir;diminuir;ffmpeg;"
+msgid "video;converter;editor;edit;cut;join;mkv;mp4;compress;ffmpeg;"
+msgstr "vídeo;video;conversor;converter;editor;editar;cortar;juntar;montar;mkv;mp4;comprimir;diminuir;ffmpeg;"
+
+#: crates/big-video-converter/resources/applications/br.com.biglinux.converter.desktop
+msgid "Video Editor"
+msgstr "Editor de vídeo"
 
 #: crates/big-video-converter/resources/applications/br.com.biglinux.converter.desktop
 msgid "Software Render"
@@ -11870,6 +11874,9 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "video;converter;mkv;mp4;compress;ffmpeg;"
+#~ msgstr "vídeo;video;conversor;converter;mkv;mp4;comprimir;diminuir;ffmpeg;"
 
 #~ msgid "Fast Copy keeps the picture as it is. It can only be turned or cut."
 #~ msgstr ""
