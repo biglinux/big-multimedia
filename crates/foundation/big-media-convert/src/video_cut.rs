@@ -427,7 +427,7 @@ fn within(kept: &[Cut], length: Option<f64>) -> Result<Vec<Cut>> {
 
 fn outside() -> Error {
     Error::new(i18n(
-        "A segment extends beyond the source audio. Adjust its end time.",
+        "A segment extends beyond the end of the video. Adjust its end time.",
     ))
 }
 
