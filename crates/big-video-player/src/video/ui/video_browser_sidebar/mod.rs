@@ -225,6 +225,8 @@ pub(crate) struct BrowserState {
     summary: RefCell<Option<glib::WeakRef<gtk::Label>>>,
     /// Length of each queued video once probed, for the summary.
     lengths: RefCell<std::collections::HashMap<String, f64>>,
+    /// What the videos of the list on screen are called.
+    names: RefCell<views::Names>,
     /// Where the playing video is, in seconds.
     position: Cell<f64>,
 }
@@ -260,6 +262,16 @@ impl BrowserState {
     /// The active list's entry at `index`.
     fn item_at(&self, index: usize) -> Option<String> {
         self.active_list().get(index).cloned()
+    }
+
+    /// The row of the video at `path`, listed at `index`.
+    fn entry(&self, index: usize, path: &str) -> PlaylistEntry {
+        PlaylistEntry {
+            path: path.to_owned(),
+            kind: EntryKind::Video,
+            index,
+            display_name: self.names.borrow().name(path),
+        }
     }
 
     /// Recompute `pos` from `current_path` against the active list.
@@ -384,7 +396,7 @@ impl BrowserState {
             let queue = self.queue.borrow();
             let (low, high) = (from.min(to), from.max(to));
             let rows: Vec<glib::BoxedAnyObject> = (low..=high)
-                .map(|index| glib::BoxedAnyObject::new(PlaylistEntry::video(index, &queue[index])))
+                .map(|index| glib::BoxedAnyObject::new(self.entry(index, &queue[index])))
                 .collect();
             let offset = self.folder_entry_count.get();
             store.splice(offset + low as u32, (high - low + 1) as u32, &rows);
@@ -504,6 +516,7 @@ impl BrowserState {
         chrome::build_count_summary(self, items.len());
 
         let (store, folder_count) = views::build_store(
+            self,
             &items,
             recursive_on,
             folder_opt.as_ref(),
@@ -546,7 +559,7 @@ impl BrowserState {
             chrome::build_reorder_hint(self);
         }
 
-        let (store, _) = views::build_store(&items, false, None, &[]);
+        let (store, _) = views::build_store(self, &items, false, None, &[]);
         let scroll = views::build_queue_view(self, store);
         self.prev_pos.set(self.pos.get());
         if let Some(container) = self.container() {
@@ -736,6 +749,7 @@ impl Component for VideoBrowserSidebar {
             count_label: RefCell::new(None),
             summary: RefCell::new(None),
             lengths: RefCell::default(),
+            names: RefCell::default(),
             position: Cell::new(0.0),
             filter: RefCell::new(None),
         });
@@ -914,6 +928,39 @@ mod lifetime_tests {
 
         open(&second);
         assert!(state.selection.borrow().is_empty());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn the_open_folder_ends_its_path_in_sight() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let root = tempfile::tempdir().unwrap();
+        let folder = (0..12).fold(root.path().to_owned(), |path, at| {
+            path.join(format!("folder {at}"))
+        });
+        std::fs::create_dir_all(&folder).unwrap();
+        let controller = VideoBrowserSidebar::builder()
+            .launch(Settings::memory_only())
+            .detach();
+        let state = &controller.model().state.clone();
+        state.navigate_to_folder(&folder.to_string_lossy());
+        assert!(settle_until(|| state.count_label.borrow().is_some()));
+
+        let window = gtk::Window::builder()
+            .default_width(360)
+            .default_height(400)
+            .child(controller.widget())
+            .build();
+        window.present();
+        let last = big_gtk_kit::widget_tree::descendants(&window)
+            .find(|it| it.has_css_class("breadcrumb-current"))
+            .unwrap();
+        assert!(settle_until(|| {
+            let place = last.compute_bounds(&window);
+            place.is_some_and(|it| it.x() > 0.0 && it.x() + it.width() <= 360.0)
+        }));
+        window.destroy();
     }
 
     #[test]

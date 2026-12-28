@@ -28,6 +28,7 @@ use big_os_kit::settings::{UserDir, home_dir, runtime_dir_checked, user_dir};
 use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
 
+use super::views::Names;
 use super::{BrowserState, VideoBrowserSidebarOutput};
 use crate::i18n::{i18n, ni18n};
 use crate::media::{playlist, thumbnail};
@@ -643,8 +644,9 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list"])
         .build();
+    let names = Names::of(hits);
     for path in hits {
-        list.append(&result_row(state, path));
+        list.append(&result_row(state, path, &names.name(path)));
     }
     let scroll = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
@@ -657,12 +659,12 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
 
 /// A found video: its picture, name and folder. A click plays it right after
 /// the current one; + adds it to the end of the playlist.
-fn result_row(state: &Rc<BrowserState>, path: &str) -> adw::ActionRow {
+fn result_row(state: &Rc<BrowserState>, path: &str, name: &str) -> adw::ActionRow {
     let folder = big_media_engines::url::media_path(path)
         .parent()
         .map_or_default(|parent| parent.to_string_lossy().into_owned());
     let row = adw::ActionRow::builder()
-        .title(glib::markup_escape_text(&playlist::display_name(path)))
+        .title(glib::markup_escape_text(name))
         .subtitle(glib::markup_escape_text(&folder))
         .subtitle_lines(1)
         .activatable(true)

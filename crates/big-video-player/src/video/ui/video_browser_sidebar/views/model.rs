@@ -1,20 +1,54 @@
 use std::cell::{Cell, RefCell};
+use std::collections::HashSet;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
 use big_media_app::files::file_name;
+use big_media_engines::url::media_path;
 use gtk::{gio, glib};
 
 use super::super::{BrowserState, FilterKind, Refocus};
 use crate::i18n::i18n;
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 
+/// What videos are called in a list: without the extension, unless files of one
+/// folder differ only in it.
+#[derive(Default)]
+pub(crate) struct Names {
+    /// The paths of those, each once, without it.
+    alike: HashSet<PathBuf>,
+}
+
+impl Names {
+    pub(crate) fn of(paths: &[String]) -> Self {
+        let mut seen = HashSet::with_capacity(paths.len());
+        let paths = paths.iter().map(|path| without_extension(path));
+        Self {
+            alike: paths.filter_map(|path| seen.replace(path)).collect(),
+        }
+    }
+
+    pub(crate) fn name(&self, path: &str) -> String {
+        if !self.alike.is_empty() && self.alike.contains(&without_extension(path)) {
+            file_name(&media_path(path))
+        } else {
+            playlist::display_name(path)
+        }
+    }
+}
+
+fn without_extension(path: &str) -> PathBuf {
+    media_path(path).with_file_name(playlist::display_name(path))
+}
+
 /// Build the backing store: parent + sub-folder rows (flat mode only) followed
 /// by the video rows. Returns the store and the leading folder-row count. The
 /// `subfolders` come from `BrowserState` (enumerated off the main thread by the
 /// folder scan) so this never does a blocking `read_dir` on the GTK loop.
 pub(crate) fn build_store(
+    state: &BrowserState,
     items: &[String],
     recursive_on: bool,
     folder: Option<&String>,
@@ -24,7 +58,7 @@ pub(crate) fn build_store(
 
     // Recursive mode flattens the tree → no parent/sub folders to surface.
     if !recursive_on && let Some(folder) = folder {
-        let folder_path = big_media_engines::url::media_path(folder);
+        let folder_path = media_path(folder);
         if let Some(parent) = folder_path.parent()
             && parent.exists()
         {
@@ -40,14 +74,15 @@ pub(crate) fn build_store(
                 path: sub.clone(),
                 kind: EntryKind::Folder,
                 index: 0,
-                display_name: file_name(&big_media_engines::url::media_path(sub)),
+                display_name: file_name(&media_path(sub)),
             }));
         }
     }
 
     let folder_count = store.n_items();
+    state.names.replace(Names::of(items));
     for (i, path) in items.iter().enumerate() {
-        store.append(&glib::BoxedAnyObject::new(PlaylistEntry::video(i, path)));
+        store.append(&glib::BoxedAnyObject::new(state.entry(i, path)));
     }
     (store, folder_count)
 }
@@ -319,6 +354,16 @@ mod tests {
         let grid = gtk::GridView::new(Some(selection), Some(factory));
         assert_eq!(shown_counts(list.upcast_ref()), (1, 2));
         assert_eq!(shown_counts(grid.upcast_ref()), (1, 2));
+    }
+
+    #[test]
+    fn names_tell_files_apart() {
+        let paths = ["/v/film.mkv", "/v/film.mp4", "/v/trip.mkv", "/w/trip.mkv"].map(String::from);
+        let names = Names::of(&paths);
+        assert_eq!(
+            paths.each_ref().map(|path| names.name(path)),
+            ["film.mkv", "film.mp4", "trip", "trip"]
+        );
     }
 
     #[test]

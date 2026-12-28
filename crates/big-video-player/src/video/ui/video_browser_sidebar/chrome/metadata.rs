@@ -104,12 +104,23 @@ pub(crate) fn build_breadcrumb(state: &Rc<BrowserState>, folder: &str) {
         .margin_bottom(4)
         .child(&bar)
         .build();
-    // Scroll to the deepest crumb so the active folder is visible.
-    let scroll_weak = scroll.downgrade();
-    glib::idle_add_local_once(move || {
-        if let Some(sw) = scroll_weak.upgrade() {
-            let adj = sw.hadjustment();
-            adj.set_value(adj.upper());
+    // Each layout, as the panel opens or widens, keeps the folder shown in
+    // sight: it is the last one.
+    scroll.hadjustment().connect_changed({
+        let scroll = scroll.downgrade();
+        move |_| {
+            let scroll = scroll.clone();
+            // The layout under way would keep the place it began with.
+            glib::idle_add_local_once(move || {
+                let Some(scroll) = scroll.upgrade() else {
+                    return;
+                };
+                let place = scroll.hadjustment();
+                place.set_value(match scroll.direction() {
+                    gtk::TextDirection::Rtl => place.lower(),
+                    _ => place.upper(),
+                });
+            });
         }
     });
     if let Some(panel) = state.container() {

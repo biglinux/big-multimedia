@@ -9,13 +9,12 @@ pub(super) mod rows;
 
 pub(super) use grid_view::build_grid_view;
 pub(super) use list_view::build_list_view;
-pub(super) use model::{build_store, shown_counts};
+pub(super) use model::{Names, build_store, shown_counts};
 pub(super) use queue_view::build_queue_view;
 
 use adw::prelude::*;
 
 use super::{BrowserState, SidebarMode};
-use crate::media::playlist::PlaylistEntry;
 
 /// Paint again the marks of the video at `index`, when `view` has it bound:
 /// put back in the model instead, its row would lose the focus and the list
@@ -30,7 +29,7 @@ pub(super) fn repaint_row(state: &BrowserState, view: &gtk::Widget, index: usize
     else {
         return;
     };
-    let entry = PlaylistEntry::video(index, &path);
+    let entry = state.entry(index, &path);
     match state.mode.get() {
         SidebarMode::Playlist => queue_view::repaint(state, &row, &entry),
         SidebarMode::Files if state.is_grid_view() => grid_view::repaint(state, row, &entry),
