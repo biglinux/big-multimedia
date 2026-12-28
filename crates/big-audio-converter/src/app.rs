@@ -31,8 +31,12 @@ pub(crate) const ABOUT: AboutDialogConfig = AboutDialogConfig {
 };
 
 /// The keys of the window.
-pub(crate) const KEYS: [Key; 6] = [
+pub(crate) const KEYS: [Key; 7] = [
     ("win.add-files", ("<Control>o", gettext_noop("Add Files"))),
+    (
+        "win.add-source-folder",
+        ("<Control><Shift>o", gettext_noop("Add a Folder")),
+    ),
     ("win.convert", ("<Control>Return", gettext_noop("Convert"))),
     (
         "win.play-pause",

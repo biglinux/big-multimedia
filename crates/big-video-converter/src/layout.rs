@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_converter_ui::{WorkBand, show_shortcuts, take_drops};
+use big_converter_ui::{WorkBand, add_button, show_shortcuts, take_drops};
 use big_media_data::i18n::i18n;
 use big_media_runtime::app::about_dialog;
 use big_relm4_components::feedback::announce::announce_from_window;
@@ -248,7 +248,7 @@ impl Parts {
 }
 
 fn empty_page() -> adw::StatusPage {
-    let (add, _) = add_button();
+    let (add, _) = add_button(&i18n("Add Videos"));
     add.set_css_classes(&["suggested-action", "pill"]);
     let make = gtk::Button::builder()
         .label(make_video())
@@ -276,21 +276,6 @@ fn make_video() -> String {
     i18n("Make a Video of Photos and Recordings")
 }
 
-fn add_button() -> (gtk::Button, adw::ButtonContent) {
-    let name = i18n("Add Videos");
-    let face = adw::ButtonContent::builder()
-        .icon_name("list-add-symbolic")
-        .label(&name)
-        .build();
-    let add = gtk::Button::builder()
-        .child(&face)
-        .action_name("win.add-files")
-        .build();
-    // Its label leaves in a narrow window.
-    add.update_property(&[gtk::accessible::Property::Label(&name)]);
-    (add, face)
-}
-
 /// The bar over the queue and what changes in it.
 struct Header {
     bar: adw::HeaderBar,
@@ -314,7 +299,7 @@ fn queue_header(split: &adw::OverlaySplitView) -> Header {
         .sync_create()
         .build();
 
-    let (add, add_face) = add_button();
+    let (add, add_face) = add_button(&i18n("Add Videos"));
     let convert = gtk::Button::builder()
         .action_name("win.convert")
         .css_classes(["suggested-action"])

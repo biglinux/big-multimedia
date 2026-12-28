@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:18-0300\n"
+"POT-Creation-Date: 2026-12-27 21:34-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -23,6 +23,13 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Add Files"
 msgstr "Adicionar arquivos"
+
+#: crates/big-audio-converter/src/app.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/window.rs
+msgid "Add a Folder"
+msgstr "Adicionar pasta"
 
 #: crates/big-audio-converter/src/app.rs crates/big-video-converter/src/app.rs
 msgid "Convert"
@@ -109,17 +116,16 @@ msgid "Show the Whole Waveform"
 msgstr "Mostrar a forma de onda inteira"
 
 #: crates/big-audio-converter/src/layout.rs
-#, rust-format
-msgid "Drag files here or use {button}."
-msgstr "Arraste arquivos para cá ou use {button}."
-
-#: crates/big-audio-converter/src/layout.rs
-msgid "Each audio track of a video becomes its own entry."
-msgstr "Cada faixa de áudio de um vídeo vira uma entrada própria."
-
-#: crates/big-audio-converter/src/layout.rs
 msgid "Add Audio or Video Files"
 msgstr "Adicione áudios ou vídeos"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid ""
+"Drag them here or choose the files. Each audio track of a video becomes its "
+"own entry."
+msgstr ""
+"Arraste-os para cá ou escolha os arquivos. Cada faixa de áudio de um vídeo "
+"vira uma entrada própria."
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
@@ -156,6 +162,12 @@ msgstr "Excluir sem usar a lixeira"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add a Folder…"
+msgstr "Adicionar pasta…"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-converter/src/layout.rs
 msgid "Reset All Settings…"
 msgstr "Voltar tudo ao padrão…"
 
@@ -166,11 +178,10 @@ msgstr "Voltar tudo ao padrão…"
 msgid "About"
 msgstr "Sobre"
 
-# File: big-video-converter/big-video-converter/usr/share/big-video-
-# converter/ui/conversion_page.py, line: 270
 #: crates/big-audio-converter/src/layout.rs
-msgid "Save in the same folder as the original file"
-msgstr "Salvar na mesma pasta que o arquivo original"
+#: crates/big-video-converter/src/window.rs
+msgid "Save in the same folder as the original"
+msgstr "Salvar na mesma pasta do original"
 
 # File: big-video-converter/big-video-converter/usr/share/big-video-
 # converter/ui/conversion_page.py, line: 271
@@ -974,6 +985,17 @@ msgid "The queue limit is 10,000 files. Convert this batch before adding more."
 msgstr ""
 "O limite da fila é de 10.000 arquivos. Converta este lote antes de adicionar "
 "mais."
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "Only the first {count} files of the folder were looked at."
+msgstr "Só os primeiros {count} arquivos da pasta foram examinados."
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "There is no audio or video in “{folder}”"
+msgstr "Não há áudio nem vídeo em “{folder}”"
 
 #: crates/big-audio-converter/src/window.rs
 #, rust-format
@@ -3143,11 +3165,6 @@ msgid "Add Videos"
 msgstr "Adicionar vídeos"
 
 #: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Add a Folder"
-msgstr "Adicionar pasta"
-
-#: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/layout.rs
 msgid "Remove All from the List"
 msgstr "Tirar tudo da lista"
@@ -3292,11 +3309,6 @@ msgstr "Arraste para cá ou escolha os arquivos. Também servem pastas inteiras.
 #: crates/big-video-converter/src/layout.rs
 msgid "Make a Video of Photos and Recordings"
 msgstr "Montar um vídeo com fotos e gravações"
-
-#: crates/big-video-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a Folder…"
-msgstr "Adicionar pasta…"
 
 #: crates/big-video-converter/src/layout.rs
 msgid "Shut Down When Finished"
@@ -5076,11 +5088,6 @@ msgstr "O vídeo novo continua neste computador, mas não vai para o pen drive."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
-msgid "Only the first {count} files of the folder were looked at."
-msgstr "Só os primeiros {count} arquivos da pasta foram examinados."
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
 msgid "There are no videos in “{folder}”"
 msgstr "Não há vídeos em “{folder}”"
 
@@ -5144,10 +5151,6 @@ msgstr "“{name}” também sai da lista."
 #, rust-format
 msgid "{drive}, {size} free"
 msgstr "{drive}, {size} livres"
-
-#: crates/big-video-converter/src/window.rs
-msgid "Save in the same folder as the original"
-msgstr "Salvar na mesma pasta do original"
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -11872,6 +11875,18 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+# File: big-video-converter/big-video-converter/usr/share/big-video-
+# converter/ui/conversion_page.py, line: 270
+#~ msgid "Save in the same folder as the original file"
+#~ msgstr "Salvar na mesma pasta que o arquivo original"
+
+#, rust-format
+#~ msgid "Drag files here or use {button}."
+#~ msgstr "Arraste arquivos para cá ou use {button}."
+
+#~ msgid "Each audio track of a video becomes its own entry."
+#~ msgstr "Cada faixa de áudio de um vídeo vira uma entrada própria."
 
 #, rust-format
 #~ msgid "The new one has only the marked part"

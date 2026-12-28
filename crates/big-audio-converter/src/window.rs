@@ -23,7 +23,7 @@ use big_media_engines::media_files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_engines::url::path_text;
 use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
-use big_media_runtime::media::playlist::trash_file;
+use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, is_media_file, trash_file};
 use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::confirm::confirm_destructive;
 use gtk::{gio, glib};
@@ -57,6 +57,8 @@ pub enum Input {
     },
     /// Ask for files.
     ChooseFiles,
+    /// Ask for a folder with files.
+    ChooseSourceFolder,
     /// The entry with this id, and what to do with it.
     Entry(EntryAct, u64),
     /// Put the first where the second is.
@@ -135,6 +137,9 @@ pub enum EntryAct {
 /// What other threads tell the window.
 #[derive(Debug)]
 pub enum Heard {
+    /// The files that were handed over, and the parts another program marked in
+    /// them.
+    Found(Gathered, Option<(Vec<Cut>, bool)>),
     /// The file of the entry with this id was read.
     Inspected(u64, Result<Vec<AudioTrack>, Error>),
     /// The waveform of the entry with this id.
@@ -300,9 +305,23 @@ impl Component for Window {
                         &i18n("Some selected files are remote. Download them before adding them."),
                     );
                 }
-                self.add(paths, marked);
+                sender.spawn_oneshot_command(move || {
+                    Heard::Found(gather(paths, is_media_file), marked)
+                });
             }
             Input::ChooseFiles => self.choose_files(&sender),
+            Input::ChooseSourceFolder => {
+                let request = FileRequest::select_folder().titled(i18n("Add a Folder"));
+                let input = sender.input_sender().clone();
+                present(Some(self.root.upcast_ref()), request, move |answer| {
+                    let paths: Vec<_> = local_path(answer).into_iter().collect();
+                    let _ = input.send(Input::Open {
+                        paths,
+                        marked: None,
+                        has_remote: false,
+                    });
+                });
+            }
             Input::Entry(act, id) => self.act_on(act, id, &sender),
             Input::Move(entry, target) if self.batch.is_none() => {
                 self.queue.move_to(&entry, &target);
@@ -401,6 +420,7 @@ impl Component for Window {
 
     fn update_cmd(&mut self, heard: Heard, sender: ComponentSender<Self>, _: &Self::Root) {
         match heard {
+            Heard::Found(found, marked) => self.add(found, marked),
             Heard::Inspected(id, Ok(tracks)) => {
                 let before = self.queue.len();
                 self.queue.inspected(id, &tracks);
@@ -502,7 +522,7 @@ impl Window {
         );
     }
 
-    fn add(&mut self, paths: Vec<PathBuf>, marked: Option<(Vec<Cut>, bool)>) {
+    fn add(&mut self, found: Gathered, marked: Option<(Vec<Cut>, bool)>) {
         if self.batch.is_some() {
             self.toast(&i18n(
                 "Wait for the conversion to finish before adding files",
@@ -510,15 +530,22 @@ impl Window {
             return;
         }
         let named = if marked.is_some() {
-            paths.clone()
+            found.paths.clone()
         } else {
             Vec::new()
         };
-        let (added, has_room) = self.queue.add(paths);
+        let (added, has_room) = self.queue.add(found.paths);
         if !has_room {
             let limit =
                 i18n("The queue limit is 10,000 files. Convert this batch before adding more.");
             self.toast(&limit);
+        } else if found.is_cut {
+            let most = i18n("Only the first {count} files of the folder were looked at.");
+            self.toast(&most.replace("{count}", &SCAN_LIMIT.to_string()));
+        } else if let Some(folder) = found.empty.first() {
+            let folder = folder.file_name().unwrap_or(folder.as_os_str());
+            let none = i18n("There is no audio or video in “{folder}”");
+            self.toast(&none.replace("{folder}", &folder.to_string_lossy()));
         }
         self.inspection.add(added);
         if let Some((cuts, join)) = marked {
@@ -992,6 +1019,7 @@ impl Window {
         self.parts.destination.set_sensitive(!is_converting);
         for name in [
             "add-files",
+            "add-source-folder",
             "reset-settings",
             actions::REMOVE,
             actions::DELETE,
@@ -1036,12 +1064,10 @@ impl Window {
     }
 
     fn show_queue(&self) {
-        let page = if self.queue.is_empty() {
-            "empty"
-        } else {
-            "files"
-        };
+        let is_empty = self.queue.is_empty();
+        let page = if is_empty { "empty" } else { "files" };
         self.parts.pages.set_visible_child_name(page);
+        self.parts.acting.set_visible(!is_empty);
         self.parts.clear.set_visible(self.queue.len() > 1);
         self.show_convert();
         self.show_summary();
@@ -1824,6 +1850,22 @@ mod tests {
             .status()
             .expect("ffmpeg");
         assert!(made.success());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn folders_give_the_sounds_in_them() {
+        let folder = tempfile::tempdir().expect("folder");
+        let below = folder.path().join("a/b");
+        std::fs::create_dir_all(&below).expect("folders");
+        tone(&below.join("song.ogg"), 1);
+        std::fs::write(below.join("notes.txt"), "x").expect("written");
+        let window = open_window();
+        open(&window, &[folder.path()], None);
+        let names: Vec<_> = (window.model().queue.iter())
+            .map(|entry| entry.state().path.clone())
+            .collect();
+        assert_eq!(names, [below.join("song.ogg")]);
     }
 
     #[test]

@@ -3,6 +3,7 @@
 
 #![warn(missing_docs)]
 
+mod add_button;
 mod away;
 mod band;
 mod batch;
@@ -22,6 +23,7 @@ pub mod settings_file;
 mod shortcuts;
 mod shot;
 
+pub use add_button::add_button;
 pub use away::{KeepAwake, notify, notify_when_away};
 pub use band::{Work, WorkBand, time_to_end};
 pub use batch::Batch;

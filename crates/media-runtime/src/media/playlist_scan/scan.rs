@@ -6,6 +6,7 @@ use std::os::unix::fs::MetadataExt as _;
 use std::path::{Path, PathBuf};
 
 use big_media_components::playlist_order::natural_path_cmp;
+use big_media_engines::url::media_path;
 
 use super::super::playlist::{SCAN_LIMIT, ScanResult};
 use super::is_media_file;
@@ -73,6 +74,37 @@ pub fn scan_folder_recursive(folder: &Path) -> ScanResult {
         files,
         total_found,
     }
+}
+
+/// Files that were handed over, those in folders too.
+#[derive(Debug, Default)]
+pub struct Gathered {
+    pub paths: Vec<PathBuf>,
+    /// Folders without a file that is wanted.
+    pub empty: Vec<PathBuf>,
+    /// A folder has more files than [`SCAN_LIMIT`].
+    pub is_cut: bool,
+}
+
+/// What `paths` hold: files, and folders with those in and under them that
+/// `is_wanted` says yes to.
+pub fn gather(paths: Vec<PathBuf>, is_wanted: impl Fn(&str) -> bool) -> Gathered {
+    let mut gathered = Gathered::default();
+    for path in paths {
+        if !path.is_dir() {
+            gathered.paths.push(path);
+            continue;
+        }
+        let scanned = scan_folder_recursive(&path);
+        gathered.is_cut |= scanned.truncated;
+        let before = gathered.paths.len();
+        let wanted = scanned.files.iter().filter(|file| is_wanted(file));
+        (gathered.paths).extend(wanted.map(|file| media_path(file).into_owned()));
+        if gathered.paths.len() == before {
+            gathered.empty.push(path);
+        }
+    }
+    gathered
 }
 
 /// Hand `found` each file in `folder` and the folders below it, links followed

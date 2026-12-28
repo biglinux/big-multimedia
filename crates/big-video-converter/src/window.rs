@@ -27,7 +27,7 @@ use big_media_engines::media_files::{VIDEO_EXTENSIONS, is_video_file};
 use big_media_engines::url::{media_path, path_text};
 use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
-use big_media_runtime::media::playlist::{SCAN_LIMIT, scan_folder_recursive, trash_file};
+use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, trash_file};
 use big_media_runtime::power::{COUNTDOWN_SECS, ask_system, countdown_text};
 use big_os_kit::filesystem_capacity::filesystem_capacity;
 use big_relm4_components::feedback::confirm::confirm_destructive;
@@ -179,7 +179,7 @@ pub enum EntryAct {
 #[derive(Debug)]
 pub enum Heard {
     /// The files and folders that were opened hold this.
-    Found(Found),
+    Found(Gathered),
     /// The file of the entry with this id was read.
     Inspected(u64, Result<Vec<VideoSource>, Error>),
     /// The borders of the entry with this id were looked for.
@@ -208,16 +208,6 @@ pub enum Heard {
     OriginalsRemoved(Vec<u64>, Vec<Original>),
     /// A file was deleted, or was not.
     Deleted(PathBuf, Result<(), String>),
-}
-
-/// Files that were handed over, those in folders too.
-#[derive(Debug, Default)]
-pub struct Found {
-    paths: Vec<PathBuf>,
-    /// Folders without a video.
-    empty: Vec<PathBuf>,
-    /// A folder has more files than are read.
-    is_cut: bool,
 }
 
 /// The window's state.
@@ -406,12 +396,12 @@ impl Component for Window {
                         &i18n("Some selected files are remote. Download them before adding them."),
                     );
                 }
-                sender.spawn_oneshot_command(move || Heard::Found(find(paths)));
+                sender.spawn_oneshot_command(move || Heard::Found(gather(paths, is_video_file)));
             }
             Input::OpenEdited(path, edits) => {
-                let found = Found {
+                let found = Gathered {
                     paths: vec![path],
-                    ..Found::default()
+                    ..Gathered::default()
                 };
                 self.add(found, Some(&edits));
             }
@@ -714,7 +704,7 @@ impl Component for Window {
 /// The videos handed over and to be handed over.
 impl Window {
     /// Add the videos of `found`, changed as `edits` say.
-    fn add(&mut self, found: Found, edits: Option<&Edits>) {
+    fn add(&mut self, found: Gathered, edits: Option<&Edits>) {
         let (added, has_room) = self.queue.add(found.paths, edits);
         self.inspection.add(added);
         if self.is_resumed {
@@ -869,9 +859,9 @@ impl Window {
         };
         let known = self.queue.iter().filter(began_so).last();
         let entry = known.or_else(|| {
-            let found = Found {
+            let found = Gathered {
                 paths: vec![path.clone()],
-                ..Found::default()
+                ..Gathered::default()
             };
             self.add(found, Some(edits));
             self.queue.iter().filter(began_so).last()
@@ -1858,28 +1848,6 @@ pub fn opened(files: &[gio::File]) -> Input {
         has_remote: paths.len() < files.len(),
         paths,
     }
-}
-
-/// What `paths` hold: files, and folders with the videos in and under them.
-fn find(paths: Vec<PathBuf>) -> Found {
-    let mut found = Found::default();
-    for path in paths {
-        if !path.is_dir() {
-            found.paths.push(path);
-            continue;
-        }
-        let scanned = scan_folder_recursive(&path);
-        found.is_cut |= scanned.truncated;
-        let before = found.paths.len();
-        let videos = scanned.files.iter().filter(|file| is_video_file(file));
-        found
-            .paths
-            .extend(videos.map(|file| media_path(file).into_owned()));
-        if found.paths.len() == before {
-            found.empty.push(path);
-        }
-    }
-    found
 }
 
 fn settings_path() -> PathBuf {

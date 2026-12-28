@@ -4,7 +4,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_converter_ui::{Named, WorkBand, show_shortcuts, take_drops};
+use big_converter_ui::{Named, WorkBand, add_button, show_shortcuts, take_drops};
 use big_media_data::i18n::{gettext_noop, i18n};
 use big_media_runtime::app::about_dialog;
 use big_media_widgets::layout::media_window::plain_banner;
@@ -30,6 +30,8 @@ pub struct Parts {
     pub adjustments: gtk::Label,
     pub summary: gtk::Label,
     pub clear: gtk::Button,
+    /// Add Files and Convert, once there are files.
+    pub acting: gtk::Box,
     pub convert: gtk::Button,
     pub banner: adw::Banner,
     pub band: WorkBand,
@@ -112,6 +114,7 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
         about,
         shortcuts,
         simple("add-files", || Input::ChooseFiles),
+        simple("add-source-folder", || Input::ChooseSourceFolder),
         simple("convert", || Input::Convert),
         simple("cancel-conversion", || Input::Cancel),
         simple("clear-queue", || Input::AskToClear),
@@ -177,13 +180,16 @@ pub fn build(
         .hscrollbar_policy(gtk::PolicyType::Never)
         .vexpand(true)
         .build();
-    let add = i18n("Add Files");
-    let how = i18n("Drag files here or use {button}.").replace("{button}", &add);
-    let tracks = i18n("Each audio track of a video becomes its own entry.");
+    let (add, _) = add_button(&i18n("Add Files"));
+    add.set_css_classes(&["suggested-action", "pill"]);
+    add.set_halign(gtk::Align::Center);
     let empty = adw::StatusPage::builder()
         .icon_name("big-audio-converter")
         .title(i18n("Add Audio or Video Files"))
-        .description(format!("{how}\n{tracks}"))
+        .description(i18n(
+            "Drag them here or choose the files. Each audio track of a video becomes its own entry.",
+        ))
+        .child(&add)
         .build();
     let pages = gtk::Stack::builder()
         .transition_type(gtk::StackTransitionType::Crossfade)
@@ -236,6 +242,7 @@ pub fn build(
         adjustments: header.adjustments,
         summary: header.summary,
         clear: header.clear,
+        acting: header.acting,
         convert: header.convert,
         banner,
         band,
@@ -290,7 +297,8 @@ struct Header {
     info: gtk::Box,
     summary: gtk::Label,
     clear: gtk::Button,
-    add_face: gtk::Stack,
+    acting: gtk::Box,
+    add_face: adw::ButtonContent,
     convert: gtk::Button,
 }
 
@@ -340,28 +348,14 @@ fn queue_header(
     info.append(&clear);
     info.append(&summary);
 
-    let add_face = gtk::Stack::builder()
-        .hhomogeneous(false)
-        .interpolate_size(true)
-        .build();
-    add_face.add_named(&gtk::Label::new(Some(&i18n("Add Files"))), Some("label"));
-    add_face.add_named(
-        &gtk::Image::from_icon_name("list-add-symbolic"),
-        Some("icon"),
-    );
-    let add = gtk::Button::builder()
-        .child(&add_face)
-        .action_name("win.add-files")
-        .css_classes(["suggested-action"])
-        .build();
-    add.update_property(&[gtk::accessible::Property::Label(&i18n("Add Files"))]);
+    let (add, add_face) = add_button(&i18n("Add Files"));
     let convert = gtk::Button::builder()
         .action_name("win.convert")
         .css_classes(["suggested-action"])
         .build();
-    let center = gtk::Box::builder().spacing(8).build();
-    center.append(&add);
-    center.append(&convert);
+    let acting = gtk::Box::builder().spacing(8).build();
+    acting.append(&add);
+    acting.append(&convert);
 
     let menu =
         big_gtk_kit::tooltip::icon_menu_button("open-menu-symbolic", &i18n("Main menu"), &[]);
@@ -378,7 +372,7 @@ fn queue_header(
     let bar = header_bar(
         adw::HeaderBar::builder()
             .decoration_layout(":minimize,maximize,close")
-            .title_widget(&center),
+            .title_widget(&acting),
     );
     bar.pack_start(&sidebar);
     bar.pack_start(&info);
@@ -391,6 +385,7 @@ fn queue_header(
         info,
         summary,
         clear,
+        acting,
         add_face,
         convert,
     }
@@ -413,6 +408,7 @@ fn main_menu(outputs: &gio::Menu) -> gio::Menu {
         (
             "converter-queue",
             vec![
+                (i18n("Add a Folder…"), "win.add-source-folder"),
                 (i18n("Clear Queue"), "win.clear-queue"),
                 (i18n("Reset All Settings…"), "win.reset-settings"),
             ],
@@ -448,7 +444,7 @@ struct Destination {
 
 fn destination(input: &relm4::Sender<Input>) -> Destination {
     let places = [
-        i18n("Save in the same folder as the original file"),
+        i18n("Save in the same folder as the original"),
         i18n("Folder to save"),
     ];
     let choice = dropdown::named_drop_down(
@@ -547,8 +543,7 @@ fn add_breakpoints(
             breakpoint.add_setter(&header.sidebar, "visible", Some(&true.to_value()));
         }
         if is_least {
-            let icon = "icon".to_value();
-            breakpoint.add_setter(&header.add_face, "visible-child-name", Some(&icon));
+            breakpoint.add_setter(&header.add_face, "label", Some(&"".to_value()));
             let hidden = false.to_value();
             breakpoint.add_setter(&header.adjustments_place, "visible", Some(&hidden));
         }

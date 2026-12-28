@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:18-0300\n"
+"POT-Creation-Date: 2026-12-27 21:34-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,6 +22,13 @@ msgstr ""
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Add Files"
+msgstr ""
+
+#: crates/big-audio-converter/src/app.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/window.rs
+msgid "Add a Folder"
 msgstr ""
 
 #: crates/big-audio-converter/src/app.rs crates/big-video-converter/src/app.rs
@@ -109,16 +116,13 @@ msgid "Show the Whole Waveform"
 msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
-#, rust-format
-msgid "Drag files here or use {button}."
-msgstr ""
-
-#: crates/big-audio-converter/src/layout.rs
-msgid "Each audio track of a video becomes its own entry."
-msgstr ""
-
-#: crates/big-audio-converter/src/layout.rs
 msgid "Add Audio or Video Files"
+msgstr ""
+
+#: crates/big-audio-converter/src/layout.rs
+msgid ""
+"Drag them here or choose the files. Each audio track of a video becomes its "
+"own entry."
 msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
@@ -156,6 +160,12 @@ msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add a Folder…"
+msgstr ""
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-converter/src/layout.rs
 msgid "Reset All Settings…"
 msgstr ""
 
@@ -167,7 +177,8 @@ msgid "About"
 msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
-msgid "Save in the same folder as the original file"
+#: crates/big-video-converter/src/window.rs
+msgid "Save in the same folder as the original"
 msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
@@ -933,6 +944,17 @@ msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 msgid "The queue limit is 10,000 files. Convert this batch before adding more."
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "Only the first {count} files of the folder were looked at."
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "There is no audio or video in “{folder}”"
 msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
@@ -2988,11 +3010,6 @@ msgid "Add Videos"
 msgstr ""
 
 #: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Add a Folder"
-msgstr ""
-
-#: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/layout.rs
 msgid "Remove All from the List"
 msgstr ""
@@ -3136,11 +3153,6 @@ msgstr ""
 
 #: crates/big-video-converter/src/layout.rs
 msgid "Make a Video of Photos and Recordings"
-msgstr ""
-
-#: crates/big-video-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a Folder…"
 msgstr ""
 
 #: crates/big-video-converter/src/layout.rs
@@ -4816,11 +4828,6 @@ msgstr ""
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
-msgid "Only the first {count} files of the folder were looked at."
-msgstr ""
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
 msgid "There are no videos in “{folder}”"
 msgstr ""
 
@@ -4882,10 +4889,6 @@ msgstr ""
 #: crates/big-video-converter/src/window.rs
 #, rust-format
 msgid "{drive}, {size} free"
-msgstr ""
-
-#: crates/big-video-converter/src/window.rs
-msgid "Save in the same folder as the original"
 msgstr ""
 
 #: crates/big-video-converter/src/window.rs

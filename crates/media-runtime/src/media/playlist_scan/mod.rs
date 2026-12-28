@@ -15,5 +15,7 @@ pub use playlist_io::{
     M3U_EXTENSIONS, PlaylistItem, fetch_playlist, is_playlist_address, is_playlist_file,
     parse_playlist_file, write_m3u,
 };
-pub use scan::{each_file, list_subfolders, scan_folder_flat, scan_folder_recursive};
+pub use scan::{
+    Gathered, each_file, gather, list_subfolders, scan_folder_flat, scan_folder_recursive,
+};
 pub use trash::{restore_from_trash, trash_file};
