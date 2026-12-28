@@ -383,7 +383,6 @@ impl BigZoneLayoutEditor {
 
         // Per-zone: drop target (reorder by pointer-x + reparent).
         for (key, zone) in &slot_boxes_strong {
-            // moves internal control ids between zones.
             let drop = gtk::DropTarget::new(String::static_type(), gdk::DragAction::MOVE);
             {
                 let zone = zone.downgrade();

@@ -208,19 +208,6 @@ impl BrowserNode {
         )
     }
 
-    /// Track node (a [`BrowserNodeKind::File`]) whose `secondary` line shows
-    /// what the caller says of it (its duration, or album and artist).
-    pub fn track_node(title: &str, path: &str, secondary: String) -> Self {
-        Self::with_fields(
-            BrowserNodeKind::File,
-            title,
-            "audio-x-generic-symbolic",
-            path,
-            secondary,
-            0,
-        )
-    }
-
     /// Non-selectable alphabetical divider showing `letter`.
     pub fn divider(letter: &str) -> Self {
         Self::with_fields(BrowserNodeKind::Divider, letter, "", "", "", 0)

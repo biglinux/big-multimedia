@@ -2,15 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 //! The players' flat action popovers: an icon button that opens the rows of
-//! big-gtk-kit's `hamburger_menu::build_flat_action_popover`, and the same items
-//! as a `GMenuModel`.
+//! big-gtk-kit's `hamburger_menu::build_flat_action_popover`.
 
 use std::cell::Cell;
 use std::rc::Rc;
 
 use relm4::gtk;
+use relm4::gtk::glib;
 use relm4::gtk::prelude::*;
-use relm4::gtk::{gio, glib};
 
 const ACTION_POPOVER_QDATA_KEY: &str = "big-action-popover";
 
@@ -89,16 +88,6 @@ impl BigHamburgerMenuSpec {
         self.items = items.into_iter().collect();
         self
     }
-}
-
-/// Build a flat native `GMenuModel` from ordered action items.
-#[must_use]
-pub fn build_flat_menu_model(items: &[BigMenuActionItem]) -> gio::Menu {
-    let menu = gio::Menu::new();
-    for item in items {
-        menu.append(Some(&item.label), Some(&item.action));
-    }
-    menu
 }
 
 /// Build an AT-SPI-actionable button that opens a flat action popover.
@@ -204,6 +193,7 @@ fn return_focus_on_escape(button: &gtk::Button, popover: &gtk::Popover) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use relm4::gtk::gio;
 
     #[test]
     #[ignore = "requires an isolated GTK session"]

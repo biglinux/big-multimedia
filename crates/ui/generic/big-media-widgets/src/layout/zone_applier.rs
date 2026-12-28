@@ -245,19 +245,13 @@ mod tests {
         assert!(!resolve_visibility(&layout, "volume", &HashMap::new())); // hidden-set decides
     }
 
-    fn gtk_ready() -> bool {
-        gtk::init().is_ok()
-    }
-
     /// End-to-end reparent: registered controls land in their resolved slot
     /// container, in order; a leak-safe re-apply moving a control to a new slot
     /// unparents it from the old container.
     #[test]
     #[ignore = "requires a live GTK display; run under `cargo nextest run --run-ignored`"]
     fn apply_reparents_controls_into_slot_containers() {
-        if !gtk_ready() {
-            return;
-        }
+        gtk::init().expect("isolated GTK session");
         let start = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let center = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let end = gtk::Box::new(gtk::Orientation::Horizontal, 0);

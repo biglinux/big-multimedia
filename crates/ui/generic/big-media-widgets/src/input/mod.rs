@@ -4,12 +4,10 @@ pub mod button_content;
 pub mod debounce;
 pub mod dropdown_row;
 pub mod entry_refusal;
-pub mod preference_cards;
 pub mod radio_group;
 pub mod scale_trough;
 pub mod shortcut_capture;
 pub mod shortcut_dialog;
-pub mod slider_row;
 pub mod spin_button;
 /// Display-free zone-layout model, re-exported from `big-media-app-core` so the
 /// spec layer owns it GTK-free while every `big_media_widgets::input::zone_layout::*`

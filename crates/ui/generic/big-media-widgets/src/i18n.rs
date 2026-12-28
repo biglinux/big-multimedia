@@ -3,13 +3,11 @@
 
 //! Component-owned user-visible strings (shared preference rows, page titles).
 //!
-//! Since the split these live in the ONE shared `big-media-runtime` textdomain
-//! along with every other UI string, so a single catalog translates the whole
-//! suite. The host app binds that domain once at boot
-//! (`big_media_runtime::app::boot_player`); [`t`] resolves against it with an
-//! explicit `dgettext`, so it never touches the process default domain or
-//! locale and stays safe in embedded/multicall hosts. With no app binding
-//! (standalone component demos/tests) it returns the msgid unchanged.
+//! They live in the one `big-media-runtime` textdomain with every other UI
+//! string, so a single catalog translates the whole suite. The program binds it
+//! once at boot (`big_media_runtime::app::boot_player`); [`t`] names the domain
+//! itself, so it never reads or changes the process default. Without a bound
+//! catalog (tests) it returns the msgid unchanged.
 
 const DOMAIN: &str = "big-media-runtime";
 

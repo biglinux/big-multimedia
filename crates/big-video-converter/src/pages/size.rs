@@ -4,8 +4,7 @@ use adw::prelude::*;
 use big_media_convert::Fitting;
 use big_media_convert::names::TARGETS;
 use big_media_data::i18n::i18n;
-use big_media_widgets::input::preference_cards::BigSpinRange;
-use big_media_widgets::input::spin_button::accessible_spin_button;
+use big_media_widgets::input::spin_button::{BigSpinRange, accessible_spin_button};
 
 use crate::choices::{FITTINGS, Limit};
 use crate::controls::Controls;

@@ -5,10 +5,8 @@ use super::playback::transport_labels;
 use super::*;
 use big_media_components::surface::{MediaNotice, create_media_root, plain_banner};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button_content};
-use big_media_widgets::layout::toolbar_pane::{
-    BigToolbarHeader, BigToolbarHeaderSpec, BigToolbarPane, BigToolbarPaneSpec,
-};
 use big_media_widgets::theme::CssSlot;
+use big_relm4_components::layout::window_handle;
 
 impl Component for AudioShell {
     type Init = ();
@@ -222,13 +220,14 @@ impl Component for AudioShell {
             });
             tab_bar.append(&tab_button);
         }
-        let sidebar_header = BigToolbarHeader::with_title_widget(
-            BigToolbarHeaderSpec::new().show_end_title_buttons(false),
-            &tab_bar,
+        let sidebar_header = window_handle::header_bar(
+            adw::HeaderBar::builder()
+                .show_end_title_buttons(false)
+                .title_widget(&tab_bar),
         );
-        let sidebar_pane = BigToolbarPane::new(BigToolbarPaneSpec::new().css_class("sidebar-pane"));
-        sidebar_pane.add_top_bar(sidebar_header.root());
-        sidebar_pane.set_content(&view_stack);
+        let sidebar_pane = adw::ToolbarView::builder().content(&view_stack).build();
+        sidebar_pane.add_css_class("sidebar-pane");
+        sidebar_pane.add_top_bar(&sidebar_header);
 
         // Now-playing card at the sidebar bottom (art + title/artist/album),
         // hidden until something plays.
@@ -303,8 +302,7 @@ impl Component for AudioShell {
         queue_save_banner.connect_button_clicked(move |_| {
             let _ = retry_input.send(AudioShellInput::RetryQueueSave);
         });
-        let content_pane = BigToolbarPane::new(BigToolbarPaneSpec::new());
-        content_pane.set_content(&content_box);
+        let content_pane = adw::ToolbarView::builder().content(&content_box).build();
         // Connected on first use (the TV dialog), never merely by starting.
         let tv = big_media_runtime::cast::tv::TvLink::new();
         tv.subscribe({
@@ -328,8 +326,8 @@ impl Component for AudioShell {
         content_pane.add_bottom_bar(&tv_card.root);
         content_pane.add_bottom_bar(playback_bar.widget());
 
-        split_view.set_sidebar(Some(sidebar_pane.root()));
-        split_view.set_content(Some(content_pane.root()));
+        split_view.set_sidebar(Some(&sidebar_pane));
+        split_view.set_content(Some(&content_pane));
         // 640 px fits the queue and the transport bar with the sidebar folded;
         // 900 sp leaves both panes their minimum side by side.
         let responsive = adw::BreakpointBin::builder()

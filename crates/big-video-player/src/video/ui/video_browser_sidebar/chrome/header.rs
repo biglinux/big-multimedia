@@ -3,8 +3,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_gtk_kit::tooltip;
-use big_media_widgets::layout::sidebar_header::{BigSidebarHeader, BigSidebarHeaderSpec};
-use big_relm4_components::layout::hamburger_menu::popover_menu;
+use big_relm4_components::layout::{hamburger_menu::popover_menu, window_handle};
 use gtk::{gio, glib};
 
 use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput};
@@ -25,11 +24,19 @@ pub(crate) fn build_header(state: &Rc<BrowserState>) {
     } else {
         i18n("Playlist")
     };
-    let sidebar_header = BigSidebarHeader::new(BigSidebarHeaderSpec::new(title).css_class("flat"));
+    let title = gtk::Label::builder()
+        .label(title)
+        .css_classes(["heading"])
+        .build();
     // A card floating over the video: the window's own buttons are not
     // this header's to show (its close would quit the player).
-    sidebar_header.root().set_show_start_title_buttons(false);
-    sidebar_header.root().set_show_end_title_buttons(false);
+    let sidebar_header = window_handle::header_bar(
+        adw::HeaderBar::builder()
+            .title_widget(&title)
+            .show_start_title_buttons(false)
+            .show_end_title_buttons(false),
+    );
+    sidebar_header.add_css_class("flat");
 
     // Selecting, the view and the sort act on an open folder; the places
     // page has none.
@@ -76,7 +83,7 @@ pub(crate) fn build_header(state: &Rc<BrowserState>) {
     }
 
     if let Some(panel) = state.container() {
-        panel.append(sidebar_header.root());
+        panel.append(&sidebar_header);
     }
 }
 

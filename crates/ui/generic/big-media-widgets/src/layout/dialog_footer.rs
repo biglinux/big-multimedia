@@ -12,16 +12,16 @@ const DEFAULT_MARGIN: i32 = 12;
 /// Labels and style for a two-action dialog footer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigDialogFooterSpec {
-    /// Cancel label.
+    /// Label of the button that closes the dialog.
     pub cancel_label: String,
-    /// Accept label.
+    /// Label of the button that does what the dialog is for.
     pub accept_label: String,
-    /// Accept css classes.
+    /// Style classes of that button.
     pub accept_css_classes: Vec<String>,
 }
 
 impl BigDialogFooterSpec {
-    /// Creates a new instance.
+    /// A footer whose accept button is the suggested one.
     #[must_use]
     pub fn new(cancel_label: impl Into<String>, accept_label: impl Into<String>) -> Self {
         Self {
@@ -31,7 +31,7 @@ impl BigDialogFooterSpec {
         }
     }
 
-    /// Builder: sets accept css classes.
+    /// Style the accept button with `css_classes` instead.
     #[must_use]
     pub fn with_accept_css_classes(mut self, css_classes: &[&str]) -> Self {
         self.accept_css_classes = css_classes
@@ -51,7 +51,7 @@ pub struct BigDialogFooter {
 }
 
 impl BigDialogFooter {
-    /// Creates a new instance.
+    /// Build the footer of `spec`.
     #[must_use]
     pub fn new(spec: &BigDialogFooterSpec) -> Self {
         let root = gtk::Box::new(gtk::Orientation::Horizontal, DEFAULT_SPACING);
@@ -77,19 +77,13 @@ impl BigDialogFooter {
         }
     }
 
-    /// Return a reference to the `root` exposed by this [`BigDialogFooter`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
+    /// The footer, to place under the dialog's content.
     #[must_use]
     pub fn root(&self) -> &gtk::Box {
         &self.root
     }
 
-    /// Return a reference to the `accept button` exposed by this [`BigDialogFooter`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
+    /// The button that does what the dialog is for.
     #[must_use]
     pub fn accept_button(&self) -> &gtk::Button {
         &self.accept

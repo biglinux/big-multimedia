@@ -5,8 +5,9 @@
 //! optional UI.
 
 use adw::prelude::*;
-use big_media_widgets::input::preference_cards::BigSpinRange;
-use big_media_widgets::input::spin_button::{BigSpinRow, BigSpinRowSpec, read_typed_numbers};
+use big_media_widgets::input::spin_button::{
+    BigSpinRange, BigSpinRow, BigSpinRowSpec, read_typed_numbers,
+};
 use big_relm4_components::input::spin_row;
 use gtk::glib;
 

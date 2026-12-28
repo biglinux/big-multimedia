@@ -35,7 +35,7 @@ fn tiered_trough_color(value: f64, safe: f64, warning: f64, max_value: f64) -> S
     }
 }
 
-/// Push a new scale trough value through the live state.
+/// Color the filled part of the scales of class `css_class`, through `provider`.
 pub fn update_scale_trough(provider: &gtk::CssProvider, css_class: &str, color: &str) {
     let css = format!(".{css_class} trough highlight {{ background: {color}; }}");
     provider.load_from_string(&css);

@@ -9,8 +9,8 @@ use relm4::gtk::glib;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-/// DEFAULT HOVER CLOSE DELAY MS constant.
-pub const DEFAULT_HOVER_CLOSE_DELAY_MS: u64 = 800;
+/// How long a popover stays once the pointer left it and its button.
+const DEFAULT_HOVER_CLOSE_DELAY_MS: u64 = 800;
 
 thread_local! {
     static POPOVER_REGISTRY: RefCell<Vec<glib::WeakRef<gtk::Popover>>> = const { RefCell::new(Vec::new()) };
@@ -145,8 +145,8 @@ pub fn setup_hover_controller_exclusive(
 
     // Pointer departure must not close controls a keyboard user is adjusting.
     // Focus that came with the pointer on the popover is a click or a drag
-    // on its slider, not the keyboard: counting it kept the popover up after
-    // the pointer left for the video, until another bar control was hovered.
+    // on its slider, not the keyboard: counted, it would keep the popover up
+    // after the pointer left for the video.
     let focus = gtk::EventControllerFocus::new();
     {
         let state = close_id.clone();
