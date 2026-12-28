@@ -14,7 +14,7 @@ use gtk::{gdk, gio, glib};
 
 use super::box_layer::{Face, Handled, LEAST_SIDE, Part, Shown};
 use super::exact_place::ExactPlace;
-use super::laid::{LEAST_SECONDS, Laid, set_start, set_stop};
+use super::laid::{LEAST_SECONDS, Laid, LaidAct};
 use super::pick_dialog::{Wanted, pick};
 use super::shown_times::{ShownTimes, time_field};
 use super::side::{boxed_list, choice, chosen, column, done_button, heading, heads, page, quietly};
@@ -79,14 +79,8 @@ pub(super) enum OnTopAct {
     Volume(f64),
     /// Have a video start with this second of it.
     PlayFrom(f64),
-    /// Show it from here, in the seconds that a person is told.
-    From(f64),
-    Until(f64),
     /// Put this part of [`Part`] at so much of the picture.
     Side(usize, f64),
-    Remove,
-    /// From its choices to the tools.
-    Leave,
 }
 
 /// What is known of a photo or a video.
@@ -183,7 +177,7 @@ impl OnTopPane {
             move |act: OnTopAct| _ = input.send(Input::OnTop(act))
         };
         let (head, title, line) = heads("", "");
-        head.append(&done_button(input, || Input::OnTop(OnTopAct::Leave)));
+        head.append(&done_button(input, || Input::Laid(LaidAct::Leave)));
 
         let sizes = [i18n("In a Corner"), i18n("Half"), i18n("Whole")];
         let size = choice(&i18n("Size"), SIZES.map(|(name, _)| name), sizes);
@@ -236,11 +230,7 @@ impl OnTopPane {
             boxed_list(&[direction.upcast_ref(), color_row.upcast_ref()]).upcast_ref(),
         ]);
 
-        let times = ShownTimes::new(
-            input,
-            |second| Input::OnTop(OnTopAct::From(second)),
-            |second| Input::OnTop(OnTopAct::Until(second)),
-        );
+        let times = ShownTimes::new(input);
         let (from_box, from) = time_field(&i18n("Start the Video At"), input, |second| {
             Input::OnTop(OnTopAct::PlayFrom(second))
         });
@@ -252,9 +242,8 @@ impl OnTopPane {
             initial: 0.0,
             value_text: |percent| volume_readout(percent, false),
         });
-        let louder = volume.adjustment.connect_value_changed({
-            let act = act.clone();
-            move |percent| act(OnTopAct::Volume(percent.value().round() / 100.0))
+        let louder = volume.adjustment.connect_value_changed(move |percent| {
+            act(OnTopAct::Volume(percent.value().round() / 100.0));
         });
         let video = column(&[from_box.upcast_ref(), level_list([&volume]).upcast_ref()]);
         let exact = ExactPlace::new(input, |side, share| {
@@ -268,7 +257,8 @@ impl OnTopPane {
             exact.root.upcast_ref(),
         ]);
         let remove = gtk::Button::new();
-        remove.connect_clicked(move |_| act(OnTopAct::Remove));
+        let input = input.clone();
+        remove.connect_clicked(move |_| _ = input.send(Input::Laid(LaidAct::Remove)));
         let root = page(&head, &content, &[remove.clone().upcast()]);
         Self {
             root,
@@ -534,29 +524,6 @@ impl Editor {
                     }
                 });
             }
-            OnTopAct::From(told) => {
-                let second = self.untold(told);
-                self.edit_on_top(chosen, Some("on-top-start"), |one| {
-                    set_start(&mut one.shown, second);
-                });
-            }
-            OnTopAct::Until(told) => {
-                let second = self.untold(told);
-                self.edit_on_top(chosen, Some("on-top-end"), |one| {
-                    set_stop(&mut one.shown, second);
-                });
-            }
-            OnTopAct::Remove => {
-                if let Some(place) = chosen {
-                    self.marking.marks.edit(None, |edits| {
-                        edits.on_top.remove(place);
-                    });
-                    self.chosen = None;
-                    self.show_edits();
-                    self.side.focus_laid();
-                }
-            }
-            OnTopAct::Leave => self.leave_laid(),
         }
     }
 

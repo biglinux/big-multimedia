@@ -2043,7 +2043,7 @@ mod tests {
         for text in ["N", "Na", "Natal"] {
             act(TitleAct::Text(text.to_owned()));
         }
-        act(TitleAct::Until(1.0));
+        window.emit(Input::Laid(LaidAct::Time(Grasp::Stop, 1.0)));
         wait("title", || {
             let titles = titles();
             titles
@@ -2065,7 +2065,7 @@ mod tests {
         wait("the first", || seen() == [0]);
         act(TitleAct::Touch(Touched::Moved(0, (0.25, 0.75))));
         wait("moved", || titles()[0].center == (0.25, 0.75));
-        act(TitleAct::Remove);
+        window.emit(Input::Laid(LaidAct::Remove));
         wait("one less", || titles().len() == 1);
         assert_eq!(window.model().chosen, None);
         // Each word typed is no step of its own.
@@ -2174,11 +2174,11 @@ mod tests {
                 .is_some_and(|shown| shown.part[0].abs() < 1e-9)
         });
 
-        act(CoverAct::Until(1.5));
+        window.emit(Input::Laid(LaidAct::Time(Grasp::Stop, 1.5)));
         wait("its end", || covers()[0].shown.stop == 1.5);
         window.emit(Input::Cut(CutAction::Seek(1.8)));
         wait("no box", || window.model().parts.covers.boxes().is_empty());
-        act(CoverAct::Remove);
+        window.emit(Input::Laid(LaidAct::Remove));
         wait("none", || covers().is_empty() && !is_hidden());
         for places in [2, 2, 1, 1] {
             window.emit(Input::Undo);
@@ -2230,12 +2230,12 @@ mod tests {
         };
         wait("another direction", || on_top()[1].kind == arrow(7));
         act(OnTopAct::Handle(Handled::Moved(1, [0.0, 0.5, 0.25, 0.25])));
-        act(OnTopAct::Until(1.0));
+        window.emit(Input::Laid(LaidAct::Time(Grasp::Stop, 1.0)));
         wait("its end", || on_top()[1].shown.stop == 1.0);
         window.emit(Input::Cut(CutAction::Seek(1.5)));
         wait("the photo alone", || boxes().len() == 1);
 
-        act(OnTopAct::Remove);
+        window.emit(Input::Laid(LaidAct::Remove));
         wait("one less", || on_top().len() == 1);
         for left in [2, 2, 2, 2, 2, 1, 1, 0] {
             window.emit(Input::Undo);
@@ -2298,7 +2298,7 @@ mod tests {
         window.emit(Input::Undo);
         wait("two steps back", || is_at(1.0));
         window.emit(Input::Laid(LaidAct::Choose(Laid::OnTop(0))));
-        act(OnTopAct::Remove);
+        window.emit(Input::Laid(LaidAct::Remove));
         wait("none", || {
             on_top().is_empty() && window.model().playing.is_empty()
         });

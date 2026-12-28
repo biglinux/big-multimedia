@@ -9,7 +9,7 @@ use gtk::glib;
 use super::box_layer::{Face, Handled, LEAST_SIDE, Part, Shown};
 use super::clip_pane::LONGEST_PHOTO;
 use super::exact_place::ExactPlace;
-use super::laid::{Laid, set_start, set_stop};
+use super::laid::{Laid, LaidAct};
 use super::shown_times::ShownTimes;
 use super::side::{choice, chosen, column, done_button, heading, heads, page, quietly};
 use super::{Editor, Input};
@@ -33,20 +33,12 @@ pub(super) enum CoverAct {
     Handle(Handled),
     /// Blur what it hides, or cover it.
     Blur(bool),
-    /// Hide it from here, in the seconds that a person is told.
-    From(f64),
-    Until(f64),
     /// Put this part of [`Part`] at so much of the picture in sight.
     Side(usize, f64),
     /// Go to the next place that it goes to, or the one before.
-    GoToPlace {
-        is_next: bool,
-    },
+    GoToPlace { is_next: bool },
     /// It does not go to where it is now.
     RemovePlace,
-    Remove,
-    /// From its choices to the tools.
-    Leave,
 }
 
 /// The choices of a cover.
@@ -84,35 +76,27 @@ struct Now {
 
 impl CoverPane {
     pub(super) fn new(input: &relm4::Sender<Input>) -> Self {
-        let act = {
-            let input = input.clone();
-            move |act: CoverAct| _ = input.send(Input::Cover(act))
-        };
         let (head, ..) = heads(
             &i18n("Cover or Blur"),
             &i18n("Drag the box over what you want to hide"),
         );
-        head.append(&done_button(input, || Input::Cover(CoverAct::Leave)));
+        head.append(&done_button(input, || Input::Laid(LaidAct::Leave)));
 
         let names = WAYS.map(|(name, _)| name);
         let labels = [i18n("Cover It"), i18n("Blur It")];
         let way = choice(&i18n("How to Hide It"), names, labels);
         let hidden = way.connect_active_name_notify({
-            let act = act.clone();
+            let input = input.clone();
             move |group| {
                 if let Some(is_blur) = chosen(group, WAYS) {
-                    act(CoverAct::Blur(is_blur));
+                    let _ = input.send(Input::Cover(CoverAct::Blur(is_blur)));
                 }
             }
         });
         let warning = line(&i18n(
             "Cover passwords and addresses: what is blurred can sometimes be read.",
         ));
-        let times = ShownTimes::new(
-            input,
-            |second| Input::Cover(CoverAct::From(second)),
-            |second| Input::Cover(CoverAct::Until(second)),
-        );
+        let times = ShownTimes::new(input);
         let motion = Motion::new(input);
 
         let exact = ExactPlace::new(input, |side, share| {
@@ -126,7 +110,8 @@ impl CoverPane {
             exact.root.upcast_ref(),
         ]);
         let remove = gtk::Button::with_label(&i18n("Remove Cover"));
-        remove.connect_clicked(move |_| act(CoverAct::Remove));
+        let input = input.clone();
+        remove.connect_clicked(move |_| _ = input.send(Input::Laid(LaidAct::Remove)));
         let root = page(&head, &content, &[remove.upcast()]);
         Self {
             root,
@@ -340,31 +325,8 @@ impl Editor {
                     self.go_to_in_file(second);
                 }
             }
-            CoverAct::Remove => {
-                if let Some(place) = chosen {
-                    self.marking.marks.edit(None, |edits| {
-                        edits.covers.remove(place);
-                    });
-                    self.chosen = None;
-                    self.show_edits();
-                    self.side.focus_laid();
-                }
-            }
-            CoverAct::Leave => self.leave_laid(),
             CoverAct::Blur(is_blur) => {
                 self.edit_cover(chosen, None, |cover| cover.is_blur = is_blur);
-            }
-            CoverAct::From(told) => {
-                let second = self.untold(told);
-                self.edit_cover(chosen, Some("cover-start"), |cover| {
-                    set_start(&mut cover.shown, second);
-                });
-            }
-            CoverAct::Until(told) => {
-                let second = self.untold(told);
-                self.edit_cover(chosen, Some("cover-end"), |cover| {
-                    set_stop(&mut cover.shown, second);
-                });
             }
             CoverAct::RemovePlace => {
                 let second = self.second_of_cover();

@@ -39,6 +39,10 @@ pub(super) enum LaidAct {
     ChooseIn(u64, Laid),
     /// Bring this of the chosen one to this second, as a person is told it.
     Time(Grasp, f64),
+    /// Take out the chosen one.
+    Remove,
+    /// From its choices to the tools.
+    Leave,
 }
 
 /// All that lies over the picture with `edits`, what it is called and when it
@@ -87,17 +91,12 @@ impl Editor {
 
     /// Say beside the picture what lies over it, and what the chosen one is.
     pub(super) fn list_laid(&mut self) {
-        let marks = &self.marking.marks;
-        let (titles, covers) = (marks.titles(), marks.covers());
-        self.chosen = self.chosen.filter(|chosen| match *chosen {
-            Laid::Title(place) => place < titles.len(),
-            Laid::Cover(place) => place < covers.len(),
-            Laid::OnTop(place) => place < marks.on_top().len(),
-        });
+        let mut edits = self.marking.marks.edits();
+        self.chosen = self
+            .chosen
+            .filter(|laid| time_of(&mut edits, *laid).is_some());
         self.show_laid();
-        let marks = &self.marking.marks;
-        let (titles, covers) = (marks.titles(), marks.covers());
-        let laid = all_laid(&marks.edits()).into_iter();
+        let laid = all_laid(&edits).into_iter();
         let rows = laid.map(|(laid, name, shown)| LaidRow {
             laid,
             name,
@@ -106,11 +105,11 @@ impl Editor {
         let rows = rows.collect();
         match self.chosen {
             Some(Laid::Title(place)) => {
-                let title = &titles[place];
+                let title = &edits.titles[place];
                 self.side.title.show(title, self.told(title.shown));
             }
             Some(Laid::Cover(place)) => {
-                let cover = &covers[place];
+                let cover = &edits.covers[place];
                 self.side.cover.show(cover, self.told(cover.shown));
             }
             Some(Laid::OnTop(place)) => self.show_on_top_pane(place),
@@ -131,7 +130,18 @@ impl Editor {
                 }
             }
             LaidAct::ChooseIn(clip, laid) => self.choose_laid_in(clip, laid),
-            LaidAct::Time(grasp, told) => self.time_laid(grasp, told),
+            LaidAct::Time(grasp, told) => {
+                self.take_rows();
+                self.time_laid(grasp, told);
+            }
+            LaidAct::Remove => {
+                self.take_rows();
+                self.remove_laid();
+            }
+            LaidAct::Leave => {
+                self.take_rows();
+                self.leave_laid();
+            }
         }
     }
 
@@ -174,12 +184,30 @@ impl Editor {
             }
         }
         let shown = *shown;
-        self.marking.marks.edit(Some("laid-time"), |edits| {
+        let level = match grasp {
+            Grasp::Start => "laid-start",
+            Grasp::Stop => "laid-end",
+            Grasp::All => "laid-time",
+        };
+        self.marking.marks.edit(Some(level), |edits| {
             if let Some(time) = time_of(edits, laid) {
                 *time = shown;
             }
         });
         self.show_edits();
+    }
+
+    fn remove_laid(&mut self) {
+        let Some(laid) = self.chosen.take() else {
+            return;
+        };
+        self.marking.marks.edit(None, |edits| match laid {
+            Laid::Title(place) => _ = edits.titles.remove(place),
+            Laid::Cover(place) => _ = edits.covers.remove(place),
+            Laid::OnTop(place) => _ = edits.on_top.remove(place),
+        });
+        self.show_edits();
+        self.side.focus_laid();
     }
 
     /// Put the choices of `laid` beside the picture.

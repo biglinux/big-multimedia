@@ -5,7 +5,7 @@ use adw::prelude::*;
 use big_video_converter::{Title, TitleSize};
 use gtk::{glib, pango};
 
-use super::laid::{Laid, set_start, set_stop};
+use super::laid::{Laid, LaidAct};
 use super::on_top::{rgb, rgba};
 use super::shown_times::ShownTimes;
 use super::side::{boxed_list, choice, chosen, column, done_button, heading, heads, page, quietly};
@@ -36,18 +36,12 @@ pub(super) enum TitleAct {
     /// On the picture.
     Touch(Touched),
     Text(String),
-    /// Show it from here, in the seconds that a person is told.
-    From(f64),
-    Until(f64),
     Size(TitleSize),
     /// Put it so far down the picture.
     Place(f64),
     Family(String),
     Color([u8; 3]),
     Band(bool),
-    Remove,
-    /// From its choices to the tools.
-    Leave,
 }
 
 /// The choices of a title.
@@ -69,7 +63,7 @@ impl TitlePane {
             move |act: TitleAct| _ = input.send(Input::Title(act))
         };
         let (head, ..) = heads(&i18n("Title"), &i18n("Drag the text on the picture"));
-        head.append(&done_button(input, || Input::Title(TitleAct::Leave)));
+        head.append(&done_button(input, || Input::Laid(LaidAct::Leave)));
 
         let text = gtk::Entry::builder().max_length(MOST_LETTERS).build();
         // What is typed is undone with everything else.
@@ -83,11 +77,7 @@ impl TitlePane {
             let act = act.clone();
             move |text| act(TitleAct::Text(text.text().into()))
         });
-        let times = ShownTimes::new(
-            input,
-            |second| Input::Title(TitleAct::From(second)),
-            |second| Input::Title(TitleAct::Until(second)),
-        );
+        let times = ShownTimes::new(input);
 
         let sizes = [i18n("Small"), i18n("Medium"), i18n("Large")];
         let size = choice(&i18n("Size"), SIZES.map(|(name, _)| name), sizes);
@@ -149,10 +139,7 @@ impl TitlePane {
         let band = adw::SwitchRow::builder()
             .title(i18n("Band Behind the Text"))
             .build();
-        let banded = band.connect_active_notify({
-            let act = act.clone();
-            move |band| act(TitleAct::Band(band.is_active()))
-        });
+        let banded = band.connect_active_notify(move |band| act(TitleAct::Band(band.is_active())));
         let look = boxed_list(&[
             row(i18n("Font"), family.upcast_ref()).upcast_ref(),
             row(i18n("Color"), color.upcast_ref()).upcast_ref(),
@@ -170,7 +157,8 @@ impl TitlePane {
             look.upcast_ref(),
         ]);
         let remove = gtk::Button::with_label(&i18n("Remove Title"));
-        remove.connect_clicked(move |_| act(TitleAct::Remove));
+        let input = input.clone();
+        remove.connect_clicked(move |_| _ = input.send(Input::Laid(LaidAct::Remove)));
         let root = page(&head, &content, &[remove.upcast()]);
         Self {
             root,
@@ -256,10 +244,6 @@ impl Editor {
                 self.choose_laid(Laid::Title(place));
                 return;
             }
-            TitleAct::Leave => {
-                self.leave_laid();
-                return;
-            }
             TitleAct::Touch(Touched::Moved(place, _)) => {
                 self.chosen = Some(Laid::Title(place));
                 Some(place)
@@ -272,30 +256,14 @@ impl Editor {
         let level = match act {
             TitleAct::Text(_) => Some("title-text"),
             TitleAct::Color(_) => Some("title-color"),
-            TitleAct::From(_) => Some("title-start"),
-            TitleAct::Until(_) => Some("title-end"),
             _ => None,
         };
-        let act = match act {
-            TitleAct::From(told) => TitleAct::From(self.untold(told)),
-            TitleAct::Until(told) => TitleAct::Until(self.untold(told)),
-            act => act,
-        };
-        let is_removal = matches!(act, TitleAct::Remove);
         self.marking.marks.edit(level, |edits| {
-            if is_removal {
-                edits.titles.remove(place);
-            } else if let Some(title) = edits.titles.get_mut(place) {
+            if let Some(title) = edits.titles.get_mut(place) {
                 change(title, act);
             }
         });
-        if is_removal {
-            self.chosen = None;
-        }
         self.show_edits();
-        if is_removal {
-            self.side.focus_laid();
-        }
     }
 
     fn add_title(&mut self) {
@@ -328,17 +296,12 @@ impl Editor {
 fn change(title: &mut Title, act: TitleAct) {
     match act {
         TitleAct::Text(text) => title.text = text,
-        TitleAct::From(second) => set_start(&mut title.shown, second),
-        TitleAct::Until(second) => set_stop(&mut title.shown, second),
         TitleAct::Size(size) => title.size = size,
         TitleAct::Place(down) => title.center = (0.5, down),
         TitleAct::Touch(Touched::Moved(_, center)) => title.center = center,
         TitleAct::Family(family) => title.family = family,
         TitleAct::Color(color) => title.color = color,
         TitleAct::Band(has_band) => title.has_band = has_band,
-        TitleAct::Touch(Touched::Chosen(_))
-        | TitleAct::Add
-        | TitleAct::Remove
-        | TitleAct::Leave => {}
+        TitleAct::Touch(Touched::Chosen(_)) | TitleAct::Add => {}
     }
 }
