@@ -119,6 +119,8 @@ pub enum AudioShellInput {
         /// The library holds tracks, whatever the search and age filters hide.
         has_items: bool,
     },
+    /// Save the queue as a new playlist of this name.
+    SaveQueueAs(String),
     /// Work on the playlists ended: reload them and say this, or clear what
     /// the last one said.
     PlaylistChanged(Option<String>),

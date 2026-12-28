@@ -62,7 +62,7 @@ use crate::audio::queue_undo::QueueHistory;
 use crate::audio::ui::library_panel::{LibraryPanel, LibraryPanelInput, LibraryPanelOutput};
 use crate::audio::ui::library_tree::{LibraryTreeSelection, LibraryTreeSnapshot};
 use crate::audio::ui::playlist_library_dialog::{
-    PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput,
+    PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput, SmartPlaylist,
     prompt_playlist_name, save_queue_prompt_spec,
 };
 use crate::audio::ui::playlist_panel::{

@@ -203,6 +203,7 @@ impl AudioShell {
             AudioShellInput::MusicFolderRead(found) => {
                 self.playlist.emit(PlaylistPanelInput::SetFoundMusic(found));
             }
+            AudioShellInput::SaveQueueAs(name) => self.save_queue_as_playlist(name, &sender),
             AudioShellInput::PlaylistChanged(message) => {
                 self.tell_playlists(message);
                 self.refresh_playlist_dialog_entries(&sender);

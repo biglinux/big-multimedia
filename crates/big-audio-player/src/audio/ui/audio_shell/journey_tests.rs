@@ -878,11 +878,7 @@ fn queue_saves_the_songs_the_library_holds() {
         stale,
     ]));
     let added = library_song(&added_later);
-    journey.send(AudioShellInput::PlaylistLibraryDialog(
-        PlaylistLibraryDialogOutput::SaveCurrent {
-            name: "Journey".into(),
-        },
-    ));
+    journey.send(AudioShellInput::SaveQueueAs("Journey".into()));
     journey.wait("answer", |shell| shell.notice.widget().is_revealed());
     let conn = db.lock().unwrap();
     let playlists = queries::get_all_playlists(&conn).unwrap();
