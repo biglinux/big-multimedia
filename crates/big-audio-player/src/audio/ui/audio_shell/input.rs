@@ -119,6 +119,8 @@ pub enum AudioShellInput {
         /// The library holds tracks, whatever the search and age filters hide.
         has_items: bool,
     },
+    /// Save the queue as a new playlist of this name.
+    SaveQueueAs(String),
     /// Work on the playlists ended: reload them and say this, or clear what
     /// the last one said.
     PlaylistChanged(Option<String>),
@@ -134,8 +136,6 @@ pub enum AudioShellInput {
         /// The fields found, `None` without a confident match.
         found: big_media_runtime::Result<Option<crate::library::musicbrainz::MbMetadata>>,
     },
-    /// Imported playlist file parsed to paths → resolve + append to the queue.
-    ImportPaths(Vec<String>),
     /// Files opened from the desktop / CLI (app `open` handler): expand
     /// playlists, append as external tracks, and play from the first.
     OpenPaths(Vec<String>),

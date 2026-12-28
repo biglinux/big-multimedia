@@ -4,9 +4,7 @@
 //! DB; it emits intents and the shell pushes query results back. Tree,
 //! grouping and dialogs are shell-mediated.
 
-use std::cell::RefCell;
 use std::path::PathBuf;
-use std::rc::Rc;
 
 use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
@@ -15,7 +13,9 @@ use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
 use crate::audio::ui::library_tree::{
     self, LibraryTreeHandle, LibraryTreeSelection, LibraryTreeSnapshot,
 };
-use crate::audio::ui::{library_dialogs, library_grouping_ui, library_io, library_tag_editor};
+use crate::audio::ui::{
+    library_dialogs, library_grouping_ui, library_io, library_tag_editor, pick_music_folder,
+};
 use crate::db::models::{Track, WatchFolder};
 use crate::i18n::i18n;
 use crate::library::tags::TagField;
@@ -154,7 +154,7 @@ pub struct LibraryPanel {
     failed_to_open: bool,
     /// Weak handle to the currently open tag editor, used for async lookup
     /// results.
-    tag_editor: Rc<RefCell<Option<library_tag_editor::TagEditorHandle>>>,
+    tag_editor: Option<library_tag_editor::TagEditorHandle>,
     /// The folder list of the watch-folder manager opened last.
     pub(super) watch_folders: Option<library_io::WatchFolderList>,
 }
@@ -196,16 +196,9 @@ impl Component for LibraryPanel {
             choose_folder.connect_clicked(move |button| {
                 let parent = button.root().and_downcast::<gtk::Window>();
                 let out = out.clone();
-                big_gtk_kit::file_dialog::present(
-                    parent.as_ref(),
-                    big_gtk_kit::file_dialog::FileRequest::select_folder()
-                        .titled(i18n("Select Music Folder")),
-                    move |answer| {
-                        if let Some(path) = big_gtk_kit::file_dialog::local_path(answer) {
-                            let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
-                        }
-                    },
-                );
+                pick_music_folder(parent.as_ref(), i18n("Select Music Folder"), move |path| {
+                    let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
+                });
             });
         }
         let empty = adw::StatusPage::builder()
@@ -229,7 +222,7 @@ impl Component for LibraryPanel {
             tree_empty: true,
             welcome_shown: false,
             failed_to_open: false,
-            tag_editor: Rc::new(RefCell::new(None)),
+            tag_editor: None,
             watch_folders: None,
         };
         ComponentParts { model, widgets: () }
@@ -256,16 +249,17 @@ impl Component for LibraryPanel {
                 library_grouping_ui::select_grouping(&self.grouping_controls, &grouping);
             }
             LibraryPanelInput::EditTags(track) => {
-                *self.tag_editor.borrow_mut() =
+                self.tag_editor =
                     library_tag_editor::show_tag_editor(parent.as_ref(), &track, &sender);
             }
             LibraryPanelInput::MusicBrainzLookupResolved { track_id, found } => {
                 // The answer may come after another song's editor opened.
-                let mut open = self.tag_editor.borrow_mut();
-                if let Some(editor) = open.take_if(|editor| editor.track_id() == track_id)
+                if let Some(editor) = self
+                    .tag_editor
+                    .take_if(|editor| editor.track_id() == track_id)
                     && editor.apply_musicbrainz_result(found)
                 {
-                    *open = Some(editor);
+                    self.tag_editor = Some(editor);
                 }
             }
             LibraryPanelInput::ShowAddToPlaylistPicker {
@@ -355,7 +349,14 @@ mod tests {
             children,
             ..LibraryTreeNode::default()
         };
-        let song = |key| node(BrowserNodeKind::File, key, artist, Vec::new());
+        let song = |key| {
+            let mut track = Track::new_external_path(key);
+            track.artist = Some(artist.to_owned());
+            LibraryTreeNode {
+                track: Some(track),
+                ..node(BrowserNodeKind::File, key, "", Vec::new())
+            }
+        };
         let album = |artist| {
             let songs = vec![song("/a.flac"), song("/b.flac")];
             node(BrowserNodeKind::Album, "Debut", artist, songs)
@@ -411,8 +412,8 @@ mod tests {
         window.destroy();
     }
 
-    /// Guards: regression: a scan's end took the list back to the focused row
-    /// from where the person had scrolled.
+    /// Guards: regression: a scan's end leaves the list where the person
+    /// scrolled it.
     #[test]
     #[ignore = "requires an isolated GTK session"]
     fn refreshed_tree_stays_where_it_was_scrolled() {

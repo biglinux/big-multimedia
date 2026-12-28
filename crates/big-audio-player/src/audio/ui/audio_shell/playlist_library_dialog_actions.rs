@@ -34,21 +34,28 @@ impl AudioShell {
     /// Resolve a playlist's tracks → replace the queue and play
     /// (`PlaylistTracksForQueue`). This is the dialog's "Load" action.
     pub(super) fn load_playlist_to_queue(&self, id: i64, sender: &ComponentSender<Self>) {
+        self.queue_tracks_from(sender, move |conn| queries::get_playlist_tracks(conn, id));
+    }
+
+    /// Replace the queue with the tracks `query` reads and play.
+    fn queue_tracks_from(
+        &self,
+        sender: &ComponentSender<Self>,
+        query: impl FnOnce(&rusqlite::Connection) -> big_media_runtime::Result<Vec<Track>>
+        + Send
+        + 'static,
+    ) {
         let Some(db) = self.reader() else {
             return;
         };
         let input = sender.input_sender().clone();
-        spawn_db_query(
-            db,
-            move |conn| queries::get_playlist_tracks(conn, id),
-            move |result| {
-                let message = match result {
-                    Ok(tracks) => AudioShellInput::PlaylistTracksForQueue(tracks),
-                    Err(_) => AudioShellInput::PlaylistReadFailed,
-                };
-                let _ = input.send(message);
-            },
-        );
+        spawn_db_query(db, query, move |result| {
+            let message = match result {
+                Ok(tracks) => AudioShellInput::PlaylistTracksForQueue(tracks),
+                Err(_) => AudioShellInput::PlaylistReadFailed,
+            };
+            let _ = input.send(message);
+        });
     }
 
     /// Say what playlist work did where the person did it: in Manage Playlists
@@ -104,9 +111,7 @@ impl AudioShell {
                 &save_queue_prompt_spec(),
                 playlists.into_iter().map(|p| p.name).collect(),
                 move |name| {
-                    let _ = input.send(AudioShellInput::PlaylistLibraryDialog(
-                        PlaylistLibraryDialogOutput::SaveCurrent { name },
-                    ));
+                    let _ = input.send(AudioShellInput::SaveQueueAs(name));
                 },
             );
         });
@@ -114,7 +119,7 @@ impl AudioShell {
 
     /// Create a playlist from the queue's songs the library holds, and say how
     /// many other entries it leaves out.
-    fn save_queue_as_playlist(&self, name: String, sender: &ComponentSender<Self>) {
+    pub(super) fn save_queue_as_playlist(&self, name: String, sender: &ComponentSender<Self>) {
         let queued = self.queue.tracks().iter();
         let paths: Vec<String> = queued.map(|track| track.file_path.clone()).collect();
         self.change_playlists(not_created_text(), sender, move |conn| {
@@ -122,20 +127,15 @@ impl AudioShell {
         });
     }
 
-    /// Dispatch a playlist-dialog action: save current queue, load, rename,
-    /// delete, export, or import. Mutations re-resolve the dialog list.
+    /// Do what the playlist dialog asks. The dialog's list is read again once a
+    /// change is written (`PlaylistChanged`).
     pub(super) fn handle_playlist_library_dialog(
         &mut self,
         dialog_output: PlaylistLibraryDialogOutput,
         sender: &ComponentSender<Self>,
     ) {
         match dialog_output {
-            // Mutations refresh the dialog via their completion → PlaylistChanged
-            // (not immediately, which would read before the write commits).
             PlaylistLibraryDialogOutput::NameQueue => self.ask_queue_playlist_name(sender),
-            PlaylistLibraryDialogOutput::SaveCurrent { name } => {
-                self.save_queue_as_playlist(name, sender);
-            }
             PlaylistLibraryDialogOutput::Load(id) => self.load_playlist_to_queue(id, sender),
             PlaylistLibraryDialogOutput::Rename { id, name } => {
                 self.change_playlists(not_changed_text(), sender, move |conn| {
@@ -151,38 +151,14 @@ impl AudioShell {
             PlaylistLibraryDialogOutput::Import => self.import_playlist(sender),
             PlaylistLibraryDialogOutput::ImportFolder => self.import_playlist_folder(sender),
             PlaylistLibraryDialogOutput::ExportAll => self.export_all_playlists(),
-            PlaylistLibraryDialogOutput::GenerateLoad(kind) => {
-                self.generate_smart_to_queue(&kind, sender);
+            PlaylistLibraryDialogOutput::GenerateLoad(songs) => {
+                self.queue_tracks_from(sender, move |conn| match songs {
+                    SmartPlaylist::MostPlayed => queries::get_most_played(conn, 100),
+                    SmartPlaylist::RecentlyAdded => queries::get_recently_added(conn, 100),
+                    SmartPlaylist::NeverPlayed => queries::get_never_played(conn, 100),
+                });
             }
         }
-    }
-
-    /// Load a smart-generator preset's tracks into the queue and play.
-    pub(super) fn generate_smart_to_queue(&self, kind: &str, sender: &ComponentSender<Self>) {
-        let Some(db) = self.reader() else {
-            return;
-        };
-        let kind = kind.to_string();
-        let input = sender.input_sender().clone();
-        spawn_db_query(
-            db,
-            move |conn| match kind.as_str() {
-                "most-played" => queries::get_most_played(conn, 100),
-                "recently-added" => queries::get_recently_added(conn, 100),
-                "never-played" => queries::get_never_played(conn, 100),
-                _ => Err(big_media_runtime::Error::invalid_argument(
-                    "playlist",
-                    "Unknown smart playlist",
-                )),
-            },
-            move |result| {
-                let message = match result {
-                    Ok(tracks) => AudioShellInput::PlaylistTracksForQueue(tracks),
-                    Err(_) => AudioShellInput::PlaylistReadFailed,
-                };
-                let _ = input.send(message);
-            },
-        );
     }
 
     /// Import every `.m3u`/`.m3u8`/`.pls` file in a chosen folder, each as a new

@@ -106,33 +106,6 @@ mod tests {
     use crate::db::models::Track;
     #[cfg(not(miri))]
     use std::fs;
-    #[cfg(not(miri))]
-    use std::time::{SystemTime, UNIX_EPOCH};
-
-    #[cfg(not(miri))]
-    struct LyricsFixtureFolder {
-        path: std::path::PathBuf,
-    }
-
-    #[cfg(not(miri))]
-    impl LyricsFixtureFolder {
-        fn create() -> std::result::Result<Self, Box<dyn std::error::Error>> {
-            let unique_suffix = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
-            let path = std::env::temp_dir().join(format!(
-                "big-audio-lyrics-fetch-{}-{unique_suffix}",
-                std::process::id()
-            ));
-            fs::create_dir_all(&path)?;
-            Ok(Self { path })
-        }
-    }
-
-    #[cfg(not(miri))]
-    impl Drop for LyricsFixtureFolder {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.path);
-        }
-    }
 
     #[test]
     fn plain_text_passes_through() {
@@ -264,9 +237,9 @@ mod tests {
     #[cfg(not(miri))]
     #[test]
     fn sidecar_lrc_wins_as_plain_text() -> std::result::Result<(), Box<dyn std::error::Error>> {
-        let lyrics_fixture_folder = LyricsFixtureFolder::create()?;
-        let audio_path = lyrics_fixture_folder.path.join("song.mp3");
-        let sidecar_path = lyrics_fixture_folder.path.join("song.lrc");
+        let folder = tempfile::tempdir()?;
+        let audio_path = folder.path().join("song.mp3");
+        let sidecar_path = folder.path().join("song.lrc");
         fs::write(&audio_path, [])?;
         fs::write(
             &sidecar_path,

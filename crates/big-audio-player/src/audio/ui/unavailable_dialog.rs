@@ -7,6 +7,7 @@ use crate::db::{
 use crate::i18n::{i18n, ni18n};
 use adw::prelude::*;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
+use gtk::{glib, pango};
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;

@@ -1,5 +1,5 @@
 //! `GroupBy` enum: column key used by the library browser to fan tracks into nodes.
-//! Knows its DB column, display name, icon, and the [`BrowserNodeKind`] it maps to.
+//! Knows its DB column, display name, and the [`BrowserNodeKind`] it maps to.
 
 use crate::i18n::i18n;
 
@@ -55,18 +55,6 @@ impl GroupBy {
             Self::Genre => i18n("Unknown Genre"),
             Self::Year => i18n("Unknown Year"),
             Self::Format => i18n("Unknown Format"),
-        }
-    }
-
-    #[must_use]
-    pub fn icon_name(self) -> &'static str {
-        match self {
-            Self::None => "",
-            Self::Artist | Self::AlbumArtist => "avatar-default-symbolic",
-            Self::Album => "media-optical-symbolic",
-            Self::Genre => "audio-x-generic-symbolic",
-            Self::Year => "x-office-calendar-symbolic",
-            Self::Format => "document-properties-symbolic",
         }
     }
 

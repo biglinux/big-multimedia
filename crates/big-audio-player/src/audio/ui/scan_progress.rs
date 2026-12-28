@@ -9,6 +9,7 @@ use adw::prelude::*;
 use big_media_app::files::abbreviate_home;
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
+use gtk::glib;
 use std::sync::{Arc, atomic::Ordering};
 
 /// Wait before showing a scan, so a quick clean one never flashes a dialog.
@@ -134,7 +135,6 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
         .pixel_size(48)
         .halign(gtk::Align::Center)
         .visible(false)
-        .css_classes(["scan-outcome"])
         .build();
     content.append(&spinner);
     content.append(&outcome);

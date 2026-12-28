@@ -298,10 +298,10 @@ fn import_scan_batch(
             Err(_) => control.leave_out(&file.path, LeftOut::Unreadable),
         }
     }
-    let count = insert_scan_batch(db, &batch, cancelled)?;
+    insert_scan_batch(db, &batch, cancelled)?;
     control
         .imported
-        .fetch_add(count - retagged.len(), Ordering::Release);
+        .fetch_add(batch.len() - retagged.len(), Ordering::Release);
     control.updated.fetch_add(retagged.len(), Ordering::Release);
     control
         .retagged
@@ -314,7 +314,7 @@ fn insert_scan_batch(
     db: &DbHandle,
     tracks: &[Track],
     cancelled: &AtomicBool,
-) -> std::io::Result<usize> {
+) -> std::io::Result<()> {
     let conn = lock_db(db, cancelled).map_err(std::io::Error::other)?;
     let tx = conn
         .unchecked_transaction()
@@ -336,8 +336,7 @@ fn insert_scan_batch(
         ));
     }
     tx.commit()
-        .map_err(|_| std::io::Error::other("Library commit failed"))?;
-    Ok(tracks.len())
+        .map_err(|_| std::io::Error::other("Library commit failed"))
 }
 /// Stop monitoring only. Removing tracks/ratings/playlists is a separate,
 /// destructive user decision and must not be inferred from removing a watch.
@@ -728,8 +727,8 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: regression: the limit measured a folder's percent-encoded text,
-    /// up to three times its name's length, and refused every later scan.
+    /// Guards: regression: the limit is on a folder's name, not on its
+    /// percent-encoded text, which is up to three times as long.
     #[test]
     fn encoded_watch_folder_within_limit() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let db = memory_library_db()?;
@@ -791,7 +790,7 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: regression: a scan brought back the folders removed while it ran.
+    /// Guards: regression: a folder removed while a scan runs stays removed.
     #[test]
     fn removed_folder_stays_removed() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let db = memory_library_db()?;
@@ -805,7 +804,7 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: regression: a folder the person may not read was reported as
+    /// Guards: regression: a folder the person may not read is not reported as
     /// one on a drive to connect.
     #[test]
     fn locked_folder_is_told_from_missing() -> std::result::Result<(), Box<dyn std::error::Error>> {

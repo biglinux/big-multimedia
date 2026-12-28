@@ -1,5 +1,6 @@
 use super::*;
 use big_media_app::mpris::LoopStatus;
+use std::sync::Mutex;
 
 impl AudioShell {
     pub(super) fn handle_mpris_command(
@@ -14,12 +15,7 @@ impl AudioShell {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
-        let current_id = self
-            .mpris_state
-            .track_id
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone();
+        let current_id = self.mpris_state.track_id.clone();
         match command {
             MprisCommand::Raise => {
                 if let Some(window) = self.window() {
@@ -109,22 +105,10 @@ impl AudioShell {
                 self.is_playing = false;
                 self.duration_secs = 0.0;
                 self.mpris_state.invalidate();
-                *self
-                    .mpris_state
-                    .status
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner) = PlaybackStatus::Stopped;
+                self.mpris_state.status = PlaybackStatus::Stopped;
                 self.sync_now_playing();
-                *self
-                    .mpris_state
-                    .position
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner) = 0.0;
-                *self
-                    .mpris_state
-                    .duration
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner) = 0.0;
+                self.mpris_state.position = 0.0;
+                self.mpris_state.duration = 0.0;
                 // A TV that has the transport plays on and keeps showing.
                 if self.tv.attached().is_none() {
                     self.show_paused(true);
@@ -203,12 +187,8 @@ impl AudioShell {
     /// callback. Data acquisition is memory-only; no native call or file I/O.
     pub(super) fn publish_mpris_snapshot(&self) {
         let s = &self.mpris_state;
-        let status = *s.status.lock().unwrap_or_else(PoisonError::into_inner);
-        let track_id = s
-            .track_id
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone();
+        let status = s.status;
+        let track_id = s.track_id.clone();
         let present = track_id.is_some();
         let operational = self.mpv.is_some();
         let song_after_outside = self.hands_over_to_current() && !self.queue.is_empty();
@@ -235,23 +215,19 @@ impl AudioShell {
         let mut snapshot = PlayerState {
             status,
             track_id,
-            position_secs: finite(*s.position.lock().unwrap_or_else(PoisonError::into_inner)),
+            position_secs: finite(s.position),
             // For a station mpv reports what it has buffered.
             duration_secs: if self.is_stream {
                 0.0
             } else {
-                finite(*s.duration.lock().unwrap_or_else(PoisonError::into_inner))
+                finite(s.duration)
             },
-            volume_pct: finite(*s.volume.lock().unwrap_or_else(PoisonError::into_inner)),
-            rate: *s.rate.lock().unwrap_or_else(PoisonError::into_inner),
+            volume_pct: finite(s.volume),
+            rate: s.rate,
             title,
             artist,
             album,
-            art_url: s
-                .art_url
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .clone(),
+            art_url: s.art_url.clone(),
             loop_status: match self.queue.repeat() {
                 RepeatMode::None => LoopStatus::None,
                 RepeatMode::One => LoopStatus::Track,
@@ -268,7 +244,7 @@ impl AudioShell {
                     || !self.queue.is_empty()
                     || (self.is_stream && !self.current_file.is_empty())),
             can_pause: operational && present,
-            can_seek: operational && present && s.seekable.load(Ordering::Relaxed),
+            can_seek: operational && present && s.seekable,
         };
         // Between two songs the desktop keeps showing the one that ended.
         let next_song_loads =
@@ -288,17 +264,16 @@ fn finite(x: f64) -> f64 {
 
 pub(super) fn build_mpris_service(
     sender: &ComponentSender<AudioShell>,
-    state: &Arc<SharedMprisState>,
+    snapshot: &Arc<Mutex<PlayerState>>,
     settings: &Settings,
 ) -> Mpris {
     let input = sender.input_sender().clone();
     let command_cb: CommandCallback = Box::new(move |command| {
         let _ = input.send(AudioShellInput::MprisCommand(command));
     });
-    let state = state.clone();
+    let snapshot = snapshot.clone();
     let state_cb: StateCallback = Box::new(move || {
-        state
-            .snapshot
+        snapshot
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
