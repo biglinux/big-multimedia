@@ -292,8 +292,12 @@ fn convert(
         Some(i18n(
             "Part of the original may not have been read, so the original was kept.",
         ))
-    } else if !entry.clip.cuts.is_empty() || !losses.is_subset(&entry.accepted) {
+    } else if !entry.clip.cuts.is_empty() {
         Some(only_part())
+    } else if !losses.is_subset(&entry.accepted) {
+        let told = losses.difference(&entry.accepted);
+        let told: Vec<_> = told.map(|loss| loss.told(sources[0].subtitles())).collect();
+        Some(i18n("{losses} The original was kept.").replace("{losses}", &told.join(" ")))
     } else if entry.film.is_some() {
         Some(i18n(
             "The new video is made of several, so their originals were kept.",
