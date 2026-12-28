@@ -131,6 +131,7 @@ exit = "deny"
 undocumented_unsafe_blocks = "deny"
 # A `SAFETY:` comment on safe code claims an invariant nothing relies on.
 unnecessary_safety_comment = "deny"
+not_unsafe_ptr_arg_deref = "deny"
 # `expect` states the invariant; `?` reports a failure that can happen.
 unwrap_used = "deny"
 # An `#[allow]` or `#[expect]` says why, so the next reader can judge it.
