@@ -269,7 +269,7 @@ fn build_volume_control(
     let volume_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
     let mark = gtk::Label::builder()
         .label(mark)
-        .css_classes(["caption-heading", "dim-label"])
+        .css_classes(["caption-heading", "dimmed"])
         .margin_start(4)
         .visible(false)
         .build();

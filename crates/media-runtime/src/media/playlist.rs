@@ -37,6 +37,19 @@ pub struct PlaylistEntry {
     pub display_name: String,
 }
 
+impl PlaylistEntry {
+    /// The video at `path`, listed at `index`.
+    #[must_use]
+    pub fn video(index: usize, path: &str) -> Self {
+        Self {
+            path: path.to_owned(),
+            kind: EntryKind::Video,
+            index,
+            display_name: display_name(path),
+        }
+    }
+}
+
 #[derive(Clone, Default)]
 pub struct VideoMeta {
     pub resolution: Option<String>,

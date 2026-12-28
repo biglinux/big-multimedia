@@ -1,4 +1,4 @@
-//! GPU picture controls for the filters dialog: the sharpening and gradient
+//! GPU picture controls of the effects page: the sharpening and gradient
 //! smoothing mpv renders, and the one shader set that enlarges a video smaller
 //! than its window (FSR, RAVU or Anime4K), with whether it acts at the size
 //! the picture has now.
@@ -337,7 +337,7 @@ pub(super) fn build_upscaler_group(
     group
 }
 
-/// The enlargement the dialog saved, empty when off or not installed.
+/// The enlargement the page saved, empty when off or not installed.
 pub(crate) fn saved_enhancement(settings: &Settings) -> String {
     Upscaler::saved(settings).id().to_owned()
 }
@@ -348,7 +348,7 @@ pub(crate) fn put_enhancement(settings: &Settings, id: &str) {
 }
 
 /// Put the saved enlargement on the picture: it outlives the session, so the
-/// shaders must too (the dialog shows it as on).
+/// shaders must too (the page shows it as on).
 pub(crate) fn apply_saved_enhancement(mpv: &MpvBackend, settings: &Settings) {
     apply_upscaler(mpv, Upscaler::saved(settings));
 }

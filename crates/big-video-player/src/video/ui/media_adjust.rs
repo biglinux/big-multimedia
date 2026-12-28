@@ -5,7 +5,7 @@
 //! mpv is the source of truth for these live values.
 
 use big_gtk_kit::tooltip;
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -74,14 +74,14 @@ impl CropMargins {
 }
 
 /// How the picture's colors are read (`MpvBackend::set_source_colors`),
-/// in the order the dialog lists them.
+/// in the order the page lists them.
 const SOURCE_COLORS: [&str; 4] = ["auto", "pq", "hlg", "sdr"];
 
 #[derive(Clone, Default)]
 pub(crate) struct VideoTransformState {
     hflip: Rc<Cell<bool>>,
     vflip: Rc<Cell<bool>>,
-    crop_margins: Rc<RefCell<CropMargins>>,
+    crop_margins: Rc<Cell<CropMargins>>,
     source_colors: Rc<Cell<usize>>,
 }
 
@@ -109,11 +109,11 @@ impl VideoTransformState {
     }
 
     pub(crate) fn crop_margins(&self) -> CropMargins {
-        *self.crop_margins.borrow()
+        self.crop_margins.get()
     }
 
     pub(crate) fn set_crop_margins(&self, margins: CropMargins) {
-        self.crop_margins.replace(margins);
+        self.crop_margins.set(margins);
     }
 
     /// Crop the picture on the sides it shows, however it is turned.
@@ -258,7 +258,6 @@ fn build_transform_group(
 ) {
     let group = BigPreferencesGroupSpec::new(i18n("Rotate and Mirror")).build();
 
-    let rotation = Rc::new(Cell::new(normalize_rotation(mpv.get_video_rotate())));
     let rotation_row = adw::ActionRow::new();
     rotation_row.set_title(&i18n("Rotation"));
     let rotation_box = gtk::Box::builder()
@@ -267,7 +266,7 @@ fn build_transform_group(
         .valign(gtk::Align::Center)
         .build();
     let rotation_label = gtk::Label::builder()
-        .label(rotation_words(rotation.get()))
+        .label(rotation_words(normalize_rotation(mpv.get_video_rotate())))
         .width_chars(4)
         .xalign(1.0)
         .build();
@@ -292,12 +291,10 @@ fn build_transform_group(
 
     let apply_rotation: Rc<dyn Fn(i64)> = {
         let mpv = Arc::clone(mpv);
-        let rotation = rotation.clone();
         let rotation_label = rotation_label.downgrade();
         let transform_state = transform_state.clone();
         Rc::new(move |degrees| {
             let normalized = normalize_rotation(degrees);
-            rotation.set(normalized);
             if let Some(label) = rotation_label.upgrade() {
                 label.set_label(&rotation_words(normalized));
             }
@@ -306,17 +303,17 @@ fn build_transform_group(
         })
     };
     rotate_left.connect_clicked({
-        let rotation = rotation.clone();
+        let mpv = Arc::clone(mpv);
         let apply_rotation = apply_rotation.clone();
-        move |_| apply_rotation(rotation.get() - 90)
+        move |_| apply_rotation(mpv.get_video_rotate() - 90)
     });
     rotate_reset.connect_clicked({
         let apply_rotation = apply_rotation.clone();
         move |_| apply_rotation(0)
     });
     rotate_right.connect_clicked({
-        let apply_rotation = apply_rotation.clone();
-        move |_| apply_rotation(rotation.get() + 90)
+        let mpv = Arc::clone(mpv);
+        move |_| apply_rotation(mpv.get_video_rotate() + 90)
     });
 
     let flip_row = adw::ActionRow::new();

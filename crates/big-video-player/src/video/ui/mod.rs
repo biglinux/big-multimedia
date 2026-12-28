@@ -22,14 +22,13 @@ pub mod video_browser_sidebar;
 /// IPTV browser (Relm4, video-local): providers, channels, logos, favorites.
 pub mod iptv;
 
-/// Video filters/shaders dialog (Relm4, mutates the live mpv filter chain).
+/// The settings panel's Effects page, which changes the running mpv's filters.
 pub mod filters;
 
 /// Live media-information dialog (mpv-driven copyable rows).
 pub mod media_details_dialog;
 
-/// Small hamburger-menu dialogs/actions: go-to-time, screenshot, chapters,
-/// sleep timer.
+/// Small actions of the main menu: go to a time, screenshot, chapters.
 pub mod menu_dialogs;
 
 /// The settings panel's picture sections: color, zoom and position.
@@ -38,10 +37,10 @@ pub mod media_adjust;
 /// Subtitle and audio options dialogs: subtitle style, equalizer, sync.
 pub mod track_options;
 
-/// Categorized preferences window (Video / Audio / Subtitles / General):
-/// switch/spin/dropdown rows bound to settings keys with live mpv application.
+/// The preferences window: rows that save a setting and apply it to the running
+/// mpv.
 pub mod preferences;
 
-/// Appearance dialog: OSD palette + layout pages, button-layout editor with a
-/// live miniature preview, and the app-owned OSD-theme CSS application.
+/// The look of the bars: its rows and bar button editor in the preferences, and
+/// the CSS made from them.
 pub mod appearance;

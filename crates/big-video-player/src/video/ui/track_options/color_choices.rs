@@ -211,12 +211,7 @@ fn draw_swatch(
         None => (foreground, 1.0, 0.3),
     };
     cairo.set_line_width(rim_width);
-    cairo.set_source_color(&gdk::RGBA::new(
-        rim.red(),
-        rim.green(),
-        rim.blue(),
-        rim_alpha,
-    ));
+    cairo.set_source_color(&rim.with_alpha(rim_alpha));
     let _ = cairo.stroke();
     let mark = match color {
         None => {
@@ -238,7 +233,7 @@ fn draw_swatch(
     cairo.set_line_width(2.0);
     cairo.set_line_cap(gtk::cairo::LineCap::Round);
     cairo.set_line_join(gtk::cairo::LineJoin::Round);
-    cairo.set_source_color(&gdk::RGBA::new(mark.red(), mark.green(), mark.blue(), 1.0));
+    cairo.set_source_color(&mark.with_alpha(1.0));
     let _ = cairo.stroke();
 }
 

@@ -1,7 +1,5 @@
-//! Small, self-contained hamburger-menu dialogs/actions: go-to-time,
-//! screenshot, chapter list + navigation. Each
-//! `impl VideoShell` method drives the live mpv backend; the push-model wiring (a `VideoShellInput::Show*` variant →
-//! handler) matches the existing media-info / filters dialogs.
+//! Small actions of the main menu that work on the running mpv: go to a time,
+//! take a screenshot, go to a chapter.
 
 use std::path::PathBuf;
 
@@ -9,10 +7,11 @@ use adw::prelude::*;
 use gtk::glib;
 use relm4::ComponentSender;
 
-use super::video_shell::{VideoShell, VideoShellInput};
+use super::video_shell::{VideoShell, VideoShellInput, send_to_shell};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::ScreenshotRequestError;
-use big_media_components::time::playback_time;
+use crate::settings::keys;
+use big_media_components::time::{parse_playback_time, playback_time};
 use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
 
 /// mpv took the request but did not save the picture; `error` says why.
@@ -68,15 +67,13 @@ impl VideoShell {
             content_width: 420,
             content_height: -1,
         };
-        let validate = |text: &str| accepted_goto_seconds(text).map(|_| text.to_owned());
+        let validate = |text: &str| parse_playback_time(text).map(|_| text.to_owned());
         prompt_name(Some(root.upcast_ref()), &spec, validate, |text| {
-            let Some(secs) = accepted_goto_seconds(&text) else {
+            let Some(secs) = parse_playback_time(&text) else {
                 return false;
             };
             // Through the shell, which sends it to the TV when one plays.
-            crate::video::ui::video_shell::send_to_shell(
-                crate::video::ui::video_shell::VideoShellInput::SeekTo(secs),
-            );
+            send_to_shell(VideoShellInput::SeekTo(secs));
             true
         });
     }
@@ -100,9 +97,7 @@ impl VideoShell {
             return;
         }
         let settings = self.settings_handle();
-        let chosen = std::path::PathBuf::from(
-            settings.get_string(crate::settings::keys::SCREENSHOT_DIRECTORY),
-        );
+        let chosen = PathBuf::from(settings.get_string(keys::SCREENSHOT_DIRECTORY));
         let Some(directory) = chosen
             .is_absolute()
             .then_some(chosen)
@@ -147,27 +142,11 @@ impl VideoShell {
         });
     }
 
-    /// Jump to chapter `idx` (from the chapter list dialog). Drives
-    /// `mpv.set_chapter`.
+    /// Go to chapter `idx`, counted from 0.
     pub(super) fn set_chapter(&self, idx: i64) {
         if let Some(mpv) = self.mpv_handle().borrow().as_ref() {
             mpv.set_chapter(idx);
         }
-    }
-}
-
-/// Parse a go-to-time string (`H:MM:SS`, `M:SS`, or seconds) into seconds.
-/// Delegates to the shared media-time parser. Returns `None` on invalid input.
-fn parse_goto_seconds(input: &str) -> Option<f64> {
-    big_media_components::time::parse_playback_time(input)
-}
-
-fn accepted_goto_seconds(input: &str) -> Option<f64> {
-    let text = input.trim();
-    if text.is_empty() {
-        None
-    } else {
-        parse_goto_seconds(text)
     }
 }
 

@@ -1,7 +1,5 @@
-//! Store, fuzzy/kind filter, and list/grid/queue view factories.
-//!
-//! The implementation is split by view kind so row factories, async thumbnail
-//! workers, and store/filter plumbing stay reviewable.
+//! The browser's list model with its filter, and the list, grid and queue views
+//! that show it.
 
 mod grid_view;
 mod list_view;
@@ -17,7 +15,7 @@ pub(super) use queue_view::build_queue_view;
 use adw::prelude::*;
 
 use super::{BrowserState, SidebarMode};
-use crate::media::playlist::{self, EntryKind, PlaylistEntry};
+use crate::media::playlist::PlaylistEntry;
 
 /// Paint again the marks of the video at `index`, when `view` has it bound:
 /// put back in the model instead, its row would lose the focus and the list
@@ -32,12 +30,7 @@ pub(super) fn repaint_row(state: &BrowserState, view: &gtk::Widget, index: usize
     else {
         return;
     };
-    let entry = PlaylistEntry {
-        display_name: playlist::display_name(&path),
-        path,
-        kind: EntryKind::Video,
-        index,
-    };
+    let entry = PlaylistEntry::video(index, &path);
     match state.mode.get() {
         SidebarMode::Playlist => queue_view::repaint(state, &row, &entry),
         SidebarMode::Files if state.is_grid_view() => grid_view::repaint(state, row, &entry),

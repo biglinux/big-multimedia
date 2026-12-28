@@ -113,7 +113,8 @@ impl RowImage {
 /// row.
 #[derive(Clone)]
 pub struct MediaRow {
-    /// Stable key (stream/feed URL): activation payload + now-playing match.
+    /// Stable key (stream/feed URL), matched against what plays. Two rows may
+    /// share it: a playlist can name one stream twice.
     pub id: String,
     /// Primary row label.
     pub title: String,
@@ -240,11 +241,11 @@ pub struct MediaListView {
 }
 
 impl MediaListView {
-    /// Build a virtualized list. `on_activate(id)` fires on row activation (never
+    /// Build a virtualized list. `on_activate(row)` fires on row activation (never
     /// for headers); `build_suffix(row)` returns the per-row action buttons,
     /// rebuilt on each (visible) bind and each [`set_items`](Self::set_items).
     pub fn new(
-        on_activate: impl Fn(&str) + 'static,
+        on_activate: impl Fn(&MediaRow) + 'static,
         build_suffix: impl Fn(&MediaRow) -> Vec<gtk::Widget> + 'static,
     ) -> Self {
         let store = gtk::gio::ListStore::new::<MediaListRowModel>();
@@ -276,7 +277,7 @@ impl MediaListView {
             {
                 let row = media_row_model.row();
                 if !row.is_header() {
-                    on_activate(&row.id);
+                    on_activate(&row);
                 }
             }
         });
@@ -788,6 +789,31 @@ mod tests {
         list.set_items(Vec::new());
         assert!(list.is_empty());
         window.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn activated_row_is_the_chosen_one() {
+        gtk::init().unwrap();
+        let activated = Rc::new(RefCell::new(Vec::new()));
+        let list = MediaListView::new(
+            {
+                let activated = Rc::clone(&activated);
+                move |row| activated.borrow_mut().push(row.title.clone())
+            },
+            |_| Vec::new(),
+        );
+        list.set_items(
+            ["First", "Second"]
+                .map(|title| MediaRow {
+                    title: title.to_owned(),
+                    ..row("http://tv.test/channel")
+                })
+                .into(),
+        );
+        let view = list.widget.downcast_ref::<gtk::ListView>().unwrap();
+        view.emit_by_name::<()>("activate", &[&1_u32]);
+        assert_eq!(*activated.borrow(), ["Second"]);
     }
 
     #[test]
