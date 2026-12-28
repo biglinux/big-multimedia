@@ -1,6 +1,6 @@
 # YouTube upload in 1440p. Uploads above 1080p get YouTube's VP9/AV1 re-encode,
 # so 1440p looks sharper than 1080p even on a 1080p screen. H.265, like the 4K
-# preset: above 1920 px this tool never writes H.264 anyway.
+# preset.
 format = 1
 
 [preset]

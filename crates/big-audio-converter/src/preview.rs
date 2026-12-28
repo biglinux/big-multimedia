@@ -248,7 +248,7 @@ impl Preview {
         }
         if self.effects != effects {
             self.effects = effects;
-            if live(&self.filtered) == live(&self.effects) {
+            if built_in(&self.filtered) == built_in(&self.effects) {
                 self.send_live();
             } else {
                 self.filter();
@@ -276,14 +276,11 @@ impl Preview {
             return;
         };
         engine.set_speed(self.effects.speed);
-        if self.effects.volume != self.filtered.volume {
-            let volume = self.effects.volume.to_string();
-            engine.command_audio_filter(PREVIEW_VOLUME, "volume", &volume);
-        }
-        let strength = |effects: &Effects| effects.noise.map(|noise| (noise.model, noise.strength));
-        let wanted = strength(&self.effects);
-        if let Some((model, strength)) = wanted.filter(|_| wanted != strength(&self.filtered)) {
-            engine.set_noise_strength(model, strength);
+        // The filters may have been told another since they were made with these.
+        let volume = self.effects.volume.to_string();
+        engine.command_audio_filter(PREVIEW_VOLUME, "volume", &volume);
+        if let Some(noise) = self.effects.noise {
+            engine.set_noise_strength(noise.model, noise.strength);
         }
     }
 
@@ -419,7 +416,7 @@ impl Preview {
 }
 
 /// What the filters have to be made again for.
-fn live(effects: &Effects) -> (Effects, Option<(NoiseModel, Option<u8>)>) {
+fn built_in(effects: &Effects) -> (Effects, Option<(NoiseModel, Option<u8>)>) {
     let made_again = Effects {
         volume: 1.0,
         speed: 1.0,

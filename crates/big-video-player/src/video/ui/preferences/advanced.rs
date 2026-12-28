@@ -329,7 +329,7 @@ fn custom_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Pref
         keys::GLSL_SHADERS,
         settings,
         {
-            // Replacing the list drops the dialog's upscalers; put them back.
+            // Replacing the list drops the effects page's upscalers; put them back.
             let mpv = mpv.cloned();
             let settings = settings.clone();
             move |shaders: &str| {
@@ -369,9 +369,8 @@ fn add_applied_entry_row(
     key: keys::StringKey,
     settings: &Settings,
     apply: impl Fn(&str) + 'static,
-) -> adw::EntryRow {
+) {
     let row = add_entry_row(group, title, "", key, settings, |_| {});
     row.set_show_apply_button(true);
     row.connect_apply(move |row| apply(&row.text()));
-    row
 }

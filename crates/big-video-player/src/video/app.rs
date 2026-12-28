@@ -51,10 +51,8 @@ mod imp {
     impl ObjectImpl for Application {}
 
     impl ApplicationImpl for Application {
-        // No `activate` override: the default emits the `activate` signal that
-        // relm4's `RelmApp::run` connects to (it creates the VideoShell window
-        // at startup and shows it on activate). Overriding without chaining
-        // would suppress that signal and the window would never appear.
+        // No `activate` override: `open_window_once` connects to the signal the
+        // default emits.
 
         fn open(&self, files: &[gio::File], _hint: &str) {
             open_in_player(self.obj().upcast_ref(), files);

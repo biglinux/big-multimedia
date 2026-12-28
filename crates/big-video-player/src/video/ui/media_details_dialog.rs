@@ -1,16 +1,9 @@
-//! App-local media-details dialog.
+//! The media details dialog: what mpv says of the playing file when it opens,
+//! in rows that can be copied, one by one or all at once.
 //!
-//! Reads the live mpv backend (general / metadata / video / audio / streaming /
-//! track sections) into copyable rows, with a "Copy All" header button. A free
-//! function rather than a Relm4 component: it builds and presents a transient
-//! `adw::Dialog` from a one-shot snapshot of mpv state and owns no further
-//! lifecycle (the shell calls it from a header/menu action).
-//!
-//! Reuse note: the shared `big_media_components::media::file_metadata_dialog`
-//! consumes an ffprobe JSON model, whereas the player wants the *live* mpv view
-//! (hwdec, cache %, selected tracks). Those differ, so this dialog stays
-//! app-local but reuses the shared dialog chrome, copyable-row + copy-all
-//! widgets, and the shared byte/time formatting helpers, not bespoke ones.
+//! The shared `big_media_components::media::file_metadata_dialog` reads a file
+//! with ffprobe; this one also tells how it plays (hardware decoding, cache,
+//! selected tracks).
 
 use std::sync::Arc;
 

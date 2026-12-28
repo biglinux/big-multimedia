@@ -69,7 +69,7 @@ pub fn peaks(
     mut so_far: impl FnMut(Peaks),
 ) -> Result<Peaks> {
     let stream = (&*track.stream.to_string(), track.later);
-    on_clock(path, stream, track.sample_rate, |mut decode, filters| {
+    let read = |mut decode: Command, filters: &str| {
         // FFmpeg writes each frame by itself.
         decode
             .args(["-af", &format!("{filters},asetnsamples=16384:p=0")])
@@ -85,7 +85,8 @@ pub fn peaks(
             Ok(true)
         })?;
         Ok((collector.peaks(), printed))
-    })
+    };
+    on_clock(path, stream, track.sample_rate, None, read)
 }
 
 /// Read the levels of `track` of the file at `path`, which is absolute, only
@@ -113,26 +114,16 @@ pub fn peaks_within(path: &Path, track: &AudioTrack, part: Cut, cancel: &Cancel)
         })?;
         Ok((collector.peaks(), printed))
     };
-    let mut peaks = on_clock_within(path, stream, track.sample_rate, Some(part), read)?;
+    let mut peaks = on_clock(path, stream, track.sample_rate, Some(part), read)?;
     peaks.loudest = peaks.loudest.max(QUIET);
     Ok(peaks)
 }
 
 /// Give `read` FFmpeg opening `stream` of the file at `path`, and the filters
-/// that bring its sound to `rate` on the clock of the file: with silence where
-/// the track starts after the picture or has a gap. With the stream goes its
-/// [`AudioTrack::later`].
+/// that bring its sound to `rate` on the clock of the file, or of `part` alone
+/// where there is one: with silence where the track starts after the picture or
+/// has a gap. With the stream goes its [`AudioTrack::later`].
 pub(crate) fn on_clock<T>(
-    path: &Path,
-    stream: (&str, f64),
-    rate: u32,
-    read: impl FnMut(Command, &str) -> Result<(T, Printed)>,
-) -> Result<T> {
-    on_clock_within(path, stream, rate, None, read)
-}
-
-/// [`on_clock`], of the whole file or only `part`, on whose clock it then is.
-fn on_clock_within<T>(
     path: &Path,
     (stream, begins): (&str, f64),
     rate: u32,

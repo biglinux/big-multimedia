@@ -17,7 +17,7 @@ GTK/libadwaita widget already solves it.
 - `input`: slider, dropdown rows, the spin button row, shortcut
   capture/dialog, and the zone-layout editor.
 - `layout`: media window chrome and sidebar, dialogs, flat action popovers,
-  toolbar panes, zone applier.
+  menu sections, toolbar panes, zone applier.
 - `list`: `AdwActionRow` derivatives.
 - `time`, `theme`, `i18n`: small shared helpers.
 

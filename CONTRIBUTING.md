@@ -248,10 +248,9 @@ submit handler already owns the entry. A dialog that asks for one name uses
 `closed_prompts_finalize_their_entry_and_buttons` checks 50 closes.
 
 Filter apply closures hold their adjustment or dropdown weakly: those controls
-also own the apply handlers. Colorize's shared apply closure also holds its
-hue, saturation and mix adjustments weakly; a weak expander alone does not
-break adjustment → apply → adjustment. `filter_controls_release_the_backend`
-checks 200 control finalizations and mpv ownership over 25 cycles.
+also own the apply handlers, and a weak expander alone does not break
+adjustment → apply → adjustment. `filter_controls_release_the_backend` checks
+150 control finalizations and mpv ownership over 25 cycles.
 
 The sleep-timer start handler must not clone `BigSleepTimerSetupPage`: that
 aggregate owns the very button storing the handler. Capture weak controls and

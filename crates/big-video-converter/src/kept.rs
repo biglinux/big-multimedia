@@ -30,8 +30,8 @@ pub struct KeptEdit {
 }
 
 impl KeptEdit {
-    /// What the person or its opening title calls it, or the name of the file it begins with and how
-    /// many more there are.
+    /// Its name: the one the person gave, else its opening title, else its first
+    /// file and how many follow.
     #[must_use]
     pub fn title(&self) -> String {
         let opening = || {

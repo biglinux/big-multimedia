@@ -12,7 +12,7 @@ use big_media_convert::{Cancel, Cut, Ends, Error, LeftOut, Obstacle, VideoCut, p
 
 mod tools;
 
-use tools::{ffmpeg, probe};
+use tools::{decoded, ffmpeg, probe};
 
 const WIDTH: usize = 160;
 const HEIGHT: usize = 90;
@@ -70,14 +70,9 @@ fn frames(path: &Path) -> Vec<(f64, Vec<u8>)> {
 }
 
 fn samples(path: &Path) -> Vec<f64> {
-    let output = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(path)
-        .args(["-map", "0:a:0", "-af", "aresample=async=1:first_pts=0"])
-        .args(["-ac", "1", "-f", "s16le", "-"])
-        .output()
-        .unwrap();
-    let pairs = output.stdout.as_chunks::<2>().0;
+    let clock = ["-map", "0:a:0", "-af", "aresample=async=1:first_pts=0"];
+    let bytes = decoded(path, &[&clock[..], &["-ac", "1", "-f", "s16le"]].concat());
+    let pairs = bytes.as_chunks::<2>().0;
     pairs
         .iter()
         .map(|&pair| f64::from(i16::from_le_bytes(pair)))

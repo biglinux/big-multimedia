@@ -1,4 +1,4 @@
-//! Context menu, accent and selection marks on the rows of the list, grid
+//! Context menu, playing and selection marks on the rows of the list, grid
 //! and queue views.
 
 use std::rc::Rc;
@@ -7,6 +7,8 @@ use adw::prelude::*;
 use big_media_widgets::feedback::context_popover::{
     open_context_menu_on_keys, open_context_menu_on_pointer,
 };
+use big_media_widgets::theme::set_class;
+use gtk::glib;
 
 use super::super::{BrowserState, chrome};
 use crate::i18n::i18n;
@@ -85,8 +87,10 @@ pub(super) fn centered_icon(name: &str, size: i32) -> gtk::Image {
     icon
 }
 
-pub(super) fn set_accent(widget: &impl IsA<gtk::Widget>, on: bool) {
-    set_class(widget, "accent", on);
+/// Whether `row` still has the name it was bound with: what loaded meanwhile
+/// for it is not another file's.
+pub(super) fn is_bound(row: &glib::WeakRef<gtk::Box>, name: &str) -> bool {
+    row.upgrade().is_some_and(|row| row.widget_name() == name)
 }
 
 /// What a bound row shows of playback and select mode; the default (all off)
@@ -158,14 +162,6 @@ impl RowMarks {
         } else {
             widget.reset_state(gtk::AccessibleState::Selected);
         }
-    }
-}
-
-fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
-    if on {
-        widget.add_css_class(class);
-    } else {
-        widget.remove_css_class(class);
     }
 }
 

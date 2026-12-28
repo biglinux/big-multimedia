@@ -36,7 +36,7 @@ mod music;
 mod overlay;
 mod tools;
 
-use tools::ffmpeg;
+use tools::{decoded, ffmpeg};
 
 const FORMATS: [VideoFormat; 4] = [
     VideoFormat::Mp4,
@@ -98,15 +98,10 @@ fn quarters(
 /// Red, green and blue in the middle of the four quarters of the first picture
 /// of the file at `path`, left to right and top to bottom, and its size.
 fn middles(path: &Path) -> ([[u8; 3]; 4], (usize, usize)) {
-    let output = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(path)
-        .args(["-map", "0:v:0", "-frames:v", "1", "-c:v", "ppm"])
-        .args(["-pix_fmt", "rgb24", "-f", "image2pipe", "-"])
-        .output()
-        .unwrap();
-    assert!(output.status.success());
-    let mut parts = output.stdout.splitn(4, |&byte| byte == b'\n');
+    let one = ["-map", "0:v:0", "-frames:v", "1", "-c:v", "ppm"];
+    let colors = ["-pix_fmt", "rgb24", "-f", "image2pipe"];
+    let bytes = decoded(path, &[&one[..], &colors].concat());
+    let mut parts = bytes.splitn(4, |&byte| byte == b'\n');
     let size = parts.nth(1).unwrap();
     let mut size = std::str::from_utf8(size).unwrap().split(' ');
     let mut side = || size.next().unwrap().parse::<usize>().unwrap();
@@ -346,8 +341,7 @@ fn tracks_left_out_are_named_as_lost() {
 #[test]
 fn a_picture_already_as_wanted_is_not_encoded() {
     let folder = tempfile::tempdir().unwrap();
-    let options = [&H264[..], &["-pix_fmt", "yuv420p"]].concat();
-    let clip = quarters(folder.path(), "clip.mp4", (160, 120), 0.4, &options);
+    let clip = quarters(folder.path(), "clip.mp4", (160, 120), 0.4, &H264);
     let source = VideoSource::open(&clip, &Cancel::default()).unwrap();
     let wanted = PictureEncoding {
         is_forced: false,
@@ -579,11 +573,7 @@ fn a_preset_reaches_the_encoder() {
         Picture::Encoded(encoded(PictureCodec::H264)),
     );
     let output = &mut job.entries[0].output;
-    output.sound = Sound::Encoded(SoundEncoding {
-        codec: SoundCodec::Aac,
-        bitrate: None,
-        channels: None,
-    });
+    output.sound = sound(SoundCodec::Aac);
     output.options = FfmpegOptions::parse("-crf 40").unwrap();
     preset.add_to(output);
     let made = converted(&job);
@@ -620,10 +610,7 @@ fn subtitles_come_out_alone() {
     let files = ["film.mkv", "film.por.srt", "film.por2.srt"];
     assert_eq!(names(folder.path()), files);
 
-    job.entries[0].clip.cuts = vec![Cut {
-        start: 0.4,
-        stop: 1.0,
-    }];
+    job.entries[0].clip.cuts = vec![cut(0.4, 1.0)];
     let text = std::fs::read_to_string(output(&job)).unwrap();
     assert!(text.contains("00:00:00,000 --> 00:00:00,500"), "{text}");
 
@@ -1299,7 +1286,6 @@ fn a_still_is_from_what_stays() {
     let made = ["-filter_complex", picture, "-c:v", "libx264", "-g", "999"];
     ffmpeg(&made, &path);
     let source = VideoSource::open(&path, &Cancel::default()).unwrap();
-    let cut = |start, stop| Cut { start, stop };
     for (kept, seen_as) in [
         (vec![], "red"),
         (vec![cut(6.5, 8.0)], "blue"),
@@ -1699,18 +1685,8 @@ fn numbers(path: &Path) -> Vec<(f64, usize)> {
     let report = tools::probe(path, &arguments);
     let times = report["frames"].as_array().unwrap().iter();
     let times = times.map(|frame| frame["pts_time"].as_str().unwrap().parse().unwrap());
-    let output = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(path)
-        .args(["-map", "0:v:0", "-fps_mode", "passthrough"])
-        .args(["-vf", "scale=1:1:flags=area:out_range=tv,format=gray"])
-        .args(["-f", "rawvideo", "-"])
-        .output()
-        .unwrap();
-    let numbers = output
-        .stdout
-        .iter()
-        .map(|&gray| (usize::from(gray) - 18) / 4);
+    let grays = lit(path, "scale=1:1:flags=area:out_range=tv,format=gray");
+    let numbers = grays.iter().map(|&gray| (usize::from(gray) - 18) / 4);
     times.zip(numbers).collect()
 }
 
@@ -1724,14 +1700,12 @@ fn heard(path: &Path) -> Vec<usize> {
 }
 
 fn filtered_samples(path: &Path, filters: &str) -> Vec<usize> {
-    let output = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(path)
-        .args(["-map", "0:a:0", "-af", filters])
-        .args(["-f", "s16le", "-c:a", "pcm_s16le", "-"])
-        .output()
-        .unwrap();
-    let pairs = output.stdout.as_chunks::<2>().0;
+    let written = ["-f", "s16le", "-c:a", "pcm_s16le"];
+    let bytes = decoded(
+        path,
+        &[&["-map", "0:a:0", "-af", filters][..], &written].concat(),
+    );
+    let pairs = bytes.as_chunks::<2>().0;
     let numbers = pairs.iter().map(|&pair| i16::from_le_bytes(pair));
     numbers
         .map(|number| usize::try_from(number).unwrap())
@@ -2254,16 +2228,14 @@ fn every_effect_runs_on_deep_and_cropped_pictures() {
 /// The mean light of each frame of the file at `path` once it goes through
 /// `filters`.
 fn lights(path: &Path, filters: &str) -> Vec<u8> {
-    let output = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(path)
-        .args(["-map", "0:v:0", "-fps_mode", "passthrough", "-vf"])
-        .arg(format!("{filters}scale=1:1:flags=area,format=gray"))
-        .args(["-f", "rawvideo", "-"])
-        .output()
-        .unwrap();
-    assert!(output.status.success());
-    output.stdout
+    lit(path, &format!("{filters}scale=1:1:flags=area,format=gray"))
+}
+
+/// What the last of `filters` makes of every frame of the file at `path`.
+fn lit(path: &Path, filters: &str) -> Vec<u8> {
+    let every = ["-map", "0:v:0", "-fps_mode", "passthrough"];
+    let written = ["-vf", filters, "-f", "rawvideo"];
+    decoded(path, &[every, written].concat())
 }
 
 #[test]
@@ -2332,7 +2304,6 @@ fn a_shaking_picture_becomes_steady() {
 #[test]
 fn only_a_table_of_colors_is_one() {
     let folder = tempfile::tempdir().unwrap();
-    // FFmpeg would take these letters for its own.
     let file = |name: &str, text: &str| {
         let path = folder.path().join(name);
         std::fs::write(&path, text).unwrap();
@@ -2344,6 +2315,7 @@ fn only_a_table_of_colors_is_one() {
         .collect();
     let same = same.join("\n");
     let whole = file(
+        // FFmpeg would take these letters for its own.
         r"it's a, [table];1:x\y%.CUBE",
         &format!("LUT_3D_SIZE 2\n{same}\n"),
     );
@@ -2578,17 +2550,8 @@ fn files_of_a_film_have_their_own_chapters_and_subtitles() {
             let mut paths = converted.outputs.iter();
             paths.find(|path| path.to_str().unwrap().ends_with(end))
         };
-        let (first, second) = if format == VideoFormat::Mkv {
-            (
-                ends("part 1 of 2.mkv").unwrap(),
-                ends("part 2 of 2.mkv").unwrap(),
-            )
-        } else {
-            (
-                ends("part 1 of 2.mp4").unwrap(),
-                ends("part 2 of 2.mp4").unwrap(),
-            )
-        };
+        let [first, second] = ["1", "2"]
+            .map(|part| ends(&format!("part {part} of 2.{}", format.extension())).unwrap());
         let lasts = time(&probe(first)["format"]["duration"]);
         assert!((34.0..=38.0).contains(&lasts.round()), "{lasts}");
         let titles = |path: &Path| {
@@ -2729,8 +2692,7 @@ fn x264_options(path: &Path) -> String {
     options.split('\0').next().unwrap().to_owned()
 }
 
-/// The commands written here are those of the program before this one, whose
-/// files televisions and other devices are known to play.
+/// Televisions and other devices are known to play what these commands make.
 #[test]
 fn h264_is_what_televisions_play() {
     let folder = tempfile::tempdir().unwrap();

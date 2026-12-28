@@ -585,10 +585,7 @@ fn open_track_file_dialog(
         let Some(mpv) = mpv.borrow().clone() else {
             return;
         };
-        let name = path
-            .file_name()
-            .unwrap_or(path.as_os_str())
-            .to_string_lossy();
+        let name = big_media_app::files::file_name(&path);
         let path = big_media_engines::url::path_text(&path);
         let added = match kind {
             TrackFile::Subtitle => mpv.add_subtitle_file(&path),

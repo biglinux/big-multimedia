@@ -4,27 +4,28 @@ use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use adw::prelude::*;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_converter_ui::{
     Batch, Details, Inspection, KeepAwake, Log, Ordering, PauseAct, Refusals, Search, SearchNews,
-    SettingsFile, enable_action, least_window, notify_when_away, originals_told,
+    SettingsFile, enable_action, least_window, not_deleted, notify_when_away, originals_told,
     show_file_information, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
-use big_media_app::files::abbreviate_home;
+use big_media_app::files::{abbreviate_home, file_name};
 use big_media_convert::{
-    AudioTrack, Call, Channels, Converted, Cut, Effects, Error, News, Outcome, Pace, Running,
-    audio_tracks, between,
+    AudioTrack, Call, Channels, Converted, Cut, Effects, Error, News, Outcome, Pace, Peaks,
+    Running, audio_tracks, between,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_engines::url::path_text;
 use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
-use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, is_media_file, trash_file};
+use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, is_media_file, take_away};
 use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::feedback::confirm::confirm_destructive;
@@ -35,7 +36,7 @@ use crate::app::{ABOUT, SHOW_ACTION};
 use crate::choices::Choices;
 use crate::conversion_details;
 use crate::layout::{Parts, add_actions, build};
-use crate::levels::{Levels, Reading};
+use crate::levels::Levels;
 use crate::pauses::{Before, PauseFinder};
 use crate::player_bar::BarEvent;
 use crate::preview::{self, Preview, Signal};
@@ -145,7 +146,7 @@ pub enum Heard {
     /// The file of the entry with this id was read.
     Inspected(u64, Result<Vec<AudioTrack>, Error>),
     /// The waveform of the entry with this id.
-    Levels(u64, Reading),
+    Levels(u64, Result<Arc<Peaks>, Error>),
     /// What a search for pauses told.
     Pauses(Search, SearchNews),
     /// The conversion got further.
@@ -198,12 +199,6 @@ pub struct Window {
     closes_when_done: bool,
     /// Open details, and the entry they are of.
     details: Option<(QueueEntry, Details)>,
-}
-
-impl std::fmt::Debug for Window {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.debug_struct("Window").finish_non_exhaustive()
-    }
 }
 
 impl Component for Window {
@@ -460,11 +455,8 @@ impl Component for Window {
                 self.queue_changed();
             }
             Heard::Deleted(_, Err(problem)) => {
-                tell(
-                    &self.root,
-                    &i18n("Could not move the file to Trash"),
-                    &format!("{}\n\n{problem}", i18n("The file could not be deleted.")),
-                );
+                let (heading, body) = not_deleted(self.choices.skips_trash, &problem);
+                tell(&self.root, &heading, &body);
             }
         }
     }
@@ -554,9 +546,8 @@ impl Window {
             let most = i18n("Only the first {count} files of the folder were looked at.");
             self.toast(&most.replace("{count}", &SCAN_LIMIT.to_string()));
         } else if let Some(folder) = found.empty.first() {
-            let folder = folder.file_name().unwrap_or(folder.as_os_str());
             let none = i18n("There is no audio or video in “{folder}”");
-            self.toast(&none.replace("{folder}", &folder.to_string_lossy()));
+            self.toast(&none.replace("{folder}", &file_name(folder)));
         }
         if !added.is_empty() {
             let count = added.len();
@@ -583,11 +574,10 @@ impl Window {
                 is_marked = true;
             }
             if is_replaced {
-                let name = path.file_name().unwrap_or(path.as_os_str());
                 let text = i18n(
                     "“{name}” was already in the queue: the new segments replaced the ones it had",
                 );
-                self.toast(&text.replace("{name}", &name.to_string_lossy()));
+                self.toast(&text.replace("{name}", &file_name(path)));
             }
         }
         if is_marked {
@@ -681,8 +671,7 @@ impl Window {
                 i18n("Move to Trash"),
             )
         };
-        let name = path.file_name().unwrap_or(path.as_os_str());
-        let body = body.replace("{name}", &name.to_string_lossy());
+        let body = body.replace("{name}", &file_name(&path));
         self.ask(&heading, &body, &verb, Input::DeleteFile(path), sender);
     }
 
@@ -694,11 +683,7 @@ impl Window {
         let heard = sender.command_sender().clone();
         // A drive may take long to answer.
         std::thread::spawn(move || {
-            let deleted = if permanently {
-                std::fs::remove_file(&path).map_err(|error| error.to_string())
-            } else {
-                trash_file(&path).map_err(|error| error.to_string())
-            };
+            let deleted = take_away(&path, permanently).map_err(|error| error.to_string());
             let _ = heard.send(Heard::Deleted(path, deleted));
         });
     }
@@ -1230,13 +1215,13 @@ impl Window {
         self.activate(nearest.cloned(), sender);
     }
 
-    fn show_levels(&mut self, id: u64, reading: Reading) {
+    fn show_levels(&mut self, id: u64, reading: Result<Arc<Peaks>, Error>) {
         if self.active.as_ref().is_none_or(|entry| entry.id() != id) {
             return;
         }
         let panel = &self.parts.panel;
         match reading {
-            Ok((peaks, _)) => {
+            Ok(peaks) => {
                 panel.waveform.set_levels(waveform::Levels::Read(peaks));
                 panel.set_seconds(panel.waveform.seconds());
             }

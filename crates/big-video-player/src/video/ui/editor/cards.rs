@@ -7,11 +7,13 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_converter_ui::{Ordering, Shot, order_by_dragging};
+use big_gtk_kit::focus::holds_focus;
 use big_media_widgets::time::playback_time;
 use big_video_converter::Shape;
 use gtk::{gdk, glib};
 
 use super::Input;
+use super::shapes::drawn_size;
 use crate::i18n::i18n;
 
 /// How high the picture of a card is.
@@ -127,8 +129,7 @@ impl Cards {
     }
 
     pub(super) fn has_focus(&self) -> bool {
-        let state = self.row.state_flags();
-        state.contains(gtk::StateFlags::FOCUS_WITHIN)
+        holds_focus(&self.row)
     }
 
     /// Put the keyboard on the chosen card.
@@ -248,15 +249,7 @@ impl Cards {
 
 impl Card {
     fn show(&self, view: &CardView, shape: Shape) {
-        let (width, height) = shape.size(HEIGHT);
-        // Two sides of a video are even, those of a card need not be.
-        let width = if shape == Shape::Tall {
-            HEIGHT * 9 / 16
-        } else {
-            width
-        };
-        let height = if shape == Shape::Tall { HEIGHT } else { height };
-        let (width, height) = (width.cast_signed(), height.cast_signed());
+        let (width, height) = drawn_size(shape, HEIGHT);
         self.shot.set_size_request(width, height);
         self.button.set_width_request(width.max(LEAST_WIDTH));
         self.shot
@@ -294,8 +287,8 @@ fn id_of(card: &gtk::Widget) -> Option<u64> {
 }
 
 fn place_of(card: &gtk::Widget) -> Option<usize> {
-    let mut before = std::iter::successors(card.prev_sibling(), WidgetExt::prev_sibling);
-    card.parent().is_some().then(|| before.by_ref().count())
+    let before = std::iter::successors(card.prev_sibling(), WidgetExt::prev_sibling);
+    card.parent().is_some().then(|| before.count())
 }
 
 /// The arrows go from card to card, with Alt they take the card along, and

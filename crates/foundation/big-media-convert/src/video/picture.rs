@@ -351,11 +351,7 @@ impl<'a> Drawing<'a> {
         let rate = canvas.map(|canvas| canvas.rate).or(encoding.rate);
         let rate = rate.unwrap_or(own);
         // New frames come last.
-        let first = if rate.per_second() < own.per_second() {
-            rate
-        } else {
-            own
-        };
+        let first = rate.slower(own);
         let size = canvas.map_or_else(|| shape.size(), |canvas| canvas.size);
         let mut encoder = encoder(attempt, size, rate);
         let options = output.options_of(&encoder[1]);
@@ -772,11 +768,7 @@ impl PictureTrack {
             frames: 1000,
             seconds: 1,
         };
-        stays.then_some(if marked.per_second() > finest.per_second() {
-            finest
-        } else {
-            marked
-        })
+        stays.then_some(finest.slower(marked))
     }
 
     /// The matrix and the primaries a player takes it to have.
@@ -787,14 +779,13 @@ impl PictureTrack {
             wide if wide.starts_with("bt2020") => "bt2020",
             _ => primaries,
         };
-        let told = |name: &'_ str| is_told(name);
         (
-            if told(&self.matrix) {
+            if is_told(&self.matrix) {
                 &self.matrix
             } else {
                 matrix
             },
-            if told(&self.primaries) {
+            if is_told(&self.primaries) {
                 &self.primaries
             } else {
                 primaries
@@ -821,12 +812,7 @@ fn filling(
     encoding: &PictureEncoding,
 ) -> Result<String> {
     let track = &video.picture;
-    let own = own_rate(track);
-    let rate = if rate.per_second() < own.per_second() {
-        rate
-    } else {
-        own
-    };
+    let rate = rate.slower(own_rate(track));
     let even = |side: u32| side.next_multiple_of(2);
     let canvas = Canvas {
         size: (even(width), even(height)),

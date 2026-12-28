@@ -36,25 +36,24 @@ impl VideoFormat {
 }
 
 impl VideoEntry {
+    fn keeps_picture(&self) -> bool {
+        self.output.picture == Picture::Kept && self.output.subtitles != Subtitles::Alone
+    }
+
     /// Whether the picture that is to stay would have to be another one.
     fn changes_kept_picture(&self) -> bool {
-        self.output.picture == Picture::Kept
-            && self.output.subtitles != Subtitles::Alone
-            && (self.film.is_some() || self.clip.changes_picture())
+        self.keeps_picture() && (self.film.is_some() || self.clip.changes_picture())
     }
 
     pub(super) fn cuts_kept_picture(&self) -> bool {
-        self.output.picture == Picture::Kept
-            && self.output.subtitles != Subtitles::Alone
-            && self.film.is_none()
-            && !self.clip.cuts.is_empty()
+        self.keeps_picture() && self.film.is_none() && !self.clip.cuts.is_empty()
     }
 
     /// Whether `track` is copied in parts along with the picture. What
     /// loses nothing when it is encoded is cut to the sample instead.
     pub(super) fn cuts_kept_sound(&self, track: &AudioTrack) -> bool {
         let codec = track.codec.as_str();
-        let is_lossless = matches!(codec, "flac" | "alac") || codec.starts_with("pcm_");
+        let is_lossless = matches!(codec, "flac" | "alac");
         self.cuts_kept_picture()
             && self.output.sound == Sound::Kept
             && self.output.format.keeps(track)
@@ -105,8 +104,7 @@ impl VideoSource {
     /// Whether the picture could only be turned as `entry` asks with a mark that
     /// players do not follow: mpv knows no mirrored picture in Matroska.
     fn loses_its_mirror(&self, entry: &VideoEntry) -> bool {
-        entry.output.picture == Picture::Kept
-            && entry.output.subtitles != Subtitles::Alone
+        entry.keeps_picture()
             && entry.clip.turn != Turn::None
             && self.picture.is_mirrored
             && matches!(entry.output.format, VideoFormat::Mkv | VideoFormat::Webm)

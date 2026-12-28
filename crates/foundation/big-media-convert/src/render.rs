@@ -627,18 +627,19 @@ impl Render<'_> {
                 (String::new(), vec!["0:0".to_owned()])
             }
         };
+        let opened = match feed {
+            Feed::Inputs(inputs) => inputs.len(),
+            Feed::Denoised(_) => 1,
+        };
         let first = self.first()?;
         let tags = match (target, feed) {
             (Target::Output, Feed::Inputs(inputs)) if opens(inputs, first.path) => Some(0),
-            (Target::Output, feed) => {
+            (Target::Output, _) => {
                 command
                     .args(LOCAL_INPUT_PROTOCOLS)
                     .arg("-i")
                     .arg(first.path);
-                Some(match feed {
-                    Feed::Inputs(inputs) => inputs.len(),
-                    Feed::Denoised(_) => 1,
-                })
+                Some(opened)
             }
             _ => None,
         };
@@ -647,10 +648,6 @@ impl Render<'_> {
             .filter(|_| matches!(target, Target::Output))
             .map(|added| {
                 added.open(&mut command);
-                let opened = match feed {
-                    Feed::Inputs(inputs) => inputs.len(),
-                    Feed::Denoised(_) => 1,
-                };
                 added.graph(tags.map_or(opened, |tags| opened.max(tags + 1)))
             });
         if labels.len() > 1 {

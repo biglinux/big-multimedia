@@ -396,9 +396,8 @@ impl Sidebar {
                 .show(index, &names[index], unavailable.as_deref());
         };
         let unmarked = (!session.has_cuts).then(|| i18n("Mark a segment first."));
-        either(Setting::CutUse, removes, cut_uses(), unmarked);
+        either(Setting::CutUse, removes, cut_uses(), unmarked.clone());
 
-        let unmarked = (!session.has_cuts).then(|| i18n("Mark a segment first."));
         let in_order = removes.then(|| i18n("Removing keeps the timeline order."));
         either(
             Setting::CutOrder,

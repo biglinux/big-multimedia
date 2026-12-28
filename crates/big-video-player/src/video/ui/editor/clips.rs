@@ -103,9 +103,7 @@ impl Editor {
         self.reported = None;
         self.news = NO_NEWS;
         self.parts.title.set_subtitle("");
-        if let Some(mpv) = self.mpv() {
-            mpv.pause();
-        }
+        self.hold_clip();
         self.song = None;
         self.side.show_music(false);
         self.files.clear();
@@ -245,8 +243,7 @@ impl Editor {
                 Start::Left(second) => second,
             };
         }
-        let position = self.mpv().map_or(0.0, |mpv| mpv.get_position());
-        let position = self.marking.heading_to(position);
+        let position = self.second_of_file();
         let left = self.marking.marks.left();
         left.map_or(position, |left| left.elapsed(position))
     }
@@ -262,18 +259,19 @@ impl Editor {
         if !self.shows_cards() {
             return;
         }
-        let (marks, place) = (&self.marking.marks, self.film.place());
-        self.bottom.transport.set_time(self.second(), self.total());
-        let seconds = self.film.seconds(place, marks);
-        let share = if seconds > 0.0 {
-            self.second_of_clip() / seconds
-        } else {
-            0.0
-        };
+        let second = self.second();
+        self.bottom.transport.set_time(second, self.total());
         if self.bottom.is_near() {
             let timeline = &self.bottom.near.timeline;
-            timeline.set_position(self.second(), self.is_playing);
+            timeline.set_position(second, self.is_playing);
         } else {
+            let place = self.film.place();
+            let seconds = self.film.seconds(place, &self.marking.marks);
+            let share = if seconds > 0.0 {
+                self.second_of_clip() / seconds
+            } else {
+                0.0
+            };
             self.bottom.cards.show_time(place, share);
         }
     }
@@ -355,13 +353,7 @@ impl Editor {
                 self.bottom.transport.tell_time();
             }
             CutAction::Neighbor { forward } => {
-                let place = self.film.place();
-                let place = if *forward {
-                    Some(place + 1).filter(|place| *place < self.film.len())
-                } else {
-                    place.checked_sub(1)
-                };
-                if let Some(place) = place {
+                if let Some(place) = self.film.beside(*forward) {
                     self.turn_to(place, Start::Left(0.0));
                     self.bottom.transport.tell_time();
                 }
@@ -447,8 +439,8 @@ impl Editor {
     /// Have the pictures of the tray as the open clip was changed.
     pub(super) fn show_strip(&self) {
         let source = self.film.open().source.as_ref();
-        let edits = self.marking.marks.edits();
-        let changed = source.map(|source| Changed::by(&edits, source.size()));
+        let changes = self.marking.marks.changes();
+        let changed = source.map(|source| Changed::by(changes, source.size()));
         self.marking.tray.show_changed(changed);
     }
 
@@ -479,7 +471,6 @@ impl Editor {
         let photos = (0..count).filter(|place| self.film.is_photo(*place));
         self.side.show_clip(
             &ClipShown {
-                id: self.film.open().id,
                 place,
                 count,
                 is_known: self.film.open().source.is_some(),
@@ -503,14 +494,15 @@ impl Editor {
         let views: Vec<_> = (0..count)
             .map(|place| {
                 let clip = self.film.clip(place);
+                let edits = self.film.edits(place, marks);
                 CardView {
                     id: clip.id,
                     name: self.film.name(place),
                     is_photo: self.film.is_photo(place),
                     seconds: self.film.seconds(place, marks),
                     is_empty: self.film.leaves_nothing(place, marks),
-                    picture: self.files.picture(clip, &self.film.edits(place, marks)),
-                    has_title: !self.film.edits(place, marks).titles.is_empty(),
+                    picture: self.files.picture(clip, &edits),
+                    has_title: !edits.titles.is_empty(),
                     is_covering: self.film.fill(place) == Fill::Covering
                         || !self.film.has_sides(place, marks),
                 }
@@ -562,12 +554,7 @@ impl Editor {
                 }
             }
             Input::MoveOpen { is_after } => {
-                let to = if is_after {
-                    Some(place + 1).filter(|to| *to < self.film.len())
-                } else {
-                    place.checked_sub(1)
-                };
-                if let Some(to) = to {
+                if let Some(to) = self.film.beside(is_after) {
                     self.film.move_to(place, to, marks);
                     moved = Some(to);
                 }

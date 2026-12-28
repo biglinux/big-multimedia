@@ -3,8 +3,8 @@
 //! Xtream Codes is a de-facto commercial IPTV panel format used by most paid
 //! providers. Its `player_api.php` answers in JSON: first the account (whether
 //! the user name and password are right, whether the plan is active, which
-//! stream formats it serves), then the live categories and channels. Only
-//! live TV is read; VOD and series are a later-phase enhancement.
+//! stream formats it serves), then the live categories and channels. Films and
+//! series are not read.
 //!
 //! The panel's `get.php` export would return everything as one M3U, but on a
 //! paid plan that list carries every film and series too, tens of megabytes
@@ -14,8 +14,7 @@
 //! The channels are turned into M3U text, so the cache and the parser are the
 //! same as for an M3U provider. Its stream URLs carry [`CREDENTIALS`] in place
 //! of the account's user name and password, which [`stream_url`] puts back
-//! when a channel plays. Engine-free helper; blocking, so call it from a
-//! worker thread.
+//! when a channel plays. Blocking, so call it from a worker thread.
 
 use std::fmt;
 

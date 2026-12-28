@@ -11,8 +11,8 @@
 //! Push-model Component: buttons/scrub emit typed `VideoControlsBarOutput`
 //! intents; the shell owns mpv/settings and pushes display state back via
 //! `VideoControlsBarInput`. The volume/speed/voice popovers drive mpv
-//! directly through callbacks captured at build time (the shell hands the bar a
-//! live `mpv` accessor on `FileLoaded`).
+//! directly through callbacks captured at build time, over the mpv slot the shell
+//! hands the bar in `VideoControlsBarInit`.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -166,13 +166,11 @@ pub struct VideoControlsBar {
     /// When the user last moved the seek bar: position ticks leave it alone
     /// for a moment, or a drag would jump back under the pointer.
     user_seek_at: Rc<Cell<Option<std::time::Instant>>>,
-    /// For re-applying the button layout when a file opens.
     /// Live mpv handle shared with the popover callbacks (for track menus).
     mpv: MpvSlot,
     /// The hover popovers (volume / speed / voice) built in the start box.
     hover_popovers: Vec<gtk::Popover>,
-    /// Bottom OSD button-zone handles used by the Appearance dialog's live
-    /// layout editor.
+    /// The zones and buttons the shell's `OsdButtons` places.
     bar_buttons: BarButtons,
     /// Hidden without a file and on the cutting screen.
     seek_row: gtk::Box,

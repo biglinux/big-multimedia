@@ -36,12 +36,8 @@ fn cover(shown: Cut, places: &[(f64, f64, f64)]) -> Cover {
 
 /// The brightness of every pixel of each frame, and the size of these.
 fn frames(path: &Path) -> (Vec<Vec<u8>>, usize) {
-    let output = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(path)
-        .args(["-f", "image2pipe", "-c:v", "pgm", "-pix_fmt", "gray", "-"])
-        .output()
-        .unwrap();
+    let options = ["-f", "image2pipe", "-c:v", "pgm", "-pix_fmt", "gray"];
+    let bytes = decoded(path, &options);
     let header = |bytes: &[u8]| {
         let mut lines = bytes.splitn(4, |&byte| byte == b'\n');
         let size = lines.nth(1).unwrap();
@@ -49,8 +45,8 @@ fn frames(path: &Path) -> (Vec<Vec<u8>>, usize) {
         let size: (usize, usize) = (width.parse().unwrap(), height.parse().unwrap());
         (size, bytes.len() - lines.nth(1).unwrap().len())
     };
-    let ((width, height), start) = header(&output.stdout);
-    let frames = output.stdout.chunks(start + width * height);
+    let ((width, height), start) = header(&bytes);
+    let frames = bytes.chunks(start + width * height);
     (frames.map(|frame| frame[start..].to_vec()).collect(), width)
 }
 

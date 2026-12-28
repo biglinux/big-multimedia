@@ -7,6 +7,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_converter_ui::Log;
+use big_media_app::files::file_name;
 use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_components::text::short_decimal_text;
 use big_media_convert::{AudioTrack, Cut, Entry, Outcome, Track};
@@ -116,9 +117,8 @@ impl QueueEntry {
 
 impl EntryState {
     fn of_file(path: PathBuf) -> Self {
-        let name = path.file_name().unwrap_or(path.as_os_str());
         Self {
-            title: name.to_string_lossy().into_owned(),
+            title: file_name(&path),
             path,
             ..Self::default()
         }

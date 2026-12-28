@@ -226,10 +226,10 @@ fn read_layout(settings: &Settings, spec: &ZoneLayoutSpec) -> ZoneLayout {
 /// Persist a layout change to settings (`ui-zone-*` CSV + `ui-show-*` flags).
 fn write_layout(settings: &Settings, layout: &ZoneLayout) {
     for (bar, placement, key) in ZONE_KEYS {
-        let _ = settings.set_string(key.0, &layout.zone_csv(bar, *placement));
+        let _ = settings.put_string(*key, &layout.zone_csv(bar, *placement));
     }
     for control in CONTROLS {
-        let _ = settings.set_boolean(control.show.0, layout.is_visible(control.id));
+        let _ = settings.put_bool(control.show, layout.is_visible(control.id));
     }
 }
 
@@ -238,10 +238,7 @@ pub(in crate::video) fn create_buttons_page(
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
 ) -> adw::PreferencesPage {
-    let page = adw::PreferencesPage::builder()
-        .title(i18n("Buttons"))
-        .icon_name("view-more-symbolic")
-        .build();
+    let page = adw::PreferencesPage::new();
 
     let names = BigPreferencesGroupSpec::new(i18n("Bottom Bar")).build();
     add_combo_row(

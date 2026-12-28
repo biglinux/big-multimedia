@@ -1,13 +1,14 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_widgets::theme::set_class;
 use gtk::{gio, glib};
 
 use super::super::BrowserState;
 use super::model::{build_selection, child_factory, finish_list_view};
 use super::rows::{
-    RowMarks, attach_context_menu, attach_context_menu_keys, folder_row_name, mark_unbound_rows,
-    set_accent, video_row_name,
+    RowMarks, attach_context_menu, attach_context_menu_keys, folder_row_name, is_bound,
+    mark_unbound_rows, video_row_name,
 };
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 
@@ -20,7 +21,6 @@ pub(crate) fn build_list_view(
     let (selection, filter) = build_selection(state, &store);
 
     let factory = child_factory(state, build_list_row);
-    let generation = state.scan_generation.get();
 
     factory.connect_bind({
         let state = state.clone();
@@ -49,14 +49,13 @@ pub(crate) fn build_list_view(
                     icon.set_icon_name(Some(folder_icon));
                     icon.remove_css_class("accent");
                     label.set_label(&entry.display_name);
-                    label.remove_css_class("accent");
                     meta.set_visible(false);
                     RowMarks::default().apply_to_row(&row);
                     row.set_widget_name(&folder_row_name(&entry.path));
                     item.set_accessible_label(&entry.display_name);
                 }
                 EntryKind::Video => {
-                    paint_marks(&state, &row, &icon, &label, &entry);
+                    paint_marks(&state, &row, &icon, &entry);
                     label.set_label(&entry.display_name);
                     item.set_accessible_label(&entry.display_name);
                     meta.set_visible(true);
@@ -64,9 +63,6 @@ pub(crate) fn build_list_view(
 
                     let token = video_row_name(entry.index);
                     row.set_widget_name(&token);
-                    if state.scan_generation.get() != generation {
-                        return;
-                    }
                     spawn_meta_probe(entry.path.clone(), token, row.downgrade(), meta.downgrade());
                 }
             }
@@ -96,13 +92,7 @@ fn row_parts(row: &gtk::Box) -> Option<(gtk::Image, gtk::Label, gtk::Label)> {
 }
 
 /// Show whether the video `entry` plays and, in select mode, is chosen.
-fn paint_marks(
-    state: &BrowserState,
-    row: &gtk::Box,
-    icon: &gtk::Image,
-    label: &gtk::Label,
-    entry: &PlaylistEntry,
-) {
+fn paint_marks(state: &BrowserState, row: &gtk::Box, icon: &gtk::Image, entry: &PlaylistEntry) {
     let marks = RowMarks::of(state, entry);
     // In select mode the leading icon becomes a checkbox.
     icon.set_icon_name(Some(if marks.selecting {
@@ -112,15 +102,14 @@ fn paint_marks(
     } else {
         "video-x-generic-symbolic"
     }));
-    set_accent(icon, marks.current || marks.selected);
-    set_accent(label, marks.current);
+    set_class(icon, "accent", marks.current || marks.selected);
     marks.apply_to_row(row);
 }
 
 /// [`paint_marks`] again on a row already bound to `entry`.
 pub(super) fn repaint(state: &BrowserState, row: &gtk::Box, entry: &PlaylistEntry) {
-    if let Some((icon, label, _)) = row_parts(row) {
-        paint_marks(state, row, &icon, &label, entry);
+    if let Some((icon, _, _)) = row_parts(row) {
+        paint_marks(state, row, &icon, entry);
     }
 }
 
@@ -137,7 +126,7 @@ fn spawn_meta_probe(
             .await
             .ok()
             .flatten();
-        if row_weak.upgrade().map(|r| r.widget_name()) != Some(token.into()) {
+        if !is_bound(&row_weak, &token) {
             return;
         }
         if let (Some(meta), Some(label)) = (meta, meta_weak.upgrade()) {
@@ -178,7 +167,7 @@ fn build_list_row(state: &Rc<BrowserState>) -> gtk::Box {
         .margin_start(32)
         .margin_end(8)
         .margin_bottom(4)
-        .css_classes(["dim-label", "caption"])
+        .css_classes(["dimmed", "caption"])
         .build();
     row.append(&meta);
 

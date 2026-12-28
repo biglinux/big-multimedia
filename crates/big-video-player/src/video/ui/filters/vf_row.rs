@@ -1,4 +1,4 @@
-//! Shared widget helper for the filters dialog: `build_vf_expander_row`, an
+//! Shared widget helper of the effects page: `build_vf_expander_row`, an
 //! ExpanderRow holding one level row that owns the enable/disable and
 //! debounced-apply lifecycle of an effect with one level that mpv shows with a
 //! `vf` filter, driving an `Arc<MpvBackend>` handle.

@@ -5,14 +5,12 @@ use std::fmt::Write as _;
 use serde::{Deserialize, Serialize};
 
 use super::Crop;
-use super::overlay::{Moment, SAME, Under, enabled, moments};
+use super::overlay::{Moment, Under, enabled, is_place, is_side, moments};
+use super::parts::SAME;
 use super::source::Range;
 use crate::error::Result;
 use crate::filters::invalid;
 use crate::media::Cut;
-
-/// How far outside of the picture a cover may be, in sides of it.
-const MOST: f64 = 4.0;
 
 /// A box that hides what is under it, before anything is laid over the picture.
 /// It stays over the same thing however the picture is then cropped and turned.
@@ -174,8 +172,6 @@ impl Cover {
     }
 
     pub(super) fn check(&self) -> Result<()> {
-        let is_place = |share: f64| (-MOST..=MOST).contains(&share);
-        let is_side = |share: f64| share > 0.0 && share <= MOST;
         let is_valid = self.shown.is_valid()
             && is_side(self.width)
             && is_side(self.height)

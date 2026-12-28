@@ -6,27 +6,17 @@
   background-color: rgb(0 0 0 / 60%);
 }
 
-/* Structural: base reset for OSD buttons: sizing comes from apply_appearance() */
-.osd-btn,
-.osd-btn > button {
+/* Structural: base reset for OSD buttons: sizing comes from Appearance::apply() */
+.osd-btn {
   border: none;
   box-shadow: none;
   margin: 0;
   transition: background 150ms ease-in-out, color 150ms ease-in-out;
-}
-menubutton.osd-btn {
-  background: none;
-  border: none;
-  box-shadow: none;
-  margin: 0;
 }
 
 /* Play button: larger than regular buttons */
-.osd-btn-play,
-.osd-btn-play > button {
-  min-height: 48px;
+.osd-btn-play {
   -gtk-icon-size: 24px;
-  transition: background 150ms ease-in-out, color 150ms ease-in-out;
 }
 
 /* The bar's buttons get their least width from the icon: a face tells by its
@@ -50,7 +40,7 @@ menubutton.osd-btn {
   font-weight: normal;
 }
 
-/* Structural: font settings: color comes from apply_appearance() */
+/* Structural: font settings: color comes from Appearance::apply() */
 .time-label {
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
@@ -262,25 +252,6 @@ timeline:focus-visible {
   border-style: dashed;
 }
 
-/* Sidebar resizable drag handle */
-.sidebar-drag-handle {
-  background: alpha(@borders, 0.3);
-  min-width: 6px;
-}
-.sidebar-drag-handle:hover {
-  background: alpha(@accent_bg_color, 0.5);
-}
-
-/* Info overlay */
-.info-overlay {
-  background: rgba(0,0,0,0.75);
-  color: #ffffff;
-  font-family: monospace;
-  font-size: 0.875rem;
-  padding: 12px 16px;
-  border-radius: 8px;
-}
-
 /* Chapter marks on seek bar */
 .seek-scale mark indicator {
   background: alpha(@window_fg_color, 0.7);
@@ -307,14 +278,14 @@ timeline:focus-visible {
   padding: 2px 4px;
 }
 
-/* The names of the bar's buttons: color comes from apply_appearance() */
+/* The names of the bar's buttons: color comes from Appearance::apply() */
 .osd-value-label {
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
 }
 
-/* Playlist current item highlight (list view): clearly the playing track:
-   accent tint, a left accent bar, and bold accent text. */
+/* Playlist current item highlight (list view): accent tint, a left accent bar
+   and bold text. */
 .playlist-current {
   background: alpha(@accent_bg_color, 0.18);
   border-radius: 6px;
@@ -327,7 +298,6 @@ timeline:focus-visible {
    accent-tinted row or card read at 3:1. The bar or frame, the play mark
    and the tint say which one plays. */
 .settings-panel .playlist-current label,
-.settings-panel .playlist-current label.accent,
 .settings-panel .playlist-card-active label {
   color: @window_fg_color;
 }
@@ -397,12 +367,11 @@ timeline:focus-visible {
 .playlist-card-active:hover {
   background: alpha(@accent_bg_color, 0.24);
 }
-/* Playing card: accent-bordered thumbnail + bold accent title. */
+/* Playing card: accent-bordered thumbnail + bold title. */
 .playlist-card-active .playlist-thumb-frame {
   box-shadow: inset 0 0 0 2px @accent_bg_color;
 }
 .playlist-card-active label {
-  color: @accent_bg_color;
   font-weight: bold;
 }
 /* The centered play badge on the playing card: a filled accent circle. */
@@ -507,21 +476,6 @@ progressbar.queue-watched > trough > progress {
   border: 1px solid rgba(255,255,255,0.30);
 }
 
-/* Now Playing (music mode) */
-.now-playing {
-  padding: 32px 24px;
-}
-
-/* Play button pulse animation (toggle class briefly) */
-@keyframes play-pulse {
-  0%   { transform: scale(1.0); }
-  50%  { transform: scale(1.15); }
-  100% { transform: scale(1.0); }
-}
-.play-pulse {
-  animation: play-pulse 200ms ease-in-out;
-}
-
 /* ── Idle / Music-mode decorative background ── */
 .idle-bg {
   background-color: #0e0e18;
@@ -534,8 +488,7 @@ progressbar.queue-watched > trough > progress {
 }
 
 /* Keep keyboard location visible over both light and dark video content. */
-.osd-btn:focus-visible,
-.osd-btn > button:focus-visible {
+.osd-btn:focus-visible {
   outline: 2px solid @accent_color;
   /* Inside: the bars end where their buttons do. */
   outline-offset: -2px;
@@ -551,14 +504,14 @@ progressbar.queue-watched > trough > progress {
 subtitle-preview {
   border-radius: var(--r-card, 12px);
 }
-.style-tile {
+.choice-tile {
   padding: 0;
   background: none;
 }
-.style-tile subtitle-preview {
+.choice-tile .tile-scene {
   border-radius: var(--r-ctl, 9px);
 }
-.style-tile:checked subtitle-preview {
+.choice-tile:checked .tile-scene {
   box-shadow: 0 0 0 2px var(--window-bg-color), 0 0 0 4px var(--accent-bg-color);
 }
 .tile-check {
@@ -609,16 +562,6 @@ dialog.track-options.peek .sync-card {
 }
 
 /* ── Settings panel pages ── */
-.look-tile {
-  padding: 0;
-  background: none;
-}
-.look-scene {
-  border-radius: var(--r-ctl, 9px);
-}
-.look-tile:checked .look-scene {
-  box-shadow: 0 0 0 2px @window_bg_color, 0 0 0 4px var(--accent-bg-color);
-}
 /* Each tile shows the frame as its look would: close to mpv's equalizer. */
 .look-vivid {
   filter: saturate(1.35) contrast(1.1);

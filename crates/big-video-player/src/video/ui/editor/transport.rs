@@ -14,6 +14,7 @@ use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::clock::keep_left_to_right;
 use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
+use crate::video::ui::video_shell::cutting::tray::face;
 
 pub(super) struct Transport {
     pub(super) root: gtk::CenterBox,
@@ -172,16 +173,4 @@ impl Transport {
         self.mark.set_sensitive(!is_photo);
         self.shape.show(shape);
     }
-}
-
-/// What a button says, and the word of it.
-fn face(icon: &gtk::Image, name: &str) -> (gtk::Box, gtk::Label) {
-    let word = gtk::Label::new(Some(name));
-    let face = gtk::Box::builder()
-        .spacing(6)
-        .halign(gtk::Align::Center)
-        .build();
-    face.append(icon);
-    face.append(&word);
-    (face, word)
 }

@@ -222,16 +222,20 @@ impl Parts {
             still,
             texture: RefCell::default(),
             turns: [
-                picture_button("object-rotate-left", &i18n("Rotate"), &i18n("Rotate Left")),
                 picture_button(
-                    "object-rotate-right",
+                    "object-rotate-left-symbolic",
+                    &i18n("Rotate"),
+                    &i18n("Rotate Left"),
+                ),
+                picture_button(
+                    "object-rotate-right-symbolic",
                     &i18n("Rotate"),
                     &i18n("Rotate Right"),
                 ),
             ],
             mirror: {
                 let mirror = gtk::ToggleButton::new();
-                draw_button(&mirror, "object-flip-horizontal", &i18n("Flip"));
+                draw_button(&mirror, "object-flip-horizontal-symbolic", &i18n("Flip"));
                 name_control(&mirror, &i18n("Flip"));
                 mirror
             },
@@ -608,7 +612,7 @@ fn picture_button(icon: &str, label: &str, name: &str) -> gtk::Button {
 
 fn draw_button(button: &impl IsA<gtk::Button>, icon: &str, label: &str) {
     let content = adw::ButtonContent::builder()
-        .icon_name(format!("{icon}-symbolic"))
+        .icon_name(icon)
         .label(label)
         .can_shrink(true)
         .build();

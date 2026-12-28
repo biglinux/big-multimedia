@@ -3,6 +3,7 @@
 use gtk::prelude::*;
 
 use super::Input;
+use super::laid::{Grasp, LaidAct};
 use super::side::column;
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
@@ -15,15 +16,14 @@ pub(super) struct ShownTimes {
 }
 
 impl ShownTimes {
-    /// Of what lies over the picture. `from` and `until` tell of an end that the
-    /// person changed.
-    pub(super) fn new(
-        input: &relm4::Sender<Input>,
-        from: fn(f64) -> Input,
-        until: fn(f64) -> Input,
-    ) -> Self {
-        let ends = [(i18n("Appears"), from), (i18n("Disappears"), until)];
-        Self::named(input, ends)
+    /// Of the chosen one of what lies over the picture.
+    pub(super) fn new(input: &relm4::Sender<Input>) -> Self {
+        let from = |second| Input::Laid(LaidAct::Time(Grasp::Start, second));
+        let until = |second| Input::Laid(LaidAct::Time(Grasp::Stop, second));
+        Self::named(
+            input,
+            [(i18n("Appears"), from), (i18n("Disappears"), until)],
+        )
     }
 
     /// The same, with a name for each end.

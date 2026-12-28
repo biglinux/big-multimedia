@@ -1,7 +1,7 @@
 //! "Active adjustments": every change from the normal picture and sound,
 //! named in words. A small pill beside the header's settings button says
 //! one is on (like the "No sound" pill), without covering the video; the
-//! settings panel lists them, each with its ×, and "Back to Normal".
+//! settings panel lists them, each with an undo arrow, and "Back to Normal".
 //!
 //! mpv (and, for the equalizer, `Settings`) stays the source of truth: the
 //! list is re-read from it whenever the controls appear or a dialog closes.
@@ -56,7 +56,7 @@ pub enum Adjustment {
     /// mpv's `deband` against the picture quality setting, which turns it on
     /// by itself at its highest.
     SmoothGradients(bool),
-    /// `vf` entries from the filters dialog, as `get_vf` lists them.
+    /// `vf` entries from the Effects page, as `get_vf` lists them.
     VideoEffects(Vec<String>),
     /// The saved enlargement of a small video.
     ImageEnhancement(String),
@@ -383,7 +383,7 @@ impl Adjustment {
 
 impl VideoShell {
     /// Re-read the adjustments and update the header pill.
-    pub(super) fn refresh_adjustments(&mut self, _sender: &ComponentSender<Self>) {
+    pub(super) fn refresh_adjustments(&mut self) {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
@@ -433,7 +433,7 @@ impl VideoShell {
         }
         self.apply_adjustments(&adjustments, true);
         self.last_reset = Some(adjustments);
-        self.refresh_adjustments(sender);
+        self.refresh_adjustments();
         self.refresh_panel_home(sender);
     }
 
@@ -444,7 +444,7 @@ impl VideoShell {
     ) {
         self.apply_adjustments(adjustments, false);
         self.last_reset = None;
-        self.refresh_adjustments(sender);
+        self.refresh_adjustments();
         self.refresh_panel_home(sender);
     }
 

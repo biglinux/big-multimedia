@@ -8,9 +8,6 @@ use gtk::{gdk, glib};
 /// label, parented to the seek bar. Non-autohide so it never grabs input; the
 /// hover controller pops it up / down.
 pub(super) fn build_seek_preview(anchor: &gtk::Widget) -> (gtk::Popover, gtk::Picture, gtk::Label) {
-    // single reused seek-preview popover,
-    // owned and unparented by the controls bar. Parented to the
-    // shared bar-stack so it works for both the seek scale and the cut timeline.
     let popover = gtk::Popover::builder()
         .autohide(false)
         .position(gtk::PositionType::Top)
@@ -142,8 +139,7 @@ pub(super) fn wire_thumb_consumer(
 /// video's picture and name, in the order the playlist plays (shuffled
 /// too). Nothing shows where there is nowhere to go.
 pub(super) fn wire_neighbor_preview(button: &gtk::Button, mpv: &MpvSlot, step: i64) {
-    // one reused popover per button, for
-    // the life of the controls bar.
+    // One reused popover per button, for the life of the controls bar.
     let popover = gtk::Popover::builder()
         .autohide(false)
         .position(gtk::PositionType::Top)
@@ -166,7 +162,7 @@ pub(super) fn wire_neighbor_preview(button: &gtk::Button, mpv: &MpvSlot, step: i
         } else {
             i18n("Next")
         })
-        .css_classes(["caption", "dim-label"])
+        .css_classes(["caption", "dimmed"])
         .build();
     let name = gtk::Label::builder()
         .css_classes(["seek-preview-time"])
