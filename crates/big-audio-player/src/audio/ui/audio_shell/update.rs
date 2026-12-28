@@ -305,7 +305,9 @@ impl AudioShell {
                 self.handle_playlist_library_dialog(out, &sender);
             }
             AudioShellInput::PlaylistTracksForQueue(tracks) => {
-                if !tracks.is_empty() {
+                if tracks.is_empty() {
+                    self.tell_playlists(Some(i18n("This playlist has no songs yet.")));
+                } else {
                     self.cancel_pending_opens();
                     self.leave_podcast_mode();
                     self.snapshot_queue();
@@ -313,8 +315,6 @@ impl AudioShell {
                     self.queue.jump_to(0);
                     self.play_current();
                     self.commit_queue();
-                } else {
-                    self.tell_playlists(Some(i18n("This playlist has no songs yet.")));
                 }
             }
             AudioShellInput::ImportPlaylistFile { path, name } => {

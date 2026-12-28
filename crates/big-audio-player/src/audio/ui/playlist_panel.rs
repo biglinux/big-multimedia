@@ -324,8 +324,7 @@ pub struct PlaylistPanel {
     /// Scroll area of the list; holds the empty-state widget instead while the
     /// queue is empty (the view is put back, never rebuilt).
     scroll: gtk::ScrolledWindow,
-    /// Toolbar header label: feed title or "Queue" when empty, "N tracks · duration"
-    /// when the queue has items.
+    /// Toolbar header label (see [`playlist_header_label`]).
     header_label: gtk::Label,
     /// The currently-playing store object (identity target for the emphasis).
     current_track_identity: Rc<RefCell<Option<glib::Object>>>,
