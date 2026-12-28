@@ -39,7 +39,7 @@ pub struct Parts {
     pub banner: adw::Banner,
     pub band: WorkBand,
     pub pages: gtk::Stack,
-    pub destination: gtk::Box,
+    pub destination: adw::WrapBox,
     pub place: gtk::DropDown,
     pub folder: gtk::Button,
     pub folder_name: adw::ButtonContent,
@@ -409,7 +409,7 @@ fn main_menu(outputs: &gio::Menu) -> gio::Menu {
 
 /// The bar under the queue: where the files go, and whether sources stay.
 struct Destination {
-    bar: gtk::Box,
+    bar: adw::WrapBox,
     choice: gtk::DropDown,
     folder: gtk::Button,
     folder_name: adw::ButtonContent,
@@ -463,24 +463,21 @@ fn destination(input: &relm4::Sender<Input>) -> Destination {
         let input = input.clone();
         move |switch| _ = input.send(Input::RemovesOriginals(switch.is_active()))
     });
-    let removal = gtk::Box::builder()
-        .spacing(8)
-        .hexpand(true)
-        .halign(gtk::Align::End)
-        .build();
-    let label = gtk::Label::builder()
-        .label(&name)
-        .wrap(true)
-        .xalign(1.0)
-        .build();
+    let removal = gtk::Box::builder().spacing(8).build();
+    let label = gtk::Label::builder().label(&name).wrap(true).build();
     removal.append(&label);
     removal.append(&removes_originals);
-    let bar = gtk::Box::builder()
-        .spacing(6)
+    let place = gtk::Box::builder().spacing(6).build();
+    place.append(&choice);
+    place.append(&folder);
+    let bar = adw::WrapBox::builder()
+        .child_spacing(12)
+        .line_spacing(8)
+        .justify(adw::JustifyMode::Spread)
+        .justify_last_line(true)
         .css_classes(["destination-bar"])
         .build();
-    bar.append(&choice);
-    bar.append(&folder);
+    bar.append(&place);
     bar.append(&removal);
     Destination {
         bar,
