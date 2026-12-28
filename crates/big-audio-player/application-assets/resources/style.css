@@ -37,32 +37,6 @@ window:not(.big-audio-converter) headerbar {
     min-height: 40px;
 }
 
-/* Content headerbar without a bottom shadow */
-#content_header {
-    border-bottom: 1px solid alpha(@window_fg_color, 0.06);
-}
-
-/* ViewSwitcher tabs: pill-shaped, elastic sizing */
-viewswitcher > button {
-    border-radius: 8px;
-    padding: 4px 4px;
-    min-height: 24px;
-    min-width: 0;
-    margin: 2px 1px;
-    font-weight: 400;
-    font-size: 0.85em;
-    opacity: 1.0;
-    transition: background-color 200ms ease;
-}
-
-viewswitcher > button > box {
-    min-width: 0;
-}
-
-viewswitcher > button label {
-    min-width: 0;
-}
-
 /* Custom tab bar: compact icon+label toggle buttons */
 .tab-bar {
     margin: 0 2px;
@@ -75,12 +49,10 @@ viewswitcher > button label {
     min-width: 0;
     margin: 2px 1px;
     font-size: 0.85em;
-    opacity: 1.0;
     transition: background-color 200ms ease;
 }
 
 .tab-btn:checked {
-    opacity: 1.0;
     background: alpha(@accent_bg_color, 0.15);
 }
 
@@ -95,17 +67,6 @@ viewswitcher > button label {
 
 .tab-btn image {
     min-width: 0;
-}
-
-viewswitcher > button:checked {
-    font-weight: 700;
-    opacity: 1.0;
-    background: alpha(@accent_bg_color, 0.12);
-}
-
-viewswitcher > button:hover:not(:checked) {
-    opacity: 0.9;
-    background: alpha(@window_fg_color, 0.04);
 }
 
 /* ─── Sidebar ─── */
@@ -165,17 +126,6 @@ viewswitcher > button:hover:not(:checked) {
 
 .sidebar-pane .media-list-row.radio-now-playing {
     background: alpha(@accent_bg_color, 0.14);
-}
-
-/* Now Playing sidebar bottom: hover effect */
-#sidebar_now_playing {
-    border-radius: 8px;
-    transition: background-color 200ms ease;
-    border-top: 1px solid alpha(@window_fg_color, 0.06);
-}
-
-#sidebar_now_playing:hover {
-    background: alpha(@accent_bg_color, 0.06);
 }
 
 /* ─── Playback bar ─── */
