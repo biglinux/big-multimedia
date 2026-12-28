@@ -15,8 +15,8 @@ use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multipl
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::abbreviate_home;
 use big_media_convert::{
-    AudioTrack, Call, Converted, Cut, Effects, Error, News, Outcome, Pace, Running, audio_tracks,
-    between,
+    AudioTrack, Call, Channels, Converted, Cut, Effects, Error, News, Outcome, Pace, Running,
+    audio_tracks, between,
 };
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
@@ -470,6 +470,10 @@ impl Window {
             joins_files: self.joins_files,
             has_cuts: self.queue.has_cuts(),
             files: self.queue.len(),
+            is_mono: match self.choices.channels {
+                Some(channels) => channels == Channels::Mono,
+                None => self.queue.is_mono(),
+            },
         }
     }
 

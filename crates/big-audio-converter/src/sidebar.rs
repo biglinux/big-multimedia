@@ -9,6 +9,7 @@ use big_converter_ui::{
 };
 use big_gtk_kit::hover_card::CardEvent;
 use big_media_components::audio::labels::bitrate_kbps_label_from_bps;
+use big_media_components::text::short_decimal_text;
 use big_media_convert::{Channels, Format};
 use big_media_data::i18n::{i18n, pi18n};
 use big_relm4_components::text::one_decimal;
@@ -66,6 +67,8 @@ pub struct Session {
     pub has_cuts: bool,
     /// Files in the queue.
     pub files: usize,
+    /// Every new file has one channel.
+    pub is_mono: bool,
 }
 
 impl Session {
@@ -206,15 +209,7 @@ impl Sidebar {
 
     /// Open, keep or close a card.
     pub fn handle(&mut self, event: CardEvent) {
-        match event {
-            // A click is the change itself where there are only two states.
-            CardEvent::Activated(index)
-                if index == Setting::StandardVolume as usize || index == Setting::Join as usize =>
-            {
-                self.rows[index].take_other();
-            }
-            _ => self.cards.handle(event),
-        }
+        self.cards.handle(event);
     }
 
     /// Close the open card.
@@ -331,7 +326,13 @@ impl Sidebar {
         let (place, label) = match choices.usable_bitrate() {
             Some(bitrate) => {
                 let place = format.bitrates().iter().position(|&other| other == bitrate);
-                let label = format!("{} · {}", quality(format, bitrate), bitrate_label(bitrate));
+                let told = if session.is_mono && choices.bitrate_follows_channels {
+                    let half = bitrate_label(bitrate / 2);
+                    i18n("{bitrate} in mono").replace("{bitrate}", &half)
+                } else {
+                    bitrate_label(bitrate)
+                };
+                let label = format!("{} · {told}", quality(format, bitrate));
                 (place.unwrap_or(0), label)
             }
             None if is_copy => (0, i18n("Original")),
@@ -394,7 +395,7 @@ impl Sidebar {
             self.row(setting)
                 .show(index, &names[index], unavailable.as_deref());
         };
-        let unmarked = (!session.has_cuts).then(|| i18n("Mark a segment on the waveform first."));
+        let unmarked = (!session.has_cuts).then(|| i18n("Mark a segment first."));
         either(Setting::CutUse, removes, cut_uses(), unmarked);
 
         let unmarked = (!session.has_cuts).then(|| i18n("Mark a segment first."));
@@ -561,7 +562,7 @@ fn bitrate_label(bitrate: u32) -> String {
 }
 
 fn hertz(rate: u32) -> String {
-    format!("{rate} Hz")
+    format!("{} kHz", short_decimal_text(f64::from(rate) / 1000.0, 3))
 }
 
 fn switch_row(

@@ -38,7 +38,7 @@ pub use options::{Choice, OptionCards, OptionRow, current_choice, option_list};
 pub use order::{Ordering, order_by_dragging, order_with_keys};
 pub use pause_card::{PauseAct, PauseCard};
 pub use pauses::{PAUSE_LENGTHS, PauseSearch, PauseStage, Pauses, Search, SearchNews};
-pub use refusals::{Refusals, tell};
+pub use refusals::{Refusals, not_added, tell};
 pub use settings_file::SettingsFile;
 pub use shortcuts::{Key, Named, show_keys, show_shortcuts};
 pub use shot::{Shot, blurred, contained};

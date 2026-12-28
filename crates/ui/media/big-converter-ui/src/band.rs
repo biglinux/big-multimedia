@@ -3,6 +3,7 @@
 use std::cell::Cell;
 use std::time::Duration;
 
+use big_media_components::player_chrome::percent_text;
 use big_media_data::i18n::i18n;
 use big_media_widgets::time::time_left;
 use big_relm4_components::feedback::announce::announce_from_window;
@@ -155,8 +156,8 @@ impl WorkBand {
             None => i18n("Working out how long it takes…"),
         });
         self.progress.set_fraction(work.fraction);
-        let percent = (work.fraction * 100.0) as u32;
-        self.percent.set_label(&format!("{percent}%"));
+        let percent = (work.fraction * 100.0).floor();
+        self.percent.set_label(&percent_text(percent));
     }
 }
 
