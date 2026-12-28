@@ -817,6 +817,9 @@ mod tests {
         )
         .save_to_png_bytes()
         .to_vec();
+        // The answer waits until the test has read the initials.
+        let (answer, asked) = std::sync::mpsc::channel::<()>();
+        let asked = std::sync::Mutex::new(asked);
         let list = MediaListView::new(|_| {}, |_| Vec::new());
         list.set_items(vec![MediaRow {
             image: RowImage::Remote {
@@ -824,7 +827,7 @@ mod tests {
                 initials: "One".into(),
                 size: 24,
                 fetch: Arc::new(move |_| {
-                    std::thread::sleep(std::time::Duration::from_millis(1000));
+                    asked.lock().unwrap().recv().unwrap();
                     Some(picture.clone())
                 }),
             },
@@ -838,6 +841,7 @@ mod tests {
         };
         let (window, _) = shown_in_window(&list);
         let initials = picture_shown();
+        answer.send(()).unwrap();
         let mut waited = 0;
         while picture_shown() == initials && waited < 5000 {
             iterate_for(100);
