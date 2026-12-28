@@ -5,6 +5,8 @@ use big_media_widgets::time::view::View;
 
 /// Pixels around an edge that take hold of it.
 const EDGE_REACH: f64 = 5.0;
+/// Pixels from where the sound begins or ends that mean its very end.
+const END_REACH: f64 = 6.0;
 /// Seconds the shortest part made with the pointer has.
 const LEAST_SECONDS: f64 = 0.1;
 /// Seconds between a part and the one it is pushed against.
@@ -53,6 +55,19 @@ impl Place {
             Self::Start(index) | Self::Stop(index) | Self::Inside(index) => Some(index),
             Self::Free => None,
         }
+    }
+}
+
+/// The second meant at `x` of `width`: the sound's own beginning or end just
+/// beside it, which no pixel stands for.
+#[must_use]
+pub fn second_at(x: f64, width: f64, view: &View) -> f64 {
+    if x <= view.x_of(0.0, width) + END_REACH {
+        0.0
+    } else if x >= view.x_of(view.seconds, width) - END_REACH {
+        view.seconds
+    } else {
+        view.time_at(x, width)
     }
 }
 
@@ -163,6 +178,19 @@ mod tests {
 
     fn cut(start: f64, stop: f64) -> Cut {
         Cut { start, stop }
+    }
+
+    /// 0.17 s a pixel, as a video of 170 s in a usual window.
+    #[test]
+    fn a_click_beside_an_end_means_it() {
+        let view = View::of(170.0);
+        assert_eq!(second_at(995.0, 1000.0, &view), 170.0);
+        assert_eq!(second_at(2.0, 1000.0, &view), 0.0);
+        assert_eq!(second_at(500.0, 1000.0, &view), 85.0);
+        let mut near = view;
+        near.zoom_to(10.0, 0.5);
+        assert_eq!(second_at(0.0, 1000.0, &near), near.start());
+        assert_eq!(second_at(1000.0, 1000.0, &near), near.end());
     }
 
     #[test]

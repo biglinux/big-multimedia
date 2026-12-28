@@ -12,7 +12,7 @@ use big_media_widgets::time::playback_time;
 use big_media_widgets::time::view::View;
 use gtk::{gdk, glib, graphene, gsk, pango};
 
-use crate::parts_marking::{Marking, Place, between_clicks};
+use crate::parts_marking::{Marking, Place, between_clicks, second_at};
 
 /// Share of the height, from the top, where parts are marked; below it a click
 /// only goes there.
@@ -514,7 +514,7 @@ impl Waveform {
         cursor.set_started(started.map(|time| view.x_of(time, width)));
         let pointer = imp.pointer.get().filter(|_| has_sound);
         cursor.set_pointer(pointer.map(|(x, _)| x), |x| {
-            precise_time(view.time_at(x, width))
+            precise_time(second_at(x, width, &view))
         });
     }
 
@@ -790,7 +790,7 @@ impl Waveform {
         let (view, width) = (imp.view.get(), f64::from(self.width()));
         let held = match imp.held.get() {
             Some(Held::Press(place)) if by.abs() > DRAG_THRESHOLD && !imp.is_locked.get() => {
-                let pressed = view.time_at(x, width);
+                let pressed = second_at(x, width, &view);
                 self.start_at(None);
                 let marking = Marking::begin(place, pressed, &mut imp.cuts.borrow_mut());
                 Held::Mark(marking)
@@ -807,7 +807,7 @@ impl Waveform {
         imp.held.set(Some(held));
         match held {
             Held::Mark(marking) => {
-                let time = view.time_at(x + by, width);
+                let time = second_at(x + by, width, &view);
                 let shown = marking.drag(time, view.seconds, &mut imp.cuts.borrow_mut());
                 imp.position.set(shown);
                 self.view_changed();
@@ -827,7 +827,7 @@ impl Waveform {
 
     fn release(&self, x: f64) {
         let imp = self.imp();
-        let time = imp.view.get().time_at(x, f64::from(self.width()));
+        let time = second_at(x, f64::from(self.width()), &imp.view.get());
         match imp.held.take() {
             Some(Held::Press(Place::Free)) => self.mark_at(time),
             Some(Held::Press(_)) => self.ask(Asked::Seek(time)),
@@ -1141,11 +1141,16 @@ impl CursorLayer {
             snapshot.append_color(&WHITE.with_alpha(0.1), &area(x - 3.0, 0.0, 6.0, height));
             snapshot.append_color(&WHITE.with_alpha(0.92), &area(x - 1.0, 0.0, 2.0, height));
         }
-        if let Some((x, time)) = &*self.imp().pointer.borrow() {
-            if let Some(started) = self.imp().started.get() {
-                let part = area(started.min(*x), 0.0, (x - started).abs(), height);
-                snapshot.append_color(&WHITE.with_alpha(0.15), &part);
-            }
+        let pointer = self.imp().pointer.borrow();
+        let until = pointer.as_ref().map(|(x, _)| *x);
+        if let (Some(started), Some(until)) = (
+            self.imp().started.get(),
+            until.or(self.imp().playhead.get()),
+        ) {
+            let part = area(started.min(until), 0.0, (until - started).abs(), height);
+            snapshot.append_color(&WHITE.with_alpha(0.15), &part);
+        }
+        if let Some((x, time)) = &*pointer {
             snapshot.append_color(&WHITE.with_alpha(0.3), &area(*x, 0.0, 1.0, height));
             let words = words_at(self, time, 0.75);
             let wide = words.1 + 8.0;
