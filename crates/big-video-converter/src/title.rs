@@ -19,6 +19,7 @@ const LINE: f64 = 0.12;
 const SAME_WIDTH: f64 = 20.0;
 /// Words too many for the picture become no smaller than this.
 const LEAST_SIZE: f64 = 16.0;
+
 /// How large the words are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TitleSize {

@@ -30,7 +30,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, emit: impl Fn(Event) + 
     let title = i18n("Additional FFmpeg Options");
     let (entry, problem) = options(controls, &title, emit.clone());
     content.append(&explained_wide(
-        "ffmpeg_flags",
+        "ffmpeg_flags.svg",
         &title,
         &i18n(
             "For people who know FFmpeg: these win over the other options. Example: “-ss 60 -t 30” converts only 30 seconds, starting at 1 minute.",
@@ -57,7 +57,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, emit: impl Fn(Event) + 
     let buttons = line(&[export.upcast_ref(), import.upcast_ref()]);
     buttons.set_homogeneous(true);
     content.append(&explained_wide(
-        "settings_file",
+        "settings_file.svg",
         &i18n("Export or Import Settings"),
         &i18n("Save your conversion settings to a file, or load settings exported before."),
         &column(&[buttons.upcast_ref(), told.upcast_ref()]),
@@ -70,7 +70,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, emit: impl Fn(Event) + 
         .build();
     reset.connect_clicked(move |_| emit(Event::Reset));
     content.append(&explained(
-        "reset_settings",
+        "reset_settings.svg",
         &i18n("Reset All Settings"),
         &i18n("Every option returns to its default. The list and your videos are kept."),
         &reset,

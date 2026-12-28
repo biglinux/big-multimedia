@@ -2,13 +2,13 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeSet;
-use std::fmt;
 use std::rc::Rc;
 
 use big_media_convert::{Crop, Encoder, Fitting, Turn, VideoEntry};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::choices::{Choices, Limit};
+use crate::controls::ChangeTo;
 use crate::edits::Edits;
 use crate::presets::{self, Listed};
 
@@ -126,24 +126,7 @@ impl OwnChoices {
 }
 
 /// Something to do to the choices for one video.
-#[derive(Clone)]
-pub struct OwnChange(Rc<dyn Fn(&mut OwnChoices)>);
-
-impl OwnChange {
-    pub fn new(change: impl Fn(&mut OwnChoices) + 'static) -> Self {
-        Self(Rc::new(change))
-    }
-
-    pub fn apply(&self, own: &mut OwnChoices) {
-        (self.0)(own);
-    }
-}
-
-impl fmt::Debug for OwnChange {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.debug_struct("OwnChange").finish_non_exhaustive()
-    }
-}
+pub type OwnChange = ChangeTo<OwnChoices>;
 
 #[cfg(test)]
 mod tests {

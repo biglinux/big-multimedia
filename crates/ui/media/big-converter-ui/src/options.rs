@@ -9,6 +9,7 @@ use adw::prelude::*;
 use big_gtk_kit::hover_card::{CardEvent, HoverCards};
 use big_gtk_kit::side_card::{CARD_WIDTH, ValueRow, tile};
 use big_gtk_kit::widget_tree::{children, descendants};
+use big_media_widgets::theme::set_class;
 use gtk::glib;
 
 /// Rows moving under a still pointer are not the pointer reaching them.
@@ -136,11 +137,7 @@ impl OptionRow {
 
     /// Tell a row that changes what is made from those that do not.
     pub fn mark_applied(&self, is_applied: bool) {
-        if is_applied {
-            self.row().add_css_class("applied");
-        } else {
-            self.row().remove_css_class("applied");
-        }
+        set_class(self.row(), "applied", is_applied);
     }
 
     /// What its card holds: `description`, the choices and, in a list of their
@@ -271,9 +268,9 @@ impl OptionCards {
     /// Open, keep or close a card. One the keyboard or a click opened takes the
     /// focus, on its current choice.
     pub fn handle(&mut self, event: CardEvent) {
-        let is_quiet = |at: Instant| at.elapsed() >= SCROLL_QUIET;
+        let is_moving = |at: Instant| at.elapsed() < SCROLL_QUIET;
         match event {
-            CardEvent::Entered(_) if !self.scrolled_at.get().is_none_or(is_quiet) => return,
+            CardEvent::Entered(_) if self.scrolled_at.get().is_some_and(is_moving) => return,
             CardEvent::Activated(index) => self.reveal(index),
             _ => {}
         }

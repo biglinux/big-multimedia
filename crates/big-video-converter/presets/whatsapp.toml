@@ -1,5 +1,5 @@
-# WhatsApp: small files that still look fine on a phone. 720p H.264 Baseline
-# friendly settings, low audio bitrate, MP4 with the index up front.
+# WhatsApp: small files that still look fine on a phone. 720p H.264 Main
+# at level 3.1, low audio bitrate, MP4 with the index up front.
 format = 1
 
 [preset]
