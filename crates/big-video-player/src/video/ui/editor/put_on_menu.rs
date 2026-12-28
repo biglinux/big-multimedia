@@ -8,7 +8,7 @@ use super::covers::CoverAct;
 use super::on_top::OnTopAct;
 use super::side::boxed_list;
 use super::titles::TitleAct;
-use crate::i18n::i18n;
+use crate::i18n::{i18n, pi18n};
 
 pub(super) fn name() -> String {
     i18n("Put on the Picture")
@@ -35,7 +35,7 @@ pub(super) fn button(face: &gtk::Widget, input: &relm4::Sender<Input>) -> gtk::M
     };
     let title = row(
         "insert-text-symbolic",
-        i18n("Title"),
+        pi18n("words over the picture", "Title"),
         i18n("Words over the picture for a time"),
         || Input::Title(TitleAct::Add),
     );

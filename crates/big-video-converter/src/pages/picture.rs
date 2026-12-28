@@ -103,7 +103,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
         "image_quality.svg",
         &title,
         &i18n(
-            "Higher quality keeps more detail but creates larger files. 'Good' is a balanced choice for most videos.",
+            "Higher quality keeps more detail but creates larger files. “Good” is a balanced choice for most videos.",
         ),
         &quality,
     );
@@ -197,7 +197,7 @@ fn fill_encoder(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard
         "gpu_accel.svg",
         &title,
         &i18n(
-            "Use your graphics card to speed up encoding. 'Automatic' picks the best option. Turn it off if you have problems.",
+            "Use your graphics card to speed up encoding. “Automatic” picks the best option. Turn it off if you have problems.",
         ),
         &encoder,
     );

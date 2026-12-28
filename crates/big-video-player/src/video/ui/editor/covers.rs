@@ -141,8 +141,8 @@ impl CoverPane {
         motion.root.set_visible(!is_photo);
         motion.way.set_visible(now.places > 1);
         let told = ni18n(
-            "The box goes to {count} place",
-            "The box goes to {count} places",
+            "The box passes through {count} place",
+            "The box passes through {count} places",
             now.places as u64,
         );
         motion

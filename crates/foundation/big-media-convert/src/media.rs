@@ -210,7 +210,7 @@ impl Identity {
             return Ok(());
         }
         Err(Error::new(i18n(
-            "The source changed during conversion. No output was published; add the file again.",
+            "The source changed during conversion. No file was saved; add this one again.",
         )))
     }
 

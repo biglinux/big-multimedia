@@ -1685,7 +1685,7 @@ mod tests {
         assert_eq!(names(folder.path()), ["cut.mp3", "cut.wav", "whole.mp3"]);
         assert_eq!(
             window.model().parts.banner.title(),
-            "2 files converted · 1 original was removed. 1 original was kept."
+            "2 files converted · 1 original was deleted. 1 original was kept."
         );
     }
 

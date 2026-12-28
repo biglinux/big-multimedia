@@ -1133,7 +1133,7 @@ fn first_sound(path: &Path, cancel: &Cancel) -> Result<Media> {
     ];
     let unreadable = |details: String| {
         Error::with_details(
-            i18n("The output contains no readable audio. No file was published."),
+            i18n("The output contains no readable audio. No file was saved."),
             details,
         )
     };

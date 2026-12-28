@@ -309,7 +309,7 @@ impl OnTopPane {
             OnTopKind::Mark(_) => (
                 i18n("Arrow or Circle"),
                 i18n("Drag it to what you want to point out"),
-                i18n("Remove Mark"),
+                i18n("Remove Highlight"),
             ),
         };
         self.title.set_label(&name);

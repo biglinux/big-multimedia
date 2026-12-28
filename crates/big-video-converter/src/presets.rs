@@ -289,7 +289,7 @@ mod tests {
         ),
         gettext_noop("YouTube 4K (H.265)"),
         gettext_noop(
-            "H.265 10-bit friendly upload for 2160p footage. Smaller files than H.264 at the same quality; YouTube re-encodes on its side.",
+            "H.265 10-bit upload for 2160p footage. Smaller files than H.264 at the same quality; YouTube re-encodes on its side.",
         ),
         gettext_noop("archive"),
         gettext_noop("small"),

@@ -116,9 +116,9 @@ impl From<io::Error> for Error {
 impl fmt::Display for Error {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Cancelled => formatter.write_str(&i18n(
-                "Conversion cancelled. No incomplete output was published.",
-            )),
+            Self::Cancelled => {
+                formatter.write_str(&i18n("Conversion cancelled. No incomplete file was saved."))
+            }
             Self::Failed { message, .. } => formatter.write_str(message),
         }
     }

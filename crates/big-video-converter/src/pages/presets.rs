@@ -289,7 +289,7 @@ impl Page {
                     (name.into_owned(), told)
                 };
                 let (names, problems): (Vec<_>, Vec<_>) = found.refused.iter().map(of).unzip();
-                let title = i18n("Ignored invalid preset file(s): {0}");
+                let title = i18n("Ignored invalid preset files: {0}");
                 let title = title.replace("{0}", &names.join(", "));
                 let notice = notice::build(Kind::Warn, &title, Some(&problems.join("\n")), None);
                 notice.set_hexpand(true);
@@ -473,7 +473,8 @@ impl Page {
         confirm_destructive(
             self.window().as_ref(),
             &i18n("Delete “{0}”?").replace("{0}", &preset.name()),
-            &i18n("The preset file is removed: {0}").replace("{0}", &file.display().to_string()),
+            &i18n("The preset file will be deleted: {0}")
+                .replace("{0}", &file.display().to_string()),
             &i18n("Delete"),
             &i18n("Cancel"),
             move |is_sure| {

@@ -9,8 +9,8 @@ pub fn originals_told(gone: usize, kept: usize) -> Vec<String> {
     let mut told = Vec::new();
     if gone > 0 {
         let words = ni18n(
-            "{count} original was removed.",
-            "{count} originals were removed.",
+            "{count} original was deleted.",
+            "{count} originals were deleted.",
             gone as u64,
         );
         told.push(words.replace("{count}", &gone.to_string()));

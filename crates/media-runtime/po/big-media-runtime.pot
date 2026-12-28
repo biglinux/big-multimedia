@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 14:55-0300\n"
+"POT-Creation-Date: 2026-12-28 15:23-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -283,6 +283,7 @@ msgid "Reset Zoom"
 msgstr ""
 
 #: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/editor/near.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr ""
@@ -1721,8 +1722,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Title"
@@ -3229,7 +3228,6 @@ msgid "Balanced (recommended)"
 msgstr ""
 
 #: crates/big-video-converter/src/names.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
 msgid "Medium"
 msgstr ""
 
@@ -3901,7 +3899,7 @@ msgstr ""
 
 #: crates/big-video-converter/src/pages/picture.rs
 msgid ""
-"Higher quality keeps more detail but creates larger files. 'Good' is a "
+"Higher quality keeps more detail but creates larger files. “Good” is a "
 "balanced choice for most videos."
 msgstr ""
 
@@ -3941,7 +3939,7 @@ msgstr ""
 
 #: crates/big-video-converter/src/pages/picture.rs
 msgid ""
-"Use your graphics card to speed up encoding. 'Automatic' picks the best "
+"Use your graphics card to speed up encoding. “Automatic” picks the best "
 "option. Turn it off if you have problems."
 msgstr ""
 
@@ -4008,7 +4006,7 @@ msgstr ""
 
 #: crates/big-video-converter/src/pages/presets.rs
 #, rust-format
-msgid "Ignored invalid preset file(s): {0}"
+msgid "Ignored invalid preset files: {0}"
 msgstr ""
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4054,7 +4052,7 @@ msgstr ""
 
 #: crates/big-video-converter/src/pages/presets.rs
 #, rust-format
-msgid "The preset file is removed: {0}"
+msgid "The preset file will be deleted: {0}"
 msgstr ""
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4456,8 +4454,8 @@ msgstr ""
 
 #: crates/big-video-converter/src/presets.rs
 msgid ""
-"H.265 10-bit friendly upload for 2160p footage. Smaller files than H.264 at "
-"the same quality; YouTube re-encodes on its side."
+"H.265 10-bit upload for 2160p footage. Smaller files than H.264 at the same "
+"quality; YouTube re-encodes on its side."
 msgstr ""
 
 #: crates/big-video-converter/src/presets.rs
@@ -5638,7 +5636,7 @@ msgid "Before"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Put one place before"
+msgid "Move one place earlier"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/clip_pane.rs
@@ -5646,7 +5644,7 @@ msgid "After"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Put one place after"
+msgid "Move one place later"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/clip_pane.rs
@@ -5750,8 +5748,8 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/covers.rs
 #, rust-format
-msgid "The box goes to {count} place"
-msgid_plural "The box goes to {count} places"
+msgid "The box passes through {count} place"
+msgid_plural "The box passes through {count} places"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -5961,10 +5959,6 @@ msgid "The music “{file}” cannot be read. Choose another, or remove it."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/near.rs
-msgid "How near"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/editor/near.rs
 msgid "Zoom Out"
 msgstr ""
 
@@ -6066,7 +6060,7 @@ msgid "Drag it to what you want to point out"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/on_top.rs
-msgid "Remove Mark"
+msgid "Remove Highlight"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/on_top.rs
@@ -6147,6 +6141,12 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
 msgid "Put on the Picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgctxt "words over the picture"
+msgid "Title"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
@@ -6480,6 +6480,11 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/titles.rs
 msgid "Small"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/titles.rs
+msgctxt "size of the words over the picture"
+msgid "Medium"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/titles.rs
@@ -9345,12 +9350,11 @@ msgid "MP3 supports mono or stereo. Select stereo channels or another format."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/encoding.rs
-msgid "The encoder changed the requested sample rate. No output was published."
+msgid "The encoder changed the requested sample rate. No file was saved."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/encoding.rs
-msgid ""
-"The encoder changed the requested channel count. No output was published."
+msgid "The encoder changed the requested channel count. No file was saved."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/encoding.rs
@@ -9417,7 +9421,7 @@ msgid ""
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/error.rs
-msgid "Conversion cancelled. No incomplete output was published."
+msgid "Conversion cancelled. No incomplete file was saved."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/filters.rs
@@ -9458,8 +9462,7 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid ""
-"The source changed during conversion. No output was published; add the file "
-"again."
+"The source changed during conversion. No file was saved; add this one again."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/media.rs
@@ -9541,7 +9544,7 @@ msgid "The media information is too large to process safely."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/render.rs
-msgid "The output contains no readable audio. No file was published."
+msgid "The output contains no readable audio. No file was saved."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video.rs
@@ -9628,7 +9631,7 @@ msgid "What else the camera recorded is not in it."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/command.rs
-msgid "The new video cannot be played. No file was published."
+msgid "The new video cannot be played. No file was saved."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/look.rs
@@ -9809,18 +9812,19 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/streams.rs
 msgid ""
-"This format cannot hold the sound chosen. Choose another format or sound."
+"This format cannot hold the audio codec chosen. Choose another format or "
+"codec."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/streams.rs
 msgid ""
-"This format cannot hold the picture as it is. Choose MKV, or a picture "
-"format."
+"This format cannot hold the picture as it is. Choose MKV, or a video codec."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/streams.rs
 msgid ""
-"This format cannot hold the picture chosen. Choose another format or picture."
+"This format cannot hold the video codec chosen. Choose another format or "
+"codec."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/streams.rs
@@ -10495,8 +10499,8 @@ msgstr ""
 
 #: crates/ui/media/big-converter-ui/src/originals.rs
 #, rust-format
-msgid "{count} original was removed."
-msgid_plural "{count} originals were removed."
+msgid "{count} original was deleted."
+msgid_plural "{count} originals were deleted."
 msgstr[0] ""
 msgstr[1] ""
 

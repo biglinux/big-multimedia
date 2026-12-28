@@ -37,7 +37,7 @@ impl Near {
         let slider = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0);
         slider.set_draw_value(false);
         slider.set_width_request(176);
-        slider.update_property(&[gtk::accessible::Property::Label(&i18n("How near"))]);
+        slider.update_property(&[gtk::accessible::Property::Label(&i18n("Zoom"))]);
         let farther = icon_button("zoom-out-symbolic", &i18n("Zoom Out"), &["flat"]);
         let nearer = icon_button("zoom-in-symbolic", &i18n("Zoom In"), &["flat"]);
         // Set while the slider shows how near it is, which is no choice.

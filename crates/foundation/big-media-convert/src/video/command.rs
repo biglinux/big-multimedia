@@ -1231,7 +1231,7 @@ impl Making<'_> {
     fn check(&self, path: &Path, printed: &Printed) -> Result<bool> {
         let unreadable = |details: String| {
             Error::with_details(
-                i18n("The new video cannot be played. No file was published."),
+                i18n("The new video cannot be played. No file was saved."),
                 details,
             )
         };

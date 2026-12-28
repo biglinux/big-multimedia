@@ -120,13 +120,13 @@ impl ClipPane {
         let before = place(
             "go-previous-symbolic",
             i18n("Before"),
-            i18n("Put one place before"),
+            i18n("Move one place earlier"),
             || Input::MoveOpen { is_after: false },
         );
         let after = place(
             "go-next-symbolic",
             i18n("After"),
-            i18n("Put one place after"),
+            i18n("Move one place later"),
             || Input::MoveOpen { is_after: true },
         );
         place(

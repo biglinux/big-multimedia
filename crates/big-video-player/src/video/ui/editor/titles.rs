@@ -13,7 +13,7 @@ use super::side::{
 };
 use super::title_layer::Touched;
 use super::{Editor, Input};
-use crate::i18n::i18n;
+use crate::i18n::{i18n, pi18n};
 use crate::video::ui::video_shell::keyboard::undo_from_entry;
 
 /// How long a title shows at first, in seconds.
@@ -64,7 +64,10 @@ impl TitlePane {
             let input = input.clone();
             move |act: TitleAct| _ = input.send(Input::Title(act))
         };
-        let (head, ..) = heads(&i18n("Title"), &i18n("Drag the text on the picture"));
+        let (head, ..) = heads(
+            &pi18n("words over the picture", "Title"),
+            &i18n("Drag the text on the picture"),
+        );
         head.append(&done_button(input, || Input::Laid(LaidAct::Leave)));
 
         let text = gtk::Entry::builder().max_length(MOST_LETTERS).build();
@@ -81,7 +84,11 @@ impl TitlePane {
         });
         let times = ShownTimes::new(input);
 
-        let sizes = [i18n("Small"), i18n("Medium"), i18n("Large")];
+        let sizes = [
+            i18n("Small"),
+            pi18n("size of the words over the picture", "Medium"),
+            i18n("Large"),
+        ];
         let size = choice(&i18n("Size"), SIZES.map(|(name, _)| name), sizes);
         let sized = size.connect_active_name_notify({
             let act = act.clone();

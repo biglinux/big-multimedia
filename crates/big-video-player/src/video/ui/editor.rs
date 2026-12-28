@@ -2511,10 +2511,10 @@ mod tests {
         };
         let held = || RootExt::focus(window.widget()).expect("a focus");
 
-        press("Put one place after");
+        press("Move one place later");
         wait("the other place", || window.model().film.place() == 1);
         let tip = held().tooltip_text();
-        assert_eq!(tip.as_deref(), Some("Put one place before"));
+        assert_eq!(tip.as_deref(), Some("Move one place earlier"));
 
         press("Choose the segments that stay or that leave");
         wait("the tray", || window.model().marking.is_open());

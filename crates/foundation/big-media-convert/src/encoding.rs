@@ -287,9 +287,9 @@ impl Encoding {
             self.rate
         };
         let message = if clock.is_some_and(|rate| written.rate != rate) {
-            i18n("The encoder changed the requested sample rate. No output was published.")
+            i18n("The encoder changed the requested sample rate. No file was saved.")
         } else if self.channels.is_some_and(|count| written.channels != count) {
-            i18n("The encoder changed the requested channel count. No output was published.")
+            i18n("The encoder changed the requested channel count. No file was saved.")
         } else if self.bits.is_some_and(|bits| written.bits < bits) {
             i18n(
                 "This FFmpeg build cannot preserve the requested FLAC precision. Choose WAV or install a compatible FFmpeg package.",

@@ -328,7 +328,7 @@ fn made_sound(chosen: SoundEncoding, common: Channels) -> (AudioTrack, SoundAs) 
 
 fn unheld_sound() -> Error {
     Error::new(i18n(
-        "This format cannot hold the sound chosen. Choose another format or sound.",
+        "This format cannot hold the audio codec chosen. Choose another format or codec.",
     ))
 }
 
@@ -456,7 +456,7 @@ impl VideoSource {
         let Picture::Encoded(encoding) = picture else {
             if !format.keeps_picture(&self.picture.codec) {
                 return Err(Error::new(i18n(
-                    "This format cannot hold the picture as it is. Choose MKV, or a picture format.",
+                    "This format cannot hold the picture as it is. Choose MKV, or a video codec.",
                 )));
             }
             return Ok(BTreeSet::new());
@@ -475,7 +475,7 @@ impl VideoSource {
         let mut losses = BTreeSet::new();
         if !format.takes(encoding.codec) {
             return Err(Error::new(i18n(
-                "This format cannot hold the picture chosen. Choose another format or picture.",
+                "This format cannot hold the video codec chosen. Choose another format or codec.",
             )));
         }
         if self.picture.is_only_dolby_vision {
