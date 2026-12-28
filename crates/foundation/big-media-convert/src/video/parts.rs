@@ -59,7 +59,7 @@ pub(super) fn placed(source: &VideoSource, marked: &[Cut], cuts: Cuts) -> Result
         parts = between(&parts, end);
     }
     let grid = source.picture.grid().filter(|_| !source.is_photo());
-    let parts: Vec<_> = parts
+    let mut parts: Vec<_> = parts
         .into_iter()
         .map(|cut| match grid {
             Some((first, frame)) => cut.on_grid(first, frame),
@@ -73,6 +73,16 @@ pub(super) fn placed(source: &VideoSource, marked: &[Cut], cuts: Cuts) -> Result
         } else {
             i18n("A segment must contain at least one picture.")
         }));
+    }
+    if cuts.used_for != CutUse::Separate {
+        // Parts that touch are one: nothing is encoded for a seam between them.
+        parts.dedup_by(|next, one| {
+            let touch = (next.start - one.stop).abs() < SAME;
+            if touch {
+                one.stop = next.stop;
+            }
+            touch
+        });
     }
     Ok(parts)
 }

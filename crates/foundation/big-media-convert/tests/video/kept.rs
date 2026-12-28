@@ -281,6 +281,20 @@ fn parts_of_a_kept_picture_fill_files_of_a_size() {
     assert_eq!(found, wanted);
 }
 
+#[test]
+fn parts_that_touch_have_no_seam() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = grouped(folder.path(), "long.mov", 6.0, &[]);
+    let mut whole = job(&path, VideoFormat::Mov, Picture::Kept);
+    let made = |job: &VideoJob| std::fs::read(output(job)).unwrap();
+    whole.entries[0].clip.cuts = vec![cut(1.0, 5.0)];
+    let one = made(&whole);
+    whole.entries[0].clip.cuts = vec![cut(1.0, 2.52), cut(2.52, 5.0)];
+    assert!(made(&whole) == one);
+    whole.entries[0].output.marked.used_for = CutUse::Separate;
+    assert_eq!(converted(&whole).outputs.len(), 2);
+}
+
 /// Phones write parameter sets shorter than those of the parts encoded here.
 #[test]
 fn pieces_with_other_settings_become_one_picture() {
