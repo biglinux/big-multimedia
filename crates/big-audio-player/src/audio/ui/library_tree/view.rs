@@ -33,42 +33,46 @@ use super::presentation::{file_leaf_presentation, library_tree_row_presentation}
 
 /// The picture's edge in a row; covers and initials are made at twice that.
 const PICTURE_PX: i32 = 32;
+const PICTURES_KEPT: NonZeroUsize = NonZeroUsize::new(256).unwrap();
 /// Column ids: the name, the count or length, the add-to-queue button.
 const NAME: u32 = 0;
 const COUNT: u32 = 1;
 const ADD_TO_QUEUE: u32 = 2;
 const ADD_BUTTON_WIDTH: i32 = 32;
 
-/// Pictures by cover hash or initials: rows are drawn again on every scroll,
-/// and each cover costs an ffmpeg run.
-type Pictures = RefCell<lru::LruCache<String, gdk::Texture>>;
+/// Pictures made once: rows are drawn again on every scroll, and each cover
+/// costs an ffmpeg run.
+type Pictures<T> = RefCell<lru::LruCache<String, T>>;
 
 /// What the tree's view asks about a node.
 struct TreePresenter {
     leaves: LeafTracks,
-    pictures: Pictures,
+    /// By the text they are made from.
+    initials: Pictures<gdk::Texture>,
     /// Covers being decoded, so a row drawn again does not start another.
     pending: Rc<RefCell<HashSet<String>>>,
-    covers: Rc<Pictures>,
+    /// By their hash; `None` for one that cannot be decoded.
+    covers: Rc<Pictures<Option<gdk::Texture>>>,
     view: Rc<RefCell<glib::WeakRef<ItemView>>>,
 }
 
 impl TreePresenter {
     fn initials(&self, text: &str) -> Option<gdk::Texture> {
-        let key = format!("initials:{text}");
-        if let Some(texture) = self.pictures.borrow_mut().get(&key) {
+        if let Some(texture) = self.initials.borrow_mut().get(text) {
             return Some(texture.clone());
         }
         let texture = big_media_components::initials_avatar::initials_texture(text, PICTURE_PX)?;
-        self.pictures.borrow_mut().put(key, texture.clone());
+        self.initials
+            .borrow_mut()
+            .put(text.to_owned(), texture.clone());
         Some(texture)
     }
 
     /// The cover for `file_path` if decoded; else its decode is started, and
     /// the view is drawn again when it lands.
     fn cover(&self, hash: &str, file_path: &str) -> Option<gdk::Texture> {
-        if let Some(texture) = self.covers.borrow_mut().get(hash) {
-            return Some(texture.clone());
+        if let Some(cover) = self.covers.borrow_mut().get(hash) {
+            return cover.clone();
         }
         if self.pending.borrow_mut().insert(hash.to_owned()) {
             let (hash, wanted) = (hash.to_owned(), file_path.to_owned());
@@ -84,11 +88,10 @@ impl TreePresenter {
                 },
                 move |texture| {
                     pending.borrow_mut().remove(&hash);
-                    if let Some(texture) = texture {
-                        covers.borrow_mut().put(hash, texture);
-                        if let Some(view) = view.borrow().upgrade() {
-                            view.refresh_all();
-                        }
+                    let decoded = texture.is_some();
+                    covers.borrow_mut().put(hash, texture);
+                    if decoded && let Some(view) = view.borrow().upgrade() {
+                        view.refresh_all();
                     }
                 },
             );
@@ -196,16 +199,11 @@ pub(in crate::audio::ui) fn build_library_tree(
     let tree_model = build_tree_model(&root_store, &child_stores, &leaf_tracks);
     let selection = gtk::MultiSelection::new(Some(tree_model));
     let shown: Rc<RefCell<glib::WeakRef<ItemView>>> = Rc::default();
-    let lru = |n| {
-        RefCell::new(lru::LruCache::new(
-            NonZeroUsize::new(n).unwrap_or(NonZeroUsize::MIN),
-        ))
-    };
     let presenter = Rc::new(TreePresenter {
         leaves: Rc::clone(&leaf_tracks),
-        pictures: lru(256),
+        initials: RefCell::new(lru::LruCache::new(PICTURES_KEPT)),
         pending: Rc::default(),
-        covers: Rc::new(lru(256)),
+        covers: Rc::new(RefCell::new(lru::LruCache::new(PICTURES_KEPT))),
         view: Rc::clone(&shown),
     });
     let view = ItemView::new(presenter, tree_geometry(0));
@@ -341,14 +339,15 @@ fn wire_activation(view: &ItemView, sender: &ComponentSender<LibraryPanel>) {
 fn wire_add_button_tip(view: &ItemView) {
     big_gtk_kit::tooltip::set_area_tips(view, |view, x, y| {
         let view = view.downcast_ref::<ItemView>()?;
-        let row = view.item_rect(view.position_at(x, y)?)?;
-        let node = nodes_at(view, vec![view.position_at(x, y)?]).pop()?;
+        let position = view.position_at(x, y)?;
+        let row = view.item_rect(position)?;
+        let node = nodes_at(view, vec![position]).pop()?;
         let from_end = if view.direction() == gtk::TextDirection::Rtl {
             x as f32 - row.x()
         } else {
             row.x() + row.width() - x as f32
         };
-        let edge = tree_geometry(0).margin.1 as f32;
+        let edge = Geometry::rows(PICTURE_PX).margin.1 as f32;
         let on_button = (edge..edge + ADD_BUTTON_WIDTH as f32).contains(&from_end);
         (on_button && node.kind != BrowserNodeKind::File).then(|| {
             let area = gdk::Rectangle::new(x as i32, row.y() as i32, 1, row.height() as i32);
@@ -416,5 +415,37 @@ fn add_song_menu_items(
                 .input_sender()
                 .send(LibraryPanelInput::EditTags(Box::new(track.clone())));
         });
+    }
+}
+
+#[cfg(all(test, not(miri)))]
+mod tests {
+    use super::*;
+
+    /// Guards: regression: a cover that cannot be decoded is read once, not on
+    /// every draw.
+    #[test]
+    fn broken_cover_is_read_once() {
+        let context = glib::MainContext::new();
+        context
+            .with_thread_default(|| {
+                let presenter = TreePresenter {
+                    leaves: Rc::default(),
+                    initials: RefCell::new(lru::LruCache::new(PICTURES_KEPT)),
+                    pending: Rc::default(),
+                    covers: Rc::new(RefCell::new(lru::LruCache::new(PICTURES_KEPT))),
+                    view: Rc::default(),
+                };
+                let dir = tempfile::tempdir().unwrap();
+                let song = dir.path().join("song.mp3");
+                assert_eq!(presenter.cover("hash", song.to_str().unwrap()), None);
+                assert!(presenter.pending.borrow().contains("hash"));
+                while !presenter.pending.borrow().is_empty() {
+                    context.iteration(true);
+                }
+                assert_eq!(presenter.cover("hash", song.to_str().unwrap()), None);
+                assert!(presenter.pending.borrow().is_empty());
+            })
+            .unwrap();
     }
 }
