@@ -546,10 +546,7 @@ fn removed_song_plays_on() {
     journey.wait_loaded(&songs[1]);
 
     let playing = title();
-    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::ClearQueue {
-        confirmed: true,
-        with_undo: true,
-    }));
+    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::ClearQueue));
     assert_eq!(title(), playing);
     journey.send(AudioShellInput::Undo);
     journey.wait("the queue is back around the song", |shell| {

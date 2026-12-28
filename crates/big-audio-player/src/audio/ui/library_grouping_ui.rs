@@ -10,7 +10,7 @@
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
 use big_media_widgets::list::signal_factory;
-use gtk::glib;
+use gtk::{glib, pango};
 use relm4::ComponentSender;
 
 use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};

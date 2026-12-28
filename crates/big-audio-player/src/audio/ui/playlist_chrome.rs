@@ -7,7 +7,7 @@ use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::layout::toolbar_pane::{BigToolbarHeader, BigToolbarHeaderSpec};
-use gtk::gio;
+use gtk::{gio, glib};
 use relm4::ComponentSender;
 
 use crate::i18n::{i18n, ni18n};
@@ -41,9 +41,7 @@ pub(super) fn build_toolbar(
         .build();
     header_label.add_css_class("heading");
     let bar = BigToolbarHeader::with_title_widget(
-        BigToolbarHeaderSpec::new()
-            .show_start_title_buttons(false)
-            .css_class("playlist-toolbar"),
+        BigToolbarHeaderSpec::new().show_start_title_buttons(false),
         &header_label,
     );
 
@@ -158,10 +156,7 @@ fn install_queue_menu_actions(
     {
         let out = sender.clone();
         big_media_app::desktop::install_action(&actions, "clear", move || {
-            let _ = out.output(PlaylistPanelOutput::ClearQueue {
-                confirmed: true,
-                with_undo: true,
-            });
+            let _ = out.output(PlaylistPanelOutput::ClearQueue);
         });
     }
 

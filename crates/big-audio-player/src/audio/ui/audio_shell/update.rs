@@ -232,9 +232,6 @@ impl AudioShell {
                 self.library
                     .emit(LibraryPanelInput::MusicBrainzLookupResolved { track_id, found });
             }
-            AudioShellInput::ImportPaths(paths) => {
-                self.resolve_and_insert(self.queue.len(), paths, &sender);
-            }
             AudioShellInput::OpenPaths(paths) => self.open_paths(paths, &sender),
             AudioShellInput::OpenPathsResolved {
                 generation,

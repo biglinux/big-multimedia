@@ -10,20 +10,6 @@ use big_media_widgets::layout::toolbar_pane::{
 };
 use big_media_widgets::theme::CssSlot;
 
-const PLAYBACK_SHORTCUT_ACTIONS: &[&str] = &[
-    "play-pause",
-    "seek-forward",
-    "seek-backward",
-    "seek-forward-long",
-    "seek-backward-long",
-    "next-track",
-    "prev-track",
-    "toggle-repeat",
-    "toggle-shuffle",
-    "undo",
-    "redo",
-];
-
 impl Component for AudioShell {
     type Init = ();
     type Input = AudioShellInput;
@@ -385,15 +371,6 @@ impl Component for AudioShell {
         let icon_path = format!("{}/icons", crate::config::audio::RESOURCE_PREFIX);
         if !icons.resource_path().iter().any(|path| *path == icon_path) {
             icons.add_resource_path(&icon_path);
-        }
-
-        for action in PLAYBACK_SHORTCUT_ACTIONS {
-            let input = sender.input_sender().clone();
-            big_media_app::desktop::install_action(&win_actions, action, move || {
-                if let Some(message) = super::keyboard::shortcut_message(action) {
-                    let _ = input.send(message);
-                }
-            });
         }
 
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).

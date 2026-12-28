@@ -171,7 +171,6 @@ impl Shortcuts {
 
 /// The shell message a shortcut action sends; `None` for actions handled
 /// elsewhere (`search` focuses a widget, `app.quit` is the application's).
-/// The `win.*` actions of the main menu go through here as well.
 pub(super) fn shortcut_message(action: &str) -> Option<AudioShellInput> {
     Some(match action {
         "play-pause" => AudioShellInput::Playback(AudioPlaybackBarOutput::TogglePlay),

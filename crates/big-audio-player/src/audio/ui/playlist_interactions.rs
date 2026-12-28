@@ -182,10 +182,10 @@ pub(super) fn show_track_context_menu(
         menu.append_separator();
         let label = delete_storage_heading(count);
         let out = sender.clone();
-        let items = selected.clone();
+        let tracks: Vec<Track> = selected.iter().map(|(_, track)| track.clone()).collect();
         let parent = widget.root().and_downcast::<gtk::Window>();
         menu.append_button(label, &["error"], move || {
-            show_delete_confirm(parent.as_ref(), items.clone(), &out);
+            show_delete_confirm(parent.as_ref(), tracks.clone(), &out);
         });
         let out = sender.clone();
         let paths: Vec<String> = selected.iter().map(|(_, t)| t.file_path.clone()).collect();
@@ -221,14 +221,14 @@ fn rating_stars(rating: i32) -> Vec<(&'static str, String)> {
 /// Trash-vs-permanent confirm; on confirm emits `DeleteTracksFromStorage`.
 fn show_delete_confirm(
     parent: Option<&gtk::Window>,
-    items: Vec<(usize, Track)>,
+    tracks: Vec<Track>,
     sender: &ComponentSender<PlaylistPanel>,
 ) {
-    let heading = delete_storage_heading(items.len());
-    let count = items.len();
-    let title = items
+    let count = tracks.len();
+    let heading = delete_storage_heading(count);
+    let title = tracks
         .first()
-        .map(|(_, track)| track.display_title().into_owned());
+        .map(|track| track.display_title().into_owned());
 
     let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(&heading)
@@ -274,7 +274,7 @@ fn show_delete_confirm(
     let dialog_weak = dialog.downgrade();
     footer.accept_button().connect_clicked(move |_| {
         let _ = out.output(PlaylistPanelOutput::DeleteTracksFromStorage {
-            items: items.clone(),
+            tracks: tracks.clone(),
             permanent: perm_row.is_active(),
         });
         if let Some(dialog) = dialog_weak.upgrade() {

@@ -134,8 +134,6 @@ pub enum AudioShellInput {
         /// The fields found, `None` without a confident match.
         found: big_media_runtime::Result<Option<crate::library::musicbrainz::MbMetadata>>,
     },
-    /// Imported playlist file parsed to paths → resolve + append to the queue.
-    ImportPaths(Vec<String>),
     /// Files opened from the desktop / CLI (app `open` handler): expand
     /// playlists, append as external tracks, and play from the first.
     OpenPaths(Vec<String>),

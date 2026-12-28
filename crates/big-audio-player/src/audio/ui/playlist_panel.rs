@@ -101,10 +101,6 @@ fn moved_order(selected: &[bool], down: bool) -> Option<Vec<usize>> {
     moved.then(|| rows.into_iter().map(|(row, _)| row).collect())
 }
 
-fn insert_tracks_position(requested_position: usize, existing_count: u32) -> u32 {
-    (requested_position as u32).min(existing_count)
-}
-
 fn should_refresh_empty_placeholder(track_count: u32) -> bool {
     track_count == 0
 }
@@ -141,10 +137,6 @@ fn is_rows_without(
         .iter()
         .all(|track| kept.next().is_some_and(|row| same(row, track)))
         && kept.next().is_none()
-}
-
-fn should_remove_queue_row(index: usize, track_count: u32) -> bool {
-    (index as u32) < track_count
 }
 
 /// The queue's title: its playlist's name or "Queue" while empty, else how
@@ -197,17 +189,6 @@ pub enum PlaylistPanelInput {
         /// The last [`PlaylistPanelOutput::MoveRows`] these tracks include.
         moves: u64,
     },
-    /// Incremental append (fast path; avoids a full `SetQueue`).
-    AppendTracks(Vec<Track>),
-    /// Incremental insert at a queue position.
-    InsertTracksAt {
-        /// Insert position.
-        pos: usize,
-        /// Tracks to insert.
-        tracks: Vec<Track>,
-    },
-    /// Incremental single-row removal.
-    RemoveRow(usize),
     /// Current-track changed (track-identity re-light; no rebuild).
     SetPlaying {
         /// New current index, if any.
@@ -227,8 +208,6 @@ pub enum PlaylistPanelInput {
         /// Towards the end of the queue.
         down: bool,
     },
-    /// Active saved-playlist name changed.
-    SetPlaylistName(String),
     /// Whether the library has any tracks; picks the empty-queue placeholder
     /// (drop hint vs. first-run welcome).
     SetLibraryHasItems(bool),
@@ -301,20 +280,15 @@ pub enum PlaylistPanelOutput {
     /// Delete tracks from disk (trash or permanent); shell does the fs delete,
     /// queue removal, DB delete, undo, save, and library rebuild.
     DeleteTracksFromStorage {
-        /// `(queue_index, track)` pairs to delete.
-        items: Vec<(usize, Track)>,
+        /// Tracks to delete.
+        tracks: Vec<Track>,
         /// `true` = permanent (skip trash).
         permanent: bool,
     },
     /// Open these file paths in the converter.
     ConvertTracks(Vec<String>),
-    /// Clear the queue (toolbar). `with_undo` records an undo snapshot.
-    ClearQueue {
-        /// Whether the user already confirmed (toolbar clear is immediate+undoable).
-        confirmed: bool,
-        /// Push an undo snapshot before clearing.
-        with_undo: bool,
-    },
+    /// Clear the queue (main menu), which Undo brings back.
+    ClearQueue,
     /// Drop duplicate queue entries (toolbar).
     RemoveDuplicates,
     /// Save the current queue as a playlist (shell asks its name).
@@ -619,7 +593,7 @@ fn queue_behavior(
     let selection_weak = selection.downgrade();
     let (store_weak, out) = (store.downgrade(), sender.clone());
     Behavior {
-        playback: Box::new(move |item, _| {
+        playback: Box::new(move |item| {
             if is_current_indicator_track(current.borrow().as_ref(), item) {
                 playback.get()
             } else {
@@ -859,27 +833,6 @@ impl Component for PlaylistPanel {
                     self.scroll_to(idx);
                 }
             }
-            PlaylistPanelInput::AppendTracks(tracks) => {
-                let objects = Self::to_objects(&tracks);
-                let n = self.store.n_items();
-                self.store.splice(n, 0, &objects);
-                self.refresh_empty_state(&sender);
-                self.update_header();
-            }
-            PlaylistPanelInput::InsertTracksAt { pos, tracks } => {
-                let objects = Self::to_objects(&tracks);
-                let at = insert_tracks_position(pos, self.store.n_items());
-                self.store.splice(at, 0, &objects);
-                self.refresh_empty_state(&sender);
-                self.update_header();
-            }
-            PlaylistPanelInput::RemoveRow(index) => {
-                if should_remove_queue_row(index, self.store.n_items()) {
-                    self.store.remove(index as u32);
-                }
-                self.refresh_empty_state(&sender);
-                self.update_header();
-            }
             PlaylistPanelInput::SetPlaying { idx, playback } => {
                 *self.current_track_identity.borrow_mut() =
                     idx.and_then(|i| self.store.item(i as u32));
@@ -891,10 +844,6 @@ impl Component for PlaylistPanel {
                 self.selection.select_all();
             }
             PlaylistPanelInput::MoveSelected { down } => self.move_selected(down, &sender),
-            PlaylistPanelInput::SetPlaylistName(name) => {
-                self.playlist_name = name;
-                self.update_header();
-            }
             PlaylistPanelInput::SetLibraryHasItems(has_items) => {
                 self.library_has_items = has_items;
                 // Refresh only matters while the placeholder is visible.
@@ -969,9 +918,8 @@ fn on_list_event(
 #[cfg(test)]
 mod tests {
     use super::{
-        insert_tracks_position, is_current_indicator_identity_match, look_ahead, moved_order,
-        playlist_header_label, shared_ends, should_refresh_empty_placeholder,
-        should_remove_queue_row,
+        is_current_indicator_identity_match, look_ahead, moved_order, playlist_header_label,
+        shared_ends, should_refresh_empty_placeholder,
     };
     #[cfg(not(miri))]
     use super::{is_current_indicator_track, playlist_track_objects};
@@ -1077,23 +1025,9 @@ mod tests {
     }
 
     #[test]
-    fn insert_position_clamps_to_queue() {
-        assert_eq!(insert_tracks_position(0, 3), 0);
-        assert_eq!(insert_tracks_position(2, 3), 2);
-        assert_eq!(insert_tracks_position(9, 3), 3);
-    }
-
-    #[test]
     fn empty_placeholder_refreshes_only_for_empty_queue() {
         assert!(should_refresh_empty_placeholder(0));
         assert!(!should_refresh_empty_placeholder(1));
-    }
-
-    #[test]
-    fn remove_queue_row_accepts_only_existing_indices() {
-        assert!(should_remove_queue_row(0, 1));
-        assert!(should_remove_queue_row(2, 3));
-        assert!(!should_remove_queue_row(3, 3));
     }
 
     #[test]

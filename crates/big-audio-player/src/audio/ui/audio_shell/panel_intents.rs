@@ -124,7 +124,7 @@ impl AudioShell {
                     self.sync_queue_to_panels();
                 }
             }
-            PlaylistPanelOutput::ClearQueue { .. } => {
+            PlaylistPanelOutput::ClearQueue => {
                 self.cancel_pending_opens();
                 self.snapshot_queue();
                 let rows = (0..self.queue.len()).collect();
@@ -156,9 +156,9 @@ impl AudioShell {
                     &big_media_engines::url::media_path(&path),
                 );
             }
-            PlaylistPanelOutput::DeleteTracksFromStorage { items, permanent } => {
+            PlaylistPanelOutput::DeleteTracksFromStorage { tracks, permanent } => {
                 self.snapshot_queue();
-                Self::delete_tracks_from_storage(items, permanent, sender);
+                Self::delete_tracks_from_storage(tracks, permanent, sender);
             }
             PlaylistPanelOutput::DropPaths { insert_pos, paths } => {
                 self.resolve_and_insert(insert_pos, paths, sender);
@@ -304,7 +304,7 @@ impl AudioShell {
 
     /// Delete tracks from disk (trash or permanent), the queue, and the DB.
     pub(super) fn delete_tracks_from_storage(
-        items: Vec<(usize, Track)>,
+        tracks: Vec<Track>,
         permanent: bool,
         sender: &ComponentSender<Self>,
     ) {
@@ -313,9 +313,9 @@ impl AudioShell {
         // whole batch. Only the (id, path) pairs cross to the worker; the queue +
         // DB reconciliation happens back on the main thread, keyed by track id so
         // it stays correct even if the queue shifts during the deletes.
-        let targets: Vec<(i64, String)> = items
+        let targets: Vec<(i64, String)> = tracks
             .into_iter()
-            .map(|(_, t)| (t.id, t.file_path))
+            .map(|track| (track.id, track.file_path))
             .collect();
         let input = sender.input_sender().clone();
         spawn_blocking_result(
