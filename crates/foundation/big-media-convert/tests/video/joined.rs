@@ -46,16 +46,11 @@ pub(super) fn turned_photo(folder: &Path, size: (u32, u32)) -> PathBuf {
 
 /// The headers of the pictures of the H.264 file at `path`, each once.
 fn headers(path: &Path) -> BTreeSet<Vec<u8>> {
-    let output = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(path)
-        .args(["-map", "0:v:0", "-c", "copy", "-bsf:v", "h264_mp4toannexb"])
-        .args(["-f", "h264", "-"])
-        .output()
-        .unwrap();
+    let copied = ["-map", "0:v:0", "-c", "copy", "-bsf:v", "h264_mp4toannexb"];
+    let bytes = decoded(path, &[&copied[..], &["-f", "h264"]].concat());
     let mut headers = BTreeSet::new();
     let mut unit: Vec<u8> = Vec::new();
-    for &byte in output.stdout.iter().chain(&[0, 0, 1]) {
+    for &byte in bytes.iter().chain(&[0, 0, 1]) {
         unit.push(byte);
         if unit.ends_with(&[0, 0, 1]) {
             unit.truncate(unit.len() - 3);
@@ -71,15 +66,13 @@ fn headers(path: &Path) -> BTreeSet<Vec<u8>> {
 
 /// The loudest sample in each tenth of a second of the file at `path`.
 pub(super) fn loudest(path: &Path) -> Vec<u16> {
-    let output = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(path)
-        .args(["-map", "0:a:0", "-ar", "48000", "-ac", "1"])
-        .args(["-f", "s16le", "-c:a", "pcm_s16le", "-"])
-        .output()
-        .unwrap();
+    let mono = ["-map", "0:a:0", "-ar", "48000", "-ac", "1"];
+    let bytes = decoded(
+        path,
+        &[&mono[..], &["-f", "s16le", "-c:a", "pcm_s16le"]].concat(),
+    );
     // The middle of each, since AAC spreads what begins or ends there.
-    let tenths = output.stdout.chunks(2 * RATE / 10);
+    let tenths = bytes.chunks(2 * RATE / 10);
     let middles = tenths.map(|tenth| &tenth[tenth.len() / 4..tenth.len() * 3 / 4]);
     middles
         .map(|middle| {
@@ -275,14 +268,8 @@ fn each_clip_has_its_own_look() {
         clip
     });
     let output = output(&joined(&clips, FULL_HEIGHT, rate(25)));
-    let shown = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(&output)
-        .args(["-vf", "scale=1:1:flags=area,format=rgb24"])
-        .args(["-f", "rawvideo", "-"])
-        .output()
-        .unwrap()
-        .stdout;
+    let mean = ["-vf", "scale=1:1:flags=area,format=rgb24", "-f", "rawvideo"];
+    let shown = decoded(&output, &mean);
     assert_eq!(shown.len(), 20 * 3);
     let wanted = shades.map(|shade| (shade.parse::<f64>().unwrap() * 255.0) as u8);
     for (frames, wanted) in shown.chunks(5 * 3).zip(wanted) {

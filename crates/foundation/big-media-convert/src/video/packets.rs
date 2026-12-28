@@ -4,6 +4,7 @@
 use std::ops::Range;
 use std::path::Path;
 
+use super::parts::SAME;
 use super::source::VideoSource;
 use crate::error::Result;
 use crate::media::Cut;
@@ -18,8 +19,6 @@ const LOOKED_BACK: [f64; 3] = [3.0, 15.0, 60.0];
 const NEAR: f64 = 0.1;
 /// Seconds a frame has to stay for a person to see that it does.
 const STAYS: f64 = 0.1;
-/// Times this near are one, rounded differently.
-const SAME: f64 = 0.002;
 
 /// A packet of a file, at the second it is shown.
 #[derive(Debug, Clone, Copy, PartialEq)]

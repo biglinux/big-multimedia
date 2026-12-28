@@ -36,6 +36,15 @@ pub enum Request {
     Estimates(VideoJob),
 }
 
+impl Request {
+    fn entries(&self) -> usize {
+        match self {
+            Self::Sound(job) => job.entries.len(),
+            Self::Videos(job) | Self::Estimates(job) => job.entries.len(),
+        }
+    }
+}
+
 /// What the program answers, each as a line of JSON.
 #[derive(Debug, Serialize, Deserialize)]
 pub enum Answer<Made> {
@@ -52,11 +61,7 @@ pub struct Converter(PathBuf);
 impl Converter {
     /// The one in the folder of the program that calls, or in the nearest one
     /// that holds this folder, as Cargo has the tests.
-    ///
-    /// # Errors
-    ///
-    /// The system does not say where the caller is, or there is none.
-    pub fn beside_this() -> io::Result<Self> {
+    fn beside_this() -> io::Result<Self> {
         let this = std::env::current_exe()?;
         let mut near = this
             .ancestors()
@@ -74,8 +79,7 @@ impl Converter {
 
     /// Run `job` as [`crate::run`] does. Blocks.
     pub fn run(&self, job: Job, cancel: &Cancel, report: &dyn Fn(News<Converted>)) -> Vec<Outcome> {
-        let entries = job.entries.len();
-        self.ask(&Request::Sound(Box::new(job)), entries, cancel, report)
+        self.ask(&Request::Sound(Box::new(job)), cancel, report)
     }
 
     /// Run `job` as [`crate::convert_videos`] does. Blocks.
@@ -85,29 +89,16 @@ impl Converter {
         cancel: &Cancel,
         report: &dyn Fn(News<ConvertedVideo>),
     ) -> Vec<std::result::Result<ConvertedVideo, Error>> {
-        let entries = job.entries.len();
-        self.ask(&Request::Videos(job), entries, cancel, report)
-    }
-
-    /// Tell of `job` as [`crate::estimate_videos`] does. Blocks.
-    pub fn estimate_videos(
-        &self,
-        job: VideoJob,
-        cancel: &Cancel,
-        report: &dyn Fn(News<Estimate>),
-    ) -> Vec<std::result::Result<Estimate, Error>> {
-        let entries = job.entries.len();
-        self.ask(&Request::Estimates(job), entries, cancel, report)
+        self.ask(&Request::Videos(job), cancel, report)
     }
 
     fn ask<Made: DeserializeOwned + Clone>(
         &self,
         request: &Request,
-        entries: usize,
         cancel: &Cancel,
         report: &dyn Fn(News<Made>),
     ) -> Vec<Result<Made>> {
-        let mut finished = vec![None; entries];
+        let mut finished = vec![None; request.entries()];
         let done = self.answers(request, cancel, |news| {
             if let News::Finished(entry, made) = &news
                 && let Some(finished) = finished.get_mut(*entry)
@@ -185,10 +176,7 @@ pub enum Call<Made> {
 impl Running<Converted> {
     /// Start `job` as [`crate::run`] does; `call` runs on another thread.
     pub fn sound(job: Job, call: impl Fn(Call<Converted>) + Send + 'static) -> Self {
-        let entries = job.entries.len();
-        Self::start(entries, call, |converter, cancel, report| {
-            converter.run(job, cancel, report)
-        })
+        Self::start(Request::Sound(Box::new(job)), call)
     }
 }
 
@@ -196,10 +184,7 @@ impl Running<ConvertedVideo> {
     /// Start `job` as [`crate::convert_videos`] does; `call` runs on another
     /// thread.
     pub fn videos(job: VideoJob, call: impl Fn(Call<ConvertedVideo>) + Send + 'static) -> Self {
-        let entries = job.entries.len();
-        Self::start(entries, call, |converter, cancel, report| {
-            converter.convert_videos(job, cancel, report)
-        })
+        Self::start(Request::Videos(job), call)
     }
 
     /// Leave out the video at `entry`, also when it is being converted.
@@ -212,23 +197,12 @@ impl Running<Estimate> {
     /// Tell of `job` as [`crate::estimate_videos`] does; `call` runs on another
     /// thread.
     pub fn estimates(job: VideoJob, call: impl Fn(Call<Estimate>) + Send + 'static) -> Self {
-        let entries = job.entries.len();
-        Self::start(entries, call, |converter, cancel, report| {
-            converter.estimate_videos(job, cancel, report)
-        })
+        Self::start(Request::Estimates(job), call)
     }
 }
 
-type Outcomes<Made> = Vec<std::result::Result<Made, Error>>;
-
-impl<Made: Send + 'static> Running<Made> {
-    fn start(
-        entries: usize,
-        call: impl Fn(Call<Made>) + Send + 'static,
-        convert: impl FnOnce(&Converter, &Cancel, &dyn Fn(News<Made>)) -> Outcomes<Made>
-        + Send
-        + 'static,
-    ) -> Self {
+impl<Made: DeserializeOwned + Clone + Send + 'static> Running<Made> {
+    fn start(request: Request, call: impl Fn(Call<Made>) + Send + 'static) -> Self {
         let cancel = Arc::new(Cancel::default());
         let fresh = Arc::new(Mutex::new(Vec::new()));
         let running = Self {
@@ -247,16 +221,18 @@ impl<Made: Send + 'static> Running<Made> {
                 }
             };
             call(Call::Done(match Converter::beside_this() {
-                Ok(converter) => convert(&converter, &cancel, &report),
+                Ok(converter) => converter.ask(&request, &cancel, &report),
                 Err(error) => {
                     let failed = |_| Err(not_started(&PROGRAM, &error));
-                    (0..entries).map(failed).collect()
+                    (0..request.entries()).map(failed).collect()
                 }
             }));
         });
         running
     }
+}
 
+impl<Made> Running<Made> {
     /// What was told since the last time.
     #[must_use]
     pub fn take_news(&self) -> Vec<News<Made>> {

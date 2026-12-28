@@ -23,7 +23,9 @@ use serde_json::Value;
 use self::look::Look;
 use self::save::{ENCODING_WEIGHT, Saving};
 use crate::error::{Error, Result};
-use crate::media::{Cut, END_TOLERANCE, Identity, check_is_file, ffprobe, number, seconds};
+use crate::media::{
+    Cut, END_TOLERANCE, Identity, check_is_file, ffprobe, is_marked, number, seconds, text,
+};
 use crate::news::Step;
 use crate::output::publish;
 use crate::process::{Cancel, Tell};
@@ -339,7 +341,7 @@ pub(crate) fn plan_picture_cut(
     kept: &[Cut],
     sounds: &[u32],
     cancel: &Cancel,
-) -> Result<std::result::Result<VideoCut, Obstacle>> {
+) -> Result<Found<VideoCut>> {
     plan(path, kept, Ends::Exact, Taken::Picture(sounds), cancel)
 }
 
@@ -349,7 +351,7 @@ fn plan(
     ends: Ends,
     taken: Taken<'_>,
     cancel: &Cancel,
-) -> Result<std::result::Result<VideoCut, Obstacle>> {
+) -> Result<Found<VideoCut>> {
     let identity = Identity::of(path)?;
     let report = ffprobe(path, &[], cancel)?;
     let (source, left_out) = match Source::read(path, &report, ends, taken) {
@@ -427,7 +429,7 @@ fn within(kept: &[Cut], length: Option<f64>) -> Result<Vec<Cut>> {
 
 fn outside() -> Error {
     Error::new(i18n(
-        "A segment extends beyond the source audio. Adjust its end time.",
+        "A segment extends beyond the end of the video. Adjust its end time.",
     ))
 }
 
@@ -490,19 +492,12 @@ impl Source {
         ends: Ends,
         taken: Taken<'_>,
     ) -> Found<(Self, BTreeSet<LeftOut>)> {
-        let text = |stream: &Value, key: &str| {
-            let text = stream.get(key).and_then(Value::as_str);
-            text.unwrap_or_default().to_owned()
-        };
         let mut picture = None;
         let mut sounds = Vec::new();
         let mut left_out = BTreeSet::new();
         let streams = report.get("streams").and_then(Value::as_array);
         for stream in streams.into_iter().flatten() {
-            let is_image = stream
-                .pointer("/disposition/attached_pic")
-                .and_then(Value::as_i64)
-                == Some(1);
+            let is_image = is_marked(stream, "attached_pic");
             let track = number(stream, "index")
                 .zip(TimeBase::read(stream))
                 .map(|(index, base)| Track {
@@ -510,20 +505,20 @@ impl Source {
                     base,
                     samples: None,
                 });
-            match text(stream, "codec_type").as_str() {
+            match text(stream, "codec_type") {
                 "video" if !is_image && picture.is_none() => {
                     picture = Some((stream, track.ok_or(Obstacle::Picture)?));
                 }
                 "audio" if taken.has(number(stream, "index")) => {
                     let codec = text(stream, "codec_name");
                     // The order of bytes on a disc is in its own files alone.
-                    let is_samples = codec.starts_with("pcm_")
-                        && !matches!(codec.as_str(), "pcm_bluray" | "pcm_dvd");
-                    if !is_samples && !is_copied_sound(&codec) {
+                    let is_samples =
+                        codec.starts_with("pcm_") && !matches!(codec, "pcm_bluray" | "pcm_dvd");
+                    if !is_samples && !is_copied_sound(codec) {
                         return Err(Obstacle::Sound);
                     }
                     sounds.push(Track {
-                        samples: is_samples.then_some(codec),
+                        samples: is_samples.then(|| codec.to_owned()),
                         ..track.ok_or(Obstacle::Sound)?
                     });
                 }
@@ -536,17 +531,14 @@ impl Source {
             }
         }
         let (stream, picture) = picture.ok_or(Obstacle::Picture)?;
-        let codec = Codec::of(&text(stream, "codec_name")).ok_or(Obstacle::Picture)?;
+        let codec = Codec::of(text(stream, "codec_name")).ok_or(Obstacle::Picture)?;
         if ends == Ends::Exact && codec.encoder().is_some() {
             let sides = stream.get("side_data_list").and_then(Value::as_array);
             let has_dolby = |side: &Value| text(side, "side_data_type").contains("DOVI");
             if sides.into_iter().flatten().any(has_dolby) {
                 return Err(Obstacle::DolbyVision);
             }
-            if !matches!(
-                text(stream, "field_order").as_str(),
-                "" | "unknown" | "progressive"
-            ) {
+            if !matches!(text(stream, "field_order"), "" | "unknown" | "progressive") {
                 return Err(Obstacle::Interlaced);
             }
         }
@@ -560,7 +552,7 @@ impl Source {
         let source = Self {
             picture,
             codec,
-            pixels: text(stream, "pix_fmt"),
+            pixels: text(stream, "pix_fmt").to_owned(),
             reordered: number(stream, "has_b_frames").unwrap_or(0),
             sounds,
             origin: seconds(format, "start_time").unwrap_or(0.0),
@@ -710,7 +702,7 @@ impl VideoCut {
         cancel: &Cancel,
         report: &(dyn Fn(f64) + Sync),
     ) -> Result<PathBuf> {
-        self.check_source()?;
+        self.identity.check(&self.path)?;
         let staged = StagedFile::new(wanted)?;
         let folder = tempfile::Builder::new()
             .prefix(&staging_prefix())
@@ -725,20 +717,11 @@ impl VideoCut {
         saving.pieces()?;
         saving.join(staged.path())?;
         saving.check(staged.path())?;
-        self.check_source()?;
+        self.identity.check(&self.path)?;
         let (mut paths, _) = publish(&[(staged, wanted.to_owned())], cancel)?;
         report(1.0);
         paths
             .pop()
             .ok_or_else(|| io::Error::other("no file was placed").into())
-    }
-
-    fn check_source(&self) -> Result<()> {
-        if Identity::of(&self.path).ok() == Some(self.identity) {
-            return Ok(());
-        }
-        Err(Error::new(i18n(
-            "The source changed during conversion. No output was published; add the file again.",
-        )))
     }
 }

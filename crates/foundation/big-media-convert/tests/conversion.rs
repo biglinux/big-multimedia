@@ -21,7 +21,7 @@ use serde_json::Value;
 
 mod tools;
 
-use tools::ffmpeg;
+use tools::{decoded, ffmpeg};
 
 const RATE: usize = 48_000;
 
@@ -39,14 +39,9 @@ fn sweep(path: &Path, seconds: f64) {
 
 /// Samples of the file at `path`, both channels in a row.
 fn samples(path: &Path) -> Vec<i16> {
-    let output = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-i"])
-        .arg(path)
-        .args(["-map", "0:a:0", "-f", "s16le", "-c:a", "pcm_s16le", "-"])
-        .output()
-        .unwrap();
-    assert!(output.status.success());
-    let pairs = output.stdout.as_chunks::<2>().0;
+    let options = ["-map", "0:a:0", "-f", "s16le", "-c:a", "pcm_s16le"];
+    let bytes = decoded(path, &options);
+    let pairs = bytes.as_chunks::<2>().0;
     pairs.iter().map(|&pair| i16::from_le_bytes(pair)).collect()
 }
 
@@ -201,12 +196,7 @@ fn cuts_are_exact_to_the_sample() {
     let little = [cut(1.0, 1.3), cut(8.0312, 8.50001)];
     for cuts in [&most[..], &little] {
         let made = output(&job(Format::Wav, vec![entry(&source, cuts)]));
-        let expected: Vec<i16> = cuts
-            .iter()
-            .flat_map(|&cut| part(&whole, cut))
-            .copied()
-            .collect();
-        assert!(samples(&made) == expected, "{cuts:?}");
+        assert!(samples(&made) == parts(&whole, cuts), "{cuts:?}");
     }
 
     let backwards = [cut(8.0, 8.5), cut(1.0, 1.3)];
@@ -247,12 +237,7 @@ fn hundreds_of_cuts_out_of_order_lose_nothing() {
         .collect();
     let mut job = job(Format::Wav, vec![entry(&source, &cuts)]);
     job.cuts.in_marked_order = true;
-    let expected: Vec<i16> = cuts
-        .iter()
-        .flat_map(|&cut| part(&whole, cut))
-        .copied()
-        .collect();
-    assert!(samples(&output(&job)) == expected, "job");
+    assert!(samples(&output(&job)) == parts(&whole, &cuts), "job");
 }
 
 /// Seconds are the player's clock, which runs before a late sound starts.
@@ -338,16 +323,21 @@ fn channels_and_rate_are_what_was_chosen() {
     assert_eq!(sound(&path)["bit_rate"], "32000");
 }
 
-fn loudness(path: &Path) -> f64 {
+/// The last number after `mark` in what `filter` prints of the sound at `path`.
+fn measured(path: &Path, filter: &str, mark: &str) -> f64 {
     let output = Command::new("ffmpeg")
         .args(["-hide_banner", "-nostdin", "-i"])
         .arg(path)
-        .args(["-af", "ebur128=framelog=quiet", "-f", "null", "-"])
+        .args(["-af", filter, "-f", "null", "-"])
         .output()
         .unwrap();
     let printed = String::from_utf8(output.stderr).unwrap();
-    let (_, after) = printed.rsplit_once("I:").unwrap();
+    let (_, after) = printed.rsplit_once(mark).unwrap();
     after.split_whitespace().next().unwrap().parse().unwrap()
+}
+
+fn loudness(path: &Path) -> f64 {
+    measured(path, "ebur128=framelog=quiet", "I:")
 }
 
 #[test]
@@ -417,15 +407,7 @@ fn a_failure_stops_only_its_entry() {
     let outcomes = outcomes(&job);
     let succeeded: Vec<bool> = outcomes.iter().map(Result::is_ok).collect();
     assert_eq!(succeeded, [false, true, false, false]);
-    assert!(
-        outcomes[1]
-            .as_ref()
-            .unwrap()
-            .original
-            .as_ref()
-            .unwrap()
-            .is_kept
-    );
+    assert!(is_original_kept(&outcomes[1]));
     assert!(source.exists() && broken.exists());
     // The two sources and the one output: no staging is left.
     assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 3);
@@ -596,7 +578,7 @@ fn parts(whole: &[i16], cuts: &[Cut]) -> Vec<i16> {
     parts.copied().collect()
 }
 
-fn original(outcome: &Outcome) -> bool {
+fn is_original_kept(outcome: &Outcome) -> bool {
     outcome.as_ref().unwrap().original.as_ref().unwrap().is_kept
 }
 
@@ -751,15 +733,7 @@ fn a_late_sound_that_changes_its_format_follows_the_clock() {
 
 /// True peak in dB.
 fn peak(path: &Path) -> f64 {
-    let output = Command::new("ffmpeg")
-        .args(["-hide_banner", "-nostdin", "-i"])
-        .arg(path)
-        .args(["-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"])
-        .output()
-        .unwrap();
-    let printed = String::from_utf8(output.stderr).unwrap();
-    let (_, after) = printed.rsplit_once("Peak:").unwrap();
-    after.split_whitespace().next().unwrap().parse().unwrap()
+    measured(path, "ebur128=peak=true:framelog=quiet", "Peak:")
 }
 
 #[test]
@@ -909,12 +883,7 @@ fn a_source_with_lost_chapters_is_kept() {
         path
     };
     let chapters = |path: &Path| {
-        let output = Command::new("ffprobe")
-            .args(["-v", "error", "-show_chapters", "-of", "json"])
-            .arg(path)
-            .output()
-            .unwrap();
-        let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+        let report = tools::probe(path, &["-show_chapters"]);
         report["chapters"].as_array().unwrap().len()
     };
     for (number, (format, speed, is_kept)) in [
@@ -934,7 +903,7 @@ fn a_source_with_lost_chapters_is_kept() {
         job.effects.speed = speed;
         job.originals = Originals::Delete;
         let outcome = outcomes(&job).remove(0);
-        assert_eq!(original(&outcome), is_kept, "{format:?} {speed}");
+        assert_eq!(is_original_kept(&outcome), is_kept, "{format:?} {speed}");
         let made = outcome.unwrap();
         let expected = if is_kept { 0 } else { 2 };
         assert_eq!(chapters(&made.outputs[0]), expected, "{format:?} {speed}");
@@ -943,7 +912,6 @@ fn a_source_with_lost_chapters_is_kept() {
     }
 }
 
-/// The length is right: only what FFmpeg says tells that sound is missing.
 #[test]
 fn a_source_with_lost_tags_or_artwork_is_kept() {
     let folder = tempfile::tempdir().unwrap();
@@ -968,7 +936,7 @@ fn a_source_with_lost_tags_or_artwork_is_kept() {
         let mut job = job(format, vec![entry(&source, &[])]);
         job.originals = Originals::Delete;
         let outcome = outcomes(&job).remove(0);
-        assert_eq!(original(&outcome), is_kept, "{format:?} {more:?}");
+        assert_eq!(is_original_kept(&outcome), is_kept, "{format:?} {more:?}");
         assert_eq!(source.exists(), is_kept);
     }
 }
@@ -1001,12 +969,13 @@ fn a_joined_source_that_says_more_is_kept() {
         job.join = true;
         job.originals = Originals::Delete;
         let outcomes = outcomes(&job);
-        assert!(!original(&outcomes[0]), "{color} {artist}");
-        assert_eq!(original(&outcomes[1]), is_kept, "{color} {artist}");
+        assert!(!is_original_kept(&outcomes[0]), "{color} {artist}");
+        assert_eq!(is_original_kept(&outcomes[1]), is_kept, "{color} {artist}");
         assert_eq!(second.exists(), is_kept);
     }
 }
 
+/// The length is right: only what FFmpeg says tells that sound is missing.
 #[test]
 fn a_source_with_damaged_sound_is_kept() {
     let folder = tempfile::tempdir().unwrap();
@@ -1026,7 +995,7 @@ fn a_source_with_damaged_sound_is_kept() {
             std::fs::write(&source, bytes).unwrap();
             let mut job = job(format, vec![entry(&source, &[])]);
             job.originals = Originals::Delete;
-            assert!(original(&outcomes(&job)[0]), "{name} {channels}");
+            assert!(is_original_kept(&outcomes(&job)[0]), "{name} {channels}");
             assert!(source.exists());
         }
     }
