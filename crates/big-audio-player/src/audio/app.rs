@@ -5,10 +5,9 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{gio, glib};
 
-use crate::audio::ui::audio_shell::AudioShellInput;
+use crate::audio::ui::audio_shell::{AudioShellInput, send_to_shell, shortcut_message};
 use crate::config;
 use crate::i18n::{gettext_noop, i18n};
-use big_player_ui::playback_bar::AudioPlaybackBarOutput;
 
 const AUDIO_ABOUT_COMMENTS: &str = gettext_noop(
     "Lyrics: LRCLIB · lyrics.ovh\n\
@@ -37,7 +36,7 @@ pub(crate) fn open_paths_message(paths: Vec<String>) -> Option<AudioShellInput> 
 fn open_in_player(app: &gtk::Application, files: &[gio::File]) {
     big_media_runtime::app::present_for_open(app);
     if let Some(message) = open_files_message(files) {
-        crate::audio::ui::audio_shell::send_to_shell(message);
+        send_to_shell(message);
     }
 }
 
@@ -72,17 +71,6 @@ const DOCK_CONTROLS: &[(&str, &str, &str)] = &[
         gettext_noop("Go back to the previous track in the running player"),
     ),
 ];
-
-/// The shell message behind one dock control action.
-fn dock_control_message(action: &str) -> Option<AudioShellInput> {
-    let command = match action {
-        "play-pause" => AudioPlaybackBarOutput::TogglePlay,
-        "next-track" => AudioPlaybackBarOutput::Next,
-        "prev-track" => AudioPlaybackBarOutput::Previous,
-        _ => return None,
-    };
-    Some(AudioShellInput::Playback(command))
-}
 
 fn audio_about_dialog_config() -> big_media_runtime::app::AboutDialogConfig {
     big_media_runtime::app::AboutDialogConfig {
@@ -210,8 +198,8 @@ mod imp {
                         // Only the converter may be open.
                         if big_media_runtime::app::open_player_window().is_none() {
                             app.activate();
-                        } else if let Some(message) = dock_control_message(&action.name()) {
-                            crate::audio::ui::audio_shell::send_to_shell(message);
+                        } else if let Some(message) = shortcut_message(&action.name()) {
+                            send_to_shell(message);
                         }
                     }
                 ));
@@ -340,10 +328,7 @@ mod tests {
                 .iter()
                 .find(|(known, _, _)| *known == option)
                 .unwrap_or_else(|| panic!("--{option} is not an option of the player"));
-            assert!(
-                dock_control_message(action).is_some(),
-                "{action} does nothing"
-            );
+            assert!(shortcut_message(action).is_some(), "{action} does nothing");
         }
     }
 

@@ -4,9 +4,7 @@
 //! DB; it emits intents and the shell pushes query results back. Tree,
 //! grouping and dialogs are shell-mediated.
 
-use std::cell::RefCell;
 use std::path::PathBuf;
-use std::rc::Rc;
 
 use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
@@ -154,7 +152,7 @@ pub struct LibraryPanel {
     failed_to_open: bool,
     /// Weak handle to the currently open tag editor, used for async lookup
     /// results.
-    tag_editor: Rc<RefCell<Option<library_tag_editor::TagEditorHandle>>>,
+    tag_editor: Option<library_tag_editor::TagEditorHandle>,
     /// The folder list of the watch-folder manager opened last.
     pub(super) watch_folders: Option<library_io::WatchFolderList>,
 }
@@ -229,7 +227,7 @@ impl Component for LibraryPanel {
             tree_empty: true,
             welcome_shown: false,
             failed_to_open: false,
-            tag_editor: Rc::new(RefCell::new(None)),
+            tag_editor: None,
             watch_folders: None,
         };
         ComponentParts { model, widgets: () }
@@ -256,16 +254,17 @@ impl Component for LibraryPanel {
                 library_grouping_ui::select_grouping(&self.grouping_controls, &grouping);
             }
             LibraryPanelInput::EditTags(track) => {
-                *self.tag_editor.borrow_mut() =
+                self.tag_editor =
                     library_tag_editor::show_tag_editor(parent.as_ref(), &track, &sender);
             }
             LibraryPanelInput::MusicBrainzLookupResolved { track_id, found } => {
                 // The answer may come after another song's editor opened.
-                let mut open = self.tag_editor.borrow_mut();
-                if let Some(editor) = open.take_if(|editor| editor.track_id() == track_id)
+                if let Some(editor) = self
+                    .tag_editor
+                    .take_if(|editor| editor.track_id() == track_id)
                     && editor.apply_musicbrainz_result(found)
                 {
-                    *open = Some(editor);
+                    self.tag_editor = Some(editor);
                 }
             }
             LibraryPanelInput::ShowAddToPlaylistPicker {

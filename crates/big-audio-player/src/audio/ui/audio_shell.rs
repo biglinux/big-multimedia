@@ -40,6 +40,7 @@ fn assert_isolated_home() {
 }
 
 pub use input::{AudioShellInput, send_to_shell};
+pub(crate) use keyboard::shortcut_message;
 pub(crate) use tray::close_hides_window;
 
 use std::cell::RefCell;
