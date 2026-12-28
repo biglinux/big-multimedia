@@ -31,6 +31,7 @@ use std::rc::Rc;
 use std::sync::atomic::AtomicBool;
 
 use adw::prelude::*;
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::task::spawn_blocking_result;
 use relm4::{Component, ComponentParts, ComponentSender};
 
@@ -481,8 +482,11 @@ impl VideoIptvBrowser {
         self.playing_status.set_label(text);
         self.playing_status.set_visible(!text.is_empty());
         if !text.is_empty() {
-            self.playing_status
-                .announce(text, gtk::AccessibleAnnouncementPriority::Medium);
+            announce_from_window(
+                &self.playing_status,
+                text,
+                gtk::AccessibleAnnouncementPriority::Medium,
+            );
         }
     }
 

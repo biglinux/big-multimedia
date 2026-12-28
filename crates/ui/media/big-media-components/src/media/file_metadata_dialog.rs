@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_media_widgets::layout::secondary_window::secondary_window;
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::copyable_detail_row::{
@@ -189,7 +190,7 @@ impl BigMediaFileMetadataDialog {
                 .xalign(0.0)
                 .build();
             content.append(&label);
-            label.announce(problem, gtk::AccessibleAnnouncementPriority::Medium);
+            announce_from_window(&label, problem, gtk::AccessibleAnnouncementPriority::Medium);
         }
         if let BigMediaFileReport::Read { media_metadata, .. } = report {
             append_container_group(

@@ -3,6 +3,7 @@
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip::name_control;
+use big_media_components::key_answer::KeyAnswer;
 use big_media_widgets::time::playback_time;
 use big_video_converter::Shape;
 
@@ -27,6 +28,7 @@ pub(super) struct Transport {
     shape: ShapeButton,
     pub(super) look_closer: gtk::ToggleButton,
     pub(super) closer_word: gtk::Label,
+    key_answer: KeyAnswer,
 }
 
 impl Transport {
@@ -127,9 +129,16 @@ impl Transport {
             shape,
             look_closer,
             closer_word,
+            key_answer: KeyAnswer::default(),
         };
         transport.set_paused(true);
         transport
+    }
+
+    /// Tell a screen reader where a step took the playhead.
+    pub(super) fn tell_time(&self) {
+        self.key_answer
+            .say_rested(&self.time.entry, |entry| Some(entry.text().into()));
     }
 
     pub(super) fn set_paused(&self, is_paused: bool) {

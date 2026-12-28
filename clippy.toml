@@ -88,6 +88,7 @@ disallowed-methods = [
     { path = "gtk4::FileDialog::builder", reason = "asks GTK's own dialog even where the desktop has a portal picker; use `big_gtk_kit::file_dialog::present` (big-gtk-kit), which asks the portal first" },
     { path = "gtk4::FileDialog::new", reason = "asks GTK's own dialog even where the desktop has a portal picker; use `big_gtk_kit::file_dialog::present` (big-gtk-kit), which asks the portal first" },
     { path = "gio::Menu::append_section", reason = "GTK 4.22's menu tracker keeps every section it shows; use `big_gtk_kit::menu::append_shared_section`" },
+    { path = "gtk4::prelude::AccessibleExt::announce", reason = "crashes where the accessibility bus is missing, and GTK drops it from a hidden widget; use `big_relm4_components::feedback::announce::announce_from_window` (big-gtk-kit)" },
     { path = "gtk4::PopoverMenu::from_model", reason = "GTK 4.24 leaves its items unnamed for screen readers and slides a submenu over its menu; use `big_relm4_components::layout::hamburger_menu::popover_menu` (big-gtk-kit)" },
     { path = "gtk4::PopoverMenu::from_model_full", reason = "GTK 4.24 leaves its items unnamed for screen readers and slides a submenu over its menu; use `big_relm4_components::layout::hamburger_menu::popover_menu` (big-gtk-kit)" },
     { path = "gtk4::PopoverMenu::builder", reason = "GTK 4.24 leaves its items unnamed for screen readers and slides a submenu over its menu; use `big_relm4_components::layout::hamburger_menu::popover_menu` (big-gtk-kit)" },

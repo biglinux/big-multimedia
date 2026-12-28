@@ -346,7 +346,10 @@ impl Editor {
             CutAction::TogglePlay => toggle_play(&mpv),
             CutAction::Reached => self.follow_film(mpv.get_position(), &mpv),
             CutAction::Seek(time) => self.go_to(*time),
-            CutAction::SeekBy(seconds) => self.go_to(self.second() + seconds),
+            CutAction::SeekBy(seconds) => {
+                self.go_to(self.second() + seconds);
+                self.bottom.transport.tell_time();
+            }
             CutAction::Neighbor { forward } => {
                 let place = self.film.place();
                 let place = if *forward {
@@ -356,6 +359,7 @@ impl Editor {
                 };
                 if let Some(place) = place {
                     self.turn_to(place, Start::Left(0.0));
+                    self.bottom.transport.tell_time();
                 }
             }
             CutAction::Begin | CutAction::Finish | CutAction::Mark
@@ -365,7 +369,10 @@ impl Editor {
                 return false;
             }
             CutAction::Unmark => self.arrange(Input::RemoveOpen),
-            CutAction::Frame { .. } => return self.photo.is_some(),
+            CutAction::Frame { .. } => {
+                self.bottom.transport.tell_time();
+                return self.photo.is_some();
+            }
             CutAction::Escape => return false,
             _ => {}
         }

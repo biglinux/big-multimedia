@@ -13,6 +13,7 @@ use std::rc::Rc;
 use big_gtk_kit::tooltip;
 
 use adw::prelude::*;
+use big_relm4_components::feedback::announce::announce_from_window;
 use gtk::glib;
 
 use big_gtk_kit::file_dialog::{self, FileRequest};
@@ -117,7 +118,11 @@ impl WatchFolderList {
         };
         if !removed {
             row.remove_css_class("dimmed");
-            failure.announce(&failure.text(), gtk::AccessibleAnnouncementPriority::Medium);
+            announce_from_window(
+                &failure,
+                &failure.text(),
+                gtk::AccessibleAnnouncementPriority::Medium,
+            );
             return;
         }
         let had_focus = button.is_focus();

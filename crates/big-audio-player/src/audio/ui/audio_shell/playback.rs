@@ -7,6 +7,10 @@ impl AudioShell {
             self.tv.seek_by(seconds);
         } else if let Some(mpv) = &self.mpv {
             mpv.seek(seconds);
+            let mpv = Arc::downgrade(mpv);
+            self.key_answer.say_rested(&self.view_stack, move |_| {
+                Some(time::playback_time(mpv.upgrade()?.get_position()))
+            });
         }
     }
 

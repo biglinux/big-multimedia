@@ -12,6 +12,9 @@ use super::*;
 
 use crate::video::keybindings::build_single_key_map;
 use big_media_app::keybindings::focus_accepts_text;
+use big_media_components::key_answer::KeyAnswer;
+use big_media_components::player_chrome::{speed_label_text, volume_readout};
+use big_media_components::time::playback_time;
 use big_media_runtime::playback_shortcuts::{MediaKey, ShortcutKeys, media_key};
 
 pub(in crate::video::ui) const SEEK_SHORT_SECS: f64 = 5.0;
@@ -55,6 +58,8 @@ pub(super) fn wire_keyboard_shortcuts(
         settings: settings.clone(),
         popovers: popovers.iter().map(ObjectExt::downgrade).collect(),
         is_cutting: Rc::clone(&cutting),
+        root: root.downgrade(),
+        key_answer: KeyAnswer::default(),
     });
 
     // The cutting keys run before the normal map, and only on their screen, so
@@ -262,6 +267,8 @@ struct Shortcuts {
     /// The control-bar and header menus: Escape closes them first.
     popovers: Vec<glib::WeakRef<gtk::Popover>>,
     is_cutting: Rc<Cell<bool>>,
+    root: glib::WeakRef<gtk::Box>,
+    key_answer: KeyAnswer,
 }
 
 impl Shortcuts {
@@ -299,11 +306,40 @@ impl Shortcuts {
             return glib::Propagation::Stop;
         }
         if dispatch_video_shortcut(&action, &self.mpv, &self.tv, &self.input, volume_max) {
+            self.answer(action);
             glib::Propagation::Stop
         } else {
             glib::Propagation::Proceed
         }
     }
+
+    /// Tell a screen reader what the keys of `action` left playing. A TV
+    /// answers later than the keys rest, and shows it on its own screen.
+    fn answer(&self, action: String) {
+        let (Some(root), Some(mpv)) = (self.root.upgrade(), self.mpv.borrow().clone()) else {
+            return;
+        };
+        if self.tv.attached().is_none() && key_answer(&action, &mpv).is_some() {
+            let mpv = Arc::downgrade(&mpv);
+            self.key_answer
+                .say_rested(&root, move |_| key_answer(&action, &*mpv.upgrade()?));
+        }
+    }
+}
+
+/// What the shortcut `action` changed, as the controls show it; nothing for
+/// one that opens something or is heard.
+fn key_answer(action: &str, mpv: &MpvBackend) -> Option<String> {
+    Some(match action {
+        "seek-forward" | "seek-backward" | "seek-forward-long" | "seek-backward-long"
+        | "revert-seek" | "frame-step" | "frame-back-step" | "chapter-next" | "chapter-prev"
+        | "chapter-next-alt" | "chapter-prev-alt" | "sub-seek-forward" | "sub-seek-backward" => {
+            playback_time(mpv.get_position())
+        }
+        "volume-up" | "volume-down" | "mute" => volume_readout(mpv.get_volume(), mpv.get_mute()),
+        "speed-up" | "speed-down" | "speed-reset" => speed_label_text(mpv.get_speed()),
+        _ => return None,
+    })
 }
 
 fn is_function_key(keyval: gtk::gdk::Key) -> bool {

@@ -461,7 +461,8 @@ pub fn speed_multiplier_text(speed: f64) -> String {
 }
 
 /// The speed button's text: "1×", "1,5×".
-fn speed_label_text(speed: f64) -> String {
+#[must_use]
+pub fn speed_label_text(speed: f64) -> String {
     format!("{}×", speed_multiplier_text(speed))
 }
 

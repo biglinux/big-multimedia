@@ -4,6 +4,7 @@
 
 use adw::prelude::*;
 use big_media_data::i18n::i18n;
+use big_relm4_components::feedback::announce::announce_from_window;
 use gtk::pango;
 
 /// Hidden until [`show_empty`](Self::show_empty) or
@@ -72,7 +73,8 @@ impl SearchNotice {
         self.description.set_label(description);
         self.try_again.set_visible(can_retry);
         self.root.set_visible(true);
-        self.title.announce(
+        announce_from_window(
+            &self.title,
             &format!("{title}. {description}"),
             gtk::AccessibleAnnouncementPriority::Medium,
         );

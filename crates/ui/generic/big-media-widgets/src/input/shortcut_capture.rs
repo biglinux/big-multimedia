@@ -4,6 +4,7 @@
 //! Keyboard shortcut capture dialog.
 
 use adw::prelude::*;
+use big_relm4_components::feedback::announce::announce_from_window;
 use relm4::gtk;
 use relm4::gtk::{gdk, glib};
 use std::cell::RefCell;
@@ -199,7 +200,8 @@ impl ShownKeys {
         self.refusal_reason.set_label(refusal.unwrap_or_default());
         self.refusal_reason.set_visible(refusal.is_some());
         self.set_button.set_sensitive(refusal.is_none());
-        focus.announce(
+        announce_from_window(
+            focus,
             refusal.unwrap_or(keys),
             gtk::AccessibleAnnouncementPriority::Medium,
         );

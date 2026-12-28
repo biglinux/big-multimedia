@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
+use big_media_components::key_answer::KeyAnswer;
 use big_media_components::playback::set_play_pause;
 use big_media_components::time::playback_time;
 
@@ -65,6 +66,7 @@ pub(in crate::video::ui) struct Tray {
     is_syncing: Rc<Cell<bool>>,
     /// The time last written, in tenths.
     shown_tenths: Cell<i64>,
+    key_answer: KeyAnswer,
 }
 
 /// The words and buttons over the strip while marking, and the step under it.
@@ -218,6 +220,7 @@ impl Tray {
             narrow,
             is_syncing,
             shown_tenths: Cell::new(-1),
+            key_answer: KeyAnswer::default(),
         }
     }
 
@@ -270,7 +273,12 @@ impl Tray {
         self.top.set_visible_child_name(page);
         self.bottom.set_visible_child_name(page);
         self.length_labels[1].set_label(&playback_time(parts.duration()));
-        self.marking.show(marks, outcome.as_ref());
+        if let Some(news) = self.marking.show(marks, outcome.as_ref())
+            && doing == Doing::Marking
+            && self.root.is_mapped()
+        {
+            self.key_answer.say(&self.root, &news);
+        }
         let number = chosen.and_then(|chosen| {
             let index = parts.list().iter().position(|part| part.id == chosen.id)?;
             Some(index + 1)
@@ -325,6 +333,14 @@ impl Tray {
         }
     }
 
+    /// Tell a screen reader where a step took the playhead.
+    pub(super) fn tell_time(&self) {
+        if self.root.is_mapped() {
+            self.key_answer
+                .say_rested(&self.marking.time, |time| Some(time.label().into()));
+        }
+    }
+
     pub(in crate::video::ui) fn set_paused(&self, paused: bool) {
         for play in [&self.marking.play, &self.watching.play] {
             set_play_pause(play, paused, &i18n("Play"), &i18n("Pause"));
@@ -361,15 +377,19 @@ impl Tray {
 }
 
 impl MarkingRow {
-    fn show(&self, marks: &Marks, outcome: Option<&Outcome>) {
+    /// Show the marks. Returns the words that changed, the answer to a mark.
+    fn show(&self, marks: &Marks, outcome: Option<&Outcome>) -> Option<String> {
         let pending = marks.parts().pending();
         self.mode.set_active_name(Some(match marks.mode() {
             PartsMode::Keep => "stays",
             PartsMode::Remove => "leaves",
         }));
         let (title, subtitle) = words(marks, outcome);
-        self.title.set_label(&title);
-        self.subtitle.set_label(&subtitle);
+        let news = [(&self.title, title), (&self.subtitle, subtitle)].map(|(label, words)| {
+            let is_new = label.label() != words;
+            label.set_label(&words);
+            is_new.then_some(words)
+        });
         self.undo.set_sensitive(marks.can_undo());
         self.redo.set_sensitive(marks.can_redo());
         self.watch
@@ -380,6 +400,7 @@ impl MarkingRow {
             i18n("Mark From Here")
         });
         self.give_up.set_visible(pending.is_some());
+        news.into_iter().flatten().next()
     }
 }
 
@@ -543,8 +564,6 @@ fn middle_words() -> (gtk::Box, gtk::Label, gtk::Label) {
             .ellipsize(gtk::pango::EllipsizeMode::End)
             .build()
     });
-    // Read out as it changes: it answers every mark.
-    title.set_accessible_role(gtk::AccessibleRole::Status);
     words.append(&title);
     words.append(&subtitle);
     (words, title, subtitle)
@@ -851,8 +870,6 @@ fn watching_rows(act: &Act, names: &mut Names) -> (gtk::CenterBox, gtk::CenterBo
     names.0.push(showing.clone());
     start.append(&showing);
     let (words, title, subtitle) = middle_words();
-    // It counts the seconds, which nobody wants read out.
-    title.set_accessible_role(gtk::AccessibleRole::Label);
     let end = side(8);
     end.append(&named(
         "media-playback-stop-symbolic",
@@ -947,6 +964,26 @@ mod tests {
         assert_eq!(tray.chosen.title.label(), "Part 1");
         assert!(tray.marking.watch.get_visible());
         assert!(acted.borrow().is_empty(), "{:?}", acted.borrow());
+    }
+
+    /// A screen reader hears each mark once, never the same words again as the
+    /// video plays.
+    #[test]
+    #[cfg(not(miri))]
+    #[ignore = "requires an isolated GTK session"]
+    fn a_mark_is_told_once() {
+        let (tray, _) = tray();
+        let mut marks = marks();
+        let told = |marks: &Marks| tray.marking.show(marks, marks.outcome().as_ref());
+        told(&marks);
+        marks.begin(10.0);
+        assert_eq!(told(&marks).as_deref(), Some("Marking from 0:10.0"));
+        assert_eq!(told(&marks), None);
+        marks.finish(20.0);
+        assert_eq!(
+            told(&marks).as_deref(),
+            Some("The new video will have 0:10")
+        );
     }
 
     /// A time typed moves the edge even when Done is clicked next, which

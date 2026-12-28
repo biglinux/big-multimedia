@@ -22,6 +22,7 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
+use big_relm4_components::feedback::announce::announce_from_window;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 
@@ -147,7 +148,8 @@ impl EditorState {
         self.rebuild_and_notify();
         let count = self.layout.borrow().slots.get(&key).map_or(0, Vec::len);
         let zone_label = self.zone_labels.get(&key).map_or("", String::as_str);
-        button.announce(
+        announce_from_window(
+            &button,
             &position_description(zone_label, index, count),
             gtk::AccessibleAnnouncementPriority::Medium,
         );

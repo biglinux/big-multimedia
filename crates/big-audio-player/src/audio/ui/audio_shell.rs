@@ -84,6 +84,7 @@ use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_app::mpris::{
     CommandCallback, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
+use big_media_components::key_answer::KeyAnswer;
 use big_media_components::media::file_metadata_dialog::{
     BigMediaFileMetadataDialogLabels, BigMediaFileMetadataDialogSpec, BigMediaFileReport,
     show_media_file_metadata_dialog,
@@ -106,6 +107,7 @@ use big_player_ui::playback_bar::{
 use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelInput, PodcastPanelOutput};
 use big_player_ui::radio_panel::{RadioPanel, RadioPanelInput, RadioPanelOutput};
 use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarOutput};
+use big_relm4_components::feedback::announce::announce_from_window;
 
 /// Relm4 root component: the audio window + its child component tree + the
 /// shell-owned play queue.
@@ -188,6 +190,7 @@ pub struct AudioShell {
     /// The playback bar's status line. While it says something the bar shows,
     /// with nothing to play too.
     bar_status: std::cell::RefCell<String>,
+    key_answer: KeyAnswer,
     /// The playing station's icon once fetched; the radio icon stands in.
     radio_station_icon: Option<gtk::gdk::Texture>,
     /// Destination of the in-progress radio recording (None = not recording),

@@ -25,6 +25,7 @@ use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_media_widgets::list::editable_action_row::{
     BigEditableActionRow, BigEditableActionRowSpec,
 };
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::layout::{
     dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
@@ -471,7 +472,7 @@ fn show_form_status(status: &gtk::Label, text: &str, is_error: bool) {
     }
     status.set_label(text);
     status.set_visible(true);
-    status.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
+    announce_from_window(status, text, gtk::AccessibleAnnouncementPriority::Medium);
 }
 
 /// Field widgets of the provider form, kept together so the save handler can

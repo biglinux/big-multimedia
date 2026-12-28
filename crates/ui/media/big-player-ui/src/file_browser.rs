@@ -19,6 +19,7 @@ use big_media_app::actions::install_action;
 use big_media_widgets::feedback::context_popover::{
     open_context_menu_on_keys, open_context_menu_on_pointer,
 };
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use gtk::{gio, glib};
@@ -525,7 +526,8 @@ fn populate_dir(
                     log::warn!("[files] folder not read: {error}");
                     unreadable.set_label(&unreadable_folder_text(error.kind()));
                     unreadable.set_visible(true);
-                    unreadable.announce(
+                    announce_from_window(
+                        &unreadable,
                         &unreadable.label(),
                         gtk::AccessibleAnnouncementPriority::Medium,
                     );

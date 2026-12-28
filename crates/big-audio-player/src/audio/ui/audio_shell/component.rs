@@ -585,6 +585,7 @@ impl Component for AudioShell {
                 radio_station_icon: None,
                 chosen_speed: 1.0,
                 bar_status: std::cell::RefCell::default(),
+                key_answer: KeyAnswer::default(),
                 recording_path,
                 recording_generation: 0,
                 radio_retry: super::sources::RadioRetry::default(),

@@ -15,6 +15,7 @@ use big_gtk_kit::tooltip::{icon_toggle_button, labeled_icon_button};
 use big_item_view::ItemView;
 use big_media_app::files::mounted_drives;
 use big_os_kit::settings::{UserDir, home_dir, user_dir};
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::layout::window_handle::header_bar;
 use gtk::{gio, glib, pango};
 
@@ -461,6 +462,11 @@ impl Picker {
                 }
             }
             picker.tell();
+            announce_from_window(
+                &picker.told,
+                &picker.told.label(),
+                gtk::AccessibleAnnouncementPriority::Medium,
+            );
         });
         model.upcast()
     }

@@ -146,17 +146,20 @@ impl Marking {
                 let from = self.seeking_to.unwrap_or(position);
                 let time = (from + seconds).clamp(0.0, duration);
                 self.seek(time, mpv);
+                self.tray.tell_time();
                 return Some(time);
             }
             CutAction::Neighbor { forward } => {
                 let from = self.seeking_to.unwrap_or(position);
                 if let Some(start) = self.marks.choose_beside(from, forward) {
                     self.seek(start, mpv);
+                    self.tray.tell_time();
                     return Some(start);
                 }
             }
             CutAction::Frame { forward } => {
                 self.play_until = None;
+                self.tray.tell_time();
                 if let Some(mpv) = mpv {
                     if forward {
                         mpv.frame_step();
@@ -226,6 +229,7 @@ impl Marking {
             CutAction::AdjustEnd(edge) => (held?.0, edge, None),
             CutAction::StepHeld(step) => {
                 let (id, edge) = held?;
+                self.tray.tell_time();
                 (id, edge, self.stepped(id, edge, step, mpv))
             }
             CutAction::PlaceHeld(time) => {

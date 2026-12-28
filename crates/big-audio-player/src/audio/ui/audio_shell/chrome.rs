@@ -72,10 +72,8 @@ impl AudioShell {
     /// announcement from an unmapped widget, and the now-playing card is
     /// hidden until something plays and with the sidebar folded.
     pub(super) fn announce_now_playing(&self, title: &str) {
-        let Some(window) = self.view_stack.root() else {
-            return;
-        };
-        window.announce(
+        announce_from_window(
+            &self.view_stack,
             &i18n("Now playing: {title}").replace("{title}", title),
             gtk::AccessibleAnnouncementPriority::Medium,
         );

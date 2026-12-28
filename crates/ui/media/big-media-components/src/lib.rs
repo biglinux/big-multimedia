@@ -15,7 +15,7 @@
 //!   [`playlist_order`], [`mpv_color`].
 //! - File and metadata helpers: [`media`], [`ffmpeg`].
 //! - GTK widgets and dialogs: [`audio`], [`playback`], [`surface`],
-//!   [`preference_rows`], [`initials_avatar`], and the shared player chrome
+//!   [`preference_rows`], [`initials_avatar`], [`key_answer`], and the shared player chrome
 //!   (popovers, play pulse, off-thread spawn) in [`player_chrome`].
 //! - Translation hook: [`text`] and [`install_media_components_translator`].
 //!
@@ -44,6 +44,8 @@ pub mod bytes;
 pub mod ffmpeg;
 /// Initials-based avatar widgets and color helpers.
 pub mod initials_avatar;
+/// What a screen reader is told of a key that changes what plays.
+pub mod key_answer;
 /// Generic media browsing helpers: file types, thumbnails, info grid.
 pub mod media;
 /// mpv's `#AARRGGBB` color text to and from `gdk::RGBA`.
@@ -57,9 +59,8 @@ pub mod player_chrome;
 pub mod playlist_order;
 /// libadwaita preference-row builders for player/converter settings.
 pub mod preference_rows;
-/// Full-window media surface, chrome, OSD layering, and immersion policy.
 pub mod seek_bar;
-
+/// Full-window media surface, chrome, OSD layering, and immersion policy.
 pub mod surface;
 /// Process-local translation hook used by widgets in this crate.
 pub mod text;
