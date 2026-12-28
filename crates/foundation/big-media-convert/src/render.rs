@@ -17,7 +17,7 @@ use big_media_data::staging::staging_prefix;
 use tempfile::TempDir;
 
 use crate::added::Added;
-use crate::encoding::{Encoding, keeps_chapters, pcm_codec, takes_cover};
+use crate::encoding::{Covers, Encoding, cover_tag, covers, keeps_chapters, pcm_codec};
 use crate::error::{Error, Result};
 use crate::filters::{Chain, MEASURE, OFFLINE_DENOISER, OfflineDenoiser, invalid, standard_gain};
 use crate::job::Effects;
@@ -643,12 +643,17 @@ impl Render<'_> {
             }
             _ => None,
         };
+        let inputs = tags.map_or(opened, |tags| opened.max(tags + 1));
+        let cover = match target {
+            Target::Output => self.open_cover(&mut command, inputs, first)?,
+            _ => None,
+        };
         let added = self
             .added
             .filter(|_| matches!(target, Target::Output))
             .map(|added| {
                 added.open(&mut command);
-                added.graph(tags.map_or(opened, |tags| opened.max(tags + 1)))
+                added.graph(cover.map_or(inputs, |cover| cover + 1))
             });
         if labels.len() > 1 {
             filters.insert(0, format!("concat=n={}:v=0:a=1", labels.len()));
@@ -691,7 +696,7 @@ impl Render<'_> {
             }
             Target::Output => {
                 if let Some(input) = tags {
-                    self.describe(&mut command, input, first);
+                    self.describe(&mut command, input, cover, first);
                 }
                 command.args(&self.encoding.arguments);
                 command.args(PROGRESS).arg("-y").arg(self.output);
@@ -717,8 +722,15 @@ impl Render<'_> {
         ))
     }
 
-    /// Take tags, images and chapters from `first`, which is input `input`.
-    fn describe(&self, command: &mut Command, input: usize, first: &Piece<'_>) {
+    /// Take tags, images and chapters from `first`, which is input `input`,
+    /// its cover from the input `cover` where that is a tag.
+    fn describe(
+        &self,
+        command: &mut Command,
+        input: usize,
+        cover: Option<usize>,
+        first: &Piece<'_>,
+    ) {
         let of_sound = format!("{input}:s:{}", first.stream.index);
         command.args(["-map_metadata", &input.to_string()]);
         // Ogg keeps the tags of the file with its sound, and Matroska may. Beside
@@ -727,7 +739,10 @@ impl Render<'_> {
             command.args(["-map_metadata", &of_sound]);
         }
         command.args(["-map_metadata:s:a:0", &of_sound]);
-        if takes_cover(self.encoding.extension) {
+        if let Some(cover) = cover {
+            command.args(["-map_metadata", &cover.to_string()]);
+        }
+        if covers(self.encoding.extension) == Covers::Streams {
             let images = first.media.images().filter(|image| image.is_common_image());
             for (number, image) in images.enumerate() {
                 let index = image.index;
@@ -808,8 +823,9 @@ impl Render<'_> {
         };
         if let [] | [_] = first.cuts {
             let mut command = source(first.cuts.first())?;
+            let cover = self.open_cover(&mut command, 1, first)?;
             command.args(["-map", &sound]);
-            self.describe(&mut command, 0, first);
+            self.describe(&mut command, 0, cover, first);
             command
                 .args(&self.encoding.arguments)
                 .args(PROGRESS)
@@ -839,15 +855,52 @@ impl Render<'_> {
         command
             .args(LOCAL_INPUT_PROTOCOLS)
             .arg("-i")
-            .arg(first.path)
-            .args(["-map", "0:a:0"]);
-        self.describe(&mut command, 1, first);
+            .arg(first.path);
+        let cover = self.open_cover(&mut command, 2, first)?;
+        command.args(["-map", "0:a:0"]);
+        self.describe(&mut command, 1, cover, first);
         command
             .args(&self.encoding.arguments)
             .args(PROGRESS)
             .arg("-y")
             .arg(self.output);
         self.ffmpeg_run(vec![command], 0.9..1.0).map(drop)
+    }
+
+    /// Open the cover of `first` as the input `input` of `command`, where the
+    /// output has it as a tag, and say so. It is too long for an argument.
+    fn open_cover(
+        &self,
+        command: &mut Command,
+        input: usize,
+        first: &Piece<'_>,
+    ) -> Result<Option<usize>> {
+        if covers(self.encoding.extension) != Covers::Tag {
+            return Ok(None);
+        }
+        let Some(image) = first.media.images().find(|image| image.is_common_image()) else {
+            return Ok(None);
+        };
+        let work = self.work()?;
+        let file = work.join("cover");
+        let mut copy = ffmpeg()?;
+        copy.args(LOCAL_INPUT_PROTOCOLS)
+            .arg("-i")
+            .arg(first.path)
+            .args(["-map", &format!("0:{}", image.index), "-c", "copy"])
+            .args(["-frames:v", "1", "-f", "rawvideo"])
+            .args(PROGRESS)
+            .arg(&file);
+        self.ffmpeg_run(vec![copy], 0.0..0.0)?;
+        let media_type = if image.codec == "png" {
+            "image/png"
+        } else {
+            "image/jpeg"
+        };
+        let tag = work.join("cover.ffmetadata");
+        std::fs::write(&tag, cover_tag(&std::fs::read(&file)?, media_type)?)?;
+        command.args(["-f", "ffmetadata", "-i"]).arg(&tag);
+        Ok(Some(input))
     }
 
     /// A folder for files of ours beside the output, where there is room for

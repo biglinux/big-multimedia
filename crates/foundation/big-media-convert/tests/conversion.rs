@@ -69,6 +69,14 @@ fn tag(path: &Path, name: &str) -> Option<String> {
     })
 }
 
+/// A digest of each image attached to the sound.
+fn images(path: &Path) -> Vec<Value> {
+    let digests = ["-show_packets", "-show_data_hash", "SHA256"];
+    let report = tools::probe(path, &[&["-select_streams", "v"][..], &digests].concat());
+    let packets = report["packets"].as_array().unwrap();
+    packets.iter().map(|one| one["data_hash"].clone()).collect()
+}
+
 fn seconds(path: &Path) -> f64 {
     let duration = &probe(path)["format"]["duration"];
     duration.as_str().unwrap().parse().unwrap()
@@ -160,10 +168,10 @@ fn every_format_keeps_sound_tags_and_image() {
     for (format, codec, takes_image) in [
         (Format::Mp3, "mp3", true),
         (Format::Flac, "flac", true),
-        (Format::Ogg, "vorbis", false),
+        (Format::Ogg, "vorbis", true),
         (Format::Wav, "pcm_s16le", false),
         (Format::M4a, "aac", true),
-        (Format::Opus, "opus", false),
+        (Format::Opus, "opus", true),
         (Format::Original, "flac", true),
     ] {
         let made = converted(&job(format, vec![entry(&source, &[])]));
@@ -176,6 +184,9 @@ fn every_format_keeps_sound_tags_and_image() {
         assert!((seconds(path) - 2.0).abs() < 0.06, "{format:?}");
         let has_image = probe(path)["streams"].as_array().unwrap().len() == 2;
         assert_eq!(has_image, takes_image, "{format:?}");
+        if takes_image {
+            assert_eq!(images(path), images(&source), "{format:?}");
+        }
         let tells = made.notes.iter().any(|note| note.starts_with("Artwork"));
         assert_eq!(tells, !takes_image, "{format:?}");
         if matches!(format, Format::Flac | Format::Wav | Format::Original) {
@@ -924,7 +935,8 @@ fn a_source_with_lost_tags_or_artwork_is_kept() {
     let tags = ["-metadata", "lyrics=La"];
     for (number, (more, format, is_kept)) in [
         (&artwork[..], Format::Mp3, false),
-        (&artwork, Format::Opus, true),
+        (&artwork, Format::Opus, false),
+        (&artwork, Format::Wav, true),
         (&tags, Format::Mp3, false),
         (&tags, Format::Wav, true),
     ]

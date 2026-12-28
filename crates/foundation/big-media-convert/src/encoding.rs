@@ -1,6 +1,9 @@
 //! What each output format takes, and FFmpeg's arguments for it.
 
+use std::fmt;
+
 use big_media_data::i18n::i18n;
+use big_os_kit::microdaemon::payload_bytes;
 
 use crate::error::{Error, Result};
 use crate::job::{BITRATES, Channels, Format, Output};
@@ -69,9 +72,44 @@ impl Format {
     }
 }
 
-/// Whether FFmpeg keeps an attached image in a file with this extension.
-pub(crate) fn takes_cover(extension: &str) -> bool {
-    matches!(extension, "mp3" | "flac" | "m4a")
+/// How a file has the images attached to its sound.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Covers {
+    /// Each as a stream of its own.
+    Streams,
+    /// One, as a tag: see [`cover_tag`].
+    Tag,
+    /// Not at all.
+    Nowhere,
+}
+
+/// How FFmpeg writes covers to a file with this extension.
+pub(crate) fn covers(extension: &str) -> Covers {
+    match extension {
+        "mp3" | "flac" | "m4a" => Covers::Streams,
+        "ogg" | "opus" => Covers::Tag,
+        _ => Covers::Nowhere,
+    }
+}
+
+/// The front cover `image` as Ogg has it, a FLAC picture block in Base64, in
+/// the text FFmpeg reads tags from.
+pub(crate) fn cover_tag(image: &[u8], media_type: &str) -> Result<String> {
+    const FRONT_COVER: u32 = 3;
+    let length = |bytes: &[u8]| {
+        u32::try_from(bytes.len())
+            .map(u32::to_be_bytes)
+            .map_err(std::io::Error::other)
+    };
+    let mut block = FRONT_COVER.to_be_bytes().to_vec();
+    block.extend(length(media_type.as_bytes())?);
+    block.extend(media_type.as_bytes());
+    // No description, then width, height, depth and colors: zeros say unknown.
+    block.extend([0; 20]);
+    block.extend(length(image)?);
+    block.extend(image);
+    let text = fmt::from_fn(|formatter| payload_bytes::serialize(&block, formatter));
+    Ok(format!(";FFMETADATA1\nMETADATA_BLOCK_PICTURE={text}\n"))
 }
 
 /// Whether an output of `pieces` has the chapters of the first one.

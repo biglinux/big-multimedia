@@ -11,7 +11,7 @@ use big_media_data::staging::StagedFile;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::encoding::{Encoding, finest, is_bare, keeps_chapters, takes_cover};
+use crate::encoding::{Covers, Encoding, covers, finest, is_bare, keeps_chapters};
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::job::{Channels, CutUse, Effects, Entry, Format, Job, Originals};
@@ -529,8 +529,14 @@ fn artwork(path: &Path, cancel: &Cancel) -> Result<Vec<String>> {
 }
 
 fn loses_artwork(one: &Opened<'_>, encoding: &Encoding) -> bool {
-    let is_kept = |image: &Stream| takes_cover(encoding.extension) && image.is_common_image();
-    one.media.images().any(|image| !is_kept(image))
+    let mut images = one.media.images();
+    match covers(encoding.extension) {
+        Covers::Streams => images.any(|image| !image.is_common_image()),
+        Covers::Tag => {
+            images.next().is_some_and(|image| !image.is_common_image()) || images.next().is_some()
+        }
+        Covers::Nowhere => images.next().is_some(),
+    }
 }
 
 impl Opened<'_> {
