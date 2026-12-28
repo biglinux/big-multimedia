@@ -1,5 +1,6 @@
 //! The frames a part can be cut at, found from the packets around its ends.
 
+use std::collections::BTreeSet;
 use std::io::{self, BufRead as _};
 use std::path::Path;
 use std::process::Command;
@@ -25,8 +26,6 @@ const SHORT_PART: f64 = 20.0;
 const ROUNDING: f64 = 0.000_5;
 /// Bytes of the packets listed around one cut.
 const LIST_LIMIT: usize = 16 * 1024 * 1024;
-/// Bytes of one compressed key frame.
-const FRAME_LIMIT: usize = 64 * 1024 * 1024;
 
 /// Finds the frames to cut at.
 pub(super) struct Look<'a> {
@@ -75,26 +74,35 @@ impl Look<'_> {
         key.decoded.or(at_start)
     }
 
-    /// Whether what follows the key frame shown at `key` decodes without what
+    /// The first of the key frames `keys` after which all decodes without what
     /// comes before it. H.264 marks more frames as key frames than those.
-    fn begins_anew(&self, key: i64) -> Result<bool> {
+    fn beginning_anew<'a>(&self, keys: &[&'a Packet]) -> Result<Option<&'a Packet>> {
+        let shown = || keys.iter().map(|key| key.shown);
+        let (Some(first), Some(last)) = (shown().min(), shown().max()) else {
+            return Ok(None);
+        };
         if self.source.codec != Codec::H264 {
-            return Ok(true);
+            return Ok(keys.first().copied());
         }
         let mut command = ffmpeg()?;
         let picture = &self.source.picture;
-        self.open(&mut command, picture.base.seconds(key), 1.0);
+        let [from, to] = [first, last].map(|ticks| picture.base.seconds(ticks));
+        self.open(&mut command, from, to - from + 1.0);
+        // Unit type 5 is a slice of a frame nothing after it looks behind. The
+        // frames without one are left out, and the others listed by their times.
         command
             .args(["-map", &format!("0:{}", picture.index), "-c", "copy"])
             .args(["-copyinkf", "-copypriorss", "1", "-bsf:v"])
-            .arg(format!("noise=drop='not(eq(pts,{key}))',h264_mp4toannexb"))
-            .args(["-f", "data", "pipe:1"]);
-        let frame = captured(self.cancel, command, FRAME_LIMIT)?;
-        // Unit type 5 is a slice of a frame nothing after it looks behind.
-        let units = frame
-            .windows(4)
-            .filter(|bytes| bytes.starts_with(b"\0\0\x01"));
-        Ok(units.map(|bytes| bytes[3] & 0x1f).any(|kind| kind == 5))
+            .arg("noise=drop='not(key)',h264_mp4toannexb,filter_units=pass_types=5,setts=PTS")
+            .args(["-f", "framecrc", "pipe:1"]);
+        let list = captured(self.cancel, command, LIST_LIMIT)?;
+        let begin: BTreeSet<i64> = String::from_utf8_lossy(&list)
+            .lines()
+            .filter(|line| !line.starts_with('#'))
+            .filter_map(|line| line.split(',').nth(2)?.trim().parse().ok())
+            .collect();
+        let mut keys = keys.iter().copied();
+        Ok(keys.find(|key| begin.contains(&key.shown)))
     }
 
     /// Open the source `seconds` long around the second `from`, both on the
@@ -176,21 +184,16 @@ impl Look<'_> {
             sounds: Vec::new(),
         };
 
-        let mut opening = None;
-        let keys = starting
+        let keys: Vec<_> = starting
             .iter()
-            .filter(|one| one.is_key && one.shown >= first);
-        for key in keys {
-            if key.shown >= end {
-                return Ok(Some(whole));
-            }
-            if self.begins_anew(key.shown)? {
-                opening = Some(*key);
-                break;
-            }
-        }
-        let Some(opening) = opening else {
-            return Ok(at_end.is_none().then_some(whole));
+            .copied()
+            .filter(|one| one.is_key && one.shown >= first)
+            .collect();
+        let past_end = keys.iter().position(|key| key.shown >= end);
+        let within = &keys[..past_end.unwrap_or(keys.len())];
+        let Some(opening) = self.beginning_anew(within)? else {
+            let is_whole = past_end.is_some() || at_end.is_none();
+            return Ok(is_whole.then_some(whole));
         };
         // Frames that nothing shown earlier needs can go at any place.
         let ends_anywhere = self.source.codec == Codec::Other && self.source.reordered == 0;
@@ -273,17 +276,11 @@ impl Look<'_> {
         for (before, after) in REACHES {
             let mut around = self.packets(start - before, start + INTERLEAVING)?;
             let picture = around.iter().filter(|one| self.is_picture(one));
-            let mut keys: Vec<_> = picture
+            let keys: Vec<_> = picture
                 .filter(|one| one.is_key && base.seconds(one.shown) <= start + ROUNDING)
-                .copied()
+                .rev()
                 .collect();
-            let mut opening = None;
-            while let Some(key) = keys.pop() {
-                if self.begins_anew(key.shown)? {
-                    opening = Some(key);
-                    break;
-                }
-            }
+            let opening = self.beginning_anew(&keys)?.copied();
             let ending = self.packets(stop - before, stop + after)?;
             let picture: Vec<_> = ending.iter().filter(|one| self.is_picture(one)).collect();
             let closing = picture.iter().enumerate().find_map(|(place, key)| {
