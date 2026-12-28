@@ -87,7 +87,7 @@ impl LevelRow {
                 let changed = (level - normal).abs() > adjustment.step_increment() / 2.0;
                 // A hidden focus would fall to the list, which the panel then
                 // scrolls into view: the page jumped after an undo click.
-                if !changed && undo.has_focus() {
+                if !changed && undo.is_focus() {
                     scale.grab_focus();
                 }
                 undo.set_visible(changed);

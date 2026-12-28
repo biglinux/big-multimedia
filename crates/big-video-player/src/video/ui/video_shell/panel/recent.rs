@@ -111,7 +111,7 @@ fn offer_removal(
                 let (Some(shown), Some(search)) = (shown.upgrade(), search.upgrade()) else {
                     return;
                 };
-                let focused = card.upgrade().is_some_and(|card| card.has_focus());
+                let focused = card.upgrade().is_some_and(|card| card.is_focus());
                 let place = shown.places.borrow()[index];
                 shown.names.borrow_mut()[index] = None;
                 search.emit_by_name::<()>("search-changed", &[]);

@@ -175,7 +175,7 @@ impl ClipPane {
         }
         for (button, _, other) in places.iter().filter(|(_, can, _)| !*can) {
             // The window would take the keyboard to its first button.
-            if button.has_focus() {
+            if button.is_focus() {
                 other.grab_focus();
             }
             button.set_sensitive(false);

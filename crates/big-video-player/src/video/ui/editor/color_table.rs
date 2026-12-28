@@ -68,7 +68,7 @@ impl TableRow {
             }
         };
         self.root.set_subtitle(&text);
-        if table.is_none() && self.remove.has_focus() {
+        if table.is_none() && self.remove.is_focus() {
             self.root.grab_focus();
         }
         self.remove.set_visible(table.is_some());
