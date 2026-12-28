@@ -6,6 +6,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_gtk_kit::focus::holds_focus;
 use big_gtk_kit::tooltip;
 use big_media_components::key_answer::KeyAnswer;
 use big_media_components::playback::set_play_pause;
@@ -396,18 +397,12 @@ impl Tray {
     /// Leave the video some room in a window `height` pixels tall: the strip
     /// goes while an edge is seen closely, unless it has the keyboard.
     pub(in crate::video::ui) fn fit(&self, doing: Doing, height: i32) {
-        let is_used = self
-            .reel
-            .state_flags()
-            .contains(gtk::StateFlags::FOCUS_WITHIN);
         let is_short = height < SHORT_WINDOW && matches!(doing, Doing::Adjusting(_));
-        self.strip.set_visible(!is_short || is_used);
+        self.strip.set_visible(!is_short || holds_focus(&self.reel));
     }
 
     pub(in crate::video::ui) fn has_focus(&self) -> bool {
-        self.root
-            .state_flags()
-            .contains(gtk::StateFlags::FOCUS_WITHIN)
+        holds_focus(&self.root)
     }
 }
 

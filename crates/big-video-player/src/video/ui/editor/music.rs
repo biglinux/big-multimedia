@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_media_app::files::file_name;
 use big_media_components::media::files::AUDIO_EXTENSIONS;
 use big_media_components::player_chrome::volume_readout;
 use big_media_convert::{Cancel, Music, audio_tracks};
@@ -30,8 +31,7 @@ const USUAL_VOLUME: f64 = 0.6;
 const FADE: f64 = 3.0;
 
 pub(super) fn song_name(music: &Music) -> String {
-    let name = music.path.file_name().unwrap_or(music.path.as_os_str());
-    name.to_string_lossy().into_owned()
+    file_name(&music.path)
 }
 
 /// The choices of the song.
@@ -372,9 +372,8 @@ impl Editor {
                 return;
             }
             (Input::MusicRead(path, Err(problem)), _) => {
-                let name = path.file_name().unwrap_or(path.as_os_str());
                 let heading = i18n("“{file}” cannot be the music");
-                let heading = heading.replace("{file}", &name.to_string_lossy());
+                let heading = heading.replace("{file}", &file_name(&path));
                 big_converter_ui::tell(&self.root, &heading, &problem);
                 return;
             }

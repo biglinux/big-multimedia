@@ -100,6 +100,7 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
 use crate::settings::{Settings, keys};
 use crate::video::keybindings::{SHORTCUTS, build_single_key_map, resolve_accels};
+use crate::video::ui::appearance::load_style;
 use crate::video::ui::preferences::{apply_picture_preferences, mpv_options};
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::closer::SoundSource;
@@ -413,16 +414,7 @@ impl Component for Editor {
     fn init((): (), root: Self::Root, sender: ComponentSender<Self>) -> ComponentParts<Self> {
         let input = sender.input_sender().clone();
         let settings = Settings::for_video();
-        let provider = big_gtk_kit::css::provider();
-        provider.load_from_resource(&format!(
-            "{}/style.css",
-            crate::config::video::RESOURCE_PREFIX
-        ));
-        big_gtk_kit::css::add_provider_for_widget_lifetime(
-            &root,
-            &provider,
-            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
-        );
+        load_style(&root);
         let act: Rc<dyn Fn(CutAction)> = Rc::new({
             let input = input.clone();
             move |action| _ = input.send(Input::Cut(action))

@@ -6,6 +6,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
+use big_media_widgets::theme::set_class;
 use big_player_ui::cut_list::Cut;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
@@ -383,14 +384,6 @@ impl Reel {
             }
         });
         self.add_controller(drag);
-    }
-}
-
-pub(super) fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
-    if on {
-        widget.add_css_class(class);
-    } else {
-        widget.remove_css_class(class);
     }
 }
 

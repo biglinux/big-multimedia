@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_converter_ui::{Ordering, Shot, order_by_dragging};
+use big_gtk_kit::focus::holds_focus;
 use big_media_widgets::time::playback_time;
 use big_video_converter::Shape;
 use gtk::{gdk, glib};
@@ -127,8 +128,7 @@ impl Cards {
     }
 
     pub(super) fn has_focus(&self) -> bool {
-        let state = self.row.state_flags();
-        state.contains(gtk::StateFlags::FOCUS_WITHIN)
+        holds_focus(&self.row)
     }
 
     /// Put the keyboard on the chosen card.

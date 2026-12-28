@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use big_media_app::files::file_name;
 use big_media_convert::{AudioTrack, Cut, Fill, Music, VideoSource};
 use big_video_converter::{Edited, Edits, Joined, JoinedClip, Shape, changed_size};
 
@@ -29,8 +30,7 @@ pub(super) struct Clip {
 
 impl Clip {
     pub(super) fn name(&self) -> String {
-        let name = self.path.file_name().unwrap_or(self.path.as_os_str());
-        name.to_string_lossy().into_owned()
+        file_name(&self.path)
     }
 
     /// None until its file was read.
@@ -684,14 +684,7 @@ mod tests {
     }
 
     fn names(film: &Film) -> Vec<String> {
-        let name = |clip: &Clip| {
-            clip.path
-                .file_name()
-                .unwrap()
-                .to_string_lossy()
-                .into_owned()
-        };
-        film.clips().map(name).collect()
+        film.clips().map(Clip::name).collect()
     }
 
     #[test]

@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use adw::prelude::*;
 use big_converter_ui::{Shot, take_drops};
 use big_gtk_kit::tooltip::icon_menu_button;
+use big_media_app::files::file_name;
 use big_media_widgets::time::playback_time;
 use big_relm4_components::layout::hamburger_menu::{
     BigContextMenu, BigContextMenuContent, BigMenuModelPopoverLabels, attach_context_menu,
@@ -324,8 +325,7 @@ pub(super) fn missing(files: &[PathBuf]) -> Vec<String> {
     files
         .iter()
         .filter(|file| !file.exists() && told.insert(file.as_path()))
-        .map(|file| file.file_name().unwrap_or(file.as_os_str()))
-        .map(|name| name.to_string_lossy().into())
+        .map(|file| file_name(file))
         .collect()
 }
 

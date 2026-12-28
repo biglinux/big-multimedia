@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use adw::prelude::*;
 use big_converter_ui::tell;
 use big_gtk_kit::tooltip::icon_button;
+use big_media_app::files::file_name;
 use big_media_components::player_chrome::volume_readout;
 use big_media_convert::{Cancel, VideoSource};
 use big_video_converter::{Mark, MarkShape, OnTop, OnTopKind, still_of};
@@ -375,11 +376,6 @@ pub(super) fn name_of(one: &OnTop) -> String {
             MarkShape::Circle => i18n("Circle"),
         },
     }
-}
-
-pub(super) fn file_name(path: &Path) -> String {
-    let name = path.file_name().unwrap_or_default();
-    name.to_string_lossy().into_owned()
 }
 
 impl Editor {

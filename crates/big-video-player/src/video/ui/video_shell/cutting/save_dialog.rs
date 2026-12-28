@@ -10,8 +10,10 @@ use std::sync::Arc;
 use adw::prelude::*;
 use big_gtk_kit::dialog::Dialog;
 use big_gtk_kit::dialog_page::BigDialogPage;
+use big_media_app::files;
 use big_media_convert::{Cancel, Cut, Ends, Obstacle, VideoCut, plan_video_cut};
 use big_media_widgets::input::entry_refusal::show_refusal;
+use big_media_widgets::theme::set_class;
 use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::task::spawn_blocking_result;
@@ -464,7 +466,7 @@ impl Form {
         self.folder_note.set_label(&match &*self.folder.borrow() {
             Some(folder) if !by_converter => {
                 i18n("In the folder {folder}. The original does not change.")
-                    .replace("{folder}", &folder_name(folder))
+                    .replace("{folder}", &files::file_name(folder))
             }
             _ => String::new(),
         });
@@ -588,11 +590,10 @@ impl Form {
                 "failed"
             }
             Saving::Saved(path) => {
-                let name = path.file_name().unwrap_or_default().to_string_lossy();
                 self.done.set_label(
                     &i18n("{name}, in the folder {folder}. The original did not change.")
-                        .replace("{folder}", &path.parent().map_or_default(folder_name))
-                        .replace("{name}", &name),
+                        .replace("{folder}", &path.parent().map_or_default(files::file_name))
+                        .replace("{name}", &files::file_name(path)),
                 );
                 self.saved.replace(Some(path.clone()));
                 "saved"
@@ -649,7 +650,7 @@ impl Says {
         self.title.set_label(title);
         self.line.set_visible(!line.is_empty());
         self.line.set_label(line);
-        super::reel::set_class(&self.root, "cannot-copy", is_warning);
+        set_class(&self.root, "cannot-copy", is_warning);
         self.icon.set_icon_name(Some(if is_warning {
             "dialog-warning-symbolic"
         } else {
@@ -667,11 +668,6 @@ fn line(words: &str) -> gtk::Label {
         .wrap(true)
         .wrap_mode(gtk::pango::WrapMode::WordChar)
         .build()
-}
-
-fn folder_name(folder: &Path) -> String {
-    let name = folder.file_name().unwrap_or(folder.as_os_str());
-    name.to_string_lossy().into_owned()
 }
 
 /// A choice of the group `after` began, as a row of `rows`.

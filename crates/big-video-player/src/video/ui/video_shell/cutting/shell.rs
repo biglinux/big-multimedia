@@ -6,7 +6,8 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicI64;
 
 use adw::prelude::*;
-use big_media_convert::{Cancel, Cut, Error, VideoCut};
+use big_media_app::files::file_name;
+use big_media_convert::{Cancel, Error, VideoCut};
 use big_relm4_components::task::spawn_blocking_result;
 use big_video_converter::Edits;
 use relm4::{ComponentController, ComponentSender};
@@ -297,11 +298,7 @@ impl VideoShell {
         }
         let cancel = Arc::<Cancel>::default();
         self.cut.saving = Some(Saving::Writing {
-            name: wanted
-                .file_name()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .into_owned(),
+            name: file_name(&wanted),
             fraction: 0.0,
             cancel: Arc::clone(&cancel),
         });
@@ -353,8 +350,7 @@ impl VideoShell {
         self.cut.request = None;
         self.cut.told = match self.cut.saving.take() {
             Some(Saving::Saved(path)) => {
-                let name = path.file_name().unwrap_or_default().to_string_lossy();
-                Some(i18n("New video ready: {name}").replace("{name}", &name))
+                Some(i18n("New video ready: {name}").replace("{name}", &file_name(&path)))
             }
             Some(Saving::Failed(message)) => Some(format!(
                 "{}: {message}",
