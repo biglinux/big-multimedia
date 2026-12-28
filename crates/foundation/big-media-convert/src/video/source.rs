@@ -8,7 +8,9 @@ use serde_json::Value;
 
 use super::{Brightness, FrameRate};
 use crate::error::{Error, Result};
-use crate::media::{AudioTrack, Identity, Media, ffprobe, number, report, seconds};
+use crate::media::{
+    AudioTrack, Identity, Media, ffprobe, is_marked, number, report, seconds, text,
+};
 use crate::process::Cancel;
 
 /// A video that was opened and can be converted.
@@ -119,15 +121,6 @@ pub(super) enum Range {
     Standard,
     Pq,
     Hlg,
-}
-
-fn text<'a>(object: &'a Value, key: &str) -> &'a str {
-    object.get(key).and_then(Value::as_str).unwrap_or_default()
-}
-
-fn is_marked(stream: &Value, disposition: &str) -> bool {
-    let mark = stream.pointer(&format!("/disposition/{disposition}"));
-    mark.and_then(Value::as_i64) == Some(1)
 }
 
 fn rate(stream: &Value, key: &str) -> Option<FrameRate> {

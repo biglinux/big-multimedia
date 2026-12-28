@@ -18,8 +18,8 @@ const SECONDS_PER_OPENING: f64 = 10.0;
 const MARGIN: f64 = 0.1;
 /// Packets are decoded up to this many seconds before they are shown.
 const LONGEST_DELAY: f64 = 2.0;
-/// Times this near are one, rounded differently by two files.
-const SAME: f64 = 0.002;
+/// Times this near are one, rounded differently.
+pub(super) const SAME: f64 = 0.002;
 
 /// The parts of `source` to keep, in the order of the new file. None for all
 /// of it.

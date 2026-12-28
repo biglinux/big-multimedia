@@ -204,6 +204,16 @@ impl Identity {
         })
     }
 
+    /// Refuse the file at `path` unless it is the one this was read of.
+    pub(crate) fn check(self, path: &Path) -> Result<()> {
+        if Self::of(path).ok() == Some(self) {
+            return Ok(());
+        }
+        Err(Error::new(i18n(
+            "The source changed during conversion. No output was published; add the file again.",
+        )))
+    }
+
     pub(crate) fn has_content(self) -> bool {
         self.size > 0
     }
@@ -309,6 +319,16 @@ pub(crate) fn number<T: std::str::FromStr>(object: &Value, key: &str) -> Option<
     }
 }
 
+pub(crate) fn text<'a>(object: &'a Value, key: &str) -> &'a str {
+    object.get(key).and_then(Value::as_str).unwrap_or_default()
+}
+
+/// Whether ffprobe tells `disposition` of `stream`.
+pub(crate) fn is_marked(stream: &Value, disposition: &str) -> bool {
+    let mark = stream.pointer(&format!("/disposition/{disposition}"));
+    mark.and_then(Value::as_i64) == Some(1)
+}
+
 pub(crate) fn seconds(object: &Value, key: &str) -> Option<f64> {
     number(object, key).filter(|seconds: &f64| seconds.is_finite())
 }
@@ -320,24 +340,14 @@ impl Stream {
     }
 
     fn read(stream: &Value, origin: f64) -> Option<Self> {
-        let field = |key| {
-            stream
-                .get(key)
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned()
-        };
+        let field = |key| text(stream, key).to_owned();
         let named = |tag| {
             let name = stream.pointer(tag).and_then(Value::as_str);
             name.unwrap_or_default().to_owned()
         };
-        let cover = stream
-            .pointer("/disposition/attached_pic")
-            .and_then(Value::as_i64)
-            == Some(1);
-        let kind = match field("codec_type").as_str() {
+        let kind = match text(stream, "codec_type") {
             "audio" => Kind::Audio,
-            _ if cover => Kind::Cover,
+            _ if is_marked(stream, "attached_pic") => Kind::Cover,
             _ => Kind::Other,
         };
         let codec = field("codec_name");
@@ -412,11 +422,7 @@ impl Media {
                 .get("chapters")
                 .and_then(Value::as_array)
                 .map_or(0, Vec::len),
-            format: format
-                .get("format_name")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned(),
+            format: text(format, "format_name").to_owned(),
             tags: streams
                 .iter()
                 .filter(|stream| stream.get("codec_type").is_some_and(|kind| kind == "audio"))

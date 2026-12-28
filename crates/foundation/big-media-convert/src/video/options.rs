@@ -659,7 +659,7 @@ impl Given {
             (_, "-pix_fmt") => value
                 .bytes()
                 .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_'),
-            _ if name == "-c" && value == "copy" => return Err(self.chosen()),
+            _ if name == "-c" && value == "copy" => return Err(chosen(&self.written)),
             _ => !is_negative || value.parse::<f64>().is_ok(),
         };
         is_right.then_some(()).ok_or_else(|| {
@@ -671,10 +671,6 @@ impl Given {
 
     fn refused(&self, why: &str) -> Error {
         refused(why, &self.written)
-    }
-
-    fn chosen(&self) -> Error {
-        chosen(&self.written)
     }
 
     fn pair(&self) -> Vec<String> {
@@ -709,10 +705,11 @@ fn known(written: &str) -> Result<(Use, String, Option<usize>)> {
         )
     };
     let alias = ALIASES.iter().find(|(alias, _)| *alias == written);
-    let (base, specifier) = match alias.map_or(written, |(_, name)| name).split_once(':') {
+    let name = alias.map_or(written, |(_, name)| name);
+    let (base, specifier) = match name.split_once(':') {
         Some(("-codec", specifier)) => ("-c", Some(specifier)),
         Some((base, specifier)) => (base, Some(specifier)),
-        None => (alias.map_or(written, |(_, name)| name), None),
+        None => (name, None),
     };
     let used = USES
         .iter()
