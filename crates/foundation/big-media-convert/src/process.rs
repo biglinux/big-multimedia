@@ -30,10 +30,20 @@ const DIAGNOSTICS_LIMIT: usize = 64 * 1024;
 const READ_CHUNK: usize = 64 * 1024;
 /// A child that gets no further for this long is stuck, on a network folder
 /// that went away for one. Nothing limits a conversion that advances.
-const STALL_LIMIT: Duration = Duration::from_mins(10);
+const STALL_LIMIT: Limit = Limit::Silence(Duration::from_mins(10));
+/// How often the files of silent children are looked at before they are stuck.
+const LOOKS: u32 = 10;
 /// The priority of what nobody waits for in front of the window: below the
 /// programs the person is using.
 const BACKGROUND_NICE: i32 = 10;
+
+/// How long a [`run`] can last.
+#[derive(Debug, Clone, Copy)]
+enum Limit {
+    Whole(Duration),
+    /// Without getting further.
+    Silence(Duration),
+}
 
 /// What the commands of a [`run`] printed as diagnostics.
 #[derive(Debug, Default)]
@@ -309,6 +319,24 @@ impl Children<'_> {
         Ok(())
     }
 
+    /// The bytes the children read and wrote until now, in files and pipes.
+    fn moved(&self) -> u64 {
+        let mut moved = 0;
+        for child in &self.started {
+            match std::fs::read_to_string(format!("/proc/{}/io", child.id())) {
+                Ok(counts) => {
+                    let counts = counts.lines().filter_map(|line| line.split_once(": "));
+                    moved += counts
+                        .filter(|(name, _)| matches!(*name, "rchar" | "wchar"))
+                        .filter_map(|(_, bytes)| bytes.parse::<u64>().ok())
+                        .sum::<u64>();
+                }
+                Err(error) => log::debug!("bytes of a child: {error}"),
+            }
+        }
+        moved
+    }
+
     /// Wait for every child; whether all of them succeeded.
     fn reap(&mut self) -> Result<bool> {
         let ended: Vec<_> = self
@@ -372,6 +400,7 @@ pub(crate) fn run(
 
 /// [`run`] one command that ends within `limit`.
 pub(crate) fn run_within(limit: Duration, cancel: &Cancel, command: Command) -> Result<Printed> {
+    let limit = Limit::Whole(limit);
     run_at(None, limit, cancel, vec![command], &|_| {}, |_| Ok(false))
 }
 
@@ -441,7 +470,7 @@ pub(crate) fn run_in_background(
 
 fn run_at(
     nice: Option<i32>,
-    stall_limit: Duration,
+    limit: Limit,
     cancel: &Cancel,
     commands: Vec<Command>,
     tell: Tell<'_>,
@@ -470,8 +499,24 @@ fn run_at(
     let mut printed = Printed::default();
     let mut chunk = vec![0; READ_CHUNK];
     let mut advanced = Instant::now();
+    let mut looked = advanced;
+    let (mut moved, mut heard) = (0, 0);
     while output.is_some() || !diagnostics.is_empty() {
-        let left = stall_limit.saturating_sub(advanced.elapsed());
+        let (lasts, wait) = match limit {
+            Limit::Whole(limit) => (limit, limit),
+            Limit::Silence(limit) => (limit, limit / LOOKS),
+        };
+        if matches!(limit, Limit::Silence(_)) && advanced.max(looked).elapsed() >= wait {
+            looked = Instant::now();
+            // FFmpeg says nothing while it puts the index of a file first, which
+            // copies all of it. What it says without advancing does not count.
+            let now = children.moved().saturating_sub(heard);
+            if now > moved {
+                moved = now;
+                advanced = looked;
+            }
+        }
+        let left = lasts.saturating_sub(advanced.elapsed()).min(wait);
         if left.is_zero() {
             return Err(Error::with_details(
                 i18n("The conversion stopped advancing. Check that the files can still be read."),
@@ -486,6 +531,7 @@ fn run_at(
             match read(pipe, &mut chunk)? {
                 Some([]) => output = None,
                 Some(data) => {
+                    heard += data.len() as u64;
                     let has_advanced = on_output(data)?;
                     if has_advanced {
                         advanced = Instant::now();
@@ -501,7 +547,10 @@ fn run_at(
         {
             match read(&mut one.pipe, &mut chunk)? {
                 Some([]) => one.is_open = false,
-                Some(data) => one.add(data, &mut printed, tell),
+                Some(data) => {
+                    heard += data.len() as u64;
+                    one.add(data, &mut printed, tell);
+                }
                 None => {}
             }
         }
@@ -703,6 +752,34 @@ mod tests {
         assert!(lacks_room(error));
         let full = std::io::Error::from(std::io::ErrorKind::StorageFull);
         assert!(lacks_room(full.into()));
+    }
+
+    #[test]
+    fn silent_work_on_files_is_no_stall() {
+        let folder = tempfile::tempdir().unwrap();
+        let limit = Duration::from_millis(1000);
+        let run = |limit, script: &str| {
+            let mut command = python(script);
+            command.current_dir(folder.path());
+            run_at(
+                None,
+                limit,
+                &Cancel::default(),
+                vec![command],
+                &|_| {},
+                |_| Ok(false),
+            )
+        };
+        let copies = "import time\nwith open('copy', 'wb', buffering=0) as copy:\n  \
+                      for _ in range(25): copy.write(b'x' * 1000); time.sleep(0.1)";
+        run(Limit::Silence(limit), copies).unwrap();
+        run(Limit::Whole(limit), copies).unwrap_err();
+        // As FFmpeg goes on telling how far it is when a drive went away.
+        let repeats = "import time\nfor _ in range(200): \
+                       print('out_time_us=5', flush=True); time.sleep(0.05)";
+        let begun = Instant::now();
+        run(Limit::Silence(limit), repeats).unwrap_err();
+        assert!(begun.elapsed() < Duration::from_secs(5));
     }
 
     #[test]
