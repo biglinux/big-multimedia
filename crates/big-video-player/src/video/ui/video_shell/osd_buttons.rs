@@ -122,7 +122,7 @@ impl OsdButtons {
     }
 
     /// Which buttons show: the `ui-show-*` flags, for what acts on the open
-    /// file one being open, and for some what this computer can do. The Edit
+    /// file one being open, and for some what this computer can do. The Cut
     /// button has no flag of its own.
     fn visibility(&self, settings: &Settings) -> HashMap<String, bool> {
         let media = self.has_media.get();
@@ -158,9 +158,9 @@ impl OsdButtons {
 }
 
 /// The `ui-zone-*` lists, each into its slot, with the Cut button, which the
-/// Buttons page shows but does not move, leading the bottom bar's end. Unknown and repeated ids are
-/// left to [`apply_zone_layout`], which places a button once, in the first
-/// zone that names it.
+/// Buttons page shows but does not move, leading the bottom bar's end. Unknown
+/// and repeated ids are left to [`apply_zone_layout`], which places a button
+/// once, in the first zone that names it.
 fn read_zones(settings: &Settings) -> ZoneLayout {
     let mut layout = ZoneLayout::default();
     for (bar, placement, key) in ZONE_KEYS {

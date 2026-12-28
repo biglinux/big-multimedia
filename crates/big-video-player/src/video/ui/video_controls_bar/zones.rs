@@ -201,12 +201,6 @@ pub(super) fn build_start_box(
         &voice_settings,
     );
 
-    // Hide the voice control if no noise-reduction backend is installed (old
-    // `setup_hover_popovers` did the same).
-    if !big_media_runtime::audio_effects::has_noise_reduction_backend() {
-        voice_box.set_visible(false);
-    }
-
     let _hover_group = setup_exclusive_hover_popover_group([
         (&volume.volume_box, &volume.popover),
         (&pc_volume.volume_box, &pc_volume.popover),

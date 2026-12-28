@@ -133,7 +133,7 @@ pub(super) struct SettingsPanel {
     back: gtk::Button,
     scroller: gtk::ScrolledWindow,
     page: Cell<PanelPage>,
-    /// Block columns on the home page: three when the window is wide.
+    /// Block columns on the home page: one in a narrow window, else two.
     columns: Cell<usize>,
     /// Opened straight at a section: Esc closes instead of going back.
     direct: Cell<bool>,
@@ -360,14 +360,6 @@ fn page_of(adjustment: &Adjustment) -> Option<PanelPage> {
     }
 }
 
-fn group(title: &str, description: Option<&str>) -> adw::PreferencesGroup {
-    let group = adw::PreferencesGroup::builder().title(title).build();
-    if let Some(description) = description {
-        group.set_description(Some(description));
-    }
-    group
-}
-
 /// Focus the first control of `page` in reading order: the first focusable
 /// widget that holds no other, as a list holds its rows. GTK's own Tab order
 /// sorts by position, which a page not laid out yet does not have.
@@ -397,16 +389,10 @@ fn layout_between_bars(
     controls_revealer: &gtk::Revealer,
     settings: &Settings,
 ) -> PanelLayout {
-    // The header bar itself: in the gradient look its box also holds
-    // 80 px of fade.
-    let header = header_revealer
-        .child()
-        .and_then(|header| header.first_child())
-        .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
     panel_layout(
         overlay.width(),
         overlay.height(),
-        header,
+        super::osd::header_bar_height(header_revealer),
         super::osd::controls_bar_height(controls_revealer, settings),
     )
 }
@@ -474,14 +460,14 @@ impl VideoShell {
         // Asked again for the page it shows (the TV button, a shortcut): it
         // closes, as a toggle does.
         if direct && panel.is_open() && panel.page.get() == page {
-            self.close_panel(sender);
+            self.close_panel();
             return;
         }
         // The chip says what the home page's "Changed" lists.
-        self.refresh_adjustments(sender);
+        self.refresh_adjustments();
+        let layout = self.panel_layout_now();
         let (halign, valign) = page.corner();
         if !panel.is_open() || (panel.revealer.halign(), panel.card.valign()) != (halign, valign) {
-            let layout = self.panel_layout_now();
             panel.columns.set(layout.columns);
             // The card hangs at the top of the room between header and controls
             // or rests on its bottom, never past it.
@@ -502,12 +488,12 @@ impl VideoShell {
             }
         }
         // One width for every page, so the card does not jump at Back.
-        panel.card.set_width_request(self.panel_layout_now().width);
+        panel.card.set_width_request(layout.width);
         let content = match (page, mpv.as_ref()) {
             (PanelPage::Home, mpv) => self.home_page(mpv.map(AsRef::as_ref), sender),
             (PanelPage::SleepTimer, _) => self.sleep_timer_page(sender),
             (PanelPage::Tv, _) => self.tv_page(),
-            (PanelPage::Recent, _) => recent_page(panel.columns.get(), sender),
+            (PanelPage::Recent, _) => recent_page(sender),
             (PanelPage::Hdr, Some(mpv)) => {
                 media_adjust::build_hdr_section(mpv, &self.video_transform)
             }
@@ -573,7 +559,7 @@ impl VideoShell {
         }
     }
 
-    pub(super) fn close_panel(&mut self, sender: &ComponentSender<Self>) {
+    pub(super) fn close_panel(&mut self) {
         if !self.panel.is_open() {
             return;
         }
@@ -582,7 +568,7 @@ impl VideoShell {
         self.panel.scroller.set_child(None::<&gtk::Widget>);
         self.panel.effects.take();
         self.last_reset = None;
-        self.refresh_adjustments(sender);
+        self.refresh_adjustments();
         // The keyboard goes back to the main menu button, or, for a section
         // opened on its own (a shortcut, the TV button), where it was.
         let menu = self
@@ -631,13 +617,13 @@ impl VideoShell {
                 self.panel.back_from.set(Some(self.panel.page.get()));
                 self.show_panel(page, false, sender);
             }
-            _ => self.close_panel(sender),
+            _ => self.close_panel(),
         }
     }
 
     pub(super) fn toggle_panel(&mut self, sender: &ComponentSender<Self>) {
         if self.panel.is_open() {
-            self.close_panel(sender);
+            self.close_panel();
         } else {
             self.show_panel(PanelPage::Home, false, sender);
         }
@@ -863,7 +849,9 @@ impl VideoShell {
     /// undo arrow undoes it, and "Back to Normal" in the heading undoes them
     /// all.
     fn changes_group(adjustments: &[Adjustment], sender: &ComponentSender<Self>) -> gtk::Widget {
-        let changes = group(&i18n("Changed"), None);
+        let changes = adw::PreferencesGroup::builder()
+            .title(i18n("Changed"))
+            .build();
         for adjustment in adjustments {
             let label = adjustment.label();
             let row = adw::ActionRow::builder().title(&label).build();
@@ -1040,7 +1028,9 @@ const CURRENT_CHAPTER: &str = "current-chapter";
 const CHAPTER_ICON: &str = "chapter-icon";
 
 fn chapters_page(mpv: &MpvBackend, sender: &ComponentSender<VideoShell>) -> gtk::Widget {
-    let chapters = group(&i18n("Jump to a Chapter"), None);
+    let chapters = adw::PreferencesGroup::builder()
+        .title(i18n("Jump to a Chapter"))
+        .build();
     let current = mpv.get_current_chapter();
     let marked = Rc::new(glib::WeakRef::<adw::ActionRow>::new());
     for (index, (time, title)) in (0_i64..).zip(mpv.chapters()) {
