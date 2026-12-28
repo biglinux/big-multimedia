@@ -18,7 +18,7 @@ pkgrel=${BIG_PKGSTAMP#*-}
 pkgdesc='Hardware-accelerated video player, and video converter, for BigLinux'
 arch=('x86_64')
 url="https://github.com/biglinux/big-multimedia"
-# The shipped GPU shaders: FSR/CAS and Anime4K are MIT, RAVU is LGPL-3.0.
+# The shipped GPU shaders: FSR and Anime4K are MIT, RAVU is LGPL-3.0.
 license=('GPL-3.0-or-later' 'MIT' 'LGPL-3.0-or-later')
 # ffmpeg renders the seek-bar preview thumbnails; libsecret's secret-tool keeps
 # IPTV passwords in the keyring.
@@ -154,12 +154,12 @@ package() {
     # "not installed" and saved choices do nothing.
     local shaders="${tree}/crates/media-runtime/data/shaders"
     local dest="${pkgdir}/usr/share/big-media-runtime/shaders" notice
-    install -Dm644 -t "${dest}" "${shaders}/FSR.glsl" "${shaders}/CAS-scaled.glsl"
+    install -Dm644 -t "${dest}" "${shaders}/FSR.glsl"
     install -Dm644 -t "${dest}/anime4k" "${shaders}"/anime4k/*.glsl
     install -Dm644 -t "${dest}/ravu" "${shaders}"/ravu/*.hook
     # MIT asks for its notice alongside: each shader's header block.
     install -d "${pkgdir}/usr/share/licenses/big-video-player"
-    for notice in FSR.glsl CAS-scaled.glsl anime4k/Anime4K_Clamp_Highlights.glsl; do
+    for notice in FSR.glsl anime4k/Anime4K_Clamp_Highlights.glsl; do
         printf '%s:\n' "${notice}"
         awk '{sub(/\r$/, "")} {print} /SOFTWARE\.$/ {exit}' "${shaders}/${notice}"
         printf '\n'
