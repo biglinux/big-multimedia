@@ -2199,6 +2199,20 @@ mod tests {
         assert!(!entry.has_css_class("error"));
     }
 
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn the_keys_begin_on_the_chosen_size() {
+        let window = open_window();
+        window.emit(Input::Sidebar(Event::Open(Page::Size)));
+        let root = window.widget().clone();
+        let is_chosen = |focus: gtk::Widget| {
+            let choice = focus.downcast::<gtk::CheckButton>();
+            choice.is_ok_and(|choice| choice.is_active())
+        };
+        let focus = || GtkWindowExt::focus(&root);
+        wait(&window, "chosen size", |_| focus().is_some_and(is_chosen));
+    }
+
     /// From its card to the choices, and to the next start.
     #[test]
     #[ignore = "requires an isolated GTK session"]

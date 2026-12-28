@@ -210,6 +210,14 @@ pub struct OptionCards {
     is_revealing: Rc<Cell<bool>>,
 }
 
+/// The chosen one of the options in `content`.
+#[must_use]
+pub fn current_choice(content: &impl IsA<gtk::Widget>) -> Option<gtk::CheckButton> {
+    descendants(content)
+        .filter_map(|widget| widget.downcast::<gtk::CheckButton>().ok())
+        .find(gtk::CheckButton::is_active)
+}
+
 impl OptionCards {
     /// Scroll `column`, which holds the rows, each here with what its card
     /// holds. The cards show on `layer`, which covers the window. What `emit`
@@ -280,10 +288,7 @@ impl OptionCards {
             && let Some(open) = self.cards.open()
         {
             let content = &self.rows[open].1;
-            let chosen = descendants(content)
-                .filter_map(|widget| widget.downcast::<gtk::CheckButton>().ok())
-                .find(gtk::CheckButton::is_active);
-            if !chosen.is_some_and(|chosen| chosen.grab_focus()) {
+            if !current_choice(content).is_some_and(|chosen| chosen.grab_focus()) {
                 content.child_focus(gtk::DirectionType::TabForward);
             }
         }

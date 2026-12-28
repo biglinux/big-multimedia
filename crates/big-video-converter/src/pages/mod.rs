@@ -9,6 +9,7 @@ mod size;
 mod sound;
 
 use adw::prelude::*;
+use big_converter_ui::current_choice;
 use big_gtk_kit::dialog::{Dialog, WeakDialog};
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_media_convert::VideoCard;
@@ -98,6 +99,10 @@ impl OpenPage {
                     .content_height(height)
                     .child(view.root())
                     .build();
+                // Else a field in another row takes the keys.
+                if let Some(chosen) = current_choice(content) {
+                    dialog.set_focus(Some(&chosen));
+                }
                 dialog.present();
                 Holder::Dialog(dialog.downgrade())
             }
