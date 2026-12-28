@@ -8939,7 +8939,7 @@ msgstr "Δεν είναι δυνατή η αποκοπή του βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "Η εικόνα μένει περιστραμμένη, όπως τη βλέπετε."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format

@@ -8819,7 +8819,7 @@ msgstr "Seda videot ei saa lõigata"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "Pilt jääb pööratuks nii, nagu seda näete."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format

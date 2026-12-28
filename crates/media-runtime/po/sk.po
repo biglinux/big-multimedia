@@ -8905,7 +8905,7 @@ msgstr "Video sa nedá zostrihať"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "Obraz zostane otočený tak, ako ho vidíte."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format

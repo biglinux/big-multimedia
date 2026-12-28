@@ -8922,7 +8922,7 @@ msgstr "Video nije moguće izrezati"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "Slika ostaje rotirana onako kako je vidite."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format

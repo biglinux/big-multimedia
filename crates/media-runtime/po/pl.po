@@ -8932,7 +8932,7 @@ msgstr "Nie można przyciąć wideo"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "Obraz pozostaje obrócony tak, jak go widać."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format

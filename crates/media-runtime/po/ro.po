@@ -8971,7 +8971,7 @@ msgstr "Videoclipul nu poate fi tăiat"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "Imaginea rămâne rotită așa cum o vedeți."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format

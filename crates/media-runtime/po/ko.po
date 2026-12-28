@@ -8677,7 +8677,7 @@ msgstr "비디오를 자를 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "화면은 지금 보이는 대로 회전된 상태로 유지됩니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format

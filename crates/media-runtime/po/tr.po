@@ -8735,7 +8735,7 @@ msgstr "Video kesilemiyor"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "Görüntü, gördüğünüz gibi döndürülmüş kalır."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format

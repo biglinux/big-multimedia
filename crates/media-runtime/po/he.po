@@ -8863,7 +8863,7 @@ msgstr "לא ניתן לחתוך את הסרטון"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "התמונה נשארת מסובבת, כפי שהיא נראית."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format

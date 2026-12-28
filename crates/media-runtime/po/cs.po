@@ -8878,7 +8878,7 @@ msgstr "Video nelze sestříhat"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "Obraz zůstane otočený tak, jak ho vidíte."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format

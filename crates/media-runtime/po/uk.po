@@ -8919,7 +8919,7 @@ msgstr "Не вдалося обрізати відео"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The picture stays turned as you see it."
-msgstr ""
+msgstr "Зображення залишиться повернутим, як ви його бачите."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
