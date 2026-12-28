@@ -106,19 +106,15 @@ fn open(
     let tiles = Rc::<Tiles>::default();
     let view = tiles.view();
     view.set_enable_rubberband(wanted != Wanted::OnTop);
-    let pages = pages(&view);
+    let other_here = other_folder();
+    let pages = pages(&view, &other_here);
     let list = gtk::ListBox::builder()
         .css_classes(["navigation-sidebar"])
         // The focus that a dialog gives its first row would choose it.
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.update_property(&[gtk::accessible::Property::Label(&i18n("Folders"))]);
-    let other = labeled_icon_button(
-        "folder-open-symbolic",
-        &i18n("Other Folder…"),
-        &i18n("Look for photos and videos in another folder"),
-        &[],
-    );
+    let other = other_folder();
     let split = adw::OverlaySplitView::builder()
         .min_sidebar_width(220.0)
         .max_sidebar_width(280.0)
@@ -187,7 +183,7 @@ fn open(
         stop: Arc::default(),
         input: input.clone(),
     });
-    picker.connect(&other);
+    picker.connect(&[other, other_here]);
     picker.tell();
     for place in places(near) {
         picker.look_in(place);
@@ -204,11 +200,12 @@ fn open(
     let kept = Rc::clone(&picker);
     dialog.connect_closed(move |_| kept.stop.store(true, Ordering::Relaxed));
     dialog.present();
+    picker.settle();
     picker
 }
 
 impl Picker {
-    fn connect(self: &Rc<Self>, other: &gtk::Button) {
+    fn connect(self: &Rc<Self>, others: &[gtk::Button]) {
         let picker = Rc::downgrade(self);
         self.list.connect_row_selected(move |_, row| {
             if let (Some(picker), Some(row)) = (picker.upgrade(), row) {
@@ -227,12 +224,14 @@ impl Picker {
                 picker.say_place();
             }
         });
-        let picker = Rc::downgrade(self);
-        other.connect_clicked(move |_| {
-            if let Some(picker) = picker.upgrade() {
-                picker.ask_folder();
-            }
-        });
+        for other in others {
+            let picker = Rc::downgrade(self);
+            other.connect_clicked(move |_| {
+                if let Some(picker) = picker.upgrade() {
+                    picker.ask_folder();
+                }
+            });
+        }
         let picker = Rc::downgrade(self);
         self.add.connect_clicked(move |_| {
             if let Some(picker) = picker.upgrade() {
@@ -363,7 +362,7 @@ impl Picker {
     }
 
     /// Choose a place for a person who did not: the one of the video, or else
-    /// the first with files.
+    /// the first with files. An account may have no place at all.
     fn settle(&self) {
         let places = self.places.borrow().clone();
         let near = self.near.as_deref();
@@ -379,12 +378,15 @@ impl Picker {
             rest.find(|place| place.has_files() || !place.is_known())
                 .or(places.first())
         };
-        let place = near.filter(|near| near.has_files()).or_else(first);
-        let Some(row) = place.filter(|place| place.is_known()).map(|it| &it.row) else {
+        let Some(place) = near.filter(|near| near.has_files()).or_else(first) else {
+            self.pages.set_visible_child_name(NONE);
+            self.pages.child_focus(gtk::DirectionType::TabForward);
             return;
         };
-        self.choose_place(row);
-        self.view.grab_focus();
+        if place.is_known() {
+            self.choose_place(&place.row);
+            self.view.grab_focus();
+        }
     }
 
     /// Show the files of the place at `index` of the list.
@@ -627,7 +629,7 @@ fn name_of(folder: &Path) -> String {
 }
 
 /// What is shown of a place.
-fn pages(view: &ItemView) -> gtk::Stack {
+fn pages(view: &ItemView, other: &gtk::Button) -> gtk::Stack {
     let files = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
         .child(view)
@@ -640,6 +642,7 @@ fn pages(view: &ItemView) -> gtk::Stack {
         .icon_name("folder-symbolic")
         .title(i18n("No Photos or Videos Here"))
         .description(i18n("Choose another folder."))
+        .child(other)
         .build();
     let pages = gtk::Stack::builder()
         .hexpand(true)
@@ -649,6 +652,17 @@ fn pages(view: &ItemView) -> gtk::Stack {
     pages.add_named(&none, Some(NONE));
     pages.add_named(&files, Some(FILES));
     pages
+}
+
+fn other_folder() -> gtk::Button {
+    let button = labeled_icon_button(
+        "folder-open-symbolic",
+        &i18n("Other Folder…"),
+        &i18n("Look for photos and videos in another folder"),
+        &[],
+    );
+    button.set_halign(gtk::Align::Center);
+    button
 }
 
 fn sidebar(places: &gtk::ListBox, other: &gtk::Button) -> gtk::ScrolledWindow {
@@ -687,9 +701,7 @@ mod tests {
 
     use super::*;
 
-    #[test]
-    #[ignore = "requires an isolated GTK session"]
-    fn files_are_chosen_across_folders() {
+    fn window() -> adw::ApplicationWindow {
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         let window = adw::ApplicationWindow::builder()
@@ -697,6 +709,34 @@ mod tests {
             .default_height(700)
             .build();
         window.present();
+        window
+    }
+
+    fn wait(what: &str, is_done: &dyn Fn() -> bool) {
+        let end = Instant::now() + Duration::from_secs(10);
+        while !is_done() {
+            assert!(Instant::now() < end, "no {what}");
+            while glib::MainContext::default().iteration(false) {}
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session whose home has no folders"]
+    fn account_without_folders_is_told_so() {
+        let window = window();
+        let (input, _asked) = relm4::channel();
+        let picker = open(&window, None, Wanted::PhotosAndVideos, &input);
+        wait("word that there is nothing", &|| {
+            picker.pages.visible_child_name().as_deref() == Some(NONE)
+        });
+        window.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn files_are_chosen_across_folders() {
+        let window = window();
         let dir = tempfile::tempdir().unwrap();
         let file = |name: &str| dir.path().join(name);
         for folder in ["trip", "home"] {
@@ -710,14 +750,6 @@ mod tests {
         for name in names {
             std::fs::write(file(name), "").unwrap();
         }
-        let wait = |what: &str, is_done: &dyn Fn() -> bool| {
-            let end = Instant::now() + Duration::from_secs(10);
-            while !is_done() {
-                assert!(Instant::now() < end, "no {what}");
-                while glib::MainContext::default().iteration(false) {}
-                std::thread::sleep(Duration::from_millis(5));
-            }
-        };
         let (input, asked) = relm4::channel();
         let picker = open(
             &window,
