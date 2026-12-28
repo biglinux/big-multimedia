@@ -11,6 +11,7 @@ use std::rc::Rc;
 use super::*;
 
 use big_media_app::keybindings::{attach_to_window, build_accel_map, focus_accepts_text};
+use big_media_components::seek_bar::{SEEK_LONG_SECS, SEEK_SHORT_SECS};
 use big_media_runtime::playback_shortcuts::{MediaKey, ShortcutKeys, media_key};
 
 use crate::audio::keybindings::SHORTCUTS;
@@ -174,10 +175,10 @@ impl Shortcuts {
 pub(super) fn shortcut_message(action: &str) -> Option<AudioShellInput> {
     Some(match action {
         "play-pause" => AudioShellInput::Playback(AudioPlaybackBarOutput::TogglePlay),
-        "seek-forward" => AudioShellInput::SeekBy(5.0),
-        "seek-backward" => AudioShellInput::SeekBy(-5.0),
-        "seek-forward-long" => AudioShellInput::SeekBy(30.0),
-        "seek-backward-long" => AudioShellInput::SeekBy(-30.0),
+        "seek-forward" => AudioShellInput::SeekBy(SEEK_SHORT_SECS),
+        "seek-backward" => AudioShellInput::SeekBy(-SEEK_SHORT_SECS),
+        "seek-forward-long" => AudioShellInput::SeekBy(SEEK_LONG_SECS),
+        "seek-backward-long" => AudioShellInput::SeekBy(-SEEK_LONG_SECS),
         // The single-key rows have ids of their own, so each row keeps its own key.
         "next-track" | "next-track-key" => AudioShellInput::Playback(AudioPlaybackBarOutput::Next),
         "prev-track" | "prev-track-key" => {

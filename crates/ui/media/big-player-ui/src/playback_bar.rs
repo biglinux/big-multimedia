@@ -21,6 +21,7 @@ use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover, name_mute_button,
     set_volume_maximum, setup_exclusive_hover_popover_group, volume_icon_name, volume_readout,
 };
+use big_media_components::seek_bar::{set_key_steps, show_time_under_pointer, tell_time};
 
 use crate::cut_timeline::{install_cut_timeline_draw, wire_cut_timeline_interaction};
 
@@ -219,10 +220,8 @@ impl Component for AudioPlaybackBar {
         let seek_fraction = Rc::new(Cell::new(0.0));
         let duration_secs = Rc::new(Cell::new(0.0));
         let shown_duration = Rc::new(Cell::new(0.0));
-        big_media_components::seek_bar::show_time_under_pointer(
-            transport.seek_bar(),
-            &shown_duration,
-        );
+        show_time_under_pointer(transport.seek_bar(), &shown_duration);
+        tell_time(transport.seek_bar(), &shown_duration);
         install_cut_timeline_draw(
             transport.cut_timeline().upcast_ref(),
             &cut_segments,
@@ -304,6 +303,7 @@ impl Component for AudioPlaybackBar {
             AudioPlaybackBarInput::SetPosition(text) => t.position_label().set_text(Some(&text)),
             AudioPlaybackBarInput::SetDuration(secs) => {
                 self.shown_duration.set(secs);
+                set_key_steps(t.seek_bar(), secs);
                 let text = big_media_components::time::playback_time(secs);
                 let chars =
                     big_media_components::playback::audio_transport::time_label_chars(&text);

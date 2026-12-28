@@ -7,9 +7,10 @@ use adw::prelude::*;
 use big_audio_effects::noise_reduction::{NoiseModel, any_model_available};
 use big_gtk_kit::tooltip::{icon_button, name_control};
 use big_media_components::player_chrome::{
-    build_speed_popover, build_voice_popover, scroll_moves, setup_exclusive_hover_popover_group,
+    build_speed_popover, build_voice_popover, percent_text, scroll_moves,
+    setup_exclusive_hover_popover_group,
 };
-use big_media_components::seek_bar::show_time_under_pointer;
+use big_media_components::seek_bar::{show_time_under_pointer, tell_time};
 use big_media_components::text::decimal_text;
 use big_media_data::i18n::i18n;
 use big_media_runtime::audio_effects::{mute_without_voice, noise_model_choice};
@@ -247,14 +248,22 @@ fn volume_control(tell: &Tell) -> (Control, gtk::Popover, gtk::Label) {
             let percent = exact.value().round();
             if let (Some(slider), Some(value)) = (slider.upgrade(), value.upgrade()) {
                 show_percent(&slider, percent);
-                value.set_label(&percent.to_string());
+                tell_percent(&slider, &value, percent);
             }
             tell(BarEvent::Volume(percent / 100.0));
         }
     });
     show_percent(slider, 100.0);
-    volume.value.set_label("100");
+    tell_percent(slider, &volume.value, 100.0);
     (volume, popover, notice)
+}
+
+/// Say `percent` beside `slider`, and as its value: its places are finer
+/// where people use it most, and mean nothing read out.
+fn tell_percent(slider: &gtk::Scale, value: &gtk::Label, percent: f64) {
+    let text = percent_text(percent);
+    slider.update_property(&[gtk::accessible::Property::ValueText(&text)]);
+    value.set_label(&text);
 }
 
 /// Move `slider` unless it stands for `percent` where it is.
@@ -349,13 +358,13 @@ fn voice_control(choices: &Choices, tell: &Tell) -> (Control, gtk::Popover, Voic
     let (place, button, value) = anchor("audio-input-microphone-symbolic", &name);
     let settings = VoiceSettings::new(choices, tell);
     let strength = choices.noise_strength * 100.0;
-    value.set_label(&strength.round().to_string());
+    value.set_label(&percent_text(strength));
     let changed = {
         let tell = Rc::clone(tell);
         let value = value.downgrade();
         move |percent: f64| {
             if let Some(value) = value.upgrade() {
-                value.set_label(&percent.round().to_string());
+                value.set_label(&percent_text(percent));
             }
             tell(BarEvent::NoiseStrength(percent / 100.0));
         }
@@ -439,6 +448,7 @@ impl PlayerPanel {
         seek_bar.set_draw_value(false);
         seek_bar.update_property(&[gtk::accessible::Property::Label(&i18n("Playback position"))]);
         show_time_under_pointer(&seek_bar, &seconds);
+        tell_time(&seek_bar, &seconds);
         seek_bar.connect_value_changed({
             let choose = Rc::clone(&choose);
             move |bar| choose(BarEvent::Waveform(Asked::Seek(bar.value())))

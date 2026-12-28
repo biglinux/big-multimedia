@@ -216,6 +216,7 @@ mod imp {
                 "Photos and videos along their time",
             ))]);
             timeline.install_controllers();
+            timeline.connect_has_focus_notify(super::Timeline::tell_position);
         }
 
         fn dispose(&self) {
@@ -372,10 +373,11 @@ impl Timeline {
             return;
         }
         imp.position.set(position);
-        self.update_property(&[
-            gtk::accessible::Property::ValueNow(position),
-            gtk::accessible::Property::ValueText(&playback_time(position)),
-        ]);
+        // A screen reader says each new value of the control in focus: it
+        // would count what plays out loud.
+        if !(is_playing && self.has_focus()) {
+            self.tell_position();
+        }
         if width > 0.0 && imp.held.get().is_none() {
             view.follow(position, width, is_playing);
             if view != imp.view.replace(view) {
@@ -384,6 +386,14 @@ impl Timeline {
             }
         }
         self.queue_draw();
+    }
+
+    fn tell_position(&self) {
+        let position = self.imp().position.get();
+        self.update_property(&[
+            gtk::accessible::Property::ValueNow(position),
+            gtk::accessible::Property::ValueText(&playback_time(position)),
+        ]);
     }
 
     /// The farthest in that a person can look.

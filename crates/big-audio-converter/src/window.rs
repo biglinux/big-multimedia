@@ -962,9 +962,12 @@ impl Window {
             .replace("{count}", &count.to_string());
         self.parts.adjustments.set_label(&adjustments);
         self.parts.adjustments.set_visible(count > 0);
-        self.parts
-            .sidebar_button
-            .update_property(&[gtk::accessible::Property::Description(&adjustments)]);
+        let sidebar_button = &self.parts.sidebar_button;
+        if count > 0 {
+            sidebar_button.update_property(&[gtk::accessible::Property::Description(&adjustments)]);
+        } else {
+            sidebar_button.reset_property(gtk::AccessibleProperty::Description);
+        }
         self.show_folder();
         big_gtk_kit::switch::set_active(
             &self.parts.removes_originals,

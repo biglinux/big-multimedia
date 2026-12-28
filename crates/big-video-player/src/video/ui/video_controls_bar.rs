@@ -22,12 +22,12 @@ use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use big_media_components::playback::audio_transport::time_label_chars;
+use big_media_components::seek_bar;
 
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata};
 use crate::player::thumbnail::{ThumbnailGenerator, ThumbnailResult};
 use crate::settings::Settings;
-use crate::video::ui::video_shell::keyboard::{SEEK_LONG_SECS, SEEK_SHORT_SECS};
 pub(crate) mod named_buttons;
 mod seek_preview;
 mod signals;
@@ -275,6 +275,7 @@ impl Component for VideoControlsBar {
                 .css_classes(["seek-scale"]),
         );
         seek_bar.update_property(&[gtk::accessible::Property::Label(&i18n("Seek position"))]);
+        seek_bar::tell_time(&seek_bar, &duration_secs);
 
         seek_row.append(&seek_bar);
 
@@ -466,16 +467,7 @@ impl Component for VideoControlsBar {
             VideoControlsBarInput::SetTracks(tracks) => self.populate_track_menus(&tracks),
             VideoControlsBarInput::SetDurationSecs(secs) => {
                 self.duration_secs.set(secs);
-                // The arrows move the focused bar as they move the video.
-                let share = |seconds: f64| {
-                    if secs > 0.0 {
-                        (seconds / secs).min(1.0)
-                    } else {
-                        0.0
-                    }
-                };
-                self.seek_bar
-                    .set_increments(share(SEEK_SHORT_SECS), share(SEEK_LONG_SECS));
+                seek_bar::set_key_steps(&self.seek_bar, secs);
                 self.render_chapter_marks();
             }
             VideoControlsBarInput::FocusCutButton => {
