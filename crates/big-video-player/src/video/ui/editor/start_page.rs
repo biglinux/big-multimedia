@@ -2,6 +2,7 @@
 //! to go on with, and the button that begins another.
 
 use std::cell::Cell;
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use adw::prelude::*;
@@ -319,11 +320,13 @@ impl Looks {
 
 /// The names of `files` that are not where they were.
 pub(super) fn missing(files: &[PathBuf]) -> Vec<String> {
-    let missing = files.iter().filter(|file| !file.exists());
-    let names = missing.map(|file| file.file_name().unwrap_or(file.as_os_str()));
-    let mut names: Vec<_> = names.map(|name| name.to_string_lossy().into()).collect();
-    names.dedup();
-    names
+    let mut told = HashSet::new();
+    files
+        .iter()
+        .filter(|file| !file.exists() && told.insert(file.as_path()))
+        .map(|file| file.file_name().unwrap_or(file.as_os_str()))
+        .map(|name| name.to_string_lossy().into())
+        .collect()
 }
 
 fn header() -> adw::HeaderBar {
