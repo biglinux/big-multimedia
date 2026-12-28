@@ -314,10 +314,7 @@ fn runs(parts: &[Cut], are_apart: bool) -> Vec<Run<'_>> {
     let are_near = |one: &Cut, next: &Cut| {
         !are_apart && one.stop <= next.start && next.start - one.stop <= SECONDS_PER_OPENING
     };
-    let run = |parts| Run {
-        parts,
-        lead: MARGIN,
-    };
+    let run = |parts| Run { parts, key: None };
     parts.chunk_by(are_near).map(run).collect()
 }
 
@@ -325,8 +322,9 @@ fn runs(parts: &[Cut], are_apart: bool) -> Vec<Run<'_>> {
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Run<'a> {
     parts: &'a [Cut],
-    /// Seconds read before the first of them.
-    lead: f64,
+    /// The second of the key frame they are read from, where FFmpeg does not
+    /// find it by itself.
+    key: Option<f64>,
 }
 
 impl Run<'_> {
@@ -337,7 +335,7 @@ impl Run<'_> {
     /// Read from the key frame at the second `key` on.
     fn led_by(self, key: f64) -> Self {
         Self {
-            lead: self.start() - key + MARGIN,
+            key: Some(key),
             ..self
         }
     }
@@ -347,20 +345,22 @@ impl Run<'_> {
     }
 
     fn from(self) -> f64 {
-        (self.start() - self.lead).max(0.0)
+        (self.key.unwrap_or(self.start()) - MARGIN).max(0.0)
     }
 
     /// Where FFmpeg starts reading the source, and for how long.
-    pub(super) fn input(self) -> [String; 4] {
+    pub(super) fn input(self) -> Vec<String> {
         let stop = self.parts.last().map_or(0.0, |part| part.stop);
         let length = stop + MARGIN - self.from();
         let written = |seconds: f64| format!("{seconds:.6}");
-        [
-            "-ss".into(),
-            written(self.from()),
-            "-t".into(),
-            written(length),
-        ]
+        let mut options = vec!["-ss".into(), written(self.from())];
+        options.extend(["-t".into(), written(length)]);
+        if self.key.is_some() {
+            // The decoder leaves out frames for longer than they are incomplete,
+            // and those that are come before the parts.
+            options.extend(["-flags:v".into(), "+output_corrupt".into()]);
+        }
+        options
     }
 
     /// The filters that keep the frames of these parts of `track`, one part

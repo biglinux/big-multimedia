@@ -1822,6 +1822,26 @@ fn parts_of_a_broadcast_miss_no_frame() {
     }
 }
 
+/// The key frames of cameras and live encoders bring only a part of the picture,
+/// and the frames after them the rest.
+#[test]
+fn parts_of_a_slowly_refreshed_picture_are_exact() {
+    let folder = tempfile::tempdir().unwrap();
+    let refreshed = "intra-refresh=1:keyint=50:scenecut=0:bframes=3:b-adapt=0:b-pyramid=none";
+    let options = ["-x264-params", refreshed];
+    let path = counted(folder.path(), "live.mov", 12.0, 12.0, &options);
+    // Each begins soon after a key frame.
+    let parts = [cut(6.52, 8.2), cut(2.4, 3.0)];
+    for picture in [Picture::Encoded(encoded(PictureCodec::H264)), Picture::Kept] {
+        let mut job = job(&path, VideoFormat::Mkv, picture);
+        job.entries[0].clip.cuts = parts.to_vec();
+        job.entries[0].output.marked.in_marked_order = true;
+        let converted = converted(&job);
+        assert!(converted.is_complete);
+        assert_holds(&converted.outputs[0], &parts);
+    }
+}
+
 #[test]
 fn chapters_and_subtitles_follow_the_cuts() {
     let folder = tempfile::tempdir().unwrap();

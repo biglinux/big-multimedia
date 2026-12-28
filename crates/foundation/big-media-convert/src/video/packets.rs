@@ -7,11 +7,14 @@ use std::path::Path;
 use super::source::VideoSource;
 use crate::error::Result;
 use crate::process::{Cancel, program, run_in_background};
+use crate::render::ffmpeg;
 use crate::sequence::open_own;
 
 /// Seconds looked back for a key frame, more each time: broadcasts have one a
 /// second or two, and encoders left to themselves one in ten.
 const LOOKED_BACK: [f64; 3] = [3.0, 15.0, 60.0];
+/// Seconds read around a key frame to find it.
+const NEAR: f64 = 0.1;
 /// Times this near are one, rounded differently.
 const SAME: f64 = 0.002;
 
@@ -86,30 +89,67 @@ pub(super) fn packets(path: &Path, during: Option<Range<f64>>, cancel: &Cancel) 
 }
 
 impl VideoSource {
-    /// The second of the last key frame until `time`, or the start where none is
-    /// near. `None` where FFmpeg finds it by itself: in the files of televisions
-    /// and camcorders it starts reading at any frame, and all until the next key
-    /// frame would be missing.
+    /// The second of the key frame to read from, for all since `time` to be
+    /// decoded, or the start where none is near. `None` where FFmpeg finds it by
+    /// itself.
     pub(super) fn key_frame_before(&self, time: f64, cancel: &Cancel) -> Result<Option<f64>> {
-        if !matches!(self.media.format.as_str(), "mpegts" | "mpeg") {
-            return Ok(None);
+        // In the files of televisions and camcorders it starts reading at any
+        // frame, and all until the next key frame would be missing.
+        let starts_anywhere = matches!(self.media.format.as_str(), "mpegts" | "mpeg");
+        let last = starts_anywhere.then(|| self.key_frame(0, time, cancel));
+        let last = last.transpose()?;
+        if self.picture.codec != "h264" {
+            return Ok(last);
         }
+        match self.frames_to_complete(last.unwrap_or(time), cancel)? {
+            0 => Ok(last),
+            frames => self.key_frame(frames, time, cancel).map(Some),
+        }
+    }
+
+    /// The second of the last key frame with at least `frames` after it until
+    /// `time`, or the start where there is none near.
+    fn key_frame(&self, frames: usize, time: f64, cancel: &Cancel) -> Result<f64> {
         for back in LOOKED_BACK {
             let from = (time - back).max(0.0);
             let during = self.origin + from..self.origin + time + SAME;
             let found = packets(&self.path, Some(during), cancel)?;
-            let last = found
+            let mut shown: Vec<_> = found
                 .of(self.picture.index, 0.0)
-                .filter(|packet| packet.is_key && packet.time <= time + SAME)
-                .map(|packet| packet.time)
-                .reduce(f64::max);
-            if last.is_some() {
-                return Ok(last);
+                .filter(|packet| packet.time <= time + SAME)
+                .collect();
+            shown.sort_by(|one, other| other.time.total_cmp(&one.time));
+            if let Some(key) = shown.iter().skip(frames).find(|packet| packet.is_key) {
+                return Ok(key.time);
             }
             if from == 0.0 {
                 break;
             }
         }
-        Ok(Some(0.0))
+        Ok(0.0)
+    }
+
+    /// How many frames after the H.264 key frame before `time` its picture is
+    /// complete. Cameras and live encoders that never send a large frame bring it
+    /// little by little.
+    fn frames_to_complete(&self, time: f64, cancel: &Cancel) -> Result<usize> {
+        let mut command = ffmpeg()?;
+        let from = (time - NEAR).max(0.0);
+        let length = 2.0 * NEAR;
+        command.args(["-ss", &format!("{from:.6}"), "-t", &format!("{length:.6}")]);
+        open_own(&mut command, &self.path);
+        // Of the frame, only the units that tell how it can be decoded.
+        command
+            .args(["-map", &format!("0:{}", self.picture.index), "-c", "copy"])
+            .args(["-frames:v", "1", "-bsf:v"])
+            .arg("noise=drop='not(key)',filter_units=pass_types=5-6,trace_headers")
+            .args(["-f", "null", "-"]);
+        let printed = run_in_background(cancel, vec![command], &|_| {}, |_| Ok(true))?;
+        let text = String::from_utf8_lossy(&printed.text);
+        let told = text
+            .lines()
+            .find(|line| line.contains(" recovery_frame_cnt "));
+        let frames = told.and_then(|line| line.rsplit(" = ").next()?.trim().parse().ok());
+        Ok(frames.unwrap_or(0))
     }
 }
