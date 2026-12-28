@@ -184,7 +184,7 @@ mod tests {
     }
 
     #[test]
-    fn an_edit_that_changes_nothing_is_not_undone() {
+    fn unchanged_queue_adds_no_undo_step() {
         let (one, two) = ([track(1)], [track(1), track(2)]);
         let mut h = QueueHistory::default();
         h.snapshot_change(&one, &two);
