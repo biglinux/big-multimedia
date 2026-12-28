@@ -10,12 +10,13 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_media_app::files::file_name;
 use big_media_data::staging::StagedFile;
 use big_media_engines::media_files::extension;
 use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
 use big_os_kit::file_io::rename_no_replace;
 
-use super::{BrowserState, Refocus, VideoBrowserSidebarOutput};
+use super::{BrowserState, Refocus, SidebarMode, VideoBrowserSidebarOutput};
 use crate::i18n::{i18n, ni18n};
 use crate::media::playlist;
 
@@ -41,7 +42,7 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
     let count_label = gtk::Label::builder()
         .label(selection_count_text(count))
         .halign(gtk::Align::Start)
-        .css_classes(["dim-label", "caption"])
+        .css_classes(["dimmed", "caption"])
         .build();
     bar.append(&count_label);
     state.select_count_label.replace(Some(count_label));
@@ -138,7 +139,7 @@ pub(super) fn move_to_folder(state: &Rc<BrowserState>, paths: Vec<String>) {
     };
     let state = state.clone();
     file_dialog::present(
-        Some(window.upcast_ref::<gtk::Window>()),
+        Some(&window),
         FileRequest::select_folder().titled(i18n("Move to Folder")),
         move |answer| {
             let Some(dest) = file_dialog::local_path(answer) else {
@@ -186,9 +187,7 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
     let Some(parent) = old.parent().map(Path::to_path_buf) else {
         return;
     };
-    let current_name = old
-        .file_name()
-        .map_or_default(|n| n.to_string_lossy().into_owned());
+    let current_name = file_name(&old);
 
     let selected = name_without_extension(&current_name);
     let spec = BigNamePromptSpec {
@@ -365,14 +364,15 @@ fn notify_move_failures(state: &Rc<BrowserState>, moved: usize, failed: usize) {
 }
 
 impl BrowserState {
-    /// Re-scan the browsed folder after a filesystem change (move / rename /
-    /// trash), and let the next search read the disk again.
+    /// Read the browsed folder again after a change of its files (move, rename,
+    /// trash) or of the settings, and let the next search and count read the
+    /// disk.
     pub(super) fn refresh_current_folder(self: &Rc<Self>) {
-        self.scanned.borrow_mut().clear();
+        self.forget_library();
         let folder = self.folder.borrow().clone();
         if let Some(folder) = folder {
             self.navigate_to_folder(&folder);
-        } else {
+        } else if self.mode.get() == SidebarMode::Files {
             self.rebuild();
         }
     }
@@ -381,17 +381,11 @@ impl BrowserState {
 #[cfg(test)]
 mod tests {
     use std::io::Write;
-    use std::path::{Path, PathBuf};
+    use std::path::Path;
 
     use super::{
         accepted_rename_name, move_by_copy, move_file, move_no_replace, name_without_extension,
     };
-
-    fn test_directory(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("bvp-{name}-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        dir
-    }
 
     fn entry_names(dir: &Path) -> Vec<String> {
         let mut names: Vec<String> = std::fs::read_dir(dir)
@@ -406,7 +400,8 @@ mod tests {
     /// a FIFO, so the copy is held open while the destination is inspected.
     #[test]
     fn cross_device_move_hides_partial_copies() {
-        let dir = test_directory("cross-device");
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
         let (src, dest) = (dir.join("in.mp4"), dir.join("out").join("in.mp4"));
         std::fs::create_dir(dir.join("out")).unwrap();
         let fifo = std::ffi::CString::new(src.as_os_str().as_encoded_bytes()).unwrap();
@@ -427,12 +422,12 @@ mod tests {
         assert_eq!(std::fs::read(&dest).unwrap(), b"video");
         assert!(!src.exists());
         assert_eq!(entry_names(&dir.join("out")), ["in.mp4"]);
-        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
     fn cross_device_move_carries_empty_files() {
-        let dir = test_directory("cross-device-empty");
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
         let (src, dest) = (dir.join("in.mp4"), dir.join("out").join("in.mp4"));
         std::fs::create_dir(dir.join("out")).unwrap();
         std::fs::write(&src, b"").unwrap();
@@ -453,12 +448,12 @@ mod tests {
         );
         assert!(!src.exists());
         assert_eq!(entry_names(&dir.join("out")), ["in.mp4"]);
-        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
     fn cross_device_move_keeps_an_existing_destination() {
-        let dir = test_directory("cross-device-taken");
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
         let (src, dest) = (dir.join("in.mp4"), dir.join("out").join("in.mp4"));
         std::fs::create_dir(dir.join("out")).unwrap();
         std::fs::write(&src, b"new").unwrap();
@@ -468,14 +463,14 @@ mod tests {
         assert_eq!(std::fs::read(&src).unwrap(), b"new");
         assert_eq!(std::fs::read(&dest).unwrap(), b"kept");
         assert_eq!(entry_names(&dir.join("out")), ["in.mp4"]);
-        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
     fn rename_and_move_keep_existing_files() {
-        let dir = std::env::temp_dir().join(format!("bvp-noreplace-{}", std::process::id()));
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
         let sub = dir.join("sub");
-        std::fs::create_dir_all(&sub).unwrap();
+        std::fs::create_dir(&sub).unwrap();
         let (a, b) = (dir.join("a.mp4"), dir.join("b.mp4"));
         std::fs::write(&a, b"a").unwrap();
         std::fs::write(&b, b"b").unwrap();
@@ -489,7 +484,6 @@ mod tests {
 
         move_no_replace(&a, &dir.join("c.mp4")).unwrap();
         assert!(!a.exists());
-        std::fs::remove_dir_all(dir).unwrap();
     }
 
     /// The name is taken while the copy runs, held open by a FIFO source.

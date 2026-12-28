@@ -74,7 +74,7 @@ pub(crate) fn build_breadcrumb(state: &Rc<BrowserState>, folder: &str) {
     let last = segments.len() - 1;
     for (i, (name, path)) in segments.iter().enumerate() {
         let sep = gtk::Label::builder().label("›").build();
-        sep.add_css_class("dim-label");
+        sep.add_css_class("dimmed");
         sep.add_css_class("breadcrumb-sep");
         bar.append(&sep);
         // The folder shown is where the person is, not a way somewhere.
@@ -135,8 +135,8 @@ pub(crate) fn build_search(state: &Rc<BrowserState>) -> gtk::SearchEntry {
     entry
 }
 
-/// Info row: just the video count, or why there is none (+ a truncation warning when a recursive scan
-/// hit its cap). The breadcrumb above already shows the folder path.
+/// Info row: the video count, or why there is none, and a warning when a
+/// recursive scan reached its limit.
 pub(crate) fn build_count_summary(state: &Rc<BrowserState>, count: usize) {
     let row = gtk::Box::builder()
         .spacing(6)
@@ -184,6 +184,6 @@ pub(crate) fn folder_count_text(state: &BrowserState, count: usize) -> String {
 fn caption_label(text: &str) -> gtk::Label {
     gtk::Label::builder()
         .label(text)
-        .css_classes(["dim-label", "caption"])
+        .css_classes(["dimmed", "caption"])
         .build()
 }

@@ -121,7 +121,6 @@ pub(crate) fn remove_from_queue(state: &Rc<BrowserState>, path: &str) {
         }
         queue.remove(pos)
     };
-    state.recompute_pos();
     state.rebuild();
     let _ = state
         .sender

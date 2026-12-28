@@ -39,7 +39,7 @@ pub(crate) fn build_reorder_hint(state: &Rc<BrowserState>) {
         .margin_start(8)
         .margin_end(8)
         .margin_bottom(4)
-        .css_classes(["panel-backed", "playlist-hint"])
+        .css_classes(["panel-backed"])
         .build();
     row.append(&gtk::Image::from_icon_name("list-drag-handle-symbolic"));
     row.append(

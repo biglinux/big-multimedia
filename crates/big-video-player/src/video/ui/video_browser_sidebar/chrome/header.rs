@@ -109,7 +109,7 @@ pub(crate) fn pick_folder(state: &Rc<BrowserState>) {
     };
     let state = state.clone();
     file_dialog::present(
-        Some(window.upcast_ref::<gtk::Window>()),
+        Some(&window),
         FileRequest::select_folder().titled(i18n("Choose Video Folder")),
         move |answer| {
             let Some(folder) = file_dialog::local_path(answer) else {
@@ -129,7 +129,7 @@ pub(crate) fn add_files(state: &Rc<BrowserState>) {
     };
     let state = state.clone();
     file_dialog::present_multiple(
-        Some(window.upcast_ref::<gtk::Window>()),
+        Some(&window),
         FileRequest::open_files()
             .titled(i18n("Add Video Files"))
             .offering_suffixes(i18n("Video files"), playlist::VIDEO_EXTENSIONS),
@@ -142,9 +142,6 @@ pub(crate) fn add_files(state: &Rc<BrowserState>) {
                 .into_iter()
                 .map(|p| big_media_engines::url::path_text(&p).into_owned())
                 .collect();
-            if added.is_empty() {
-                return;
-            }
             let _ = state
                 .sender
                 .output(VideoBrowserSidebarOutput::Enqueue(added));
