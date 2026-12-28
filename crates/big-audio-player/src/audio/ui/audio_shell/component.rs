@@ -161,8 +161,9 @@ impl Component for AudioShell {
             }
         });
 
-        // Custom tab bar (4 toggle buttons, icon + full label). An `adw::ViewSwitcher` ellipsizes the labels
-        // ("Músi…", "Arqui…") at the sidebar's width; the toggle row never does.
+        // Custom tab bar (4 toggle buttons, icon + full label). An
+        // `adw::ViewSwitcher` ellipsizes the labels ("Músi…", "Arqui…") at the
+        // sidebar's width; the toggle row never does.
         let tab_bar = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .homogeneous(true)
@@ -287,12 +288,9 @@ impl Component for AudioShell {
         // and the transport bar pinned at the bottom. No header here: the queue
         // panel's own AdwHeaderBar toolbar carries the title/actions + the right
         // window controls in one row, avoiding an empty bar.
-        // The download revealer lives inside the content (just below the lyrics/
-        // queue split, above the transport) rather than as a second bottom bar:
-        // a collapsed `Revealer` bottom-bar still reserves ~3px, which left an
-        // uncovered strip under the playback bar's album-art background. Inside
-        // the content box it contributes 0 px when collapsed, so the transport
-        // (the sole bottom bar) sits flush to the window edge.
+        // The download revealer is in the content, not a second bottom bar: a
+        // collapsed one there still takes some 3 px, a bare strip under the
+        // playback bar's album art.
         let content_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content_box.append(playlist.widget());
         content_box.append(downloads.widget());

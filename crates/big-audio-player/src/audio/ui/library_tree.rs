@@ -1,17 +1,14 @@
 //! Left-pane library tree for the `LibraryPanel` (push-model).
 //!
-//! A `gtk::ListView` over a `gtk::TreeListModel` whose root is a
-//! `gio::ListStore` of [`BrowserNode`](crate::audio::browser_node::BrowserNode). The shell runs the full group+preload
-//! query once and pushes the ENTIRE tree as pure (non-GTK) [`LibraryTreeSnapshot`](crate::audio::ui::library_tree::LibraryTreeSnapshot)
-//! via `SetLibraryTree`; the `TreeListModel` create-func then builds each child
-//! `gio::ListStore` synchronously from the preloaded [`LibraryTreeNode`](crate::audio::ui::library_tree::LibraryTreeNode)
-//! children (never a DB hit on expand; atomic preload is the generation guard).
+//! A drawn `ItemView` over a `gtk::TreeListModel` whose root is a
+//! `gio::ListStore` of [`BrowserNode`](crate::audio::browser_node::BrowserNode).
+//! The shell reads the library once and pushes the whole tree as a plain
+//! [`LibraryTreeSnapshot`]; a group's child store is built from it when the
+//! group is first opened, without another read.
 //!
 //! Row activation emits `LibraryPanelOutput::NodesChosen`; the shell resolves
 //! the nodes into tracks and queues them. Letter dividers are inserted when a
 //! group level has more than ten real entries (`model::group_divider_letter`).
-//! Per-row gestures are recycled-safe (signal id stashed on bind, disconnected on
-//! unbind); the tree data changes via `splice`, never a full view rebuild.
 
 mod interaction;
 mod model;

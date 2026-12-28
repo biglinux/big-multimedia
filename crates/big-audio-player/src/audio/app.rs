@@ -118,10 +118,8 @@ mod imp {
     impl ObjectImpl for Application {}
 
     impl ApplicationImpl for Application {
-        // No `activate` override: the default emits the `activate` signal that
-        // relm4's `RelmApp::run` connects to (it creates the AudioShell window
-        // at startup and shows it on activate). Overriding without chaining
-        // would suppress that signal and the window would never appear.
+        // No `activate` override: the default emits the signal whose handler
+        // opens the window.
 
         fn open(&self, files: &[gio::File], _hint: &str) {
             open_in_player(self.obj().upcast_ref(), files);

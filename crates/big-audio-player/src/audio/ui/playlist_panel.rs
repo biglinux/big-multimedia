@@ -464,8 +464,7 @@ impl PlaylistPanel {
         }
     }
 
-    /// Refresh the toolbar header: the playlist name (or "Playlist") when the
-    /// queue is empty, otherwise "N tracks · total duration".
+    /// Refresh the toolbar header (see [`playlist_header_label`]).
     fn update_header(&self) {
         let count = self.store.n_items();
         let total_secs: f64 = (0..count)
@@ -487,7 +486,7 @@ impl PlaylistPanel {
         self.list
             .header
             .set_visible(!empty && !self.loading_episodes);
-        // The welcome names what comes next; a "Playlist" title over it names
+        // The welcome names what comes next; a "Queue" title over it names
         // a list that does not exist yet.
         let welcome = empty
             && !self.restoring
@@ -990,8 +989,8 @@ mod tests {
         );
     }
 
-    /// Guards: regression: the playing song was selected after every change,
-    /// so a second Delete removed it.
+    /// Guards: regression: after a Delete the next song is selected, not the
+    /// playing one, which a second Delete would remove.
     #[cfg(not(miri))]
     #[test]
     #[ignore = "requires an isolated GTK session"]

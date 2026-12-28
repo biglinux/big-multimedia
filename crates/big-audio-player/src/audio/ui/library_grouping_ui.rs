@@ -1,11 +1,9 @@
 //! Grouping/age/search controls bar above the library tree (push-model).
 //!
 //! Three controls, left to right: a grouping-preset `DropDown`
-//! ([`LibraryGrouping::presets`](crate::audio::library_grouping::LibraryGrouping::presets)), an age-filter `DropDown` ([`AgeFilter::all`](crate::audio::library_grouping::AgeFilter::all)),
-//! and a debounced `SearchEntry`. Each emits an `Output` intent; the shell owns
-//! the query + tree rebuild; this bar never touches the DB. The grouping model
-//! ([`crate::audio::library_grouping`]) is reused; search uses GTK’s single debounce
-//! (no hand-rolled `glib::timeout`).
+//! ([`LibraryGrouping::presets`]), an age-filter `DropDown` ([`AgeFilter::all`])
+//! and a `SearchEntry` that GTK debounces. Each emits an `Output` intent; the
+//! shell owns the query and the tree rebuild.
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
@@ -79,8 +77,7 @@ pub(super) fn build_grouping_bar(
 }
 
 /// Grouping-preset dropdown → `GroupingChanged(LibraryGrouping)`. The model rows
-/// are the preset labels; the callback resolves the selected index back to its
-/// `LibraryGrouping` (presets are rebuilt once for the closure, kept stable).
+/// are the preset labels, in the presets' order.
 fn build_grouping_dropdown(sender: &ComponentSender<LibraryPanel>) -> GroupingControls {
     let presets = LibraryGrouping::presets();
     let labels: Vec<&str> = presets.iter().map(|(label, _)| label.as_str()).collect();

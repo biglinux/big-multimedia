@@ -11,16 +11,16 @@ pub mod audio_shell;
 mod library_dialogs;
 /// Grouping / age / search controls bar.
 mod library_grouping_ui;
-/// Playlist import/export, save-as, folder-manage dialogs.
+/// The music folders dialog.
 mod library_io;
-/// App-local library panel (push-model; tree | detail; DB is shell-owned).
+/// App-local library panel (push-model; DB is shell-owned).
 pub mod library_panel;
 /// Tag editor dialog.
 mod library_tag_editor;
 /// Left-pane library tree (TreeListModel of BrowserNode; atomic preload).
 /// `pub(crate)` so `library_query` can build the `LibraryTreeSnapshot` payload.
 pub(crate) mod library_tree;
-/// Queue-panel chrome: toolbar, empty states, column-config dialog.
+/// Queue-panel chrome: toolbar, main menu, empty states.
 mod playlist_chrome;
 /// Queue interactions: Delete removal and the track context menu.
 mod playlist_interactions;

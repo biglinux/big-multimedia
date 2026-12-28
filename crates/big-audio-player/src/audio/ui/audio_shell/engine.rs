@@ -81,15 +81,15 @@ impl AudioShell {
                     self.handle_mpris_command(MprisCommand::Stop, sender);
                 }
             }
-            // Skip a track that could not be opened, but stop once every
-            // queued track failed in a row or the queue would come back to the
-            // same one (repeat-one, a single track).
             // Every file would fail the same way, so nothing is skipped.
             PlayerEvent::EndFile(EndReason::AudioOutputFailed) => {
                 self.failed_loads = 0;
                 self.notify(&EndReason::audio_output_failed_notice());
                 self.handle_mpris_command(MprisCommand::Stop, sender);
             }
+            // Skip a track that could not be opened, but stop once every
+            // queued track failed in a row or the queue would come back to the
+            // same one (repeat-one, a single track).
             PlayerEvent::EndFile(EndReason::Error) if !self.is_stream => {
                 self.failed_loads += 1;
                 report_unplayed(self.current_file.clone(), sender);

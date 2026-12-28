@@ -405,8 +405,8 @@ mod tests {
         window.destroy();
     }
 
-    /// Guards: regression: a scan's end took the list back to the focused row
-    /// from where the person had scrolled.
+    /// Guards: regression: a scan's end leaves the list where the person
+    /// scrolled it.
     #[test]
     #[ignore = "requires an isolated GTK session"]
     fn refreshed_tree_stays_where_it_was_scrolled() {

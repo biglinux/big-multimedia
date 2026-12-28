@@ -113,7 +113,6 @@ impl AudioShell {
                     self.fetch_lyrics_for_current(sender);
                 }
             }
-            // Voice-enhancement panel is wired with the equalizer subsystem.
             AudioPlaybackBarOutput::VoiceChanged(pct) => {
                 big_media_runtime::audio_effects::handle_voice_strength_changed(
                     &self.settings,

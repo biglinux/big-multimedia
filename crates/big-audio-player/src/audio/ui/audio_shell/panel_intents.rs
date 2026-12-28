@@ -80,8 +80,7 @@ impl AudioShell {
         }
     }
 
-    /// Resolve a queue-panel intent. Pure queue mutations are handled here;
-    /// playback, undo, DB, and file ops land in follow-up commits.
+    /// Do what the queue panel asks.
     pub(super) fn handle_playlist(
         &mut self,
         out: PlaylistPanelOutput,

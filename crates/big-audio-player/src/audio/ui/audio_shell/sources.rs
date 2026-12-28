@@ -213,7 +213,7 @@ impl AudioShell {
 
     /// Resolve a radio-panel intent: station CRUD (DB) + stream playback (mpv).
     /// Explore search, favicons, and the explore cache are self-contained in the
-    /// panel. Recording is deferred to the recording subsystem.
+    /// panel.
     pub(super) fn handle_radio(&mut self, out: RadioPanelOutput, sender: &ComponentSender<Self>) {
         match out {
             RadioPanelOutput::RequestStations => self.load_radio_stations(sender),

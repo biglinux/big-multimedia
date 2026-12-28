@@ -2,10 +2,8 @@
 //!
 //! Split by axis:
 //! - `group_by`: `GroupBy` enum (single column).
-//! - `grouping`: `LibraryGrouping` triple of levels + serde + presets.
+//! - `grouping`: `LibraryGrouping` triple of levels, presets and saved text form.
 //! - `age_filter`: `AgeFilter` "since" window.
-//!
-//! All three types are re-exported here so callers keep `use crate::audio::library_grouping::*`.
 
 mod age_filter;
 mod group_by;

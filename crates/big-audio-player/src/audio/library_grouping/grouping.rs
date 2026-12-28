@@ -1,6 +1,5 @@
 //! `LibraryGrouping`: ordered triple of [`GroupBy`] levels driving the 3-level
-//! Clementine-style browser tree. Carries preset constructors + serde helpers
-//! used by the GSettings string key.
+//! Clementine-style browser tree, its presets and its saved text form.
 
 use crate::i18n::{gettext_noop, i18n};
 

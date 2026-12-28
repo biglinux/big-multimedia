@@ -88,7 +88,7 @@ pub(in crate::audio::ui) struct LibraryTreeHandle {
 impl LibraryTreeHandle {
     /// Replace the whole tree from freshly-preloaded data. Registers the
     /// children to mount on expand, then splices the root store in place (the
-    /// `ListView`/`TreeListModel`/selection are never rebuilt, which keeps RSS
+    /// view, `TreeListModel` and selection are never rebuilt, which keeps RSS
     /// from leaking). Rows the new tree still has stay open, selected and
     /// focused.
     pub(in crate::audio::ui) fn set_tree(&self, tree_snapshot: LibraryTreeSnapshot) {

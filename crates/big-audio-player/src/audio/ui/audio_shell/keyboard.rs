@@ -2,8 +2,8 @@
 //!
 //! [`crate::audio::keybindings::SHORTCUTS`] is the catalog the shortcuts
 //! dialog shows and rebinds; this module makes every entry act. The `win.*`
-//! actions live on the content, not the window, so GTK application
-//! accelerators never reached them: the controllers here dispatch the modified
+//! actions live on the content, not the window, out of reach of GTK's
+//! application accelerators, so the controllers here dispatch the modified
 //! bindings as well as the bare keys.
 
 use std::rc::Rc;

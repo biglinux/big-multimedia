@@ -33,9 +33,8 @@ const MUSIC_FOLDERS_DIALOG_HEIGHT: i32 = 560;
 const MUSIC_FOLDERS_CONTENT_WIDTH: i32 = 560;
 const MUSIC_FOLDERS_TIGHTENING_WIDTH: i32 = 420;
 
-/// A scan opens its own progress dialog. Stacked over this one, Escape closed
-/// the progress (cancelling the scan) and left this identical-looking dialog,
-/// so it read as Escape doing nothing: leave before the scan starts.
+/// Close the dialog `widget` is in before a scan opens its own progress dialog:
+/// Escape there would uncover this one, which looks the same.
 fn close_enclosing_dialog(widget: &impl IsA<gtk::Widget>) {
     if let Some(dialog) = widget
         .ancestor(adw::Dialog::static_type())

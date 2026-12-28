@@ -49,8 +49,8 @@ fn rating_line_fills_current_stars() {
     assert_eq!(rating_stars(0)[2].1, "3 of 5 stars");
 }
 
-/// Guards: regression: a rating could not be taken back, and one of a track
-/// outside the library was shown and lost.
+/// Guards: regression: the same star again takes a rating back, and a track
+/// outside the library has none.
 #[cfg(not(miri))]
 #[test]
 fn same_star_takes_the_rating_back() {

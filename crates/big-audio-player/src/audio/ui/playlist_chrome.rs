@@ -16,22 +16,16 @@ use super::pick_music_folder;
 use super::playlist_panel::{FoundMusic, PlaylistPanel, PlaylistPanelOutput};
 use big_player_ui::radio_panel::RADIO_ICON;
 
-/// Queue toolbar: a left-aligned header label (playlist name when empty,
-/// "N tracks · duration" when full) plus save-as / remove-duplicates / clear.
-/// Each button emits an intent. Saved-playlist load, smart playlists, and import/export belong to the library
-/// panel, not the queue. Returns the bar, its header label and the queue's
-/// actions (the panel refreshes the stats and the actions on every queue
-/// change).
+/// The queue's toolbar, with the main menu that holds the queue's actions.
+/// Returns the bar, its title and those actions, which the panel refreshes on
+/// every queue change.
 pub(super) fn build_toolbar(
     sender: &ComponentSender<PlaylistPanel>,
     split_view: &adw::OverlaySplitView,
 ) -> (adw::HeaderBar, gtk::Label, gio::SimpleActionGroup) {
     // An AdwHeaderBar so the queue info shares the window's title row with the
     // controls. The sidebar header owns the left window buttons; this one owns
-    // the right. Only the hamburger is exposed; every queue/settings action
-    // lives in its menu.
-    // Centered title widget: the queue name when empty, "N tracks · duration"
-    // when full (the panel refreshes it on every queue change).
+    // the right.
     let header_label = gtk::Label::builder()
         .label(i18n("Queue"))
         .ellipsize(gtk::pango::EllipsizeMode::End)

@@ -727,8 +727,8 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: regression: the limit measured a folder's percent-encoded text,
-    /// up to three times its name's length, and refused every later scan.
+    /// Guards: regression: the limit is on a folder's name, not on its
+    /// percent-encoded text, which is up to three times as long.
     #[test]
     fn encoded_watch_folder_within_limit() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let db = memory_library_db()?;
@@ -790,7 +790,7 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: regression: a scan brought back the folders removed while it ran.
+    /// Guards: regression: a folder removed while a scan runs stays removed.
     #[test]
     fn removed_folder_stays_removed() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let db = memory_library_db()?;
@@ -804,7 +804,7 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: regression: a folder the person may not read was reported as
+    /// Guards: regression: a folder the person may not read is not reported as
     /// one on a drive to connect.
     #[test]
     fn locked_folder_is_told_from_missing() -> std::result::Result<(), Box<dyn std::error::Error>> {

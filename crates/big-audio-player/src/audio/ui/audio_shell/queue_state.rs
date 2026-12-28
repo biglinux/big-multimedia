@@ -622,8 +622,7 @@ fn is_idle(loaded: &str, is_playing: bool, status: PlaybackStatus) -> bool {
 
 /// What opening `resolved` does to a queue holding `queued`: the paths to
 /// append, each once and only if the queue lacks it, and the index to play,
-/// the first opened path wherever it now sits. Opening a file twice used to
-/// queue it twice.
+/// the first opened path wherever it sits.
 fn plan_open(queued: &[&str], resolved: &[String]) -> (Vec<String>, Option<usize>) {
     let mut seen: HashSet<&str> = queued.iter().copied().collect();
     let added: Vec<String> = resolved
