@@ -538,7 +538,7 @@ dialog.track-options.peek .sync-card {
 /* ── Settings panel pages ── */
 /* Each tile shows the frame as its look would: close to mpv's equalizer. */
 .look-vivid {
-  filter: saturate(1.35) contrast(1.1);
+  filter: saturate(1.25) contrast(1.1);
 }
 .look-cinema {
   filter: saturate(0.85) contrast(1.15) brightness(0.95);

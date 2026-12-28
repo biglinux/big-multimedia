@@ -93,7 +93,7 @@ const LOOKS: [Look; 4] = [
     Look {
         name: gettext_noop("Vivid"),
         class: Some("look-vivid"),
-        levels: [0, 10, 35, 0, 0],
+        levels: [0, 10, 25, 0, 0],
     },
     Look {
         name: gettext_noop("Cinema"),
