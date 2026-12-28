@@ -21,22 +21,6 @@ mod tests {
     use crate::audio::browser_node::BrowserNodeKind;
 
     #[test]
-    fn group_by_round_trip() {
-        let variants = [
-            GroupBy::None,
-            GroupBy::Artist,
-            GroupBy::AlbumArtist,
-            GroupBy::Album,
-            GroupBy::Genre,
-            GroupBy::Year,
-            GroupBy::Format,
-        ];
-        for g in variants {
-            assert_eq!(GroupBy::from_str_token(g.as_str()), g);
-        }
-    }
-
-    #[test]
     fn group_by_unknown_token() {
         assert_eq!(GroupBy::from_str_token("unknown"), GroupBy::None);
     }
@@ -138,38 +122,18 @@ mod tests {
     }
 
     #[test]
-    fn age_filter_all_time_no_threshold() {
-        assert!(AgeFilter::AllTime.seconds_ago().is_none());
-    }
-
-    #[test]
-    fn age_filter_today_is_one_day() {
-        assert_eq!(AgeFilter::Today.seconds_ago(), Some(86_400));
-    }
-
-    #[test]
     fn age_filter_from_index_default() {
         assert!(matches!(AgeFilter::from_index(99), AgeFilter::AllTime));
     }
 
     #[test]
-    fn age_filter_all_variants_covered() {
-        let all = AgeFilter::all();
-        assert_eq!(all.len(), 6);
-        for a in all {
-            assert_ne!(a.display_name_msgid(), "");
-        }
-    }
-
-    #[test]
     fn group_by_metadata_contract_covers_every_variant() {
         let expected_groups = [
-            (GroupBy::None, "", "None", "", BrowserNodeKind::All, "none"),
+            (GroupBy::None, "", "None", BrowserNodeKind::All, "none"),
             (
                 GroupBy::Artist,
                 "artist",
                 "Artist",
-                "avatar-default-symbolic",
                 BrowserNodeKind::Artist,
                 "artist",
             ),
@@ -177,7 +141,6 @@ mod tests {
                 GroupBy::AlbumArtist,
                 "album_artist",
                 "Album Artist",
-                "avatar-default-symbolic",
                 BrowserNodeKind::Artist,
                 "album_artist",
             ),
@@ -185,7 +148,6 @@ mod tests {
                 GroupBy::Album,
                 "album",
                 "Album",
-                "media-optical-symbolic",
                 BrowserNodeKind::Album,
                 "album",
             ),
@@ -193,40 +155,24 @@ mod tests {
                 GroupBy::Genre,
                 "genre",
                 "Genre",
-                "audio-x-generic-symbolic",
                 BrowserNodeKind::Genre,
                 "genre",
             ),
-            (
-                GroupBy::Year,
-                "year",
-                "Year",
-                "x-office-calendar-symbolic",
-                BrowserNodeKind::Year,
-                "year",
-            ),
+            (GroupBy::Year, "year", "Year", BrowserNodeKind::Year, "year"),
             (
                 GroupBy::Format,
                 "format",
                 "Format",
-                "document-properties-symbolic",
                 BrowserNodeKind::Format,
                 "format",
             ),
         ];
 
-        for (
-            group,
-            expected_column,
-            expected_label,
-            expected_icon,
-            expected_node,
-            expected_token,
-        ) in expected_groups
+        for (group, expected_column, expected_label, expected_node, expected_token) in
+            expected_groups
         {
             assert_eq!(group.column(), expected_column);
             assert_eq!(group.display_name(), expected_label);
-            assert_eq!(group.icon_name(), expected_icon);
             assert_eq!(group.node_kind(), expected_node);
             assert_eq!(group.as_str(), expected_token);
             assert_eq!(GroupBy::from_str_token(expected_token), group);

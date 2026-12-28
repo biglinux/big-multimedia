@@ -60,13 +60,6 @@ impl AgeFilter {
 
     #[must_use]
     pub fn from_index(idx: u32) -> Self {
-        match idx {
-            1 => Self::Today,
-            2 => Self::ThisWeek,
-            3 => Self::ThisMonth,
-            4 => Self::ThreeMonths,
-            5 => Self::ThisYear,
-            _ => Self::AllTime,
-        }
+        Self::all().get(idx as usize).copied().unwrap_or_default()
     }
 }

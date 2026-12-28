@@ -106,11 +106,7 @@ impl LibraryGrouping {
 
     #[must_use]
     pub fn level(&self, idx: usize) -> GroupBy {
-        if idx < 3 {
-            self.levels[idx]
-        } else {
-            GroupBy::None
-        }
+        self.levels.get(idx).copied().unwrap_or_default()
     }
 
     /// Format: `"artist/album/none"`.
@@ -126,18 +122,9 @@ impl LibraryGrouping {
 
     #[must_use]
     pub fn deserialize(s: &str) -> Self {
-        let parts: Vec<&str> = s.split('/').collect();
-        let l0 = parts
-            .first()
-            .map_or(GroupBy::None, |s| GroupBy::from_str_token(s));
-        let l1 = parts
-            .get(1)
-            .map_or(GroupBy::None, |s| GroupBy::from_str_token(s));
-        let l2 = parts
-            .get(2)
-            .map_or(GroupBy::None, |s| GroupBy::from_str_token(s));
+        let mut levels = s.split('/').map(GroupBy::from_str_token);
         Self {
-            levels: [l0, l1, l2],
+            levels: std::array::from_fn(|_| levels.next().unwrap_or_default()),
         }
     }
 }
