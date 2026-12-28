@@ -45,16 +45,7 @@ impl Component for VideoShell {
         let settings = Settings::for_video();
 
         // App stylesheet, plus a scoped CSS class for black bg + rounded corners.
-        let provider = big_gtk_kit::css::provider();
-        provider.load_from_resource(&format!(
-            "{}/style.css",
-            crate::config::video::RESOURCE_PREFIX
-        ));
-        big_gtk_kit::css::add_provider_for_widget_lifetime(
-            &root,
-            &provider,
-            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
-        );
+        crate::video::ui::appearance::load_style(&root);
         root.add_css_class("big-video-player");
 
         // Shared mpv handle: created here so the controls-bar popovers can read

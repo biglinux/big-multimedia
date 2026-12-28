@@ -6,8 +6,10 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicI64;
 
 use adw::prelude::*;
-use big_media_convert::{Cancel, Cut, Error, VideoCut};
+use big_media_app::files::file_name;
+use big_media_convert::{Cancel, Error, VideoCut};
 use big_relm4_components::task::spawn_blocking_result;
+use big_video_converter::Edits;
 use relm4::{ComponentController, ComponentSender};
 
 use super::super::VideoShell;
@@ -248,15 +250,11 @@ impl VideoShell {
         let (outcome, path) = (marks.outcome()?, self.current_local_input()?);
         let shown = self.player_changes();
         let effects = self.mpv.borrow().as_ref().map_or((None, None), |mpv| {
-            shader_effects(mpv, &self.render_profile())
+            shader_effects(mpv, &self.settings.get_string(keys::RENDER_PROFILE))
         });
         Some(SaveRequest {
             path,
-            kept: marks
-                .kept()
-                .into_iter()
-                .map(|(start, stop)| Cut { start, stop })
-                .collect(),
+            kept: marks.edits().cuts,
             mode: marks.mode(),
             seconds: outcome.seconds(),
             words: outcome_words(marks.mode(), marks.parts().list().len()),
@@ -282,12 +280,10 @@ impl VideoShell {
             self.notify(&i18n("The video changed before saving; nothing was sent"));
             return;
         }
-        let ranges: Vec<(f64, f64)> = request
-            .kept
-            .iter()
-            .map(|part| (part.start, part.stop))
-            .collect();
-        self.open_in_converter(&ranges, edits_for(changes, self.source_frame()));
+        self.open_in_converter(Edits {
+            cuts: request.kept,
+            ..edits_for(changes, self.source_frame())
+        });
         self.leave_cut();
     }
 
@@ -302,11 +298,7 @@ impl VideoShell {
         }
         let cancel = Arc::<Cancel>::default();
         self.cut.saving = Some(Saving::Writing {
-            name: wanted
-                .file_name()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .into_owned(),
+            name: file_name(&wanted),
             fraction: 0.0,
             cancel: Arc::clone(&cancel),
         });
@@ -358,8 +350,7 @@ impl VideoShell {
         self.cut.request = None;
         self.cut.told = match self.cut.saving.take() {
             Some(Saving::Saved(path)) => {
-                let name = path.file_name().unwrap_or_default().to_string_lossy();
-                Some(i18n("New video ready: {name}").replace("{name}", &name))
+                Some(i18n("New video ready: {name}").replace("{name}", &file_name(&path)))
             }
             Some(Saving::Failed(message)) => Some(format!(
                 "{}: {message}",
@@ -411,10 +402,6 @@ impl VideoShell {
                 mpv.get_volume(),
             )
         })
-    }
-
-    fn render_profile(&self) -> String {
-        self.settings.get_string(keys::RENDER_PROFILE)
     }
 
     /// The live position, read from mpv rather than the last tick so a mark

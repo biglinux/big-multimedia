@@ -22,6 +22,20 @@ use crate::settings::{Settings, keys};
 /// relief off it.
 pub(in crate::video) const OSD_BUTTON: &[&str] = &["osd-btn", "flat"];
 
+/// Have the window of `root` look as the stylesheet of the program says.
+pub(in crate::video) fn load_style(root: &impl IsA<gtk::Widget>) {
+    let provider = big_gtk_kit::css::provider();
+    provider.load_from_resource(&format!(
+        "{}/style.css",
+        crate::config::video::RESOURCE_PREFIX
+    ));
+    big_gtk_kit::css::add_provider_for_widget_lifetime(
+        root,
+        &provider,
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+    );
+}
+
 /// Height in pixels of the fade beyond each bar in the video's colors.
 const GRADIENT_FADE_PX: i32 = 80;
 

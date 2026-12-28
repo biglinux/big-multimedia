@@ -298,10 +298,8 @@ impl Timeline {
         let imp = self.imp();
         imp.open.set(open);
         imp.chosen.set(chosen);
-        let mut names = Vec::new();
-        names.extend(imp.clips.take().into_iter().map(|clip| clip.name));
         let mut total = 0.0;
-        let mut kept = names.into_iter();
+        let mut kept = imp.clips.take().into_iter().map(|clip| clip.name);
         let clips = clips.into_iter().map(|span| {
             let start = total;
             total += span.seconds;

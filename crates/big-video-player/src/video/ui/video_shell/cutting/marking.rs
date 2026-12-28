@@ -124,11 +124,11 @@ impl Marking {
         action: CutAction,
         mpv: Option<&MpvBackend>,
     ) -> Option<f64> {
-        let position = mpv.map_or(0.0, MpvBackend::get_position);
+        let position = self.heading_to(mpv.map_or(0.0, MpvBackend::get_position));
         match action {
             CutAction::Escape => match self.doing {
                 Doing::Watching => self.stop_watching(mpv),
-                Doing::Adjusting(_) => self.stop_adjusting(),
+                Doing::Adjusting(_) => self.back_to_marking(),
                 Doing::Marking if self.marks.parts().pending().is_some() => {
                     self.marks.give_up();
                 }
@@ -143,15 +143,13 @@ impl Marking {
             }
             CutAction::SeekBy(seconds) => {
                 let duration = self.marks.parts().duration();
-                let from = self.seeking_to.unwrap_or(position);
-                let time = (from + seconds).clamp(0.0, duration);
+                let time = (position + seconds).clamp(0.0, duration);
                 self.seek(time, mpv);
                 self.tray.tell_time();
                 return Some(time);
             }
             CutAction::Neighbor { forward } => {
-                let from = self.seeking_to.unwrap_or(position);
-                if let Some(start) = self.marks.choose_beside(from, forward) {
+                if let Some(start) = self.marks.choose_beside(position, forward) {
                     self.seek(start, mpv);
                     self.tray.tell_time();
                     return Some(start);
@@ -262,7 +260,7 @@ impl Marking {
                 return Some(from);
             }
             CutAction::Done => {
-                self.stop_adjusting();
+                self.back_to_marking();
                 return None;
             }
             _ => return None,
@@ -309,7 +307,7 @@ impl Marking {
         })
     }
 
-    fn stop_adjusting(&mut self) {
+    fn back_to_marking(&mut self) {
         self.doing = Doing::Marking;
         self.play_until = None;
         if self.tray.has_focus() {
@@ -318,11 +316,8 @@ impl Marking {
     }
 
     fn stop_watching(&mut self, mpv: Option<&MpvBackend>) {
-        self.doing = Doing::Marking;
         self.pause(mpv);
-        if self.tray.has_focus() {
-            self.tray.focus_step();
-        }
+        self.back_to_marking();
     }
 
     pub(in crate::video::ui) fn pause(&mut self, mpv: Option<&MpvBackend>) {
@@ -421,5 +416,22 @@ impl Marking {
         } else {
             self.play_until = None;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn part_begins_where_playback_heads() {
+        gtk::init().expect("GTK");
+        let act: Rc<dyn Fn(CutAction)> = Rc::new(|_| {});
+        let mut marking = Marking::new(&act);
+        marking.marks.set_duration(60.0);
+        marking.seeking_to = Some(20.0);
+        assert_eq!(marking.change(CutAction::Begin, None), Some(20.0));
+        assert_eq!(marking.marks.parts().pending(), Some(20.0));
     }
 }

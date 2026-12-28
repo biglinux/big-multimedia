@@ -6,6 +6,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_gtk_kit::focus::holds_focus;
 use big_gtk_kit::tooltip;
 use big_media_components::key_answer::KeyAnswer;
 use big_media_components::playback::set_play_pause;
@@ -316,10 +317,7 @@ impl Tray {
         let mut held = None;
         if let (Doing::Adjusting(edge), Some(part), Some(number)) = (doing, chosen, number) {
             held = Some((part.id, edge));
-            let time = match edge {
-                Edge::Start => part.start,
-                Edge::End => part.end,
-            };
+            let time = edge.of(&part);
             self.adjusting.show(number, edge, time);
             self.closer.show_view(CloserView {
                 id: part.id,
@@ -396,18 +394,12 @@ impl Tray {
     /// Leave the video some room in a window `height` pixels tall: the strip
     /// goes while an edge is seen closely, unless it has the keyboard.
     pub(in crate::video::ui) fn fit(&self, doing: Doing, height: i32) {
-        let is_used = self
-            .reel
-            .state_flags()
-            .contains(gtk::StateFlags::FOCUS_WITHIN);
         let is_short = height < SHORT_WINDOW && matches!(doing, Doing::Adjusting(_));
-        self.strip.set_visible(!is_short || is_used);
+        self.strip.set_visible(!is_short || holds_focus(&self.reel));
     }
 
     pub(in crate::video::ui) fn has_focus(&self) -> bool {
-        self.root
-            .state_flags()
-            .contains(gtk::StateFlags::FOCUS_WITHIN)
+        holds_focus(&self.root)
     }
 }
 
@@ -639,6 +631,18 @@ fn icon(
     button
 }
 
+/// What a button says, and the word of it.
+pub(in crate::video::ui) fn face(icon: &gtk::Image, name: &str) -> (gtk::Box, gtk::Label) {
+    let word = gtk::Label::new(Some(name));
+    let face = gtk::Box::builder()
+        .spacing(6)
+        .halign(gtk::Align::Center)
+        .build();
+    face.append(icon);
+    face.append(&word);
+    (face, word)
+}
+
 /// A button with an icon and a name, which goes away with the other names.
 fn named(
     icon: &str,
@@ -647,17 +651,11 @@ fn named(
     act: &Act,
     action: impl Fn() -> CutAction + 'static,
 ) -> gtk::Button {
-    let content = gtk::Box::builder()
-        .spacing(6)
-        .halign(gtk::Align::Center)
-        .build();
     let image = gtk::Image::from_icon_name(icon);
     keep_left_to_right(&image);
-    content.append(&image);
-    let label = gtk::Label::new(Some(name));
-    content.append(&label);
-    names.0.push(label);
-    let button = gtk::Button::builder().child(&content).build();
+    let (face, word) = face(&image, name);
+    names.0.push(word);
+    let button = gtk::Button::builder().child(&face).build();
     tooltip::name_control(&button, name);
     connect(&button, act, action);
     button

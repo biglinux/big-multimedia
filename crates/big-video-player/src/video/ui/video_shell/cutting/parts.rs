@@ -28,6 +28,16 @@ pub enum Edge {
     End,
 }
 
+impl Edge {
+    /// Where this end of `part` is, in seconds.
+    pub(super) fn of(self, part: &Cut) -> f64 {
+        match self {
+            Self::Start => part.start,
+            Self::End => part.end,
+        }
+    }
+}
+
 /// The marked parts of the open video and the selected one.
 #[derive(Clone, Debug, Default)]
 pub(in super::super) struct Parts {
