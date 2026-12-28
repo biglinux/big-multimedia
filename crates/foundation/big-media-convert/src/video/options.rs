@@ -430,6 +430,16 @@ impl FfmpegOptions {
         })
     }
 
+    /// Whether some may leave out what no check of the new file finds, such as
+    /// a filter that ends the picture before the sound.
+    pub(super) fn may_leave_out(&self) -> bool {
+        self.0.iter().any(|given| match &*given.name {
+            "-frames" | "-map_chapters" | "-shortest" => true,
+            "-filter" => !keeps_all(&given.value),
+            _ => false,
+        })
+    }
+
     /// Whether the tags of the source are not simply taken over.
     pub(super) fn replace_tags(&self) -> bool {
         self.0.iter().any(|given| given.name == "-map_metadata")
@@ -831,7 +841,7 @@ const REACHING_FILTERS: [&str; 36] = [
     "zmq",
 ];
 /// Filters in which a value without a name can be that of a file.
-const UNNAMED_FILES: [&str; 10] = [
+const UNNAMED_FILES: [&str; 11] = [
     "ametadata",
     "curves",
     "deshake",
@@ -841,6 +851,7 @@ const UNNAMED_FILES: [&str; 10] = [
     "metadata",
     "psnr",
     "ssim",
+    "ssim360",
     "xpsnr",
 ];
 /// Options of filters that name a file without saying so.
@@ -877,18 +888,57 @@ const FILE_PARAMETERS: [&str; 17] = [
     "zonefile",
 ];
 
-/// Whether `filter`, one of a graph, may reach out. In doubt it does: that
-/// costs a question.
-fn filter_reaches(filter: &str) -> bool {
+/// Filters that show all of the picture and play all of the sound.
+const WHOLE_FILTERS: [&str; 22] = [
+    "acompressor",
+    "aformat",
+    "alimiter",
+    "aresample",
+    "bass",
+    "bwdif",
+    "dynaudnorm",
+    "eq",
+    "equalizer",
+    "format",
+    "hflip",
+    "hqdn3d",
+    "loudnorm",
+    "scale",
+    "setdar",
+    "setsar",
+    "transpose",
+    "treble",
+    "unsharp",
+    "vflip",
+    "volume",
+    "yadif",
+];
+
+/// Whether nothing of the source is lost in `filters`. In doubt it is: that
+/// keeps the original.
+fn keeps_all(filters: &str) -> bool {
+    let is_whole = |filter: &str| WHOLE_FILTERS.contains(&&*name_and_options(filter).0);
+    split(filters, ',').into_iter().all(is_whole)
+}
+
+/// The name of `filter`, one of a graph, and what follows it.
+fn name_and_options(filter: &str) -> (String, &str) {
     let bare = without_labels(filter);
     let (name, options) = match split(bare, '=').as_slice() {
-        [] => return true,
-        [name] => (*name, ""),
+        [] | [_] => (bare, ""),
         [name, ..] => (*name, &bare[name.len() + 1..]),
     };
     let name = name.replace('\'', "");
     // `scale@one` is a filter with a name of its own.
     let name = name.trim().split('@').next().unwrap_or_default();
+    (name.to_owned(), options)
+}
+
+/// Whether `filter`, one of a graph, may reach out. In doubt it does: that
+/// costs a question.
+fn filter_reaches(filter: &str) -> bool {
+    let (name, options) = name_and_options(filter);
+    let name = &*name;
     let is_name = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'_';
     if name.is_empty() || !name.bytes().all(is_name) || REACHING_FILTERS.contains(&name) {
         return true;
@@ -981,6 +1031,20 @@ mod tests {
 
     fn parsed(text: &str) -> FfmpegOptions {
         FfmpegOptions::parse(text).unwrap_or_else(|error| panic!("{text}: {error}"))
+    }
+
+    #[test]
+    fn options_that_may_lose_something_are_known() {
+        for (text, may) in [
+            ("-crf 20 -vf 'scale=640:-2, hflip' -af volume=0.5", false),
+            ("-vf hflip,trim=end=1", true),
+            ("-af atrim=end=1", true),
+            ("-shortest", true),
+            ("-frames:v 5", true),
+            ("-map_chapters -1", true),
+        ] {
+            assert_eq!(parsed(text).may_leave_out(), may, "{text}");
+        }
     }
 
     #[test]
@@ -1128,6 +1192,7 @@ mod tests {
             "-vf vmafmotion=stats_file=s.log",
             "-vf drawtext=fontfile=../../f.ttf:text=a",
             "-vf drawtext=f.ttf",
+            "-vf ssim360=s.log",
             "-vf libplacebo=custom_shader_path=s.glsl",
             "-vf curves=plot=c.plt",
             "-vf hue=h=/etc/x",

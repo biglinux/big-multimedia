@@ -10,8 +10,8 @@ use big_media_widgets::input::spin_button::{BigSpinRow, BigSpinRowSpec, read_typ
 use big_relm4_components::input::spin_row;
 use gtk::glib;
 
-use crate::text::{decimal_text, ptext};
-use crate::time::{parse_playback_time, playback_time_hundredths};
+use crate::text::{decimal_text, precise_time};
+use crate::time::parse_playback_time;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct PreferenceSwitchRowSpec {
@@ -244,8 +244,7 @@ pub fn playback_time_row(title: impl Into<String>, value: f64, duration: f64) ->
     row.spin()
         .connect_input(|spin| Some(parse_playback_time(&spin.text()).ok_or(())));
     row.spin().connect_output(|spin| {
-        let text =
-            playback_time_hundredths(spin.value()).replace('.', &ptext("decimal separator", "."));
+        let text = precise_time(spin.value());
         if spin.text() != text {
             spin.set_text(&text);
         }

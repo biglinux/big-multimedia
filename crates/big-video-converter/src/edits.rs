@@ -85,6 +85,8 @@ impl fmt::Debug for EditRequest {
 pub struct StartRequest {
     /// The one changed last comes first.
     pub kept: Vec<KeptEdit>,
+    /// The list is on screen, to go back to.
+    pub is_from_list: bool,
     /// Takes what the person chose, and has the editor change it.
     pub begin: Box<dyn Fn(Begun)>,
     /// Takes the [`KeptEdit::id`] of one the person deleted.
@@ -139,6 +141,12 @@ impl Edited {
             && self.music == other.music
     }
 }
+
+/// What the names of files cannot have here or on a pen drive.
+const KEPT_FROM_NAMES: &str = "/\\:*?\"<>|";
+
+/// Bytes of the opening words that name a video.
+const MOST_OF_TITLE: usize = 80;
 
 /// The name of the file at `path`, with which a video begins, and how many
 /// `more` there are.
@@ -234,6 +242,27 @@ impl Edits {
     /// Turn the picture a quarter more on screen, to the right or to the left.
     pub fn turn_by_quarter(&mut self, is_right: bool) {
         (self.turn, _) = quarter((self.turn, self.is_mirrored), is_right);
+    }
+
+    /// The first words over the picture, as a file can be called.
+    pub(crate) fn opening_title(&self) -> Option<String> {
+        let first = |one: &&Title, other: &&Title| one.shown.start.total_cmp(&other.shown.start);
+        let title = self.titles.iter().min_by(first)?;
+        let words = title.text.split(|one: char| {
+            one.is_whitespace() || one.is_control() || KEPT_FROM_NAMES.contains(one)
+        });
+        let mut name = String::new();
+        for word in words.filter(|word| !word.is_empty()) {
+            if name.len() + word.len() > MOST_OF_TITLE {
+                break;
+            }
+            if !name.is_empty() {
+                name.push(' ');
+            }
+            name.push_str(word);
+        }
+        let name = name.trim_start_matches(['.', ' ']);
+        (!name.is_empty()).then(|| name.to_owned())
     }
 
     /// Whether anything but the parts to keep changed.
@@ -344,6 +373,38 @@ mod tests {
 
     use super::*;
     use crate::choices::Choices;
+    use crate::title::TitleSize;
+
+    #[test]
+    fn the_first_words_can_name_a_file() {
+        let title = |text: &str, start| Title {
+            text: text.to_owned(),
+            shown: Cut {
+                start,
+                stop: start + 1.0,
+            },
+            center: (0.5, 0.5),
+            size: TitleSize::Medium,
+            family: String::new(),
+            color: [255; 3],
+            has_band: false,
+        };
+        let long = "ação ".repeat(40);
+        for (text, name) in [
+            ("Nossas\nférias 24/12", Some("Nossas férias 24 12")),
+            ("..", None),
+            ("  ", None),
+            ("../.Praia: 2024?", Some("Praia 2024")),
+            (&long, Some(&long[..76])),
+        ] {
+            let edits = Edits {
+                titles: vec![title("The End", 9.0), title(text, 1.0)],
+                ..Edits::NONE
+            };
+            assert_eq!(edits.opening_title().as_deref(), name, "{text:?}");
+        }
+        assert_eq!(Edits::NONE.opening_title(), None);
+    }
 
     /// What one clip has in the place of the converter's own leaves it to the
     /// other, and the volume of the whole video stays with the whole.

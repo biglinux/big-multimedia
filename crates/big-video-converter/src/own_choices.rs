@@ -58,6 +58,8 @@ impl OwnChoices {
         }
         let mut own = choices.clone();
         if let Some(preset) = &self.preset {
+            // Taken as chosen by hand, for what this one does not say.
+            own.preset = None;
             own.use_preset(Rc::clone(preset), &[]);
             if own.encoder == Encoder::Automatic {
                 own.encoder = choices.encoder.clone();
@@ -107,8 +109,9 @@ impl OwnChoices {
         if let Some((turn, is_mirrored)) = self.turn {
             (video.clip.turn, video.clip.is_mirrored) = (turn, is_mirrored);
         }
-        if self.is_trimmed {
-            video.clip.crop = video.clip.crop.or(inside);
+        if self.is_trimmed && video.clip.crop.is_none() {
+            video.clip.crop = inside;
+            video.clip.is_borderless = true;
         }
     }
 

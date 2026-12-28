@@ -229,8 +229,27 @@ pub fn scroll_moves(parent: &gtk::Box, scale: &gtk::Scale, step: f64) {
     parent.add_controller(scroll);
 }
 
-/// `speed_button` opens the popover, or cycles [`SPEED_PRESETS`] while it is
-/// open, so a click never changes the speed out of sight. Updates
+/// The first click on `button` only keeps `popover` open, which the pointer may
+/// have opened on its way there; the next ones, `advance`.
+fn open_then(button: &gtk::Button, popover: &gtk::Popover, advance: impl Fn() + 'static) {
+    let was_clicked = std::rc::Rc::new(std::cell::Cell::new(false));
+    popover.connect_map({
+        let was_clicked = was_clicked.clone();
+        move |_| was_clicked.set(false)
+    });
+    let popover = popover.clone();
+    button.connect_clicked(move |_| {
+        if !popover.is_visible() {
+            popover.popup();
+        }
+        if was_clicked.replace(true) {
+            advance();
+        }
+    });
+}
+
+/// `speed_button` opens the popover and, clicked again while it is open, cycles
+/// [`SPEED_PRESETS`], so a click never changes the speed out of sight. Updates
 /// `speed_label` ("1,5×") and invokes `on_speed_changed`, also for a value
 /// set on the returned scale.
 pub fn build_speed_popover(
@@ -265,20 +284,14 @@ pub fn build_speed_popover(
 
     // `set_value` fires the scale's `value_changed` handler, which updates the
     // label and the mpv speed.
-    {
-        let speed_popover = popover.clone();
-        let speed_scale = scale.clone();
-        speed_button.connect_clicked(move |_| {
-            if speed_popover.is_visible() {
-                let current_speed = speed_scale.value();
-                if let Some(next_speed) = next_speed_preset(current_speed) {
-                    speed_scale.set_value(next_speed);
-                }
-            } else {
-                speed_popover.popup();
+    open_then(speed_button, &popover, {
+        let scale = scale.clone();
+        move || {
+            if let Some(next) = next_speed_preset(scale.value()) {
+                scale.set_value(next);
             }
-        });
-    }
+        }
+    });
 
     (popover, scale)
 }
@@ -380,21 +393,14 @@ pub fn build_voice_popover(
     row.append(&gtk::Separator::new(gtk::Orientation::Vertical));
     row.append(settings);
 
-    // Click: cycle presets if visible, else show popover.
-    {
-        let voice_popover = popover.clone();
-        let voice_scale = scale.clone();
-        voice_button.connect_clicked(move |_| {
-            if voice_popover.is_visible() {
-                let current_voice_strength = voice_scale.value();
-                if let Some(next_voice_strength) = next_voice_preset(current_voice_strength) {
-                    voice_scale.set_value(next_voice_strength);
-                }
-            } else {
-                voice_popover.popup();
+    open_then(voice_button, &popover, {
+        let scale = scale.clone();
+        move || {
+            if let Some(next) = next_voice_preset(scale.value()) {
+                scale.set_value(next);
             }
-        });
-    }
+        }
+    });
 
     (popover, scale)
 }
@@ -654,6 +660,24 @@ mod tests {
         update_scale_trough(&stale, "volume-scale", &volume_trough_color(140.0, 150.0));
         assert_ne!(expected.to_str(), stale.to_str());
         assert_eq!(trough.to_str(), expected.to_str());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn first_click_changes_no_speed() {
+        gtk::init().expect("isolated GTK session");
+        let place = gtk::Box::default();
+        let button = gtk::Button::new();
+        place.append(&button);
+        let window = gtk::Window::builder().child(&place).build();
+        window.present();
+        let (popover, scale) = build_speed_popover(&place, &button, &gtk::Label::default(), |_| {});
+        // The pointer opens it on its way to the button.
+        popover.popup();
+        for speed in [1.0, 1.25, 1.5] {
+            button.emit_clicked();
+            assert_eq!(scale.value(), speed);
+        }
     }
 
     #[test]

@@ -180,6 +180,12 @@ pub fn list(folder: &Path) -> Found {
     found
 }
 
+/// The ids of those that come with the program.
+#[cfg(test)]
+pub(crate) fn bundled() -> impl Iterator<Item = &'static str> {
+    BUNDLED.iter().map(|(id, _)| *id)
+}
+
 /// The preset `id`, or why there is none.
 pub fn find(folder: &Path, id: &str) -> Result<Listed, String> {
     let file = folder.join(format!("{id}.toml"));

@@ -9,6 +9,8 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use big_media_widgets::time::playback_time_hundredths;
+
 type Translator = Rc<dyn Fn(&str) -> String>;
 
 thread_local! {
@@ -74,6 +76,12 @@ pub fn short_decimal_text(value: f64, most: usize) -> String {
         .split_once('.')
         .map_or(0, |(_, decimals)| decimals.trim_end_matches('0').len());
     decimal_text(value, places)
+}
+
+/// A place in a file to hundredths of a second, "1:02,50".
+#[must_use]
+pub fn precise_time(seconds: f64) -> String {
+    playback_time_hundredths(seconds).replace('.', &ptext("decimal separator", "."))
 }
 
 /// `msgid` within `context`, as gettext's `pgettext` looks it up: the catalog

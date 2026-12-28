@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use adw::prelude::*;
-use big_converter_ui::tell;
+use big_converter_ui::{not_added, tell};
 use big_media_convert::{Error, Fill};
 use big_media_widgets::time::playback_time;
 use big_video_converter::{Edits, Shape, title};
@@ -750,8 +750,7 @@ impl Editor {
         if !refused.is_empty() {
             let told = refused.iter().take(MOST_NAMED);
             let told: Vec<_> = told.map(|(name, why)| format!("{name}\n{why}")).collect();
-            let heading = i18n("Some Files Could Not Be Added");
-            tell(&self.root, &heading, &told.join("\n\n"));
+            tell(&self.root, &not_added(refused.len()), &told.join("\n\n"));
         }
     }
 }

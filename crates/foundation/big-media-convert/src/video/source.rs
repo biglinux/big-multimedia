@@ -454,8 +454,15 @@ impl VideoSource {
         let mut source = Self {
             path: path.to_owned(),
             identity,
-            picture: picture
-                .ok_or_else(|| Error::new(i18n("This file has no picture to convert.")))?,
+            picture: picture.ok_or_else(|| {
+                Error::new(
+                    if streams().any(|stream| text(stream, "codec_type") == "audio") {
+                        i18n("This file is only sound. Big Audio Converter converts it.")
+                    } else {
+                        i18n("This file has no picture to convert.")
+                    },
+                )
+            })?,
             has_other_tracks: streams().filter(is_picture).count() > 1,
             covers: Vec::new(),
             subtitles: Vec::new(),

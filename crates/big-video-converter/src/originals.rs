@@ -110,6 +110,15 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
         let told = i18n("The new one has only {length} of it");
         return Some(told.replace("{length}", &duration_hms(seconds)));
     }
+    let edits = state.edits.as_ref();
+    if edits.is_some_and(|edits| edits.crop.is_some()) {
+        return Some(i18n("The new one has only a part of the picture"));
+    }
+    if edits.is_some_and(|edits| edits.sound_delay != 0.0) {
+        return Some(i18n(
+            "The new one has its sound moved, without one of its ends",
+        ));
+    }
     if state.music.is_some() {
         return Some(i18n("The new one has a song over the sound"));
     }

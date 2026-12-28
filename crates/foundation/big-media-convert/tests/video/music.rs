@@ -90,6 +90,23 @@ fn a_song_repeats_and_fades_at_the_end() {
     );
 }
 
+/// The sound of the film has 48000 samples a second.
+#[test]
+fn a_song_has_the_rate_a_person_asks_for() {
+    let folder = tempfile::tempdir().unwrap();
+    let short = tone(folder.path(), "short.wav", SONG, 1.5);
+    let mut job = spoken(folder.path(), 4.0);
+    job.entries[0].music = Some(song(&short));
+    job.entries[0].output.options = FfmpegOptions::parse("-ar 32000").unwrap();
+    let made = output(&job);
+    assert_eq!(tracks(&probe(&made), "audio")[0]["sample_rate"], "32000");
+    let (music, voice) = (heard_at(&made, SONG), heard_at(&made, VOICE));
+    assert!(
+        music[5] > 1000.0 && voice[25] > 1000.0,
+        "{music:?} {voice:?}"
+    );
+}
+
 #[test]
 fn a_song_makes_room_for_who_speaks() {
     let folder = tempfile::tempdir().unwrap();

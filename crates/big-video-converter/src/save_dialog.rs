@@ -11,6 +11,7 @@ use big_gtk_kit::dialog::{Dialog, WeakDialog};
 use big_gtk_kit::hover_card::CardEvent;
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::abbreviate_home;
+use big_media_components::player_chrome::percent_text;
 use big_media_convert::{ConvertedVideo, Error, Fill};
 use big_media_data::i18n::i18n;
 use big_media_engines::url::path_text;
@@ -574,8 +575,8 @@ impl Writing {
         let title = i18n("Saving “{name}”").replace("{name}", &state.name_or_own());
         self.title.set_label(&title);
         self.progress.set_fraction(work.fraction);
-        let percent = (work.fraction * 100.0) as u32;
-        self.percent.set_label(&format!("{percent}%"));
+        let percent = (work.fraction * 100.0).floor();
+        self.percent.set_label(&percent_text(percent));
         self.left.set_label(&match work.left {
             _ if work.is_cancelling => i18n("Cancelling…"),
             _ if work.fraction >= 1.0 => i18n("Checking the new video"),

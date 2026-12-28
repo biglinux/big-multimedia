@@ -1483,6 +1483,51 @@ fn a_source_that_others_need_stays() {
 }
 
 #[test]
+fn a_source_with_something_left_out_stays() {
+    let folder = tempfile::tempdir().unwrap();
+    let crop = |entry: &mut VideoEntry| {
+        entry.clip.crop = Some(Crop {
+            left: 0,
+            top: 40,
+            width: 320,
+            height: 160,
+        });
+    };
+    type Change<'a> = &'a dyn Fn(&mut VideoEntry);
+    let changes: [(&str, bool, Change<'_>); 5] = [
+        ("whole", false, &|_| {}),
+        ("cropped", true, &crop),
+        ("borderless", false, &|entry| {
+            crop(entry);
+            entry.clip.is_borderless = true;
+        }),
+        ("delayed", true, &|entry| entry.clip.sound_delay = 0.2),
+        ("filtered", true, &|entry| {
+            entry.output.options = FfmpegOptions::parse("-vf trim=end=0.5").unwrap();
+        }),
+    ];
+    for (name, is_kept, change) in changes {
+        let path = quarters(
+            folder.path(),
+            &format!("{name}.mkv"),
+            (320, 240),
+            1.0,
+            &H264,
+        );
+        let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+        let mut job = job(&path, VideoFormat::Mp4, h264);
+        job.originals = Originals::Delete;
+        change(&mut job.entries[0]);
+        let original = converted(&job).original.unwrap();
+        assert_eq!(
+            (original.is_kept, path.exists()),
+            (is_kept, is_kept),
+            "{name}"
+        );
+    }
+}
+
+#[test]
 fn a_source_waits_for_all_made_from_it() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "talk.mkv", (320, 240), 2.0, &H264);

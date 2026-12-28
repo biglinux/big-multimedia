@@ -247,7 +247,6 @@ crates/ui/media/big-converter-ui/src/shortcuts.rs
 crates/ui/media/big-media-components/src/audio/voice_detection.rs
 crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 crates/ui/media/big-media-components/src/player_chrome.rs
-crates/ui/media/big-media-components/src/preference_rows.rs
 crates/ui/media/big-media-components/src/text.rs
 crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs

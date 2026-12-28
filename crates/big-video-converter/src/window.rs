@@ -89,6 +89,8 @@ pub enum Input {
     Begin(Begun),
     /// The person deleted the kept edit with this id.
     Forget(u64),
+    /// The videos here that were changed before become that again.
+    ChangeAgain,
     /// The editor is gone.
     EditorClosed,
     /// Save the video in the editor from there.
@@ -427,6 +429,12 @@ impl Component for Window {
                     entry.update(|state| state.kept = None);
                 }
             }
+            Input::ChangeAgain => {
+                for (entry, edit) in self.queue.changed_before(self.kept.list()) {
+                    Queue::change_again(&entry, edit, &self.choices);
+                }
+                self.queue_changed();
+            }
             Input::EditorClosed => self.editor_closed(),
             Input::Edited(id, changed) => {
                 let is_open = |entry: &QueueEntry| {
@@ -749,9 +757,31 @@ impl Window {
             let folder = folder.file_name().unwrap_or(folder.as_os_str());
             i18n("There are no videos in “{folder}”").replace("{folder}", &folder.to_string_lossy())
         } else {
-            return;
+            return self.offer_changes();
         };
         self.say(Kind::Warn, &warning, None, &[]);
+    }
+
+    /// Say which videos were changed before and are here without that.
+    fn offer_changes(&self) {
+        let before = self.queue.changed_before(self.kept.list());
+        let title = match &before[..] {
+            [] => return,
+            [(entry, _)] => {
+                i18n("You changed “{name}” before").replace("{name}", &entry.state().title())
+            }
+            several => ni18n(
+                "You changed {count} of these videos before",
+                "You changed {count} of these videos before",
+                several.len() as u64,
+            )
+            .replace("{count}", &several.len().to_string()),
+        };
+        let text = i18n("They are here as they are in the files.");
+        let again = gtk::Button::with_label(&i18n("Use My Changes"));
+        let input = self.input.clone();
+        again.connect_clicked(move |_| input.emit(Input::ChangeAgain));
+        self.say(Kind::Accent, &title, Some(&text), &[again]);
     }
 
     /// Go on with what an earlier conversion left, once the person says so.
@@ -961,6 +991,7 @@ impl Window {
         let [begun, forgotten, closed] = std::array::from_fn(|_| self.input.clone());
         let request = StartRequest {
             kept: self.kept.list(),
+            is_from_list: self.root.is_visible(),
             begin: Box::new(move |begin| _ = begun.send(Input::Begin(begin))),
             forget: Box::new(move |id| _ = forgotten.send(Input::Forget(id))),
             closed: Box::new(move || _ = closed.send(Input::EditorClosed)),
@@ -1577,7 +1608,11 @@ impl Window {
         let folder = self.choices.folder.as_deref();
         let told = done.told(folder.map(|folder| self.place_told(folder)));
         let failed = done.failed.len();
-        let kind = if failed > 0 { Kind::Warn } else { Kind::Good };
+        let kind = match (failed, done.cancelled) {
+            (0, 0) => Kind::Good,
+            (0, _) => Kind::Accent,
+            _ => Kind::Warn,
+        };
         let mut buttons = Vec::new();
         if failed > 0 {
             let again = gtk::Button::with_label(&i18n("Try Again"));
@@ -1590,7 +1625,7 @@ impl Window {
         }
         if let Some(file) = done.files.first().cloned() {
             let show = gtk::Button::with_label(&i18n("Open Folder"));
-            if failed == 0 {
+            if failed == 0 && done.cancelled == 0 {
                 show.add_css_class("suggested-action");
             }
             show.connect_clicked(move |_| reveal_in_file_manager(&file));
@@ -2967,6 +3002,46 @@ mod tests {
         assert_eq!(left(), [long, other]);
         Unfinished::open().forget();
         wait(&window, "saving", |_| left().is_empty());
+    }
+
+    /// A video changed another day and added again is offered as it was.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn changes_of_another_day_are_offered() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [changed, plain] = ["changed.avi", "plain.avi"].map(|name| folder.path().join(name));
+        for path in [&changed, &plain] {
+            video(path, "mpeg4", 1);
+        }
+        let window = open_window();
+        let mut edits = Edits::NONE;
+        edits.turn_by_quarter(true);
+        window.emit(Input::OpenEdited(changed.clone(), Box::new(edits.clone())));
+        wait(&window, "inspection", |window| {
+            window.queue.len() == 1 && !window.queue.is_pending()
+        });
+        let entry = window.model().queue.iter().next().expect("a video");
+        window.emit(Input::Edited(entry.id(), Box::new(entry.state().changes())));
+        wait(&window, "keeping", |_| entry.state().kept.is_some());
+        let kept = entry.state().kept;
+        window.emit(Input::Entry(EntryAct::Remove, entry.id()));
+        wait(&window, "removal", |window| window.queue.is_empty());
+
+        open(&window, &[&plain], 1);
+        assert!(!window.model().parts.notices.is_visible());
+        open(&window, &[&changed], 2);
+        assert!(window.model().parts.notices.is_visible());
+        let entry = window.model().queue.iter().last().expect("a video");
+        assert_eq!(entry.state().edits, None);
+        window.emit(Input::ChangeAgain);
+        wait(&window, "changes", |_| entry.state().edits.is_some());
+        assert_eq!(entry.state().edits, Some(edits));
+        assert_eq!(entry.state().kept, kept);
+        assert!(!window.model().parts.notices.is_visible());
+
+        window.emit(Input::Forget(kept.expect("a name")));
+        Unfinished::open().forget();
+        wait(&window, "saving", |_| entry.state().kept.is_none());
     }
 
     #[test]

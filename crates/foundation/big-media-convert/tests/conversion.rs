@@ -945,6 +945,35 @@ fn a_source_with_lost_chapters_is_kept() {
 
 /// The length is right: only what FFmpeg says tells that sound is missing.
 #[test]
+fn a_source_with_lost_tags_or_artwork_is_kept() {
+    let folder = tempfile::tempdir().unwrap();
+    let plain = folder.path().join("plain.flac");
+    sweep(&plain, 1.0);
+    let inputs = ["-i", plain.to_str().unwrap()];
+    let red = ["-f", "lavfi", "-i", "color=red:s=32x32:d=1:r=1"];
+    let marks = ["-c:v", "png", "-disposition:v", "attached_pic"];
+    let artwork = [&red[..], &marks].concat();
+    let tags = ["-metadata", "lyrics=La"];
+    for (number, (more, format, is_kept)) in [
+        (&artwork[..], Format::Mp3, false),
+        (&artwork, Format::Opus, true),
+        (&tags, Format::Mp3, false),
+        (&tags, Format::Wav, true),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let source = folder.path().join(format!("song-{number}.flac"));
+        ffmpeg(&[&inputs[..], more].concat(), &source);
+        let mut job = job(format, vec![entry(&source, &[])]);
+        job.originals = Originals::Delete;
+        let outcome = outcomes(&job).remove(0);
+        assert_eq!(original(&outcome), is_kept, "{format:?} {more:?}");
+        assert_eq!(source.exists(), is_kept);
+    }
+}
+
+#[test]
 fn a_source_with_damaged_sound_is_kept() {
     let folder = tempfile::tempdir().unwrap();
     for (name, format) in [

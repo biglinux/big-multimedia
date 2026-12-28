@@ -318,11 +318,14 @@ impl Changed<'_> {
         });
         let pieces = pieces.collect::<Result<Vec<_>>>()?;
         let mut encoding = sound.alone(track.channels);
-        encoding.rate = Some(track.sample_rate);
-        encoding
-            .arguments
-            .extend(["-ar".to_owned(), track.sample_rate.to_string()]);
-        encoding.arguments.extend(self.options.sound(0, 0));
+        let options = self.options.sound(0, 0);
+        if !options.iter().any(|option| option.starts_with("-ar:")) {
+            encoding.rate = Some(track.sample_rate);
+            encoding
+                .arguments
+                .extend(["-ar".to_owned(), track.sample_rate.to_string()]);
+        }
+        encoding.arguments.extend(options);
         let path = folder.join(format!("sound-0.{}", encoding.extension));
         let mut whole = Own::default();
         if !is_only_added {

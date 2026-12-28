@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_media_components::player_chrome::volume_readout;
+use big_media_components::player_chrome::{percent_text, volume_readout};
 use big_media_components::preference_rows::use_language_decimals;
 use big_media_convert::{AudioTrack, Noise};
 use big_media_runtime::audio_effects::{
@@ -215,7 +215,7 @@ fn part_row(title: String, level: f64) -> LevelRow {
         range: (5.0, 100.0, 5.0),
         normal: 100.0,
         initial: level * 100.0,
-        value_text: |percent| format!("{percent:.0}%"),
+        value_text: percent_text,
     })
 }
 

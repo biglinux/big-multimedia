@@ -24,7 +24,7 @@ use relm4::{Component, ComponentParts, ComponentSender};
 use big_media_components::playback::audio_transport::time_label_chars;
 use big_media_components::seek_bar;
 
-use crate::i18n::i18n;
+use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata};
 use crate::player::thumbnail::{ThumbnailGenerator, ThumbnailResult};
 use crate::settings::Settings;

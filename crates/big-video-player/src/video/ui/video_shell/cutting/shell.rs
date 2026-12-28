@@ -121,8 +121,11 @@ impl VideoShell {
     }
 
     fn enter_cut(&mut self, sender: &ComponentSender<Self>) {
-        let Some(path) = self.current_local_input() else {
+        if self.current_local_input().is_none() {
             self.notify(&i18n("Open a video file on this computer to cut it"));
+            return;
+        }
+        let Some(path) = self.playing_video() else {
             return;
         };
         let duration = self.duration();

@@ -1,6 +1,7 @@
 //! Open videos in the converter's window, and the playing file with the parts
 //! to keep. The player converts nothing itself.
 
+use big_media_components::media::files::is_audio_file;
 use big_media_convert::Cut;
 use big_video_converter::Edits;
 
@@ -48,7 +49,7 @@ impl VideoShell {
             big_video_converter::start(&app, editor::EDITOR);
             return;
         }
-        let Some(path) = self.playing_file() else {
+        let Some(path) = self.playing_video() else {
             return;
         };
         let position = self.mpv.borrow().as_ref().map_or(0.0, |mpv| {
@@ -81,7 +82,7 @@ impl VideoShell {
 
     /// Add the playing file to the converter's list as it is.
     pub(in crate::video::ui::video_shell) fn convert_playing(&self) {
-        if let (Some(path), Some(app)) = (self.playing_file(), application()) {
+        if let (Some(path), Some(app)) = (self.playing_video(), application()) {
             big_video_converter::open(&app, editor::EDITOR, &[gio::File::for_path(path)]);
         }
     }
@@ -97,6 +98,20 @@ impl VideoShell {
             });
         }
         path
+    }
+
+    /// [`Self::playing_file`], unless it is only sound.
+    pub(in crate::video::ui::video_shell) fn playing_video(&self) -> Option<std::path::PathBuf> {
+        let is_sound =
+            |path: &std::path::PathBuf| is_audio_file(&big_media_engines::url::path_text(path));
+        let path = self.playing_file()?;
+        if is_sound(&path) {
+            self.notify(&i18n(
+                "This file is only sound. Cut and convert it in Big Audio Converter.",
+            ));
+            return None;
+        }
+        Some(path)
     }
 
     /// How the playing file is coded; upright and without a size when no

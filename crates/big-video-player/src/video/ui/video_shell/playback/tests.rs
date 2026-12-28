@@ -143,6 +143,17 @@ mod resolve_open_files_tests {
         }
     }
 
+    #[cfg(not(miri))]
+    #[test]
+    fn opened_file_plays_on_with_its_kind() {
+        let dir = tempfile::tempdir().unwrap();
+        let [film, song, other] =
+            ["film.mkv", "film.mp3", "other.mkv"].map(|name| touch(dir.path(), name));
+        let entries = |path: &String| resolve_by_name(vec![path.clone()]).unwrap().0;
+        assert_eq!(entries(&other), [film, other.clone()]);
+        assert_eq!(entries(&song), std::slice::from_ref(&song));
+    }
+
     #[test]
     fn missing_file_is_named() {
         let sort = (String::new(), false);

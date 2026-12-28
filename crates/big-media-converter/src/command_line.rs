@@ -232,11 +232,21 @@ impl Asked {
             }
         }
         let preset = match settings.path("preset_file") {
-            Some(file) => Some(
-                Preset::text_of(file)
+            Some(file) => {
+                let preset = Preset::text_of(file)
                     .and_then(|text| Preset::parse(&text))
-                    .map_err(|error| format!("{}: {error}", file.display()))?,
-            ),
+                    .map_err(|error| format!("{}: {error}", file.display()))?;
+                // Who wrote it may be another person.
+                let reaching = preset.reaching_out();
+                if !reaching.is_empty() {
+                    return Err(format!(
+                        "{}: it may open or write other files: {}; give this in options instead if you trust it",
+                        file.display(),
+                        reaching.join(", ")
+                    ));
+                }
+                Some(preset)
+            }
             None => None,
         };
         let mut destination = Destination::read(&settings)?;
@@ -1034,6 +1044,18 @@ mod tests {
         );
         let faster = output(&[("keyframe_interval", "2"), ("video_fps", "60")]);
         assert_eq!(faster.options.to_string(), "-g 120");
+    }
+
+    #[test]
+    fn a_preset_that_reaches_other_files_is_refused() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("sent.toml");
+        let tv = include_str!("../tests/tv.toml");
+        let text = tv.replace("-g 30", "-vf metadata=mode=print:file=m.txt");
+        assert_ne!(text, tv);
+        std::fs::write(&file, text).unwrap();
+        let refused = asked(&[("preset_file", file.to_str().unwrap())]);
+        assert!(refused.is_err_and(|error| error.contains("file=m.txt")));
     }
 
     #[test]
