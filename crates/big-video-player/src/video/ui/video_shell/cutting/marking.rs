@@ -128,7 +128,7 @@ impl Marking {
         match action {
             CutAction::Escape => match self.doing {
                 Doing::Watching => self.stop_watching(mpv),
-                Doing::Adjusting(_) => self.stop_adjusting(),
+                Doing::Adjusting(_) => self.back_to_marking(),
                 Doing::Marking if self.marks.parts().pending().is_some() => {
                     self.marks.give_up();
                 }
@@ -260,7 +260,7 @@ impl Marking {
                 return Some(from);
             }
             CutAction::Done => {
-                self.stop_adjusting();
+                self.back_to_marking();
                 return None;
             }
             _ => return None,
@@ -307,7 +307,7 @@ impl Marking {
         })
     }
 
-    fn stop_adjusting(&mut self) {
+    fn back_to_marking(&mut self) {
         self.doing = Doing::Marking;
         self.play_until = None;
         if self.tray.has_focus() {
@@ -316,11 +316,8 @@ impl Marking {
     }
 
     fn stop_watching(&mut self, mpv: Option<&MpvBackend>) {
-        self.doing = Doing::Marking;
         self.pause(mpv);
-        if self.tray.has_focus() {
-            self.tray.focus_step();
-        }
+        self.back_to_marking();
     }
 
     pub(in crate::video::ui) fn pause(&mut self, mpv: Option<&MpvBackend>) {

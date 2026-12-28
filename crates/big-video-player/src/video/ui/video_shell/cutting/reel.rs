@@ -3,7 +3,7 @@
 //! edge is a slider that a drag or the arrow keys move, and a press on it asks
 //! to see it closely.
 
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::rc::Rc;
 
 use big_media_widgets::theme::set_class;
@@ -58,7 +58,7 @@ mod imp {
         pub(super) frames: RefCell<Vec<gtk::Label>>,
         /// Each part's start and end.
         pub(super) edges: RefCell<Vec<super::ReelEdge>>,
-        pub(super) act: RefCell<Option<Rc<dyn Fn(CutAction)>>>,
+        pub(super) act: OnceCell<Rc<dyn Fn(CutAction)>>,
     }
 
     #[glib::object_subclass]
@@ -238,13 +238,12 @@ impl Reel {
     /// An empty strip that reports what the person does through `act`.
     pub(super) fn new(act: &Rc<dyn Fn(CutAction)>) -> Self {
         let reel: Self = glib::Object::new();
-        reel.imp().act.replace(Some(Rc::clone(act)));
+        let _ = reel.imp().act.set(Rc::clone(act));
         reel
     }
 
     fn act(&self, action: CutAction) {
-        let act = self.imp().act.borrow().clone();
-        if let Some(act) = act {
+        if let Some(act) = self.imp().act.get() {
             act(action);
         }
     }
@@ -345,10 +344,7 @@ impl Reel {
             set_class(frame, "chosen", view.chosen == Some(part.id));
             for edge in &edges[index * 2..index * 2 + 2] {
                 let side = edge.imp().side.get();
-                let time = match side {
-                    Edge::Start => part.start,
-                    Edge::End => part.end,
-                };
+                let time = side.of(part);
                 edge.imp().part.set(part.id);
                 edge.imp().time.set(time);
                 set_class(edge, "held", view.held == Some((part.id, side)));

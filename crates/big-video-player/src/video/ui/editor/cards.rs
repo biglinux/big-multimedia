@@ -287,8 +287,8 @@ fn id_of(card: &gtk::Widget) -> Option<u64> {
 }
 
 fn place_of(card: &gtk::Widget) -> Option<usize> {
-    let mut before = std::iter::successors(card.prev_sibling(), WidgetExt::prev_sibling);
-    card.parent().is_some().then(|| before.by_ref().count())
+    let before = std::iter::successors(card.prev_sibling(), WidgetExt::prev_sibling);
+    card.parent().is_some().then(|| before.count())
 }
 
 /// The arrows go from card to card, with Alt they take the card along, and

@@ -317,10 +317,7 @@ impl Tray {
         let mut held = None;
         if let (Doing::Adjusting(edge), Some(part), Some(number)) = (doing, chosen, number) {
             held = Some((part.id, edge));
-            let time = match edge {
-                Edge::Start => part.start,
-                Edge::End => part.end,
-            };
+            let time = edge.of(&part);
             self.adjusting.show(number, edge, time);
             self.closer.show_view(CloserView {
                 id: part.id,

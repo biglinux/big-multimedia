@@ -14,9 +14,7 @@ const SECONDS: [(&str, f64); 3] = [("short", 3.0), ("usual", 5.0), ("long", LONG
 pub(super) const LONGEST_PHOTO: f64 = 10.0;
 
 /// The chosen clip, as part of the video.
-#[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct ClipShown {
-    pub(super) id: u64,
     pub(super) place: usize,
     pub(super) count: usize,
     /// Its file was read.

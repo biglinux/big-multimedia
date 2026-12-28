@@ -617,8 +617,7 @@ impl Editor {
         self.screen.mpv.borrow().clone()
     }
 
-    /// Stop at the clip that is open, which is given what the person chooses
-    /// beside it.
+    /// Pause the clip that is open.
     fn hold_clip(&self) {
         if let Some(mpv) = self.mpv() {
             mpv.pause();
@@ -1204,8 +1203,8 @@ impl Editor {
             };
         }
         self.picture.show(shown, &mpv);
-        if self.is_loaded && self.choose_track(&mpv) {
-            self.show_pauses();
+        if self.is_loaded {
+            self.choose_track(&mpv);
         }
         self.show_strip();
         let tracks = self.film.open().sounds();
@@ -1303,9 +1302,7 @@ impl Editor {
         self.stop_looking();
         self.close_equalizer();
         self.root.set_visible(false);
-        if let Some(mpv) = self.mpv() {
-            mpv.pause();
-        }
+        self.hold_clip();
         let input = self.input.clone();
         self.closing
             .arm(self.rows_wait(), move || _ = input.send(Input::Closed));

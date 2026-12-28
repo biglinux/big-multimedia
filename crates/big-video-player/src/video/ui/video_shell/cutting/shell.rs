@@ -250,7 +250,7 @@ impl VideoShell {
         let (outcome, path) = (marks.outcome()?, self.current_local_input()?);
         let shown = self.player_changes();
         let effects = self.mpv.borrow().as_ref().map_or((None, None), |mpv| {
-            shader_effects(mpv, &self.render_profile())
+            shader_effects(mpv, &self.settings.get_string(keys::RENDER_PROFILE))
         });
         Some(SaveRequest {
             path,
@@ -402,10 +402,6 @@ impl VideoShell {
                 mpv.get_volume(),
             )
         })
-    }
-
-    fn render_profile(&self) -> String {
-        self.settings.get_string(keys::RENDER_PROFILE)
     }
 
     /// The live position, read from mpv rather than the last tick so a mark

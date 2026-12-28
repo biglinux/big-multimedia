@@ -334,10 +334,7 @@ impl Marks {
     /// Where an end of part `id` is.
     pub(super) fn edge(&self, id: u64, edge: Edge) -> Option<f64> {
         let part = self.now.parts.list().iter().find(|part| part.id == id)?;
-        Some(match edge {
-            Edge::Start => part.start,
-            Edge::End => part.end,
-        })
+        Some(edge.of(part))
     }
 
     /// What the new video takes, in the order of this one.
