@@ -10,7 +10,7 @@ use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_converter_ui::{
     Batch, Details, Inspection, KeepAwake, Log, Ordering, PauseAct, Refusals, Search, SearchNews,
     SettingsFile, enable_action, least_window, notify_when_away, originals_told,
-    show_file_information, synchronize, tell,
+    show_file_information, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
@@ -691,23 +691,14 @@ impl Window {
             return;
         }
         let permanently = self.choices.skips_trash;
-        // Only the first of joined files knows the file they became.
-        let outputs: Vec<_> = (self.queue.iter())
-            .flat_map(|entry| match &entry.state().outcome {
-                Some(Ok(made)) => made.outputs.clone(),
-                _ => Vec::new(),
-            })
-            .collect();
         let heard = sender.command_sender().clone();
         // A drive may take long to answer.
         std::thread::spawn(move || {
-            let deleted = synchronize(&outputs).and_then(|()| {
-                if permanently {
-                    std::fs::remove_file(&path).map_err(|error| error.to_string())
-                } else {
-                    trash_file(&path).map_err(|error| error.to_string())
-                }
-            });
+            let deleted = if permanently {
+                std::fs::remove_file(&path).map_err(|error| error.to_string())
+            } else {
+                trash_file(&path).map_err(|error| error.to_string())
+            };
             let _ = heard.send(Heard::Deleted(path, deleted));
         });
     }

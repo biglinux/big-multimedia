@@ -285,11 +285,11 @@ fn convert(
     } = made;
     let losses = asked.all_lost(is_encoded, losses);
     sources.iter().try_for_each(check_unchanged)?;
-    let outputs = publish(&written, &entry.clip.path, cancel)?;
+    let (outputs, is_durable) = publish(&written, &entry.clip.path, cancel)?;
     tell(Step::at(1.0));
     let is_complete = written.iter().all(|(one, _)| one.is_complete);
     let missing = if is_complete || entry.film.is_some() {
-        entry.reason_to_stay(&losses, &sources[0])
+        (entry.reason_to_stay(&losses, &sources[0])).or_else(|| (!is_durable).then(unverified))
     } else {
         Some(i18n(
             "Part of the original may not have been read, so the original was kept.",
@@ -412,7 +412,7 @@ fn only_subtitles(
     for (files, wanted) in &written {
         place(&mut placed, files, &ends, wanted, cancel)?;
     }
-    let outputs = placed.keep(cancel)?;
+    let (outputs, _) = placed.keep(cancel)?;
     if outputs.is_empty() {
         return Err(Error::new(i18n("The subtitles of this video are empty.")));
     }
@@ -596,12 +596,13 @@ fn files_of<'a>(
 }
 
 /// Give the files of `written`, made of `source`, their names, all or
-/// none. With each go the ends of the names of its subtitles.
+/// none. With each go the ends of the names of its subtitles. Also tells whether
+/// all would outlive a power cut.
 fn publish(
     written: &[(Written, Vec<OsString>)],
     source: &Path,
     cancel: &Cancel,
-) -> Result<Vec<PathBuf>> {
+) -> Result<(Vec<PathBuf>, bool)> {
     let mut placed = Placed::default();
     for (one, ends) in written {
         let wanted = told_apart(&one.wanted, source)?;

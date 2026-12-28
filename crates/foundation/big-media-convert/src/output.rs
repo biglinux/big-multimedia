@@ -93,7 +93,11 @@ pub(crate) fn fitting(stem: &OsStr, bytes: usize) -> &OsStr {
 
 /// Give finished files their wanted names, or a numbered one where the name
 /// is taken. When one cannot be placed, those already placed are removed.
-pub(crate) fn publish(staged: &[(StagedFile, PathBuf)], cancel: &Cancel) -> Result<Vec<PathBuf>> {
+/// Also tells whether all of them would outlive a power cut.
+pub(crate) fn publish(
+    staged: &[(StagedFile, PathBuf)],
+    cancel: &Cancel,
+) -> Result<(Vec<PathBuf>, bool)> {
     let mut placed = Placed::default();
     for (file, wanted) in staged {
         placed.add(file, wanted, cancel)?;
@@ -101,35 +105,12 @@ pub(crate) fn publish(staged: &[(StagedFile, PathBuf)], cancel: &Cancel) -> Resu
     placed.keep(cancel)
 }
 
-/// Whether a person may take out the drive that `path` is on.
-fn is_removable(path: &Path) -> bool {
-    let folder = path.parent().unwrap_or(path);
-    let folder = folder.canonicalize().unwrap_or_else(|_| folder.to_owned());
-    ["/run/media", "/media", "/mnt"]
-        .iter()
-        .any(|mounts| folder.starts_with(mounts))
-}
-
-/// Give `file` the name `wanted`, or a numbered one. Its source is still there,
-/// so only a drive that may be taken out right after this is waited for.
-fn place(file: &StagedFile, wanted: &Path) -> io::Result<PathBuf> {
-    let may_be_taken_out = is_removable(wanted);
+fn place(file: &StagedFile, wanted: &Path) -> io::Result<(PathBuf, CommitOutcome)> {
     let mut path = wanted.to_owned();
     let mut number = 0_u32;
     loop {
-        let placed = if may_be_taken_out {
-            match file.publish(&path) {
-                Ok(CommitOutcome::PublishedNotSynced(error)) => {
-                    std::fs::remove_file(&path)?;
-                    return Err(error);
-                }
-                outcome => outcome.map(|_| ()),
-            }
-        } else {
-            file.publish_unsynced(&path)
-        };
-        match placed {
-            Ok(()) => return Ok(path),
+        match file.publish(&path) {
+            Ok(outcome) => return Ok((path, outcome)),
             Err(error) if error.kind() == ErrorKind::AlreadyExists => {
                 number += 1;
                 path = with_addition(wanted, &format!("-{number}"));
@@ -143,6 +124,8 @@ fn place(file: &StagedFile, wanted: &Path) -> io::Result<PathBuf> {
 #[derive(Default)]
 pub(crate) struct Placed {
     files: Vec<(PathBuf, Option<Identity>)>,
+    /// One of them might not outlive a power cut.
+    is_at_risk: bool,
 }
 
 impl Placed {
@@ -154,16 +137,21 @@ impl Placed {
         cancel: &Cancel,
     ) -> Result<PathBuf> {
         cancel.check()?;
-        let path = place(file, wanted)?;
+        let (path, outcome) = place(file, wanted)?;
         self.files.push((path.clone(), Identity::of(&path).ok()));
+        if let CommitOutcome::PublishedNotSynced(error) = outcome {
+            log::warn!("the folder of an output was not synchronized: {error}");
+            self.is_at_risk = true;
+        }
         Ok(path)
     }
 
-    /// Every file is in place.
-    pub(crate) fn keep(mut self, cancel: &Cancel) -> Result<Vec<PathBuf>> {
+    /// Every file is in place. Also tells whether all would outlive a power cut.
+    pub(crate) fn keep(mut self, cancel: &Cancel) -> Result<(Vec<PathBuf>, bool)> {
         cancel.check()?;
         let files = std::mem::take(&mut self.files);
-        Ok(files.into_iter().map(|(path, _)| path).collect())
+        let paths = files.into_iter().map(|(path, _)| path).collect();
+        Ok((paths, !self.is_at_risk))
     }
 }
 
@@ -235,16 +223,6 @@ mod tests {
     }
 
     #[test]
-    fn a_linked_folder_is_known_by_its_drive() {
-        let folder = tempfile::tempdir().unwrap();
-        let link = folder.path().join("stick");
-        std::os::unix::fs::symlink("/mnt", &link).unwrap();
-        assert!(is_removable(&link.join("a.mp4")));
-        assert!(is_removable(Path::new("/run/media/ana/STICK/a.mp4")));
-        assert!(!is_removable(&folder.path().join("a.mp4")));
-    }
-
-    #[test]
     fn a_long_name_loses_its_end() {
         let named = |stem: &str, addition: &str| {
             let path = with_addition(Path::new(&format!("/videos/{stem}.mp4")), addition);
@@ -278,7 +256,7 @@ mod tests {
                 .map(|number| {
                     let file = staged(folder, "song.wav", &[number]);
                     let cancel = &cancel;
-                    scope.spawn(move || publish(&[file], cancel).unwrap().remove(0))
+                    scope.spawn(move || publish(&[file], cancel).unwrap().0.remove(0))
                 })
                 .collect();
             publishing

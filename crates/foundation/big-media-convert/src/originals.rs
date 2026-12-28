@@ -5,7 +5,6 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use big_media_data::i18n::i18n;
-use big_media_data::staging::sync;
 
 use crate::batch::Original;
 use crate::media::Identity;
@@ -32,35 +31,9 @@ pub(crate) fn remove_originals(
     permanently: bool,
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<Option<Original>> {
-    remove_synchronized(entries, reads, permanently, remove, &sync)
-}
-
-/// [`remove_originals`], where `sync` makes an output outlive a power cut.
-fn remove_synchronized(
-    entries: &[impl AsRef<Path>],
-    reads: &[Option<Read>],
-    permanently: bool,
-    remove: &dyn Fn(&Path) -> io::Result<()>,
-    sync: &dyn Fn(&Path) -> io::Result<()>,
-) -> Vec<Option<Original>> {
-    // The kernel tells a write that failed only once, and one output can have
-    // several sources.
-    let mut known = BTreeMap::<PathBuf, bool>::new();
-    let mut is_synchronized = |output: &Path| {
-        *known.entry(output.to_owned()).or_insert_with(|| {
-            sync(output)
-                .inspect_err(|error| log::warn!("an output was not synchronized: {error}"))
-                .is_ok()
-        })
-    };
     let mut originals = vec![None; entries.len()];
     for (path, indexes) in &sources(entries) {
-        let paths = indexes
-            .iter()
-            .filter_map(|&index| Some(entries.get(index)?.as_ref()));
-        let of_source = indexes.iter().filter_map(|&index| reads.get(index));
-        let reason = reason_to_keep(path, paths, of_source, &mut is_synchronized);
-        let original = remove_original(path, reason, permanently, remove);
+        let original = remove_original((path, indexes), entries, reads, permanently, remove);
         for &index in indexes {
             if matches!(reads.get(index), Some(Some(_))) {
                 originals[index] = Some(original.clone());
@@ -83,14 +56,19 @@ fn sources(entries: &[impl AsRef<Path>]) -> BTreeMap<PathBuf, Vec<usize>> {
     sources
 }
 
-/// Remove the source at `path`, unless there is a `reason` to keep it.
+/// [`remove_originals`] for one of the [`sources`] of `entries`.
 fn remove_original(
-    path: &Path,
-    reason: Option<String>,
+    (path, indexes): (&Path, &[usize]),
+    entries: &[impl AsRef<Path>],
+    reads: &[Option<Read>],
     permanently: bool,
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Original {
-    let kept = reason.or_else(|| {
+    let paths = indexes
+        .iter()
+        .filter_map(|&index| Some(entries.get(index)?.as_ref()));
+    let reads = indexes.iter().filter_map(|&index| reads.get(index));
+    let kept = reason_to_keep(path, paths, reads).or_else(|| {
         let error = remove(path).err()?;
         log::warn!("original kept: {error}");
         Some(if permanently {
@@ -116,7 +94,6 @@ fn reason_to_keep<'a>(
     path: &Path,
     mut paths: impl Iterator<Item = &'a Path>,
     reads: impl Iterator<Item = &'a Option<Read>>,
-    is_synchronized: &mut dyn FnMut(&Path) -> bool,
 ) -> Option<String> {
     let Some(reads) = reads.map(Option::as_ref).collect::<Option<Vec<_>>>() else {
         return Some(i18n(
@@ -137,12 +114,6 @@ fn reason_to_keep<'a>(
             "The original is a link and was kept; its target is not moved.",
         ));
     }
-    let unverified = || i18n("The converted file could not be verified, so the original was kept.");
-    // From here on the outputs are all there is of it, even after a power cut.
-    let mut outputs = reads.iter().flat_map(|read| &read.outputs);
-    if !outputs.all(|output| is_synchronized(output)) {
-        return Some(unverified());
-    }
     let Some(current) = Identity::of(path)
         .ok()
         .filter(|current| reads.iter().all(|read| read.identity == *current))
@@ -159,7 +130,9 @@ fn reason_to_keep<'a>(
         !read.outputs.is_empty() && read.outputs.iter().all(holds)
     };
     if !reads.iter().all(is_sound) {
-        return Some(unverified());
+        return Some(i18n(
+            "The converted file could not be verified, so the original was kept.",
+        ));
     }
     None
 }
@@ -168,7 +141,7 @@ fn reason_to_keep<'a>(
 #[cfg(not(miri))]
 mod tests {
     use super::*;
-    use std::cell::{Cell, RefCell};
+    use std::cell::RefCell;
 
     struct Case {
         folder: tempfile::TempDir,
@@ -305,34 +278,6 @@ mod tests {
         std::fs::hard_link(&source, &same).unwrap();
         case.first().outputs = vec![same];
         case.assert_kept("could not be verified");
-    }
-
-    #[test]
-    fn a_failed_write_keeps_every_joined_source() {
-        let mut case = Case::new(1);
-        let second = case.folder.path().join("second.mka");
-        std::fs::write(&second, "more sound").unwrap();
-        let outputs = case.first().outputs.clone();
-        case.reads.push(Some(Read {
-            identity: Identity::of(&second).unwrap(),
-            stream: 0,
-            tracks: 1,
-            loss: None,
-            outputs,
-        }));
-        case.entries.push(second);
-        let has_failed = Cell::new(false);
-        let sync = |_: &Path| {
-            if has_failed.replace(true) {
-                Ok(())
-            } else {
-                Err(io::Error::other("write failed"))
-            }
-        };
-        let refuse = |path: &Path| panic!("{} was removed", path.display());
-        let originals = remove_synchronized(&case.entries, &case.reads, true, &refuse, &sync);
-        assert!(originals.iter().flatten().all(|original| original.is_kept));
-        assert_eq!(originals.iter().flatten().count(), 2);
     }
 
     #[test]

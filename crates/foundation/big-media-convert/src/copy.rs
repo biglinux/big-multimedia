@@ -61,7 +61,7 @@ pub fn copy_files(
         }
         staged.push((stage, wanted));
     }
-    publish(&staged, cancel)
+    publish(&staged, cancel).map(|(copies, _)| copies)
 }
 
 /// Whether a file of `size` bytes can be on a drive of type `filesystem`.

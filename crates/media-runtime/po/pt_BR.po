@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 05:19-0300\n"
+"POT-Creation-Date: 2026-12-28 05:31-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9577,6 +9577,14 @@ msgstr ""
 "Parte do original pode não ter sido lida, então o original foi mantido."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/originals.rs
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "The converted file could not be verified, so the original was kept."
+msgstr ""
+"Não foi possível verificar o arquivo convertido, então o original foi "
+"mantido."
+
+#: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "Joined into {name}"
 msgstr "Incluído em {name}"
@@ -9887,14 +9895,6 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original is a link and was kept; its target is not moved."
 msgstr "O original é um link e foi mantido; o destino dele não é movido."
-
-#: crates/foundation/big-media-convert/src/originals.rs
-#: crates/foundation/big-media-convert/src/video/queue.rs
-#: crates/ui/media/big-converter-ui/src/originals.rs
-msgid "The converted file could not be verified, so the original was kept."
-msgstr ""
-"Não foi possível verificar o arquivo convertido, então o original foi "
-"mantido."
 
 #: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original changed after it was converted and was kept."
