@@ -46,6 +46,16 @@ pub fn file_stem_display_name(path: &str) -> String {
         )
 }
 
+/// The name of the file or folder at `path` for people to read; a path
+/// without one, such as `/`, whole.
+#[must_use]
+pub fn file_name(path: &Path) -> String {
+    path.file_name()
+        .unwrap_or(path.as_os_str())
+        .to_string_lossy()
+        .into_owned()
+}
+
 /// Return the basename of `path` for use as a folder label; falls back
 /// to the raw input for roots like `"/"`.
 #[must_use]

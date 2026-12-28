@@ -3,7 +3,7 @@
 
 //! Shared libadwaita color-scheme, CSS, and custom palette helpers.
 
-use relm4::gtk;
+use relm4::gtk::{self, prelude::*};
 
 /// HIGH CONTRAST CSS constant.
 pub const HIGH_CONTRAST_CSS: &str = "\
@@ -15,6 +15,15 @@ row.property > box.header > box.title > .subtitle { opacity: 1.0; color: @window
 list.navigation-sidebar row label.subtitle { opacity: 1.0; }
 headerbar .subtitle { opacity: 1.0; }
 ";
+
+/// Give `widget` the style class `class`, or take it away.
+pub fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, is_on: bool) {
+    if is_on {
+        widget.add_css_class(class);
+    } else {
+        widget.remove_css_class(class);
+    }
+}
 
 /// Color palette value used across BigLinux apps.
 pub struct ColorPalette {
@@ -155,7 +164,7 @@ pub struct CssSlot(gtk::CssProvider);
 impl CssSlot {
     /// Register an empty slot at `priority` on `owner`'s display for `owner`'s lifetime.
     #[must_use]
-    pub fn new(owner: &impl gtk::prelude::IsA<gtk::Widget>, priority: u32) -> Self {
+    pub fn new(owner: &impl IsA<gtk::Widget>, priority: u32) -> Self {
         let provider = big_gtk_kit::css::provider();
         big_gtk_kit::css::add_provider_for_widget_lifetime(owner, &provider, priority);
         Self(provider)
@@ -193,7 +202,6 @@ pub fn opaque_rgba((r, g, b): (u8, u8, u8)) -> gtk::gdk::RGBA {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gtk::prelude::*;
 
     #[test]
     #[ignore = "requires an isolated GTK session"]

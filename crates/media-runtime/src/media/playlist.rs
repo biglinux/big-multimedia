@@ -9,7 +9,7 @@ pub use super::playlist_scan::{
     Gathered, IptvChannel, PlaylistItem, breadcrumb_segments, fetch_playlist, folder_display_name,
     gather, is_audio_file, is_media_file, is_playlist_address, is_playlist_file, is_video_file,
     list_subfolders, parse_playlist_file, restore_from_trash, scan_folder_flat,
-    scan_folder_recursive, sort_paths, trash_file, write_m3u,
+    scan_folder_recursive, sort_paths, take_away, trash_file, write_m3u,
 };
 pub use big_media_components::media::files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
 

@@ -18,4 +18,4 @@ pub use playlist_io::{
 pub use scan::{
     Gathered, each_file, gather, list_subfolders, scan_folder_flat, scan_folder_recursive,
 };
-pub use trash::{restore_from_trash, trash_file};
+pub use trash::{restore_from_trash, take_away, trash_file};
