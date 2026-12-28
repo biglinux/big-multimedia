@@ -1,7 +1,7 @@
 //! Grouping/age/search controls bar above the library tree (push-model).
 //!
 //! Three controls, left to right: a grouping-preset `DropDown`
-//! ([`LibraryGrouping::presets`]), an age-filter `DropDown` ([`AgeFilter::all`])
+//! (`LibraryGrouping::presets`), an age-filter `DropDown` (`AgeFilter::all`)
 //! and a `SearchEntry` that GTK debounces. Each emits an `Output` intent; the
 //! shell owns the query and the tree rebuild.
 

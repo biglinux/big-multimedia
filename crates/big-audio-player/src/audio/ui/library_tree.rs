@@ -1,9 +1,9 @@
 //! Left-pane library tree for the `LibraryPanel` (push-model).
 //!
 //! A drawn `ItemView` over a `gtk::TreeListModel` whose root is a
-//! `gio::ListStore` of [`BrowserNode`](crate::audio::browser_node::BrowserNode).
+//! `gio::ListStore` of `BrowserNode`.
 //! The shell reads the library once and pushes the whole tree as a plain
-//! [`LibraryTreeSnapshot`]; a group's child store is built from it when the
+//! `LibraryTreeSnapshot`; a group's child store is built from it when the
 //! group is first opened, without another read.
 //!
 //! Row activation emits `LibraryPanelOutput::NodesChosen`; the shell resolves
