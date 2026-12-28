@@ -292,14 +292,10 @@ dependencies = [
  "big-os-kit",
  "big-player-ui",
  "big-relm4-components",
- "gdk4",
- "gio",
- "glib",
  "gtk4",
  "libadwaita",
  "log",
  "lru",
- "pango",
  "relm4",
  "rusqlite",
  "tempfile",
@@ -375,23 +371,14 @@ name = "big-media-app"
 version = "0.1.0"
 dependencies = [
  "big-gtk-kit",
- "big-media-app-core",
  "big-media-engines",
  "big-os-kit",
  "gtk4",
  "libadwaita",
  "log",
  "relm4",
- "tempfile",
-]
-
-[[package]]
-name = "big-media-app-core"
-version = "0.1.0"
-dependencies = [
- "big-media-engines",
- "big-os-kit",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]
@@ -510,7 +497,6 @@ version = "0.1.0"
 dependencies = [
  "big-gtk-kit",
  "big-media-app",
- "big-media-app-core",
  "big-relm4-components",
  "gettext-rs",
  "gtk4",

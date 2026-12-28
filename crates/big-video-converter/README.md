@@ -37,18 +37,22 @@ It is another name of `big-media-converter`, as the package installs it.
 
 ## Settings
 
-`~/.config/big-video-converter/settings.json`, with the keys of the Python
-converter it replaces. Keys this program does not know are kept, and a file it
-cannot read is set aside as `settings.invalid.json`.
+`~/.config/big-video-converter/settings.json`. The names of its keys stay, as
+files written by earlier versions have them. Keys this program does not know are
+kept, and a file it cannot read is set aside as `settings.invalid.json`.
+
+`~/.local/state/big-video-converter` has what waits for another day: the videos a
+conversion left in `unfinished.json` and the edits in `edits.json`. The titles
+and shapes drawn over videos are in `~/.cache/big-video-converter/drawn`.
 
 ## Presets
 
 A preset is a TOML file with choices for new videos; what it does not say stays
 as chosen. Those of the program are in [`presets/`](presets), and a person's own
-in `~/.config/big-video-converter/presets`, in the format of the Python
-converter: its presets work here. A file there takes the place of the program's
-with the same name. [`presets/assistant.txt`](presets/assistant.txt) is what the
-window gives a person to ask an AI assistant for one, and lists every key.
+in `~/.config/big-video-converter/presets`, where those made for earlier
+versions still work. A file there takes the place of the program's with the same
+name. [`presets/assistant.txt`](presets/assistant.txt) is what the window gives a
+person to ask an AI assistant for one, and lists every key.
 
 ## Validate a change
 

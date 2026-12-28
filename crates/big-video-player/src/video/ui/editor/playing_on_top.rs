@@ -46,7 +46,7 @@ impl Playing {
     fn new(id: u64, path: PathBuf, editor: &Editor) -> Self {
         let root = adw::Bin::new();
         let screen = Screen::new();
-        root.set_child(Some(screen.stack.overlay()));
+        root.set_child(Some(&screen.overlay));
         let (events, heard) = async_channel::bounded::<PlayerEvent>(32);
         let input = editor.input.clone();
         gtk::glib::spawn_future_local(async move {
@@ -137,7 +137,7 @@ impl Editor {
         let is_near = |one: &OnTop| {
             (one.shown.start - READY..one.shown.stop + READY).contains(&second) && self.is_loaded
         };
-        let on_top = self.marking.marks.on_top().iter().enumerate();
+        let on_top = self.marking.marks.changes().on_top.iter().enumerate();
         let near = on_top.filter_map(|(place, one)| match &one.kind {
             OnTopKind::Video { path, .. } if is_near(one) => Some((place, path.clone())),
             _ => None,
@@ -166,7 +166,7 @@ impl Editor {
         let second = self.second_of_file();
         let is_playing = self.is_playing && !self.is_ended;
         for (place, video) in &mut self.playing {
-            if let Some(one) = self.marking.marks.on_top().get(*place) {
+            if let Some(one) = self.marking.marks.changes().on_top.get(*place) {
                 video.follow(one, second, is_playing);
             }
         }
@@ -183,7 +183,7 @@ impl Editor {
             return;
         };
         match event {
-            PlayerEvent::FileLoaded(_) => {
+            PlayerEvent::FileLoaded => {
                 video.step.loaded();
                 self.follow_on_top();
             }

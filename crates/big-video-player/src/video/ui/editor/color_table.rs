@@ -5,12 +5,12 @@ use std::path::{Path, PathBuf};
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_gtk_kit::tooltip::icon_button;
+use big_media_app::files::file_name;
 use big_media_convert::{Cancel, Error, check_table};
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 use big_os_kit::settings::{UserDir, user_dir};
 use big_relm4_components::task::spawn_blocking_result;
 
-use super::on_top::file_name;
 use super::{Editor, Input};
 use crate::i18n::i18n;
 
@@ -68,7 +68,7 @@ impl TableRow {
             }
         };
         self.root.set_subtitle(&text);
-        if table.is_none() && self.remove.has_focus() {
+        if table.is_none() && self.remove.is_focus() {
             self.root.grab_focus();
         }
         self.remove.set_visible(table.is_some());
@@ -101,7 +101,7 @@ impl Editor {
         let mut request = FileRequest::open_file()
             .titled(i18n("Choose the Color File"))
             .offering_suffixes(i18n("Color Files"), &SUFFIXES);
-        if let Some(table) = self.marking.marks.edits().look.table {
+        if let Some(table) = &self.marking.marks.changes().look.table {
             request = request.selecting(table);
         } else if let Some(downloads) = user_dir(UserDir::Downloads) {
             request = request.starting_in(downloads);

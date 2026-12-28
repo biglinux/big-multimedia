@@ -1,7 +1,6 @@
 //! All there is to tell of the conversion of one file.
 
 use std::cell::Cell;
-use std::path::Path;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -10,6 +9,7 @@ use big_gtk_kit::dialog_page::BigDialogPage;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_data::i18n::i18n;
+use big_os_kit::storage::atomic_save_document;
 use big_relm4_components::feedback::announce::announce;
 use gtk::{gio, glib};
 
@@ -223,16 +223,12 @@ fn save_log(
     };
     let text = log.text();
     spawn_blocking_result(
-        move || write(&path, &text).map_err(|error| error.to_string()),
+        move || atomic_save_document(&path, text.as_bytes()).map_err(|error| error.to_string()),
         move |saved| match saved {
             Ok(()) => say(&said, &i18n("Log saved")),
             Err(problem) => say(&said, &failed(&problem)),
         },
     );
-}
-
-fn write(path: &Path, text: &str) -> std::io::Result<()> {
-    big_os_kit::storage::atomic_save_document(path, text.as_bytes())
 }
 
 /// Told in the dialog, under the buttons that were pressed.

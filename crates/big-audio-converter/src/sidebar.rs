@@ -235,7 +235,7 @@ impl Sidebar {
             let (name, detail) = label.split_once(" — ").unwrap_or((label, ""));
             Choice {
                 name: name.to_owned(),
-                detail: capitalized(detail),
+                detail: big_os_kit::first_capital::of(detail),
                 change: Change::Format(format),
             }
         });
@@ -396,9 +396,8 @@ impl Sidebar {
                 .show(index, &names[index], unavailable.as_deref());
         };
         let unmarked = (!session.has_cuts).then(|| i18n("Mark a segment first."));
-        either(Setting::CutUse, removes, cut_uses(), unmarked);
+        either(Setting::CutUse, removes, cut_uses(), unmarked.clone());
 
-        let unmarked = (!session.has_cuts).then(|| i18n("Mark a segment first."));
         let in_order = removes.then(|| i18n("Removing keeps the timeline order."));
         either(
             Setting::CutOrder,
@@ -452,13 +451,6 @@ fn compressor_steps() -> [String; COMPRESSOR_STEPS.len()] {
         pi18n("strength", "Medium"),
         pi18n("strength", "Strong"),
     ]
-}
-
-fn capitalized(text: &str) -> String {
-    let mut letters = text.chars();
-    letters.next().map_or_else(String::new, |first| {
-        first.to_uppercase().chain(letters).collect()
-    })
 }
 
 fn descriptions() -> [(Setting, &'static str, String, String); 11] {

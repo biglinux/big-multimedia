@@ -1,49 +1,26 @@
 //! Grouping/age/search controls bar above the library tree (push-model).
 //!
 //! Three controls, left to right: a grouping-preset `DropDown`
-//! ([`LibraryGrouping::presets`](crate::audio::library_grouping::LibraryGrouping::presets)), an age-filter `DropDown` ([`AgeFilter::all`](crate::audio::library_grouping::AgeFilter::all)),
-//! and a debounced `SearchEntry`. Each emits an `Output` intent; the shell owns
-//! the query + tree rebuild; this bar never touches the DB. The grouping model
-//! ([`crate::audio::library_grouping`]) is reused; search uses GTK’s single debounce
-//! (no hand-rolled `glib::timeout`).
+//! (`LibraryGrouping::presets`), an age-filter `DropDown` (`AgeFilter::all`)
+//! and a `SearchEntry` that GTK debounces. Each emits an `Output` intent; the
+//! shell owns the query and the tree rebuild.
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
-use big_media_widgets::list::signal_factory;
-use gtk::glib;
+use gtk::{glib, pango};
 use relm4::ComponentSender;
 
 use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
 use crate::i18n::i18n;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum AgeFilterButtonChild {
-    Icon,
-    Label,
-}
+use super::pick_music_folder;
 
 fn grouping_preset_index(grouping: &LibraryGrouping) -> u32 {
     LibraryGrouping::presets()
         .iter()
         .position(|(_, preset)| preset == grouping)
         .unwrap_or(0) as u32
-}
-
-fn age_filter_button_child(position: u32) -> AgeFilterButtonChild {
-    if position == 0 {
-        AgeFilterButtonChild::Icon
-    } else {
-        AgeFilterButtonChild::Label
-    }
-}
-
-fn age_filter_button_child_name(child: AgeFilterButtonChild) -> &'static str {
-    match child {
-        AgeFilterButtonChild::Icon => "icon",
-        AgeFilterButtonChild::Label => "label",
-    }
 }
 
 /// The grouping dropdown plus its selection-notify signal id, so the panel can
@@ -99,8 +76,7 @@ pub(super) fn build_grouping_bar(
 }
 
 /// Grouping-preset dropdown → `GroupingChanged(LibraryGrouping)`. The model rows
-/// are the preset labels; the callback resolves the selected index back to its
-/// `LibraryGrouping` (presets are rebuilt once for the closure, kept stable).
+/// are the preset labels, in the presets' order.
 fn build_grouping_dropdown(sender: &ComponentSender<LibraryPanel>) -> GroupingControls {
     let presets = LibraryGrouping::presets();
     let labels: Vec<&str> = presets.iter().map(|(label, _)| label.as_str()).collect();
@@ -143,8 +119,7 @@ fn build_age_dropdown(sender: &ComponentSender<LibraryPanel>) -> gtk::DropDown {
     // (index 0) shows only a clock icon; any active filter shows its label.
     let selected_factory = gtk::SignalListItemFactory::new();
     selected_factory.connect_setup(|_, factory_callback_value| {
-        let Some(list_item) = signal_factory::list_item_from_factory_value(factory_callback_value)
-        else {
+        let Some(list_item) = factory_callback_value.downcast_ref::<gtk::ListItem>() else {
             return;
         };
         let stack = gtk::Stack::new();
@@ -158,34 +133,24 @@ fn build_age_dropdown(sender: &ComponentSender<LibraryPanel>) -> gtk::DropDown {
         list_item.set_child(Some(&stack));
     });
     selected_factory.connect_bind(|_, factory_callback_value| {
-        let Some(list_item) = signal_factory::list_item_from_factory_value(factory_callback_value)
-        else {
+        let Some(list_item) = factory_callback_value.downcast_ref::<gtk::ListItem>() else {
             return;
         };
-        let Some(stack) = signal_factory::child_as::<gtk::Stack>(list_item) else {
+        let Some(stack) = list_item.child().and_downcast::<gtk::Stack>() else {
             return;
         };
-        match age_filter_button_child(list_item.position()) {
-            AgeFilterButtonChild::Icon => {
-                stack.set_visible_child_name(age_filter_button_child_name(
-                    AgeFilterButtonChild::Icon,
-                ));
-            }
-            AgeFilterButtonChild::Label => {
-                let Some(string_object) =
-                    signal_factory::bound_model_as::<gtk::StringObject>(list_item)
-                else {
-                    return;
-                };
-                let Some(label) = stack.child_by_name("label").and_downcast::<gtk::Label>() else {
-                    return;
-                };
-                label.set_label(&string_object.string());
-                stack.set_visible_child_name(age_filter_button_child_name(
-                    AgeFilterButtonChild::Label,
-                ));
-            }
+        if list_item.position() == 0 {
+            stack.set_visible_child_name("icon");
+            return;
         }
+        let Some(string_object) = list_item.item().and_downcast::<gtk::StringObject>() else {
+            return;
+        };
+        let Some(label) = stack.child_by_name("label").and_downcast::<gtk::Label>() else {
+            return;
+        };
+        label.set_label(&string_object.string());
+        stack.set_visible_child_name("label");
     });
     dropdown.set_factory(Some(&selected_factory));
 
@@ -211,16 +176,9 @@ fn build_add_folder_button(sender: &ComponentSender<LibraryPanel>) -> gtk::Butto
     add_folder_button.connect_clicked(move |button| {
         let parent = button.root().and_downcast::<gtk::Window>();
         let out = out.clone();
-        big_gtk_kit::file_dialog::present(
-            parent.as_ref(),
-            big_gtk_kit::file_dialog::FileRequest::select_folder().titled(i18n("Add music folder")),
-            move |answer| {
-                let Some(path) = big_gtk_kit::file_dialog::local_path(answer) else {
-                    return;
-                };
-                let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
-            },
-        );
+        pick_music_folder(parent.as_ref(), i18n("Add music folder"), move |path| {
+            let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
+        });
     });
     add_folder_button
 }
@@ -247,8 +205,7 @@ fn build_search_entry(sender: &ComponentSender<LibraryPanel>) -> gtk::SearchEntr
 fn dropdown_list_factory() -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
     factory.connect_setup(|_, factory_callback_value| {
-        let Some(list_item) = signal_factory::list_item_from_factory_value(factory_callback_value)
-        else {
+        let Some(list_item) = factory_callback_value.downcast_ref::<gtk::ListItem>() else {
             return;
         };
         let label = gtk::Label::new(None);
@@ -263,15 +220,13 @@ fn dropdown_list_factory() -> gtk::SignalListItemFactory {
         list_item.set_child(Some(&label));
     });
     factory.connect_bind(|_, factory_callback_value| {
-        let Some(list_item) = signal_factory::list_item_from_factory_value(factory_callback_value)
-        else {
+        let Some(list_item) = factory_callback_value.downcast_ref::<gtk::ListItem>() else {
             return;
         };
-        let Some(label) = signal_factory::child_as::<gtk::Label>(list_item) else {
+        let Some(label) = list_item.child().and_downcast::<gtk::Label>() else {
             return;
         };
-        if let Some(string_object) = signal_factory::bound_model_as::<gtk::StringObject>(list_item)
-        {
+        if let Some(string_object) = list_item.item().and_downcast::<gtk::StringObject>() {
             label.set_label(&string_object.string());
         }
     });
@@ -294,21 +249,6 @@ mod tests {
         assert_eq!(
             grouping_preset_index(&LibraryGrouping::deserialize("format/year/genre")),
             0
-        );
-    }
-
-    #[test]
-    fn all_time_filter_is_icon_only() {
-        assert_eq!(age_filter_button_child(0), AgeFilterButtonChild::Icon);
-        assert_eq!(age_filter_button_child(1), AgeFilterButtonChild::Label);
-        assert_eq!(age_filter_button_child(5), AgeFilterButtonChild::Label);
-        assert_eq!(
-            age_filter_button_child_name(AgeFilterButtonChild::Icon),
-            "icon"
-        );
-        assert_eq!(
-            age_filter_button_child_name(AgeFilterButtonChild::Label),
-            "label"
         );
     }
 }

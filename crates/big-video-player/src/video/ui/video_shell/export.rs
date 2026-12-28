@@ -1,8 +1,8 @@
 //! Open videos in the converter's window, and the playing file with the parts
 //! to keep. The player converts nothing itself.
 
-use big_media_components::media::files::is_audio_file;
 use big_media_convert::Cut;
+use big_media_engines::media_files::is_audio_file;
 use big_video_converter::Edits;
 
 use super::edits::Frame;
@@ -22,18 +22,11 @@ fn application() -> Option<gtk::Application> {
 }
 
 impl VideoShell {
-    /// Open the playing file in the converter, changed as `edits` say and
-    /// keeping `ranges`, all when empty.
-    pub(in crate::video::ui::video_shell) fn open_in_converter(
-        &self,
-        ranges: &[(f64, f64)],
-        mut edits: Edits,
-    ) {
+    /// Open the playing file in the converter, changed as `edits` say.
+    pub(in crate::video::ui::video_shell) fn open_in_converter(&self, edits: Edits) {
         let Some(path) = self.playing_file() else {
             return;
         };
-        let cuts = ranges.iter().map(|&(start, stop)| Cut { start, stop });
-        edits.cuts = cuts.collect();
         if let Some(app) = application() {
             big_video_converter::open_edited(&app, editor::EDITOR, path, edits);
         }

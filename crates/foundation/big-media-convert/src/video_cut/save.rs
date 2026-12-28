@@ -20,7 +20,7 @@ use super::{
 use crate::error::{Error, Result};
 use crate::media::{ffprobe, number};
 use crate::news::Step;
-use crate::process::{Cancel, Printed, Tell, level, run, run_in_background};
+use crate::process::{Cancel, Tell, level, run, run_in_background};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 use crate::sequence::{Sequence, open_own};
 
@@ -46,7 +46,7 @@ pub(super) struct Saving<'a> {
 
 impl Saving<'_> {
     /// Run `command`, which writes `seconds` that weigh `weight` each.
-    fn run(&mut self, mut command: Command, seconds: f64, weight: f64) -> Result<Printed> {
+    fn run(&mut self, mut command: Command, seconds: f64, weight: f64) -> Result<()> {
         command.current_dir(self.folder);
         let (done, work, tell) = (self.done, self.work, self.tell);
         let on_output = advanced(move |reached, _| {
@@ -58,7 +58,7 @@ impl Saving<'_> {
         if printed.has_errors || tells_of_times(&printed.text) {
             return Err(cannot_join(&printed.text));
         }
-        Ok(printed)
+        Ok(())
     }
 
     /// The delay between decoding and showing that every piece gets, so that
@@ -312,7 +312,7 @@ impl Saving<'_> {
             .arg("-y")
             .arg(output);
         let seconds = cut.parts().iter().map(|part| part.seconds()).sum();
-        self.run(command, seconds, 1.0).map(drop)
+        self.run(command, seconds, 1.0)
     }
 
     fn frames(&self, path: &Path) -> Result<u64> {

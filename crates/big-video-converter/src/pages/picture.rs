@@ -38,7 +38,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
             .collect(),
     );
     content.append(&explained(
-        "output_format",
+        "output_format.svg",
         &title,
         &i18n(
             "The container that holds audio and video. MP4 is the most compatible. MKV supports all codecs.",
@@ -62,7 +62,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
         codecs,
     );
     content.append(&explained(
-        "codec_h264",
+        "codec_h264.svg",
         &title,
         &i18n(
             "Choose the compression format. H.264 is the most compatible. H.265 and AV1 produce smaller files but need more processing power.",
@@ -77,7 +77,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
         set: |choices, is_on| choices.is_large_in_hevc = is_on,
     });
     let card = explained(
-        "codec_h264",
+        "codec_h264.svg",
         &title,
         &i18n(
             "Televisions do not play 4K video in H.264. When enabled, H.264 videos wider than 1920 px are converted to H.265 instead.",
@@ -100,7 +100,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
             .collect(),
     );
     let card = explained(
-        "image_quality",
+        "image_quality.svg",
         &title,
         &i18n(
             "Higher quality keeps more detail but creates larger files. 'Good' is a balanced choice for most videos.",
@@ -138,7 +138,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
         },
     );
     let card = explained(
-        "frame_rate",
+        "frame_rate.svg",
         &title,
         &i18n(
             "Fewer frames per second make a smaller file. More frames are blended from their neighbors: smoother, with a faint trail on fast movement.",
@@ -161,7 +161,7 @@ pub fn fill(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard, St
             .collect(),
     );
     let card = explained(
-        "preset_speed",
+        "preset_speed.svg",
         &title,
         &i18n(
             "Slower conversion produces smaller files. Faster presets create larger files but finish sooner.",
@@ -194,7 +194,7 @@ fn fill_encoder(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard
         encoders,
     );
     let card = explained(
-        "gpu_accel",
+        "gpu_accel.svg",
         &title,
         &i18n(
             "Use your graphics card to speed up encoding. 'Automatic' picks the best option. Turn it off if you have problems.",
@@ -211,7 +211,7 @@ fn fill_encoder(content: &gtk::Box, controls: &mut Controls, cards: &[(VideoCard
         set: |choices, is_on| choices.is_decoded_apart = is_on,
     });
     let card = explained(
-        "sw_decode",
+        "sw_decode.svg",
         &title,
         &i18n(
             "Decode on CPU and only encode on GPU. Enable this if GPU decoding causes errors or artifacts.",
@@ -244,7 +244,7 @@ fn size(controls: &mut Controls) -> gtk::Box {
         },
     );
     explained(
-        "resolution",
+        "resolution.svg",
         &title,
         &i18n(
             "Reducing the resolution creates smaller files. A smaller video keeps its size, and a vertical one stays vertical.",

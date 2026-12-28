@@ -31,21 +31,3 @@ pub fn meta_summary(meta: &VideoMeta) -> String {
     }
     parts.join(" · ")
 }
-
-#[must_use]
-pub fn resolution_label(meta: &VideoMeta) -> Option<String> {
-    let resolution_text = meta.resolution.as_ref()?;
-    let parts: Vec<&str> = resolution_text.split(['×', 'x']).collect();
-    if parts.len() != 2 {
-        return None;
-    }
-    let h: i64 = parts[1].trim().parse().ok()?;
-    Some(match h {
-        2160.. => "4K".into(),
-        1440..=2159 => "1440p".into(),
-        1080..=1439 => "1080p".into(),
-        720..=1079 => "720p".into(),
-        480..=719 => "480p".into(),
-        _ => format!("{h}p"),
-    })
-}

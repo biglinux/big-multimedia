@@ -1,6 +1,6 @@
 //! App-local recent-file store configuration.
 
-pub use big_media_app::recent_files::{RecentEntry, display_name};
+use big_media_app::recent_files::RecentEntry;
 
 const MAX_ENTRIES: usize = 50;
 

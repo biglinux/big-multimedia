@@ -2,6 +2,7 @@
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip::name_control;
+use big_media_widgets::theme::set_class;
 use big_video_converter::Shape;
 
 use super::Input;
@@ -30,10 +31,7 @@ impl ShapeButton {
         ];
         let offered = offered.into_iter().filter(|shape| keeps || shape.is_some());
         let row = gtk::Box::builder().spacing(8).build();
-        let popover = gtk::Popover::builder()
-            .child(&row)
-            .css_classes(["shape-menu"])
-            .build();
+        let popover = gtk::Popover::builder().child(&row).build();
         let mut shapes: Vec<(Option<Shape>, gtk::ToggleButton)> = Vec::new();
         for shape in offered {
             let button = shape_button(shape);
@@ -117,17 +115,20 @@ fn outline() -> gtk::Box {
 
 /// Give `outline` the form of `shape`, `height` pixels high.
 fn draw(outline: &gtk::Box, shape: Option<Shape>, height: u32) {
-    let (width, height) = match shape {
-        Some(Shape::Tall) => (height * 9 / 16, height),
-        Some(shape) => shape.size(height),
-        None => Shape::Wide.size(height),
-    };
-    outline.set_size_request(width.cast_signed(), height.cast_signed());
-    if shape.is_none() {
-        outline.add_css_class("recorded");
+    let (width, height) = drawn_size(shape.unwrap_or(Shape::Wide), height);
+    outline.set_size_request(width, height);
+    set_class(outline, "recorded", shape.is_none());
+}
+
+/// The width and height of `shape` drawn `height` pixels high.
+pub(super) fn drawn_size(shape: Shape, height: u32) -> (i32, i32) {
+    // Two sides of a video are even, those of a drawing need not be.
+    let (width, height) = if shape == Shape::Tall {
+        (height * 9 / 16, height)
     } else {
-        outline.remove_css_class("recorded");
-    }
+        shape.size(height)
+    };
+    (width.cast_signed(), height.cast_signed())
 }
 
 /// The name of `shape` and where it is seen best.

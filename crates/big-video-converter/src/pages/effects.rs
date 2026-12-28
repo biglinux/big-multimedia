@@ -44,7 +44,7 @@ pub fn fill(
     };
     let intensity = controls.slider(intensity, 0.0..=1.0, 0.05, percent);
     content.append(&explained_switch(
-        "noise_gate",
+        "noise_gate.svg",
         &title,
         &i18n(
             "Mutes audio below a threshold — great for removing faint hum or room noise between speech.",
@@ -69,7 +69,7 @@ pub fn fill(
         format!("{value:.0} Hz")
     });
     content.append(&explained_switch(
-        "hpf_rumble",
+        "hpf_rumble.svg",
         &title,
         &i18n("Cuts low-frequency noise like wind, air conditioning or handling vibrations."),
         &switch,
@@ -83,7 +83,7 @@ pub fn fill(
         set: |choices, is_on| choices.standard_volume = is_on,
     });
     content.append(&explained(
-        "uniform_volume",
+        "uniform_volume.svg",
         &title,
         &i18n(
             "Adjusts the volume so the entire video sounds consistent, following TV and streaming standards.",
@@ -104,7 +104,7 @@ pub fn fill(
     };
     let intensity = controls.slider(intensity, 0.0..=1.0, 0.05, percent);
     content.append(&explained_switch(
-        "compressor",
+        "compressor.svg",
         &title,
         &i18n(
             "Reduces loud peaks and raises quiet parts, making the overall volume more consistent.",
@@ -125,7 +125,7 @@ pub fn fill(
         .build();
     open.connect_clicked(move |_| emit(Event::Equalizer));
     content.append(&explained_switch(
-        "equalizer",
+        "equalizer.svg",
         &title,
         &i18n(
             "Shape the sound spectrum: boost clarity, cut rumble or apply ready-made presets like Podcast or De-esser.",
@@ -179,7 +179,7 @@ fn noise(controls: &mut Controls, choices: &Choices, emit: impl Fn(Event) + 'sta
         .build();
     let voices = column(&[named_line(&name, &voices).upcast_ref(), level.upcast_ref()]);
     let card = explained_switch(
-        "noise_reduction",
+        "noise_reduction.svg",
         &title,
         &i18n(
             "Uses a neural network to separate voice from noise. Strength controls how aggressively noise is removed.",

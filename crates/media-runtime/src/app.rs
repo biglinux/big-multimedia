@@ -152,7 +152,7 @@ pub fn name_window(window: &impl glib::object::IsA<gtk::Window>, app_id: &'stati
 /// overlay scrollbar then fades in and out: the window redraws continuously
 /// while music plays. Hover itself is set by crossing events, which GTK computes before this
 /// capture-phase controller sees the motion, so nothing stops following it.
-pub fn ignore_repeated_pointer_motion(window: &impl glib::object::IsA<gtk::Window>) {
+fn ignore_repeated_pointer_motion(window: &impl glib::object::IsA<gtk::Window>) {
     use gtk::prelude::*;
 
     let last = std::cell::Cell::new(None::<(f64, f64)>);

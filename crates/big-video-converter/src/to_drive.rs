@@ -242,7 +242,7 @@ impl ToDrive {
 
     pub fn show(&self, copying: Option<&Copying>) {
         let was_running = self.widget.visible_child().as_ref() == Some(self.running.upcast_ref());
-        let had_focus = self.stop.has_focus();
+        let had_focus = self.stop.is_focus();
         let is_running = copying.is_some_and(Copying::is_running);
         self.widget
             .set_visible(copying.is_some() || !self.buttons.is_empty());

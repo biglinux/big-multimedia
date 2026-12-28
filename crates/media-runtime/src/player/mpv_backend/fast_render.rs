@@ -42,29 +42,17 @@ pub struct FastRenderContext {
 
 impl FastRenderContext {
     /// # Safety
-    /// `mpv` must be valid, non-null and outlive the returned context. The exact
-    /// creation GL context must be current for every call and destruction unless
-    /// the GTK integration installs a context scope before exposing this wrapper.
-    ///
-    /// # Errors
-    ///
-    /// mpv cannot create the OpenGL render context.
-    pub unsafe fn new(mpv: *mut mpv_sys::mpv_handle) -> Result<Self> {
-        // SAFETY: the caller upholds this function's contract.
-        unsafe { Self::new_with_wayland_display(mpv, None, false) }
-    }
-
-    /// # Safety
     /// `mpv` must be a valid, non-null mpv handle that outlives the returned
     /// context. `wl_display`, when set, must stay valid for the render context.
+    /// The creation GL context must be current for every call and destruction
+    /// unless [`Self::set_context_scope`] makes it so.
     ///
     /// # Errors
     ///
     /// mpv cannot create the OpenGL render context.
-    pub unsafe fn new_with_wayland_display(
+    pub(super) unsafe fn new_with_wayland_display(
         mpv: *mut mpv_sys::mpv_handle,
         wl_display: Option<*mut c_void>,
-        advanced_control: bool,
     ) -> Result<Self> {
         let init_params = mpv_sys::mpv_opengl_init_params {
             get_proc_address: Some(gl_proc_address_raw),
@@ -72,9 +60,6 @@ impl FastRenderContext {
         };
 
         let api_type = b"opengl\0";
-        // Advanced control imposes an update-on-every-callback obligation on
-        // the embedding application. It is not a shader/quality preset.
-        let mut advanced: i32 = i32::from(advanced_control);
         let mut params = [
             mpv_sys::mpv_render_param {
                 type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_API_TYPE,
@@ -84,16 +69,11 @@ impl FastRenderContext {
                 type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_OPENGL_INIT_PARAMS,
                 data: std::ptr::addr_of!(init_params) as *mut c_void,
             },
-            // Enable only for an integration that services all render updates.
-            mpv_sys::mpv_render_param {
-                type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_ADVANCED_CONTROL,
-                data: std::ptr::addr_of_mut!(advanced).cast(),
-            },
             END_OF_PARAMS,
             END_OF_PARAMS,
             END_OF_PARAMS,
         ];
-        let mut next = 3;
+        let mut next = 2;
         if let Some(display) = wl_display {
             params[next] = mpv_sys::mpv_render_param {
                 type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_WL_DISPLAY,
@@ -167,7 +147,7 @@ impl FastRenderContext {
 
     /// Take the new frame without drawing it, so mpv does not wait for a
     /// picture nobody sees. The next [`Self::render`] draws it.
-    pub fn skip_frame(&self) {
+    pub(super) fn skip_frame(&self) {
         let mut skip: i32 = 1;
         let mut params = [
             mpv_sys::mpv_render_param {

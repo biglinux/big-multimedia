@@ -20,6 +20,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
+use crate::favicon_cache::cached_image;
 use crate::media_list::{MediaListView, MediaRow, RowImage};
 use crate::search_notice::SearchNotice;
 use big_media_components::player_chrome::spawn_blocking_result;
@@ -29,6 +30,7 @@ use big_media_data::library::podcast::{
     load_subscriptions, load_title_cache, search_podcasts,
 };
 use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
+use big_os_kit::http_client::RequestHeaders;
 
 /// Artwork pixel size for a podcast row.
 const ICON_PX: i32 = 40;
@@ -225,10 +227,10 @@ impl Component for PodcastPanel {
         let list = MediaListView::new(
             {
                 let sender = sender.clone();
-                move |url| {
+                move |row| {
                     let _ = sender
                         .input_sender()
-                        .send(PodcastPanelInput::ActivateFeed(url.to_owned()));
+                        .send(PodcastPanelInput::ActivateFeed(row.id.clone()));
                 }
             },
             row_suffix_builder(&sender, &subscribed),
@@ -501,7 +503,6 @@ impl PodcastPanel {
                     },
                     header: None,
                     favicon: String::new(),
-                    group: String::new(),
                     tag: TAG_SUB,
                 });
             }
@@ -618,11 +619,7 @@ fn search_row(result: &PodcastSearchResult) -> MediaRow {
             initials: result.title.clone(),
             size: ICON_PX,
             fetch: std::sync::Arc::new(|url: &str| {
-                use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
-                let timeout = std::time::Duration::from_secs(15);
-                let response =
-                    http_get_bytes_capped(url, &RequestHeaders::default(), 1024 * 1024, timeout);
-                response.ok().filter(|r| r.status == 200).map(|r| r.bytes)
+                cached_image(url, None, &RequestHeaders::default(), 1024 * 1024)
             }),
         }
     };
@@ -633,7 +630,6 @@ fn search_row(result: &PodcastSearchResult) -> MediaRow {
         image,
         header: None,
         favicon: String::new(),
-        group: String::new(),
         tag: TAG_SEARCH,
     }
 }

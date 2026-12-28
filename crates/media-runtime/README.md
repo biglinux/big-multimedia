@@ -15,12 +15,9 @@ window of the audio converter with the file and the marked cuts.
 
 | Feature | Pulls in |
 |---|---|
-| (default) | GTK- and mpv-free: the `big-media-data` re-exports only |
-| `ui-core` | GTK/relm4/libmpv stack plus the modules both players need |
-| `audio` | `ui-core` + SQLite music library and radio data |
-| `video` | `ui-core` + mpv GL render pipeline (DMA-BUF offload, shaders) |
-| `ui` | `audio` + `video` |
-| `fuzz` | slow property tests (`tests/filter_chain_props.rs`) |
+| (default) | GTK, libmpv, the `big-media-data` re-exports and the modules both players need |
+| `audio` | SQLite music library and radio data |
+| `video` | mpv GL render pipeline (DMA-BUF offload, shaders) |
 
 ## Resources and translations
 

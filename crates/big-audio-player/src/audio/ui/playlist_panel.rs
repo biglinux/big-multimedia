@@ -19,7 +19,6 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use big_media_app::mpris::PlaybackStatus;
-use big_media_widgets::layout::toolbar_pane::{BigToolbarPane, BigToolbarPaneSpec};
 
 use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, press_star, track_of};
 use crate::audio::ui::{
@@ -32,28 +31,12 @@ use big_media_components::time::duration_hm;
 /// Style class of the queue's list, by which its shortcuts tell it focused too.
 pub(super) const QUEUE_LIST_CLASS: &str = "playlist-view";
 
+/// Wrap queue tracks as the `BoxedAnyObject`s the store holds.
 fn playlist_track_objects(tracks: &[Track]) -> Vec<glib::Object> {
     tracks
         .iter()
         .map(|track| glib::BoxedAnyObject::new(track.clone()).upcast())
         .collect()
-}
-
-fn is_current_indicator_track(
-    current_track_identity: Option<&glib::Object>,
-    track_identity: &glib::Object,
-) -> bool {
-    is_current_indicator_identity_match(
-        current_track_identity.is_some(),
-        current_track_identity == Some(track_identity),
-    )
-}
-
-fn is_current_indicator_identity_match(
-    has_current_track_identity: bool,
-    is_same_track_identity: bool,
-) -> bool {
-    has_current_track_identity && is_same_track_identity
 }
 
 /// The row to bring on screen before the playing one when the list scrolls
@@ -101,14 +84,6 @@ fn moved_order(selected: &[bool], down: bool) -> Option<Vec<usize>> {
     moved.then(|| rows.into_iter().map(|(row, _)| row).collect())
 }
 
-fn insert_tracks_position(requested_position: usize, existing_count: u32) -> u32 {
-    (requested_position as u32).min(existing_count)
-}
-
-fn should_refresh_empty_placeholder(track_count: u32) -> bool {
-    track_count == 0
-}
-
 /// How many rows the store and a new snapshot share at the start and at the
 /// end. `same(row, track)` compares one stored row with a snapshot track.
 fn shared_ends(
@@ -143,23 +118,19 @@ fn is_rows_without(
         && kept.next().is_none()
 }
 
-fn should_remove_queue_row(index: usize, track_count: u32) -> bool {
-    (index as u32) < track_count
-}
-
-/// The queue's title: its playlist's name or "Queue" while empty, else how
+/// The queue's title: its feed's name or "Queue" while empty, else how
 /// many songs (episodes in the podcast queue) and how long.
 fn playlist_header_label(
     track_count: u32,
     total_secs: f64,
-    playlist_name: &str,
+    podcast_title: &str,
     podcasts: bool,
 ) -> String {
     if track_count == 0 {
-        if playlist_name.is_empty() {
-            i18n("Queue")
+        if podcasts && !podcast_title.is_empty() {
+            podcast_title.to_string()
         } else {
-            playlist_name.to_string()
+            i18n("Queue")
         }
     } else if podcasts {
         let count = u64::from(track_count);
@@ -190,24 +161,13 @@ pub enum PlaylistPanelInput {
         tracks: Vec<Track>,
         /// Index of the currently-playing track, if any.
         current_idx: Option<usize>,
-        /// Active saved-playlist name (empty = ad-hoc queue).
-        playlist_name: String,
+        /// Title of the feed whose episodes the podcast queue holds.
+        podcast_title: String,
         /// The queue holds podcast episodes, not music.
         podcasts: bool,
         /// The last [`PlaylistPanelOutput::MoveRows`] these tracks include.
         moves: u64,
     },
-    /// Incremental append (fast path; avoids a full `SetQueue`).
-    AppendTracks(Vec<Track>),
-    /// Incremental insert at a queue position.
-    InsertTracksAt {
-        /// Insert position.
-        pos: usize,
-        /// Tracks to insert.
-        tracks: Vec<Track>,
-    },
-    /// Incremental single-row removal.
-    RemoveRow(usize),
     /// Current-track changed (track-identity re-light; no rebuild).
     SetPlaying {
         /// New current index, if any.
@@ -227,8 +187,6 @@ pub enum PlaylistPanelInput {
         /// Towards the end of the queue.
         down: bool,
     },
-    /// Active saved-playlist name changed.
-    SetPlaylistName(String),
     /// Whether the library has any tracks; picks the empty-queue placeholder
     /// (drop hint vs. first-run welcome).
     SetLibraryHasItems(bool),
@@ -301,20 +259,15 @@ pub enum PlaylistPanelOutput {
     /// Delete tracks from disk (trash or permanent); shell does the fs delete,
     /// queue removal, DB delete, undo, save, and library rebuild.
     DeleteTracksFromStorage {
-        /// `(queue_index, track)` pairs to delete.
-        items: Vec<(usize, Track)>,
+        /// Tracks to delete.
+        tracks: Vec<Track>,
         /// `true` = permanent (skip trash).
         permanent: bool,
     },
     /// Open these file paths in the converter.
     ConvertTracks(Vec<String>),
-    /// Clear the queue (toolbar). `with_undo` records an undo snapshot.
-    ClearQueue {
-        /// Whether the user already confirmed (toolbar clear is immediate+undoable).
-        confirmed: bool,
-        /// Push an undo snapshot before clearing.
-        with_undo: bool,
-    },
+    /// Clear the queue (main menu), which Undo brings back.
+    ClearQueue,
     /// Drop duplicate queue entries (toolbar).
     RemoveDuplicates,
     /// Save the current queue as a playlist (shell asks its name).
@@ -370,16 +323,15 @@ pub struct PlaylistPanel {
     /// Scroll area of the list; holds the empty-state widget instead while the
     /// queue is empty (the view is put back, never rebuilt).
     scroll: gtk::ScrolledWindow,
-    /// Toolbar header label: playlist name when empty, "N tracks · duration"
-    /// when the queue has items.
+    /// Toolbar header label (see [`playlist_header_label`]).
     header_label: gtk::Label,
     /// The currently-playing store object (identity target for the emphasis).
     current_track_identity: Rc<RefCell<Option<glib::Object>>>,
     /// How the current track plays.
     playback: Rc<Cell<PlaybackStatus>>,
-    /// Active saved-playlist name (shown in the toolbar header when the queue
-    /// is empty).
-    playlist_name: String,
+    /// Title of the feed whose episodes the podcast queue holds; heads that
+    /// queue while it is empty.
+    podcast_title: String,
     /// Library-has-tracks flag; picks the empty-queue placeholder variant.
     library_has_items: bool,
     /// The library database could not be opened.
@@ -407,11 +359,6 @@ pub struct PlaylistPanel {
 }
 
 impl PlaylistPanel {
-    /// Wrap queue tracks as the `BoxedAnyObject`s the store holds.
-    fn to_objects(tracks: &[Track]) -> Vec<glib::Object> {
-        playlist_track_objects(tracks)
-    }
-
     /// Scroll the current row into view, unless it is. The selection is the
     /// person's: Delete acts on it, so it never moves to what plays.
     fn scroll_to(&self, idx: usize) {
@@ -502,7 +449,7 @@ impl PlaylistPanel {
             .minimum()
             .min((tracks.len() as u32).saturating_sub(1));
 
-        let objects = Self::to_objects(&tracks[start..tracks.len() - end]);
+        let objects = playlist_track_objects(&tracks[start..tracks.len() - end]);
         let removed = rows - start - end;
         if removed > 0 || !objects.is_empty() {
             self.store.splice(start as u32, removed as u32, &objects);
@@ -515,8 +462,7 @@ impl PlaylistPanel {
         }
     }
 
-    /// Refresh the toolbar header: the playlist name (or "Playlist") when the
-    /// queue is empty, otherwise "N tracks · total duration".
+    /// Refresh the toolbar header (see [`playlist_header_label`]).
     fn update_header(&self) {
         let count = self.store.n_items();
         let total_secs: f64 = (0..count)
@@ -526,7 +472,7 @@ impl PlaylistPanel {
         self.header_label.set_label(&playlist_header_label(
             count,
             total_secs,
-            &self.playlist_name,
+            &self.podcast_title,
             self.podcasts,
         ));
     }
@@ -538,7 +484,7 @@ impl PlaylistPanel {
         self.list
             .header
             .set_visible(!empty && !self.loading_episodes);
-        // The welcome names what comes next; a "Playlist" title over it names
+        // The welcome names what comes next; a "Queue" title over it names
         // a list that does not exist yet.
         let welcome = empty
             && !self.restoring
@@ -619,8 +565,8 @@ fn queue_behavior(
     let selection_weak = selection.downgrade();
     let (store_weak, out) = (store.downgrade(), sender.clone());
     Behavior {
-        playback: Box::new(move |item, _| {
-            if is_current_indicator_track(current.borrow().as_ref(), item) {
+        playback: Box::new(move |item| {
+            if current.borrow().as_ref() == Some(item) {
                 playback.get()
             } else {
                 PlaybackStatus::Stopped
@@ -641,7 +587,7 @@ fn queue_behavior(
             };
             let count = store.n_items() as usize;
             if let Ok(from) = value.get::<i64>() {
-                let Some(from) = playlist_interactions::valid_reorder_source_index(from) else {
+                let Ok(from) = usize::try_from(from) else {
                     return false;
                 };
                 let to = target.map_or(count.saturating_sub(1), |at| at as usize);
@@ -667,7 +613,7 @@ impl Component for PlaylistPanel {
     type Widgets = ();
 
     fn init_root() -> Self::Root {
-        BigToolbarPane::new(BigToolbarPaneSpec::new()).into_root()
+        adw::ToolbarView::new()
     }
 
     fn init(
@@ -805,7 +751,7 @@ impl Component for PlaylistPanel {
             header_label,
             current_track_identity,
             playback,
-            playlist_name: String::new(),
+            podcast_title: String::new(),
             library_has_items: false,
             library_failed: false,
             found_music: None,
@@ -831,7 +777,7 @@ impl Component for PlaylistPanel {
             PlaylistPanelInput::SetQueue {
                 tracks,
                 current_idx,
-                playlist_name,
+                podcast_title,
                 podcasts,
                 moves,
             } => {
@@ -839,7 +785,7 @@ impl Component for PlaylistPanel {
                 if moves < self.moves.get() {
                     return;
                 }
-                self.playlist_name = playlist_name;
+                self.podcast_title = podcast_title;
                 self.podcasts = podcasts;
                 let path_of = |identity: &Option<glib::Object>| {
                     let track = track_of(identity.as_ref()?)?;
@@ -859,27 +805,6 @@ impl Component for PlaylistPanel {
                     self.scroll_to(idx);
                 }
             }
-            PlaylistPanelInput::AppendTracks(tracks) => {
-                let objects = Self::to_objects(&tracks);
-                let n = self.store.n_items();
-                self.store.splice(n, 0, &objects);
-                self.refresh_empty_state(&sender);
-                self.update_header();
-            }
-            PlaylistPanelInput::InsertTracksAt { pos, tracks } => {
-                let objects = Self::to_objects(&tracks);
-                let at = insert_tracks_position(pos, self.store.n_items());
-                self.store.splice(at, 0, &objects);
-                self.refresh_empty_state(&sender);
-                self.update_header();
-            }
-            PlaylistPanelInput::RemoveRow(index) => {
-                if should_remove_queue_row(index, self.store.n_items()) {
-                    self.store.remove(index as u32);
-                }
-                self.refresh_empty_state(&sender);
-                self.update_header();
-            }
             PlaylistPanelInput::SetPlaying { idx, playback } => {
                 *self.current_track_identity.borrow_mut() =
                     idx.and_then(|i| self.store.item(i as u32));
@@ -891,20 +816,16 @@ impl Component for PlaylistPanel {
                 self.selection.select_all();
             }
             PlaylistPanelInput::MoveSelected { down } => self.move_selected(down, &sender),
-            PlaylistPanelInput::SetPlaylistName(name) => {
-                self.playlist_name = name;
-                self.update_header();
-            }
             PlaylistPanelInput::SetLibraryHasItems(has_items) => {
                 self.library_has_items = has_items;
                 // Refresh only matters while the placeholder is visible.
-                if should_refresh_empty_placeholder(self.store.n_items()) {
+                if self.store.n_items() == 0 {
                     self.refresh_empty_state(&sender);
                 }
             }
             PlaylistPanelInput::SetFoundMusic(found) => {
                 self.found_music = found;
-                if should_refresh_empty_placeholder(self.store.n_items()) {
+                if self.store.n_items() == 0 {
                     self.refresh_empty_state(&sender);
                 }
             }
@@ -968,13 +889,9 @@ fn on_list_event(
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        insert_tracks_position, is_current_indicator_identity_match, look_ahead, moved_order,
-        playlist_header_label, shared_ends, should_refresh_empty_placeholder,
-        should_remove_queue_row,
-    };
     #[cfg(not(miri))]
-    use super::{is_current_indicator_track, playlist_track_objects};
+    use super::playlist_track_objects;
+    use super::{look_ahead, moved_order, playlist_header_label, shared_ends};
     #[cfg(not(miri))]
     use crate::db::models::Track;
     #[cfg(not(miri))]
@@ -1014,33 +931,6 @@ mod tests {
     }
 
     #[test]
-    fn indicator_needs_current_identity() {
-        assert!(is_current_indicator_identity_match(true, true));
-        assert!(!is_current_indicator_identity_match(true, false));
-        assert!(!is_current_indicator_identity_match(false, true));
-        assert!(!is_current_indicator_identity_match(false, false));
-    }
-
-    #[cfg(not(miri))]
-    #[test]
-    fn current_indicator_matches_exact_track_identity() {
-        let current_track_identity: glib::Object =
-            glib::BoxedAnyObject::new(track("/music/current.flac", "Current", 60.0)).upcast();
-        let other_track_identity: glib::Object =
-            glib::BoxedAnyObject::new(track("/music/other.flac", "Other", 60.0)).upcast();
-
-        assert!(is_current_indicator_track(
-            Some(&current_track_identity),
-            &current_track_identity
-        ));
-        assert!(!is_current_indicator_track(
-            Some(&current_track_identity),
-            &other_track_identity
-        ));
-        assert!(!is_current_indicator_track(None, &current_track_identity));
-    }
-
-    #[test]
     fn scroll_target_looks_three_rows_ahead() {
         assert_eq!(look_ahead(10, 2), 5);
         assert_eq!(look_ahead(4, 2), 3);
@@ -1077,29 +967,10 @@ mod tests {
     }
 
     #[test]
-    fn insert_position_clamps_to_queue() {
-        assert_eq!(insert_tracks_position(0, 3), 0);
-        assert_eq!(insert_tracks_position(2, 3), 2);
-        assert_eq!(insert_tracks_position(9, 3), 3);
-    }
-
-    #[test]
-    fn empty_placeholder_refreshes_only_for_empty_queue() {
-        assert!(should_refresh_empty_placeholder(0));
-        assert!(!should_refresh_empty_placeholder(1));
-    }
-
-    #[test]
-    fn remove_queue_row_accepts_only_existing_indices() {
-        assert!(should_remove_queue_row(0, 1));
-        assert!(should_remove_queue_row(2, 3));
-        assert!(!should_remove_queue_row(3, 3));
-    }
-
-    #[test]
     fn header_label_uses_name_or_summary() {
         assert_eq!(playlist_header_label(0, 0.0, "", false), "Queue");
-        assert_eq!(playlist_header_label(0, 0.0, "Road Mix", false), "Road Mix");
+        assert_eq!(playlist_header_label(0, 0.0, "Road Mix", true), "Road Mix");
+        assert_eq!(playlist_header_label(0, 0.0, "Road Mix", false), "Queue");
 
         assert_eq!(
             playlist_header_label(1, 40.0, "Road Mix", false),
@@ -1116,8 +987,8 @@ mod tests {
         );
     }
 
-    /// Guards: regression: the playing song was selected after every change,
-    /// so a second Delete removed it.
+    /// Guards: regression: after a Delete the next song is selected, not the
+    /// playing one, which a second Delete would remove.
     #[cfg(not(miri))]
     #[test]
     #[ignore = "requires an isolated GTK session"]
@@ -1138,7 +1009,7 @@ mod tests {
             panel.emit(PlaylistPanelInput::SetQueue {
                 tracks: names.iter().map(|name| track(name, name, 1.0)).collect(),
                 current_idx: names.iter().position(|name| *name == playing),
-                playlist_name: String::new(),
+                podcast_title: String::new(),
                 podcasts: false,
                 moves: 0,
             });
@@ -1205,7 +1076,7 @@ mod tests {
             panel.emit(PlaylistPanelInput::SetQueue {
                 tracks: names.map(|name| track(&name, &name, 1.0)).collect(),
                 current_idx: Some(playing),
-                playlist_name: String::new(),
+                podcast_title: String::new(),
                 podcasts: false,
                 moves: 0,
             });

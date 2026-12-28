@@ -1,9 +1,7 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! Playlist ordering helpers.
-//!
-//! Pure functions that sort playlists and apply permutations to them.
+//! The orders a playlist can be sorted in.
 
 use std::cmp::Ordering;
 
@@ -140,32 +138,6 @@ pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
     }
 }
 
-/// Apply `permutation` to `playlist_entries` in place using a cycle-following swap.
-///
-/// `permutation[i]` is the *source* index of the element that should end up
-/// at position `i`.
-///
-/// # Panics
-///
-/// `permutation` is shorter than `playlist_entries`, or one of its first
-/// `playlist_entries.len()` indices is outside it.
-pub fn apply_permutation(playlist_entries: &mut [String], permutation: &[usize]) {
-    assert!(
-        permutation.len() >= playlist_entries.len(),
-        "permutation must provide one source index for each playlist entry"
-    );
-
-    let original_playlist_entries = playlist_entries.to_vec();
-    for (target_index, source_index) in permutation
-        .iter()
-        .take(playlist_entries.len())
-        .copied()
-        .enumerate()
-    {
-        playlist_entries[target_index].clone_from(&original_playlist_entries[source_index]);
-    }
-}
-
 /// The folder part of `path`, a path or a URI.
 fn folder(path: &str) -> &str {
     path.rsplit_once('/').map_or("", |(folder, _)| folder)
@@ -176,19 +148,17 @@ fn sort_paths_by_metadata_key<T: Ord>(
     descending: bool,
     metadata_key_for_path: impl Fn(&str) -> T,
 ) {
-    let mut indexed: Vec<(usize, T)> = paths
-        .iter()
-        .enumerate()
-        .map(|(source_index, path)| (source_index, metadata_key_for_path(path)))
+    let mut keyed: Vec<(T, String)> = paths
+        .iter_mut()
+        .map(|path| (metadata_key_for_path(path), std::mem::take(path)))
         .collect();
-    indexed.sort_by(|left, right| left.1.cmp(&right.1));
+    keyed.sort_by(|left, right| left.0.cmp(&right.0));
     if descending {
-        indexed.reverse();
+        keyed.reverse();
     }
-    apply_permutation(
-        paths,
-        &indexed.iter().map(|(idx, _)| *idx).collect::<Vec<_>>(),
-    );
+    for (path, (_, sorted)) in paths.iter_mut().zip(keyed) {
+        *path = sorted;
+    }
 }
 
 fn display_stem(path: &str) -> String {
@@ -439,19 +409,5 @@ mod tests {
 
         sort_paths(&mut paths, "date", true);
         assert_eq!(paths, vec![newer, middle, older]);
-    }
-
-    #[test]
-    fn apply_permutation_reorders_in_place() {
-        let mut playlist_entries = vec!["a".into(), "b".into(), "c".into()];
-        apply_permutation(&mut playlist_entries, &[2, 1, 0]);
-        assert_eq!(playlist_entries, vec!["c", "b", "a"]);
-    }
-
-    #[test]
-    #[should_panic(expected = "permutation must provide one source index")]
-    fn apply_permutation_rejects_missing_source_indices() {
-        let mut playlist_entries = vec!["a".into(), "b".into(), "c".into()];
-        apply_permutation(&mut playlist_entries, &[0, 1]);
     }
 }

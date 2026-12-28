@@ -67,9 +67,7 @@ impl Editor {
                 let _ = self.input.send(Input::Close { shows_list: true });
             }
             Input::Finish | Input::Save if self.is_whole() => {
-                if let Some(mpv) = self.mpv() {
-                    mpv.pause();
-                }
+                self.hold_clip();
                 let input = self.input.clone();
                 glib::timeout_add_local_once(self.rows_wait(), move || {
                     let _ = input.send(Input::SaveNow);

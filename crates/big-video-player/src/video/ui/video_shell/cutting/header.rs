@@ -95,6 +95,6 @@ impl CutHeader {
     }
 
     pub(super) fn has_focus(&self) -> bool {
-        self.back.has_focus() || self.editor.has_focus() || self.save.has_focus()
+        self.back.is_focus() || self.editor.is_focus() || self.save.is_focus()
     }
 }

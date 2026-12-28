@@ -34,7 +34,6 @@ fn insert_full(
     .unwrap();
 }
 
-/// Run the rule engine and return the matched titles in result order.
 #[test]
 fn most_played_empty() {
     let conn = setup_db();

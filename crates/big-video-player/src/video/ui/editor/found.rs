@@ -4,6 +4,7 @@ use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use big_media_app::files::file_name;
 use big_media_engines::media_files::{IMAGE_EXTENSIONS, extension, is_video_file};
 use big_media_engines::url::path_text;
 use big_media_runtime::media::playlist_scan::each_file;
@@ -48,7 +49,7 @@ impl Found {
 
     /// Whether it has the name WhatsApp gives, on the phone or on a computer.
     pub(super) fn is_from_whatsapp(&self) -> bool {
-        let name = self.path.file_name().unwrap_or_default().to_string_lossy();
+        let name = file_name(&self.path);
         let is_numbered = |(_, number): (&str, &str)| {
             let digits = number.bytes().take_while(u8::is_ascii_digit);
             digits.count() == 4

@@ -1,22 +1,13 @@
 allow-unwrap-in-tests = true
 
 # ── Complexity thresholds ──────────────────────────────────────────
-cognitive-complexity-threshold = 25
 too-many-arguments-threshold = 8
 type-complexity-threshold = 300
 excessive-nesting-threshold = 10
 
-# ── Naming / style thresholds ─────────────────────────────────────
-single-char-binding-names-threshold = 5
-enum-variant-name-threshold = 3
-struct-field-name-threshold = 3
-
 # ── Size thresholds ───────────────────────────────────────────────
 trivial-copy-size-limit = 16
 large-error-threshold = 256
-
-# ── Dependency duplicates (cargo-deny covers this too) ────────────
-allowed-duplicate-crates = []
 
 disallowed-methods = [
     { path = "libadwaita::prelude::AlertDialogExt::set_response_appearance", reason = "ask a question with a styled answer through big_relm4_components::feedback::confirm::confirm_destructive, big_relm4_components::feedback::confirm::confirm_suggested, big_relm4_components::feedback::save_question::ask_to_save or big_relm4_components::feedback::text_question::ask_text" },
@@ -61,6 +52,7 @@ disallowed-methods = [
     { path = "libadwaita::prelude::AdwApplicationWindowExt::add_breakpoint", reason = "the breakpoint outlives the window (libadwaita 1.9); use `big_gtk_kit::breakpoint::add`" },
     { path = "libadwaita::prelude::AdwDialogExt::add_breakpoint", reason = "the breakpoint outlives the dialog (libadwaita 1.9); use `big_gtk_kit::breakpoint::add`" },
     { path = "libadwaita::prelude::BreakpointBinExt::add_breakpoint", reason = "the breakpoint outlives the bin (libadwaita 1.9); use `big_gtk_kit::breakpoint::add`" },
+    { path = "gtk4::prelude::GtkWindowExt::set_fullscreened", reason = "a media window toggles from the state it is in; use `big_media_components::surface::toggle_surface_fullscreened` (crates/ui/media/big-media-components/src/surface.rs)" },
     { path = "gtk4::Switch::set_active", reason = "cancels a click's slide even when the value is unchanged (GTK 4.22), so a refresh swallows the click; use `big_gtk_kit::switch::set_active`" },
     { path = "libc::dlopen", reason = "use `player::mpv_backend::gl_proc_address::library_symbol`, or its `gl_function`, `egl_function` and `library_function` (crates/media-runtime/src/player/mpv_backend/gl_proc_address.rs), which resolve GL through eglGetProcAddress for Mesa and NVIDIA under libglvnd and open each system library once" },
     { path = "libc::dlsym", reason = "use `player::mpv_backend::gl_proc_address::library_symbol`, or its `gl_function`, `egl_function` and `library_function` (crates/media-runtime/src/player/mpv_backend/gl_proc_address.rs), which resolve GL through eglGetProcAddress for Mesa and NVIDIA under libglvnd and open each system library once" },

@@ -36,7 +36,7 @@ impl MpvBackend {
             })
     }
 
-    pub fn apply_audio_effects(&self, fx: &AudioEffects) {
+    pub(crate) fn apply_audio_effects(&self, fx: &AudioEffects) {
         self.set_audio_filters(&build_audio_filter_chain(fx));
     }
 

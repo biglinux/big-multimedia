@@ -197,7 +197,6 @@ fn station_row(station: &RadioStation) -> MediaRow {
         image: station_image(&station.favicon, &station.name),
         header: None,
         favicon: station.favicon.clone(),
-        group: station.group_name.clone(),
         tag: TAG_SAVED,
     }
 }
@@ -218,7 +217,6 @@ fn explore_row(name: &str, url: &str, country: &str, tags: &str, favicon: &str) 
         image: station_image(favicon, name),
         header: None,
         favicon: favicon.to_string(),
-        group: String::new(),
         tag: TAG_EXPLORE,
     }
 }

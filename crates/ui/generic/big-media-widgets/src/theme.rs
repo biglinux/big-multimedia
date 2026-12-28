@@ -5,7 +5,7 @@
 
 use relm4::gtk::{self, prelude::*};
 
-/// HIGH CONTRAST CSS constant.
+/// Text at full strength where libadwaita dims it, for high contrast.
 pub const HIGH_CONTRAST_CSS: &str = "\
 window { --dim-opacity: 100%; }
 .dim-label { opacity: 1.0; }

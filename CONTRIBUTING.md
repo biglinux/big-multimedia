@@ -10,7 +10,6 @@ cargo build --workspace --locked
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo clippy -p big-audio-player --all-targets --locked -- -D warnings
 cargo test --workspace --locked --all-features
-scripts/check-media-surface-imports.sh
 python3 <big-gtk-kit checkout>/scripts/kit_revision.py --check
 ast-grep scan
 ```
@@ -121,7 +120,7 @@ trap 'kill $(jobs -p)' EXIT
 for _ in {1..50}; do pactl info >/dev/null 2>&1 && break; sleep 0.2; done
 pactl list short sinks |
 	awk '$2 != "test-null-sink" && $2 != "auto_null" { bad = 1 } END { exit bad || NR == 0 }'
-BIG_MEDIA_TEST_AUDIO_ISOLATED=1 cargo test --locked -p big-media-runtime --features ui-core \
+BIG_MEDIA_TEST_AUDIO_ISOLATED=1 cargo test --locked -p big-media-runtime --all-features \
 	--lib native_sound_server_volume_tracks_external_changes -- --ignored
 EOF
 env -u PULSE_SERVER -u PIPEWIRE_REMOTE -u DISPLAY -u WAYLAND_DISPLAY "${isolated_home[@]}" \
@@ -142,7 +141,7 @@ Exec=$daemon
 EOF
 env "${isolated_home[@]}" BIG_MEDIA_TEST_BNS_DAEMON="$daemon" \
 	dbus-run-session --config-file "$scratch/bus.conf" -- \
-	cargo test --locked -p big-media-runtime --features ui-core --lib daemon_exposes_player_contract -- --ignored
+	cargo test --locked -p big-media-runtime --all-features --lib daemon_exposes_player_contract -- --ignored
 ```
 
 The tray icon and MPRIS instance-name tests play the other side of the
@@ -164,7 +163,7 @@ mkdir -p -m 700 "$scratch/runtime"
 cat >"$scratch/keyring.sh" <<'EOF'
 printf throwaway | gnome-keyring-daemon --replace --unlock --components=secrets >/dev/null
 sleep 1
-BIG_MEDIA_TEST_KEYRING_ISOLATED=1 cargo test --locked -p big-media-runtime --lib secret_service_round_trip -- --ignored
+BIG_MEDIA_TEST_KEYRING_ISOLATED=1 cargo test --locked -p big-media-runtime --all-features --lib secret_service_round_trip -- --ignored
 EOF
 env -u SECRET_SERVICE_BUS_NAME -u DISPLAY -u WAYLAND_DISPLAY "${isolated_home[@]}" \
 	XDG_RUNTIME_DIR="$scratch/runtime" \
@@ -180,7 +179,7 @@ mkdir -p -m 700 "$scratch/runtime"
 ln -s /usr/share/dbus-1/services/org.gtk.vfs.*.service "$scratch/services/"
 env -u DISPLAY -u WAYLAND_DISPLAY "${isolated_home[@]}" XDG_RUNTIME_DIR="$scratch/runtime" \
 	dbus-run-session --config-file "$scratch/bus.conf" -- \
-	cargo test --locked -p big-media-runtime --features ui-core --lib undo_restores_latest_trashing -- --ignored
+	cargo test --locked -p big-media-runtime --all-features --lib undo_restores_latest_trashing -- --ignored
 ```
 
 ### FAT and exFAT publication
@@ -248,10 +247,9 @@ submit handler already owns the entry. A dialog that asks for one name uses
 `closed_prompts_finalize_their_entry_and_buttons` checks 50 closes.
 
 Filter apply closures hold their adjustment or dropdown weakly: those controls
-also own the apply handlers. Colorize's shared apply closure also holds its
-hue, saturation and mix adjustments weakly; a weak expander alone does not
-break adjustment → apply → adjustment. `filter_controls_release_the_backend`
-checks 200 control finalizations and mpv ownership over 25 cycles.
+also own the apply handlers, and a weak expander alone does not break
+adjustment → apply → adjustment. `filter_controls_release_the_backend` checks
+150 control finalizations and mpv ownership over 25 cycles.
 
 The sleep-timer start handler must not clone `BigSleepTimerSetupPage`: that
 aggregate owns the very button storing the handler. Capture weak controls and
@@ -367,12 +365,6 @@ KIT=../big-gtk-kit
 `app-action` steps check that the action opens a new accessible surface. The
 breakpoint allowance in `video.toml` covers the libadwaita defect only; never
 widen it to hide retained dialog controls.
-
-`scripts/leak-perf-dialogs.sh` measures memory growth across dialog open/close
-cycles, driving the player with the tools in `ATSPI_TOOLS_DIR`: the folder of
-`run_headless_wayland_atspi.sh` and `atspi_tool.py`. It records the player's PID before exec and checks `/proc/PID/exe`
-rather than finding the player by command line, and closes the actual surface
-before sampling. Its CSV columns are phase, time, Anonymous KiB and Pss KiB.
 
 `relation_probe` and `component_probe` in `big-media-widgets` are 5/25-cycle
 heaptrack workloads. Build them with

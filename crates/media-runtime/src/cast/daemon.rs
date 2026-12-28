@@ -83,7 +83,7 @@ impl PlaybackStart {
 
     /// Plays from `seconds` with the sound the TV last reported, full and
     /// unmuted when it reported none.
-    pub fn with_tv_sound(seconds: f64, tv: Option<&State>, height: u32) -> Self {
+    pub(super) fn with_tv_sound(seconds: f64, tv: Option<&State>, height: u32) -> Self {
         Self {
             seconds,
             volume: tv.and_then(|state| state.volume).unwrap_or(1.0),
@@ -276,7 +276,6 @@ pub struct Receiver {
     pub id: String,
     pub name: String,
     pub protocol: String,
-    pub state: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -301,13 +300,13 @@ pub struct State {
 impl State {
     /// The last report before the session closed was within the item's last
     /// 3 seconds: it played to its end rather than being stopped.
-    pub fn reached_end(&self) -> bool {
+    pub(super) fn reached_end(&self) -> bool {
         self.duration > 0.0 && self.position >= self.duration - 3.0
     }
 }
 
 #[derive(Clone)]
-pub struct Client {
+pub(super) struct Client {
     proxy: gio::DBusProxy,
     daemon_owner: String,
     /// The daemon has `StartPlayerWithTracks`.
@@ -396,30 +395,22 @@ impl Client {
 
     /// Whether [`Self::start`] reaches the TV with the tracks; an older
     /// daemon plays the first audio track and no subtitle.
-    pub fn sends_tracks(&self) -> bool {
+    pub(super) fn sends_tracks(&self) -> bool {
         self.sends_tracks
     }
 
-    /// Cache notifications run on the main context that created the client.
-    /// Disconnect the returned handlers when the consuming view closes.
-    pub fn connect_changed(&self, changed: impl Fn() + 'static) -> [glib::SignalHandlerId; 2] {
+    /// Call `changed` on the main context that created the client whenever the
+    /// daemon's properties or its presence on the bus change.
+    pub(super) fn connect_changed(&self, changed: impl Fn() + 'static) {
         let changed = std::rc::Rc::new(changed);
         let properties = changed.clone();
-        [
-            self.proxy
-                .connect_local("g-properties-changed", false, move |_| {
-                    properties();
-                    None
-                }),
-            self.proxy
-                .connect_notify_local(Some("g-name-owner"), move |_, _| changed()),
-        ]
-    }
-
-    pub fn disconnect(&self, handlers: [glib::SignalHandlerId; 2]) {
-        for handler in handlers {
-            self.proxy.disconnect(handler);
-        }
+        self.proxy
+            .connect_local("g-properties-changed", false, move |_| {
+                properties();
+                None
+            });
+        self.proxy
+            .connect_notify_local(Some("g-name-owner"), move |_, _| changed());
     }
 
     /// Whether the daemon this client reached still runs; it exits when idle.
@@ -458,7 +449,6 @@ impl Client {
                 id: v.0,
                 name: v.1,
                 protocol: v.2,
-                state: v.5,
             })
             .collect();
         let (status, _, _, mut detail) = property("Status")?
@@ -531,7 +521,7 @@ impl Client {
     /// # Errors
     ///
     /// The daemon cannot be reached or refuses the call.
-    pub async fn rescan(&self) -> Result<(), glib::Error> {
+    pub(super) async fn rescan(&self) -> Result<(), glib::Error> {
         self.call("Rescan", None).await.map(|_| ())
     }
 
@@ -541,7 +531,7 @@ impl Client {
     /// # Errors
     ///
     /// The daemon cannot be reached or refuses the call.
-    pub async fn keep_alive(&self) -> Result<(), glib::Error> {
+    pub(super) async fn keep_alive(&self) -> Result<(), glib::Error> {
         self.call("KeepAlive", None).await.map(|_| ())
     }
 
@@ -594,7 +584,7 @@ impl Client {
     /// # Errors
     ///
     /// The daemon refuses the call or answers out of form.
-    pub async fn start_url(
+    pub(super) async fn start_url(
         &self,
         receiver: &str,
         uri: &str,

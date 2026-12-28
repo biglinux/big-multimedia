@@ -7,8 +7,9 @@ pub use big_media_app::keybindings::{
 use big_media_runtime::i18n::gettext_noop;
 use big_media_runtime::playback_shortcuts;
 
-/// `single_key: true` everywhere: dispatch via `EventControllerKey` in `window_input.rs`,
-/// not GTK's `set_accels_for_action`. Same-accel duplicates collapse in `build_accel_map`.
+/// `single_key: true` everywhere: the `EventControllerKey` of
+/// `ui/video_shell/keyboard.rs` dispatches them, not GTK's
+/// `set_accels_for_action`. Same-accel duplicates collapse in `build_accel_map`.
 pub const SHORTCUTS: &[ShortcutDef] = &[
     // Playback
     playback_shortcuts::PLAY_PAUSE,
@@ -273,7 +274,7 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
         action: "cycle-edition",
         display_name: gettext_noop("Cycle Edition"),
         category: gettext_noop("Other"),
-        // Was `e` → clashed with panscan-up. mpv default is Shift+E.
+        // mpv's default.
         default_accel: "<Shift>e",
         single_key: true,
     },
@@ -307,7 +308,6 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
     },
 ];
 
-/// Display order. Categories absent from this list silently drop their shortcuts from the dialog.
 /// The Keyboard Shortcuts dialog over `parent`.
 pub fn present_shortcuts(
     parent: &impl gtk::prelude::IsA<gtk::Window>,
@@ -328,16 +328,17 @@ pub fn present_shortcuts(
 fn category_description(category: &str) -> String {
     match category {
         "Playback" => crate::i18n::i18n("Play, pause, seek and navigate"),
-        "Navigation" => crate::i18n::i18n("Chapter, edition and recent files"),
-        "Video" => crate::i18n::i18n("Fullscreen, crop, aspect ratio"),
-        "Audio" => crate::i18n::i18n("Volume and audio track switching"),
-        "Subtitles" => crate::i18n::i18n("Subtitle track selection and timing"),
+        "Navigation" => crate::i18n::i18n("Go to the next or previous chapter"),
+        "Video" => crate::i18n::i18n("Fullscreen, crop and how the picture is decoded"),
+        "Audio" => crate::i18n::i18n("Volume, mute and audio passthrough"),
+        "Subtitles" => crate::i18n::i18n("Choose the subtitles and closed captions"),
         "Screenshots" => crate::i18n::i18n("Capture still frames"),
-        "Music" => crate::i18n::i18n("Music-mode specific controls"),
+        "Music" => crate::i18n::i18n("Shuffle and repeat"),
         _ => crate::i18n::i18n("Miscellaneous shortcuts"),
     }
 }
 
+/// Display order. Categories absent from this list silently drop their shortcuts from the dialog.
 pub const CATEGORIES: &[&str] = &[
     "Playback",
     "Video",
@@ -349,9 +350,8 @@ pub const CATEGORIES: &[&str] = &[
     "Other",
 ];
 
-/// Accel→action map for the bare single-key bindings only. Modified bindings are
-/// GTK accelerators; bare keys are dispatched by the window key controller and
-/// must be filtered so text entries keep normal typing.
+/// Accelerator to action, for the window's key controller, which leaves the keys
+/// a text entry takes to it.
 #[must_use]
 pub fn build_single_key_map(custom: &str) -> std::collections::HashMap<String, String> {
     build_accel_map(SHORTCUTS, custom, true)

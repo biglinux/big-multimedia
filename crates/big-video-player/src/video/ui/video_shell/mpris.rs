@@ -54,7 +54,7 @@ pub(super) fn build_mpris_service(
     )
 }
 
-fn finite(value: f64) -> f64 {
+pub(super) fn finite(value: f64) -> f64 {
     if value.is_finite() {
         value.max(0.0)
     } else {
@@ -73,7 +73,7 @@ impl VideoShell {
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
         match event {
-            PlayerEvent::FileLoaded(_) => {
+            PlayerEvent::FileLoaded => {
                 self.mpris_track_seq += 1;
                 state.track_id = Some(format!(
                     "/br/com/biglinux/VideoPlayer/Track/{}",

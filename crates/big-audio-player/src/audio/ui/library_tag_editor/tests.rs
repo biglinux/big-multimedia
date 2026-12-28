@@ -11,7 +11,7 @@ use crate::library::tags::TagField;
 use super::TagEditorHandle;
 use super::spec::{
     MusicBrainzFillPlan, changed_fields, musicbrainz_fill_plan, read_only_metadata_rows,
-    should_apply_musicbrainz_result, should_offer_musicbrainz_lookup,
+    should_offer_musicbrainz_lookup,
 };
 
 fn track_with_read_only_metadata() -> Track {
@@ -134,15 +134,6 @@ fn fill_plan_reports_empty_outcomes() {
             lookup_button_label: "No new data found".to_string(),
         }
     );
-}
-
-#[test]
-fn musicbrainz_result_requires_all_live_editor_widgets() {
-    assert!(should_apply_musicbrainz_result(true, true, true, true));
-    assert!(!should_apply_musicbrainz_result(false, true, true, true));
-    assert!(!should_apply_musicbrainz_result(true, false, true, true));
-    assert!(!should_apply_musicbrainz_result(true, true, false, true));
-    assert!(!should_apply_musicbrainz_result(true, true, true, false));
 }
 
 #[cfg(not(miri))]

@@ -16,7 +16,9 @@ pub(super) fn install_window_actions(
         ("fullscreen", || VideoShellInput::ToggleFullscreen),
         ("open-file", || VideoShellInput::ShowOpenFile),
         ("open-url", || VideoShellInput::ShowOpenUrl),
-        ("open-recent", || VideoShellInput::ShowRecent),
+        ("open-recent", || {
+            VideoShellInput::ShowPanel(super::panel::PanelPage::Recent)
+        }),
         ("open-disc", || VideoShellInput::ShowOpenDisc),
         ("toggle-files-sidebar", || {
             VideoShellInput::ToggleFilesSidebar
@@ -75,7 +77,7 @@ pub(super) fn install_window_actions(
     for (name, message) in pairs {
         let sender = sender.clone();
         let message = *message;
-        big_media_app::desktop::install_action(&actions, name, move || {
+        big_media_app::actions::install_action(&actions, name, move || {
             let _ = sender.input_sender().send(message());
         });
     }
@@ -136,7 +138,7 @@ pub(super) fn build_welcome_screen(sender: &ComponentSender<VideoShell>) -> gtk:
         "document-open-recent-symbolic",
         &i18n("Open Recent"),
         sender,
-        || VideoShellInput::ShowRecent,
+        || VideoShellInput::ShowPanel(super::panel::PanelPage::Recent),
     ));
     welcome_button_row.append(&welcome_button(
         "web-browser-symbolic",

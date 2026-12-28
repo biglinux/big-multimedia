@@ -1,8 +1,8 @@
 use super::playlist_library_dialog_actions::listed_songs;
 use super::*;
 use crate::audio::ui::playlist_panel::FoundMusic;
-use big_media_components::media::files::is_audio_file;
 use big_media_components::playlist_order::natural_path_cmp;
+use big_media_engines::media_files::is_audio_file;
 use std::sync::atomic::AtomicBool;
 
 pub(super) struct TreeRequest {
@@ -33,9 +33,10 @@ fn start_tree(
                 &request.filter,
                 request.age,
             )?;
-            let has_items = queries::get_library_track_count(&conn, "", None)
-                .map_err(|_| "library count failed")?
-                > 0;
+            let has_items = !tree.level0.is_empty()
+                || queries::get_library_track_count(&conn, "", None)
+                    .map_err(|_| "library count failed")?
+                    > 0;
             Ok::<_, &'static str>(request.ticket.is_current().then_some((tree, has_items)))
         })
         .await;

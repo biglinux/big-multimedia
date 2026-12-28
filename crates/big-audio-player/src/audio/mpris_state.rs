@@ -1,83 +1,67 @@
-//! Shared MPRIS playback-state snapshot for the Relm4 `AudioShell`.
+//! What the desktop's media controls are told about playback.
 //!
-//! The MPRIS `StateCallback` runs on the D-Bus thread, so the state it reads
-//! must be `Send + Sync`. The shell mutates these fields from mpv events (on the
-//! main thread) and the D-Bus thread reads them through an `Arc`.
+//! The shell changes the state on the main thread; the D-Bus thread reads only
+//! the snapshot published from it.
 
 use big_media_app::mpris::{PlaybackStatus, PlayerState};
-use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 
-/// `Sync`-safe snapshot of the current playback state for MPRIS.
-pub(crate) struct SharedMprisState {
-    pub(crate) snapshot: Mutex<PlayerState>,
-    pub(crate) status: Mutex<PlaybackStatus>,
-    pub(crate) track_id: Mutex<Option<String>>,
-    sequence: AtomicU64,
-    pub(crate) rate: Mutex<f64>,
-    pub(crate) seekable: AtomicBool,
+pub(crate) struct MprisState {
+    pub(crate) snapshot: Arc<Mutex<PlayerState>>,
+    pub(crate) status: PlaybackStatus,
+    pub(crate) track_id: Option<String>,
+    sequence: u64,
+    pub(crate) rate: f64,
+    pub(crate) seekable: bool,
     /// Current position (seconds).
-    pub(crate) position: Mutex<f64>,
+    pub(crate) position: f64,
     /// Track duration (seconds).
-    pub(crate) duration: Mutex<f64>,
+    pub(crate) duration: f64,
     /// Volume percent.
-    pub(crate) volume: Mutex<f64>,
+    pub(crate) volume: f64,
     /// `file://` URL of cached art (this player uses local cache URIs).
-    pub(crate) art_url: Mutex<String>,
+    pub(crate) art_url: String,
 }
 
-impl Default for SharedMprisState {
+impl Default for MprisState {
     fn default() -> Self {
         Self {
-            snapshot: Mutex::new(PlayerState::default()),
-            status: Mutex::new(PlaybackStatus::Stopped),
-            track_id: Mutex::new(None),
-            sequence: AtomicU64::new(1),
-            rate: Mutex::new(1.0),
-            seekable: AtomicBool::new(false),
-            position: Mutex::new(0.0),
-            duration: Mutex::new(0.0),
-            volume: Mutex::new(100.0),
-            art_url: Mutex::new(String::new()),
+            snapshot: Arc::default(),
+            status: PlaybackStatus::Stopped,
+            track_id: None,
+            sequence: 1,
+            rate: 1.0,
+            seekable: false,
+            position: 0.0,
+            duration: 0.0,
+            volume: 100.0,
+            art_url: String::new(),
         }
     }
 }
 
-impl SharedMprisState {
-    pub(crate) fn selected(&self) {
-        let id = self.sequence.fetch_add(1, Ordering::Relaxed);
-        *self
-            .track_id
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) =
-            Some(format!("/br/com/biglinux/AudioPlayer/Track/{id}"));
+impl MprisState {
+    pub(crate) fn selected(&mut self) {
+        let id = self.sequence;
+        self.sequence += 1;
+        self.track_id = Some(format!("/br/com/biglinux/AudioPlayer/Track/{id}"));
     }
     /// Take the position into the snapshot, where the desktop reads it.
     pub(crate) fn move_snapshot(&self) {
-        let position = *self
-            .position
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
         self.snapshot
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .position_secs = position;
+            .unwrap_or_else(PoisonError::into_inner)
+            .position_secs = self.position;
     }
-    pub(crate) fn invalidate(&self) {
-        self.track_id
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .take();
-        self.seekable.store(false, Ordering::Relaxed);
+    pub(crate) fn invalidate(&mut self) {
+        self.track_id = None;
+        self.seekable = false;
     }
 }
 
-/// This player caches `artUrl` as a local `file://` URI: write the art bytes to
-/// the app cache and return the URL. Refuses to write when `xdg_dirs::cache_dir()`
-/// is unavailable rather than falling back to world-writable `/tmp`.
-///
-/// Blocking (`create_dir_all` + `write`): run off the GTK main thread (see
-/// `AudioShell::apply_resolved_art`, which offloads it via `spawn_blocking_result`).
+/// Write the art bytes to the app cache and return their `file://` URL, or
+/// `None` without a cache folder of the person's own. Blocks on the disk.
 pub(crate) fn save_mpris_art(data: &[u8]) -> Option<String> {
     let cache_dir = big_os_kit::settings::cache_home_checked()?
         .join(crate::config::audio::CONFIG_DIR)
@@ -111,7 +95,7 @@ fn write_cached_art(cache_dir: &std::path::Path, data: &[u8]) -> Option<String> 
             continue;
         };
         if name.starts_with("mpris-art-")
-            && big_media_components::media::files::extension(name).is_some_and(|ext| ext == "jpg")
+            && big_media_engines::media_files::extension(name).is_some_and(|ext| ext == "jpg")
             && entry.file_type().ok()?.is_file()
         {
             let metadata = entry.metadata().ok()?;
@@ -148,13 +132,13 @@ mod identity_tests {
     use super::*;
     #[test]
     fn each_load_gets_own_track_id() {
-        let state = SharedMprisState::default();
+        let mut state = MprisState::default();
         state.selected();
-        let first = state.track_id.lock().unwrap().clone();
+        let first = state.track_id.clone();
         state.selected();
-        assert_ne!(*state.track_id.lock().unwrap(), first);
+        assert_ne!(state.track_id, first);
         state.invalidate();
-        assert!(state.track_id.lock().unwrap().is_none());
+        assert_eq!(state.track_id, None);
     }
 
     /// The cache keeps the 32 newest pictures, leaves foreign files alone and

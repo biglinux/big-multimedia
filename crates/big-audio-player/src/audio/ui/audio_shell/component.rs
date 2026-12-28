@@ -5,24 +5,8 @@ use super::playback::transport_labels;
 use super::*;
 use big_media_components::surface::{MediaNotice, create_media_root, plain_banner};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button_content};
-use big_media_widgets::layout::toolbar_pane::{
-    BigToolbarHeader, BigToolbarHeaderSpec, BigToolbarPane, BigToolbarPaneSpec,
-};
 use big_media_widgets::theme::CssSlot;
-
-const PLAYBACK_SHORTCUT_ACTIONS: &[&str] = &[
-    "play-pause",
-    "seek-forward",
-    "seek-backward",
-    "seek-forward-long",
-    "seek-backward-long",
-    "next-track",
-    "prev-track",
-    "toggle-repeat",
-    "toggle-shuffle",
-    "undo",
-    "redo",
-];
+use big_relm4_components::layout::window_handle;
 
 impl Component for AudioShell {
     type Init = ();
@@ -108,7 +92,7 @@ impl Component for AudioShell {
             .forward(sender.input_sender(), AudioShellInput::Trim);
         let playback_bar = AudioPlaybackBar::builder()
             .launch(AudioPlaybackBarInit {
-                spec: BigAudioTransportSpec::new(transport_labels()),
+                labels: transport_labels(),
                 max_volume: f64::from(settings.volume_max_percent()),
                 initial_volume,
                 initial_voice_pct: (initial_noise * 100.0).clamp(0.0, 100.0),
@@ -127,7 +111,7 @@ impl Component for AudioShell {
         playback_bar.emit(AudioPlaybackBarInput::SetPaused(true));
         let files = FileBrowser::builder()
             .launch(FileBrowserConfig {
-                is_media_file: big_media_components::media::files::is_audio_file,
+                is_media_file: big_media_engines::media_files::is_audio_file,
                 settings: crate::settings::Settings::for_audio(),
                 // With no home folder at all the browser starts at the root.
                 fallback_dir: super::sources::music_dir().unwrap_or_else(|| PathBuf::from("/")),
@@ -175,8 +159,9 @@ impl Component for AudioShell {
             }
         });
 
-        // Custom tab bar (4 toggle buttons, icon + full label). An `adw::ViewSwitcher` ellipsizes the labels
-        // ("Músi…", "Arqui…") at the sidebar's width; the toggle row never does.
+        // Custom tab bar (4 toggle buttons, icon + full label). An
+        // `adw::ViewSwitcher` ellipsizes the labels ("Músi…", "Arqui…") at the
+        // sidebar's width; the toggle row never does.
         let tab_bar = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .homogeneous(true)
@@ -235,13 +220,14 @@ impl Component for AudioShell {
             });
             tab_bar.append(&tab_button);
         }
-        let sidebar_header = BigToolbarHeader::with_title_widget(
-            BigToolbarHeaderSpec::new().show_end_title_buttons(false),
-            &tab_bar,
+        let sidebar_header = window_handle::header_bar(
+            adw::HeaderBar::builder()
+                .show_end_title_buttons(false)
+                .title_widget(&tab_bar),
         );
-        let sidebar_pane = BigToolbarPane::new(BigToolbarPaneSpec::new().css_class("sidebar-pane"));
-        sidebar_pane.add_top_bar(sidebar_header.root());
-        sidebar_pane.set_content(&view_stack);
+        let sidebar_pane = adw::ToolbarView::builder().content(&view_stack).build();
+        sidebar_pane.add_css_class("sidebar-pane");
+        sidebar_pane.add_top_bar(&sidebar_header);
 
         // Now-playing card at the sidebar bottom (art + title/artist/album),
         // hidden until something plays.
@@ -301,12 +287,9 @@ impl Component for AudioShell {
         // and the transport bar pinned at the bottom. No header here: the queue
         // panel's own AdwHeaderBar toolbar carries the title/actions + the right
         // window controls in one row, avoiding an empty bar.
-        // The download revealer lives inside the content (just below the lyrics/
-        // queue split, above the transport) rather than as a second bottom bar:
-        // a collapsed `Revealer` bottom-bar still reserves ~3px, which left an
-        // uncovered strip under the playback bar's album-art background. Inside
-        // the content box it contributes 0 px when collapsed, so the transport
-        // (the sole bottom bar) sits flush to the window edge.
+        // The download revealer is in the content, not a second bottom bar: a
+        // collapsed one there still takes some 3 px, a bare strip under the
+        // playback bar's album art.
         let content_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content_box.append(playlist.widget());
         content_box.append(downloads.widget());
@@ -319,8 +302,7 @@ impl Component for AudioShell {
         queue_save_banner.connect_button_clicked(move |_| {
             let _ = retry_input.send(AudioShellInput::RetryQueueSave);
         });
-        let content_pane = BigToolbarPane::new(BigToolbarPaneSpec::new());
-        content_pane.set_content(&content_box);
+        let content_pane = adw::ToolbarView::builder().content(&content_box).build();
         // Connected on first use (the TV dialog), never merely by starting.
         let tv = big_media_runtime::cast::tv::TvLink::new();
         tv.subscribe({
@@ -344,8 +326,8 @@ impl Component for AudioShell {
         content_pane.add_bottom_bar(&tv_card.root);
         content_pane.add_bottom_bar(playback_bar.widget());
 
-        split_view.set_sidebar(Some(sidebar_pane.root()));
-        split_view.set_content(Some(content_pane.root()));
+        split_view.set_sidebar(Some(&sidebar_pane));
+        split_view.set_content(Some(&content_pane));
         // 640 px fits the queue and the transport bar with the sidebar folded;
         // 900 sp leaves both panes their minimum side by side.
         let responsive = adw::BreakpointBin::builder()
@@ -387,15 +369,6 @@ impl Component for AudioShell {
             icons.add_resource_path(&icon_path);
         }
 
-        for action in PLAYBACK_SHORTCUT_ACTIONS {
-            let input = sender.input_sender().clone();
-            big_media_app::desktop::install_action(&win_actions, action, move || {
-                if let Some(message) = super::keyboard::shortcut_message(action) {
-                    let _ = input.send(message);
-                }
-            });
-        }
-
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).
         super::keyboard::wire_keyboard_shortcuts(
             &root,
@@ -415,7 +388,7 @@ impl Component for AudioShell {
         {
             let root_weak = root.downgrade();
             let s = settings.clone();
-            big_media_app::desktop::install_action(&win_actions, "show-shortcuts", move || {
+            big_media_app::actions::install_action(&win_actions, "show-shortcuts", move || {
                 let Some(win) = root_weak
                     .upgrade()
                     .and_then(|content| content.root())
@@ -459,7 +432,7 @@ impl Component for AudioShell {
         ];
         for (name, message) in shell_actions {
             let input = sender.input_sender().clone();
-            big_media_app::desktop::install_action(&win_actions, name, move || {
+            big_media_app::actions::install_action(&win_actions, name, move || {
                 let _ = input.send(message());
             });
         }
@@ -504,8 +477,8 @@ impl Component for AudioShell {
         save_volume_on_close(&root, mpv.as_ref(), &settings);
         let recording_path = Rc::default();
         super::sources::finish_recording_on_close(&root, mpv.as_ref(), &recording_path);
-        let mpris_state = Arc::new(SharedMprisState::default());
-        let mpris = build_mpris_service(&sender, &mpris_state, &settings);
+        let mpris_state = MprisState::default();
+        let mpris = build_mpris_service(&sender, &mpris_state.snapshot, &settings);
         let tray = super::tray::build_tray(&sender, settings.get_bool(keys::TRAY_ICON), false);
 
         // Files opened from the desktop, the command line or a host reach this
@@ -624,7 +597,7 @@ impl Component for AudioShell {
                 is_stream: false,
                 skip_mixes: false,
                 failed_loads: 0,
-                current_playlist_name: String::new(),
+                podcast_title: String::new(),
             },
             widgets: (),
         }

@@ -6,7 +6,7 @@ use big_media_convert::Fill;
 use gtk::glib;
 
 use super::Input;
-use super::side::{boxed_list, column, foot_box, heading};
+use super::side::{boxed_list, choice, chosen, column, foot_box, heading, quietly};
 use crate::i18n::i18n;
 
 /// How long a photo may be shown, by the name the choice has.
@@ -14,9 +14,7 @@ const SECONDS: [(&str, f64); 3] = [("short", 3.0), ("usual", 5.0), ("long", LONG
 pub(super) const LONGEST_PHOTO: f64 = 10.0;
 
 /// The chosen clip, as part of the video.
-#[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct ClipShown {
-    pub(super) id: u64,
     pub(super) place: usize,
     pub(super) count: usize,
     /// Its file was read.
@@ -43,23 +41,14 @@ pub(super) struct ClipPane {
 
 impl ClipPane {
     pub(super) fn new(input: &relm4::Sender<Input>) -> Self {
-        let seconds = adw::ToggleGroup::builder().homogeneous(true).build();
-        for ((name, _), label) in
-            SECONDS
-                .iter()
-                .zip([i18n("Short, 3 s"), i18n("Normal, 5 s"), i18n("Long, 10 s")])
-        {
-            seconds.add(adw::Toggle::builder().name(*name).label(label).build());
-        }
         let title = i18n("Time on the screen");
-        seconds.update_property(&[gtk::accessible::Property::Label(&title)]);
-        let chosen = seconds.connect_active_name_notify({
+        let labels = [i18n("Short, 3 s"), i18n("Normal, 5 s"), i18n("Long, 10 s")];
+        let seconds = choice(&title, SECONDS.map(|(name, _)| name), labels);
+        let timed = seconds.connect_active_name_notify({
             let input = input.clone();
             move |group| {
-                let name = group.active_name();
-                let chosen = SECONDS.iter().find(|(of, _)| name.as_deref() == Some(*of));
-                if let Some((_, seconds)) = chosen {
-                    let _ = input.send(Input::ShowFor(*seconds));
+                if let Some(seconds) = chosen(group, SECONDS) {
+                    let _ = input.send(Input::ShowFor(seconds));
                 }
             }
         });
@@ -150,7 +139,7 @@ impl ClipPane {
             root: column(&[time.upcast_ref(), fill.upcast_ref()]),
             foot,
             time,
-            seconds: (seconds, chosen),
+            seconds: (seconds, timed),
             all,
             fill,
             fills,
@@ -162,11 +151,11 @@ impl ClipPane {
     pub(super) fn show(&self, clip: &ClipShown) {
         self.time.set_visible(clip.seconds.is_some());
         if let Some(shown) = clip.seconds {
-            let (group, chosen) = &self.seconds;
+            let (group, timed) = &self.seconds;
             let name = SECONDS.iter().find(|(_, seconds)| *seconds == shown);
-            group.block_signal(chosen);
-            group.set_active_name(name.map(|(name, _)| *name));
-            group.unblock_signal(chosen);
+            quietly(group, timed, |group| {
+                group.set_active_name(name.map(|(name, _)| *name));
+            });
         }
         self.all.set_visible(clip.has_photos);
         self.fill.set_visible(clip.fill.is_some());
@@ -186,7 +175,7 @@ impl ClipPane {
         }
         for (button, _, other) in places.iter().filter(|(_, can, _)| !*can) {
             // The window would take the keyboard to its first button.
-            if button.has_focus() {
+            if button.is_focus() {
                 other.grab_focus();
             }
             button.set_sensitive(false);

@@ -13,7 +13,7 @@
 //!   of hidden controls.
 //!
 //! Persistence belongs to the app: the video player maps a [`ZoneLayout`] to its
-//! `ui-zone-*` / `ui-show-*` GSettings keys.
+//! `ui-zone-*` / `ui-show-*` settings keys.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -35,7 +35,7 @@ impl ZonePlacement {
 
     /// The stable lowercase token used in [`slot_key`].
     #[must_use]
-    pub fn as_key_str(self) -> &'static str {
+    fn as_key_str(self) -> &'static str {
         match self {
             Self::Start => "start",
             Self::Center => "center",
@@ -219,8 +219,8 @@ impl ZoneLayout {
             .map_or(&[], Vec::as_slice)
     }
 
-    /// The `(bar, placement)` zone as a comma-separated string (the form
-    /// gsettings-backed apps like the video player store).
+    /// The `(bar, placement)` zone as a comma-separated string, the form
+    /// the video player's settings hold.
     #[must_use]
     pub fn zone_csv(&self, bar_id: &str, placement: ZonePlacement) -> String {
         self.zone(bar_id, placement).join(",")
@@ -357,7 +357,7 @@ mod tests {
     }
 
     #[test]
-    fn from_csv_round_trips_to_zone_csv() {
+    fn zone_csv_round_trips() {
         let spec = spec();
         let layout = ZoneLayout::from_csv_zones(&spec, |bar, placement| match (bar, placement) {
             ("bar", ZonePlacement::Start) => "volume".to_string(),
@@ -371,7 +371,7 @@ mod tests {
     }
 
     #[test]
-    fn normalized_dedups_a_control_to_first_zone() {
+    fn repeated_control_stays_in_first_zone() {
         let spec = spec();
         let mut layout = ZoneLayout::default();
         // "play" appears in two zones; only the first in render order survives.

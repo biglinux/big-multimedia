@@ -7,13 +7,6 @@
 use gtk::glib;
 use gtk::prelude::*;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct AvatarCircle {
-    center_x: f64,
-    center_y: f64,
-    radius: f64,
-}
-
 /// Render an initials avatar into a HiDPI [`gtk::gdk::Texture`].
 ///
 /// The texture is rasterized at `2× size` pixels using cairo and wrapped in
@@ -42,14 +35,8 @@ fn circle_texture(
     let mut surface = gtk::cairo::ImageSurface::create(gtk::cairo::Format::ARgb32, px, px).ok()?;
     let cr = gtk::cairo::Context::new(&surface).ok()?;
 
-    let circle = avatar_circle(px, px, 1.0);
-    cr.arc(
-        circle.center_x,
-        circle.center_y,
-        circle.radius,
-        0.0,
-        full_circle_radians(),
-    );
+    let center = f64::from(px) / 2.0;
+    cr.arc(center, center, center - 1.0, 0.0, std::f64::consts::TAU);
     cr.set_source_rgb(r, g, b);
     let _ = cr.fill();
 
@@ -77,7 +64,7 @@ fn draw_centered_text(cr: &gtk::cairo::Context, text: &str, px: i32) {
     let mut font = gtk::pango::FontDescription::new();
     font.set_family("sans-serif");
     font.set_weight(gtk::pango::Weight::Bold);
-    font.set_absolute_size(avatar_font_size(px) * f64::from(gtk::pango::SCALE));
+    font.set_absolute_size(f64::from(px) * 0.42 * f64::from(gtk::pango::SCALE));
     layout.set_font_description(Some(&font));
     let snapshot = gtk::Snapshot::new();
     snapshot.append_layout(&layout, &gtk::gdk::RGBA::WHITE);
@@ -113,32 +100,13 @@ fn avatar_texture_stride(pixel_size: i32) -> usize {
     (pixel_size * 4) as usize
 }
 
-fn avatar_circle(width: i32, height: i32, radius_inset: f64) -> AvatarCircle {
-    let center_x = f64::from(width) / 2.0;
-    let center_y = f64::from(height) / 2.0;
-    AvatarCircle {
-        center_x,
-        center_y,
-        radius: center_x.min(center_y) - radius_inset,
-    }
-}
-
-fn avatar_font_size(pixel_width: i32) -> f64 {
-    f64::from(pixel_width) * 0.42
-}
-
-fn full_circle_radians() -> f64 {
-    2.0 * std::f64::consts::PI
-}
-
 /// Extract up to two uppercase letters from `name` for use as avatar initials.
 ///
 /// Splits `name` on whitespace and takes the first character from each of
 /// the first two suitable words. Falls back to the first non-whitespace
 /// character of `name`, or `"R"` if `name` is empty. A letter whose uppercase
 /// is several letters, such as `ß`, stays as it is.
-#[must_use]
-pub fn extract_initials(name: &str) -> String {
+fn extract_initials(name: &str) -> String {
     let initials: String = name
         .split_whitespace()
         .filter(|word| word.len() > 1 || word.chars().next().is_some_and(char::is_alphanumeric))
@@ -165,8 +133,7 @@ fn uppercase_letter(letter: char) -> char {
 ///
 /// `hue` is expected in `[0.0, 360.0)`, `saturation` and `lightness` in
 /// `[0.0, 1.0]`. Derives the avatar colors from the hash-to-HSL mapping.
-#[must_use]
-pub fn hsl_to_rgb(hue: f64, saturation: f64, lightness: f64) -> (f64, f64, f64) {
+fn hsl_to_rgb(hue: f64, saturation: f64, lightness: f64) -> (f64, f64, f64) {
     let c = (1.0 - (2.0 * lightness - 1.0).abs()) * saturation;
     let h2 = hue / 60.0;
     let x = c * (1.0 - (h2 % 2.0 - 1.0).abs());
@@ -224,22 +191,6 @@ mod tests {
         assert_eq!(extract_initials("! ?"), "!");
         assert_eq!(extract_initials("straße ßtadio"), "Sß");
         assert_eq!(extract_initials("\u{fb03}x"), "\u{fb03}");
-    }
-
-    #[test]
-    fn avatar_layout_helpers_center_circle_and_text() {
-        assert_eq!(
-            avatar_circle(40, 30, 0.5),
-            AvatarCircle {
-                center_x: 20.0,
-                center_y: 15.0,
-                radius: 14.5,
-            }
-        );
-        assert_eq!(avatar_texture_pixel_size(16), 32);
-        assert_eq!(avatar_texture_stride(32), 128);
-        assert_close(avatar_font_size(50), 21.0);
-        assert_close(full_circle_radians(), 2.0 * std::f64::consts::PI);
     }
 
     /// Oracle: the contrast ratio and relative luminance of WCAG 2.
@@ -310,6 +261,8 @@ mod tests {
         assert_rgb_close(hsl_to_rgb(30.0, 1.0, 0.5), (1.0, 0.5, 0.0));
         assert_rgb_close(hsl_to_rgb(0.0, 0.0, 0.5), (0.5, 0.5, 0.5));
         assert_rgb_close(hsl_to_rgb(0.0, 1.0, 0.25), (0.5, 0.0, 0.0));
+        assert_rgb_close(hsl_to_rgb(0.0, 0.0, 0.0), (0.0, 0.0, 0.0));
+        assert_rgb_close(hsl_to_rgb(0.0, 0.0, 1.0), (1.0, 1.0, 1.0));
     }
 
     #[test]

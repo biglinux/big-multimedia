@@ -16,7 +16,7 @@ pub enum VideoShellInput {
     Playlist(VideoBrowserSidebarOutput),
     /// An intent emitted by the IPTV browser (play a channel URL).
     Iptv(VideoIptvBrowserOutput),
-    /// Open the IPTV browser dialog (header button).
+    /// Open the IPTV browser dialog.
     ShowIptvBrowser,
     /// BigNetScreen reported a change (session, position, receivers).
     TvChanged,
@@ -46,28 +46,26 @@ pub enum VideoShellInput {
     ShowSubtitleStyleFromPreferences,
     /// Open the audio options at a page (the Audio menu, a chip, the panel).
     ShowAudioOptions(crate::video::ui::track_options::AudioPage),
-    /// Open yt-dlp stream-quality selector (Media menu).
+    /// Open yt-dlp stream-quality selector.
     ShowYtdlQuality,
     ReopenWebPage,
     /// Add the playing file to the converter's list.
     ConvertPlaying,
-    /// Open the live media-information dialog (header button).
+    /// Open the live media-information dialog.
     ShowMediaInfo,
-    /// Open the keyboard-shortcuts dialog (header button).
+    /// Open the keyboard-shortcuts dialog.
     ShowKeyboardShortcuts,
     /// Present the open-file picker (Open menu / welcome screen).
     ShowOpenFile,
     /// Present the open-URL entry dialog (Open menu / welcome screen).
     ShowOpenUrl,
-    /// Present the recent-files chooser (Open menu / welcome screen).
-    ShowRecent,
     /// Present the open-disc entry dialog (Open menu).
     ShowOpenDisc,
     /// Toggle the Files sidebar, reachable without the auto-hidden OSD header.
     ToggleFilesSidebar,
     /// Toggle the Playlist sidebar, reachable without the auto-hidden OSD header.
     TogglePlaylistSidebar,
-    /// Open the categorized preferences window (Settings menu).
+    /// Open the categorized preferences window.
     ShowPreferences,
     /// Open the preferences window at Subtitles.
     ShowSubtitlePreferences,
@@ -76,7 +74,7 @@ pub enum VideoShellInput {
     PreferencesClosed,
     /// The Maximum Volume preference changed while the player runs.
     VolumeMaxChanged,
-    /// Confirm + reset all settings to defaults (Settings menu).
+    /// Confirm + reset all settings to defaults.
     ShowRestoreDefaults,
     /// Restore-defaults confirmed in the alert dialog: reset the store.
     RestoreDefaultsConfirmed,
@@ -91,14 +89,14 @@ pub enum VideoShellInput {
         /// The request's `open_generation`; an older one is stale.
         generation: u64,
     },
-    /// Open the go-to-time entry dialog (Playback menu).
+    /// Open the go-to-time entry dialog.
     ShowGotoTime,
-    /// Capture the current frame to the Pictures dir (Playback menu).
+    /// Capture the current frame to the Pictures dir.
     Screenshot,
     /// Say this in the notice row: a screenshot that never reached mpv, a
     /// file a menu could not load.
     Notify(String),
-    /// Jump to chapter `idx` (chapter list dialog).
+    /// Jump to chapter `idx`.
     SetChapter(i64),
     /// Arm the sleep timer for `minutes`, running `action` on expiry.
     SleepTimerStart {
@@ -108,20 +106,20 @@ pub enum VideoShellInput {
     /// Disarm the sleep timer.
     SleepTimerCancel,
     /// Re-read which settings are away from normal (controls shown, a
-    /// dialog closed, speed changed).
+    /// dialog closed, zoom changed).
     RefreshAdjustments,
     /// mpv applied a new speed: the header pill and the panel's home page
     /// list it.
     SpeedChanged,
     /// Seek to an absolute time, on the TV while it has the controls.
     SeekTo(f64),
-    /// A chip's × or a notice's button: put these back to normal, with an
+    /// The undo arrow of a chip or a notice's button: put these back to normal, with an
     /// Undo in the settings panel.
     ResetAdjustments(Vec<super::adjustments::Adjustment>),
     /// "Back to Normal": every chip but the sleep timer at once.
     ResetAllAdjustments,
-    /// A second after `path` loaded: offer HDR when it looks like
-    /// undescribed HDR.
+    /// `path` has been open long enough for its frames to be known: offer HDR
+    /// when it looks like undescribed HDR.
     SuggestHdr(String),
     /// The panel's Undo: put these settings back as they were.
     RestoreAdjustments(Vec<super::adjustments::Adjustment>),

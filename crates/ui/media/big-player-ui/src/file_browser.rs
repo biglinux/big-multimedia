@@ -143,7 +143,7 @@ impl Component for FileBrowser {
             #[strong] // strong: Rc filter-text data that the filter must keep alive
             filter_text,
             move |obj| {
-                let needle = filter_text.borrow().clone();
+                let needle = filter_text.borrow();
                 if needle.is_empty() {
                     return true;
                 }
@@ -151,7 +151,7 @@ impl Component for FileBrowser {
                     return false;
                 };
                 // `..` parent entry must stay visible regardless of filter.
-                node.label() == ".." || search_text(&node.label()).contains(&needle)
+                node.label() == ".." || search_text(&node.label()).contains(needle.as_str())
             }
         ));
         let filter_model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
@@ -367,7 +367,6 @@ fn wire_activate(
                     keys::FILES_LAST_DIR,
                     &big_media_engines::url::path_text(&new_dir),
                 );
-                settings.flush();
             }
             _ => {
                 let _ = sender.output(FileBrowserOutput::PlayFile {

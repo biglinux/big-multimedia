@@ -8,16 +8,6 @@ use std::path::Path;
 use gtk::gio;
 use relm4::gtk;
 
-pub use crate::actions::{install_action, install_action_enabled};
-
-/// Opens the folder holding `path` in the file manager. Best effort: a
-/// missing parent or a launch failure is ignored.
-pub fn open_containing_folder(path: &Path) {
-    if let Some(parent) = path.parent() {
-        open_file(parent);
-    }
-}
-
 /// Opens `path` with the desktop's default handler without blocking the main
 /// loop. Best effort: the caller has no recovery for a launch failure.
 pub fn open_file(path: &Path) {
@@ -78,6 +68,3 @@ impl BigSystemPowerAction {
         })
     }
 }
-
-#[cfg(test)]
-mod tests;

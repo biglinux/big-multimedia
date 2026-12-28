@@ -230,12 +230,11 @@ pub fn is_watched(conn: &Connection, path: &str) -> crate::Result<bool> {
 ///
 /// SQLite refuses the query.
 pub fn get_watch_folders(conn: &Connection) -> crate::Result<Vec<WatchFolder>> {
-    let mut stmt = conn.prepare("SELECT id, path, enabled FROM watch_folders ORDER BY path")?;
+    let mut stmt = conn.prepare("SELECT id, path FROM watch_folders ORDER BY path")?;
     let folders = crate::db::decoded_rows(stmt.query_map([], |row| {
         Ok(WatchFolder {
             id: row.get(0)?,
             path: row.get(1)?,
-            enabled: row.get::<_, i32>(2)? != 0,
         })
     })?)?;
     Ok(folders)
@@ -312,13 +311,12 @@ pub fn get_playlist_stats(conn: &Connection, playlist_id: i64) -> crate::Result<
 ///
 /// SQLite refuses the query or a row does not decode.
 pub fn get_all_playlists(conn: &Connection) -> crate::Result<Vec<Playlist>> {
-    let mut stmt = conn.prepare("SELECT id, name, created_at FROM playlists ORDER BY name")?;
+    let mut stmt = conn.prepare("SELECT id, name FROM playlists ORDER BY name")?;
     let playlists = stmt
         .query_map([], |row| {
             Ok(Playlist {
                 id: row.get(0)?,
                 name: row.get(1)?,
-                created_at: row.get(2)?,
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -482,7 +480,6 @@ mod tests {
         let folders = get_watch_folders(&conn).unwrap();
         assert_eq!(folders.len(), 1);
         assert_eq!(folders[0].path, "/home/user/Music");
-        assert!(folders[0].enabled);
 
         remove_watch_folder(&conn, folders[0].id).unwrap();
         assert!(get_watch_folders(&conn).unwrap().is_empty());

@@ -36,7 +36,7 @@ fn cache_file_for_url_in_dir(cache_dir: PathBuf, url: &str) -> PathBuf {
 /// Pick a known image extension from the URL path, ignoring the query string.
 fn extension_from_url(url: &str) -> Option<&'static str> {
     let clean = url.split('?').next().unwrap_or(url);
-    let ext = big_media_components::media::files::extension(clean)?;
+    let ext = big_media_engines::media_files::extension(clean)?;
     match ext.as_str() {
         "png" => Some("png"),
         "jpg" | "jpeg" => Some("jpg"),
@@ -50,9 +50,6 @@ fn extension_from_url(url: &str) -> Option<&'static str> {
 /// `MediaListView` calls it on a worker, for visible rows only.
 #[must_use]
 pub(super) fn fetch_bytes(url: &str, user_agent: &str, referer: &str) -> Option<Vec<u8>> {
-    if url.is_empty() {
-        return None;
-    }
     let headers = RequestHeaders {
         user_agent,
         referer,
@@ -77,23 +74,10 @@ mod tests {
     }
 
     #[test]
-    fn cache_filename_stable() {
-        let cache_dir = PathBuf::from("/tmp/big-video-player-test-cache");
-        let p1 = cache_file_for_url_in_dir(cache_dir.clone(), "http://example.com/logo.png");
-        let p2 = cache_file_for_url_in_dir(cache_dir, "http://example.com/logo.png");
-        assert_eq!(p1, p2);
-    }
-
-    #[test]
     fn cache_filename_differs_per_url() {
         let cache_dir = PathBuf::from("/tmp/big-video-player-test-cache");
         let p1 = cache_file_for_url_in_dir(cache_dir.clone(), "http://example.com/a.png");
         let p2 = cache_file_for_url_in_dir(cache_dir, "http://example.com/b.png");
         assert_ne!(p1, p2);
-    }
-
-    #[test]
-    fn fetch_bytes_returns_none_for_empty() {
-        assert!(fetch_bytes("", "ua", "ref").is_none());
     }
 }

@@ -84,10 +84,10 @@ pub fn create_audio_colors_page(
         settings,
         on_changed,
         CustomColorKeys {
-            background: "audio-ui-bg-color",
-            font: "audio-ui-font-color",
-            icon: "audio-ui-icon-color",
-            dialog: "audio-ui-dialog-color",
+            background: keys::AUDIO_UI_BG_COLOR,
+            font: keys::AUDIO_UI_FONT_COLOR,
+            icon: keys::AUDIO_UI_ICON_COLOR,
+            dialog: keys::AUDIO_UI_DIALOG_COLOR,
         },
         &current_source,
     );

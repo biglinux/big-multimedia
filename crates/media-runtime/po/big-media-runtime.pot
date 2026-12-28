@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 07:41-0300\n"
+"POT-Creation-Date: 2026-12-28 10:17-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -478,7 +478,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-converter/src/originals.rs
 #: crates/big-video-converter/src/pages/mod.rs
@@ -937,16 +937,6 @@ msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Could not move the file to Trash"
-msgstr ""
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "The file could not be deleted."
-msgstr ""
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
 msgid "Keep Converting"
 msgstr ""
 
@@ -1100,7 +1090,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-video-converter/src/pages/presets.rs
 #: crates/big-video-player/src/video/ui/editor/starting.rs
 msgid "Delete"
@@ -1729,7 +1719,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-video-converter/src/save_dialog.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -1925,7 +1915,7 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Export Playlist"
 msgstr ""
 
@@ -2256,15 +2246,15 @@ msgid "Add to Playlist"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "No playlists yet"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "No playlists yet"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Playlist name"
 msgstr ""
 
@@ -2558,7 +2548,6 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Save Queue as Playlist"
 msgstr ""
 
@@ -2567,7 +2556,7 @@ msgid "Remove Duplicates"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Manage Playlists"
 msgstr ""
 
@@ -2712,12 +2701,50 @@ msgid "A playlist with this name already exists"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+msgid "Name for the new playlist"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+msgid "Rename Playlist"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+msgid "New name"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+msgid "Your Playlists"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+msgid "No Saved Playlists"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+msgid "Save the current queue, generate one from your stats, or import a file"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Saved playlists"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Import / Export"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-video-converter/src/pages/presets.rs
+msgid "Import File…"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+msgid "Import Folder…"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+msgid "Export All…"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
@@ -2728,69 +2755,31 @@ msgstr ""
 msgid "Build a playlist from your listening stats"
 msgstr ""
 
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Most Played"
 msgstr ""
 
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Recently Added"
 msgstr ""
 
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Never Played"
 msgstr ""
 
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Your Playlists"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "No Saved Playlists"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Save the current queue, generate one from your stats, or import a file"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-video-converter/src/pages/presets.rs
-msgid "Import File…"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Import Folder…"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export All…"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Load"
 msgstr ""
 
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Delete Playlist"
 msgstr ""
 
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Name for the new playlist"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "New name"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Delete Playlist?"
 msgstr ""
 
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #, rust-format
 msgid "This will permanently delete “{name}”."
 msgstr ""
@@ -2914,7 +2903,6 @@ msgid "Library scan finished."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#: crates/media-runtime/src/settings/messages.rs
 msgid "Cancellation requested. Finishing the current safe step…"
 msgstr ""
 
@@ -5306,19 +5294,19 @@ msgid "Media Information"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Chapter, edition and recent files"
+msgid "Go to the next or previous chapter"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Fullscreen, crop, aspect ratio"
+msgid "Fullscreen, crop and how the picture is decoded"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume and audio track switching"
+msgid "Volume, mute and audio passthrough"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Subtitle track selection and timing"
+msgid "Choose the subtitles and closed captions"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -5326,7 +5314,7 @@ msgid "Capture still frames"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Music-mode specific controls"
+msgid "Shuffle and repeat"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -5379,11 +5367,6 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Cut Video"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Buttons"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -5470,6 +5453,10 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Corner radius, margins and padding"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Buttons"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -5604,6 +5591,10 @@ msgid "{name}, video with a title, {length}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/clip_pane.rs
+msgid "Time on the screen"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
 msgid "Short, 3 s"
 msgstr ""
 
@@ -5613,10 +5604,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/clip_pane.rs
 msgid "Long, 10 s"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Time on the screen"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/clip_pane.rs
@@ -5780,11 +5767,11 @@ msgid ""
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Free"
+msgid "Proportions"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Proportions"
+msgid "Free"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/crop_pane.rs
@@ -9215,14 +9202,6 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/video/queue.rs
-#: crates/foundation/big-media-convert/src/video_cut.rs
-msgid ""
-"The source changed during conversion. No output was published; add the file "
-"again."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/batch.rs
-#: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "Part of the original may not have been read, so the original was kept."
 msgstr ""
 
@@ -9417,7 +9396,6 @@ msgid "Every segment must have a finite end time after its start."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/media.rs
-#: crates/foundation/big-media-convert/src/video_cut.rs
 msgid "A segment extends beyond the source audio. Adjust its end time."
 msgstr ""
 
@@ -9435,6 +9413,12 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/media.rs
 #: crates/foundation/big-media-convert/src/video/parts.rs
 msgid "The whole file is marked for removal."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid ""
+"The source changed during conversion. No output was published; add the file "
+"again."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/media.rs
@@ -9700,6 +9684,7 @@ msgid "The new video has something over the picture, so the original was kept."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/parts.rs
+#: crates/foundation/big-media-convert/src/video_cut.rs
 msgid "A segment extends beyond the end of the video. Adjust its end time."
 msgstr ""
 
@@ -10221,19 +10206,11 @@ msgid "Available again"
 msgstr ""
 
 #: crates/media-runtime/src/settings/messages.rs
-msgid "Changes are saved."
-msgstr ""
-
-#: crates/media-runtime/src/settings/messages.rs
 msgid "Not found; select only if you want to forget this library record"
 msgstr ""
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Remote items are not checked as local files"
-msgstr ""
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Saving your changes…"
 msgstr ""
 
 #: crates/media-runtime/src/settings/messages.rs
@@ -10290,6 +10267,14 @@ msgstr ""
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid "Changes are saved."
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid "Saving your changes…"
 msgstr ""
 
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -10393,16 +10378,6 @@ msgstr ""
 #: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, right"
-msgstr ""
-
-#: crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
-msgid "Resize sidebar"
-msgstr ""
-
-#: crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
-msgid ""
-"Use Left and Right arrow keys to resize the media sidebar. Use Home and End "
-"for minimum and maximum width."
 msgstr ""
 
 #: crates/ui/generic/big-media-widgets/src/time.rs
@@ -10547,6 +10522,14 @@ msgid "One File Could Not Be Added"
 msgid_plural "Some Files Could Not Be Added"
 msgstr[0] ""
 msgstr[1] ""
+
+#: crates/ui/media/big-converter-ui/src/refusals.rs
+msgid "The file could not be deleted."
+msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/refusals.rs
+msgid "Could not move the file to Trash"
+msgstr ""
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -11383,14 +11366,6 @@ msgstr ""
 
 #: crates/big-video-converter/resources/file-managers/nemo/big-video-converter.nemo_action
 msgid "Convert video files using Big Video Converter"
-msgstr ""
-
-#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
-msgid "No local media files"
-msgstr ""
-
-#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
-msgid "Download remote files before converting them."
 msgstr ""
 
 #: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py

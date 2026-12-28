@@ -11,7 +11,7 @@ use big_relm4_components::task::spawn_blocking_result;
 /// opens one. Pictures and lengths come off the main loop. The search above
 /// them filters as it is typed, over every file the store keeps (50); with
 /// nothing typed the most recent twelve show.
-pub(super) fn recent_page(columns: usize, sender: &ComponentSender<VideoShell>) -> gtk::Widget {
+pub(super) fn recent_page(sender: &ComponentSender<VideoShell>) -> gtk::Widget {
     let page = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(10)
@@ -28,7 +28,7 @@ pub(super) fn recent_page(columns: usize, sender: &ComponentSender<VideoShell>) 
         },
         move |entries| {
             if let Some(page) = weak_page.upgrade() {
-                fill_recent_page(&page, entries, columns, &sender);
+                fill_recent_page(&page, entries, &sender);
             }
         },
     );
@@ -38,12 +38,7 @@ pub(super) fn recent_page(columns: usize, sender: &ComponentSender<VideoShell>) 
 /// Enough to find the recent one without a list to scroll through.
 const SHOWN: usize = 12;
 
-fn fill_recent_page(
-    page: &gtk::Box,
-    paths: Vec<String>,
-    columns: usize,
-    sender: &ComponentSender<VideoShell>,
-) {
+fn fill_recent_page(page: &gtk::Box, paths: Vec<String>, sender: &ComponentSender<VideoShell>) {
     if paths.is_empty() {
         show_no_recent(page);
         return;
@@ -51,8 +46,8 @@ fn fill_recent_page(
     let grid = gtk::FlowBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .homogeneous(true)
-        .min_children_per_line(u32::try_from(columns.max(2)).unwrap_or(2))
-        .max_children_per_line(u32::try_from(columns.max(2)).unwrap_or(2))
+        .min_children_per_line(2)
+        .max_children_per_line(2)
         .column_spacing(8)
         .row_spacing(8)
         .build();
@@ -78,7 +73,7 @@ fn show_no_recent(page: &gtk::Box) {
     page.append(
         &gtk::Label::builder()
             .label(i18n("No Recent Files"))
-            .css_classes(["dim-label"])
+            .css_classes(["dimmed"])
             .margin_top(24)
             .margin_bottom(24)
             .build(),
@@ -116,7 +111,7 @@ fn offer_removal(
                 let (Some(shown), Some(search)) = (shown.upgrade(), search.upgrade()) else {
                     return;
                 };
-                let focused = card.upgrade().is_some_and(|card| card.has_focus());
+                let focused = card.upgrade().is_some_and(|card| card.is_focus());
                 let place = shown.places.borrow()[index];
                 shown.names.borrow_mut()[index] = None;
                 search.emit_by_name::<()>("search-changed", &[]);
@@ -189,7 +184,7 @@ fn recent_card(path: String, sender: &ComponentSender<VideoShell>) -> gtk::Butto
         .xalign(0.0)
         .ellipsize(gtk::pango::EllipsizeMode::Start)
         .max_width_chars(1)
-        .css_classes(["caption", "dim-label"])
+        .css_classes(["caption", "dimmed"])
         .build();
     let texts = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -256,7 +251,7 @@ fn card_frame(path: &str) -> (gtk::Overlay, gtk::Picture, gtk::Image, gtk::Label
             "video-x-generic-symbolic"
         })
         .pixel_size(32)
-        .css_classes(["dim-label"])
+        .css_classes(["dimmed"])
         .build();
     // The box sets the height; the picture, not measured, fills it (a
     // picture's own size would make video cards taller than music ones).
@@ -350,7 +345,7 @@ fn recent_search(
     });
     let empty = gtk::Label::builder()
         .label(i18n("No recent file matches"))
-        .css_classes(["dim-label"])
+        .css_classes(["dimmed"])
         .margin_top(12)
         .margin_bottom(12)
         .visible(false)

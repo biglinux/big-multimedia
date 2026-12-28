@@ -15,7 +15,6 @@ use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::io;
-use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 /// A whole provider list comes in one answer, tens of megabytes on a slow
@@ -244,11 +243,8 @@ pub fn fetch_provider_channels(
         user_agent: &provider.user_agent,
         referer: &provider.referer,
     };
-    let cancelled = AtomicBool::new(false);
     let source = provider
-        .resolved_source(&SecretService {
-            cancelled: &cancelled,
-        })
+        .resolved_source(&SecretService)
         .map_err(|_| FetchError::Keyring)?;
     let mut favorite_renames = Vec::new();
     let mut cut_short = false;
@@ -323,15 +319,15 @@ mod tests {
     struct Keyring(Option<&'static str>);
 
     impl Vault for Keyring {
-        fn store(&self, _: &str, _: &str, _: &[u8]) -> io::Result<()> {
+        fn store(&self, _: &str, _: &[u8]) -> io::Result<()> {
             Err(io::Error::other("read-only"))
         }
-        fn lookup(&self, _: &str, _: &str) -> io::Result<Vec<u8>> {
+        fn lookup(&self, _: &str) -> io::Result<Vec<u8>> {
             self.0
                 .map(|secret| secret.as_bytes().to_vec())
                 .ok_or_else(|| io::Error::other("locked"))
         }
-        fn clear(&self, _: &str, _: &str) -> io::Result<()> {
+        fn clear(&self, _: &str) -> io::Result<()> {
             Ok(())
         }
     }

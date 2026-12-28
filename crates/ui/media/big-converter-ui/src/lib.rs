@@ -1,8 +1,9 @@
-//! What the windows of the audio and video converters share: their files, how
-//! a conversion goes, and what there is to tell of each file.
+//! What the windows of the audio and video converters share: their files, their
+//! actions, how a conversion goes, and what there is to tell of each file.
 
 #![warn(missing_docs)]
 
+mod actions;
 mod add_button;
 mod away;
 mod band;
@@ -24,6 +25,7 @@ pub mod settings_file;
 mod shortcuts;
 mod shot;
 
+pub use actions::{action, action_on_id, switch_action};
 pub use add_button::add_button;
 pub use away::{KeepAwake, notify, notify_when_away};
 pub use band::{Work, WorkBand, time_to_end};
@@ -40,7 +42,7 @@ pub use order::{Ordering, order_by_dragging, order_with_keys};
 pub use originals::originals_told;
 pub use pause_card::{PauseAct, PauseCard};
 pub use pauses::{PAUSE_LENGTHS, PauseSearch, PauseStage, Pauses, Search, SearchNews};
-pub use refusals::{Refusals, not_added, tell};
+pub use refusals::{Refusals, not_added, not_deleted, tell};
 pub use settings_file::SettingsFile;
 pub use shortcuts::{Key, Named, show_keys, show_shortcuts};
 pub use shot::{Shot, blurred, contained};

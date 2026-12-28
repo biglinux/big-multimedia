@@ -5,9 +5,10 @@ use std::path::{Path, PathBuf};
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
-use big_media_components::media::files::AUDIO_EXTENSIONS;
+use big_media_app::files::file_name;
 use big_media_components::player_chrome::volume_readout;
 use big_media_convert::{Cancel, Music, audio_tracks};
+use big_media_engines::media_files::AUDIO_EXTENSIONS;
 use big_media_widgets::time::playback_time;
 use big_os_kit::settings::{UserDir, user_dir};
 use big_relm4_components::task::spawn_blocking_result;
@@ -17,7 +18,7 @@ use super::in_step::InStep;
 use super::laid::{set_start, set_stop};
 use super::picture::decibels;
 use super::shown_times::ShownTimes;
-use super::side::{boxed_list, heads, page};
+use super::side::{boxed_list, heads, page, quietly};
 use super::{Editor, Input};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
@@ -30,8 +31,7 @@ const USUAL_VOLUME: f64 = 0.6;
 const FADE: f64 = 3.0;
 
 pub(super) fn song_name(music: &Music) -> String {
-    let name = music.path.file_name().unwrap_or(music.path.as_os_str());
-    name.to_string_lossy().into_owned()
+    file_name(&music.path)
 }
 
 /// The choices of the song.
@@ -134,16 +134,14 @@ impl MusicPane {
         self.times.show((heard.start, heard.stop));
         self.title.set_label(&song_name(music));
         let (volume, changed) = &self.volume;
-        volume.block_signal(changed);
-        volume.set_value(music.volume * 100.0);
-        volume.unblock_signal(changed);
+        quietly(volume, changed, |volume| {
+            volume.set_value(music.volume * 100.0);
+        });
         for ((row, changed), is_active) in [
             (&self.is_lower, music.is_lower_under_voices),
             (&self.repeats, music.repeats),
         ] {
-            row.block_signal(changed);
-            row.set_active(is_active);
-            row.unblock_signal(changed);
+            quietly(row, changed, |row| row.set_active(is_active));
         }
     }
 
@@ -334,7 +332,7 @@ impl Editor {
             return;
         };
         match event {
-            PlayerEvent::FileLoaded(_) => {
+            PlayerEvent::FileLoaded => {
                 song.step.loaded();
                 let lasts = song.mpv.get_duration();
                 self.side.music.show_length(lasts);
@@ -372,9 +370,8 @@ impl Editor {
                 return;
             }
             (Input::MusicRead(path, Err(problem)), _) => {
-                let name = path.file_name().unwrap_or(path.as_os_str());
                 let heading = i18n("“{file}” cannot be the music");
-                let heading = heading.replace("{file}", &name.to_string_lossy());
+                let heading = heading.replace("{file}", &file_name(&path));
                 big_converter_ui::tell(&self.root, &heading, &problem);
                 return;
             }

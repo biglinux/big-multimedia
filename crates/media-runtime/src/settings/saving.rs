@@ -1,7 +1,7 @@
 //! Save status and normal-close draining. The data store owns generations and
 //! persistence; this module only presents acknowledged state on the GTK thread.
 use super::{SavePhase, Settings};
-use crate::i18n::i18n;
+use crate::i18n::{gettext_noop, i18n};
 use adw::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -206,14 +206,14 @@ fn refresh_while_mapped(widget: &impl IsA<gtk::Widget>, refresh: impl FnMut() + 
     });
 }
 
-/// Bind normal close to pending writes and explicit consent for unsaved edits.
-/// In a shared host, the status covers live documents across mounted players.
-/// A failed save is not silently converted into closing a now-hidden window.
+/// Closing the window first waits for the pending saves, and asks before it
+/// drops changes that could not be saved.
 pub fn bind_write_drain(root: &impl IsA<gtk::Widget>) {
     bind_write_drain_with_unsaved(root, || false);
 }
 
-/// Include an independently acknowledged store in normal-close protection.
+/// [`bind_write_drain`], asking too while `extra_unsaved` tells of changes kept
+/// outside the settings.
 pub fn bind_write_drain_with_unsaved(
     root: &impl IsA<gtk::Widget>,
     extra_unsaved: impl Fn() -> bool + 'static,
@@ -488,8 +488,8 @@ pub fn document_status(
             use big_media_data::deferred::Phase;
             let phase = status.as_ref().map(|s| s.phase);
             label.set_label(&i18n(match phase {
-                None | Some(Phase::Saved) => "Changes are saved.",
-                Some(Phase::Pending | Phase::Saving) => "Saving your changes…",
+                None | Some(Phase::Saved) => gettext_noop("Changes are saved."),
+                Some(Phase::Pending | Phase::Saving) => gettext_noop("Saving your changes…"),
                 Some(Phase::Failed) => {
                     "Your changes work for now but could not be saved. Check free disk space, then retry."
                 }

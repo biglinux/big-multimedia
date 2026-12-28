@@ -5,8 +5,7 @@
 //! sections (My Stations + Explore) as a single recycling `ListView`, so only
 //! the ~visible rows become widgets and only their favicons are fetched (in
 //! `bind`, off-thread, cached). Replacing the data is a model swap, not a widget
-//! rebuild; a track change rebinds only the realized rows. The old
-//! build-all `ListBox` + per-row favicon fetch storm is gone.
+//! rebuild; a track change rebinds only the realized rows.
 //!
 //! Push-model: API search/discovery (off-thread) + explore disk cache are
 //! internal. Streaming + the now-playing panel are SHELL concerns: a row
@@ -271,10 +270,10 @@ impl Component for RadioPanel {
         let list = MediaListView::new(
             {
                 let sender = sender.clone();
-                move |url| {
+                move |row| {
                     let _ = sender
                         .input_sender()
-                        .send(RadioPanelInput::PlayClicked(url.to_owned()));
+                        .send(RadioPanelInput::PlayClicked(row.id.clone()));
                 }
             },
             widgets::row_suffix_builder(&sender, &saved_urls, &playing_stream, &recording),

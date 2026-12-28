@@ -97,7 +97,7 @@ pub(crate) fn show_row_context_menu(
         i18n("Open Containing Folder"),
         &[],
         on_path(|_, path| {
-            big_media_app::desktop::open_containing_folder(&big_media_engines::url::media_path(
+            big_media_app::desktop::reveal_in_file_manager(&big_media_engines::url::media_path(
                 &path,
             ));
         }),
@@ -121,7 +121,6 @@ pub(crate) fn remove_from_queue(state: &Rc<BrowserState>, path: &str) {
         }
         queue.remove(pos)
     };
-    state.recompute_pos();
     state.rebuild();
     let _ = state
         .sender

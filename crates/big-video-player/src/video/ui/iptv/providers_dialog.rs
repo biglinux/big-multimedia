@@ -11,20 +11,14 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::atomic::AtomicBool;
 
 use crate::media::iptv::keyring::{SecretService, Vault};
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
 use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
-use big_media_widgets::list::bounded_list_box::{
-    BigBoundedListBox, BigBoundedListBoxSpec, FocusedRow, clear_list_box_rows,
-};
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
-use big_media_widgets::list::editable_action_row::{
-    BigEditableActionRow, BigEditableActionRowSpec,
-};
+use big_media_widgets::list::list_box_rows::{FocusedRow, clear_list_box_rows};
 use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::layout::{
@@ -34,7 +28,7 @@ use gtk::glib;
 use relm4::ComponentSender;
 
 use crate::i18n::i18n;
-use crate::media::iptv::{IptvKind, IptvProvider, IptvProviderStore, SECRET_SCOPE};
+use crate::media::iptv::{IptvKind, IptvProvider, IptvProviderStore};
 use crate::video::ui::iptv::fetcher::provider_identifier;
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserInput};
 
@@ -49,9 +43,10 @@ pub(super) fn present_providers_dialog(
     let add_provider_button = tooltip::icon_button("list-add-symbolic", &i18n("Add provider"), &[]);
     page.header().pack_end(&add_provider_button);
 
-    let provider_list =
-        BigBoundedListBox::new(BigBoundedListBoxSpec::default().css_class("boxed-list"));
-    let list = provider_list.root().clone();
+    let list = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
     page.content().append(&list);
     let keyring_note = keyring_leftover_note();
     page.content().append(&keyring_note);
@@ -157,12 +152,20 @@ fn rebuild_list(
             subtitle.push('\n');
             subtitle.push_str(&lost_login_text());
         }
-        let provider_row = BigEditableActionRow::new(
-            BigEditableActionRowSpec::new(&provider.name, i18n("Edit"), i18n("Remove"))
+        let row = BigDetailRow::new(
+            BigDetailRowSpec::new(&provider.name)
                 .subtitle(subtitle)
                 .prefix_icon_name(source_icon(&provider.source)),
-        );
-        let (row, edit_btn, remove_btn) = provider_row.into_parts();
+        )
+        .into_root();
+        let edit_btn = tooltip::icon_button("document-edit-symbolic", &i18n("Edit"), &["flat"]);
+        edit_btn.set_valign(gtk::Align::Center);
+        row.add_suffix(&edit_btn);
+        // Activating the row edits it.
+        row.set_activatable_widget(Some(&edit_btn));
+        let remove_btn = tooltip::icon_button("user-trash-symbolic", &i18n("Remove"), &["flat"]);
+        remove_btn.set_valign(gtk::Align::Center);
+        row.add_suffix(&remove_btn);
 
         let list_weak = list.downgrade();
         let note_weak = note.downgrade();
@@ -328,13 +331,7 @@ fn forget_secret(
 fn clear_secret(secret_id: String, note: glib::WeakRef<gtk::Label>) {
     crate::settings::saving::acknowledged_task(
         true,
-        move || {
-            let cancelled = AtomicBool::new(false);
-            SecretService {
-                cancelled: &cancelled,
-            }
-            .clear(SECRET_SCOPE, &secret_id)
-        },
+        move || SecretService.clear(&secret_id),
         move |result| {
             if result.is_err()
                 && let Some(note) = note.upgrade()
@@ -424,11 +421,8 @@ where
         crate::settings::saving::acknowledged_task(
             true,
             move || {
-                let cancelled = AtomicBool::new(false);
                 provider
-                    .protect_secret(&SecretService {
-                        cancelled: &cancelled,
-                    })
+                    .protect_secret(&SecretService)
                     .map(|()| provider)
             },
             move |result| {

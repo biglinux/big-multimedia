@@ -12,7 +12,7 @@ use big_gtk_kit::dialog::{Dialog, WeakDialog};
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present};
 use big_gtk_kit::tooltip::{icon_toggle_button, labeled_icon_button};
 use big_item_view::ItemView;
-use big_media_app::files::mounted_drives;
+use big_media_app::files::{file_name, mounted_drives};
 use big_os_kit::settings::{UserDir, home_dir, user_dir};
 use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::layout::window_handle::header_bar;
@@ -610,7 +610,7 @@ impl Place {
 
     /// The place at `folder`.
     fn of(folder: PathBuf) -> Self {
-        Self::new(name_of(&folder), "folder-symbolic", Some(folder))
+        Self::new(file_name(&folder), "folder-symbolic", Some(folder))
     }
 
     /// Whether it was looked through.
@@ -652,7 +652,7 @@ fn own_places() -> impl Iterator<Item = Place> {
         let folder = user_dir(which).filter(|folder| home_dir().as_ref() != Some(folder))?;
         Some(Place {
             is_own: true,
-            ..Place::new(name_of(&folder), icon, Some(folder))
+            ..Place::new(file_name(&folder), icon, Some(folder))
         })
     })
 }
@@ -665,7 +665,7 @@ struct Drive {
 
 impl Drive {
     fn place(self) -> Place {
-        let name = name_of(&self.folder);
+        let name = file_name(&self.folder);
         if self.is_camera {
             let name = i18n("Camera ({drive})").replace("{drive}", &name);
             Place::new(name, "camera-photo-symbolic", Some(self.folder))
@@ -682,11 +682,6 @@ fn mounted() -> Vec<Drive> {
         folder,
     });
     drives.collect()
-}
-
-fn name_of(folder: &Path) -> String {
-    let name = folder.file_name().unwrap_or(folder.as_os_str());
-    name.to_string_lossy().into_owned()
 }
 
 /// What is shown of a place.

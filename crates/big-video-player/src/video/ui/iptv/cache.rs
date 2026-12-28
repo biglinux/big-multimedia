@@ -8,8 +8,6 @@
 //! Cache location: `$XDG_CACHE_HOME/big-video-player/iptv/<SHA-256 of the
 //! provider identifier>.m3u`, readable by its owner only. Xtream lists are
 //! stored without the account's credentials.
-//!
-//! Engine-free helper (no GTK widgets) used by [`super::VideoIptvBrowser`].
 
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
@@ -51,7 +49,7 @@ fn remove_legacy_files(dir: &Path) {
     };
     for entry in entries.flatten() {
         let name = entry.file_name();
-        let legacy = big_media_components::media::files::extension(&name)
+        let legacy = big_media_engines::media_files::extension(&name)
             .is_some_and(|extension| extension == "m3u")
             && !is_cache_file_name(&name);
         // The legacy name can hold the credentials: it stays out of the log.
@@ -114,7 +112,6 @@ pub(super) fn write(provider_id: &str, content: &str) {
         return;
     };
     if let Err(e) = big_os_kit::storage::atomic_write_private(&path, content.as_bytes()) {
-        // PII: redact user-home path.
         log::warn!("iptv cache write {}: {e}", redact_path(&path));
     }
 }

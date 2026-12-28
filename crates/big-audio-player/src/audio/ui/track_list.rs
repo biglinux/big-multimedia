@@ -54,10 +54,7 @@ impl Column {
     ];
 
     pub(super) fn id(self) -> u32 {
-        Self::ALL
-            .iter()
-            .position(|column| *column == self)
-            .unwrap_or(0) as u32
+        self as u32
     }
 
     pub(super) fn from_id(id: u32) -> Option<Self> {
@@ -267,14 +264,14 @@ impl Columns {
 
     /// The layout the settings keep: `key=width` for each column, in order,
     /// then `hidden=key+key…`.
-    pub(super) fn layout_spec(&self) -> Option<String> {
-        let widths = big_media_widgets::layout::column_persist::encode_column_width_entries(
-            self.order
-                .iter()
-                .map(|column| (column.key(), self.widths[column.id() as usize])),
-        )?;
+    pub(super) fn layout_spec(&self) -> String {
+        let widths: Vec<String> = self
+            .order
+            .iter()
+            .map(|column| format!("{}={}", column.key(), self.widths[column.id() as usize]))
+            .collect();
         let hidden: Vec<&str> = self.hidden.iter().map(|column| column.key()).collect();
-        Some(format!("{widths},{HIDDEN_COLUMNS}={}", hidden.join("+")))
+        format!("{},{HIDDEN_COLUMNS}={}", widths.join(","), hidden.join("+"))
     }
 
     /// Take a saved layout. A column it does not name keeps its width and
@@ -388,9 +385,8 @@ pub(super) type Receive = Box<dyn Fn(Option<u32>, &glib::Value) -> bool>;
 
 /// What the queue does beyond showing tracks.
 pub(super) struct Behavior {
-    /// How `item` (holding `track`) plays: `Stopped` for every track but the
-    /// current one.
-    pub(super) playback: Box<dyn Fn(&glib::Object, &Track) -> PlaybackStatus>,
+    /// How an item plays: `Stopped` for every one but the current.
+    pub(super) playback: Box<dyn Fn(&glib::Object) -> PlaybackStatus>,
     pub(super) drag: Option<Drag>,
     pub(super) drop: Option<Receive>,
 }
@@ -406,7 +402,7 @@ impl ItemPresenter for TrackPresenter {
             return;
         };
         out.title = track.display_title().into_owned();
-        let playback = (self.behavior.playback)(item, &track);
+        let playback = (self.behavior.playback)(item);
         out.emphasized = playback != PlaybackStatus::Stopped;
         out.cells = Column::ALL
             .iter()
@@ -477,8 +473,6 @@ pub(super) struct TrackList {
     pub(super) view: ItemView,
     pub(super) header: ColumnHeader,
     pub(super) columns: Rc<RefCell<Columns>>,
-    /// Set while a saved layout is applied, so it is not saved back.
-    applying: Rc<Cell<bool>>,
 }
 
 /// What a list tells its panel.
@@ -514,7 +508,6 @@ impl TrackList {
             view,
             header,
             columns,
-            applying: Rc::new(Cell::new(false)),
         };
         list.wire(Rc::new(on_event));
         list
@@ -531,17 +524,14 @@ impl TrackList {
                 event(ListEvent::Sorted(column, way));
             }
         });
-        let (columns, applying) = (Rc::clone(&self.columns), Rc::clone(&self.applying));
-        let view = self.view.downgrade();
+        let (columns, view) = (Rc::clone(&self.columns), self.view.downgrade());
         let event = Rc::clone(&on_event);
         self.header.connect_column_resized(move |_, id, width| {
             let Some(column) = Column::from_id(id) else {
                 return;
             };
             columns.borrow_mut().resize(column, width);
-            if let Some(view) = view.upgrade()
-                && !applying.get()
-            {
+            if let Some(view) = view.upgrade() {
                 show_columns(&view, &columns.borrow());
                 save_layout(&columns, &*event);
             }
@@ -595,10 +585,8 @@ impl TrackList {
 
     /// Restore a saved layout without saving it back.
     pub(super) fn apply_layout(&self, spec: &str) {
-        self.applying.set(true);
         self.columns.borrow_mut().apply_layout(spec);
         show_columns(&self.view, &self.columns.borrow());
-        self.applying.set(false);
     }
 
     /// The headings over the list scrolled under them.
@@ -629,9 +617,7 @@ fn place_digits(rows: u32) -> usize {
 
 fn save_layout(columns: &RefCell<Columns>, event: &dyn Fn(ListEvent)) {
     let spec = columns.borrow().layout_spec();
-    if let Some(spec) = spec {
-        event(ListEvent::Layout(spec));
-    }
+    event(ListEvent::Layout(spec));
 }
 
 /// Which columns are shown, as checks under the heading pressed.
@@ -689,7 +675,7 @@ mod tests {
     fn queue_row(playback: PlaybackStatus) -> ItemContent {
         let presenter = TrackPresenter {
             behavior: Behavior {
-                playback: Box::new(move |_, _| playback),
+                playback: Box::new(move |_| playback),
                 drag: None,
                 drop: None,
             },
@@ -769,7 +755,7 @@ mod tests {
     fn widths_round_trip_title_stays_visible() {
         let mut columns = Columns::queue();
         columns.resize(Column::Artist, 210);
-        let spec = columns.layout_spec().expect("titled columns");
+        let spec = columns.layout_spec();
         let mut restored = Columns::queue();
         restored.apply_layout(&spec);
         assert_eq!(restored.widths, columns.widths);
@@ -806,7 +792,7 @@ mod tests {
         columns.toggle(Column::Duration);
         columns.reorder(Column::Artist, 0);
         let mut restored = Columns::queue();
-        restored.apply_layout(&columns.layout_spec().unwrap());
+        restored.apply_layout(&columns.layout_spec());
         assert_eq!(restored.order, columns.order);
         assert_eq!(
             shown(&restored),
@@ -824,7 +810,7 @@ mod tests {
                 columns.toggle(column);
             }
         }
-        restored.apply_layout(&columns.layout_spec().unwrap());
+        restored.apply_layout(&columns.layout_spec());
         assert_eq!(shown(&restored).len(), Column::ALL.len());
     }
 

@@ -143,7 +143,7 @@ pub fn quality(name: &str) -> Option<Quality> {
 #[must_use]
 pub fn speed(name: &str) -> Option<Speed> {
     match name {
-        // These encoded as the usual one or quicker, which it is now.
+        // Scripts may name these; `Fast` is the quickest there is.
         "ultrafast" | "veryfast" | "faster" => Some(Speed::Fast),
         name => named(&SPEEDS, name),
     }
@@ -188,7 +188,7 @@ pub fn parse_rate(text: &str) -> Option<FrameRate> {
         frames: frames.parse().ok()?,
         seconds: seconds.parse().ok()?,
     };
-    (1.0..=240.0).contains(&rate.per_second()).then_some(rate)
+    rate.is_valid().then_some(rate)
 }
 
 /// The kilobits per second in `text`, such as `192k`, when a sound can have

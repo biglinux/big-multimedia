@@ -12,7 +12,7 @@ use gtk::gio;
 use relm4::Component;
 
 use crate::edits::{Editor, Edits};
-use crate::window::{Input, SaveAct, Window};
+use crate::window::{Input, SaveAct, Window, opened};
 
 /// The command that opens the converter: a second name of the player's program.
 const COMMAND: &str = "big-video-converter-gui";
@@ -73,12 +73,8 @@ pub fn open(app: &gtk::Application, editor: Editor, files: &[gio::File]) {
         let _ = input.send(Input::Greet);
         return;
     }
-    let paths: Vec<PathBuf> = files.iter().filter_map(FileExt::path).collect();
     // A window that is closing takes nothing more.
-    let _ = input.send(Input::Open {
-        has_remote: paths.len() < files.len(),
-        paths,
-    });
+    let _ = input.send(opened(files));
 }
 
 /// Bring the window forward, made when there is none, and add the video at

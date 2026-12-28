@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 /// Parameters for building the audio filter chain.
 pub struct AudioEffects {
     pub normalize: bool,
@@ -79,11 +77,8 @@ impl TrackStream {
 /// Live audio information from MPV (for music mode display).
 #[derive(Debug, Clone, Default)]
 pub struct AudioMetadata {
-    pub codec: String,
     pub sample_rate: i64,
     pub channels: String,
-    pub channel_count: i64,
-    pub bitrate: i64,
     pub format: String,
 }
 
@@ -97,7 +92,7 @@ pub enum PlayerEvent {
     RateChanged(f64),
     VolumeChanged(f64),
     MuteChanged(bool),
-    FileLoaded(String),
+    FileLoaded,
     EndFile(EndReason),
     /// The song that played ended in this one, which mpv is opening by itself;
     /// stands in for the [`Self::EndFile`] of the first.
@@ -106,7 +101,9 @@ pub enum PlayerEvent {
     /// or subtitle track is chosen.
     TracksChanged(Vec<TrackMetadata>),
     ChaptersChanged(Vec<(f64, String)>),
-    MetadataChanged(HashMap<String, String>),
+    /// The media title changed. The song a radio station says is playing, apart
+    /// from its address or name.
+    MetadataChanged(Option<String>),
     /// Buffering state change: true when mpv is paused waiting for cache data
     /// (radio streams / slow network). Derived from `paused-for-cache` property.
     Buffering(bool),
@@ -120,13 +117,8 @@ pub enum PlayerEvent {
         id: u64,
         error: i32,
     },
-    ScreenshotFinished {
-        id: u64,
-        result: super::ScreenshotResult,
-    },
-    ScreenshotTimedOut {
-        id: u64,
-    },
+    ScreenshotFinished(super::ScreenshotResult),
+    ScreenshotTimedOut,
     Shutdown,
 }
 
@@ -210,7 +202,7 @@ pub enum AudioCacheProfile {
 
 impl AudioCacheProfile {
     #[must_use]
-    pub fn forward_bytes(self) -> &'static str {
+    pub(super) fn forward_bytes(self) -> &'static str {
         match self {
             Self::Music => "30MiB",
             Self::Podcast => "8MiB",
@@ -219,7 +211,7 @@ impl AudioCacheProfile {
     }
 
     #[must_use]
-    pub fn back_bytes(self) -> &'static str {
+    pub(super) fn back_bytes(self) -> &'static str {
         match self {
             Self::Music => "10MiB",
             Self::Podcast => "2MiB",

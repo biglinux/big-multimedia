@@ -9,8 +9,8 @@
 //! control's visibility. It is persistence-agnostic:
 //! it edits an in-memory [`ZoneLayout`] and emits it through
 //! [`connect_changed`](BigZoneLayoutEditor::connect_changed) on every change;
-//! the app maps that to its own store (video-player → `ui-zone-*`/`ui-show-*`
-//! gsettings, big-shell → its panel config).
+//! the app maps that to its own store (the video player's `ui-zone-*` and
+//! `ui-show-*` settings).
 //!
 //! Leak contract: the editor's widgets are owned solely by its `root`
 //! frame; the drag/drop/click closures capture an `Rc<EditorState>` that holds
@@ -383,7 +383,6 @@ impl BigZoneLayoutEditor {
 
         // Per-zone: drop target (reorder by pointer-x + reparent).
         for (key, zone) in &slot_boxes_strong {
-            // moves internal control ids between zones.
             let drop = gtk::DropTarget::new(String::static_type(), gdk::DragAction::MOVE);
             {
                 let zone = zone.downgrade();

@@ -4,38 +4,34 @@
 //! Keyboard shortcut editor dialog shell.
 
 use adw::prelude::*;
+use big_media_app::keybindings::canonical_accel;
 use big_media_app::keybindings::{
     lookup_shortcut, parse_custom, serialize_custom, set_custom_override,
 };
-use big_media_app_core::keybindings::canonical_accel;
 use relm4::gtk;
 use relm4::gtk::{gdk, glib};
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 use crate::layout::secondary_window::secondary_window;
+use crate::list::row_core::plain;
 
 use super::shortcut_capture::{
     BigShortcutCaptureHandlers, BigShortcutCaptureLabels, show_shortcut_capture_dialog,
 };
 
-const DEFAULT_WIDTH: i32 = 520;
-const DEFAULT_HEIGHT: i32 = 580;
-const DEFAULT_MAXIMUM_SIZE: i32 = 500;
-const DEFAULT_MARGIN: i32 = 12;
-
 /// Grouping header for a set of [`BigShortcutEntry`] rows.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigShortcutCategory {
-    /// Id.
+    /// What each entry's `category_id` names.
     pub id: String,
-    /// Title.
+    /// Title of the group.
     pub title: String,
-    /// Description.
+    /// Line under the title.
     pub description: Option<String>,
 }
 
 impl BigShortcutCategory {
-    /// Creates a new instance.
+    /// A group without a description.
     #[must_use]
     pub fn new(id: impl Into<String>, title: impl Into<String>) -> Self {
         Self {
@@ -45,10 +41,7 @@ impl BigShortcutCategory {
         }
     }
 
-    /// Configure the `description` setting and return the updated builder.
-    ///
-    /// The supplied `description` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigShortcutCategory`].
+    /// Add a line under the title.
     #[must_use]
     pub fn description(mut self, description: impl Into<String>) -> Self {
         self.description = Some(description.into());
@@ -56,25 +49,23 @@ impl BigShortcutCategory {
     }
 }
 
-/// Single entry inside a big shortcut collection.
+/// One shortcut of the dialog.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigShortcutEntry {
-    /// Category id.
+    /// The group it is listed in.
     pub category_id: String,
-    /// Title.
+    /// Name of the action, shown as plain text.
     pub title: String,
-    /// Subtitle.
-    pub subtitle: Option<String>,
-    /// Action id.
+    /// The action a rebind is saved under.
     pub action_id: String,
-    /// Default accel.
+    /// The keys Reset to Default gives back.
     pub default_accel: String,
-    /// Current label.
+    /// The keys it has now, as shown.
     pub current_label: String,
 }
 
 impl BigShortcutEntry {
-    /// Creates a new instance.
+    /// The entry of the action `action_id`.
     #[must_use]
     pub fn new(
         category_id: impl Into<String>,
@@ -86,112 +77,43 @@ impl BigShortcutEntry {
         Self {
             category_id: category_id.into(),
             title: title.into(),
-            subtitle: None,
             action_id: action_id.into(),
             default_accel: default_accel.into(),
             current_label: current_label.into(),
         }
     }
-
-    /// Configure the `subtitle` setting and return the updated builder.
-    ///
-    /// The supplied `subtitle` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigShortcutEntry`].
-    #[must_use]
-    pub fn subtitle(mut self, subtitle: impl Into<String>) -> Self {
-        self.subtitle = Some(subtitle.into());
-        self
-    }
 }
 
-/// Display-free specification describing big shortcut dialog behavior.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BigShortcutDialogSpec {
-    /// Title.
-    pub title: String,
-    /// Default width.
-    pub default_width: i32,
-    /// Default height.
-    pub default_height: i32,
-    /// Maximum size.
-    pub maximum_size: i32,
-    /// Margin.
-    pub margin: i32,
-}
-
-impl BigShortcutDialogSpec {
-    /// Creates a new instance.
-    #[must_use]
-    pub fn new(title: impl Into<String>) -> Self {
-        Self {
-            title: title.into(),
-            default_width: DEFAULT_WIDTH,
-            default_height: DEFAULT_HEIGHT,
-            maximum_size: DEFAULT_MAXIMUM_SIZE,
-            margin: DEFAULT_MARGIN,
-        }
-    }
-}
-
-/// Handle returned for every realized shortcut row so the host can
-/// connect signals and update labels.
+/// A built row and the entry it shows.
 #[derive(Debug, Clone)]
-pub struct BigShortcutRowHandle {
-    /// Action id.
-    pub action_id: String,
-    /// Default accel.
-    pub default_accel: String,
-    /// Title.
-    pub title: String,
+struct ShortcutRow {
+    entry: BigShortcutEntry,
     row: adw::ActionRow,
     key_label: gtk::Label,
 }
 
-impl BigShortcutRowHandle {
-    /// Return a reference to the `row` exposed by this [`BigShortcutRowHandle`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
-    #[must_use]
-    pub fn row(&self) -> &adw::ActionRow {
-        &self.row
-    }
-
-    /// Return a reference to the `key label` exposed by this [`BigShortcutRowHandle`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
-    #[must_use]
-    pub fn key_label(&self) -> &gtk::Label {
-        &self.key_label
-    }
-}
-
-/// Modeless preferences-style window listing every shortcut grouped
-/// by category, with per-row reset and capture affordances.
+/// Modeless window listing every shortcut by category; activating a row opens
+/// the prompt that changes it.
 #[derive(Debug, Clone)]
 pub struct BigShortcutDialog {
-    // this handle is the window's owner
-    // (builds, presents, exposes it via `window()`); no signal handler captures
-    // it, so there is no window ⇄ handler cycle. Consumers capture weakly.
     window: adw::Window,
-    rows: Vec<BigShortcutRowHandle>,
+    rows: Vec<ShortcutRow>,
 }
 
 impl BigShortcutDialog {
-    /// Creates a new instance.
+    /// Build the window named `title`, with a group for each of `categories`.
     #[must_use]
     pub fn new(
-        spec: BigShortcutDialogSpec,
+        title: &str,
         categories: &[BigShortcutCategory],
         entries: &[BigShortcutEntry],
     ) -> Self {
         let window = secondary_window(|builder| {
             builder
-                .title(&spec.title)
+                .title(title)
                 .modal(false)
-                .default_width(spec.default_width)
-                .default_height(spec.default_height)
+                .default_width(520)
+                .default_height(580)
         });
 
         let toolbar_view = adw::ToolbarView::new();
@@ -201,11 +123,11 @@ impl BigShortcutDialog {
 
         let scroll = gtk::ScrolledWindow::builder().vexpand(true).build();
         let clamp = adw::Clamp::builder()
-            .maximum_size(spec.maximum_size)
-            .margin_start(spec.margin)
-            .margin_end(spec.margin)
-            .margin_top(spec.margin)
-            .margin_bottom(spec.margin)
+            .maximum_size(500)
+            .margin_start(12)
+            .margin_end(12)
+            .margin_top(12)
+            .margin_bottom(12)
             .build();
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -215,16 +137,17 @@ impl BigShortcutDialog {
         let mut rows = Vec::new();
         for category in categories {
             let group = preference_group(category);
-            for entry in entries_for_category(entries, &category.id) {
+            let listed = entries
+                .iter()
+                .filter(|entry| entry.category_id == category.id);
+            for entry in listed {
                 let (row, key_label) = shortcut_row(entry);
-                rows.push(BigShortcutRowHandle {
-                    action_id: entry.action_id.clone(),
-                    default_accel: entry.default_accel.clone(),
-                    title: entry.title.clone(),
-                    row: row.clone(),
+                group.add(&row);
+                rows.push(ShortcutRow {
+                    entry: entry.clone(),
+                    row,
                     key_label,
                 });
-                group.add(&row);
             }
             content.append(&group);
         }
@@ -237,22 +160,10 @@ impl BigShortcutDialog {
         Self { window, rows }
     }
 
-    /// Return a reference to the `window` exposed by this [`BigShortcutDialog`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
+    /// The window, to name, place and present.
     #[must_use]
     pub fn window(&self) -> &adw::Window {
         &self.window
-    }
-
-    /// Return a reference to the `rows` exposed by this [`BigShortcutDialog`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
-    #[must_use]
-    pub fn rows(&self) -> &[BigShortcutRowHandle] {
-        &self.rows
     }
 }
 
@@ -278,22 +189,16 @@ pub fn connect_shortcut_dialog_rebinds<FK, FF, FS>(
 {
     let overrides = Rc::new(RefCell::new(parse_custom(custom_value)));
     let parent_weak = dialog.window().downgrade();
-    let shortcuts: Rc<[ListedShortcut]> = dialog
-        .rows()
-        .iter()
-        .map(|row| ListedShortcut {
-            action_id: row.action_id.clone(),
-            title: row.title.clone(),
-            default_accel: row.default_accel.clone(),
-        })
-        .collect();
+    // The entries alone: the rows would hold the closures that keep this list.
+    let shortcuts: Rc<[BigShortcutEntry]> =
+        dialog.rows.iter().map(|row| row.entry.clone()).collect();
 
-    for shortcut_row in dialog.rows() {
-        let display_name = shortcut_row.title.clone();
-        let action_id = shortcut_row.action_id.clone();
-        let default_accel = shortcut_row.default_accel.clone();
+    for shortcut_row in &dialog.rows {
+        let display_name = shortcut_row.entry.title.clone();
+        let action_id = shortcut_row.entry.action_id.clone();
+        let default_accel = shortcut_row.entry.default_accel.clone();
         let overrides = overrides.clone();
-        let key_label = shortcut_row.key_label().clone();
+        let key_label = shortcut_row.key_label.clone();
         let labels = labels.clone();
         let key_to_binding = key_to_binding.clone();
         let format_binding = format_binding.clone();
@@ -301,7 +206,7 @@ pub fn connect_shortcut_dialog_rebinds<FK, FF, FS>(
         let parent_weak = parent_weak.clone();
         let shortcuts = shortcuts.clone();
 
-        shortcut_row.row().connect_activated(move |_| {
+        shortcut_row.row.connect_activated(move |_| {
             let Some(parent) = parent_weak.upgrade() else {
                 return;
             };
@@ -362,18 +267,10 @@ pub fn connect_shortcut_dialog_rebinds<FK, FF, FS>(
     }
 }
 
-/// What the search for a taken key needs of each row; the rows themselves
-/// would hold the closures that keep this list.
-struct ListedShortcut {
-    action_id: String,
-    title: String,
-    default_accel: String,
-}
-
 /// The title of the shortcut other than `action_id` that pressing `binding`
 /// reaches, read as the players read a press.
 fn shortcut_using(
-    shortcuts: &[ListedShortcut],
+    shortcuts: &[BigShortcutEntry],
     overrides: &[(String, String)],
     action_id: &str,
     binding: &str,
@@ -393,18 +290,6 @@ fn shortcut_using(
     lookup_shortcut(&others, key, modifiers).map(str::to_owned)
 }
 
-/// Collect the `entries for category` entries derived from the supplied inputs.
-#[must_use]
-pub fn entries_for_category<'a>(
-    entries: &'a [BigShortcutEntry],
-    category_id: &str,
-) -> Vec<&'a BigShortcutEntry> {
-    entries
-        .iter()
-        .filter(|entry| entry.category_id == category_id)
-        .collect()
-}
-
 fn preference_group(category: &BigShortcutCategory) -> adw::PreferencesGroup {
     let mut builder = adw::PreferencesGroup::builder().title(&category.title);
     if let Some(description) = &category.description {
@@ -414,13 +299,10 @@ fn preference_group(category: &BigShortcutCategory) -> adw::PreferencesGroup {
 }
 
 fn shortcut_row(entry: &BigShortcutEntry) -> (adw::ActionRow, gtk::Label) {
-    let mut row_builder = adw::ActionRow::builder()
-        .title(&entry.title)
-        .activatable(true);
-    if let Some(subtitle) = &entry.subtitle {
-        row_builder = row_builder.subtitle(subtitle);
-    }
-    let row = row_builder.build();
+    let row = adw::ActionRow::builder()
+        .title(plain(&entry.title))
+        .activatable(true)
+        .build();
     big_gtk_kit::list::offer_activation(&row);
 
     let key_label = gtk::Label::builder().label(&entry.current_label).build();
@@ -448,44 +330,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn entries_for_category_preserves_order() {
-        let entries = vec![
-            BigShortcutEntry::new("Playback", "Play", "play", "Space", "Space"),
-            BigShortcutEntry::new("Audio", "Mute", "mute", "M", "M"),
-            BigShortcutEntry::new("Playback", "Next", "next", "N", "N"),
-        ];
-
-        let titles = entries_for_category(&entries, "Playback")
-            .into_iter()
-            .map(|entry| entry.title.as_str())
-            .collect::<Vec<_>>();
-
-        assert_eq!(titles, vec!["Play", "Next"]);
-    }
-
-    #[test]
-    fn category_description_builder_sets_optional_text() {
-        let category = BigShortcutCategory::new("Video", "Video").description("Fullscreen");
-
-        assert_eq!(category.description.as_deref(), Some("Fullscreen"));
-    }
-
-    #[test]
-    fn entry_subtitle_builder_sets_optional_text() {
-        let entry = BigShortcutEntry::new("App", "Quit", "quit", "<Ctrl>q", "Ctrl+Q")
-            .subtitle("Close the app");
-
-        assert_eq!(entry.subtitle.as_deref(), Some("Close the app"));
-    }
-
-    #[test]
     #[ignore = "requires an isolated GTK session"]
     fn taken_keys_name_their_shortcut() {
         gtk::init().expect("isolated GTK session");
-        let listed = |action_id: &str, title: &str, default_accel: &str| ListedShortcut {
-            action_id: action_id.to_string(),
-            title: title.to_string(),
-            default_accel: default_accel.to_string(),
+        let listed = |action_id: &str, title: &str, default_accel: &str| {
+            BigShortcutEntry::new("Playback", title, action_id, default_accel, default_accel)
         };
         let shortcuts = [
             listed("next-track", "Next Track", "<Ctrl>Right"),
@@ -523,7 +372,7 @@ mod tests {
         adw::init().expect("libadwaita");
         let main_window = adw::Window::new();
         let dialog = BigShortcutDialog::new(
-            BigShortcutDialogSpec::new("Keyboard Shortcuts"),
+            "Keyboard Shortcuts",
             &[BigShortcutCategory::new("Playback", "Playback")],
             &[BigShortcutEntry::new(
                 "Playback", "Play", "play", "space", "Space",
@@ -547,7 +396,7 @@ mod tests {
         main_window.present();
         dialog.window().present();
 
-        ActionRowExt::activate(dialog.rows()[0].row());
+        ActionRowExt::activate(&dialog.rows[0].row);
         let shortcuts_window = dialog.window().upcast_ref::<gtk::Window>();
         let prompts: Vec<gtk::Window> = gtk::Window::list_toplevels()
             .into_iter()
@@ -563,5 +412,18 @@ mod tests {
         }
         dialog.window().destroy();
         main_window.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn row_shows_markup_characters() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let entry = BigShortcutEntry::new("Playback", "Cut & <Paste>", "cut", "x", "X");
+        let (row, _) = shortcut_row(&entry);
+        let shown = big_gtk_kit::widget_tree::subtree(&row)
+            .filter_map(|widget| widget.downcast::<gtk::Label>().ok())
+            .any(|label| label.text() == "Cut & <Paste>");
+        assert!(shown);
     }
 }

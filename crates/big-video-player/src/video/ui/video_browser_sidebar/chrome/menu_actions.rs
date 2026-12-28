@@ -2,8 +2,8 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
-use big_media_app::desktop::install_action;
-use big_media_components::media::files::PLAYLIST_EXTENSIONS;
+use big_media_app::actions::install_action;
+use big_media_engines::media_files::PLAYLIST_EXTENSIONS;
 use gtk::{gio, glib};
 
 use super::super::{BrowserState, VideoBrowserSidebarOutput};
@@ -62,12 +62,7 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
             let state = state.clone();
             move |on| {
                 state.settings.put_bool(keys::PLAYLIST_FOLDER_RECURSIVE, on);
-                let folder = state.folder.borrow().clone();
-                if let Some(folder) = folder {
-                    state.navigate_to_folder(&folder);
-                } else {
-                    state.rebuild();
-                }
+                state.refresh_current_folder();
             }
         },
     );
@@ -157,8 +152,6 @@ fn apply_sort(state: &Rc<BrowserState>) {
             // The listing may have changed while sorting; don't clobber it.
             if *state.entries.borrow() == before {
                 state.entries.replace(sorted);
-                // Keep the current item lit at its new position.
-                state.recompute_pos();
                 state.rebuild();
             }
         },
@@ -168,7 +161,6 @@ fn apply_sort(state: &Rc<BrowserState>) {
 /// Clear the play queue + the shell's mpv playlist (overflow menu action).
 fn clear_playlist(state: &Rc<BrowserState>) {
     state.queue.replace(Vec::new());
-    state.recompute_pos();
     state.rebuild();
     let _ = state.sender.output(VideoBrowserSidebarOutput::Clear);
 }
@@ -180,7 +172,7 @@ fn save_playlist(state: &Rc<BrowserState>) {
     };
     let state = state.clone();
     let request = playlist_save_request(i18n("Save Playlist"));
-    file_dialog::present(Some(window.upcast_ref()), request, move |answer| {
+    file_dialog::present(Some(&window), request, move |answer| {
         let Some(path) = file_dialog::local_path(answer) else {
             return;
         };
@@ -211,7 +203,7 @@ fn load_playlist_file(state: &Rc<BrowserState>) {
     };
     let sender = state.sender.clone();
     file_dialog::present(
-        Some(window.upcast_ref::<gtk::Window>()),
+        Some(&window),
         FileRequest::open_file()
             .titled(i18n("Load Playlist"))
             .offering_suffixes(i18n("Playlists"), PLAYLIST_EXTENSIONS),

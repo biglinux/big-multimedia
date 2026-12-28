@@ -97,8 +97,8 @@ pub enum TrimBarInput {
 pub enum TrimBarOutput {
     /// Cut state changed; repaint the shared timeline.
     SegmentsChanged {
-        /// `(id, start, end)` per cut, sorted and disjoint.
-        segments: Vec<(u64, f64, f64)>,
+        /// The cuts, sorted and disjoint.
+        segments: Vec<Cut>,
         /// Pending first mark.
         pending: Option<f64>,
     },
@@ -185,10 +185,7 @@ impl TrimBar {
         self.export_button.set_sensitive(has_segments);
 
         let _ = sender.output(TrimBarOutput::SegmentsChanged {
-            segments: cuts
-                .iter()
-                .map(|cut| (cut.id, cut.start, cut.end))
-                .collect(),
+            segments: cuts.to_vec(),
             pending,
         });
     }

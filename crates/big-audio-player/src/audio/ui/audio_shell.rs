@@ -40,6 +40,7 @@ fn assert_isolated_home() {
 }
 
 pub use input::{AudioShellInput, send_to_shell};
+pub(crate) use keyboard::shortcut_message;
 pub(crate) use tray::close_hides_window;
 
 use std::cell::RefCell;
@@ -56,19 +57,19 @@ use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
 use crate::audio::library_query;
 use crate::audio::library_scan_engine;
 use crate::audio::lyrics_fetch_engine;
-use crate::audio::mpris_state::{SharedMprisState, save_mpris_art};
+use crate::audio::mpris_state::{MprisState, save_mpris_art};
 use crate::audio::queue_undo::QueueHistory;
 use crate::audio::ui::library_panel::{LibraryPanel, LibraryPanelInput, LibraryPanelOutput};
 use crate::audio::ui::library_tree::{LibraryTreeSelection, LibraryTreeSnapshot};
 use crate::audio::ui::playlist_library_dialog::{
-    PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput,
+    PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput, SmartPlaylist,
     prompt_playlist_name, save_queue_prompt_spec,
 };
 use crate::audio::ui::playlist_panel::{
     PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput, PlaylistPanelOutput, QUEUE_LIST_CLASS,
 };
 use crate::db::models::{RadioStation, Track, WatchFolder};
-use crate::db::queries_advanced::{TrackMetadataUpdate, update_track_metadata};
+use crate::db::queries_advanced::{SavedQueue, TrackMetadataUpdate, update_track_metadata};
 use crate::db::{self, DbHandle, queries};
 use crate::i18n::{i18n, ni18n};
 use crate::library::podcast::{FeedError, PodcastFeed};
@@ -89,12 +90,10 @@ use big_media_components::media::file_metadata_dialog::{
     BigMediaFileMetadataDialogLabels, BigMediaFileMetadataDialogSpec, BigMediaFileReport,
     show_media_file_metadata_dialog,
 };
-use big_media_components::media::files::PLAYLIST_EXTENSIONS;
-use big_media_components::playback::audio_transport::{
-    BigAudioTransportLabels, BigAudioTransportSpec,
-};
+use big_media_components::playback::audio_transport::BigAudioTransportLabels;
 use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_components::time;
+use big_media_engines::media_files::PLAYLIST_EXTENSIONS;
 use big_media_engines::url::{ListOrigin, is_stream_uri};
 use big_media_runtime::db_query::spawn_db_query;
 use big_player_ui::download::filename_from_url;
@@ -151,9 +150,9 @@ pub struct AudioShell {
     /// The latest feed asked for; an older fetch that lands later is dropped.
     podcast_feed_request: u64,
     /// Music queue stashed on entering podcast mode (tracks + current index).
-    saved_music_queue: Option<(Vec<Track>, Option<usize>)>,
+    saved_music_queue: Option<SavedQueue>,
     /// Podcast queue stashed on leaving the podcast tab (restored on return).
-    saved_podcast_queue: Option<(Vec<Track>, Option<usize>)>,
+    saved_podcast_queue: Option<SavedQueue>,
     /// Set while the loaded track is not the queue's current entry.
     beside_queue: Option<queue_state::BesideQueue>,
     queue: PlayQueue,
@@ -201,7 +200,7 @@ pub struct AudioShell {
     /// MPRIS2 D-Bus service, inactive if the session bus is unavailable.
     mpris: Mpris,
     /// Playback-state snapshot read by the MPRIS `StateCallback` (D-Bus thread).
-    mpris_state: Arc<SharedMprisState>,
+    mpris_state: MprisState,
     /// System tray icon (None while the setting is off).
     tray: Option<big_media_app::tray::Tray>,
     /// Duration of the loaded track (seek-percent → seconds conversion).
@@ -269,9 +268,8 @@ pub struct AudioShell {
     skip_mixes: bool,
     /// Queue tracks that failed to open in a row; bounds skipping past them.
     failed_loads: usize,
-    /// Active saved-playlist name (empty = ad-hoc queue); shown in the queue
-    /// toolbar header. Set when a saved playlist is loaded (later commit).
-    current_playlist_name: String,
+    /// The title of the feed last played, which heads its queue while empty.
+    podcast_title: String,
 }
 
 impl Drop for AudioShell {

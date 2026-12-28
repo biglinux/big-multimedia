@@ -7,7 +7,7 @@
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
-use big_media_components::media::files::{PLAYLIST_EXTENSIONS, extension};
+use big_media_engines::media_files::{PLAYLIST_EXTENSIONS, extension};
 use big_media_engines::url::media_path;
 
 use super::native_duration::{ebml_read_id, ebml_read_vint, seek_to_matroska_segment_payload};
@@ -114,8 +114,8 @@ fn orders_chapters(file: &mut (impl Read + Seek)) -> Option<bool> {
     seek_to_matroska_segment_payload(file)?;
     let mut kept_further_on = false;
     for _ in 0..MAX_HEADER_ELEMENTS {
-        let (id, _) = ebml_read_id(file)?;
-        let (size, _) = ebml_read_vint(file)?;
+        let id = ebml_read_id(file)?;
+        let size = ebml_read_vint(file)?;
         let end = file.stream_position().ok()?.checked_add(size)?;
         match id {
             CHAPTERS_ID => {

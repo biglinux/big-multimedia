@@ -4,7 +4,7 @@
 //! plumbing: offload with GLArea fallback), and the OSD controls bar
 //! (`video_controls_bar`). Push-model: the controls emit intents → the shell
 //! drives mpv; mpv events flow back into the controls display. The playlist
-//! sidebar, IPTV browser, cast picker, and filter/info/shortcut dialogs hang
+//! sidebar, IPTV browser, TV card, and filter/info/shortcut dialogs hang
 //! off the same shell.
 
 use std::cell::{Cell, RefCell};
@@ -24,7 +24,6 @@ use crate::player::mpv_backend::fast_render::{
 use crate::player::mpv_backend::offload_renderer::VideoBackend;
 use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent, video_surface};
 use crate::settings::{Settings, keys};
-use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::gl_framebuffer::{GL_FRAMEBUFFER_BINDING, get_gl_get_integerv};
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserOutput};
 use crate::video::ui::media_adjust;
@@ -35,8 +34,8 @@ use crate::video::ui::video_browser_sidebar::{
 use crate::video::ui::video_controls_bar::{
     VideoControlsBar, VideoControlsBarInit, VideoControlsBarInput, VideoControlsBarOutput,
 };
-use big_media_components::media::files::{PLAYLIST_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_components::time::playback_time;
+use big_media_engines::media_files::{PLAYLIST_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_runtime::converter_handoff;
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 
@@ -87,7 +86,7 @@ pub struct VideoShell {
     /// the OSD header is auto-hidden.
     playlist_panel: playlist_panel::PlaylistPanel,
     /// Last sidebar mode requested by a button, keyboard shortcut, or GAction.
-    sidebar_mode: Rc<Cell<SidebarMode>>,
+    sidebar_mode: Cell<SidebarMode>,
     /// Header Files toggle, mirrored when keyboard/GAction opens the sidebar.
     files_sidebar_button: gtk::ToggleButton,
     /// Header Playlist toggle, mirrored when keyboard/GAction opens the sidebar.
@@ -156,11 +155,11 @@ pub struct VideoShell {
     /// OSD palette and layout CSS, re-applied by the Appearance dialog.
     appearance: crate::video::ui::appearance::Appearance,
     /// Live transform state for values mpv does not expose back directly
-    /// (currently flip/crop), shared with cast snapshot construction.
+    /// (currently flip/crop).
     video_transform: media_adjust::VideoTransformState,
     /// OSD reveal/auto-hide state (shared with the motion controllers).
     osd: Rc<OsdState>,
-    /// Animated idle gradient behind the welcome screen (None-safe teardown).
+    /// Static background behind the welcome screen.
     idle_bg: Rc<IdleBackground>,
     /// Centered spinner, shown while an address opens or its data runs out.
     waiting_overlay: gtk::Box,

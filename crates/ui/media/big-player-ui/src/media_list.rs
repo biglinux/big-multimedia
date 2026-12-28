@@ -18,6 +18,7 @@ use gtk::subclass::prelude::*;
 use gtk::{gdk, glib};
 
 use big_media_components::initials_avatar::initials_texture;
+use big_media_widgets::theme::set_class;
 
 use crate::favicon_cache::FaviconLruCache;
 
@@ -113,7 +114,8 @@ impl RowImage {
 /// row.
 #[derive(Clone)]
 pub struct MediaRow {
-    /// Stable key (stream/feed URL): activation payload + now-playing match.
+    /// Stable key (stream/feed URL), matched against what plays. Two rows may
+    /// share it: a playlist can name one stream twice.
     pub id: String,
     /// Primary row label.
     pub title: String,
@@ -125,8 +127,6 @@ pub struct MediaRow {
     pub header: Option<String>,
     /// Favicon URL carried for actions (radio "add to my stations"); else empty.
     pub favicon: String,
-    /// Group name carried for actions; else empty.
-    pub group: String,
     /// Panel-defined discriminator so one `build_suffix` can tell row kinds
     /// apart (e.g. saved vs explore, subscribed vs search result).
     pub tag: u32,
@@ -146,7 +146,6 @@ impl MediaRow {
             },
             header: Some(text.into()),
             favicon: String::new(),
-            group: String::new(),
             tag: 0,
         }
     }
@@ -162,7 +161,6 @@ impl MediaRow {
             && self.subtitle == other.subtitle
             && self.header == other.header
             && self.favicon == other.favicon
-            && self.group == other.group
             && self.tag == other.tag
             && self.image.shows_same(&other.image)
     }
@@ -240,11 +238,11 @@ pub struct MediaListView {
 }
 
 impl MediaListView {
-    /// Build a virtualized list. `on_activate(id)` fires on row activation (never
+    /// Build a virtualized list. `on_activate(row)` fires on row activation (never
     /// for headers); `build_suffix(row)` returns the per-row action buttons,
     /// rebuilt on each (visible) bind and each [`set_items`](Self::set_items).
     pub fn new(
-        on_activate: impl Fn(&str) + 'static,
+        on_activate: impl Fn(&MediaRow) + 'static,
         build_suffix: impl Fn(&MediaRow) -> Vec<gtk::Widget> + 'static,
     ) -> Self {
         let store = gtk::gio::ListStore::new::<MediaListRowModel>();
@@ -276,7 +274,7 @@ impl MediaListView {
             {
                 let row = media_row_model.row();
                 if !row.is_header() {
-                    on_activate(&row.id);
+                    on_activate(&row);
                 }
             }
         });
@@ -446,7 +444,7 @@ impl MediaListView {
             .filter_map(|list_item| list_item.child().and_downcast::<gtk::Box>());
         for row in rows {
             let playing = !id.is_empty() && row.widget_name() == id;
-            toggle_class(&row, NOW_PLAYING_CLASS, playing);
+            set_class(&row, NOW_PLAYING_CLASS, playing);
         }
     }
 }
@@ -535,7 +533,7 @@ fn wire_factory(
                 title.set_label(heading);
                 title.set_css_classes(&["heading"]);
                 subtitle.set_visible(false);
-                toggle_class(&row_box, NOW_PLAYING_CLASS, false);
+                set_class(&row_box, NOW_PLAYING_CLASS, false);
                 return;
             }
 
@@ -567,7 +565,7 @@ fn wire_factory(
                 let current = now_playing.borrow();
                 !current.is_empty() && *current == media_row.id
             };
-            toggle_class(&row_box, NOW_PLAYING_CLASS, playing);
+            set_class(&row_box, NOW_PLAYING_CLASS, playing);
         }
     });
 
@@ -599,8 +597,8 @@ fn row_parts(row_box: &gtk::Box) -> Option<(gtk::Image, gtk::Box, gtk::Box)> {
 
 /// Set the row image: initials/icon are instant; a remote image shows its
 /// initials fallback immediately, serves the mem cache, and otherwise fetches
-/// off-thread for this VISIBLE row, guarded by a per-slot token so a recycle
-/// drops the stale result.
+/// off-thread for this visible row; a result that comes after the slot was
+/// recycled is only cached.
 fn bind_image(
     image: &gtk::Image,
     source: &RowImage,
@@ -681,14 +679,6 @@ fn bytes_to_texture(image_bytes: &[u8], size: i32) -> Option<gdk::Texture> {
     big_media_components::media::images::bytes_to_thumbnail(image_bytes, size.max(1))
 }
 
-fn toggle_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
-    if on {
-        widget.add_css_class(class);
-    } else {
-        widget.remove_css_class(class);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -704,7 +694,6 @@ mod tests {
             },
             header: None,
             favicon: String::new(),
-            group: String::new(),
             tag: 0,
         }
     }
@@ -792,6 +781,31 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
+    fn activated_row_is_the_chosen_one() {
+        gtk::init().unwrap();
+        let activated = Rc::new(RefCell::new(Vec::new()));
+        let list = MediaListView::new(
+            {
+                let activated = Rc::clone(&activated);
+                move |row| activated.borrow_mut().push(row.title.clone())
+            },
+            |_| Vec::new(),
+        );
+        list.set_items(
+            ["First", "Second"]
+                .map(|title| MediaRow {
+                    title: title.to_owned(),
+                    ..row("http://tv.test/channel")
+                })
+                .into(),
+        );
+        let view = list.widget.downcast_ref::<gtk::ListView>().unwrap();
+        view.emit_by_name::<()>("activate", &[&1_u32]);
+        assert_eq!(*activated.borrow(), ["Second"]);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
     fn fetched_picture_shows_on_its_row() {
         gtk::init().unwrap();
         let picture = gtk::gdk::MemoryTexture::new(
@@ -803,6 +817,9 @@ mod tests {
         )
         .save_to_png_bytes()
         .to_vec();
+        // The answer waits until the test has read the initials.
+        let (answer, asked) = std::sync::mpsc::channel::<()>();
+        let asked = std::sync::Mutex::new(asked);
         let list = MediaListView::new(|_| {}, |_| Vec::new());
         list.set_items(vec![MediaRow {
             image: RowImage::Remote {
@@ -810,7 +827,7 @@ mod tests {
                 initials: "One".into(),
                 size: 24,
                 fetch: Arc::new(move |_| {
-                    std::thread::sleep(std::time::Duration::from_millis(1000));
+                    asked.lock().unwrap().recv().unwrap();
                     Some(picture.clone())
                 }),
             },
@@ -824,6 +841,7 @@ mod tests {
         };
         let (window, _) = shown_in_window(&list);
         let initials = picture_shown();
+        answer.send(()).unwrap();
         let mut waited = 0;
         while picture_shown() == initials && waited < 5000 {
             iterate_for(100);

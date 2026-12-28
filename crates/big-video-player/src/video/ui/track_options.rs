@@ -372,7 +372,7 @@ impl SyncCard {
             .css_classes(["title-1", "numeric"])
             .build();
         let sentence = gtk::Label::builder().css_classes(["dimmed"]).build();
-        let ruler = SyncRuler::new(&(kind.label)(), &kind.scale, start, kind.describe);
+        let ruler = SyncRuler::new(&(kind.label)(), kind.scale, start, kind.describe);
         let readout = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(4)

@@ -1,28 +1,22 @@
-//! App-local Relm4 sidebar (push-model) with two modes, switched by a segmented
-//! control:
+//! The browser sidebar, in two modes that buttons in the window's header switch:
 //!   * **Files**: the video library's places (Videos, Downloads, the home
 //!     folder or the chosen ones, plus plugged-in drives) with a search across
-//!     them, then a folder browser (breadcrumb + sub-folders, list/grid with
-//!     ffmpeg thumbnails, fuzzy search, kind chips). Activating a video plays it
-//!     and queues the folder; the context menu also offers "add to playlist".
+//!     them, then a folder browser (breadcrumb, sub-folders, list or grid with
+//!     thumbnails, fuzzy search, kind chips). Activating a video plays it and
+//!     queues the folder; the context menu also offers "add to playlist".
 //!   * **Playlist**: the current play queue (mirrors the shell's mpv playlist),
-//!     a flat list/grid with the playing entry highlighted; remove / clear /
-//!     save / load act here.
+//!     a flat list with the playing entry highlighted; remove / clear / save /
+//!     load act here.
 //!
 //! The two lists are distinct: `entries` (Files browse listing) and `queue`
 //! (the playlist). The shell owns the real mpv playlist; it pushes the queue via
 //! `SetPlaylist` and the playing path via `SetCurrentFile`, and the sidebar
 //! emits `PlayFromList` / `Enqueue` / `RemoveEntry` / `Clear`.
 //!
-//! State lives in an `Rc<BrowserState>` shared with the builder free-functions
-//! (`chrome`, `views`) and signal closures; the UI is cleared and rebuilt
-//! imperatively rather than via a
-//! `view!` tree, because the layout swaps wholesale between list/grid and
-//! empty/populated states. The current entry's highlight refreshes in O(1) by
-//! repainting the bound rows of the old + new positions only.
-//!
-//! Manual `impl Component` idiom (relm4's `factory`/macro features are off in
-//! this workspace).
+//! State lives in an `Rc<BrowserState>` shared with the builder functions
+//! (`chrome`, `views`) and signal closures. The interface is cleared and built
+//! again, since the layout changes whole between list, grid and empty states;
+//! only the marks of a row (playing, selected) are repainted in place.
 
 mod chrome;
 mod fileops;
@@ -34,6 +28,7 @@ mod views;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use adw::prelude::*;
@@ -42,6 +37,7 @@ use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::i18n::{i18n, ni18n};
+use crate::media::playlist::{EntryKind, PlaylistEntry};
 use crate::settings::{Settings, keys};
 use crate::video::ui::video_shell::focus_first;
 
@@ -65,8 +61,8 @@ pub enum FilterKind {
     Videos,
 }
 
-/// The two top-level sidebar modes, switched by the segmented control: browse
-/// the disk (Files) vs. the current play queue (Playlist).
+/// The two modes of the sidebar, switched in the window's header: browse the
+/// disk (Files) or the current play queue (Playlist).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SidebarMode {
     /// Folder browser: navigate the disk and start playback.
@@ -96,7 +92,7 @@ pub enum VideoBrowserSidebarInput {
     SetCurrentFile(Option<String>),
     /// Switch the active mode (driven by the two main-window header buttons).
     SetMode(SidebarMode),
-    /// Re-scan the browsed folder (after a file op moved/removed entries).
+    /// Read the browsed folder again, after its files or the settings changed.
     RefreshFolder,
 }
 
@@ -181,7 +177,7 @@ pub(crate) struct BrowserState {
     current_path: RefCell<Option<String>>,
     /// Index of `current_path` within the active list (`-1` = none).
     pos: Cell<i64>,
-    /// Previous highlighted index (for the O(1) splice refresh).
+    /// The index highlighted before, whose row is repainted too.
     prev_pos: Cell<i64>,
     /// Backing model of the active view (`None` between rebuilds).
     store: RefCell<Option<gio::ListStore>>,
@@ -206,7 +202,7 @@ pub(crate) struct BrowserState {
     /// Active kind chip.
     filter_kind: Cell<FilterKind>,
     /// Lowercased search query (read by the custom filter).
-    search_text: Rc<RefCell<String>>,
+    search_text: RefCell<String>,
     /// Generation token for the search debounce.
     search_gen: Cell<u64>,
     /// Active view filter, so chips + search can re-run it.
@@ -218,8 +214,9 @@ pub(crate) struct BrowserState {
     /// Files mode: choosing the library's folders.
     customizing: Cell<bool>,
     /// Videos found by scanning library folders the index daemon does not
-    /// cover, kept for a while so each key typed does not rescan them.
-    scanned: RefCell<library::Scans>,
+    /// cover, kept for a while so each key typed does not rescan them. Only a
+    /// search's worker locks it; the main loop puts a new one in its place.
+    scanned: RefCell<Arc<Mutex<library::Scans>>>,
     /// How many videos each place holds, once the daemon counted them.
     counts: RefCell<std::collections::HashMap<String, usize>>,
     /// Files mode: how many videos the open folder shows.
@@ -285,7 +282,7 @@ impl BrowserState {
             .margin_start(12)
             .margin_end(12)
             .margin_bottom(4)
-            .css_classes(["dim-label", "caption"])
+            .css_classes(["dimmed", "caption"])
             .build();
         self.summary.replace(Some(label.downgrade()));
         if let Some(container) = self.container() {
@@ -387,14 +384,7 @@ impl BrowserState {
             let queue = self.queue.borrow();
             let (low, high) = (from.min(to), from.max(to));
             let rows: Vec<glib::BoxedAnyObject> = (low..=high)
-                .map(|index| {
-                    glib::BoxedAnyObject::new(crate::media::playlist::PlaylistEntry {
-                        display_name: crate::media::playlist::display_name(&queue[index]),
-                        path: queue[index].clone(),
-                        kind: crate::media::playlist::EntryKind::Video,
-                        index,
-                    })
-                })
+                .map(|index| glib::BoxedAnyObject::new(PlaylistEntry::video(index, &queue[index])))
                 .collect();
             let offset = self.folder_entry_count.get();
             store.splice(offset + low as u32, (high - low + 1) as u32, &rows);
@@ -439,8 +429,7 @@ impl BrowserState {
         });
     }
 
-    /// Clear and rebuild the sidebar: shared chrome (header + mode switcher),
-    /// then the mode-specific body.
+    /// Clear and rebuild the sidebar: its header, then the body of the mode.
     fn rebuild(self: &Rc<Self>) {
         let Some(container) = self.container() else {
             return;
@@ -450,7 +439,7 @@ impl BrowserState {
         self.view.replace(None);
         self.filter.replace(None);
         self.recompute_pos();
-        clear_sidebar_container(&container);
+        clear_box_children(&container);
         // The search entry is built anew, empty: so is what it filters by, or
         // the list would stay filtered under an empty box.
         self.search_text.borrow_mut().clear();
@@ -599,14 +588,13 @@ impl BrowserState {
 
     /// Route a row activation: folders navigate, videos play the whole listing.
     fn activate(self: &Rc<Self>, model: &gtk::SelectionModel, position: u32) {
-        use crate::media::playlist::EntryKind;
         let Some(item) = model.item(position) else {
             return;
         };
         let Ok(obj) = item.downcast::<glib::BoxedAnyObject>() else {
             return;
         };
-        let entry: std::cell::Ref<crate::media::playlist::PlaylistEntry> = obj.borrow();
+        let entry: std::cell::Ref<PlaylistEntry> = obj.borrow();
         match entry.kind {
             EntryKind::ParentFolder | EntryKind::Folder => {
                 let path = entry.path.clone();
@@ -678,15 +666,19 @@ impl BrowserState {
         }
     }
 
+    /// List `entries` in Files. The selection keeps only what is still listed:
+    /// the actions on it act on nothing else.
+    fn list_entries(&self, entries: Vec<String>) {
+        self.selection
+            .borrow_mut()
+            .retain(|path| entries.contains(path));
+        self.entries.replace(entries);
+    }
+
     /// Whether `path` is in the current selection.
     fn is_selected(&self, path: &str) -> bool {
         self.selection.borrow().contains(path)
     }
-}
-
-/// Remove every child from the sidebar root before a mode rebuild.
-pub(crate) fn clear_sidebar_container(container: &gtk::Box) {
-    clear_box_children(container);
 }
 
 /// Relm4 folder-browser sidebar component.
@@ -734,7 +726,7 @@ impl Component for VideoBrowserSidebar {
             selection: RefCell::new(HashSet::new()),
             select_count_label: RefCell::new(None),
             filter_kind: Cell::new(FilterKind::All),
-            search_text: Rc::new(RefCell::new(String::new())),
+            search_text: RefCell::default(),
             search_gen: Cell::new(0),
             results: RefCell::new(None),
             places: RefCell::new(None),
@@ -768,12 +760,11 @@ impl Component for VideoBrowserSidebar {
                         .scan_generation
                         .set(self.state.scan_generation.get().wrapping_add(1));
                     self.state.folder.replace(Some(folder));
-                    self.state.entries.replace(paths);
+                    self.state.list_entries(paths);
                     self.state.subfolders.replace(Vec::new());
                     self.state.truncated_total.set(None);
                     self.state.unreadable.set(None);
                     self.state.turn_to(SidebarMode::Files);
-                    self.state.recompute_pos();
                     self.state.rebuild();
                     // Enumerate sub-folders off-thread, then re-run the listing
                     // (the synchronous rebuild above shows files only; this fills
@@ -781,7 +772,6 @@ impl Component for VideoBrowserSidebar {
                     self.state.refresh_subfolders();
                 } else {
                     self.state.turn_to(SidebarMode::Playlist);
-                    self.state.recompute_pos();
                     self.state.rebuild();
                 }
             }
@@ -791,7 +781,6 @@ impl Component for VideoBrowserSidebar {
             }
             VideoBrowserSidebarInput::SetQueue(paths) => {
                 self.state.queue.replace(paths);
-                self.state.recompute_pos();
                 if self.state.mode.get() == SidebarMode::Playlist {
                     self.state.rebuild();
                 }
@@ -875,6 +864,84 @@ mod lifetime_tests {
                 "state retained after cycle {cycle}"
             );
         }
+    }
+
+    /// Runs the main loop until `done`, for at most five seconds.
+    fn settle_until(done: impl Fn() -> bool) -> bool {
+        let context = glib::MainContext::default();
+        for _ in 0..1000 {
+            while context.pending() {
+                context.iteration(false);
+            }
+            if done() {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        false
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn selection_stays_in_its_folder() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let root = tempfile::tempdir().unwrap();
+        let [first, second] = ["first", "second"].map(|name| root.path().join(name));
+        for folder in [&first, &second] {
+            std::fs::create_dir(folder).unwrap();
+            std::fs::write(folder.join("a.mp4"), b"").unwrap();
+            std::fs::write(folder.join("b.mp4"), b"").unwrap();
+        }
+        let controller = VideoBrowserSidebar::builder()
+            .launch(Settings::memory_only())
+            .detach();
+        let state = &controller.model().state.clone();
+        let open = |folder: &std::path::Path| {
+            state.navigate_to_folder(&folder.to_string_lossy());
+            let lists = |path: &String| std::path::Path::new(path).starts_with(folder);
+            assert!(settle_until(|| state.entries.borrow().iter().any(lists)));
+        };
+        let chosen = first.join("a.mp4").to_string_lossy().into_owned();
+
+        open(&first);
+        state.set_select_mode(true);
+        state.toggle_selection(&chosen);
+        std::fs::remove_file(first.join("b.mp4")).unwrap();
+        state.refresh_current_folder();
+        assert!(settle_until(|| state.entries.borrow().len() == 1));
+        assert!(state.is_selected(&chosen), "the same folder, read again");
+
+        open(&second);
+        assert!(state.selection.borrow().is_empty());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn playlist_stays_while_folder_refreshes() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let folder = tempfile::tempdir().unwrap();
+        let folder_path = folder.path().to_string_lossy().into_owned();
+        let controller = VideoBrowserSidebar::builder()
+            .launch(Settings::memory_only())
+            .detach();
+        let state = &controller.model().state.clone();
+        state.navigate_to_folder(&folder_path);
+        assert!(settle_until(|| state.count_label.borrow().is_some()));
+        controller.emit(VideoBrowserSidebarInput::SetPlaylist {
+            paths: vec!["/videos/a.mkv".into(), "/videos/b.mkv".into()],
+            folder: None,
+        });
+        assert!(settle_until(|| state.mode.get() == SidebarMode::Playlist));
+        let shown = controller.widget().first_child();
+        state.counts.borrow_mut().insert(folder_path, 0);
+
+        std::fs::write(folder.path().join("restored.mp4"), b"").unwrap();
+        controller.emit(VideoBrowserSidebarInput::RefreshFolder);
+        assert!(settle_until(|| state.entries.borrow().len() == 1));
+        assert_eq!(controller.widget().first_child(), shown);
+        assert!(state.counts.borrow().is_empty(), "counted again when shown");
     }
 
     #[test]

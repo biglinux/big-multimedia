@@ -321,7 +321,7 @@ fn run_strip_worker(
     // About 4 MB of frames: a few windows of the strip to scroll back to.
     const MAX_CACHE: usize = 4 * 1024 * 1024 / (STRIP_WIDTH * STRIP_HEIGHT * 3) as usize;
     let mut cache: HashMap<(String, u64, i64, bool), StripPixels> = HashMap::new();
-    let mut lru_order: VecDeque<(String, u64, i64, bool)> = VecDeque::new();
+    let mut oldest_first: VecDeque<(String, u64, i64, bool)> = VecDeque::new();
     let mut pending = None;
     loop {
         let request = match pending.take() {
@@ -364,12 +364,12 @@ fn run_strip_worker(
                     continue;
                 };
                 if cache.len() >= MAX_CACHE
-                    && let Some(oldest) = lru_order.pop_front()
+                    && let Some(oldest) = oldest_first.pop_front()
                 {
                     cache.remove(&oldest);
                 }
                 cache.insert(key.clone(), pixels.clone());
-                lru_order.push_back(key);
+                oldest_first.push_back(key);
                 pixels
             };
             let frame = StripFrame {
@@ -547,7 +547,7 @@ mod tests {
         }
     }
 
-    /// Guards: regression: a time past a video's last keyframe gave no frame.
+    /// Guards: regression: a time past a video's last keyframe has a frame.
     #[test]
     fn strip_frame_past_last_keyframe() {
         let dir = tempfile::tempdir().expect("strip fixtures");

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! Toggle buttons of one group that the keyboard treats as a radio group.
+//! Toggle buttons of one group that the keyboard treats as a radio group, and
+//! the tile such a choice may be.
 
 use relm4::gtk;
 use relm4::gtk::glib;
@@ -59,6 +60,44 @@ pub fn make_radio_group(buttons: &[gtk::ToggleButton]) {
         });
         button.add_controller(keys);
     }
+}
+
+/// A choice shown by a picture: `scene` over `caption`, `spacing` apart, with a
+/// check on the scene while chosen. A radio button named by the caption, for
+/// [`make_radio_group`]. The program's stylesheet draws the classes
+/// `choice-tile`, `tile-scene` and `tile-check`.
+pub fn choice_tile(
+    scene: &impl IsA<gtk::Widget>,
+    caption: &gtk::Label,
+    spacing: i32,
+) -> gtk::ToggleButton {
+    scene.add_css_class("tile-scene");
+    let check = gtk::Image::builder()
+        .icon_name("object-select-symbolic")
+        .halign(gtk::Align::End)
+        .valign(gtk::Align::Start)
+        .margin_top(4)
+        .margin_end(4)
+        .css_classes(["tile-check"])
+        .build();
+    let overlay = gtk::Overlay::builder().child(scene).build();
+    overlay.add_overlay(&check);
+    let content = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(spacing)
+        .build();
+    content.append(&overlay);
+    content.append(caption);
+    let tile = gtk::ToggleButton::builder()
+        .child(&content)
+        .css_classes(["flat", "choice-tile"])
+        .accessible_role(gtk::AccessibleRole::Radio)
+        .build();
+    tile.update_property(&[gtk::accessible::Property::Label(&caption.label())]);
+    tile.bind_property("active", &check, "visible")
+        .sync_create()
+        .build();
+    tile
 }
 
 /// Choose the shown button after `from` in `group`, or before it, wrapping,

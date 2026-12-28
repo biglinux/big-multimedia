@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use adw::prelude::*;
 use big_converter_ui::tell;
 use big_gtk_kit::tooltip::icon_button;
+use big_media_app::files::file_name;
 use big_media_components::player_chrome::volume_readout;
 use big_media_convert::{Cancel, VideoSource};
 use big_video_converter::{Mark, MarkShape, OnTop, OnTopKind, still_of};
@@ -14,10 +15,12 @@ use gtk::{gdk, gio, glib};
 
 use super::box_layer::{Face, Handled, LEAST_SIDE, Part, Shown};
 use super::exact_place::ExactPlace;
-use super::laid::{LEAST_SECONDS, Laid, set_start, set_stop};
+use super::laid::{LEAST_SECONDS, Laid, LaidAct};
 use super::pick_dialog::{Wanted, pick};
 use super::shown_times::{ShownTimes, time_field};
-use super::side::{boxed_list, choice, chosen, column, done_button, heading, heads, page, quietly};
+use super::side::{
+    boxed_list, choice, chosen, color_button, column, done_button, heading, heads, page, quietly,
+};
 use super::{Editor, Input};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::PlayerEvent;
@@ -79,14 +82,8 @@ pub(super) enum OnTopAct {
     Volume(f64),
     /// Have a video start with this second of it.
     PlayFrom(f64),
-    /// Show it from here, in the seconds that a person is told.
-    From(f64),
-    Until(f64),
     /// Put this part of [`Part`] at so much of the picture.
     Side(usize, f64),
-    Remove,
-    /// From its choices to the tools.
-    Leave,
 }
 
 /// What is known of a photo or a video.
@@ -183,7 +180,7 @@ impl OnTopPane {
             move |act: OnTopAct| _ = input.send(Input::OnTop(act))
         };
         let (head, title, line) = heads("", "");
-        head.append(&done_button(input, || Input::OnTop(OnTopAct::Leave)));
+        head.append(&done_button(input, || Input::Laid(LaidAct::Leave)));
 
         let sizes = [i18n("In a Corner"), i18n("Half"), i18n("Whole")];
         let size = choice(&i18n("Size"), SIZES.map(|(name, _)| name), sizes);
@@ -218,10 +215,7 @@ impl OnTopPane {
             button.connect_clicked(move |_| act(OnTopAct::Rotate { is_right }));
             direction.add_suffix(&button);
         }
-        let color = gtk::ColorDialogButton::builder()
-            .dialog(&gtk::ColorDialog::builder().with_alpha(false).build())
-            .valign(gtk::Align::Center)
-            .build();
+        let color = color_button();
         let colored = color.connect_rgba_notify({
             let act = act.clone();
             move |button| act(OnTopAct::Color(rgb(button.rgba())))
@@ -236,11 +230,7 @@ impl OnTopPane {
             boxed_list(&[direction.upcast_ref(), color_row.upcast_ref()]).upcast_ref(),
         ]);
 
-        let times = ShownTimes::new(
-            input,
-            |second| Input::OnTop(OnTopAct::From(second)),
-            |second| Input::OnTop(OnTopAct::Until(second)),
-        );
+        let times = ShownTimes::new(input);
         let (from_box, from) = time_field(&i18n("Start the Video At"), input, |second| {
             Input::OnTop(OnTopAct::PlayFrom(second))
         });
@@ -252,9 +242,8 @@ impl OnTopPane {
             initial: 0.0,
             value_text: |percent| volume_readout(percent, false),
         });
-        let louder = volume.adjustment.connect_value_changed({
-            let act = act.clone();
-            move |percent| act(OnTopAct::Volume(percent.value().round() / 100.0))
+        let louder = volume.adjustment.connect_value_changed(move |percent| {
+            act(OnTopAct::Volume(percent.value().round() / 100.0));
         });
         let video = column(&[from_box.upcast_ref(), level_list([&volume]).upcast_ref()]);
         let exact = ExactPlace::new(input, |side, share| {
@@ -268,7 +257,8 @@ impl OnTopPane {
             exact.root.upcast_ref(),
         ]);
         let remove = gtk::Button::new();
-        remove.connect_clicked(move |_| act(OnTopAct::Remove));
+        let input = input.clone();
+        remove.connect_clicked(move |_| _ = input.send(Input::Laid(LaidAct::Remove)));
         let root = page(&head, &content, &[remove.clone().upcast()]);
         Self {
             root,
@@ -387,25 +377,19 @@ pub(super) fn name_of(one: &OnTop) -> String {
     }
 }
 
-pub(super) fn file_name(path: &Path) -> String {
-    let name = path.file_name().unwrap_or_default();
-    name.to_string_lossy().into_owned()
-}
-
 impl Editor {
     /// Show what is over the picture now.
     pub(super) fn show_on_top(&mut self) {
         let second = self.second_of_file();
         let is_cropping = self.side.crop_pane().is_some();
-        let marks = &self.marking.marks;
-        for path in marks.on_top().iter().filter_map(|one| one.kind.file()) {
+        let on_top = &self.marking.marks.changes().on_top;
+        for path in on_top.iter().filter_map(|one| one.kind.file()) {
             self.stills.ask(path, &self.input);
         }
         self.ready_on_top();
-        let marks = &self.marking.marks;
+        let on_top = &self.marking.marks.changes().on_top;
         let is_now = |one: &OnTop| (one.shown.start..one.shown.stop).contains(&second);
-        let boxes = marks
-            .on_top()
+        let boxes = on_top
             .iter()
             .enumerate()
             .filter(|(_, one)| is_now(one) && self.is_loaded && !is_cropping)
@@ -435,7 +419,7 @@ impl Editor {
 
     /// Show the choices of the one at `place`.
     pub(super) fn show_on_top_pane(&self, place: usize) {
-        let Some(one) = self.marking.marks.on_top().get(place) else {
+        let Some(one) = self.marking.marks.changes().on_top.get(place) else {
             return;
         };
         let (problem, size) = match one.kind.file() {
@@ -524,7 +508,7 @@ impl Editor {
                 }
             }),
             OnTopAct::PlayFrom(second) => {
-                let one = chosen.and_then(|place| self.marking.marks.on_top().get(place));
+                let one = chosen.and_then(|place| self.marking.marks.changes().on_top.get(place));
                 let still = one.and_then(|one| self.stills.still(one.kind.file()?));
                 let lasts = still.and_then(|still| still.seconds);
                 let last = lasts.map_or(f64::MAX, |lasts| (lasts - LEAST_SECONDS).max(0.0));
@@ -534,29 +518,6 @@ impl Editor {
                     }
                 });
             }
-            OnTopAct::From(told) => {
-                let second = self.untold(told);
-                self.edit_on_top(chosen, Some("on-top-start"), |one| {
-                    set_start(&mut one.shown, second);
-                });
-            }
-            OnTopAct::Until(told) => {
-                let second = self.untold(told);
-                self.edit_on_top(chosen, Some("on-top-end"), |one| {
-                    set_stop(&mut one.shown, second);
-                });
-            }
-            OnTopAct::Remove => {
-                if let Some(place) = chosen {
-                    self.marking.marks.edit(None, |edits| {
-                        edits.on_top.remove(place);
-                    });
-                    self.chosen = None;
-                    self.show_edits();
-                    self.side.focus_laid();
-                }
-            }
-            OnTopAct::Leave => self.leave_laid(),
         }
     }
 
@@ -629,7 +590,7 @@ impl Editor {
     fn add_mark(&mut self) {
         let stage = self.stage();
         let (width, height) = (NEW_MARK / stage.max(1.0), NEW_MARK * stage.min(1.0));
-        let beside = BESIDE * (self.marking.marks.on_top().len() % 5) as f64;
+        let beside = BESIDE * (self.marking.marks.changes().on_top.len() % 5) as f64;
         // It points at the middle.
         let place = [0.5 - width + beside, 0.5 - height + beside, width, height];
         let mark = Mark {
@@ -646,7 +607,7 @@ impl Editor {
             place,
         };
         let marks = &mut self.marking.marks;
-        let last = marks.on_top().len();
+        let last = marks.changes().on_top.len();
         marks.edit(None, |edits| edits.on_top.push(one));
         self.choose_laid(Laid::OnTop(last));
         self.show_edits();
@@ -655,7 +616,7 @@ impl Editor {
 
     fn size_file(&mut self, size: Size) {
         let chosen = self.chosen_on_top();
-        let one = chosen.and_then(|place| self.marking.marks.on_top().get(place));
+        let one = chosen.and_then(|place| self.marking.marks.changes().on_top.get(place));
         let Some(path) = one.and_then(|one| one.kind.file()) else {
             return;
         };

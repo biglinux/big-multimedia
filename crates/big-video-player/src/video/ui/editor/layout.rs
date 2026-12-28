@@ -1,7 +1,6 @@
 //! The widgets of the window around the picture and the tray.
 
 use adw::prelude::*;
-use big_converter_ui::take_drops;
 use big_gtk_kit::tooltip::{icon_button, icon_menu_button, icon_toggle_button, name_control};
 use big_media_components::surface::MediaNotice;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
@@ -13,6 +12,7 @@ use super::bottom::Bottom;
 use super::box_layer::BoxLayer;
 use super::covers::CoverAct;
 use super::crop_frame::CropFrame;
+use super::files::add_dropped;
 use super::on_top::OnTopAct;
 use super::saving::Finish;
 use super::sides::Sides;
@@ -21,6 +21,7 @@ use super::title_layer::TitleLayer;
 use super::titles::TitleAct;
 use super::transport::Transport;
 use crate::i18n::i18n;
+use crate::video::ui::video_shell::cutting::tray::face;
 use crate::video::ui::video_shell::render::Screen;
 
 /// The side with the tools, whose rows of the player's own are made for it.
@@ -70,9 +71,7 @@ pub(super) fn build(
         .css_classes(["picture-corners"])
         .can_target(false)
         .build();
-    let layers = gtk::Overlay::builder()
-        .child(screen.stack.overlay())
-        .build();
+    let layers = gtk::Overlay::builder().child(&screen.overlay).build();
     let cover = gtk::Picture::builder()
         .content_fit(gtk::ContentFit::Fill)
         .can_target(false)
@@ -163,13 +162,7 @@ pub(super) fn build(
     let column = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .build();
-    take_drops(&column, &layers, || true, {
-        let input = input.clone();
-        move |files| {
-            let paths = files.iter().filter_map(FileExt::path).collect();
-            let _ = input.send(Input::Add(paths));
-        }
-    });
+    add_dropped(&column, &layers, input);
     column.append(&header.bar);
     column.append(notice.widget());
     column.append(&split);
@@ -215,10 +208,7 @@ struct Header {
 impl Header {
     fn new(split: &adw::OverlaySplitView, input: &relm4::Sender<Input>) -> Self {
         let named = |icon: &str, name: String| {
-            let label = gtk::Label::new(Some(&name));
-            let face = gtk::Box::builder().spacing(6).build();
-            face.append(&gtk::Image::from_icon_name(icon));
-            face.append(&label);
+            let (face, label) = face(&gtk::Image::from_icon_name(icon), &name);
             let button = gtk::Button::builder().child(&face).build();
             name_control(&button, &name);
             (button, label)

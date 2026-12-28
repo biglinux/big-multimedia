@@ -4,9 +4,10 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
 
-use super::{BrowserState, chrome, clear_sidebar_container};
+use super::{BrowserState, SidebarMode, chrome};
 use crate::settings::keys;
 
 impl BrowserState {
@@ -16,11 +17,9 @@ impl BrowserState {
             .set(self.scan_generation.get().wrapping_add(1));
         self.folder.replace(None);
         self.settings.put_string(keys::PLAYLIST_LAST_FOLDER, "");
-        self.entries.replace(Vec::new());
+        self.list_entries(Vec::new());
         self.subfolders.replace(Vec::new());
-        self.selection.borrow_mut().clear();
         self.select_mode.set(false);
-        self.recompute_pos();
         self.rebuild();
     }
 
@@ -50,9 +49,10 @@ impl BrowserState {
         });
     }
 
-    /// Scan `folder` (flat or recursive per settings) and rebuild, cancelling
-    /// any scan still in flight. Browsing never touches playback; only a video
-    /// activation does.
+    /// Scan `folder` (flat or recursive per settings) and show it, cancelling
+    /// any scan still in flight. The Playlist tab stays as it is meanwhile:
+    /// Files is built when it is shown. Browsing never touches playback; only a
+    /// video activation does.
     pub(super) fn navigate_to_folder(self: &Rc<Self>, folder: &str) {
         let folder_owned = folder.to_string();
         let recursive = self.settings.get_bool(keys::PLAYLIST_FOLDER_RECURSIVE);
@@ -65,8 +65,9 @@ impl BrowserState {
         let generation = self.scan_generation.get().wrapping_add(1);
         self.scan_generation.set(generation);
 
-        // Spinner while the blocking scan runs.
-        self.show_scanning_spinner();
+        if self.mode.get() == SidebarMode::Files {
+            self.show_scanning_spinner();
+        }
 
         // The saved sort applies to every listing, not only after a pick.
         let sort_key = self.settings.get_string(keys::PLAYLIST_SORT);
@@ -109,10 +110,11 @@ impl BrowserState {
                 .truncated_total
                 .set(scan.truncated.then_some(scan.total_found));
             state.unreadable.set(unreadable);
-            state.entries.replace(scan.files);
+            state.list_entries(scan.files);
             state.subfolders.replace(subfolders);
-            state.recompute_pos();
-            state.rebuild();
+            if state.mode.get() == SidebarMode::Files {
+                state.rebuild();
+            }
         });
     }
 
@@ -132,7 +134,6 @@ impl BrowserState {
         let generation = self.scan_generation.get();
         let state = self.clone();
         glib::spawn_future_local(async move {
-            let scanned_folder = folder.clone();
             let subfolders = gio::spawn_blocking(move || {
                 crate::media::playlist::list_subfolders(&big_media_engines::url::media_path(
                     &folder,
@@ -140,15 +141,7 @@ impl BrowserState {
             })
             .await
             .unwrap_or_default();
-            // Folder navigated/changed while enumerating → drop this stale
-            // result (generation bumps on navigation; identity guards a second
-            // single-file open that swapped the folder at the same generation).
-            if state.scan_generation.get() != generation
-                || state.folder.borrow().as_deref() != Some(scanned_folder.as_str())
-            {
-                return;
-            }
-            if subfolders.is_empty() {
+            if state.scan_generation.get() != generation || subfolders.is_empty() {
                 return;
             }
             state.subfolders.replace(subfolders);
@@ -162,7 +155,7 @@ impl BrowserState {
             return;
         };
         self.keep_focus(&container);
-        clear_sidebar_container(&container);
+        clear_box_children(&container);
         chrome::build_header(self);
 
         let spinner_box = gtk::Box::builder()
@@ -181,7 +174,7 @@ impl BrowserState {
         spinner_box.append(
             &gtk::Label::builder()
                 .label(crate::i18n::i18n("Scanning…"))
-                .css_classes(["dim-label"])
+                .css_classes(["dimmed"])
                 .halign(gtk::Align::Center)
                 .build(),
         );

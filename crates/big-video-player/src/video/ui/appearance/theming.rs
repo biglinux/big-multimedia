@@ -4,12 +4,8 @@
 //! customizations. Kept app-local because the OSD class names (`osd-controls`,
 //! `osd-btn`, …) are video-specific.
 //!
-//! The provider slot lives on the `VideoShell`; a re-apply (boot or the
-//! Appearance dialog's `on_changed`) replaces the slot, never stacks.
-//!
-//! The controls bar exposes bottom OSD button-zone handles, so the Appearance
-//! dialog can reapply `ui-zone-bottom-*` and `ui-show-*` live while this module
-//! refreshes the CSS provider.
+//! [`Appearance`] holds the provider slot: a new sheet, at start or after a
+//! change of settings, replaces the one before it.
 
 use adw::prelude::*;
 use big_gtk_kit::floating::{self, EDGE_PX};
@@ -21,6 +17,20 @@ use crate::settings::{Settings, keys};
 /// The style classes of a button in the bars. `flat` keeps a desktop theme's
 /// relief off it.
 pub(in crate::video) const OSD_BUTTON: &[&str] = &["osd-btn", "flat"];
+
+/// Have the window of `root` look as the stylesheet of the program says.
+pub(in crate::video) fn load_style(root: &impl IsA<gtk::Widget>) {
+    let provider = big_gtk_kit::css::provider();
+    provider.load_from_resource(&format!(
+        "{}/style.css",
+        crate::config::video::RESOURCE_PREFIX
+    ));
+    big_gtk_kit::css::add_provider_for_widget_lifetime(
+        root,
+        &provider,
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+    );
+}
 
 /// Height in pixels of the fade beyond each bar in the video's colors.
 const GRADIENT_FADE_PX: i32 = 80;
@@ -134,43 +144,22 @@ impl OsdCssConfig {
     fn css_widget_styles(&self) -> String {
         format!(
             r"
-.osd-btn,
-.osd-btn > button,
-menubutton.osd-btn > button {{
+.osd-btn {{
   background: transparent;
   color: @player_icon_color;
 }}
-button.osd-btn:hover,
-menubutton.osd-btn > button:hover {{
+button.osd-btn:hover {{
   background: alpha(@window_fg_color, 0.12);
   color: @player_icon_color;
 }}
-button.osd-btn:active, button.osd-btn:checked,
-menubutton.osd-btn > button:active,
-menubutton.osd-btn > button:checked {{
+button.osd-btn:active, button.osd-btn:checked {{
   background: alpha(@window_fg_color, 0.20);
   color: @player_icon_color;
 }}
-.osd-btn-play,
-.osd-btn-play > button {{
-  background: transparent;
-  color: @player_icon_color;
-}}
-.osd-btn-play:hover,
-.osd-btn-play > button:hover {{
-  background: alpha(@window_fg_color, 0.12);
-  color: @player_icon_color;
-}}
-.osd-btn-play:active,
-.osd-btn-play > button:active {{
-  background: alpha(@window_fg_color, 0.20);
-  color: @player_icon_color;
-}}
-.time-label, .osd-value-label, .title-label {{
+.time-label, .osd-value-label {{
   color: @window_fg_color;
 }}
-.osd-header headerbar button.osd-btn,
-.osd-header headerbar menubutton.osd-btn > button {{
+.osd-header headerbar button.osd-btn {{
   min-width: 24px;
   min-height: 24px;
   padding: 4px;
@@ -314,17 +303,14 @@ button.adjustment-reset {{
             let play_sz = (self.btn_size * 4 / 3).max(32);
             let play_isz = (play_sz / 2).max(16);
             css += &format!(
-                ".osd-btn,\n\
-                 .osd-btn > button,\n\
-                 menubutton.osd-btn > button {{\n\
+                ".osd-btn {{\n\
                    min-width: {bsz}px;\n\
                    min-height: {bsz}px;\n\
                    border-radius: {brad}px;\n\
                    padding: 0;\n\
                    -gtk-icon-size: {isz}px;\n\
                  }}\n\
-                 .osd-header headerbar button.osd-btn,\n\
-                 .osd-header headerbar menubutton.osd-btn > button {{\n\
+                 .osd-header headerbar button.osd-btn {{\n\
                    min-width: {bsz}px;\n\
                    min-height: {bsz}px;\n\
                    padding: 0;\n\
@@ -333,8 +319,7 @@ button.adjustment-reset {{
                  .osd-controls .osd-btn {{ min-width: 0; }}\n\
                  .osd-controls .osd-btn image {{ min-width: {bsz}px; }}\n\
                  .osd-controls .osd-btn-play image {{ min-width: {psz}px; }}\n\
-                 .osd-btn-play,\n\
-                 .osd-btn-play > button {{\n\
+                 .osd-btn-play {{\n\
                    min-height: {psz}px;\n\
                    -gtk-icon-size: {pisz}px;\n\
                  }}\n",
@@ -348,13 +333,11 @@ button.adjustment-reset {{
                 css += &format!(
                     ".osd-controls .narrow-controls .osd-btn image {{ min-width: {size}px; }}\n\
                      .osd-controls .narrow-controls .osd-btn-play image {{ min-width: {play}px; }}\n\
-                     .narrow-controls .osd-btn,\n\
-                     .narrow-controls .osd-btn > button {{\n\
+                     .narrow-controls .osd-btn {{\n\
                        min-height: {size}px;\n\
                        -gtk-icon-size: {icon}px;\n\
                      }}\n\
-                     .narrow-controls .osd-btn-play,\n\
-                     .narrow-controls .osd-btn-play > button {{\n\
+                     .narrow-controls .osd-btn-play {{\n\
                        min-height: {play}px;\n\
                        -gtk-icon-size: {play_icon}px;\n\
                      }}\n",
@@ -394,7 +377,7 @@ button.adjustment-reset {{
         // `@window_bg_color` auto-adapts to light/dark/custom theme.
         if self.osd_shadow {
             css += "\
-                 .time-label, .osd-value-label, .title-label {\n\
+                 .time-label, .osd-value-label {\n\
                    text-shadow:\n\
                      -1px -1px 0 @window_bg_color,  1px -1px 0 @window_bg_color,\n\
                      -1px  1px 0 @window_bg_color,  1px  1px 0 @window_bg_color,\n\
@@ -407,10 +390,7 @@ button.adjustment-reset {{
         if self.osd_shadow && (self.fade > 0 || self.bg_opacity < PLAIN_ICONS_OPACITY) {
             css += "\
                  .osd-btn image,\n\
-                 .osd-btn-play image,\n\
-                 menubutton.osd-btn > button image,\n\
-                 .osd-header .big-media-window-control image,\n\
-                 .osd-header headerbar .osd-btn image {\n\
+                 .osd-header .big-media-window-control image {\n\
                    -gtk-icon-shadow:\n\
                      -1px -1px 0 @window_bg_color,  1px -1px 0 @window_bg_color,\n\
                      -1px  1px 0 @window_bg_color,  1px  1px 0 @window_bg_color,\n\
@@ -443,7 +423,7 @@ const SOUND_OFF_CSS: &str = "
 }
 /* The TV/PC mark beside the level, dimmed elsewhere: dimmed on the
    warning color it fell short of contrast. */
-.sound-off > label.dim-label {
+.sound-off > label.dimmed {
   opacity: 1;
 }
 .sound-off > .osd-btn image {

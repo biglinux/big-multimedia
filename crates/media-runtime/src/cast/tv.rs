@@ -138,7 +138,7 @@ impl TvLink {
                 Some(Ok(client)) => {
                     let weak = Rc::downgrade(&link);
                     // Held for the player's life: the link is the player's.
-                    let _ = client.connect_changed(move || {
+                    client.connect_changed(move || {
                         if let Some(link) = weak.upgrade() {
                             link.notify();
                         }
@@ -378,14 +378,14 @@ impl TvLink {
     }
 
     /// Whether a start succeeded since the last call.
-    pub fn take_started(&self) -> bool {
+    fn take_started(&self) -> bool {
         self.started.take()
     }
 
     /// Play `media` on `receiver` in place of whatever this player had there:
     /// the player went to another item, or the last one ended. During a switch
     /// it waits its turn, and the last one asked for is the one that plays.
-    pub fn switch_to(self: &Rc<Self>, receiver: String, media: TvMedia) {
+    fn switch_to(self: &Rc<Self>, receiver: String, media: TvMedia) {
         let Some(client) = self.client() else {
             return;
         };
@@ -530,7 +530,7 @@ fn failure_text(error: &glib::Error) -> String {
 }
 
 /// The frame height chosen on the page; 0 keeps the video's own.
-pub fn saved_height(settings: &Settings) -> u32 {
+fn saved_height(settings: &Settings) -> u32 {
     u32::try_from(settings.get_int(keys::TV_RESOLUTION)).unwrap_or(0)
 }
 

@@ -3,6 +3,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_media_app::files::file_name;
 use gtk::{gio, glib};
 
 use super::super::{BrowserState, FilterKind, Refocus};
@@ -35,26 +36,18 @@ pub(crate) fn build_store(
             }));
         }
         for sub in subfolders {
-            let name = big_media_engines::url::media_path(sub)
-                .file_name()
-                .map_or_default(|n| n.to_string_lossy().into_owned());
             store.append(&glib::BoxedAnyObject::new(PlaylistEntry {
                 path: sub.clone(),
                 kind: EntryKind::Folder,
                 index: 0,
-                display_name: name,
+                display_name: file_name(&big_media_engines::url::media_path(sub)),
             }));
         }
     }
 
     let folder_count = store.n_items();
     for (i, path) in items.iter().enumerate() {
-        store.append(&glib::BoxedAnyObject::new(PlaylistEntry {
-            display_name: playlist::display_name(path),
-            path: path.clone(),
-            kind: EntryKind::Video,
-            index: i,
-        }));
+        store.append(&glib::BoxedAnyObject::new(PlaylistEntry::video(i, path)));
     }
     (store, folder_count)
 }

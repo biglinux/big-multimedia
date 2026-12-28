@@ -57,7 +57,8 @@ use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use big_converter_ui::{
-    Key, Named, OnlyWindow, PauseAct, Search, SearchNews, least_window, show_keys,
+    Key, Named, OnlyWindow, PauseAct, Search, SearchNews, action, action_on_id, least_window,
+    show_keys,
 };
 use big_gtk_kit::dialog::WeakDialog;
 use big_gtk_kit::timer::OnceTimer;
@@ -99,6 +100,7 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
 use crate::settings::{Settings, keys};
 use crate::video::keybindings::{SHORTCUTS, build_single_key_map, resolve_accels};
+use crate::video::ui::appearance::load_style;
 use crate::video::ui::preferences::{apply_picture_preferences, mpv_options};
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::closer::SoundSource;
@@ -412,16 +414,7 @@ impl Component for Editor {
     fn init((): (), root: Self::Root, sender: ComponentSender<Self>) -> ComponentParts<Self> {
         let input = sender.input_sender().clone();
         let settings = Settings::for_video();
-        let provider = big_gtk_kit::css::provider();
-        provider.load_from_resource(&format!(
-            "{}/style.css",
-            crate::config::video::RESOURCE_PREFIX
-        ));
-        big_gtk_kit::css::add_provider_for_widget_lifetime(
-            &root,
-            &provider,
-            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
-        );
+        load_style(&root);
         let act: Rc<dyn Fn(CutAction)> = Rc::new({
             let input = input.clone();
             move |action| _ = input.send(Input::Cut(action))
@@ -624,8 +617,7 @@ impl Editor {
         self.screen.mpv.borrow().clone()
     }
 
-    /// Stop at the clip that is open, which is given what the person chooses
-    /// beside it.
+    /// Pause the clip that is open.
     fn hold_clip(&self) {
         if let Some(mpv) = self.mpv() {
             mpv.pause();
@@ -666,7 +658,7 @@ impl Editor {
             return;
         };
         match event {
-            PlayerEvent::FileLoaded(_) => self.loaded(&mpv),
+            PlayerEvent::FileLoaded => self.loaded(&mpv),
             PlayerEvent::VideoChanged if self.is_loaded => self.video_changed(&mpv),
             PlayerEvent::DurationChanged(seconds) if self.is_loaded && self.photo.is_none() => {
                 self.marking.marks.set_duration(seconds);
@@ -763,8 +755,8 @@ impl Editor {
         let Some(source) = self.film.open().source.as_ref() else {
             return false;
         };
-        let left_out = self.marking.marks.edits().left_out;
-        let track = source.first_sound(&left_out);
+        let left_out = &self.marking.marks.changes().left_out;
+        let track = source.first_sound(left_out);
         let stream = track.map_or(-1, |track| i64::from(track.stream));
         if self.heard_track == Some(stream) {
             return false;
@@ -920,7 +912,7 @@ impl Editor {
             mpv,
             transform: &self.picture.transform,
             edits: &self.marking.marks.edits(),
-            still: video_still(self.screen.stack.overlay(), TILE_STILL),
+            still: video_still(&self.screen.overlay, TILE_STILL),
             is_photo: self.photo.is_some(),
             tracks: self.film.open().sounds(),
             has_others: self.film.len() > 1,
@@ -993,7 +985,7 @@ impl Editor {
                 return;
             }
             Input::ChooseEqualizer => {
-                let gains = marks.edits().equalizer.unwrap_or_default();
+                let gains = marks.changes().equalizer.unwrap_or_default();
                 self.choose_equalizer(gains);
                 return;
             }
@@ -1211,8 +1203,8 @@ impl Editor {
             };
         }
         self.picture.show(shown, &mpv);
-        if self.is_loaded && self.choose_track(&mpv) {
-            self.show_pauses();
+        if self.is_loaded {
+            self.choose_track(&mpv);
         }
         self.show_strip();
         let tracks = self.film.open().sounds();
@@ -1310,9 +1302,7 @@ impl Editor {
         self.stop_looking();
         self.close_equalizer();
         self.root.set_visible(false);
-        if let Some(mpv) = self.mpv() {
-            mpv.pause();
-        }
+        self.hold_clip();
         let input = self.input.clone();
         self.closing
             .arm(self.rows_wait(), move || _ = input.send(Input::Closed));
@@ -1403,27 +1393,12 @@ fn remember_closer(
 
 fn add_actions(root: &adw::ApplicationWindow, settings: &Settings, input: &relm4::Sender<Input>) {
     let settings = settings.clone();
-    let act = |name: &str, message: fn() -> Input| {
-        let input = input.clone();
-        gio::ActionEntry::builder(name)
-            .activate(move |_: &adw::ApplicationWindow, _, _| _ = input.send(message()))
-            .build()
-    };
+    let act = |name: &str, message: fn() -> Input| action(input, name, message);
     root.add_action_entries([
         act("add", || Input::ChooseFiles),
         act("save", || Input::Save),
         act("home", || Input::GoHome),
-        gio::ActionEntry::builder("forget")
-            .parameter_type(Some(glib::VariantTy::UINT64))
-            .activate({
-                let input = input.clone();
-                move |_: &adw::ApplicationWindow, _, id| {
-                    if let Some(id) = id.and_then(glib::Variant::get) {
-                        let _ = input.send(Input::Forget(id));
-                    }
-                }
-            })
-            .build(),
+        action_on_id(input, "forget", Input::Forget),
         act("clear", || Input::Clear),
         act("clear-clip", || Input::Clear),
         gio::ActionEntry::builder("show-shortcuts")
@@ -1591,31 +1566,36 @@ mod tests {
         static SAVED: Cell<bool> = const { Cell::new(false) };
     }
 
+    /// Have ffmpeg make the file that `arguments` ask for.
+    pub(super) fn make(arguments: impl FnOnce(&mut Command) -> &mut Command) {
+        let mut ffmpeg = Command::new("ffmpeg");
+        arguments(ffmpeg.args(["-v", "error", "-nostdin"]));
+        assert!(ffmpeg.status().expect("ffmpeg").success());
+    }
+
     /// Two seconds with black borders of 20 pixels above and below.
     fn video(path: &Path) {
         let source = "testsrc2=size=320x160:rate=25:duration=2,pad=320:200:0:20:black";
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i", source])
-            .args(["-pix_fmt", "yuv420p", "-c:v", "mpeg4", "-q:v", "2"])
-            .arg(path)
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| {
+            ffmpeg
+                .args(["-f", "lavfi", "-i", source])
+                .args(["-pix_fmt", "yuv420p", "-c:v", "mpeg4", "-q:v", "2"])
+                .arg(path)
+        });
     }
 
     /// Two words two seconds apart, over one color.
     fn speech(path: &Path) {
         let word = "/usr/share/sounds/alsa/Front_Center.wav";
         let sound = "[0:a]apad=pad_dur=2[a];[a][1:a]concat=n=2:v=0:a=1[a]";
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-i", word, "-i", word])
-            .args(["-f", "lavfi", "-i", "color=c=gray:s=160x90:r=25"])
-            .args(["-filter_complex", sound, "-map", "2:v", "-map", "[a]"])
-            .args(["-c:v", "mpeg4", "-c:a", "flac", "-shortest"])
-            .arg(path)
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| {
+            ffmpeg
+                .args(["-i", word, "-i", word])
+                .args(["-f", "lavfi", "-i", "color=c=gray:s=160x90:r=25"])
+                .args(["-filter_complex", sound, "-map", "2:v", "-map", "[a]"])
+                .args(["-c:v", "mpeg4", "-c:a", "flac", "-shortest"])
+                .arg(path)
+        });
     }
 
     fn launch() -> Controller<Editor> {
@@ -1743,19 +1723,18 @@ mod tests {
             (&["-f", "lavfi"][..], "testsrc2=s=640x360:d=2", &flat),
             (&["-display_rotation", "90"], flat.to_str().unwrap(), &path),
         ] {
-            let made = Command::new("ffmpeg")
-                .args(["-v", "error", "-nostdin"])
-                .args(options)
-                .args(["-i", input])
-                .args(if options[0] == "-f" {
-                    &["-c:v", "libx264"]
-                } else {
-                    &["-c", "copy"]
-                })
-                .arg(output)
-                .status()
-                .expect("ffmpeg");
-            assert!(made.success());
+            let codec = if options[0] == "-f" {
+                &["-c:v", "libx264"]
+            } else {
+                &["-c", "copy"]
+            };
+            make(|ffmpeg| {
+                ffmpeg
+                    .args(options)
+                    .args(["-i", input])
+                    .args(codec)
+                    .arg(output)
+            });
         }
         let window = launch();
         let crop = Crop {
@@ -1910,20 +1889,19 @@ mod tests {
         let folder = tempfile::tempdir().expect("folder");
         let [path, other] = ["talk.mkv", "other.mkv"].map(|name| folder.path().join(name));
         video(&other);
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-i"])
-            .arg(&other)
-            .args(["-f", "lavfi", "-i", "sine=d=2"])
-            .args(["-f", "lavfi", "-i", "sine=f=900:d=2"])
-            .args(["-map", "0", "-map", "1", "-map", "2", "-c:v", "copy"])
-            .args(["-metadata:s:a:0", "title=Microphone"])
-            .args(["-metadata:s:a:0", "language=eng", "-c:a", "flac"])
-            // Players begin with this one.
-            .args(["-disposition:a:0", "0", "-disposition:a:1", "default"])
-            .arg(&path)
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| {
+            ffmpeg
+                .arg("-i")
+                .arg(&other)
+                .args(["-f", "lavfi", "-i", "sine=d=2"])
+                .args(["-f", "lavfi", "-i", "sine=f=900:d=2"])
+                .args(["-map", "0", "-map", "1", "-map", "2", "-c:v", "copy"])
+                .args(["-metadata:s:a:0", "title=Microphone"])
+                .args(["-metadata:s:a:0", "language=eng", "-c:a", "flac"])
+                // Players begin with this one.
+                .args(["-disposition:a:0", "0", "-disposition:a:1", "default"])
+                .arg(&path)
+        });
         Settings::for_video().put_string(keys::AUDIO_OUTPUT, "null");
         let (window, taken, over) = edit(path);
         let left_out = || taken.borrow().edits.left_out.clone();
@@ -1987,12 +1965,7 @@ mod tests {
         let folder = tempfile::tempdir().expect("folder");
         let [path, song] = ["film.mkv", "song.wav"].map(|name| folder.path().join(name));
         video(&path);
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i", "sine=d=9"])
-            .arg(&song)
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| ffmpeg.args(["-f", "lavfi", "-i", "sine=d=9"]).arg(&song));
         Settings::for_video().put_string(keys::AUDIO_OUTPUT, "null");
         let (window, taken, over) = edit(path);
         window.emit(Input::MusicRead(song, Ok(())));
@@ -2057,7 +2030,7 @@ mod tests {
         for text in ["N", "Na", "Natal"] {
             act(TitleAct::Text(text.to_owned()));
         }
-        act(TitleAct::Until(1.0));
+        window.emit(Input::Laid(LaidAct::Time(Grasp::Stop, 1.0)));
         wait("title", || {
             let titles = titles();
             titles
@@ -2079,7 +2052,7 @@ mod tests {
         wait("the first", || seen() == [0]);
         act(TitleAct::Touch(Touched::Moved(0, (0.25, 0.75))));
         wait("moved", || titles()[0].center == (0.25, 0.75));
-        act(TitleAct::Remove);
+        window.emit(Input::Laid(LaidAct::Remove));
         wait("one less", || titles().len() == 1);
         assert_eq!(window.model().chosen, None);
         // Each word typed is no step of its own.
@@ -2188,11 +2161,11 @@ mod tests {
                 .is_some_and(|shown| shown.part[0].abs() < 1e-9)
         });
 
-        act(CoverAct::Until(1.5));
+        window.emit(Input::Laid(LaidAct::Time(Grasp::Stop, 1.5)));
         wait("its end", || covers()[0].shown.stop == 1.5);
         window.emit(Input::Cut(CutAction::Seek(1.8)));
         wait("no box", || window.model().parts.covers.boxes().is_empty());
-        act(CoverAct::Remove);
+        window.emit(Input::Laid(LaidAct::Remove));
         wait("none", || covers().is_empty() && !is_hidden());
         for places in [2, 2, 1, 1] {
             window.emit(Input::Undo);
@@ -2244,12 +2217,12 @@ mod tests {
         };
         wait("another direction", || on_top()[1].kind == arrow(7));
         act(OnTopAct::Handle(Handled::Moved(1, [0.0, 0.5, 0.25, 0.25])));
-        act(OnTopAct::Until(1.0));
+        window.emit(Input::Laid(LaidAct::Time(Grasp::Stop, 1.0)));
         wait("its end", || on_top()[1].shown.stop == 1.0);
         window.emit(Input::Cut(CutAction::Seek(1.5)));
         wait("the photo alone", || boxes().len() == 1);
 
-        act(OnTopAct::Remove);
+        window.emit(Input::Laid(LaidAct::Remove));
         wait("one less", || on_top().len() == 1);
         for left in [2, 2, 2, 2, 2, 1, 1, 0] {
             window.emit(Input::Undo);
@@ -2312,7 +2285,7 @@ mod tests {
         window.emit(Input::Undo);
         wait("two steps back", || is_at(1.0));
         window.emit(Input::Laid(LaidAct::Choose(Laid::OnTop(0))));
-        act(OnTopAct::Remove);
+        window.emit(Input::Laid(LaidAct::Remove));
         wait("none", || {
             on_top().is_empty() && window.model().playing.is_empty()
         });
@@ -2435,13 +2408,12 @@ mod tests {
         let photo = named("IMG_20240103_101010.png");
         video(&first);
         video(&later);
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-f", "lavfi", "-i"])
-            .args(["color=c=red:s=90x160", "-frames:v", "1"])
-            .arg(&photo)
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| {
+            ffmpeg
+                .args(["-f", "lavfi", "-i"])
+                .args(["color=c=red:s=90x160", "-frames:v", "1"])
+                .arg(&photo)
+        });
         let (window, taken, over) = edit(first);
         let mpv = window.model().mpv().expect("mpv");
         let then = || -> Vec<PathBuf> {
@@ -2524,6 +2496,7 @@ mod tests {
             let mut parts = descendants(window.widget());
             let button = parts.find(|part| part.tooltip_text().as_deref() == Some(tip));
             let button = button.and_downcast::<gtk::Button>().expect(tip);
+            wait(tip, || button.is_mapped());
             assert!(button.grab_focus(), "{tip}");
             button.emit_clicked();
         };
@@ -2599,14 +2572,13 @@ mod tests {
         let folder = tempfile::tempdir().expect("folder");
         let files = ["first.mkv", "later.mkv"].map(|name| folder.path().join(name));
         video(&files[0]);
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-nostdin", "-i"])
-            .arg(&files[0])
-            .args(["-t", "1", "-c", "copy"])
-            .arg(&files[1])
-            .status()
-            .expect("ffmpeg");
-        assert!(made.success());
+        make(|ffmpeg| {
+            ffmpeg
+                .arg("-i")
+                .arg(&files[0])
+                .args(["-t", "1", "-c", "copy"])
+                .arg(&files[1])
+        });
         let (window, taken, over) = edit(files[0].clone());
         let mpv = window.model().mpv().expect("mpv");
         window.emit(Input::OnTop(OnTopAct::AddFile(files[1].clone())));
@@ -2631,7 +2603,7 @@ mod tests {
         let ids = [0, 1].map(|place| window.model().film.clip(place).id);
         window.emit(Input::ChooseClip(ids[1], None));
         // As when mpv tells of the first one too late.
-        window.emit(Input::Player(PlayerEvent::FileLoaded(String::new())));
+        window.emit(Input::Player(PlayerEvent::FileLoaded));
         wait("the second", || window.model().film.place() == 1);
         wait("its picture", || is_at(1));
         let duration = window.model().marking.marks.duration();

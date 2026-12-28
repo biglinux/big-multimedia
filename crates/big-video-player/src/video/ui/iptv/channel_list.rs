@@ -1,14 +1,6 @@
-//! Grouped, virtualized IPTV channel list.
-//!
-//! An IPTV M3U routinely carries thousands to tens of thousands of channels,
-//! each with a remote `tvg-logo`, so one widget and one logo fetch per channel
-//! freezes on large lists.
-//!
-//! This reuses the shared recycling [`MediaListView`]: a `GListModel` of
-//! lightweight rows feeds a `ListView`, so only the ~visible rows ever become
-//! widgets and only their logos are fetched (lazily, off-thread, cancelled on
-//! recycle). Groups become inline section-header rows. Filtering is a cheap
-//! model splice ([`MediaListView::set_items`]), never a widget rebuild.
+//! The IPTV channels in their groups, on the shared [`MediaListView`]: a list
+//! may hold tens of thousands of them, each with a logo on a server, so only
+//! the rows in view have widgets and fetch their logos.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -18,7 +10,7 @@ use std::sync::Arc;
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
 use big_media_components::text::search_text;
-use big_player_ui::media_list::{MediaListView, MediaRow, RowImage};
+use big_player_ui::media_list::{ImageFetcher, MediaListView, MediaRow, RowImage};
 use relm4::ComponentSender;
 
 use crate::i18n::{i18n, ni18n};
@@ -35,8 +27,8 @@ const TAG_CHANNEL: u32 = 0;
 /// Row tag: a channel in the favorites, listed in its own group too.
 const TAG_FAVORITE: u32 = 1;
 
-/// Grouped channel list widget plus the state needed to re-splice it on filter
-/// or channel-set changes. Owned by the component; not a relm4 component itself.
+/// The channel list and what it needs to list the rows of another search or
+/// provider.
 pub struct ChannelListView {
     /// Root `ListView`, the browser component's `ScrolledWindow` child. It has
     /// to be the direct child: a box around it puts a viewport between, and
@@ -46,38 +38,29 @@ pub struct ChannelListView {
     /// while there are channels to star.
     pub status: gtk::Widget,
     view: MediaListView,
-    all_channels: Rc<RefCell<Vec<IptvChannel>>>,
+    all_channels: RefCell<Vec<IptvChannel>>,
     favorites: Rc<RefCell<IptvFavorites>>,
     /// False while the rows come from a list whose channel URLs carry its
     /// credentials: a favorite would write them to a plain file.
     starrable: Rc<Cell<bool>>,
-    user_agent: Rc<RefCell<String>>,
-    referer: Rc<RefCell<String>>,
+    fetch_logo: RefCell<ImageFetcher>,
     last_query: RefCell<String>,
 }
 
 impl ChannelListView {
     #[must_use]
     pub fn new(sender: ComponentSender<VideoIptvBrowser>) -> Self {
-        let all_channels: Rc<RefCell<Vec<IptvChannel>>> = Rc::new(RefCell::new(Vec::new()));
         let favorites = Rc::new(RefCell::new(IptvFavorites::load()));
         let starrable = Rc::new(Cell::new(true));
 
-        // Activation: map the row id (channel URL) back to its title for play.
         let on_activate = {
-            let all_channels = all_channels.clone();
             let sender = sender.clone();
-            move |url: &str| {
-                let title = all_channels
-                    .borrow()
-                    .iter()
-                    .find(|c| c.url == url)
-                    .map_or_else(|| url.to_string(), |c| c.name.clone());
+            move |row: &MediaRow| {
                 let _ = sender
                     .input_sender()
                     .send(VideoIptvBrowserInput::PlayChannel {
-                        url: url.to_string(),
-                        title,
+                        url: row.id.clone(),
+                        title: row.title.clone(),
                     });
             }
         };
@@ -132,12 +115,11 @@ impl ChannelListView {
             root: view.widget.clone(),
             status: status.upcast(),
             view,
-            all_channels,
+            all_channels: RefCell::default(),
             favorites,
             starrable,
-            user_agent: Rc::new(RefCell::new(String::new())),
-            referer: Rc::new(RefCell::new(String::new())),
-            last_query: RefCell::new(String::new()),
+            fetch_logo: RefCell::new(logo_fetcher("", "")),
+            last_query: RefCell::default(),
         }
     }
 
@@ -149,17 +131,15 @@ impl ChannelListView {
 
     /// Set the per-provider HTTP headers used for logo fetches.
     pub fn set_headers(&self, user_agent: &str, referer: &str) {
-        self.user_agent.replace(user_agent.to_string());
-        self.referer.replace(referer.to_string());
+        self.fetch_logo.replace(logo_fetcher(user_agent, referer));
     }
 
-    /// Replace the channel set and re-splice the list, still filtered by the
-    /// search the person typed: the entry keeps its text across a reload.
+    /// Replace the channel set, still filtered by the search the person typed:
+    /// the entry keeps its text across a reload.
     pub fn set_channels(&self, channels: Vec<IptvChannel>) {
         self.status.set_visible(!channels.is_empty());
         self.all_channels.replace(channels);
-        let query = self.last_query.borrow().clone();
-        self.resplice(&query);
+        self.resplice();
     }
 
     /// Move stars saved under the first URL of each pair to the second; the
@@ -168,27 +148,17 @@ impl ChannelListView {
         self.favorites.borrow_mut().rename(renames);
     }
 
-    /// Re-render the list filtered by `query` (matches name or group), from its
-    /// first match. A model splice: only the visible rows rebind, no widget
-    /// rebuild.
+    /// List the channels whose name or group matches `query`, from the first.
     pub fn apply_filter(&self, query: &str) {
         self.last_query.replace(query.to_string());
-        self.resplice(query);
+        self.resplice();
         self.view.scroll_to_top();
     }
 
-    /// Re-splice so visible stars reflect cross-instance favorite toggles.
-    pub fn reload_favorites(&self) {
-        // Retain pending local edits. Cross-instance conflicts are explicit in
-        // save status; a star toggle is not a request to discard this model.
-        let query = self.last_query.borrow().clone();
-        self.resplice(&query);
-    }
-
-    /// Build the flat row model (group headers + channel rows) for `query` and
-    /// splice it into the view.
-    fn resplice(&self, query: &str) {
-        let wanted = search_text(query.trim());
+    /// List again the channels that match the last search, each group and the
+    /// favorites under a header.
+    pub fn resplice(&self) {
+        let wanted = search_text(self.last_query.borrow().trim());
         let channels = self.all_channels.borrow();
         // Nothing was listed, so nothing was searched: the status says why.
         if channels.is_empty() {
@@ -210,8 +180,7 @@ impl ChannelListView {
             return;
         }
 
-        let user_agent = self.user_agent.borrow().clone();
-        let referer = self.referer.borrow().clone();
+        let fetch_logo = self.fetch_logo.borrow();
         let mut rows = Vec::new();
         let sections = channel_sections(&filtered, &self.favorites.borrow());
         for (group_name, list, tag) in sections {
@@ -219,29 +188,32 @@ impl ChannelListView {
                 .replace("{}", &list.len().to_string());
             rows.push(MediaRow::header(format!("{group_name}  ·  {subtitle}")));
             for ch in list {
-                rows.push(channel_row(ch, tag, &user_agent, &referer));
+                rows.push(channel_row(ch, tag, &fetch_logo));
             }
         }
         self.view.set_items(rows);
     }
 }
 
-/// One channel row: title/group, a remote logo (initials fallback) fetched
-/// off-thread for visible rows only, keyed on the channel URL for activation.
-fn channel_row(channel: &IptvChannel, tag: u32, user_agent: &str, referer: &str) -> MediaRow {
+/// Fetches the logos of a provider that wants these HTTP headers.
+fn logo_fetcher(user_agent: &str, referer: &str) -> ImageFetcher {
+    let (user_agent, referer) = (user_agent.to_owned(), referer.to_owned());
+    Arc::new(move |url: &str| logos::fetch_bytes(url, &user_agent, &referer))
+}
+
+/// One channel row, whose id is the channel's URL.
+fn channel_row(channel: &IptvChannel, tag: u32, fetch_logo: &ImageFetcher) -> MediaRow {
     let image = if channel.logo.is_empty() {
         RowImage::Icon {
             name: "video-x-generic-symbolic".to_owned(),
             size: LOGO_PX,
         }
     } else {
-        let ua = user_agent.to_owned();
-        let referer = referer.to_owned();
         RowImage::Remote {
             url: channel.logo.clone(),
             initials: channel.name.clone(),
             size: LOGO_PX,
-            fetch: Arc::new(move |url: &str| logos::fetch_bytes(url, &ua, &referer)),
+            fetch: Arc::clone(fetch_logo),
         }
     };
     MediaRow {
@@ -251,7 +223,6 @@ fn channel_row(channel: &IptvChannel, tag: u32, user_agent: &str, referer: &str)
         image,
         header: None,
         favicon: String::new(),
-        group: channel.group.clone(),
         tag,
     }
 }

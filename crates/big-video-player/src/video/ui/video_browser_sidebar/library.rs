@@ -19,11 +19,12 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use adw::prelude::*;
-use big_media_app::files::mounted_drives;
-use big_os_kit::settings::{UserDir, home_dir, user_dir};
+use big_media_app::files::{file_name, mounted_drives};
+use big_os_kit::settings::{UserDir, home_dir, runtime_dir_checked, user_dir};
 use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
 
@@ -91,8 +92,16 @@ fn save_folders(state: &Rc<BrowserState>, folders: &[String]) {
     let _ = state
         .settings
         .put_string(keys::VIDEO_LIBRARY_FOLDERS, &value);
-    state.scanned.borrow_mut().clear();
-    state.counts.borrow_mut().clear();
+    state.forget_library();
+}
+
+impl BrowserState {
+    /// Let the next search and count read the library again. A search under way
+    /// keeps the scans it began with to itself.
+    pub(super) fn forget_library(&self) {
+        self.scanned.take();
+        self.counts.borrow_mut().clear();
+    }
 }
 
 /// The library folders `chosen`, then the drives not among them.
@@ -126,10 +135,7 @@ fn place_name(dir: &str) -> String {
     if home_dir().as_deref() == Some(&*path) {
         return i18n("Home");
     }
-    path.file_name().map_or_else(
-        || dir.to_string(),
-        |name| name.to_string_lossy().into_owned(),
-    )
+    file_name(&path)
 }
 
 fn place_icon(dir: &str) -> &'static str {
@@ -152,9 +158,7 @@ fn place_icon(dir: &str) -> &'static str {
 /// The socket, as `big_indexd_client::default_socket`: never a shared
 /// directory, where another account could answer in the daemon's place.
 fn socket() -> Option<PathBuf> {
-    std::env::var_os("XDG_RUNTIME_DIR")
-        .map(PathBuf::from)
-        .map(|runtime| runtime.join("biglinux").join("indexd.sock"))
+    runtime_dir_checked().map(|runtime| runtime.join("biglinux").join("indexd.sock"))
 }
 
 #[derive(serde::Deserialize, Default)]
@@ -257,8 +261,7 @@ fn openable(hit: &Hit) -> bool {
 /// A daemon that knows media types is asked for `video/*`: it has already
 /// told a transport stream from TypeScript, and finds a video with no
 /// extension. An older one is asked by extension, `.ts` apart and each one
-/// read here: asked together, TypeScript filled the answer and left one video
-/// of hundreds.
+/// read here: TypeScript files would fill the answer in place of videos.
 fn videos(
     daemon: &Daemon,
     q: &str,
@@ -319,10 +322,15 @@ struct Found {
     total: usize,
 }
 
-/// Videos in `folders` whose name matches `query`: the daemon for what it
-/// indexes, a scan (kept in `scanned`) for the rest and for what the daemon
-/// failed to answer.
-fn search(daemon: Option<&Daemon>, folders: &[String], query: &str, scanned: &mut Scans) -> Found {
+/// Videos in `folders` whose name matches `query`, in lowercase: the daemon for
+/// what it indexes, a scan (kept in `scanned`) for the rest and for what the
+/// daemon failed to answer.
+fn search(
+    daemon: Option<&Daemon>,
+    folders: &[String],
+    query: &str,
+    scanned: &Mutex<Scans>,
+) -> Found {
     // A folder inside another chosen one would only count its videos twice.
     let outer = folders
         .iter()
@@ -342,7 +350,13 @@ fn search(daemon: Option<&Daemon>, folders: &[String], query: &str, scanned: &mu
             rest.push(dir);
         }
     }
-    let query = query.to_lowercase();
+    found.paths.truncate(SHOWN);
+    if rest.is_empty() {
+        return found;
+    }
+    // Held while folders are read: a search typed meanwhile waits for that
+    // reading instead of starting its own.
+    let mut scanned = scanned.lock().unwrap_or_else(PoisonError::into_inner);
     scanned.retain(|_, (read, _)| read.elapsed() < SCAN_KEPT);
     for dir in rest {
         let (_, files) = scanned.entry(dir.clone()).or_insert_with(|| {
@@ -357,7 +371,7 @@ fn search(daemon: Option<&Daemon>, folders: &[String], query: &str, scanned: &mu
             .iter()
             .filter(|path| {
                 let name = playlist::display_name(path).to_lowercase();
-                name.contains(&query) || playlist::fuzzy_match(&query, &name).is_some()
+                name.contains(query) || playlist::fuzzy_match(query, &name).is_some()
             })
             .collect();
         found.total += matches.len();
@@ -527,7 +541,7 @@ pub(super) fn refresh(state: &Rc<BrowserState>, query_text: String) {
     }
     let generation = state.search_gen.get();
     let folders = folders(&state.settings);
-    let mut scanned = std::mem::take(&mut *state.scanned.borrow_mut());
+    let scanned = Arc::clone(&state.scanned.borrow());
     let state = state.clone();
     glib::spawn_future_local(async move {
         let spinner = big_gtk_kit::timer::OnceTimer::new();
@@ -542,20 +556,13 @@ pub(super) fn refresh(state: &Rc<BrowserState>, query_text: String) {
             }
         });
         let wanted = query_text.clone();
-        let (mut found, scanned) = gio::spawn_blocking(move || {
+        let mut found = gio::spawn_blocking(move || {
             let daemon = socket().and_then(|socket| Daemon::find(&socket));
-            let found = search(
-                daemon.as_ref(),
-                &with_drives(folders),
-                &wanted,
-                &mut scanned,
-            );
-            (found, scanned)
+            search(daemon.as_ref(), &with_drives(folders), &wanted, &scanned)
         })
         .await
         .unwrap_or_default();
         spinner.cancel();
-        state.scanned.borrow_mut().extend(scanned);
         if state.search_gen.get() != generation {
             return;
         }
@@ -581,7 +588,7 @@ fn show_searching(section: &gtk::Box) {
     row.append(
         &gtk::Label::builder()
             .label(i18n("Searching…"))
-            .css_classes(["dim-label"])
+            .css_classes(["dimmed"])
             .build(),
     );
     section.append(&row);
@@ -599,7 +606,7 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
             section.append(
                 &gtk::Label::builder()
                     .label(i18n("No video in your folders has that name"))
-                    .css_classes(["dim-label"])
+                    .css_classes(["dimmed"])
                     .margin_top(12)
                     .build(),
             );
@@ -792,7 +799,7 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
             };
             let state = state.clone();
             big_gtk_kit::file_dialog::present(
-                Some(window.upcast_ref::<gtk::Window>()),
+                Some(&window),
                 big_gtk_kit::file_dialog::FileRequest::select_folder()
                     .titled(i18n("Add a Video Folder")),
                 move |answer| {
@@ -856,7 +863,7 @@ fn sidebar_note(text: &str) -> gtk::Label {
         .wrap(true)
         .max_width_chars(30)
         .xalign(0.0)
-        .css_classes(["dim-label", "caption"])
+        .css_classes(["dimmed", "caption"])
         .build()
 }
 
@@ -936,7 +943,7 @@ mod tests {
             Some(&daemon),
             &["/home/u/Videos".to_string(), "/home/u".to_string()],
             "show",
-            &mut HashMap::new(),
+            &Mutex::default(),
         );
         let requests: Vec<serde_json::Value> = server
             .join()
@@ -983,7 +990,7 @@ mod tests {
             Some(&daemon),
             &["/home/u".to_string()],
             "re",
-            &mut HashMap::new(),
+            &Mutex::default(),
         );
         let requests: Vec<serde_json::Value> = server
             .join()
@@ -1015,7 +1022,7 @@ mod tests {
             ],
         );
         let daemon = Daemon::find(&socket).unwrap();
-        let found = search(Some(&daemon), &[folder], "holiday", &mut HashMap::new());
+        let found = search(Some(&daemon), &[folder], "holiday", &Mutex::default());
         assert_eq!(server.join().unwrap().len(), 3);
         assert_eq!((found.total, found.paths.len()), (1, 1));
     }
@@ -1026,7 +1033,7 @@ mod tests {
         std::fs::write(dir.path().join("Holiday Trip.mp4"), b"").unwrap();
         std::fs::write(dir.path().join("notes.txt"), b"").unwrap();
         let folder = dir.path().to_string_lossy().into_owned();
-        let found = search(None, &[folder], "holiday", &mut HashMap::new());
+        let found = search(None, &[folder], "holiday", &Mutex::default());
         assert_eq!(found.total, 1);
         assert_eq!(found.paths.len(), 1, "{:?}", found.paths);
         assert!(found.paths[0].ends_with("Holiday Trip.mp4"));
@@ -1038,15 +1045,34 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(dir.path().join("Old Name.mp4"), b"").unwrap();
         let folders = [dir.path().to_string_lossy().into_owned()];
-        let mut scanned = Scans::new();
-        let hits = |scanned: &mut Scans, query| search(None, &folders, query, scanned).total;
-        assert_eq!(hits(&mut scanned, "name"), 1);
+        let scanned = Mutex::new(Scans::new());
+        let hits = || search(None, &folders, "name", &scanned).total;
+        assert_eq!(hits(), 1);
         std::fs::write(dir.path().join("New Name.mp4"), b"").unwrap();
-        assert_eq!(hits(&mut scanned, "name"), 1);
-        for (read, _) in scanned.values_mut() {
+        assert_eq!(hits(), 1);
+        for (read, _) in scanned.lock().unwrap().values_mut() {
             *read = read.checked_sub(SCAN_KEPT).unwrap();
         }
-        assert_eq!(hits(&mut scanned, "name"), 2);
+        assert_eq!(hits(), 2);
+    }
+
+    /// The folder holds no video: only the scan under way knows one.
+    #[test]
+    fn search_waits_for_running_scan() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().to_string_lossy().into_owned();
+        let scanned = Mutex::new(Scans::new());
+        std::thread::scope(|scope| {
+            let mut running = scanned.lock().unwrap();
+            let typed =
+                scope.spawn(|| search(None, std::slice::from_ref(&folder), "trip", &scanned).total);
+            std::thread::sleep(Duration::from_millis(50));
+            assert!(!typed.is_finished());
+            let found = vec![format!("{folder}/Trip.mp4")];
+            running.insert(folder.clone(), (Instant::now(), found));
+            drop(running);
+            assert_eq!(typed.join().unwrap(), 1);
+        });
     }
 
     #[test]

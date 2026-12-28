@@ -20,7 +20,7 @@ const FADE_SECS: u32 = 10;
 /// Delay before closing, so the notice can be read.
 const CLOSE_GRACE: Duration = Duration::from_secs(2);
 
-pub fn sleep_timer_actions() -> Vec<BigSleepTimerAction> {
+fn sleep_timer_actions() -> Vec<BigSleepTimerAction> {
     standard_sleep_timer_actions(
         i18n("Stop playback"),
         i18n("Close the player"),
@@ -29,7 +29,7 @@ pub fn sleep_timer_actions() -> Vec<BigSleepTimerAction> {
     )
 }
 
-pub fn sleep_timer_setup_labels() -> BigSleepTimerSetupLabels {
+fn sleep_timer_setup_labels() -> BigSleepTimerSetupLabels {
     BigSleepTimerSetupLabels {
         duration_group: i18n("Duration"),
         minutes_title: i18n("Minutes"),
@@ -39,24 +39,17 @@ pub fn sleep_timer_setup_labels() -> BigSleepTimerSetupLabels {
     }
 }
 
-pub fn load_sleep_timer_preferences(settings: Option<&Settings>) -> (i32, String) {
-    let saved_minutes = settings.map_or(30, |settings| {
-        let value = settings.get_int(keys::SLEEP_TIMER_MINUTES);
-        if value > 0 { value } else { 30 }
-    });
-    let saved_action = settings.map_or_else(
-        || "pause".to_string(),
-        |settings| settings.get_string(keys::SLEEP_TIMER_ACTION),
-    );
-
-    (saved_minutes, saved_action)
+fn load_sleep_timer_preferences(settings: &Settings) -> (i32, String) {
+    let minutes = settings.get_int(keys::SLEEP_TIMER_MINUTES);
+    (
+        if minutes > 0 { minutes } else { 30 },
+        settings.get_string(keys::SLEEP_TIMER_ACTION),
+    )
 }
 
-pub fn save_sleep_timer_preferences(settings: Option<&Settings>, minutes: u32, action: &str) {
-    if let Some(settings) = settings {
-        let _ = settings.put_int(keys::SLEEP_TIMER_MINUTES, minutes as i32);
-        let _ = settings.put_string(keys::SLEEP_TIMER_ACTION, action);
-    }
+fn save_sleep_timer_preferences(settings: &Settings, minutes: u32, action: &str) {
+    let _ = settings.put_int(keys::SLEEP_TIMER_MINUTES, minutes as i32);
+    let _ = settings.put_string(keys::SLEEP_TIMER_ACTION, action);
 }
 
 /// A sleep-timer countdown driven by a one-second source the timer owns.
@@ -348,7 +341,7 @@ pub fn sleep_timer_page(
         setup_size,
         anchor,
         move |minutes, action| {
-            save_sleep_timer_preferences(Some(&saved_to), minutes, &action);
+            save_sleep_timer_preferences(&saved_to, minutes, &action);
             on_start(minutes, action);
         },
         close,
@@ -400,7 +393,7 @@ fn start_page(
     use big_media_widgets::display::sleep_timer::{
         BigSleepTimerSetupPage, BigSleepTimerSetupSpec, connect_sleep_timer_start_with_close,
     };
-    let (saved_minutes, saved_action) = load_sleep_timer_preferences(Some(settings));
+    let (saved_minutes, saved_action) = load_sleep_timer_preferences(settings);
     #[expect(
         clippy::disallowed_methods,
         reason = "the owner of the sleep timer pages"

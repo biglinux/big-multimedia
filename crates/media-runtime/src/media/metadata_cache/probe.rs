@@ -1,5 +1,6 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_data::media_probe::probe_json;
 
 use crate::media::playlist::VideoMeta;
@@ -10,7 +11,7 @@ use super::cache::{
 };
 
 /// Synchronous; call from a background thread.
-pub fn probe_metadata(path: &str) -> Option<VideoMeta> {
+fn probe_metadata(path: &str) -> Option<VideoMeta> {
     let root = probe_json(path, &AtomicBool::new(false)).ok()?;
     Some(parse_ffprobe(&root))
 }
@@ -78,7 +79,7 @@ pub(super) fn parse_ffprobe(root: &serde_json::Value) -> VideoMeta {
                     if meta.codec.is_none()
                         && let Some(name) = stream["codec_name"].as_str()
                     {
-                        meta.codec = Some(codec_display_name(name));
+                        meta.codec = Some(media_codec_display_name(name));
                     }
                 }
                 Some("audio") => meta.audio_tracks += 1,
@@ -89,8 +90,4 @@ pub(super) fn parse_ffprobe(root: &serde_json::Value) -> VideoMeta {
     }
 
     meta
-}
-
-pub(super) fn codec_display_name(name: &str) -> String {
-    big_media_components::ffmpeg::labels::media_codec_display_name(name)
 }

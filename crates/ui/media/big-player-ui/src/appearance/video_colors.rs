@@ -70,10 +70,10 @@ pub fn create_video_colors_page(
         settings,
         on_changed,
         CustomColorKeys {
-            background: "ui-bg-color",
-            font: "ui-font-color",
-            icon: "ui-icon-color",
-            dialog: "ui-dialog-color",
+            background: keys::UI_BG_COLOR,
+            font: keys::UI_FONT_COLOR,
+            icon: keys::UI_ICON_COLOR,
+            dialog: keys::UI_DIALOG_COLOR,
         },
         &current_source,
     );

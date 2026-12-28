@@ -16,7 +16,6 @@ use adw::prelude::*;
 use big_relm4_components::feedback::announce::announce_from_window;
 use gtk::glib;
 
-use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
@@ -27,15 +26,15 @@ use crate::db::models::WatchFolder;
 use crate::i18n::i18n;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
+use super::pick_music_folder;
 
 const MUSIC_FOLDERS_DIALOG_WIDTH: i32 = 600;
 const MUSIC_FOLDERS_DIALOG_HEIGHT: i32 = 560;
 const MUSIC_FOLDERS_CONTENT_WIDTH: i32 = 560;
 const MUSIC_FOLDERS_TIGHTENING_WIDTH: i32 = 420;
 
-/// A scan opens its own progress dialog. Stacked over this one, Escape closed
-/// the progress (cancelling the scan) and left this identical-looking dialog,
-/// so it read as Escape doing nothing: leave before the scan starts.
+/// Close the dialog `widget` is in before a scan opens its own progress dialog:
+/// Escape there would uncover this one, which looks the same.
 fn close_enclosing_dialog(widget: &impl IsA<gtk::Widget>) {
     if let Some(dialog) = widget
         .ancestor(adw::Dialog::static_type())
@@ -297,19 +296,12 @@ fn build_folder_buttons(
         };
         let out = out_add.clone();
         let button = button.downgrade();
-        file_dialog::present(
-            Some(window.upcast_ref::<gtk::Window>()),
-            FileRequest::select_folder().titled(i18n("Select Music Folder")),
-            move |answer| {
-                let Some(path) = file_dialog::local_path(answer) else {
-                    return;
-                };
-                if let Some(button) = button.upgrade() {
-                    close_enclosing_dialog(&button);
-                }
-                let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
-            },
-        );
+        pick_music_folder(Some(&window), i18n("Select Music Folder"), move |path| {
+            if let Some(button) = button.upgrade() {
+                close_enclosing_dialog(&button);
+            }
+            let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
+        });
     });
     buttons.append(&add_folder_button);
 
@@ -403,7 +395,6 @@ mod tests {
         let folder = |id, path: &str| WatchFolder {
             id,
             path: path.to_owned(),
-            enabled: true,
         };
         let folders = vec![folder(1, "/music/a"), folder(2, "/music/b")];
         panel.emit(LibraryPanelInput::ShowManageFolders(folders));

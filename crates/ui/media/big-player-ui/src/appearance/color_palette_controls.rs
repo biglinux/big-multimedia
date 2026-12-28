@@ -2,7 +2,7 @@
 
 use adw::prelude::*;
 use big_media_data::i18n::{gettext_noop, i18n};
-use big_media_data::settings::Settings;
+use big_media_data::settings::{Settings, keys::StringKey};
 use big_media_widgets::theme::{self, opaque_rgba, parse_hex_color};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
@@ -133,7 +133,7 @@ pub(super) fn color_source_row(
 pub(super) fn save_color_source(
     dropdown: &adw::ComboRow,
     values: &[&'static str],
-    key: big_media_data::settings::keys::StringKey,
+    key: StringKey,
     settings: &Settings,
     custom_group: adw::PreferencesGroup,
     on_changed: &Rc<dyn Fn()>,
@@ -243,10 +243,10 @@ fn opacity_of_transparency(percent: f64) -> f64 {
 }
 
 pub(super) struct CustomColorKeys {
-    pub(super) background: &'static str,
-    pub(super) font: &'static str,
-    pub(super) icon: &'static str,
-    pub(super) dialog: &'static str,
+    pub(super) background: StringKey,
+    pub(super) font: StringKey,
+    pub(super) icon: StringKey,
+    pub(super) dialog: StringKey,
 }
 
 pub(super) fn add_custom_color_group(
@@ -326,7 +326,7 @@ fn rgba_to_hex(rgba: gdk::RGBA) -> String {
 fn add_color_row(
     group: &adw::PreferencesGroup,
     title: &str,
-    key: &str,
+    key: StringKey,
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
 ) -> gtk::ColorDialogButton {
@@ -339,10 +339,9 @@ fn add_color_row(
     row_builder.append(&button);
     row_builder.root().set_activatable_widget(Some(&button));
     let settings = settings.clone();
-    let key = key.to_string();
     let on_changed = on_changed.clone();
     button.connect_rgba_notify(move |button| {
-        let _ = settings.set_string(&key, &rgba_to_hex(button.rgba()));
+        let _ = settings.put_string(key, &rgba_to_hex(button.rgba()));
         on_changed();
     });
     let row = row_builder.into_root();

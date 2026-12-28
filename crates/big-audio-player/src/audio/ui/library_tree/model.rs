@@ -35,14 +35,13 @@ pub struct LibraryTreeNode {
     pub key: String,
     /// Track count badge (0 = hidden).
     pub count: i32,
-    /// Secondary payload: a nested group's parent `column:value` filters, the
-    /// "Various Artists" album marker, or the tab-joined leaf metadata
-    /// (`album\tduration\tartist\tart_hash`) used by the file-leaf binder.
+    /// Secondary payload: a nested group's parent `column:value` filters or the
+    /// "Various Artists" album marker.
     pub secondary: String,
     /// Preloaded children (already grouped/sorted by the shell). Empty = leaf or
     /// not-yet-expandable; a non-empty vec is mounted synchronously on expand.
     pub children: Vec<LibraryTreeNode>,
-    /// The resolved track for a `File` leaf (drag/export source), if any.
+    /// The track of a `File` leaf: what its row shows and its actions are for.
     pub track: Option<Track>,
 }
 
@@ -72,8 +71,7 @@ pub(super) enum ChildEntry {
 /// create-func is a pure HashMap lookup with no fallback DB path.
 pub(super) type ChildStores = Rc<RefCell<HashMap<String, ChildEntry>>>;
 
-/// Resolved-track lookup for drag-export, keyed by file path. Kept off the
-/// GObject so the drag-prepare closure stays DB-free (push-model).
+/// The tracks of the mounted `File` nodes, by file path.
 pub(super) type LeafTracks = Rc<RefCell<HashMap<String, Track>>>;
 
 /// Handle the panel keeps to push tree data after construction. Owns the root
@@ -88,7 +86,7 @@ pub(in crate::audio::ui) struct LibraryTreeHandle {
 impl LibraryTreeHandle {
     /// Replace the whole tree from freshly-preloaded data. Registers the
     /// children to mount on expand, then splices the root store in place (the
-    /// `ListView`/`TreeListModel`/selection are never rebuilt, which keeps RSS
+    /// view, `TreeListModel` and selection are never rebuilt, which keeps RSS
     /// from leaking). Rows the new tree still has stay open, selected and
     /// focused.
     pub(in crate::audio::ui) fn set_tree(&self, tree_snapshot: LibraryTreeSnapshot) {
@@ -207,7 +205,7 @@ impl FoundRows {
         shown: &ShownRows,
     ) {
         for (position, node) in nodes(level) {
-            path.push(row_key(&node));
+            path.push(child_store_key(&node));
             let open = shown.open.contains(path);
             let selected = shown.selected.contains(path);
             let focused = shown.focused.as_ref() == Some(path);
@@ -246,7 +244,7 @@ fn find_open(
         let Some(row) = row_at(position).filter(gtk::TreeListRow::is_expanded) else {
             continue;
         };
-        path.push(row_key(&node));
+        path.push(child_store_key(&node));
         open.insert(path.clone());
         if let Some(children) = row.children() {
             find_open(&children, &|child| row.child_row(child), path, open);
@@ -267,18 +265,8 @@ fn row_path(row: &gtk::TreeListRow) -> Option<RowPath> {
         Some(parent) => row_path(&parent)?,
         None => Vec::new(),
     };
-    path.push(row_key(&row.item().and_downcast::<BrowserNode>()?));
+    path.push(child_store_key(&row.item().and_downcast::<BrowserNode>()?));
     Some(path)
-}
-
-/// What names a row among its siblings. A song is its file: its `secondary`
-/// holds the tags, which the refresh may be about.
-fn row_key(node: &BrowserNode) -> String {
-    if node.kind() == BrowserNodeKind::File {
-        node.key()
-    } else {
-        child_store_key(node)
-    }
 }
 
 fn tree_model(view: &ItemView) -> Option<(gtk::MultiSelection, gtk::TreeListModel)> {
@@ -304,8 +292,9 @@ pub(super) fn group_divider_letter(value: &str) -> char {
     }
 }
 
-/// The `ChildStores` key of a node. Same-named groups under different parents
-/// differ only in `secondary`; the key's length keeps the two fields apart.
+/// The `ChildStores` key of a node, which also names its row among its
+/// siblings. Same-named groups under different parents differ only in
+/// `secondary`; the key's length keeps the two fields apart.
 pub(super) fn child_store_key(node: &BrowserNode) -> String {
     let key = node.key();
     format!(
@@ -317,7 +306,7 @@ pub(super) fn child_store_key(node: &BrowserNode) -> String {
 }
 
 /// Convert one `LibraryTreeNode` into a `BrowserNode`, registering its track
-/// for drag/export and leaving its children pending in `stores` until
+/// and leaving its children pending in `stores` until
 /// [`child_store`] mounts them.
 pub(super) fn build_node(
     mut node: LibraryTreeNode,
@@ -380,15 +369,6 @@ pub(super) fn to_browser_node(node: &LibraryTreeNode) -> BrowserNode {
         BrowserNodeKind::Year => BrowserNode::year(node.key.parse().unwrap_or(0), node.count),
         BrowserNodeKind::VariousArtists => BrowserNode::various_artists(node.count),
         BrowserNodeKind::Divider => BrowserNode::divider(&node.label),
-        BrowserNodeKind::File => {
-            let secondary = if node.secondary.is_empty() {
-                let duration = node.track.as_ref().map_or(0.0, |t| t.duration_secs);
-                big_media_components::time::playback_time(duration)
-            } else {
-                node.secondary.clone()
-            };
-            BrowserNode::track_node(&node.label, &node.key, secondary)
-        }
         _ => BrowserNode::file_node(&node.label, &node.key),
     };
     // `key` is authoritative for resolution (year stores the raw string), and

@@ -1,7 +1,8 @@
 //! The black borders of a picture.
 
-use std::ffi::OsStr;
 use std::iter;
+
+use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 
 use super::{Crop, VideoSource};
 use crate::error::Result;
@@ -59,9 +60,9 @@ impl VideoSource {
         let mut graph = String::new();
         let mut count = 0;
         for start in starts {
-            command.args(options);
+            command.args(options).args(LOCAL_INPUT_PROTOCOLS);
             command.args(["-ss", &format!("{start:.3}"), "-an", "-sn", "-dn"]);
-            command.args([OsStr::new("-i"), self.path.as_os_str()]);
+            command.arg("-i").arg(&self.path);
             graph += &format!("[{count}:{}]", self.picture.index);
             count += 1;
         }

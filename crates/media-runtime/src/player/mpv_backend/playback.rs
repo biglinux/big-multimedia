@@ -16,7 +16,7 @@ pub(super) fn profile_for_uri(target: &str) -> Option<AudioCacheProfile> {
         return None;
     }
     let extension =
-        big_media_components::media::files::extension(big_media_engines::url::uri_path(target));
+        big_media_engines::media_files::extension(big_media_engines::url::uri_path(target));
     Some(
         if extension
             .is_some_and(|ext| ["mp3", "m4a", "ogg", "opus", "flac"].contains(&ext.as_str()))
@@ -217,9 +217,6 @@ impl MpvBackend {
         }
     }
     pub fn seek_absolute(&self, seconds: f64) {
-        self.seek_absolute_async(seconds);
-    }
-    pub fn seek_absolute_async(&self, seconds: f64) {
         if seconds.is_finite() && seconds >= 0.0 {
             self.leave_mix();
             let _ = self.queue_command("seek", &[&seconds.to_string(), "absolute"]);

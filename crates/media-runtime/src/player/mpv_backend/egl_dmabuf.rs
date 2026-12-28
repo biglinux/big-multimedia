@@ -12,7 +12,7 @@
 use super::gl_proc_address::{egl_function, gl_function};
 use log::{debug, info, warn};
 use std::ffi::{CStr, c_char, c_void};
-use std::os::fd::{FromRawFd, OwnedFd, RawFd};
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 
 type EglDisplayHandle = *mut c_void;
 type EglContextHandle = *mut c_void;
@@ -213,25 +213,13 @@ unsafe fn extension_function<F: Copy>(name: &CStr) -> Option<F> {
     function
 }
 
-/// Owns the fd; `Drop` closes it.
+/// One dma-buf plane as EGL and GDK take it.
 pub(crate) struct DmaBufExport {
-    pub fd: RawFd,
+    pub fd: OwnedFd,
     pub fourcc: u32,
     pub modifier: u64,
     pub stride: u32,
     pub offset: u32,
-}
-
-impl Drop for DmaBufExport {
-    fn drop(&mut self) {
-        if self.fd >= 0 {
-            // SAFETY: we own this fd (returned by EGL export).
-            unsafe {
-                libc::close(self.fd);
-            }
-            self.fd = -1;
-        }
-    }
 }
 
 /// Caller must have a current EGL context (`gdk::GLContext::make_current()`)
@@ -330,7 +318,8 @@ pub(crate) fn export_gl_texture(egl: &EglDmaBufFns, gl_texture_id: u32) -> Optio
         );
 
         Some(DmaBufExport {
-            fd: fds[0],
+            // A new descriptor, checked above, that nothing else closes.
+            fd: OwnedFd::from_raw_fd(fds[0]),
             fourcc: fourcc as u32,
             modifier,
             stride: strides[0] as u32,
@@ -368,11 +357,17 @@ pub(crate) fn attach_write_fence(
     };
     let mut import = DmaBufImportSyncFile {
         flags: DMA_BUF_SYNC_WRITE,
-        fd: std::os::fd::AsRawFd::as_raw_fd(&sync_file),
+        fd: sync_file.as_raw_fd(),
     };
     // SAFETY: `export.fd` is the open dma-buf and `import` matches the
     // kernel's struct dma_buf_import_sync_file for this request.
-    let status = unsafe { libc::ioctl(export.fd, DMA_BUF_IOCTL_IMPORT_SYNC_FILE, &raw mut import) };
+    let status = unsafe {
+        libc::ioctl(
+            export.fd.as_raw_fd(),
+            DMA_BUF_IOCTL_IMPORT_SYNC_FILE,
+            &raw mut import,
+        )
+    };
     if status == 0 {
         return Ok(());
     }
@@ -462,7 +457,7 @@ pub(crate) fn bind_dmabuf_texture(
         EGL_LINUX_DRM_FOURCC_EXT,
         export.fourcc as EglInteger,
         EGL_DMA_BUF_PLANE0_FD_EXT,
-        export.fd,
+        export.fd.as_raw_fd(),
         EGL_DMA_BUF_PLANE0_OFFSET_EXT,
         export.offset as EglInteger,
         EGL_DMA_BUF_PLANE0_PITCH_EXT,
