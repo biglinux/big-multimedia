@@ -14,6 +14,7 @@ pub use big_media_widgets::layout::media_window::{
 pub fn toggle_surface_fullscreened(widget: &impl IsA<gtk::Widget>) -> Option<bool> {
     let window = widget.root().and_downcast::<gtk::Window>()?;
     let is_fullscreened = !window.is_fullscreen();
+    #[expect(clippy::disallowed_methods, reason = "the owner of the toggle")]
     window.set_fullscreened(is_fullscreened);
     Some(is_fullscreened)
 }

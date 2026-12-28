@@ -10,7 +10,6 @@ cargo build --workspace --locked
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo clippy -p big-audio-player --all-targets --locked -- -D warnings
 cargo test --workspace --locked --all-features
-scripts/check-media-surface-imports.sh
 python3 <big-gtk-kit checkout>/scripts/kit_revision.py --check
 ast-grep scan
 ```
@@ -366,12 +365,6 @@ KIT=../big-gtk-kit
 `app-action` steps check that the action opens a new accessible surface. The
 breakpoint allowance in `video.toml` covers the libadwaita defect only; never
 widen it to hide retained dialog controls.
-
-`scripts/leak-perf-dialogs.sh` measures memory growth across dialog open/close
-cycles, driving the player with the tools in `ATSPI_TOOLS_DIR`: the folder of
-`run_headless_wayland_atspi.sh` and `atspi_tool.py`. It records the player's PID before exec and checks `/proc/PID/exe`
-rather than finding the player by command line, and closes the actual surface
-before sampling. Its CSV columns are phase, time, Anonymous KiB and Pss KiB.
 
 `relation_probe` and `component_probe` in `big-media-widgets` are 5/25-cycle
 heaptrack workloads. Build them with

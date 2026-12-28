@@ -130,19 +130,19 @@ fn install_queue_menu_actions(
 
     {
         let out = sender.clone();
-        big_media_app::desktop::install_action(&actions, "save-as-playlist", move || {
+        big_media_app::actions::install_action(&actions, "save-as-playlist", move || {
             let _ = out.output(PlaylistPanelOutput::SaveQueueAsPlaylist);
         });
     }
     {
         let out = sender.clone();
-        big_media_app::desktop::install_action(&actions, "remove-duplicates", move || {
+        big_media_app::actions::install_action(&actions, "remove-duplicates", move || {
             let _ = out.output(PlaylistPanelOutput::RemoveDuplicates);
         });
     }
     {
         let out = sender.clone();
-        big_media_app::desktop::install_action(&actions, "clear", move || {
+        big_media_app::actions::install_action(&actions, "clear", move || {
             let _ = out.output(PlaylistPanelOutput::ClearQueue);
         });
     }

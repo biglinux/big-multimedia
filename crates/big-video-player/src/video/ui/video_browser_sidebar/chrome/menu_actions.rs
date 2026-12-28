@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
-use big_media_app::desktop::install_action;
+use big_media_app::actions::install_action;
 use big_media_engines::media_files::PLAYLIST_EXTENSIONS;
 use gtk::{gio, glib};
 

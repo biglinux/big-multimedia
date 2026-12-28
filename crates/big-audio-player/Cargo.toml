@@ -25,13 +25,13 @@ big-relm4-components.workspace = true
 big-media-widgets.workspace = true
 big-media-components.workspace = true
 relm4.workspace = true
-async-channel = "2.5"
+async-channel.workspace = true
 log.workspace = true
-lru = "0.19"
-rusqlite = "0.43.0"
+lru.workspace = true
+rusqlite = { workspace = true, default-features = true }
 
 [dev-dependencies]
-tempfile = "3"
+tempfile.workspace = true
 
 [lints]
 workspace = true

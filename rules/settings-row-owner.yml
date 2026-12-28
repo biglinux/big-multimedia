@@ -16,7 +16,6 @@ constraints:
   PUT:
     regex: ^put_(bool|int|double|string)$
 ignores:
-  - crates/ui/media/big-player-ui/src/preference_rows.rs
   # Owns opacity rows, which show a stored fraction as a percentage.
   - crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
   # gtk::Switch lines in the noise panel, not preference rows.

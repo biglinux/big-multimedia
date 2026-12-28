@@ -388,7 +388,7 @@ impl Component for AudioShell {
         {
             let root_weak = root.downgrade();
             let s = settings.clone();
-            big_media_app::desktop::install_action(&win_actions, "show-shortcuts", move || {
+            big_media_app::actions::install_action(&win_actions, "show-shortcuts", move || {
                 let Some(win) = root_weak
                     .upgrade()
                     .and_then(|content| content.root())
@@ -432,7 +432,7 @@ impl Component for AudioShell {
         ];
         for (name, message) in shell_actions {
             let input = sender.input_sender().clone();
-            big_media_app::desktop::install_action(&win_actions, name, move || {
+            big_media_app::actions::install_action(&win_actions, name, move || {
                 let _ = input.send(message());
             });
         }

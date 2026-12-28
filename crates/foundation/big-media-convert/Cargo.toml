@@ -22,9 +22,9 @@ rustix = { workspace = true, features = ["event", "process"] }
 serde.workspace = true
 serde_json.workspace = true
 # Parts of a long edit, beside the output.
-tempfile = "3"
+tempfile.workspace = true
 # Presets, as people share them.
-toml = "1"
+toml.workspace = true
 
 [lints]
 workspace = true
