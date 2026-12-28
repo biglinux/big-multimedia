@@ -126,7 +126,8 @@ impl Window {
             SaveAct::Closed => {
                 self.saving.copying.take_if(|copying| !copying.is_running());
                 let dialog = self.saving.dialog.take();
-                if dialog.is_some_and(|dialog| dialog.is_ready()) {
+                // While it is copied, the editor's button leads back to the copy.
+                if dialog.is_some_and(|dialog| dialog.is_ready()) && !self.saving.is_copying() {
                     self.saving.ready = None;
                 }
                 self.show_queue();
@@ -227,6 +228,7 @@ impl Window {
         let failure = copying.failure().filter(|_| !is_told).map(Error::to_string);
         if !is_told {
             self.saving.copying = None;
+            self.saving.ready = None;
         }
         self.show_saving();
         if let Some(failure) = failure {
