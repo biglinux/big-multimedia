@@ -230,20 +230,30 @@ pub fn scroll_moves(parent: &gtk::Box, scale: &gtk::Scale, step: f64) {
 }
 
 /// The first click on `button` only keeps `popover` open, which the pointer may
-/// have opened on its way there; the next ones, `advance`.
-fn open_then(button: &gtk::Button, popover: &gtk::Popover, advance: impl Fn() + 'static) {
+/// have opened on its way there; the next ones, `advance`. From the keyboard, it
+/// goes on to the `scale` in there.
+fn open_then(
+    button: &gtk::Button,
+    popover: &gtk::Popover,
+    scale: &gtk::Scale,
+    advance: impl Fn() + 'static,
+) {
     let was_clicked = std::rc::Rc::new(std::cell::Cell::new(false));
     popover.connect_map({
         let was_clicked = was_clicked.clone();
         move |_| was_clicked.set(false)
     });
-    let popover = popover.clone();
-    button.connect_clicked(move |_| {
+    let (popover, scale) = (popover.clone(), scale.downgrade());
+    button.connect_clicked(move |button| {
         if !popover.is_visible() {
             popover.popup();
         }
         if was_clicked.replace(true) {
             advance();
+        } else if button.has_visible_focus()
+            && let Some(scale) = scale.upgrade()
+        {
+            scale.grab_focus();
         }
     });
 }
@@ -284,7 +294,7 @@ pub fn build_speed_popover(
 
     // `set_value` fires the scale's `value_changed` handler, which updates the
     // label and the mpv speed.
-    open_then(speed_button, &popover, {
+    open_then(speed_button, &popover, &scale, {
         let scale = scale.clone();
         move || {
             if let Some(next) = next_speed_preset(scale.value()) {
@@ -393,7 +403,7 @@ pub fn build_voice_popover(
     row.append(&gtk::Separator::new(gtk::Orientation::Vertical));
     row.append(settings);
 
-    open_then(voice_button, &popover, {
+    open_then(voice_button, &popover, &scale, {
         let scale = scale.clone();
         move || {
             if let Some(next) = next_voice_preset(scale.value()) {

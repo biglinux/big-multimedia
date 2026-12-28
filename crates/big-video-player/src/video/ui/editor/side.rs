@@ -6,9 +6,11 @@ use std::sync::Arc;
 use adw::prelude::*;
 use big_converter_ui::PauseCard;
 use big_gtk_kit::tooltip::icon_button;
+use big_gtk_kit::widget_tree::children;
 use big_media_convert::{AudioTrack, Brightness, Effects, Look, Music, VideoSource};
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 use big_media_widgets::time::playback_time;
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_video_converter::{Edits, Shape};
 use gtk::gdk;
 
@@ -493,6 +495,9 @@ impl Side {
     /// Put `tool` in the place of the list, or anew where it already is.
     pub(super) fn use_tool(&mut self, tool: Tool, shown: &Shown<'_>) {
         let is_anew = self.open.is_some();
+        let held = (self.open.as_ref())
+            .filter(|open| open.tool == tool)
+            .and_then(|_| way_to_focus(&self.root.child_by_name(TOOL)?));
         let mut open = OpenTool {
             tool,
             content: gtk::Box::default().upcast(),
@@ -573,9 +578,14 @@ impl Side {
         if is_anew {
             self.root
                 .set_visible_child_full(TOOL, gtk::StackTransitionType::None);
+            if let Some(held) = held.and_then(|way| widget_along(page.upcast_ref(), &way)) {
+                held.grab_focus();
+            }
         } else {
             self.root.set_visible_child_name(TOOL);
             done.grab_focus();
+            let priority = gtk::AccessibleAnnouncementPriority::Medium;
+            announce_from_window(&self.root, &tool.title(), priority);
         }
         self.open = Some(open);
     }
@@ -603,6 +613,25 @@ impl Side {
             self.root.remove(&page);
         }
     }
+}
+
+/// The way from `root` down to what has the keyboard, as places among siblings.
+fn way_to_focus(root: &gtk::Widget) -> Option<Vec<usize>> {
+    let mut widget = root.root()?.focus().filter(|held| held.is_ancestor(root))?;
+    let mut way = Vec::new();
+    while widget != *root {
+        let parent = widget.parent()?;
+        way.push(children(&parent).position(|child| child == widget)?);
+        widget = parent;
+    }
+    way.reverse();
+    Some(way)
+}
+
+/// What is at the end of a [`way_to_focus`] from `root`.
+fn widget_along(root: &gtk::Widget, way: &[usize]) -> Option<gtk::Widget> {
+    way.iter()
+        .try_fold(root.clone(), |widget, place| children(&widget).nth(*place))
 }
 
 /// A button that shows the video without the changes while it is pressed in.

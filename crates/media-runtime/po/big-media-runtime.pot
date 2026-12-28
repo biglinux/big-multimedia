@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 01:20-0300\n"
+"POT-Creation-Date: 2026-12-28 02:06-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -87,6 +87,7 @@ msgid "Converted"
 msgstr ""
 
 #: crates/big-audio-converter/src/conversion_details.rs
+#: crates/big-video-converter/src/window.rs
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancelled"
 msgstr ""
@@ -139,6 +140,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Main menu"
@@ -224,6 +226,7 @@ msgstr[1] ""
 
 #: crates/big-audio-converter/src/pauses.rs
 #: crates/big-audio-converter/src/queue.rs
+#: crates/big-audio-converter/src/window.rs
 #, rust-format
 msgid "{count} segment"
 msgid_plural "{count} segments"
@@ -428,6 +431,10 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Move to Trash"
+msgstr ""
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Shown in the waveform"
 msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -751,6 +758,7 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 msgid "Standard Volume"
 msgstr ""
@@ -960,6 +968,13 @@ msgstr ""
 #, rust-format
 msgid "There is no audio or video in “{folder}”"
 msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file added"
+msgid_plural "{count} files added"
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-audio-converter/src/window.rs
 #, rust-format
@@ -2908,12 +2923,15 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/keyboard.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Playing"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/video_shell/keyboard.rs
 msgid "Paused"
 msgstr ""
 
@@ -3313,6 +3331,14 @@ msgstr[1] ""
 msgid "No limit"
 msgstr ""
 
+#: crates/big-video-converter/src/names.rs
+msgid "Turned to the right"
+msgstr ""
+
+#: crates/big-video-converter/src/names.rs
+msgid "Turned to the left"
+msgstr ""
+
 #: crates/big-video-converter/src/one_video.rs
 msgctxt "preset"
 msgid "As for all videos"
@@ -3659,10 +3685,6 @@ msgstr ""
 #: crates/big-video-converter/src/pages/effects.rs
 msgid ""
 "Cuts low-frequency noise like wind, air conditioning or handling vibrations."
-msgstr ""
-
-#: crates/big-video-converter/src/pages/effects.rs
-msgid "Uniform Volume"
 msgstr ""
 
 #: crates/big-video-converter/src/pages/effects.rs
@@ -4876,6 +4898,13 @@ msgstr ""
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
+msgid "{count} video added"
+msgid_plural "{count} videos added"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
 msgid "There are no videos in “{folder}”"
 msgstr ""
 
@@ -5505,6 +5534,14 @@ msgid "Edit Video"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs
+msgid "Undone"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
+msgid "Done again"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Reading the files added…"
 msgstr ""
@@ -5629,6 +5666,23 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/editor/tiles.rs
 msgid "Photo"
 msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+#, rust-format
+msgid "Place {place} of {count}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+#, rust-format
+msgid "“{name}” left the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/clips.rs
+#, rust-format
+msgid "{count} added"
+msgid_plural "{count} added"
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-video-player/src/video/ui/editor/color_table.rs
 msgid "Remove the Color File"
@@ -8477,16 +8531,16 @@ msgid "{name}, in the folder {folder}. The original did not change."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "You can close this and go back to watching: it goes on saving."
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "The new video was not saved"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "New video ready"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "You can close this and go back to watching: it goes on saving."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs

@@ -17,7 +17,7 @@ use super::film::{Clip, Film};
 use super::photo_clock::PhotoClock;
 use super::pick_dialog::{Wanted, pick};
 use super::{Editor, Input, NO_NEWS};
-use crate::i18n::i18n;
+use crate::i18n::{i18n, ni18n};
 use crate::player::mpv_backend::{MpvBackend, TargetSource};
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::marks::{GoOn, Marks};
@@ -419,7 +419,7 @@ impl Editor {
     /// Have under the picture what goes with what is open.
     pub(super) fn show_bottom(&mut self) {
         let name = self.film.name(self.film.place());
-        self.bottom.show(&name, self.is_film(), self.is_marking);
+        let had_focus = self.bottom.show(&name, self.is_film(), self.is_marking);
         let is_open = self.marking.is_open();
         let wants_tray = self.is_loaded && !self.shows_cards() && self.photo.is_none();
         if !wants_tray && is_open {
@@ -432,6 +432,9 @@ impl Editor {
             self.marking.tray.measure_names();
             self.marking.show(position);
             self.fit_tray();
+        }
+        if had_focus {
+            self.marking.tray.focus_step();
         }
         self.show_strip();
     }
@@ -545,10 +548,12 @@ impl Editor {
         self.finish_rows();
         let place = self.film.place();
         let marks = &mut self.marking.marks;
+        let mut moved = None;
         match message {
             Input::MoveClip(id, to) => {
                 if let Some(from) = self.film.find(id) {
                     self.film.move_to(from, to, marks);
+                    moved = Some(to);
                 }
             }
             Input::MoveOpen { is_after } => {
@@ -559,6 +564,7 @@ impl Editor {
                 };
                 if let Some(to) = to {
                     self.film.move_to(place, to, marks);
+                    moved = Some(to);
                 }
             }
             Input::RemoveClip(id) => {
@@ -584,6 +590,12 @@ impl Editor {
             _ => {}
         }
         self.arranged();
+        if let Some(place) = moved {
+            let told = i18n("Place {place} of {count}")
+                .replace("{place}", &(place + 1).to_string())
+                .replace("{count}", &self.film.len().to_string());
+            self.announce(&told);
+        }
     }
 
     fn set_shape(&mut self, shape: Option<Shape>) {
@@ -600,15 +612,17 @@ impl Editor {
         }
         let open = self.film.place();
         let had_focus = self.bottom.has_focus();
+        let told = i18n("“{name}” left the video").replace("{name}", &self.film.name(place));
         self.film.remove(place, &mut self.marking.marks);
         if place == open {
             let place = place.min(self.film.len() - 1);
             self.turn_to(place, Start::Left(0.0));
         }
         self.arranged();
-        if had_focus {
+        if had_focus && self.shows_cards() {
             self.bottom.focus();
         }
+        self.announce(&told);
     }
 
     pub(super) fn arranged(&mut self) {
@@ -622,6 +636,14 @@ impl Editor {
             None => self.show_edits(),
         }
         self.show_steps();
+        let held = RootExt::focus(&self.root);
+        if held.is_none_or(|held| !held.is_mapped()) {
+            if self.shows_cards() {
+                self.bottom.focus();
+            } else {
+                self.marking.tray.focus_step();
+            }
+        }
     }
 
     /// Open the clip `id`, or go to where it is this far through where it is
@@ -746,6 +768,9 @@ impl Editor {
             self.finish_rows();
             self.film.add(&clips, &mut self.marking.marks);
             self.arranged();
+            let count = clips.len();
+            let told = ni18n("{count} added", "{count} added", count as u64);
+            self.announce(&told.replace("{count}", &count.to_string()));
         }
         if !refused.is_empty() {
             let told = refused.iter().take(MOST_NAMED);

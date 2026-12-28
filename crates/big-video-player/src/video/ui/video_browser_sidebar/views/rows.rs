@@ -9,6 +9,7 @@ use big_media_widgets::feedback::context_popover::{
 };
 
 use super::super::{BrowserState, chrome};
+use crate::i18n::i18n;
 use crate::media::playlist::PlaylistEntry;
 
 /// Open the per-row context menu on a right-click or a touch long-press.
@@ -143,6 +144,15 @@ impl RowMarks {
     fn apply(self, widget: &gtk::Box, current_class: &str) {
         set_class(widget, current_class, self.current);
         set_class(widget, "selected", self.selected);
+        // The list's own item, not the row in it, is what is read aloud.
+        if let Some(item) = widget.parent() {
+            if self.current {
+                let playing = i18n("Playing");
+                item.update_property(&[gtk::accessible::Property::Description(&playing)]);
+            } else {
+                item.reset_property(gtk::AccessibleProperty::Description);
+            }
+        }
         if self.selecting {
             widget.update_state(&[gtk::accessible::State::Selected(Some(self.selected))]);
         } else {

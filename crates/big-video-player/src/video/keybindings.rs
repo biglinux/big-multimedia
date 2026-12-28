@@ -298,6 +298,13 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
         default_accel: "<Ctrl>i",
         single_key: true,
     },
+    ShortcutDef {
+        action: "main-menu",
+        display_name: gettext_noop("Main menu"),
+        category: gettext_noop("Other"),
+        default_accel: "F10",
+        single_key: true,
+    },
 ];
 
 /// Display order. Categories absent from this list silently drop their shortcuts from the dialog.

@@ -67,8 +67,11 @@ use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
 use big_media_runtime::playback_shortcuts::ShortcutKeys;
 use big_media_widgets::input::debounce::finish_resting;
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::task::spawn_blocking_result;
-use big_video_converter::{EditRequest, Edited, Edits, News, Saving, Shape, StartRequest};
+use big_video_converter::{
+    EditRequest, Edited, Edits, News, Saving, Shape, StartRequest, turned_text,
+};
 use gtk::{gdk, gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
@@ -99,7 +102,6 @@ use crate::video::ui::preferences::{apply_picture_preferences, mpv_options};
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::closer::SoundSource;
 use crate::video::ui::video_shell::cutting::marking::Marking;
-use crate::video::ui::video_shell::cutting::marks::Marks;
 use crate::video::ui::video_shell::dialogs::{TILE_STILL, video_still};
 use crate::video::ui::video_shell::edits::Rectangle;
 use crate::video::ui::video_shell::keyboard::{
@@ -555,8 +557,8 @@ impl Component for Editor {
             Input::Report => self.report(),
             Input::LookCloser => self.show_film(),
             Input::Laid(LaidAct::ChooseIn(clip, laid)) => self.choose_laid_in(clip, laid),
-            Input::Cut(CutAction::Undo) | Input::Undo => self.step_back(Film::undo),
-            Input::Cut(CutAction::Redo) | Input::Redo => self.step_back(Film::redo),
+            Input::Cut(CutAction::Undo) | Input::Undo => self.step_back(true),
+            Input::Cut(CutAction::Redo) | Input::Redo => self.step_back(false),
             Input::Cut(action) => self.cut(action),
             message @ (Input::MoveClip(..)
             | Input::RemoveClip(_)
@@ -846,10 +848,25 @@ impl Editor {
         self.marking.tray.fit(self.marking.doing, height);
     }
 
-    /// Undo a step, or do it again, as `step` does.
-    fn step_back(&mut self, step: fn(&mut Film, &mut Marks) -> Option<usize>) {
+    /// Have a screen reader say `text`, which others see.
+    fn announce(&self, text: &str) {
+        let priority = gtk::AccessibleAnnouncementPriority::Medium;
+        announce_from_window(&self.root, text, priority);
+    }
+
+    /// Undo a step, or do the last one undone again.
+    fn step_back(&mut self, undoes: bool) {
         self.finish_rows();
-        if let Some(place) = step(&mut self.film, &mut self.marking.marks) {
+        let (film, marks) = (&mut self.film, &mut self.marking.marks);
+        let (can, told, elsewhere) = if undoes {
+            (film.can_undo(), i18n("Undone"), film.undo(marks))
+        } else {
+            (film.can_redo(), i18n("Done again"), film.redo(marks))
+        };
+        if can {
+            self.announce(&told);
+        }
+        if let Some(place) = elsewhere {
             self.turn_to(place, Start::Left(0.0));
         } else if let Some(mpv) = self.mpv().filter(|_| self.is_loaded) {
             if self.marking.is_open() {
@@ -915,6 +932,7 @@ impl Editor {
         match message {
             Input::Turn { is_right } => {
                 marks.edit(None, |edits| edits.turn_by_quarter(is_right));
+                self.announce(&turned_text(is_right));
             }
             Input::Mirror(is_mirrored) => {
                 marks.edit(None, |edits| edits.is_mirrored = is_mirrored);
@@ -2363,6 +2381,58 @@ mod tests {
         }
         wait("one video", || taken.borrow().joined.is_none());
         wait("its tray", || window.model().marking.is_open());
+        goes_with_all_it_has(window, &over, mpv);
+    }
+
+    /// What goes or greys under the keyboard hands it to what comes next, never
+    /// to the first button of the window.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn the_keyboard_stays_where_it_works() {
+        let folder = tempfile::tempdir().expect("folder");
+        let files = ["first.mkv", "later.mkv"].map(|name| folder.path().join(name));
+        for file in &files {
+            video(file);
+        }
+        let (window, _taken, over) = edit(files[0].clone());
+        let mpv = window.model().mpv().expect("mpv");
+        window.emit(Input::Add(vec![files[1].clone()]));
+        wait("a film", || window.model().shows_cards());
+        assert!(window.model().bottom.has_focus());
+        let press = |tip: &str| {
+            let mut parts = descendants(window.widget());
+            let button = parts.find(|part| part.tooltip_text().as_deref() == Some(tip));
+            let button = button.and_downcast::<gtk::Button>().expect(tip);
+            assert!(button.grab_focus(), "{tip}");
+            button.emit_clicked();
+        };
+        let held = || RootExt::focus(window.widget()).expect("a focus");
+
+        press("Put one place after");
+        wait("the other place", || window.model().film.place() == 1);
+        let tip = held().tooltip_text();
+        assert_eq!(tip.as_deref(), Some("Put one place before"));
+
+        press("Choose the parts that stay or that leave");
+        wait("the tray", || window.model().marking.is_open());
+        assert!(window.model().marking.tray.has_focus());
+        window.emit(Input::LeaveParts);
+        wait("the cards", || window.model().bottom.has_focus());
+
+        window.emit(Input::Use(Tool::Colors));
+        let slider = || {
+            let content = window.model().side.root.visible_child().expect("a page");
+            descendants(&content).find_map(|part| part.downcast::<gtk::Scale>().ok())
+        };
+        wait("the colors", || slider().is_some());
+        let first = slider().expect("a slider");
+        assert!(first.grab_focus());
+        window.emit(Input::Mirror(true));
+        window.emit(Input::Undo);
+        wait("the rows made anew", || {
+            slider().is_some_and(|slider| slider != first)
+        });
+        assert_eq!(held(), slider().expect("a slider"));
         goes_with_all_it_has(window, &over, mpv);
     }
 

@@ -177,7 +177,19 @@ impl ClipPane {
         self.root
             .set_visible(clip.seconds.is_some() || clip.fill.is_some());
         self.foot.set_visible(clip.count > 1);
-        self.before.set_sensitive(clip.place > 0);
-        self.after.set_sensitive(clip.place + 1 < clip.count);
+        let places = [
+            (&self.before, clip.place > 0, &self.after),
+            (&self.after, clip.place + 1 < clip.count, &self.before),
+        ];
+        for (button, _, _) in places.iter().filter(|(_, can, _)| *can) {
+            button.set_sensitive(true);
+        }
+        for (button, _, other) in places.iter().filter(|(_, can, _)| !*can) {
+            // The window would take the keyboard to its first button.
+            if button.has_focus() {
+                other.grab_focus();
+            }
+            button.set_sensitive(false);
+        }
     }
 }

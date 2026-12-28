@@ -9,6 +9,8 @@ const PANEL_WIDTH: i32 = 400;
 
 pub(super) struct PlaylistPanel {
     pub(super) revealer: gtk::Revealer,
+    /// What had the focus when the card opened.
+    opener: glib::WeakRef<gtk::Widget>,
 }
 
 impl PlaylistPanel {
@@ -91,7 +93,10 @@ impl PlaylistPanel {
                 focus_into(&card);
             }
         });
-        Self { revealer }
+        Self {
+            revealer,
+            opener: glib::WeakRef::new(),
+        }
     }
 
     pub(super) fn shows(&self) -> bool {
@@ -99,10 +104,19 @@ impl PlaylistPanel {
     }
 
     pub(super) fn show(&self) {
+        if !self.shows() {
+            let focus = self.revealer.root().and_then(|root| root.focus());
+            self.opener.set(focus.as_ref());
+        }
         self.revealer.set_reveal_child(true);
     }
 
     pub(super) fn hide(&self) {
+        if big_gtk_kit::focus::holds_focus(&self.revealer)
+            && let Some(opener) = self.opener.upgrade()
+        {
+            opener.grab_focus();
+        }
         self.revealer.set_reveal_child(false);
     }
 

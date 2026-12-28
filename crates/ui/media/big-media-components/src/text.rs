@@ -67,6 +67,13 @@ pub fn decimal_text(value: f64, places: usize) -> String {
     format!("{value:.places$}").replace('.', &separator)
 }
 
+/// 1×, 1.5×, 32×, for zooms and speeds: a decimal only where it tells zooms apart.
+#[must_use]
+pub fn times_text(times: f64) -> String {
+    let decimals = usize::from(times < 9.95 && (times - times.round()).abs() >= 0.05);
+    format!("{}×", decimal_text(times, decimals))
+}
+
 /// [`decimal_text`] with as few decimals as tell `value`, and `most` of them:
 /// "48", "44,1".
 #[must_use]
@@ -134,8 +141,14 @@ pub fn search_text(text: &str) -> String {
 mod tests {
     use super::{
         clear_media_components_translator_for_tests, decimal_text,
-        install_media_components_translator, ptext, short_decimal_text, text,
+        install_media_components_translator, ptext, short_decimal_text, text, times_text,
     };
+
+    #[test]
+    fn a_zoom_has_a_decimal_only_while_small() {
+        let labels = [1.0, 1.2, 1.44, 9.96, 32.4].map(times_text);
+        assert_eq!(labels, ["1×", "1.2×", "1.4×", "10×", "32×"]);
+    }
 
     #[test]
     fn text_returns_original_message_without_installed_translator() {

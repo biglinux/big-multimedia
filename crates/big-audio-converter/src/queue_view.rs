@@ -51,7 +51,7 @@ pub fn queue_list(queue: &Queue, shared: &Rc<Shared>) -> gtk::ListView {
         let shared = Rc::clone(shared);
         move |_, item| {
             if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
-                item.set_child(Some(&QueueRow::new(&shared)));
+                item.set_child(Some(&QueueRow::new(&shared, item)));
             }
         }
     });
@@ -109,6 +109,8 @@ mod imp {
     pub struct QueueRow {
         pub(super) parts: OnceCell<super::Parts>,
         pub(super) shared: OnceCell<Rc<Shared>>,
+        /// What a screen reader stops at.
+        pub(super) item: glib::WeakRef<gtk::ListItem>,
         pub(super) bound: RefCell<Option<(QueueEntry, glib::SignalHandlerId)>>,
     }
 
@@ -145,7 +147,7 @@ struct Parts {
 }
 
 impl QueueRow {
-    fn new(shared: &Rc<Shared>) -> Self {
+    fn new(shared: &Rc<Shared>, item: &gtk::ListItem) -> Self {
         let row: Self = glib::Object::builder()
             .property("spacing", 6)
             .property("css-classes", ["queue-row"].as_slice())
@@ -261,6 +263,7 @@ impl QueueRow {
             acting,
         });
         let _ = row.imp().shared.set(Rc::clone(shared));
+        row.imp().item.set(Some(item));
         order_by_dragging(&row, &shared.ordering, entry_of);
         row
     }
@@ -301,6 +304,14 @@ impl QueueRow {
         };
         parts.title.set_label(state.title());
         parts.subtitle.set_label(&state.subtitle());
+        if let Some(item) = self.imp().item.upgrade() {
+            let shown = if state.is_active {
+                i18n("Shown in the waveform")
+            } else {
+                String::new()
+            };
+            item.set_accessible_description(&shown);
+        }
         if state.is_active {
             self.add_css_class("active-entry");
         } else {

@@ -211,6 +211,16 @@ pub fn limit(choices: &Choices) -> String {
     }
 }
 
+/// What a screen reader says of a picture turned by a quarter.
+#[must_use]
+pub fn turned_text(is_right: bool) -> String {
+    if is_right {
+        i18n("Turned to the right")
+    } else {
+        i18n("Turned to the left")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -12,6 +12,7 @@ use big_gtk_kit::dialog::Dialog;
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_media_convert::{Cancel, Cut, Ends, Obstacle, VideoCut, plan_video_cut};
 use big_media_widgets::input::entry_refusal::show_refusal;
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::task::spawn_blocking_result;
 
@@ -169,7 +170,8 @@ impl Form {
         let title = line("");
         title.add_css_class("heading");
         outcome.append(&title);
-        outcome.append(&line(&request.words));
+        let words = line(&request.words);
+        outcome.append(&words);
         content.append(&outcome);
 
         let name = entry_row::build(
@@ -177,6 +179,11 @@ impl Form {
                 .title(i18n("Name"))
                 .text(offered_name(&request.path))
                 .activates_default(true),
+        );
+        big_gtk_kit::accessible::relate(
+            &name,
+            gtk::AccessibleRelation::DescribedBy,
+            &[title.upcast_ref(), words.upcast_ref()],
         );
         let names = adw::PreferencesGroup::new();
         names.add(&name);
@@ -592,7 +599,19 @@ impl Form {
             }
         };
         self.footer.set_visible(false);
+        if self.pages.visible_child_name().as_deref() == Some(page) {
+            return;
+        }
         self.pages.set_visible_child_name(page);
+        let told = match saving {
+            Saving::Writing { .. } => return,
+            Saving::Failed(message) => {
+                format!("{}. {message}", i18n("The new video was not saved"))
+            }
+            Saving::Saved(_) => format!("{}. {}", i18n("New video ready"), self.done.label()),
+        };
+        let priority = gtk::AccessibleAnnouncementPriority::Medium;
+        announce_from_window(&self.pages, &told, priority);
     }
 }
 

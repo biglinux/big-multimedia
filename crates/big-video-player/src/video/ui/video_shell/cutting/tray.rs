@@ -333,6 +333,12 @@ impl Tray {
         }
     }
 
+    /// Tell a screen reader what the marks come to.
+    pub(super) fn tell_outcome(&self) {
+        self.key_answer
+            .say_rested(&self.marking.title, |title| Some(title.label().into()));
+    }
+
     /// Tell a screen reader where a step took the playhead.
     pub(super) fn tell_time(&self) {
         if self.root.is_mapped() {

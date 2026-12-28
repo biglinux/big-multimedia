@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip::icon_button;
+use big_media_components::text::times_text;
 use big_media_widgets::time::playback_time;
 use big_media_widgets::time::view::{place_of_zoom, zoom_at};
 
@@ -62,6 +63,8 @@ impl Near {
                     is_showing.set(true);
                     slider.set_value(place_of_zoom(view.zoom(), most));
                     is_showing.set(false);
+                    let told = times_text(view.zoom());
+                    slider.update_property(&[gtk::accessible::Property::ValueText(&told)]);
                 }
                 for (button, can) in [(&farther, view.zoom() > 1.0), (&nearer, view.zoom() < most)]
                 {

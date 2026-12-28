@@ -15,6 +15,7 @@
 use super::adjustments::{Adjustment, changes_summary};
 use super::*;
 use big_gtk_kit::tooltip;
+use big_relm4_components::feedback::announce::announce_from_window;
 
 mod recent;
 use recent::recent_page;
@@ -273,6 +274,8 @@ impl SettingsPanel {
         } else {
             focus_first(&page);
         }
+        let priority = gtk::AccessibleAnnouncementPriority::Medium;
+        announce_from_window(&self.card, &self.title.label(), priority);
     }
 
     pub(super) fn is_open(&self) -> bool {
@@ -748,10 +751,7 @@ impl VideoShell {
                 .build();
             big_gtk_kit::tooltip::name_control(&link, &label);
             let sender = sender.clone();
-            link.connect_clicked(move |link| {
-                let _ = link.activate_action(action, None);
-                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
-            });
+            link.connect_clicked(move |link| close_for(link, action, &sender));
             let column = i32::try_from(index % per_row).unwrap_or(0);
             let row = i32::try_from(index / per_row).unwrap_or(0);
             app.attach(&link, column, row, 1, 1);
@@ -1018,13 +1018,21 @@ fn block_button(block: Block, sender: &ComponentSender<VideoShell>) -> gtk::Butt
             });
         }
         BlockTarget::Action(action) => {
-            button.connect_clicked(move |button| {
-                let _ = button.activate_action(action, None);
-                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
-            });
+            button.connect_clicked(move |button| close_for(button, action, &sender));
         }
     }
     button
+}
+
+/// Close the panel that holds `button`, and then activate `action`: the dialog it
+/// opens gives the focus back to what has it by then.
+fn close_for(button: &gtk::Button, action: &'static str, sender: &ComponentSender<VideoShell>) {
+    let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
+    if let Some(card) = panel_holding(button.upcast_ref()) {
+        glib::idle_add_local_once(move || {
+            let _ = card.activate_action(action, None);
+        });
+    }
 }
 
 /// The style class of the row of the chapter that plays.

@@ -336,6 +336,8 @@ fn key_answer(action: &str, mpv: &MpvBackend) -> Option<String> {
         }
         "volume-up" | "volume-down" | "mute" => volume_readout(mpv.get_volume(), mpv.get_mute()),
         "speed-up" | "speed-down" | "speed-reset" => speed_label_text(mpv.get_speed()),
+        "play-pause" if mpv.is_paused() => i18n("Paused"),
+        "play-pause" => i18n("Playing"),
         _ => return None,
     })
 }
@@ -399,6 +401,7 @@ fn dispatch_video_shortcut(
         "screenshot" => Some(In::Screenshot),
         "goto-time" => Some(In::ShowGotoTime),
         "media-info" => Some(In::ShowMediaInfo),
+        "main-menu" => Some(In::TogglePanel),
         "open-file" => Some(In::ShowOpenFile),
         "open-url" => Some(In::ShowOpenUrl),
         "toggle-files-sidebar" => Some(In::ToggleFilesSidebar),
