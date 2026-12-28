@@ -134,6 +134,10 @@ package() {
     install -Dm644 -t "${pkgdir}/usr/share/nemo/actions" "${srcdir}"/translated/nemo/*.nemo_action
     install -Dm644 -t "${pkgdir}/usr/share/nautilus-python/extensions" \
         "${converter}/file-managers/nautilus/big_video_converter_extension.py"
+    # Thunar's "Send To" takes the program's own entry.
+    install -d "${pkgdir}/usr/share/Thunar/sendto"
+    ln -s ../../applications/br.com.biglinux.converter.desktop \
+        "${pkgdir}/usr/share/Thunar/sendto/big-video-converter.desktop"
 
     # The shared gettext catalog goes under the package's private locale dir,
     # which resolve_locale_dir() prefers, so the two co-installable players
