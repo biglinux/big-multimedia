@@ -53,9 +53,6 @@ fn embed_boot() {
 /// component tree down.
 pub struct VideoEmbed {
     /// The window mounting the player content (for the host's module handle).
-    // a transient transfer handle, not a
-    // signal-captured field: the host immediately moves this into its
-    // `OpenModuleHandle.window` (the real owner) and drops the `VideoEmbed`.
     pub window: gtk::Window,
     /// The shell controller: drives the component; dropping it tears it down.
     pub controller: relm4::Controller<video::ui::video_shell::VideoShell>,

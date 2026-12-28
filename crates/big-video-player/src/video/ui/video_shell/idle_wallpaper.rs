@@ -419,9 +419,8 @@ fn is_svg(path: &Path) -> bool {
 mod tests {
     use super::*;
 
-    /// Guards: regression: the wallpaper chosen in BigShell's settings.json
-    /// was ignored for shell.json's, so the idle background showed BigShell's
-    /// default picture whatever the desktop drew.
+    /// The wallpaper comes from settings.json; a color or gradient backdrop has
+    /// none.
     #[test]
     fn bigshell_wallpaper_from_its_settings() {
         let dir = tempfile::tempdir().expect("config folder");

@@ -172,8 +172,7 @@ impl Screen {
 }
 
 /// Wire the mpv render path: offload (DMA-BUF/GraphicsOffload) when available,
-/// GLArea fallback otherwise. Mirrors `init_render_context*` + `on_gl_render`.
-// The same unrelated wiring as `wire_realize`, plus where to say it failed.
+/// GLArea fallback otherwise.
 #[expect(
     clippy::too_many_arguments,
     reason = "each argument is a widget or state the wiring reaches"

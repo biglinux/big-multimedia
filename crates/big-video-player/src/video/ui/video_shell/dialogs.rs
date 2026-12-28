@@ -510,8 +510,7 @@ pub(super) fn accepted_open_url(input: &str) -> Option<String> {
 }
 
 /// Mount a controller's long-lived widget in a dialog and present it, detaching
-/// the widget on close so it can be re-mounted next open (mirrors the IPTV
-/// browser pattern).
+/// the widget on close so it can be re-mounted next open.
 pub(super) fn present_controller_dialog(
     widget: &impl IsA<gtk::Widget>,
     title: &str,

@@ -26,7 +26,7 @@ impl Component for VideoShell {
     type Input = VideoShellInput;
     type Output = ();
     type CommandOutput = ();
-    // Root is the mountable CONTENT (notice + split view), not a window: the window
+    // Root is the mountable CONTENT (notice + video overlay), not a window: the window
     // chrome + window-scoped setup are supplied / resolved by the mount point
     // (standalone boot, host module, or pane).
     type Root = gtk::Box;
@@ -350,7 +350,7 @@ impl Component for VideoShell {
         waiting_overlay.append(&spinner);
         screen.stack.add_status_overlay(&waiting_overlay);
 
-        // Drag-and-drop a file onto the window → open it (old `setup_drag_drop`).
+        // Drag-and-drop a file onto the window → open it.
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&main_overlay, move |paths| {
@@ -365,7 +365,7 @@ impl Component for VideoShell {
         let playlist_panel = super::playlist_panel::PlaylistPanel::new(playlist.widget(), &sender);
         playlist_panel.keep_clear(&main_overlay, &welcome);
         // Videos dropped on the panel join the list; dropped on the video
-        // they replace it (the window's own drop target, below).
+        // they replace it (the window's own drop target, above).
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&playlist_panel.revealer, move |paths| {
@@ -410,14 +410,14 @@ impl Component for VideoShell {
         // Header is an OSD overlay over edge-to-edge video, not an
         // AdwToolbarView top bar: wrapping the video surface in a
         // ToolbarView breaks GraphicsOffload subsurface presentation (the video
-        // rendered but presented at ~1 fps). With the video filling the split's
-        // content directly, the offload subsurface presents at full rate.
+        // rendered but presented at ~1 fps). With the video filling the
+        // overlay directly, the offload subsurface presents at full rate.
         //
         // Wrap the headerbar in a box carrying the custom `.osd-header` class
         // (not the libadwaita built-in `.osd` class). `.osd` forces light-on-dark
         // regardless of theme, which in the light theme leaves the header icons
         // (incl. the hamburger menu button) light-on-light and unreadable. The
-        // app-owned `apply_appearance` CSS styles `.osd-header headerbar` with
+        // CSS of `Appearance::apply` styles `.osd-header headerbar` with
         // theme-aware colors (the `.osd-btn` header buttons get
         // `@player_icon_color`), so both light and dark themes stay readable.
         screen
@@ -468,8 +468,6 @@ impl Component for VideoShell {
             &settings,
             &bars_pinned,
         );
-        // The settings panel sits over the video, clear of header and controls,
-        // which stay shown while it is open.
         // Attached, the TV already plays what the player holds: no swap.
         let tv_card = big_media_runtime::cast::tv::TvCard::new(
             "settings-panel",
@@ -484,6 +482,8 @@ impl Component for VideoShell {
             },
         );
         main_overlay.add_overlay(&tv_card.root);
+        // The settings panel sits over the video, clear of header and controls,
+        // which stay shown while it is open.
         let panel = super::panel::SettingsPanel::new(&sender);
         main_overlay.add_overlay(&panel.revealer);
         main_overlay.add_overlay(&playlist_panel.revealer);

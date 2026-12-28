@@ -133,7 +133,7 @@ pub(super) struct SettingsPanel {
     back: gtk::Button,
     scroller: gtk::ScrolledWindow,
     page: Cell<PanelPage>,
-    /// Block columns on the home page: three when the window is wide.
+    /// Block columns on the home page: one in a narrow window, else two.
     columns: Cell<usize>,
     /// Opened straight at a section: Esc closes instead of going back.
     direct: Cell<bool>,

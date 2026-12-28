@@ -211,8 +211,6 @@ impl VideoShell {
                     root.close();
                 }
             }
-            // Only an error gets a notice, so the user gets feedback instead
-            // of a silent blank screen; every other reason is a normal end.
             // The TV plays on its own while the local player idles.
             PlayerEvent::Idle => {
                 self.set_opening(false);
@@ -242,6 +240,8 @@ impl VideoShell {
                         self.show_paused(true);
                     }
                 }
+                // Only an error gets a notice, so the user gets feedback instead
+                // of a silent blank screen; every other reason is a normal end.
                 match reason {
                     EndReason::Error => {
                         self.notify(&if self.opening {
@@ -754,8 +754,7 @@ impl VideoShell {
     }
 
     /// Append paths to the mpv playlist without disrupting playback; if nothing
-    /// is loaded yet, start them. Pushes the updated queue back to the sidebar
-    /// (which reveals Playlist mode).
+    /// is loaded yet, start them. Pushes the updated queue back to the sidebar.
     fn enqueue_paths(&mut self, paths: &[String]) {
         let mut seen: std::collections::HashSet<&str> =
             self.playlist_paths.iter().map(String::as_str).collect();
