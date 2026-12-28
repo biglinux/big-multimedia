@@ -33,9 +33,10 @@ fn start_tree(
                 &request.filter,
                 request.age,
             )?;
-            let has_items = queries::get_library_track_count(&conn, "", None)
-                .map_err(|_| "library count failed")?
-                > 0;
+            let has_items = !tree.level0.is_empty()
+                || queries::get_library_track_count(&conn, "", None)
+                    .map_err(|_| "library count failed")?
+                    > 0;
             Ok::<_, &'static str>(request.ticket.is_current().then_some((tree, has_items)))
         })
         .await;

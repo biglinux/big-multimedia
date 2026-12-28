@@ -12,7 +12,8 @@ pub struct LibraryTreeSelection {
     pub kind: BrowserNodeKind,
     /// DB filter value.
     pub key: String,
-    /// Tab-joined secondary payload (leaf metadata / album-artist).
+    /// The parent filters of a nested group, or what marks an album of several
+    /// artists.
     pub secondary: String,
 }
 

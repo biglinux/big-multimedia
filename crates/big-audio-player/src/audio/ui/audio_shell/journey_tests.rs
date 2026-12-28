@@ -135,7 +135,7 @@ impl Journey {
     fn wait_loaded(&self, path: &str) {
         self.wait(path, |shell| {
             shell.current_file == path
-                && shell.mpris_state.track_id.lock().unwrap().is_some()
+                && shell.mpris_state.track_id.is_some()
                 && shell.mpv.as_ref().unwrap().get_current_file().as_deref() == Some(path)
         });
     }
@@ -245,7 +245,7 @@ fn ways_to_leave_a_station(other: &str, song: &str) -> Vec<(&'static str, Vec<Au
     ]
 }
 
-/// Guards: regression: whatever played after a recording was written over it.
+/// Guards: regression: what plays after a recording leaves its file alone.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn recording_survives_what_plays_next() {
@@ -283,7 +283,7 @@ fn recording_survives_what_plays_next() {
     }
 }
 
-/// Guards: regression: the last 256 KiB were lost with the window.
+/// Guards: regression: a recording is saved to its last byte as the window closes.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn recording_is_saved_whole_as_the_window_closes() {
@@ -297,8 +297,8 @@ fn recording_is_saved_whole_as_the_window_closes() {
     assert!(!saved.is_multiple_of(256 * 1024), "{saved} bytes saved");
 }
 
-/// Guards: regression: an AAC station recorded to a file named `.mp3`, which
-/// mpv refuses to write.
+/// Guards: regression: an AAC station is not recorded to a file named `.mp3`,
+/// which mpv refuses to write.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn aac_station_records_as_aac() {
@@ -419,8 +419,8 @@ fn failed_recording_says_so() {
     assert_eq!(recordings(), kept);
 }
 
-/// Guards: regression: the end of the song, or moving to another, dropped the
-/// marked cuts.
+/// Guards: regression: the marked cuts outlive the end of the song and a move
+/// to another.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn cuts_stay_with_their_song() {
@@ -508,8 +508,8 @@ fn adding_songs_keeps_the_paused_one() {
     }
 }
 
-/// Guards: regression: the entry that took a removed song's place was taken
-/// for the playing one, so the title was wrong and Next skipped it.
+/// Guards: regression: the entry that takes a removed song's place is not the
+/// playing one: the title stays, and Next plays it.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn removed_song_plays_on() {
@@ -546,10 +546,7 @@ fn removed_song_plays_on() {
     journey.wait_loaded(&songs[1]);
 
     let playing = title();
-    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::ClearQueue {
-        confirmed: true,
-        with_undo: true,
-    }));
+    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::ClearQueue));
     assert_eq!(title(), playing);
     journey.send(AudioShellInput::Undo);
     journey.wait("the queue is back around the song", |shell| {
@@ -559,7 +556,7 @@ fn removed_song_plays_on() {
     });
 }
 
-/// Guards: regression: the queue drew the old stars again at its next change.
+/// Guards: regression: new stars stay through the queue's next change.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn rating_stays_after_queue_changes() {
@@ -592,7 +589,7 @@ fn rating_stays_after_queue_changes() {
     assert_eq!(ratings(), [0, 4]);
 }
 
-/// Guards: regression: Undo brought back the tags from before an edit.
+/// Guards: regression: Undo keeps the tags an edit wrote.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn written_tags_reach_every_entry() {
@@ -630,11 +627,12 @@ fn written_tags_reach_every_entry() {
     journey.send(podcast(&episode));
     journey.wait_loaded(&episode);
     write("Outro");
-    let set_aside = journey.shell(|shell| titles(&shell.saved_music_queue.as_ref().unwrap().0));
+    let set_aside =
+        journey.shell(|shell| titles(&shell.saved_music_queue.as_ref().unwrap().tracks));
     assert_eq!(set_aside, ["Outro"]);
 }
 
-/// Guards: regression: Undo among episodes replaced them with songs.
+/// Guards: regression: songs and episodes each have their own Undo.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn undo_keeps_songs_and_episodes_apart() {
@@ -662,7 +660,7 @@ fn undo_keeps_songs_and_episodes_apart() {
     assert_eq!(queued(), [first, second, opened].map(String::as_str));
     let episodes_kept = journey.shell(|shell| {
         let podcasts = shell.saved_podcast_queue.as_ref();
-        podcasts.is_some_and(|(tracks, _)| tracks.len() == 1)
+        podcasts.is_some_and(|queue| queue.tracks.len() == 1)
     });
     assert!(episodes_kept);
     journey.send(AudioShellInput::Undo);
@@ -671,7 +669,7 @@ fn undo_keeps_songs_and_episodes_apart() {
     assert_eq!(queued(), [first.as_str()]);
 }
 
-/// Guards: regression: Next started the same song again while it repeats.
+/// Guards: regression: Next leaves a song that repeats.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn next_leaves_a_repeating_song() {
@@ -708,8 +706,8 @@ fn next_leaves_a_repeating_song() {
     assert!(journey.shell(|shell| shell.queue.repeat() == RepeatMode::One));
 }
 
-/// Guards: regression: the desktop's media controls kept the cover of the last
-/// song, and showed a length, while a station played.
+/// Guards: regression: the desktop's media controls show neither a cover nor a
+/// length while a station plays.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn station_has_no_cover_or_length() {
@@ -717,9 +715,8 @@ fn station_has_no_cover_or_length() {
     let journey = Journey::open();
     journey.play(&[song(dir.path(), "a.wav", 30)]);
     settle(Duration::from_millis(500));
-    journey.shell(|shell| {
-        *shell.mpris_state.art_url.lock().unwrap() = "file:///cover.jpg".into();
-    });
+    let state = journey.player.controller.state();
+    state.get_mut().model.mpris_state.art_url = "file:///cover.jpg".into();
     let published = || journey.shell(|shell| shell.mpris_state.snapshot.lock().unwrap().clone());
     assert!(published().duration_secs > 29.0);
 
@@ -729,8 +726,8 @@ fn station_has_no_cover_or_length() {
     assert_eq!(published().duration_secs, 0.0);
 }
 
-/// Guards: regression: a library song opened from the Files tab was queued
-/// without its id, so its rating and play count were not its own.
+/// Guards: regression: a library song opened from the Files tab is queued with
+/// its id, which its rating and play count go by.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn file_opened_by_path_keeps_its_library_record() {
@@ -777,8 +774,8 @@ fn wait_dialog(journey: &Journey, what: &str, open: bool) {
     settle(Duration::from_millis(600));
 }
 
-/// Guards: regression: once closed, the scan window never opened again, so a
-/// running scan could not be cancelled.
+/// Guards: regression: the scan window opens again once closed, so a running
+/// scan can be cancelled.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn closed_scan_window_opens_again() {
@@ -814,8 +811,8 @@ fn closed_scan_window_opens_again() {
     assert_eq!(running.problems().count, 1);
 }
 
-/// Guards: recovery: after the library failed to open, the first file played
-/// replaced the saved queue once Retry opened it.
+/// Guards: recovery: a file played while the library could not be opened joins
+/// the saved queue that Retry reads.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn retried_library_keeps_the_saved_queue() {
@@ -859,9 +856,8 @@ fn retried_library_keeps_the_saved_queue() {
     assert_eq!(journey.shell(queued), [kept]);
 }
 
-/// Guards: regression: a song opened before its folder was added was said to
-/// be outside the library, and one whose record is gone kept the queue from
-/// being saved as a playlist.
+/// Guards: regression: a queue is saved as a playlist by what the library holds
+/// at that moment: a folder added since counts, a record gone since does not.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn queue_saves_the_songs_the_library_holds() {
@@ -881,11 +877,7 @@ fn queue_saves_the_songs_the_library_holds() {
         stale,
     ]));
     let added = library_song(&added_later);
-    journey.send(AudioShellInput::PlaylistLibraryDialog(
-        PlaylistLibraryDialogOutput::SaveCurrent {
-            name: "Journey".into(),
-        },
-    ));
+    journey.send(AudioShellInput::SaveQueueAs("Journey".into()));
     journey.wait("answer", |shell| shell.notice.widget().is_revealed());
     let conn = db.lock().unwrap();
     let playlists = queries::get_all_playlists(&conn).unwrap();
@@ -899,8 +891,8 @@ fn queue_saves_the_songs_the_library_holds() {
     assert_eq!(saved, Some(vec![added]));
 }
 
-/// Guards: persisted data: a folder added while a scan ran was forgotten when
-/// the player closed before the scan ended.
+/// Guards: persisted data: a folder added while a scan runs is kept when the
+/// player closes before the scan ends.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn folder_added_during_a_scan_is_saved() {
@@ -965,8 +957,8 @@ fn volume_popover_follows_mute() {
     journey.wait("the sound back", |_| has_button(&bar, "Mute"));
 }
 
-/// Guards: regression: a file opened by another program replaced the queue, and
-/// a missing one was called corrupt under the name of the song before it.
+/// Guards: regression: a file another program opens joins the queue, and a
+/// missing one is called missing by its own name.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn opened_files_join_the_queue_and_missing_ones_say_so() {
@@ -1035,8 +1027,8 @@ fn opened_playlist_address_adds_its_entries() {
     assert!(journey.shell(queued).ends_with(&songs));
 }
 
-/// Guards: regression: a queued file that a scan then imported had no rating or
-/// playlists until the player opened again.
+/// Guards: regression: a queued file that a scan then imports has its rating
+/// and playlists at once.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn scanned_song_is_the_queued_one() {

@@ -23,24 +23,12 @@ fn is_queue_delete_key(keyval: gdk::Key) -> bool {
     keyval == gdk::Key::Delete || keyval == gdk::Key::BackSpace
 }
 
-pub(super) fn valid_reorder_source_index(raw_index: i64) -> Option<usize> {
-    if raw_index < 0 {
-        None
-    } else {
-        Some(raw_index as usize)
-    }
-}
-
 fn remove_from_queue_label(count: usize) -> String {
     if count > 1 {
         format!("{} ({count})", i18n("Remove from Queue"))
     } else {
         i18n("Remove from Queue")
     }
-}
-
-fn should_show_single_track_actions(count: usize) -> bool {
-    count == 1
 }
 
 fn downloadable_episode_items(selected: &[(usize, Track)]) -> Vec<(String, String)> {
@@ -122,7 +110,7 @@ pub(super) fn show_track_context_menu(
         });
     }
 
-    if should_show_single_track_actions(count) && first_track.in_library() {
+    if count == 1 && first_track.in_library() {
         let view = widget.downgrade();
         let out = sender.clone();
         let stars = rating_stars(first_track.rating);
@@ -144,7 +132,7 @@ pub(super) fn show_track_context_menu(
         });
     }
 
-    if should_show_single_track_actions(count) {
+    if count == 1 {
         menu.append_separator();
         {
             let out = sender.clone();
@@ -182,10 +170,10 @@ pub(super) fn show_track_context_menu(
         menu.append_separator();
         let label = delete_storage_heading(count);
         let out = sender.clone();
-        let items = selected.clone();
+        let tracks: Vec<Track> = selected.iter().map(|(_, track)| track.clone()).collect();
         let parent = widget.root().and_downcast::<gtk::Window>();
         menu.append_button(label, &["error"], move || {
-            show_delete_confirm(parent.as_ref(), items.clone(), &out);
+            show_delete_confirm(parent.as_ref(), tracks.clone(), &out);
         });
         let out = sender.clone();
         let paths: Vec<String> = selected.iter().map(|(_, t)| t.file_path.clone()).collect();
@@ -221,14 +209,14 @@ fn rating_stars(rating: i32) -> Vec<(&'static str, String)> {
 /// Trash-vs-permanent confirm; on confirm emits `DeleteTracksFromStorage`.
 fn show_delete_confirm(
     parent: Option<&gtk::Window>,
-    items: Vec<(usize, Track)>,
+    tracks: Vec<Track>,
     sender: &ComponentSender<PlaylistPanel>,
 ) {
-    let heading = delete_storage_heading(items.len());
-    let count = items.len();
-    let title = items
+    let count = tracks.len();
+    let heading = delete_storage_heading(count);
+    let title = tracks
         .first()
-        .map(|(_, track)| track.display_title().into_owned());
+        .map(|track| track.display_title().into_owned());
 
     let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(&heading)
@@ -274,7 +262,7 @@ fn show_delete_confirm(
     let dialog_weak = dialog.downgrade();
     footer.accept_button().connect_clicked(move |_| {
         let _ = out.output(PlaylistPanelOutput::DeleteTracksFromStorage {
-            items: items.clone(),
+            tracks: tracks.clone(),
             permanent: perm_row.is_active(),
         });
         if let Some(dialog) = dialog_weak.upgrade() {
