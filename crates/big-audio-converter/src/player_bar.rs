@@ -518,7 +518,7 @@ impl PlayerPanel {
         let compared = adw::ToggleGroup::builder()
             .valign(gtk::Align::Center)
             .visible(false)
-            .css_classes(["round"])
+            .css_classes(["round", "osd"])
             .build();
         for (name, label) in [
             ("adjusted", i18n("Adjusted")),
