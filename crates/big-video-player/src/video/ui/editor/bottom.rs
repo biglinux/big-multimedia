@@ -2,6 +2,7 @@
 //! of them with its marks.
 
 use adw::prelude::*;
+use big_gtk_kit::focus::holds_focus;
 use big_media_convert::Music;
 
 use super::Input;
@@ -23,7 +24,6 @@ pub(super) struct Bottom {
     /// Leads back from the parts of one to all of them.
     head: gtk::Box,
     title: gtk::Label,
-    done: gtk::Button,
 }
 
 impl Bottom {
@@ -83,7 +83,6 @@ impl Bottom {
             parts,
             head,
             title,
-            done,
         }
     }
 
@@ -111,17 +110,15 @@ impl Bottom {
     }
 
     /// Show the row, or the parts of the clip `name`, which is one of several
-    /// where `is_film`.
-    pub(super) fn show(&self, name: &str, is_film: bool, is_marking: bool) {
+    /// where `is_film`. Returns whether the row went with the keyboard on it.
+    pub(super) fn show(&self, name: &str, is_film: bool, is_marking: bool) -> bool {
         let shows_parts = is_marking || !is_film;
-        let had_focus = shows_parts && self.has_focus();
+        let had_focus = shows_parts && holds_focus(&self.film);
         self.film.set_visible(!shows_parts);
         self.parts.set_visible(shows_parts);
         self.head.set_visible(is_film);
         self.title
             .set_label(&i18n("Parts of {name}").replace("{name}", name));
-        if had_focus {
-            self.done.grab_focus();
-        }
+        had_focus
     }
 }

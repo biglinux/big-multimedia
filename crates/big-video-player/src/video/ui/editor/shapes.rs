@@ -91,17 +91,22 @@ fn shape_button(shape: Option<Shape>) -> gtk::ToggleButton {
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
         .build();
-    let purpose = gtk::Label::builder()
-        .label(purpose)
+    let told = gtk::Label::builder()
+        .label(&purpose)
         .css_classes(["caption", "dimmed"])
         .build();
     content.append(&outline);
     content.append(&gtk::Label::new(Some(&name)));
-    content.append(&purpose);
-    gtk::ToggleButton::builder()
+    content.append(&told);
+    let button = gtk::ToggleButton::builder()
         .child(&content)
         .css_classes(["flat", "shape"])
-        .build()
+        .build();
+    button.update_property(&[
+        gtk::accessible::Property::Label(&name),
+        gtk::accessible::Property::Description(&purpose),
+    ]);
+    button
 }
 
 /// The name of `shape` and where it is seen best.
