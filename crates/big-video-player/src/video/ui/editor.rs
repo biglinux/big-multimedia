@@ -2496,6 +2496,7 @@ mod tests {
             let mut parts = descendants(window.widget());
             let button = parts.find(|part| part.tooltip_text().as_deref() == Some(tip));
             let button = button.and_downcast::<gtk::Button>().expect(tip);
+            wait(tip, || button.is_mapped());
             assert!(button.grab_focus(), "{tip}");
             button.emit_clicked();
         };
