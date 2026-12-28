@@ -13,7 +13,7 @@ pub use cache::save_metadata_cache;
 pub use display::meta_summary;
 pub use probe::{duration, probe_metadata_cached};
 
-pub(in crate::media) use cache::{acquire_slot, meta_cache, release_slot};
+pub(in crate::media) use cache::{acquire_slot, release_slot};
 
 #[cfg(test)]
 mod tests;

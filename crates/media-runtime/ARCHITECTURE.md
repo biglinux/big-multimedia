@@ -59,7 +59,7 @@ compositor gets an activation token and raises its window.
 
 | Site | Program |
 |---|---|
-| `player/thumbnail.rs`, `media/thumbnail.rs` | `ffmpeg`, `ffprobe` |
+| `player/thumbnail.rs`, `media/thumbnail.rs` | `ffmpeg` |
 | `media/metadata_cache/` | `ffprobe`, through `big_media_data::media_probe` |
 | `media/iptv/keyring.rs` | `secret-tool` |
 | `converter_handoff.rs` | `big-audio-converter-gui` |

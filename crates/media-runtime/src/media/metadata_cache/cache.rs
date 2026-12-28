@@ -49,7 +49,7 @@ pub(in crate::media) fn release_slot(counter: &AtomicU32) {
 }
 
 /// Persisted to disk so metadata survives restarts.
-pub(in crate::media) fn meta_cache() -> &'static Mutex<HashMap<String, CacheEntry>> {
+pub(super) fn meta_cache() -> &'static Mutex<HashMap<String, CacheEntry>> {
     static CACHE: OnceLock<Mutex<HashMap<String, CacheEntry>>> = OnceLock::new();
     CACHE.get_or_init(|| Mutex::new(load_meta_cache_from_disk()))
 }

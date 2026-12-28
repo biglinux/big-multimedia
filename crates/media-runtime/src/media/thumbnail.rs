@@ -15,7 +15,7 @@ use gtk::glib;
 
 use big_image::{BigRgbaImage, pixbuf_to_rgba, rgba_to_texture};
 
-use super::metadata_cache::{acquire_slot, meta_cache, release_slot};
+use super::metadata_cache::{self, acquire_slot, release_slot};
 
 const MAX_THUMBS: u32 = 6;
 
@@ -79,24 +79,6 @@ fn pictured_time(thumbnail: &Path) -> Option<u64> {
         .option("tEXt::Thumb::MTime")?
         .parse()
         .ok()
-}
-
-fn duration_probe_spec(video_path: &str) -> BigSubprocessSpec {
-    BigSubprocessSpec::builder()
-        .program("ffprobe")
-        .args(input_protocols(video_path))
-        .args([
-            "-v",
-            "quiet",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "csv=p=0",
-            // A file name starting with `-` must not read as a flag.
-            "--",
-        ])
-        .arg(big_media_engines::url::media_path(video_path).as_os_str())
-        .build()
 }
 
 /// One frame of `video_path` at `seek_secs`, no smaller than a card, into `output`.
@@ -178,26 +160,21 @@ fn publish_frame(rendered: bool, partial: &Path, target: &Path) -> bool {
     false
 }
 
-/// 30 % into the video; a duration known or read natively saves an ffprobe.
+/// 30 % into the video, or ten seconds when it does not tell its duration.
 fn seek_position(video_path: &str) -> f64 {
     let is_photo = extension(video_path)
         .is_some_and(|extension| IMAGE_EXTENSIONS.contains(&extension.as_str()));
     if is_photo {
         return 0.0;
     }
-    let cached = meta_cache()
-        .lock()
-        .ok()
-        .and_then(|c| c.get(video_path).and_then(|e| e.meta.duration_secs));
-    let read = || super::native_duration::fast_read_duration(video_path);
-    let duration = cached.or_else(read).or_else(|| {
-        let output = duration_probe_spec(video_path).run().ok()?;
-        String::from_utf8_lossy(&output.stdout)
-            .trim()
-            .parse::<f64>()
-            .ok()
-    });
-    duration.map_or(10.0, |dur| dur * 0.3)
+    metadata_cache::duration(video_path).map_or(10.0, |duration| duration * 0.3)
+}
+
+/// Where the thumbnail of a video with this [`thumb_hash`] is kept; `None`
+/// without a private cache directory.
+fn cached_thumbnail(hash: &str) -> Option<PathBuf> {
+    let cache = thumbnail_cache_dir(&big_os_kit::settings::cache_home_checked()?)?;
+    Some(cache.join(format!("{hash}.png")))
 }
 
 /// Synchronous; semaphore-gated to cap concurrent ffmpeg children. `None`
@@ -250,36 +227,45 @@ const THUMB_DECODE_EDGE: i32 = 480;
 /// The thumbnail of `video_path` as a texture, made and decoded off the main
 /// loop; `None` when the video has none and ffmpeg cannot make one.
 pub async fn load_texture(video_path: String) -> Option<gtk::gdk::Texture> {
-    let (key, image) = gtk::gio::spawn_blocking(move || load_thumbnail(&video_path))
-        .await
-        .ok()
-        .flatten()?;
-    thumbnail_texture(key, image)
+    let (video_path, key) = gtk::gio::spawn_blocking(move || {
+        let key = thumb_hash(&video_path);
+        // A picture shown from memory counts as used on disk too.
+        if let Some(thumbnail) = cached_thumbnail(&key) {
+            let _ = disk_cache::mark_used(&thumbnail);
+        }
+        (video_path, key)
+    })
+    .await
+    .ok()?;
+    if let Some(texture) = cached_texture(&key) {
+        return Some(texture);
+    }
+    let (key, image) = gtk::gio::spawn_blocking(move || {
+        let image = load_thumbnail(&video_path, &key);
+        (key, image)
+    })
+    .await
+    .ok()?;
+    thumbnail_texture(key, &image?)
 }
 
-/// Worker side: the thumbnail of `video_path`, decoded no larger than the cards
-/// show it, and its [`thumb_hash`].
-fn load_thumbnail(video_path: &str) -> Option<(String, BigRgbaImage)> {
-    let hash = thumb_hash(video_path);
-    let thumb = get_or_generate_thumbnail(video_path, &hash)?;
+/// Worker side: the thumbnail of `video_path`, whose [`thumb_hash`] is `hash`,
+/// decoded no larger than the cards show it.
+fn load_thumbnail(video_path: &str, hash: &str) -> Option<BigRgbaImage> {
+    let thumb = get_or_generate_thumbnail(video_path, hash)?;
     let (_, width, height) = Pixbuf::file_info(&thumb)?;
     let pixbuf = if width.max(height) > THUMB_DECODE_EDGE {
         Pixbuf::from_file_at_scale(&thumb, THUMB_DECODE_EDGE, THUMB_DECODE_EDGE, true)
     } else {
         Pixbuf::from_file(&thumb)
     };
-    let pixbuf = pixbuf.ok()?;
-    let image = pixbuf_to_rgba(&pixbuf)?;
-    Some((hash, image))
+    pixbuf_to_rgba(&pixbuf.ok()?)
 }
 
 thread_local! {
-    /// Main-thread cache of decoded thumbnail textures, keyed by
-    /// [`thumb_hash`], so an edit or a rename leaves the old one behind. The playlist grid and queue views
-    /// rebuild on every file-open and re-bind the same handful of videos. Every
-    /// distinct `GdkTexture` costs a GSK GL-texture upload the renderer never
-    /// reclaims, so one canonical texture per thumb lets the renderer reuse its
-    /// cached GL texture and keeps memory flat across file-opens.
+    /// Main-thread cache of decoded thumbnail textures, keyed by [`thumb_hash`].
+    /// The renderer never reclaims the GL texture it uploads for a `GdkTexture`,
+    /// so each thumbnail has one, whichever view shows it.
     static TEXTURE_CACHE: std::cell::RefCell<(
         std::collections::HashMap<String, gtk::gdk::Texture>,
         std::collections::VecDeque<String>,
@@ -289,18 +275,21 @@ thread_local! {
     ));
 }
 
-/// Main-loop side of [`load_thumbnail`]: the one cached texture for
-/// `key`, built from `image` only on a miss. Every card showing the same
-/// thumb then feeds the renderer one identical `GdkTexture` (one GL upload, not
-/// one per bind). Bounded LRU so a long browse session cannot grow it without
-/// limit.
-fn thumbnail_texture(key: String, image: BigRgbaImage) -> Option<gtk::gdk::Texture> {
+/// The texture cached for `key`. Every card showing the same thumbnail then
+/// feeds the renderer one `GdkTexture`: one GL upload, not one per bind.
+fn cached_texture(key: &str) -> Option<gtk::gdk::Texture> {
+    TEXTURE_CACHE.with_borrow(|(map, _)| map.get(key).cloned())
+}
+
+/// The one texture for `key`, built from `image` unless another card built it
+/// meanwhile. The oldest is dropped past [`MAX_TEXTURE_CACHE`].
+fn thumbnail_texture(key: String, image: &BigRgbaImage) -> Option<gtk::gdk::Texture> {
     TEXTURE_CACHE.with(|cell| {
         let (map, order) = &mut *cell.borrow_mut();
         if let Some(existing) = map.get(&key) {
             return Some(existing.clone());
         }
-        let texture = rgba_to_texture(&image)?;
+        let texture = rgba_to_texture(image)?;
         map.insert(key.clone(), texture.clone());
         order.push_back(key);
         while order.len() > MAX_TEXTURE_CACHE {
@@ -322,18 +311,14 @@ mod tests {
             ("/videos/concat:a|b.mp4", "/videos/concat:a|b.mp4"),
             ("file:///videos/B%E4.mp4", "/videos/B\u{fffd}.mp4"),
         ] {
-            for spec in [
-                duration_probe_spec(input),
-                card_frame_spec(input, 1.0, Path::new("/cache/.x.png")),
-            ] {
-                let argv = spec.try_resolved().unwrap().argv;
-                let whitelist_at = argv
-                    .windows(2)
-                    .position(|pair| pair == ["-protocol_whitelist", "file,pipe"])
-                    .unwrap_or(usize::MAX);
-                let input_at = argv.iter().position(|arg| arg == opened).unwrap();
-                assert!(whitelist_at < input_at, "{argv:?}");
-            }
+            let spec = card_frame_spec(input, 1.0, Path::new("/cache/.x.png"));
+            let argv = spec.try_resolved().unwrap().argv;
+            let whitelist_at = argv
+                .windows(2)
+                .position(|pair| pair == ["-protocol_whitelist", "file,pipe"])
+                .unwrap_or(usize::MAX);
+            let input_at = argv.iter().position(|arg| arg == opened).unwrap();
+            assert!(whitelist_at < input_at, "{argv:?}");
         }
     }
 
