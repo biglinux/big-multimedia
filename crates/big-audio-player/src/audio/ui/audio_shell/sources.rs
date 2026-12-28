@@ -731,7 +731,7 @@ fn feed_error_text(error: FeedError) -> String {
         }
         FeedError::TooLarge => i18n("The podcast is larger than {} MB.").replace(
             "{}",
-            &(crate::library::podcast::MAX_FEED_BYTES / (1024 * 1024)).to_string(),
+            &(crate::library::podcast::MAX_FEED_BYTES / 1_000_000).to_string(),
         ),
         FeedError::Unreadable => i18n("This podcast is in a format the player cannot read."),
     }

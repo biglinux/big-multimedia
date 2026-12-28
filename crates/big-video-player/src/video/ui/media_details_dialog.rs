@@ -9,7 +9,6 @@ use std::sync::Arc;
 
 use adw::prelude::*;
 use big_media_components::audio::labels::bitrate_kbps_label_from_bps;
-use big_media_components::bytes::decimal_detailed;
 use big_media_components::time::duration_hms;
 use big_relm4_components::layout::{
     dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
@@ -17,6 +16,7 @@ use big_relm4_components::layout::{
 use big_relm4_components::list::copyable_detail_row::{
     BigCopyableDetailRow, BigCopyableDetailRowSpec, BigDetailLines, copy_all_button,
 };
+use big_relm4_components::text::file_size;
 
 use crate::i18n::{gettext_noop, i18n};
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata, VideoParams};
@@ -100,7 +100,7 @@ fn build_general_group(
                 {
                     group.add(&media_detail_row(
                         &i18n("File Size"),
-                        &decimal_detailed(size),
+                        &file_size(size),
                         &lines,
                     ));
                 }

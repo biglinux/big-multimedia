@@ -11,9 +11,9 @@ use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::copyable_detail_row::{
     BigCopyableDetailRow, BigCopyableDetailRowSpec, BigDetailLines, copy_all_button,
 };
+use big_relm4_components::text::file_size;
 use relm4::gtk::{self, glib};
 
-use crate::bytes::decimal_compact;
 use crate::time::duration_hms;
 
 type OpenContainingFolderCallback = Rc<dyn Fn(PathBuf)>;
@@ -178,7 +178,7 @@ impl BigMediaFileMetadataDialog {
         if let Some(size) = size {
             basic_group.add(&copyable_metadata_row(
                 &self.labels.file_size,
-                &decimal_compact(size),
+                &file_size(size),
                 &self.labels,
                 &self.copyable_metadata_lines,
             ));

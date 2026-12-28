@@ -83,7 +83,7 @@ pub(super) fn read_only_metadata_rows(track: &Track) -> Vec<ReadOnlyMetadataRow>
             label: gettext_noop("File Size"),
             value: track.file_size.map_or_else(
                 || "-".into(),
-                |size| big_media_components::bytes::decimal_compact(size.max(0) as u64),
+                |size| big_relm4_components::text::file_size(size.max(0) as u64),
             ),
             is_file_path: false,
         },

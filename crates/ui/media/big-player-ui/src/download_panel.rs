@@ -15,7 +15,7 @@ use std::sync::atomic::Ordering;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
-use big_media_components::bytes;
+use big_relm4_components::text::file_size;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::download::transfer::{ExistingDestination, download_file};
@@ -368,14 +368,14 @@ impl DownloadQueuePanel {
                 task.progress_bar.set_fraction(frac.min(1.0));
                 task.status_label.set_label(&format!(
                     "{} / {}  ({}%)",
-                    bytes::binary_transfer(downloaded),
-                    bytes::binary_transfer(total),
+                    file_size(downloaded),
+                    file_size(total),
                     (frac * 100.0) as u32,
                 ));
             } else {
                 task.progress_bar.pulse();
                 task.status_label.set_label(&if downloaded > 0 {
-                    format!("{}…", bytes::binary_transfer(downloaded))
+                    format!("{}…", file_size(downloaded))
                 } else {
                     i18n("Starting…")
                 });

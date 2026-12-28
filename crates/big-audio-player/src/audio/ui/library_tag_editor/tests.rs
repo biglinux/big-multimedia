@@ -83,7 +83,7 @@ fn read_only_rows_keep_values() {
             ("Sample Rate", "48000 Hz", false),
             ("Channels", "2", false),
             ("Format", "FLAC", false),
-            ("File Size", "2 KB", false),
+            ("File Size", "1.5 kB", false),
             ("File", "/music/song.flac", true),
         ]
     );

@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 /// Shows with thousands of episodes publish feeds past 20 MB.
-pub const MAX_FEED_BYTES: u64 = 64 * 1024 * 1024;
+pub const MAX_FEED_BYTES: u64 = 64_000_000;
 const FEED_TIMEOUT: Duration = Duration::from_secs(120);
 const RETRY_DELAY: Duration = Duration::from_millis(500);
 const CURL_TIMED_OUT: i32 = 28;

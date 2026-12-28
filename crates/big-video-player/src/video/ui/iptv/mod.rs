@@ -769,7 +769,7 @@ pub(crate) fn fetch_error_text(error: &FetchError) -> String {
         }
         FetchError::TooLarge => i18n("The channel list is larger than {} MB.").replace(
             "{}",
-            &(crate::media::iptv::MAX_PLAYLIST_BYTES / (1024 * 1024)).to_string(),
+            &(crate::media::iptv::MAX_PLAYLIST_BYTES / 1_000_000).to_string(),
         ),
         FetchError::Empty => i18n("The provider sent no channels."),
         FetchError::LoginRejected => i18n("The provider rejected the user name or password."),

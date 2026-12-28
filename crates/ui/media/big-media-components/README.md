@@ -6,7 +6,7 @@ Media UI components and helpers shared by `big-audio-player` and
 ## Modules
 
 - `audio`: audio metadata labels and equalizer settings parsing.
-- `bytes`, `time`, `track_labels`, `playlist_order`: pure formatting and
+- `time`, `track_labels`, `playlist_order`: pure formatting and
   ordering helpers.
 - `ffmpeg`: codec label maps.
 - `media`: file metadata dialog, media file types, thumbnails.

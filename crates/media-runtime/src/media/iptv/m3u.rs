@@ -130,7 +130,7 @@ pub fn parse_m3u_content(content: &str) -> PlaylistEntries<IptvChannel> {
 
 /// Largest playlist file read from disk. IPTV provider lists run to tens of
 /// megabytes; anything bigger is refused instead of loaded into memory.
-pub const MAX_PLAYLIST_BYTES: u64 = 64 * 1024 * 1024;
+pub const MAX_PLAYLIST_BYTES: u64 = 64_000_000;
 
 /// Playlist text from its bytes: UTF-8, or else Latin-1, the encoding of
 /// older `.m3u` lists, where every byte is a character.

@@ -11,7 +11,7 @@
 //!
 //! # Module groups
 //!
-//! - Pure formatting and parsing: [`bytes`], [`time`], [`track_labels`],
+//! - Pure formatting and parsing: [`time`], [`track_labels`],
 //!   [`playlist_order`], [`mpv_color`].
 //! - File and metadata helpers: [`media`], [`ffmpeg`].
 //! - GTK widgets and dialogs: [`audio`], [`playback`], [`surface`],
@@ -27,19 +27,17 @@
 //!
 //! # Examples
 //!
-//! Format a duration and a byte count for a queue row:
+//! Format a duration for a queue row:
 //!
 //! ```
-//! use big_media_components::{bytes::decimal_compact, time::duration_hms};
+//! use big_media_components::time::duration_hms;
 //!
-//! assert_eq!(decimal_compact(1_073_741_824), "1.0 GB");
 //! assert_eq!(duration_hms(3661.0), "1:01:01");
 //! ```
 
 /// Audio labels and equalizer settings parsing.
 pub mod audio;
 /// Human-readable byte-size formatting.
-pub mod bytes;
 /// FFmpeg codec label helpers.
 pub mod ffmpeg;
 /// Initials-based avatar widgets and color helpers.
