@@ -4,6 +4,7 @@ pub mod action_popover;
 pub mod column_persist;
 pub mod dialog_footer;
 pub mod media_window;
+pub mod menu;
 pub mod name_prompt;
 pub mod secondary_window;
 pub mod sidebar_dialog;

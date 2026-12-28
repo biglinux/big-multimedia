@@ -3,9 +3,12 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_converter_ui::{WorkBand, add_button, show_shortcuts, take_drops};
+use big_converter_ui::{
+    WorkBand, action, action_on_id, add_button, show_shortcuts, switch_action, take_drops,
+};
 use big_media_data::i18n::i18n;
 use big_media_runtime::app::about_dialog;
+use big_media_widgets::layout::menu::append_items;
 use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::input::switch::named_switch;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
@@ -62,37 +65,10 @@ pub struct Foot {
 
 /// The actions of the window, for its buttons, menus and keys.
 pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &relm4::Sender<Input>) {
-    let simple = |name: &str, act: fn() -> Input| {
-        let input = input.clone();
-        gio::ActionEntry::builder(name)
-            .activate(move |_: &adw::ApplicationWindow, _, _| {
-                let _ = input.send(act());
-            })
-            .build()
-    };
-    let on_entry = |name: &str, act: EntryAct| {
-        let input = input.clone();
-        gio::ActionEntry::builder(name)
-            .parameter_type(Some(glib::VariantTy::UINT64))
-            .activate(move |_: &adw::ApplicationWindow, _, id| {
-                if let Some(id) = id.and_then(glib::Variant::get) {
-                    let _ = input.send(Input::Entry(act, id));
-                }
-            })
-            .build()
-    };
-    let switch = |name: &str, is_on: bool, act: fn(bool) -> Input| {
-        let input = input.clone();
-        gio::ActionEntry::builder(name)
-            .state(is_on.to_variant())
-            .change_state(move |_: &adw::ApplicationWindow, action, state| {
-                if let Some(state) = state {
-                    action.set_state(state);
-                    let _ = input.send(act(state.get().unwrap_or(false)));
-                }
-            })
-            .build()
-    };
+    let simple = |name: &str, act: fn() -> Input| action(input, name, act);
+    let on_entry =
+        |name: &str, act: EntryAct| action_on_id(input, name, move |id| Input::Entry(act, id));
+    let switch = |name: &str, is_on, act| switch_action(input, name, is_on, act);
     let save_to = gio::ActionEntry::builder(SAVE_TO)
         .parameter_type(Some(glib::VariantTy::STRING))
         .state("".to_variant())
@@ -365,13 +341,7 @@ fn main_menu() -> gio::Menu {
             ],
         ),
     ] {
-        big_gtk_kit::menu::append_shared_section(&menu, None, key, || {
-            let section = gio::Menu::new();
-            for (label, action) in items {
-                section.append(Some(&label), Some(action));
-            }
-            section
-        });
+        append_items(&menu, key, &items);
     }
     menu
 }
