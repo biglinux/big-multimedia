@@ -535,7 +535,10 @@ impl Component for Editor {
                 self.save_or_finish(message);
             }
             Input::ChooseClip(id, share) => self.choose_clip(id, share),
-            Input::LeaveParts => self.show_parts(false),
+            Input::LeaveParts => {
+                self.end_begun_part();
+                self.show_parts(false);
+            }
             Input::Tick => self.tick(),
             Input::Song(event) => self.song_told(event),
             message @ (Input::Music
@@ -2239,9 +2242,16 @@ mod tests {
         let mpv = window.model().mpv().expect("mpv");
         wait("tool", || window.model().side.open().is_some());
         mpv.set_contrast(20);
+        window.emit(Input::Cut(CutAction::Seek(0.5)));
+        wait("its place", || (mpv.get_position() - 0.5).abs() < 0.1);
+        window.emit(Input::Cut(CutAction::Mark));
+        window.emit(Input::Cut(CutAction::Seek(1.5)));
         WidgetExt::activate_action(window.widget(), "win.save", None).expect("the action");
         wait("saving", || SAVED.take());
         assert_eq!(taken.borrow().edits.look.contrast, 20);
+        let cuts = taken.borrow().edits.cuts.clone();
+        assert_eq!(cuts.len(), 1, "the part without its end");
+        assert!((cuts[0].stop - 1.5).abs() < 0.01, "{cuts:?}");
 
         window.emit(Input::News(News {
             name: Some("Natal".to_owned()),

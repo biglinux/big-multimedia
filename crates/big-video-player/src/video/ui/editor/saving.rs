@@ -52,6 +52,9 @@ impl Finish {
 
 impl Editor {
     pub(super) fn save_or_finish(&mut self, message: Input) {
+        if self.news.saving == Saving::No && matches!(message, Input::Finish | Input::Save) {
+            self.end_begun_part();
+        }
         match message {
             Input::News(news) => {
                 self.news = news;
@@ -77,6 +80,17 @@ impl Editor {
                 }
             }
             _ => {}
+        }
+    }
+
+    /// What is saved is what the tray shows, a part without its end included.
+    pub(super) fn end_begun_part(&mut self) {
+        let mpv = self.mpv();
+        if let Some(position) = self.marking.end_begun(mpv.as_deref()) {
+            if self.marking.is_open() {
+                self.marking.show(position);
+            }
+            self.show_steps();
         }
     }
 

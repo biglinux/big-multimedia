@@ -62,6 +62,7 @@ impl VideoShell {
             _ if !self.cut.active.get() => {}
             CutAction::Toggle | CutAction::Leave => self.leave_cut(),
             CutAction::OpenEditor => {
+                self.end_begun_part();
                 self.edit_playing();
                 self.leave_cut();
             }
@@ -207,6 +208,7 @@ impl VideoShell {
             return;
         };
         if !self.cut.is_writing() {
+            self.end_begun_part();
             let Some(request) = self.cut_save_request() else {
                 return;
             };
@@ -227,6 +229,14 @@ impl VideoShell {
             None => dialog.look_into(),
         }
         self.cut.dialog = Some(dialog);
+    }
+
+    /// What is saved is what the tray shows, a part without its end included.
+    fn end_begun_part(&mut self) {
+        let mpv = self.mpv.borrow().clone();
+        if let Some(at) = self.cut.marking.end_begun(mpv.as_deref()) {
+            self.cut.show(at);
+        }
     }
 
     fn cut_save_request(&self) -> Option<SaveRequest> {

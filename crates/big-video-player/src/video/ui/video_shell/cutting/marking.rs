@@ -104,6 +104,18 @@ impl Marking {
         self.tray.show(&self.marks, self.doing, position);
     }
 
+    /// End a part that was only begun where the playhead is, as the tray shows
+    /// it; too short a one is given up. Returns the playhead if there was one.
+    pub(in crate::video::ui) fn end_begun(&mut self, mpv: Option<&MpvBackend>) -> Option<f64> {
+        self.marks.parts().pending()?;
+        let position = self.heading_to(mpv.map_or(0.0, MpvBackend::get_position));
+        self.marks.finish(position);
+        if self.marks.parts().pending().is_some() {
+            self.marks.give_up();
+        }
+        Some(position)
+    }
+
     /// Change the marks or what is being done with them. Returns where the
     /// playhead is, or is on its way to; nothing when Escape finds no step to
     /// go back from.
