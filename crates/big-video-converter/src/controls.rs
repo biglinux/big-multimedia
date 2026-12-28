@@ -17,23 +17,26 @@ use crate::choices::Choices;
 
 const ILLUSTRATIONS: &str = "/br/com/biglinux/VideoConverter/illustrations";
 
-/// Something to do to the choices.
+/// Something to do to `T`.
 #[derive(Clone)]
-pub struct Change(Rc<dyn Fn(&mut Choices)>);
+pub struct ChangeTo<T>(Rc<dyn Fn(&mut T)>);
 
-impl Change {
-    pub fn new(change: impl Fn(&mut Choices) + 'static) -> Self {
+/// Something to do to the choices.
+pub type Change = ChangeTo<Choices>;
+
+impl<T> ChangeTo<T> {
+    pub fn new(change: impl Fn(&mut T) + 'static) -> Self {
         Self(Rc::new(change))
     }
 
-    pub fn apply(&self, choices: &mut Choices) {
-        (self.0)(choices);
+    pub fn apply(&self, changed: &mut T) {
+        (self.0)(changed);
     }
 }
 
-impl fmt::Debug for Change {
+impl<T> fmt::Debug for ChangeTo<T> {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.debug_struct("Change").finish_non_exhaustive()
+        formatter.debug_struct("ChangeTo").finish_non_exhaustive()
     }
 }
 
@@ -352,7 +355,6 @@ pub fn explained(
     text: &str,
     control: &impl IsA<gtk::Widget>,
 ) -> gtk::Box {
-    let picture = format!("{picture}.svg");
     let spec = BigDidacticCardSpec::new(ILLUSTRATIONS, picture, title, text);
     didactic_card(spec, control)
 }
@@ -364,7 +366,6 @@ pub fn explained_wide(
     text: &str,
     control: &impl IsA<gtk::Widget>,
 ) -> gtk::Box {
-    let picture = format!("{picture}.svg");
     let spec = BigDidacticCardSpec::new(ILLUSTRATIONS, picture, title, text);
     didactic_card(spec.full_width(), control)
 }
