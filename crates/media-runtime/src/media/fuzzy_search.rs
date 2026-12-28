@@ -88,6 +88,6 @@ mod tests {
     fn fuzzy_match_prefix_scores_better() {
         let prefix_score = fuzzy_match("he", "hello").unwrap();
         let middle_score = fuzzy_match("ll", "hello").unwrap();
-        assert!(prefix_score <= middle_score);
+        assert!(prefix_score < middle_score);
     }
 }
