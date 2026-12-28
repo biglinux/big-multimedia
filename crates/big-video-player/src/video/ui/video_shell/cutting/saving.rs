@@ -122,14 +122,23 @@ impl Change {
     }
 }
 
-/// The changes among `shown` and the GPU `effects` that a new file takes.
+/// The degrees the picture is turned by among the changes `shown`.
+pub(super) fn turned(shown: &[Adjustment]) -> Option<i64> {
+    shown.iter().find_map(|change| match change {
+        Adjustment::Rotation(degrees) => Some(*degrees),
+        _ => None,
+    })
+}
+
+/// The other changes among `shown` and the GPU `effects` that a new file takes.
 pub(super) fn takeable(
     shown: Vec<Adjustment>,
     (smooth_gradients, sharpness): ShaderEffects,
 ) -> Vec<Change> {
     shown
         .into_iter()
-        .filter(|adjustment| changed_part(adjustment).is_some())
+        .filter(|change| !matches!(change, Adjustment::Rotation(_)))
+        .filter(|change| changed_part(change).is_some())
         .map(Change::Shown)
         .chain(smooth_gradients.map(Change::SmoothGradients))
         .chain(sharpness.map(Change::Sharpness))
@@ -331,11 +340,12 @@ mod tests {
             Adjustment::Speed(1.5),
             Adjustment::AudioDelay(0.25),
         ];
+        assert_eq!(turned(&shown), Some(90));
         let sharpness = PictureEffect::Sharpness(50.0);
         let mut changes = takeable(shown, (None, Some(sharpness)));
         let parts: Vec<String> = changes.iter().map(Change::part).collect();
-        assert_eq!(parts, ["Picture", "Picture", "Sound", "Picture"]);
-        changes.remove(0);
+        assert_eq!(parts, ["Picture", "Sound", "Picture"]);
+        changes[0] = Change::Shown(Adjustment::Rotation(90));
         let edits = edits_for(changes, (1920, 1080, 0));
         assert_eq!((edits.turn, edits.sound_delay), (Turn::Right, 0.25));
         assert_eq!(edits.look.effects, [sharpness]);

@@ -24,10 +24,10 @@ use super::overlay;
 use super::parts::{Copied, Piece, Run, Shot, Shown, chapters};
 use super::picture::{Attempt, Drawing, new_size};
 use super::sound::Changed;
-use super::source::{Cover, PictureTrack, SubtitleTrack, VideoSource};
+use super::source::{Cover, PictureTrack, SubtitleTrack, VideoSource, turn_options};
 use super::streams::Streams;
 use super::subtitles::{as_text, cut_subtitle, subtitle_ends};
-use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat};
+use super::{Picture, PictureCodec, PictureEncoding, VideoEntry, VideoFormat};
 use crate::batch::side_by_side;
 use crate::error::{Error, Result};
 use crate::filters::Chain;
@@ -720,30 +720,9 @@ impl Making<'_> {
     /// The options that mark the stream `index` of an input, a copied picture, as
     /// turned, where that is otherwise than the source's.
     fn written_turn(&self, index: u32) -> Vec<String> {
-        // Counterclockwise, as FFmpeg has it.
-        let more = match self.entry.clip.turn {
-            Turn::None => return Vec::new(),
-            Turn::Right => -90,
-            Turn::Half => 180,
-            Turn::Left => 90,
-        };
         let picture = &self.source().picture;
-        let told = picture.rotation + more;
-        // FFmpeg mirrors a picture after it turned it. When it reads the marks of
-        // one, it tells the turn as if the mirroring were from top to bottom.
-        let turn = if picture.is_mirrored {
-            180 - told
-        } else {
-            told
-        };
-        let mut options = vec![
-            format!("-display_rotation:{index}"),
-            turn.rem_euclid(360).to_string(),
-        ];
-        if picture.is_mirrored {
-            options.push(format!("-display_hflip:{index}"));
-        }
-        options
+        let marked = (picture.rotation, picture.is_mirrored);
+        turn_options(marked, self.entry.clip.turn, index)
     }
 
     /// Watch how the picture moves, where it has to be steady, for the run that

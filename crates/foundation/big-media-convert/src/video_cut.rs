@@ -30,6 +30,7 @@ use crate::news::Step;
 use crate::output::publish;
 use crate::process::{Cancel, Tell};
 use crate::sequence::Sequence;
+use crate::video::{Turn, marked_turn};
 
 /// Where the parts of a video begin and end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -74,6 +75,7 @@ pub struct VideoCut {
     source: Source,
     stretches: Vec<Stretch>,
     left_out: BTreeSet<LeftOut>,
+    turn: Turn,
 }
 
 /// Which tracks of a source its pieces hold.
@@ -211,6 +213,8 @@ struct Source {
     picture: Track,
     codec: Codec,
     pixels: String,
+    /// As [`marked_turn`] has it.
+    marked: (i32, bool),
     /// Frames the decoder holds back, by the container.
     reordered: i64,
     sounds: Vec<Track>,
@@ -406,6 +410,7 @@ fn plan(
         source,
         stretches,
         left_out,
+        turn: Turn::None,
     }))
 }
 
@@ -553,6 +558,7 @@ impl Source {
             picture,
             codec,
             pixels: text(stream, "pix_fmt").to_owned(),
+            marked: marked_turn(stream).unwrap_or_default(),
             reordered: number(stream, "has_b_frames").unwrap_or(0),
             sounds,
             origin: seconds(format, "start_time").unwrap_or(0.0),
@@ -632,6 +638,13 @@ impl VideoCut {
     #[must_use]
     pub fn extension(&self) -> &'static str {
         self.source.extension
+    }
+
+    /// The same cut with its picture turned once more than the source's. That is
+    /// a mark in the file: no picture is made again for it.
+    #[must_use]
+    pub fn turned(self, turn: Turn) -> Self {
+        Self { turn, ..self }
     }
 
     /// The part at `place` alone.

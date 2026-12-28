@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use big_media_data::i18n::i18n;
 use serde_json::Value;
 
-use super::{Brightness, FrameRate};
+use super::{Brightness, FrameRate, Turn};
 use crate::error::{Error, Result};
 use crate::media::{
     AudioTrack, Identity, Media, ffprobe, is_marked, number, report, seconds, text,
@@ -146,6 +146,38 @@ fn mirrors(matrix: &str) -> bool {
     matches!((rows.next(), rows.next()), (Some((a, b)), Some((c, d))) if a * d < b * c)
 }
 
+/// How players turn the picture ffprobe describes as `object`: the degrees
+/// counterclockwise, as FFmpeg tells them, and whether it is mirrored.
+pub(crate) fn marked_turn(object: &Value) -> Option<(i32, bool)> {
+    let rotation: f64 = side_data(object).find_map(|data| number(data, "rotation"))?;
+    let is_mirrored = side_data(object).any(|data| mirrors(text(data, "displaymatrix")));
+    Some((rotation.round() as i32, is_mirrored))
+}
+
+/// The options that mark the stream `index` of an input, a copied picture that
+/// is `marked` as [`marked_turn`] has it, as turned once more.
+pub(crate) fn turn_options(marked: (i32, bool), turn: Turn, index: u32) -> Vec<String> {
+    let (rotation, is_mirrored) = marked;
+    let told = rotation
+        + match turn {
+            Turn::None => return Vec::new(),
+            Turn::Right => -90,
+            Turn::Half => 180,
+            Turn::Left => 90,
+        };
+    // FFmpeg mirrors a picture after it turned it. When it reads the marks of
+    // one, it tells the turn as if the mirroring were from top to bottom.
+    let written = if is_mirrored { 180 - told } else { told };
+    let mut options = vec![
+        format!("-display_rotation:{index}"),
+        written.rem_euclid(360).to_string(),
+    ];
+    if is_mirrored {
+        options.push(format!("-display_hflip:{index}"));
+    }
+    options
+}
+
 fn side_data(object: &Value) -> impl Iterator<Item = &Value> {
     let list = object.get("side_data_list").and_then(Value::as_array);
     list.into_iter().flatten()
@@ -259,8 +291,7 @@ impl PictureTrack {
             stream,
             (number(stream, "width")?, number(stream, "height")?),
         );
-        let rotation: Option<f64> = side_data(stream).find_map(|data| number(data, "rotation"));
-        let rotation = rotation.unwrap_or(0.0).round() as i32;
+        let (rotation, is_mirrored) = marked_turn(stream).unwrap_or_default();
         let pixel_width = pixel_width(text(stream, "sample_aspect_ratio")).unwrap_or(1.0);
         let dolby_vision = side_data(stream).find(|data| data.get("dv_profile").is_some());
         let other_picture: Option<u32> =
@@ -274,7 +305,7 @@ impl PictureTrack {
             stored: (stored.0 > 0 && stored.1 > 0).then_some(stored)?,
             tiles: None,
             rotation,
-            is_mirrored: side_data(stream).any(|data| mirrors(text(data, "displaymatrix"))),
+            is_mirrored,
             pixels: text(stream, "pix_fmt").to_owned(),
             level: number(stream, "level"),
             transfer: text(stream, "color_transfer").to_owned(),
@@ -532,11 +563,9 @@ impl VideoSource {
         if let Some((index, size)) = whole.filter(|(_, size)| size.0 > 0 && size.1 > 0) {
             (picture.tiles, picture.stored) = (Some(index), size);
         }
-        let told = || side_data(group.unwrap_or(&frame));
-        let turn: Option<f64> = told().find_map(|data| number(data, "rotation"));
+        let turn = marked_turn(group.unwrap_or(&frame));
         if let Some(turn) = turn.filter(|_| picture.rotation == 0) {
-            picture.rotation = turn.round() as i32;
-            picture.is_mirrored = told().any(|data| mirrors(text(data, "displaymatrix")));
+            (picture.rotation, picture.is_mirrored) = turn;
         }
         Ok(())
     }

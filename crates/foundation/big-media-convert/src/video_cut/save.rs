@@ -23,6 +23,7 @@ use crate::news::Step;
 use crate::process::{Cancel, Tell, level, run, run_in_background};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 use crate::sequence::{Sequence, open_own};
+use crate::video::turn_options;
 
 /// How much longer a second takes to encode than to copy, for the progress.
 pub(super) const ENCODING_WEIGHT: f64 = 20.0;
@@ -284,6 +285,7 @@ impl Saving<'_> {
             picture, sounds, ..
         } = self.lists()?;
         let mut command = ffmpeg()?;
+        command.args(turn_options(cut.source.marked, cut.turn, 0));
         open_own(&mut command, &picture);
         let mut streams = vec![cut.source.picture.index];
         for sound in &sounds {

@@ -45,6 +45,7 @@ pub use overlay::{Overlay, OverlayKind};
 pub use preset::{About, Preset, PresetAudio, PresetVideo, preset_text, renamed_preset};
 pub use queue::{ConvertedVideo, EncodedBy, Removal, convert_videos, remove_sources};
 pub use source::{SubtitleTrack, VideoSource};
+pub(crate) use source::{marked_turn, turn_options};
 
 use crate::error::Result;
 use crate::filters::{Chain, invalid};

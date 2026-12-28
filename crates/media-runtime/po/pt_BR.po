@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 17:50-0300\n"
+"POT-Creation-Date: 2026-12-28 18:07-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -8836,6 +8836,10 @@ msgid "The video cannot be cut"
 msgstr "Não foi possível cortar o vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+msgid "The picture stays turned as you see it."
+msgstr "A imagem fica girada, como você a vê."
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Not in the new file: {names}."
 msgstr "Não vai para o arquivo novo: {names}."
@@ -12512,9 +12516,6 @@ msgstr ""
 
 #~ msgid "This picture cannot be cut without encoding it again"
 #~ msgstr "Esta imagem não pode ser cortada sem recodificar"
-
-#~ msgid "The picture was encoded again: it cannot be cut as it is."
-#~ msgstr "A imagem foi recodificada: não dá para cortá-la como está."
 
 #~ msgid "Clips can only be joined in a new picture. Choose a picture format."
 #~ msgstr ""

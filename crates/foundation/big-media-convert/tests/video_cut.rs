@@ -8,7 +8,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use big_media_convert::{Cancel, Cut, Ends, Error, LeftOut, Obstacle, VideoCut, plan_video_cut};
+use big_media_convert::{
+    Cancel, Cut, Ends, Error, LeftOut, Obstacle, Turn, VideoCut, plan_video_cut,
+};
 
 mod tools;
 
@@ -327,6 +329,31 @@ fn a_turned_video_stays_turned_and_keeps_its_tags() {
     assert_eq!(report["streams"][0]["side_data_list"][0]["rotation"], 90);
     assert_eq!(report["format"]["tags"]["title"], "Beach");
     assert_eq!(report["streams"][1]["tags"]["language"], "por");
+}
+
+#[test]
+fn a_cut_video_is_turned_by_a_mark() {
+    let folder = tempfile::tempdir().unwrap();
+    for name in ["flat.mp4", "flat.mkv"] {
+        let source = video(folder.path(), name, 4, &H264);
+        let kept = [cut(1.0, 3.0)];
+        let flat = plan(&source, &kept, Ends::Exact).unwrap();
+        let own = frames(&save(&flat, "flat-made", &source));
+        // Clockwise here, counterclockwise as FFmpeg tells it.
+        for (turn, told) in [(Turn::Right, -90), (Turn::Left, 90), (Turn::Half, -180)] {
+            let made = save(&flat.clone().turned(turn), "made", &source);
+            let report = probe(&made, &["-show_streams"]);
+            let marked = &report["streams"][0]["side_data_list"][0]["rotation"];
+            assert_eq!(marked, told, "{name} {turn:?}");
+            assert!(frames(&made) == own, "no frame of {name} is made again");
+        }
+        let turned = save(&flat.turned(Turn::Right), "turned", &source);
+        let back = plan(&turned, &[cut(0.0, 1.0)], Ends::Exact).unwrap();
+        let made = save(&back.turned(Turn::Left), "back", &turned);
+        let report = probe(&made, &["-show_streams"]);
+        let marked = &report["streams"][0]["side_data_list"][0]["rotation"];
+        assert_eq!(marked.as_i64().unwrap_or(0), 0, "{name}");
+    }
 }
 
 /// Interlaced or not, since no frame is encoded; the sound to the sample.

@@ -16,7 +16,7 @@ use super::super::VideoShell;
 use super::super::adjustments::{self, Adjustment};
 use super::super::osd::controls_bar_height;
 use super::save_dialog::{SaveDialog, SaveRequest};
-use super::saving::{Change, Saving, edits_for, left_out, takeable};
+use super::saving::{Change, Saving, edits_for, left_out, takeable, turned};
 use super::tray::outcome_words;
 use super::{CutAction, ProgressSteps};
 use crate::i18n::i18n;
@@ -258,6 +258,7 @@ impl VideoShell {
             seconds: outcome.seconds(),
             words: outcome_words(marks.mode(), marks.parts().list().len()),
             player_only: left_out(&shown, self.player_only_sound()),
+            turn: turned(&shown),
             changes: takeable(shown, effects),
         })
     }

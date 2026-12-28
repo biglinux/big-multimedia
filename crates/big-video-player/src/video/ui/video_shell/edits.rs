@@ -268,13 +268,18 @@ impl Drawn {
         };
         // Upside down is half a turn, mirrored.
         let half = if is_upside_down { 180 } else { 0 };
-        let turn = match (self.turn + half).rem_euclid(360) {
-            90 => Turn::Right,
-            180 => Turn::Half,
-            270 => Turn::Left,
-            _ => Turn::None,
-        };
+        let turn = turn_by(self.turn + half);
         (crop, turn, is_mirrored != is_upside_down)
+    }
+}
+
+/// A turn by `degrees` clockwise, which are quarters of one.
+pub(in crate::video::ui) fn turn_by(degrees: i64) -> Turn {
+    match degrees.rem_euclid(360) {
+        90 => Turn::Right,
+        180 => Turn::Half,
+        270 => Turn::Left,
+        _ => Turn::None,
     }
 }
 

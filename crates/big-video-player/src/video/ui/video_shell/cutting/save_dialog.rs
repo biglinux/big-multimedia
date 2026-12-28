@@ -11,13 +11,15 @@ use adw::prelude::*;
 use big_gtk_kit::dialog::Dialog;
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_media_app::files;
-use big_media_convert::{Cancel, Cut, Ends, Obstacle, VideoCut, plan_video_cut};
+use big_media_convert::{Cancel, Cut, Ends, Obstacle, Turn, VideoCut, plan_video_cut};
 use big_media_widgets::input::entry_refusal::show_refusal;
 use big_media_widgets::theme::set_class;
 use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::task::spawn_blocking_result;
 
+use super::super::adjustments::Adjustment;
+use super::super::edits::turn_by;
 use super::CutAction;
 use super::parts::PartsMode;
 use super::saving::{
@@ -44,7 +46,10 @@ pub(super) struct SaveRequest {
     /// How many seconds it will have, and of what.
     pub(super) seconds: f64,
     pub(super) words: String,
-    /// The player's changes a new file can have.
+    /// The degrees the picture is turned by in the player. Every new file has
+    /// them: turning is how a video recorded on its side is set right.
+    pub(super) turn: Option<i64>,
+    /// The player's other changes a new file can have.
     pub(super) changes: Vec<Change>,
     /// The names of those it cannot.
     pub(super) player_only: Vec<String>,
@@ -450,7 +455,7 @@ impl Form {
         let by_converter = self.takes_changes() || matches!(looked, Looked::CannotCopy(_));
         self.show_words(looked);
         let seconds = match looked {
-            Looked::CanCopy(cut) if !by_converter => {
+            Looked::CanCopy(cut) if self.at_key_frames() => {
                 cut.parts().iter().map(|part| part.stop - part.start).sum()
             }
             _ => self.request.seconds,
@@ -499,6 +504,11 @@ impl Form {
                 true,
             ),
             Looked::Failed(message) => ((i18n("The video cannot be cut"), message.clone()), true),
+        };
+        let line = if self.request.turn.is_some() && !matches!(looked, Looked::Failed(_)) {
+            format!("{line} {}", i18n("The picture stays turned as you see it."))
+        } else {
+            line
         };
         self.says.show(&title, &line, is_warning);
     }
@@ -555,22 +565,23 @@ impl Form {
             Some(Looked::CanCopy(cut)) if !self.takes_changes() => {
                 let (text, folder) = (self.name.text(), self.folder.borrow());
                 if let (Ok(name), Some(folder)) = (file_name(&text), &*folder) {
+                    let turn = self.request.turn.map_or(Turn::None, turn_by);
                     (self.act)(CutAction::Write {
-                        cut: cut.clone(),
+                        cut: Box::new(cut.as_ref().clone().turned(turn)),
                         wanted: folder.join(format!("{name}.{}", cut.extension())),
                     });
                 }
             }
             _ => {
                 let chosen = self.chosen.borrow();
-                let changes = self
-                    .request
-                    .changes
+                let SaveRequest { turn, changes, .. } = &self.request;
+                let changes = changes
                     .iter()
                     .zip(&*chosen)
                     .filter(|(_, is_chosen)| self.is_changed.get() && **is_chosen)
-                    .map(|(change, _)| change.clone())
-                    .collect();
+                    .map(|(change, _)| change);
+                let turn = turn.map(|degrees| Change::Shown(Adjustment::Rotation(degrees)));
+                let changes = turn.into_iter().chain(changes.cloned()).collect();
                 (self.act)(CutAction::HandOver { changes });
             }
         }
@@ -778,11 +789,10 @@ fn saved_page(words: &gtk::Label) -> (gtk::Box, gtk::Button, gtk::Button) {
 
 #[cfg(test)]
 mod tests {
-    use super::super::super::adjustments::Adjustment;
     use super::*;
 
     /// With the player's adjustments the parts go to the converter, only with
-    /// the changes left checked.
+    /// the changes left checked and always turned as shown.
     #[test]
     #[cfg(not(miri))]
     #[ignore = "requires an isolated GTK session"]
@@ -803,8 +813,9 @@ mod tests {
             mode: PartsMode::Keep,
             seconds: 0.0,
             words: String::new(),
+            turn: Some(90),
             changes: vec![
-                Change::Shown(Adjustment::Rotation(90)),
+                Change::Shown(Adjustment::SourceColors(1)),
                 Change::Shown(Adjustment::AudioDelay(0.25)),
             ],
             player_only: vec!["Volume".to_owned()],
@@ -837,6 +848,10 @@ mod tests {
             panic!("{acted:?}");
         };
         let labels: Vec<String> = changes.iter().map(Change::label).collect();
-        assert_eq!(labels, [Adjustment::AudioDelay(0.25).label()]);
+        let turned = Adjustment::Rotation(90);
+        assert_eq!(
+            labels,
+            [turned.label(), Adjustment::AudioDelay(0.25).label()]
+        );
     }
 }
