@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use big_converter_ui::originals_told;
 use big_media_convert::Error;
 use big_media_data::i18n::{i18n, ni18n};
 use big_relm4_components::text::file_size;
@@ -134,23 +135,7 @@ impl Done {
 
     /// What became of the originals, when they were to leave.
     fn originals_told(&self) -> Vec<String> {
-        let mut told = Vec::new();
-        if self.gone > 0 {
-            let gone = ni18n(
-                "{count} original was removed.",
-                "{count} originals were removed.",
-                self.gone as u64,
-            );
-            told.push(gone.replace("{count}", &self.gone.to_string()));
-        }
-        if self.kept > 0 {
-            let kept = ni18n(
-                "{count} original was kept.",
-                "{count} originals were kept.",
-                self.kept as u64,
-            );
-            told.push(kept.replace("{count}", &self.kept.to_string()));
-        }
+        let mut told = originals_told(self.gone, self.kept);
         if !self.failed.is_empty() && self.gone == 0 {
             told.push(i18n("The originals did not change."));
         }

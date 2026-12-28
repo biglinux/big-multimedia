@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 04:09-0300\n"
+"POT-Creation-Date: 2026-12-28 04:40-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3165,20 +3165,6 @@ msgstr ""
 #, rust-format
 msgid "{sizes}, in {place}."
 msgstr ""
-
-#: crates/big-video-converter/src/done.rs
-#, rust-format
-msgid "{count} original was removed."
-msgid_plural "{count} originals were removed."
-msgstr[0] ""
-msgstr[1] ""
-
-#: crates/big-video-converter/src/done.rs
-#, rust-format
-msgid "{count} original was kept."
-msgid_plural "{count} originals were kept."
-msgstr[0] ""
-msgstr[1] ""
 
 #: crates/big-video-converter/src/done.rs
 msgid "The originals did not change."
@@ -9199,12 +9185,6 @@ msgid "Part of the original may not have been read, so the original was kept."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
-#: crates/foundation/big-media-convert/src/originals.rs
-#: crates/foundation/big-media-convert/src/video/queue.rs
-msgid "The converted file could not be verified, so the original was kept."
-msgstr ""
-
-#: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "Joined into {name}"
 msgstr ""
@@ -9459,6 +9439,11 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original is a link and was kept; its target is not moved."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/originals.rs
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "The converted file could not be verified, so the original was kept."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/originals.rs
@@ -10456,6 +10441,20 @@ msgstr ""
 #: crates/ui/media/big-converter-ui/src/drops.rs
 msgid "Drop to Add"
 msgstr ""
+
+#: crates/ui/media/big-converter-ui/src/originals.rs
+#, rust-format
+msgid "{count} original was removed."
+msgid_plural "{count} originals were removed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/ui/media/big-converter-ui/src/originals.rs
+#, rust-format
+msgid "{count} original was kept."
+msgid_plural "{count} originals were kept."
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Pauses longer than"

@@ -1,7 +1,7 @@
 //! The window: the queue, the options and what happens between them.
 
 use std::cell::Cell;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -9,7 +9,8 @@ use adw::prelude::*;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_converter_ui::{
     Batch, Details, Inspection, KeepAwake, Log, Ordering, PauseAct, Refusals, Search, SearchNews,
-    SettingsFile, enable_action, least_window, notify_when_away, show_file_information, tell,
+    SettingsFile, enable_action, least_window, notify_when_away, originals_told,
+    show_file_information, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
@@ -861,15 +862,17 @@ impl Window {
         let mut output = None;
         let mut gone = Vec::new();
         let count = outcomes.len();
+        // Whether each was kept: several tracks of one video share it.
+        let mut originals = HashMap::new();
         for (entry, outcome) in self.converting.drain(..).zip(outcomes) {
             let mut is_gone = false;
             match &outcome {
                 Ok(made) => {
                     output = output.or_else(|| made.outputs.first().cloned());
-                    is_gone = made
-                        .original
-                        .as_ref()
-                        .is_some_and(|original| !original.is_kept);
+                    if let Some(original) = &made.original {
+                        is_gone = !original.is_kept;
+                        originals.insert(entry.state().path.clone(), original.is_kept);
+                    }
                 }
                 Err(_) => unfinished.push(entry.clone()),
             }
@@ -897,7 +900,9 @@ impl Window {
         self.show_choices();
         self.show_queue();
         let went_well = unfinished.is_empty();
-        self.show_outcome(count, unfinished, output);
+        let kept = originals.values().filter(|is_kept| **is_kept).count();
+        let originals = originals_told(originals.len() - kept, kept);
+        self.show_outcome(count, &originals, unfinished, output);
         if !self.root.is_visible() {
             if went_well {
                 self.close();
@@ -907,7 +912,13 @@ impl Window {
         }
     }
 
-    fn show_outcome(&mut self, count: usize, unfinished: Vec<QueueEntry>, output: Option<PathBuf>) {
+    fn show_outcome(
+        &mut self,
+        count: usize,
+        originals: &[String],
+        unfinished: Vec<QueueEntry>,
+        output: Option<PathBuf>,
+    ) {
         let failed = unfinished.len();
         let banner = &self.parts.banner;
         let title = if failed > 0 {
@@ -929,6 +940,11 @@ impl Window {
                 count as u64,
             )
             .replace("{count}", &count.to_string())
+        };
+        let title = if originals.is_empty() {
+            title
+        } else {
+            format!("{title} · {}", originals.join(" "))
         };
         banner.set_title(&title);
         banner.set_revealed(true);
@@ -1645,6 +1661,43 @@ mod tests {
         assert!(entry.state().log.text().starts_with("$ "));
         let title = window.model().parts.banner.title();
         assert_eq!(title, "1 file converted");
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn what_became_of_the_originals_is_told() {
+        let folder = tempfile::tempdir().expect("folder");
+        let [cut, whole] = ["cut.wav", "whole.wav"].map(|name| folder.path().join(name));
+        tone(&cut, 3);
+        tone(&whole, 1);
+        let window = open_window();
+        let part = Cut {
+            start: 1.0,
+            stop: 2.0,
+        };
+        open(&window, &[&cut], Some((vec![part], true)));
+        open(&window, &[&whole], None);
+        wait(&window, "both", |window| {
+            window.queue.len() == 2 && !window.queue.is_pending()
+        });
+        let removes = |removes: bool| {
+            window.emit(Input::SkipsTrash(removes));
+            window.emit(Input::RemovesOriginals(removes));
+            wait(&window, "the choice", |window| {
+                window.choices.removes_originals == removes
+            });
+        };
+        removes(true);
+        WidgetExt::activate_action(window.widget(), "win.convert", None).expect("convert");
+        wait(&window, "conversion", |window| {
+            window.batch.is_none() && window.parts.banner.is_revealed()
+        });
+        removes(false);
+        assert_eq!(names(folder.path()), ["cut.mp3", "cut.wav", "whole.mp3"]);
+        assert_eq!(
+            window.model().parts.banner.title(),
+            "2 files converted · 1 original was removed. 1 original was kept."
+        );
     }
 
     #[test]
