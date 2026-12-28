@@ -6,7 +6,7 @@
 //!   bound to mpv and settings.
 //! - `cast`: client of the BigNetScreen Chromecast/DLNA daemon and the "Play on
 //!   a TV" page and card.
-//! - `converter_handoff`: hands files (and marked cuts) to the converter GUIs.
+//! - `converter_handoff`: hands files (and marked cuts) to the audio converter.
 //! - `db_query`: off-thread library database queries.
 //! - `media`: playlists, metadata probing, IPTV lists and thumbnails.
 //! - `playback_shortcuts`: play/pause and seek shortcuts both players share.

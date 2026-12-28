@@ -3,7 +3,8 @@ Usage: [variable=value ...] big-video-converter input_file
 Settings are environment variables; unset ones take the default shown.
 
 Output
-  output_file=PATH          destination; a taken name gets "-1", "-2", ...
+  output_file=PATH          destination; a taken name gets "-1", "-2", ... and the
+                            name of the video itself gets " (converted)"
   output_folder=DIR         folder for the default name (ignored with output_file)
   output_format=EXT         container: mp4 (default), mkv, mov, webm
   options="FFMPEG OPTIONS"  extra FFmpeg options, e.g. options="-ss 60 -t 30"
@@ -12,8 +13,8 @@ Output
 
 Video
   video_encoder=NAME        h264 (default), h265, av1, vp9, prores
-  uhd_h265=1                encode an H.264 output larger than Full HD as H.265,
-                            which televisions play
+  uhd_h265=1                encode an H.264 output with a side over 1920 pixels as
+                            H.265, which televisions play
   video_quality=NAME        veryhigh, high, medium (default), low, verylow, superlow
   video_bitrate=BITS        average bitrate in bit/s instead of a quality
   keyframe_interval=SECONDS at most this long between keyframes
@@ -36,9 +37,10 @@ Hardware
   force_decoder=software    the same as gpu_partial=1
 
 Audio
-  audio_handling=MODE       copy (default), reencode, none; a change to the sound
-                            below encodes it again
-  audio_codec=NAME          aac (default), opus, ac3
+  audio_handling=MODE       copy (default), reencode, none; a cut, a delay or an
+                            effect below encodes a copied sound too
+  audio_codec=NAME          aac (default), opus, ac3; like the bitrate and the
+                            channels, only for a sound that is encoded
   audio_bitrate=RATE        e.g. 192k (default for each channel: 64k in AAC, 48k in Opus,
                             96k in AC-3, and 448k for all of 5.1 in AC-3)
   audio_channels=N          1 or 2 (default as in the video)

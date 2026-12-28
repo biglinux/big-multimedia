@@ -9,7 +9,7 @@ The GTK-free data services (SQLite library, settings store, radio/podcast
 clients) live in `crates/foundation/big-media-data` and are re-exported here as `config`, `db`, `error`, `i18n`, `library` and `settings`.
 
 Conversion is not part of this crate: `converter_handoff` opens the
-external converter GUIs with the file and the marked cuts.
+window of the audio converter with the file and the marked cuts.
 
 ## Features
 
@@ -38,5 +38,5 @@ subprocess rules.
 cargo test --locked -p big-media-runtime --all-features
 ```
 
-The `#[ignore]`d tests need a real mpv audio output or the BigNetScreen daemon;
-[ARCHITECTURE.md](ARCHITECTURE.md#tests) lists them.
+Each `#[ignore]`d test names the isolated environment it needs;
+[CONTRIBUTING.md](../../CONTRIBUTING.md) builds them.

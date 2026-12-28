@@ -10,6 +10,9 @@ Media UI components and helpers shared by `big-audio-player` and
   ordering helpers.
 - `ffmpeg`: codec label maps.
 - `media`: file metadata dialog, media file types, thumbnails.
+- `key_answer`, `seek_bar`: what a screen reader hears of a key and of the
+  place in the media.
+- `mpv_color`: mpv's color text.
 - `playback`: audio transport controls and the play queue model.
 - `player_chrome`, `surface`: player chrome and fullscreen/OSD surface API.
 - `preference_rows`, `initials_avatar`: shared widgets.

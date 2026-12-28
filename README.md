@@ -42,9 +42,11 @@ converter of its kind, and
 [`big-media-converter/PKGBUILD`](big-media-converter/PKGBUILD), the program
 without a window that converts for both. Build tools that
 understand one package per directory, such as `gitrepo`, list them and build
-the ones you choose. Inside a checkout, each recipe builds the working tree:
+the ones you choose. Inside a checkout, each recipe builds the working tree.
+Both players need `big-media-converter`, so it comes first:
 
 ```sh
+(cd big-media-converter && makepkg -si)
 cd big-video-player && makepkg -si
 ```
 
@@ -69,11 +71,12 @@ to run the widget tests without a window reaching your desktop.
 |---|---|
 | [`crates/big-video-player`](crates/big-video-player/README.md), [`crates/big-audio-player`](crates/big-audio-player/README.md) | The two players |
 | [`crates/big-video-converter`](crates/big-video-converter/README.md), [`crates/big-audio-converter`](crates/big-audio-converter/README.md) | The windows of the converters, which the player of the same kind opens |
+| [`crates/big-media-converter`](crates/big-media-converter) | The program without a window that converts for both, and the `big-video-converter` command |
 | [`crates/media-runtime`](crates/media-runtime/README.md) | `big-media-runtime`: mpv playback, casting, probing, settings and the shared translation catalog |
-| `crates/foundation` | GTK-free building blocks: OS contracts, the music library data, audio effects, render policy |
+| `crates/foundation` | GTK-free building blocks: the conversion engine, the music library data, audio effects, render policy |
 | `crates/app` | Application plumbing: actions, MPRIS, dialogs, shortcuts |
 | `crates/ui` | Relm4 and libadwaita components, media chrome and the panels both players show |
-| `big-video-player/`, `big-audio-player/` | The package recipes |
+| `big-video-player/`, `big-audio-player/`, `big-media-converter/` | The package recipes |
 | `third_party/relm4` | Relm4 with a lifetime patch |
 
 [Workspace architecture](docs/architecture.md) explains how the crates depend

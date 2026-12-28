@@ -25,27 +25,21 @@ process. It uses no GTK.
   of encoded sound can only be cut between its packets.
 - `Cancel` ends the running programs at once and leaves no file behind.
 
-## Modules
+## Where to start
 
-- `job`: what a job is, the public vocabulary.
-- `batch`: files side by side, and what each one is told.
-- `render`: the FFmpeg commands of one output, and the check of its result.
-- `media`: what a source holds, and the marked parts within it.
-- `encoding`: what each format takes.
-- `filters`: the effects as FFmpeg filters.
-- `output`: names, and putting files in place all or none.
-- `originals`: when a source may go.
-- `video`: whole videos. `source` reads what one holds, `streams` chooses what
-  goes into the new file and what is lost, `parts` places the marked parts,
-  `look` has the effects, light and colors, `picture` the order of the filters
-  and the encoders, `sound` writes the sounds that change, `limit` finds how a
-  video fits in a size, `command` has the FFmpeg runs and the check, `queue` one
-  after another. `estimate` tells the size and time by encoding a tenth of a
-  video, `borders` finds black borders and `still` takes one picture.
-- `video_cut`: parts of a video saved without encoding all of it again.
-- `peaks`: how loud a sound is all along it, to draw it.
-- `pauses`: where a recording has speech.
-- `process`: child processes, their progress, stalls and cancellation.
+Every file opens with what it holds. `job` is the vocabulary: what is asked for and
+what is told back. A sound goes through `batch`, which runs files side by side, and
+`render`, which writes the FFmpeg commands and checks the result.
+
+A whole video goes through `video`: `source` reads what it holds, `streams` chooses
+what the new file takes and what is lost, `picture` and `sound` write the filters,
+`command` runs FFmpeg and checks the result, and `queue` takes one video after
+another. `film` joins several, and `limit` fits one in a size. `video_cut` saves
+parts of a video without encoding all of it again.
+
+`output` puts the files in place, all or none, and `originals` decides when a source
+may go. `process` owns every child process, and `apart` runs a job in the program
+without a window.
 
 ## Validate a change
 

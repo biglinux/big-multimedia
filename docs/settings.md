@@ -60,7 +60,8 @@ keys in `Settings::KEPT_ON_RESTORE`
 ([`store.rs`](../crates/foundation/big-media-data/src/settings/store.rs)): the
 library folders, keyboard shortcuts, volume, shuffle, voice and equalizer
 levels, the folders the browsers left off in, the one-time playlist hint,
-dialog sizes, and the library grouping and column widths. The running player takes
+dialog sizes, how the editor shows photos and videos, and the library grouping
+and column widths. The running player takes
 the new values at once, except `render-mode`, `gpu-dumb-mode`,
 `custom-mpv-options` and `audio-output`, which apply when the player reopens.
 

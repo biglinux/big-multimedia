@@ -53,7 +53,7 @@ Keyboard Shortcuts, in the main menu, lists every shortcut and changes it.
 ## Features
 
 - **Library** of the music folders you choose, scanned in the background and
-  searchable as you type, grouped by song, album, artist or genre.
+  searchable as you type, grouped by song, album, artist, genre or year.
 - **Formats**: MP3, FLAC, OGG Vorbis, Opus, AAC, WAV and more.
 - **Playlists and queue**, with undo, import of M3U/PLS playlists and smart
   playlists.

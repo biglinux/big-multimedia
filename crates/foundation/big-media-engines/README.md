@@ -7,6 +7,8 @@ forbids `unsafe` and has no GTK dependency.
 
 - `media_files`: audio/video extension sets and path predicates.
 - `queue`: the play-queue model (order, shuffle, repeat).
+- `url`: the schemes a media target may use, percent-encoding, and addresses
+  without their secrets for the log.
 - `radio_browser` (feature `radio-browser`): Radio-Browser API response parser.
 
 Playlist and subtitle file parsing lives with its users in `big-media-runtime`

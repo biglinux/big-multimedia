@@ -299,6 +299,9 @@ impl Asked {
             let known = ["cuda", "vaapi", "qsv", "vulkan", "software"];
             known.into_iter().find(|known| *known == name)
         })?;
+        if decoder.is_some_and(|name| name != "software") {
+            notes.push("force_decoder has no effect: the card that encodes decodes too".to_owned());
+        }
         let options = options(settings, rate)?;
         if is_copied && options.changes_picture() {
             notes.push("The picture is copied, so the options for it do nothing".to_owned());
