@@ -125,3 +125,20 @@ impl BigNavigationRow {
         self.root
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn button_is_named_after_its_action() {
+        adw::init().expect("isolated GTK session");
+        // The kit sets the tooltip and the name a screen reader says as one.
+        let name = |spec| BigNavigationRow::new(spec).into_parts().1.tooltip_text();
+
+        let row = BigNavigationRowSpec::new("Rock & Roll");
+        assert_eq!(name(row.clone()).as_deref(), Some("Rock & Roll"));
+        assert_eq!(name(row.action_label("Load")).as_deref(), Some("Load"));
+    }
+}
