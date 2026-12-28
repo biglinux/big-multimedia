@@ -56,7 +56,7 @@ pub enum Adjustment {
     /// mpv's `deband` against the picture quality setting, which turns it on
     /// by itself at its highest.
     SmoothGradients(bool),
-    /// `vf` entries from the filters dialog, as `get_vf` lists them.
+    /// `vf` entries from the Effects page, as `get_vf` lists them.
     VideoEffects(Vec<String>),
     /// The saved enlargement of a small video.
     ImageEnhancement(String),

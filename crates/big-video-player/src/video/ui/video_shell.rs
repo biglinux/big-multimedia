@@ -24,7 +24,6 @@ use crate::player::mpv_backend::fast_render::{
 use crate::player::mpv_backend::offload_renderer::VideoBackend;
 use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent, video_surface};
 use crate::settings::{Settings, keys};
-use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::gl_framebuffer::{GL_FRAMEBUFFER_BINDING, get_gl_get_integerv};
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserOutput};
 use crate::video::ui::media_adjust;

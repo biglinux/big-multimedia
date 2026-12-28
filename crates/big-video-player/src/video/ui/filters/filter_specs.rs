@@ -1,7 +1,7 @@
-//! Pure, GTK-free `vf` mapping for the video filters dialog: the single
+//! Pure, GTK-free `vf` mapping for the effects page: the single
 //! source of truth for each single-parameter filter's mpv string, and the
 //! parsing of mpv's `vf` property back into entries. Keeping it here lets the
-//! dialog stay a thin widget layer, tested without a running mpv backend.
+//! page stay a thin widget layer, tested without a running mpv backend.
 
 use crate::player::mpv_backend::MpvBackend;
 use crate::player::mpv_backend::filters::vf_entries;

@@ -137,7 +137,6 @@ pub(super) struct SettingsPanel {
     columns: Cell<usize>,
     /// Opened straight at a section: Esc closes instead of going back.
     direct: Cell<bool>,
-    effects: RefCell<Option<Controller<VideoFiltersDialog>>>,
     /// The home page's blocks by the page each opens, to come back to.
     blocks: RefCell<Vec<(PanelPage, glib::WeakRef<gtk::Button>)>>,
     /// The page Back is leaving, whose block takes the keyboard at home.
@@ -239,7 +238,6 @@ impl SettingsPanel {
                 page: Cell::new(PanelPage::Home),
                 columns: Cell::new(2),
                 direct: Cell::new(false),
-                effects: RefCell::new(None),
                 blocks: RefCell::default(),
                 back_from: Cell::new(None),
                 opener: glib::WeakRef::new(),
@@ -504,13 +502,12 @@ impl VideoShell {
             (PanelPage::Framing, Some(mpv)) => {
                 media_adjust::build_framing_section(mpv, &self.video_transform)
             }
-            (PanelPage::Effects, Some(mpv)) => self.effects_page(mpv),
+            (PanelPage::Effects, Some(mpv)) => {
+                crate::video::ui::filters::effects_page(mpv, &self.settings).upcast()
+            }
             (PanelPage::Chapters, Some(mpv)) => chapters_page(mpv, sender),
             (_, None) => return,
         };
-        if page != PanelPage::Effects {
-            panel.effects.take();
-        }
         // A page left while a level was moving must not leave the card aside.
         panel.card.remove_css_class("peek");
         let wrapper = page_box();
@@ -566,7 +563,6 @@ impl VideoShell {
         self.panel.revealer.set_reveal_child(false);
         self.show_menu_expanded();
         self.panel.scroller.set_child(None::<&gtk::Widget>);
-        self.panel.effects.take();
         self.last_reset = None;
         self.refresh_adjustments();
         // The keyboard goes back to the main menu button, or, for a section
@@ -904,18 +900,6 @@ impl VideoShell {
             changes.set_header_suffix(Some(&reset));
         }
         changes.upcast()
-    }
-
-    fn effects_page(&self, mpv: &Arc<MpvBackend>) -> gtk::Widget {
-        let controller = VideoFiltersDialog::builder()
-            .launch(VideoFiltersDialogInit {
-                mpv: Arc::clone(mpv),
-                settings: self.settings.clone(),
-            })
-            .detach();
-        let widget: gtk::Widget = controller.widget().clone().upcast();
-        self.panel.effects.replace(Some(controller));
-        widget
     }
 
     fn sleep_timer_page(&self, sender: &ComponentSender<Self>) -> gtk::Widget {
