@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use big_media_app::files::file_name;
 use big_media_convert::{AudioTrack, Cut, Fill, Music, VideoSource};
 use big_video_converter::{Edited, Edits, Joined, JoinedClip, Shape, changed_size};
 
@@ -29,8 +30,7 @@ pub(super) struct Clip {
 
 impl Clip {
     pub(super) fn name(&self) -> String {
-        let name = self.path.file_name().unwrap_or(self.path.as_os_str());
-        name.to_string_lossy().into_owned()
+        file_name(&self.path)
     }
 
     /// None until its file was read.
@@ -99,19 +99,13 @@ impl Film {
         let then = joined.into_iter().flat_map(|joined| &joined.then);
         let then = then.map(|then| (&then.path, &then.edits, then.fill));
         let mut film = Self {
-            clips: Vec::new(),
             now: Arrangement {
-                places: Vec::new(),
                 shape: joined.map(|joined| joined.shape),
                 is_own_shape: joined.is_some_and(|joined| joined.then.is_empty()),
                 music: video.music.clone(),
+                ..Arrangement::default()
             },
-            before: Vec::new(),
-            undone: Vec::new(),
-            open: 0,
-            is_out: false,
-            known_steps: 0,
-            is_music_moving: false,
+            ..Self::default()
         };
         for ((path, edits, fill), id) in std::iter::once(first).chain(then).zip(ids) {
             film.now.places.push(Place {
@@ -141,6 +135,16 @@ impl Film {
     /// Where the open clip is.
     pub(super) fn place(&self) -> usize {
         self.place_of(self.open).unwrap_or(0)
+    }
+
+    /// The place after that of the open clip, or before it.
+    pub(super) fn beside(&self, is_after: bool) -> Option<usize> {
+        let place = self.place();
+        if is_after {
+            Some(place + 1).filter(|next| *next < self.len())
+        } else {
+            place.checked_sub(1)
+        }
     }
 
     fn place_of(&self, clip: usize) -> Option<usize> {
@@ -493,8 +497,8 @@ impl Film {
         self.is_music_moving = true;
     }
 
-    /// Make `change`, which is told whether it is given a photo, in every clip
-    /// but the open one, as one step.
+    /// Make `change` in every clip but the open one, as one step. It is given
+    /// what was read of the clip's file.
     pub(super) fn change_all(
         &mut self,
         out: &mut Marks,
@@ -534,11 +538,14 @@ impl Film {
         change: &dyn Fn(&mut Edits, Option<&VideoSource>),
     ) -> bool {
         (0..self.len()).all(|place| {
+            let clip = self.now.places[place].clip;
+            if clip == self.open {
+                return true;
+            }
             let edits = self.edits(place, out);
             let mut changed = edits.clone();
-            let clip = self.now.places[place].clip;
             change(&mut changed, self.clips[clip].source.as_deref());
-            clip == self.open || changed == edits
+            changed == edits
         })
     }
 
@@ -634,10 +641,9 @@ impl Film {
 
 #[cfg(test)]
 mod tests {
-    use std::process::Command;
-
     use big_media_convert::{Cancel, Turn};
 
+    use super::super::tests::make;
     use super::*;
 
     /// A film of the files `names`, of which those in JPEG are photos and the
@@ -653,12 +659,12 @@ mod tests {
                     ("320x180", "2")
                 };
                 let picture = format!("testsrc2=size={size}:rate=25:duration={seconds}");
-                let made = Command::new("ffmpeg")
-                    .args(["-v", "error", "-y", "-f", "lavfi", "-i", &picture])
-                    .args(["-pix_fmt", "yuvj420p"])
-                    .arg(&path)
-                    .status();
-                assert!(made.expect("ffmpeg").success());
+                make(|ffmpeg| {
+                    ffmpeg
+                        .args(["-y", "-f", "lavfi", "-i", &picture])
+                        .args(["-pix_fmt", "yuvj420p"])
+                        .arg(&path)
+                });
                 Arc::new(VideoSource::open(&path, &Cancel::default()).expect("a source"))
             })
             .collect();
@@ -684,14 +690,7 @@ mod tests {
     }
 
     fn names(film: &Film) -> Vec<String> {
-        let name = |clip: &Clip| {
-            clip.path
-                .file_name()
-                .unwrap()
-                .to_string_lossy()
-                .into_owned()
-        };
-        film.clips().map(name).collect()
+        film.clips().map(Clip::name).collect()
     }
 
     #[test]

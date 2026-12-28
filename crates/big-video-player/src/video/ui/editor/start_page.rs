@@ -6,8 +6,9 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use adw::prelude::*;
-use big_converter_ui::{Shot, take_drops};
+use big_converter_ui::Shot;
 use big_gtk_kit::tooltip::icon_menu_button;
+use big_media_app::files::file_name;
 use big_media_widgets::time::playback_time;
 use big_relm4_components::layout::hamburger_menu::{
     BigContextMenu, BigContextMenuContent, BigMenuModelPopoverLabels, attach_context_menu,
@@ -19,6 +20,7 @@ use gtk::{gio, glib};
 
 use super::Input;
 use super::days::{date_in_words, days_since};
+use super::files::add_dropped;
 use crate::i18n::i18n;
 
 /// The picture of an edit, in pixels.
@@ -124,13 +126,7 @@ impl StartPage {
         pages.add_named(&reading, Some("reading"));
 
         let layer = gtk::Overlay::builder().child(&pages).build();
-        take_drops(&layer, &layer, || true, {
-            let input = input.clone();
-            move |files| {
-                let paths = files.iter().filter_map(FileExt::path).collect();
-                let _ = input.send(Input::Add(paths));
-            }
-        });
+        add_dropped(&layer, &layer, input);
         let root = adw::ToolbarView::builder()
             .content(&layer)
             .visible(false)
@@ -324,8 +320,7 @@ pub(super) fn missing(files: &[PathBuf]) -> Vec<String> {
     files
         .iter()
         .filter(|file| !file.exists() && told.insert(file.as_path()))
-        .map(|file| file.file_name().unwrap_or(file.as_os_str()))
-        .map(|name| name.to_string_lossy().into())
+        .map(|file| file_name(file))
         .collect()
 }
 

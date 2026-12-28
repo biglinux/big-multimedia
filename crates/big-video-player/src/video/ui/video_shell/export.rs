@@ -22,18 +22,11 @@ fn application() -> Option<gtk::Application> {
 }
 
 impl VideoShell {
-    /// Open the playing file in the converter, changed as `edits` say and
-    /// keeping `ranges`, all when empty.
-    pub(in crate::video::ui::video_shell) fn open_in_converter(
-        &self,
-        ranges: &[(f64, f64)],
-        mut edits: Edits,
-    ) {
+    /// Open the playing file in the converter, changed as `edits` say.
+    pub(in crate::video::ui::video_shell) fn open_in_converter(&self, edits: Edits) {
         let Some(path) = self.playing_file() else {
             return;
         };
-        let cuts = ranges.iter().map(|&(start, stop)| Cut { start, stop });
-        edits.cuts = cuts.collect();
         if let Some(app) = application() {
             big_video_converter::open_edited(&app, editor::EDITOR, path, edits);
         }

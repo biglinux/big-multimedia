@@ -3,7 +3,6 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::ffi::OsStr;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -11,6 +10,7 @@ use std::rc::Rc;
 use big_item_view::{
     Badge, Corner, Geometry, Glyph, IconFrame, IconSource, ItemContent, ItemPresenter, ItemView,
 };
+use big_media_app::files::file_name;
 use big_media_engines::url::path_text;
 use big_media_runtime::media::metadata_cache::duration;
 use big_media_widgets::time::playback_time;
@@ -127,8 +127,8 @@ impl Tiles {
             let at = view.position_at(f64::from(x), f64::from(y));
             let at = at.filter(|_| !is_keyboard);
             let file = at.and_then(|at| tiles.upgrade()?.file(at));
-            let name = file.as_ref().and_then(|file| file.path.file_name());
-            tooltip.set_text(name.map(OsStr::to_string_lossy).as_deref());
+            let name = file.map(|file| file_name(&file.path));
+            tooltip.set_text(name.as_deref());
             name.is_some()
         });
         let tiles = Rc::downgrade(self);
@@ -237,7 +237,7 @@ impl ItemPresenter for Presenter {
             None => IconSource::None,
         };
         out.frame = IconFrame::Fill;
-        let name = file.path.file_name().unwrap_or_default().to_string_lossy();
+        let name = file_name(&file.path);
         let about = Tiles::about(file, look);
         out.accessible_label = Some(format!("{about}, {name}"));
         let chosen = self.0.chosen.borrow();
@@ -258,7 +258,7 @@ impl ItemPresenter for Presenter {
         out.accessible_description = number.map(|number| {
             i18n("Number {number} of those chosen").replace("{number}", &number.to_string())
         });
-        out.title = name.into_owned();
+        out.title = name;
         out.subtitle = Some(about);
         if file.is_video {
             out.badges.push(Badge {

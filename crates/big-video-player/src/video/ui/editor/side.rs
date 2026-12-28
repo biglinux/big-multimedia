@@ -433,9 +433,9 @@ impl Side {
         self.tools.set_sensitive(seen.is_some());
         self.laid.0.set_sensitive(seen.is_some());
         let (mirror, mirrored) = &self.mirror;
-        mirror.block_signal(mirrored);
-        mirror.set_active(edits.is_mirrored);
-        mirror.unblock_signal(mirrored);
+        quietly(mirror, mirrored, |mirror| {
+            mirror.set_active(edits.is_mirrored);
+        });
         for (tool, row) in self.rows.iter().filter(|(tool, _)| *tool != Tool::Pauses) {
             let other = (*tool == Tool::Sound && is_silenced).then(|| i18n("Changed"));
             let changed = tool.changed(edits, seen).or(other);
@@ -689,7 +689,6 @@ fn put_on_row(input: &relm4::Sender<Input>) -> gtk::ListBoxRow {
         .child(&button)
         .activatable(false)
         .focusable(false)
-        .css_classes(["put-on-row"])
         .build()
 }
 
@@ -726,6 +725,14 @@ pub(super) fn chosen<T: Copy, const N: usize>(
     let name = group.active_name()?;
     let found = ready.iter().find(|(of, _)| name == *of);
     found.map(|(_, value)| *value)
+}
+
+/// A button that shows a color and asks for another, none of them transparent.
+pub(super) fn color_button() -> gtk::ColorDialogButton {
+    gtk::ColorDialogButton::builder()
+        .dialog(&gtk::ColorDialog::builder().with_alpha(false).build())
+        .valign(gtk::Align::Center)
+        .build()
 }
 
 /// Change `widget` without `told` hearing of it.

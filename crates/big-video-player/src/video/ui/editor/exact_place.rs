@@ -20,12 +20,11 @@ impl ExactPlace {
     /// `act` puts this side of a [`Part`] at so much of the picture.
     pub(super) fn new(input: &relm4::Sender<Input>, act: fn(usize, f64) -> Input) -> Self {
         let titles = [i18n("Left"), i18n("Top"), i18n("Width"), i18n("Height")];
-        let mut side = 0..;
-        let sides = titles.map(|title| {
+        let sides = std::array::from_fn(|side| {
             let row = spin_row::with_range(0.0, 100.0, 1.0);
-            row.set_title(&title);
+            row.set_title(&titles[side]);
             undo_from_number(&row, input);
-            let (input, side) = (input.clone(), side.next().unwrap_or_default());
+            let input = input.clone();
             let told = row.connect_value_notify(move |row| {
                 let _ = input.send(act(side, row.value() / 100.0));
             });

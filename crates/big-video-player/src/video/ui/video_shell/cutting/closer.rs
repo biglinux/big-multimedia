@@ -2,7 +2,7 @@
 //! pictures and the sound slide under a line that stays, which is where the
 //! edge is. A drag moves them, and the arrow keys as on the other strip.
 
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -86,11 +86,11 @@ mod imp {
         pub(super) view: RefCell<Option<CloserView>>,
         pub(super) pictures: Pictures,
         pub(super) sound: NearSound,
-        pub(super) from: RefCell<Option<gtk::Label>>,
-        pub(super) to: RefCell<Option<gtk::Label>>,
+        pub(super) from: gtk::Label,
+        pub(super) to: gtk::Label,
         /// The edge's time where a drag began.
         pub(super) dragged_from: Cell<f64>,
-        pub(super) act: RefCell<Option<Rc<dyn Fn(CutAction)>>>,
+        pub(super) act: OnceCell<Rc<dyn Fn(CutAction)>>,
     }
 
     #[glib::object_subclass]
@@ -115,24 +115,18 @@ mod imp {
             closer.set_focusable(true);
             closer.set_overflow(gtk::Overflow::Hidden);
             closer.set_cursor_from_name(Some("grab"));
-            for slot in [&self.from, &self.to] {
-                let label = gtk::Label::builder()
-                    .css_classes(["part-number", "numeric"])
-                    .can_target(false)
-                    .accessible_role(gtk::AccessibleRole::Presentation)
-                    .build();
+            for label in [&self.from, &self.to] {
+                label.set_css_classes(&["part-number", "numeric"]);
+                label.set_can_target(false);
+                label.set_accessible_role(gtk::AccessibleRole::Presentation);
                 label.set_parent(&*closer);
-                slot.replace(Some(label));
             }
             closer.install_controllers();
         }
 
         fn dispose(&self) {
-            for slot in [&self.from, &self.to] {
-                if let Some(label) = slot.take() {
-                    label.unparent();
-                }
-            }
+            self.from.unparent();
+            self.to.unparent();
         }
     }
 
@@ -150,21 +144,18 @@ mod imp {
             if let Some(stretch) = self.obj().stretch() {
                 self.pictures.ask(stretch);
             }
-            for (slot, is_end) in [(&self.from, false), (&self.to, true)] {
-                if let Some(label) = &*slot.borrow() {
-                    let (_, label_width, ..) = label.measure(gtk::Orientation::Horizontal, -1);
-                    let (_, label_height, ..) =
-                        label.measure(gtk::Orientation::Vertical, label_width);
-                    let x = if is_end {
-                        width - INSET - label_width
-                    } else {
-                        INSET
-                    };
-                    label.size_allocate(
-                        &gtk::Allocation::new(x, INSET, label_width, label_height),
-                        -1,
-                    );
-                }
+            for (label, is_end) in [(&self.from, false), (&self.to, true)] {
+                let (_, label_width, ..) = label.measure(gtk::Orientation::Horizontal, -1);
+                let (_, label_height, ..) = label.measure(gtk::Orientation::Vertical, label_width);
+                let x = if is_end {
+                    width - INSET - label_width
+                } else {
+                    INSET
+                };
+                label.size_allocate(
+                    &gtk::Allocation::new(x, INSET, label_width, label_height),
+                    -1,
+                );
             }
         }
 
@@ -183,11 +174,8 @@ mod imp {
             }
             snapshot.pop();
             closer.draw_sound(snapshot, stretch);
-            for label in [&self.from, &self.to] {
-                if let Some(label) = &*label.borrow() {
-                    closer.snapshot_child(label, snapshot);
-                }
-            }
+            closer.snapshot_child(&self.from, snapshot);
+            closer.snapshot_child(&self.to, snapshot);
             let (middle, height) = (width / 2.0, closer.height() as f32);
             snapshot.append_color(
                 &gdk::RGBA::WHITE,
@@ -218,7 +206,7 @@ impl Closer {
     /// An empty strip that reports what the person does through `act`.
     pub(super) fn new(act: &Rc<dyn Fn(CutAction)>) -> Self {
         let closer: Self = glib::Object::new();
-        closer.imp().act.replace(Some(Rc::clone(act)));
+        let _ = closer.imp().act.set(Rc::clone(act));
         closer
     }
 
@@ -251,14 +239,12 @@ impl Closer {
     pub(super) fn show_view(&self, view: CloserView) {
         describe(self, view.number, view.edge, view.time, view.duration);
         let imp = self.imp();
-        for (slot, time) in [
+        for (label, time) in [
             (&imp.from, view.time - AROUND),
             (&imp.to, view.time + AROUND),
         ] {
-            if let Some(label) = &*slot.borrow() {
-                label.set_visible((0.0..=view.duration).contains(&time));
-                label.set_label(&playback_time(time));
-            }
+            label.set_visible((0.0..=view.duration).contains(&time));
+            label.set_label(&playback_time(time));
         }
         imp.view.replace(Some(view));
         self.read_sound();
@@ -359,8 +345,7 @@ impl Closer {
     fn act(&self, action: impl FnOnce(u64, Edge) -> CutAction) {
         let imp = self.imp();
         let shown = imp.view.borrow().as_ref().map(|view| (view.id, view.edge));
-        let act = imp.act.borrow().clone();
-        if let (Some((id, edge)), Some(act)) = (shown, act) {
+        if let (Some((id, edge)), Some(act)) = (shown, imp.act.get()) {
             act(action(id, edge));
         }
     }
