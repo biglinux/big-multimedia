@@ -41,7 +41,7 @@ pub struct FileBrowserConfig {
     /// Settings store persisting the last-visited directory.
     pub settings: Settings,
     /// Directory shown when there is no saved last directory
-    /// (e.g. the XDG Music or Videos dir).
+    /// (e.g. the XDG Music or Videos dir); the home when it does not exist.
     pub fallback_dir: PathBuf,
     /// Context-menu label: add the *current* folder to the library.
     pub add_current_label: String,
@@ -150,8 +150,9 @@ impl Component for FileBrowser {
                 let Some(node) = obj.downcast_ref::<BrowserNode>() else {
                     return false;
                 };
-                // `..` parent entry must stay visible regardless of filter.
-                node.label() == ".." || search_text(&node.label()).contains(needle.as_str())
+                // The way up stays, whatever the filter leaves.
+                node.kind() == BrowserNodeKind::ParentFolder
+                    || search_text(&node.label()).contains(needle.as_str())
             }
         ));
         let filter_model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
@@ -166,8 +167,11 @@ impl Component for FileBrowser {
                 let saved = big_media_engines::url::media_path(&saved);
                 if !saved.as_os_str().is_empty() && saved.is_dir() {
                     saved.into_owned()
-                } else {
+                } else if fallback_dir.is_dir() {
                     fallback_dir
+                } else {
+                    // With no home folder at all the browser starts at the root.
+                    big_os_kit::settings::home_dir().unwrap_or_else(|| PathBuf::from("/"))
                 }
             },
             glib::clone!(
@@ -356,7 +360,7 @@ fn wire_activate(
             return;
         };
         match node.kind() {
-            BrowserNodeKind::Folder => {
+            BrowserNodeKind::Folder | BrowserNodeKind::ParentFolder => {
                 let new_dir = big_media_engines::url::media_path(&node.key()).into_owned();
                 filter_entry.set_text("");
                 filter_text.replace(String::new());
@@ -442,7 +446,6 @@ fn install_library_menu(
         if let Some(obj) = selection.item(selection.selected())
             && let Some(node) = obj.downcast_ref::<BrowserNode>()
             && node.kind() == BrowserNodeKind::Folder
-            && node.label() != ".."
         {
             on_folder = true;
             context_selected_path.replace(node.key());
@@ -496,8 +499,7 @@ fn populate_dir(
     unreadable.set_visible(false);
 
     if let Some(parent) = dir.parent() {
-        store.append(&BrowserNode::folder(
-            "..",
+        store.append(&BrowserNode::parent_folder(
             &big_media_engines::url::path_text(parent),
         ));
     }
@@ -581,7 +583,8 @@ fn scan_dir_entries(
 
 #[cfg(test)]
 mod tests {
-    use super::scan_dir_entries;
+    use super::*;
+    use relm4::ComponentController;
 
     #[test]
     fn folders_then_natural_order() {
@@ -600,5 +603,63 @@ mod tests {
         let missing = dir.path().join("missing");
         scan_dir_entries(&missing, big_media_engines::media_files::is_audio_file)
             .expect_err("an unread folder is not an empty one");
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn missing_folder_opens_home_with_way_up() {
+        fn settled_labels(browser: &gtk::Box) -> Vec<String> {
+            let context = glib::MainContext::default();
+            for _ in 0..50 {
+                while context.pending() {
+                    context.iteration(false);
+                }
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            big_gtk_kit::widget_tree::descendants(browser)
+                .filter_map(|widget| widget.downcast::<gtk::Label>().ok())
+                .filter(gtk::Label::is_mapped)
+                .map(|label| label.label().into())
+                .collect()
+        }
+
+        gtk::init().unwrap();
+        let home = big_os_kit::settings::home_dir().unwrap();
+        std::fs::create_dir_all(home.join("Discos")).unwrap();
+        let browser = FileBrowser::builder()
+            .launch(FileBrowserConfig {
+                is_media_file: big_media_engines::media_files::is_audio_file,
+                settings: Settings::for_audio(),
+                fallback_dir: home.join("missing"),
+                add_current_label: String::new(),
+                add_selected_label: String::new(),
+                filter_placeholder: String::new(),
+            })
+            .detach();
+        let window = gtk::Window::builder()
+            .default_width(360)
+            .default_height(480)
+            .child(browser.widget())
+            .build();
+        window.present();
+
+        let shown = settled_labels(browser.widget());
+        assert!(
+            shown.contains(&home.to_string_lossy().into_owned()),
+            "{shown:?}"
+        );
+        assert!(shown.contains(&"Discos".to_owned()), "{shown:?}");
+
+        let filter = browser
+            .widget()
+            .first_child()
+            .and_then(|toolbar| toolbar.last_child())
+            .and_downcast::<gtk::SearchEntry>()
+            .unwrap();
+        filter.set_text("no such name");
+        let shown = settled_labels(browser.widget());
+        assert!(shown.contains(&i18n("Parent folder")), "{shown:?}");
+        assert!(!shown.contains(&"Discos".to_owned()), "{shown:?}");
+        window.destroy();
     }
 }

@@ -113,8 +113,7 @@ impl Component for AudioShell {
             .launch(FileBrowserConfig {
                 is_media_file: big_media_engines::media_files::is_audio_file,
                 settings: crate::settings::Settings::for_audio(),
-                // With no home folder at all the browser starts at the root.
-                fallback_dir: super::sources::music_dir().unwrap_or_else(|| PathBuf::from("/")),
+                fallback_dir: super::sources::music_dir().unwrap_or_default(),
                 add_current_label: i18n("Add Current Folder to Music Library"),
                 add_selected_label: i18n("Add This Folder to Music Library"),
                 filter_placeholder: i18n("Filter files…"),

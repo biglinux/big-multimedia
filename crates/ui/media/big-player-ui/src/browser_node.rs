@@ -35,6 +35,8 @@ pub enum BrowserNodeKind {
     VariousArtists = 8,
     /// An audio-format grouping (MP3, FLAC, …).
     Format = 9,
+    /// The way up from the folder a file browser shows.
+    ParentFolder = 10,
 }
 
 mod imp {
@@ -184,6 +186,18 @@ impl BrowserNode {
             BrowserNodeKind::Folder,
             name,
             "folder-symbolic",
+            path,
+            "",
+            0,
+        )
+    }
+
+    /// The way up; `key` is the path of the folder above.
+    pub fn parent_folder(path: &str) -> Self {
+        Self::with_fields(
+            BrowserNodeKind::ParentFolder,
+            i18n("Parent folder"),
+            "go-up-symbolic",
             path,
             "",
             0,

@@ -65,7 +65,9 @@ fn query_tracks_for_node(
             let compilations = compilations(&tracks, &various_artists_names()).into_iter();
             Ok(compilations.flat_map(|(_, songs)| songs).cloned().collect())
         }
-        BrowserNodeKind::Divider | BrowserNodeKind::Folder => Ok(Vec::new()),
+        BrowserNodeKind::Divider | BrowserNodeKind::Folder | BrowserNodeKind::ParentFolder => {
+            Ok(Vec::new())
+        }
         BrowserNodeKind::File => Ok(Vec::from_iter(queries::get_track_by_path(conn, node_key)?)),
         BrowserNodeKind::Artist
         | BrowserNodeKind::Album
