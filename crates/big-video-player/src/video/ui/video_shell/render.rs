@@ -470,8 +470,7 @@ fn render_glarea_frame(fast_render_context_slot: &FastRenderContextSlot, gl_area
         unsafe { get_integerv(GL_FRAMEBUFFER_BINDING, &raw mut framebuffer_binding) };
     }
     let scale = gl_area.scale_factor();
-    video_surface::render_glarea_frame(
-        fast_render_context,
+    fast_render_context.render(
         framebuffer_binding,
         gl_area.width().checked_mul(scale).unwrap_or(0),
         gl_area.height().checked_mul(scale).unwrap_or(0),

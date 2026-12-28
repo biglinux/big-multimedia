@@ -4,7 +4,7 @@
 use std::sync::{Arc, Mutex, Weak};
 
 /// Safety ceiling per compatibility-mode frame (three slots, excluding mpv/GDK).
-pub const MAX_FRAME_BYTES: usize = 64 * 1024 * 1024;
+const MAX_FRAME_BYTES: usize = 64 * 1024 * 1024;
 const SLOT_COUNT: usize = 3;
 
 #[repr(C, align(64))]

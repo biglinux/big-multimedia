@@ -7,12 +7,12 @@ use super::MpvBackend;
 use big_mpv_render::{MpvPropertyValue, render_profile_properties};
 
 impl MpvBackend {
-    /// Profiles: `"default"` (lean/fast: bilinear, audio sync),
-    /// `"balanced"` (lanczos, correct-downscaling),
-    /// `"high-quality"` (ewa_lanczossharp, display-resample, interpolation).
     /// The ids [`Self::apply_render_profile`] knows, lightest first.
     pub const RENDER_PROFILES: [&str; 3] = big_mpv_render::RENDER_PROFILE_IDS;
 
+    /// `"default"` (lean/fast: bilinear, audio sync), `"balanced"` (lanczos,
+    /// correct-downscaling) or `"high-quality"` (ewa_lanczossharp,
+    /// display-resample, interpolation).
     pub fn apply_render_profile(&self, profile: &str) {
         info!("Applying render profile: {profile}");
         self.with_mpv(|m| {
@@ -126,8 +126,7 @@ impl MpvBackend {
         });
     }
 
-    /// Advanced control requires servicing every update callback on the render
-    /// thread, with its GL context current. It does not enable shaders.
+    /// mpv's OpenGL render context for the current GL context.
     ///
     /// # Safety
     /// `wl_display`, when present, must be a live Wayland display for the entire
@@ -138,10 +137,9 @@ impl MpvBackend {
     /// # Errors
     ///
     /// mpv cannot create the OpenGL render context.
-    pub unsafe fn create_fast_render_context_with_wayland_display(
+    pub(super) unsafe fn create_fast_render_context_with_wayland_display(
         self: &std::sync::Arc<Self>,
         wl_display: Option<*mut std::ffi::c_void>,
-        advanced_control: bool,
     ) -> crate::error::Result<super::fast_render::FastRenderContext> {
         // SAFETY: the caller has the creation GL context current.
         let driver = unsafe { super::fast_render::current_gl_driver() };
@@ -169,7 +167,6 @@ impl MpvBackend {
             super::fast_render::FastRenderContext::new_with_wayland_display(
                 self.raw_mpv_handle,
                 wl_display,
-                advanced_control,
             )
         }
         .map(|context| context.with_owner(std::sync::Arc::clone(self)))

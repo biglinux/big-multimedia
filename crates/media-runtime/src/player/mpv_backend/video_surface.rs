@@ -17,7 +17,7 @@ use super::fast_render::FastRenderContext;
 use super::offload_renderer::{CurrentContext, VideoBackend};
 use crate::error::{Error, Result};
 
-pub fn wayland_display_ptr(display: &gdk::Display) -> Option<*mut c_void> {
+pub(super) fn wayland_display_ptr(display: &gdk::Display) -> Option<*mut c_void> {
     if !gdk::prelude::DisplayExtManual::backend(display).is_wayland() {
         return None;
     }
@@ -74,9 +74,6 @@ pub fn install_best_backend(
         if gl_area_is_main_child {
             // Editor path: offload becomes the main child and the GLArea is
             // unparented, so a zero-allocation GLArea is never snapshotted.
-            // The GLArea handle stays alive on the EditPage struct. A second
-            // open reuses the EditPage with video_backend already Some, so
-            // the swap runs once per EditPage instance.
             overlay.set_child(Some(&offload_widget));
             info!(
                 "{surface_name}: using offload backend (DMA-BUF/GraphicsOffload, swapped GLArea out)"
@@ -133,16 +130,15 @@ where
     if wl_display.is_some() {
         info!("{surface_name}: passing Wayland display to libmpv render context");
     }
-    // The render and property handlers share GTK's main thread. They cannot
-    // promise advanced-control's no-core-wait contract. A dedicated render
-    // actor is required before re-enabling direct-render advanced control.
-    // Disabling it leaves libmpv's other no-cyclic-wait obligations in place.
+    // MPV_RENDER_PARAM_ADVANCED_CONTROL stays off: the render and property
+    // handlers share GTK's main thread, so they cannot promise not to wait for
+    // the core.
     let context = gdk::GLContext::current()
         .ok_or_else(|| Error::mpv("No current GL context for the video surface"))?;
     // SAFETY: the owning GTK thread made this GL context current above. It
     // retains its display and is captured for exact-context teardown below.
     let mut render_context =
-        unsafe { mpv.create_fast_render_context_with_wayland_display(wl_display, false)? };
+        unsafe { mpv.create_fast_render_context_with_wayland_display(wl_display)? };
     render_context.set_context_scope(move |action| {
         let _current = CurrentContext::enter(&context);
         action();
@@ -173,20 +169,6 @@ pub fn request_offload_render(
         surface.height(),
         surface.scale_factor(),
     );
-}
-
-pub fn render_glarea_frame(
-    render_context: &FastRenderContext,
-    framebuffer: i32,
-    width: i32,
-    height: i32,
-    flip_y: bool,
-) {
-    if width <= 0 || height <= 0 {
-        return;
-    }
-
-    render_context.render(framebuffer, width, height, flip_y);
 }
 
 fn install_glarea_update_callback(render_context: &mut FastRenderContext, gl_area: &gtk::GLArea) {
