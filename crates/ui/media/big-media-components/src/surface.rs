@@ -1,15 +1,9 @@
-//! Canonical media surface API for BigLinux media apps.
-//!
-//! This module names the existing shared media-window implementation as the
-//! media-domain surface contract. Apps should import from here when migrating
-//! fullscreen, OSD, overlay layering or idle chrome instead of rebuilding those
-//! policies locally.
+//! The window chrome of `big-media-widgets`, and fullscreen.
 
 use gtk::prelude::*;
 
 pub use big_media_widgets::layout::media_window::{
-    BigMediaChrome, BigMediaChromePlacement, BigMediaOverlayStack, MediaNotice, create_media_root,
-    plain_banner,
+    BigMediaChrome, MediaNotice, add_media_layer, create_media_root, plain_banner,
 };
 
 /// Toggle fullscreen on the toplevel window that owns `widget`.

@@ -134,7 +134,7 @@ impl Editor {
 
     /// Keep the last picture in sight while the next one comes up.
     fn cover_picture(&self) {
-        let stage = self.screen.stack.overlay();
+        let stage = &self.screen.overlay;
         let width = f64::from(stage.width() * stage.scale_factor());
         let still = video_still(stage, width);
         self.parts.cover.set_visible(still.is_some());
@@ -203,7 +203,7 @@ impl Editor {
 
     fn refresh_beside(&mut self) {
         self.beside_at = Some(Instant::now());
-        self.parts.beside.refresh(self.screen.stack.overlay());
+        self.parts.beside.refresh(&self.screen.overlay);
     }
 
     /// Go to where the open clip starts, which `mpv` just loaded.

@@ -1,5 +1,5 @@
 use super::*;
-use big_media_components::surface::{BigMediaOverlayStack, MediaNotice};
+use big_media_components::surface::{MediaNotice, add_media_layer};
 
 /// Shared, interior-mutable handle to the live mpv render context.
 type FastRenderContextSlot = Rc<RefCell<Option<FastRenderContext>>>;
@@ -19,7 +19,7 @@ pub(in crate::video::ui) type VideoStart = Rc<RefCell<Option<Box<dyn FnOnce()>>>
 pub(in crate::video::ui) struct Screen {
     /// Black, under the picture.
     pub(in crate::video::ui) background: gtk::Box,
-    pub(in crate::video::ui) stack: BigMediaOverlayStack,
+    pub(in crate::video::ui) overlay: gtk::Overlay,
     pub(in crate::video::ui) gl_area: gtk::GLArea,
     /// Hidden until the GL render context fails to come up (a software
     /// compositor, a machine without GL): frames show here as textures.
@@ -54,19 +54,23 @@ impl Screen {
             .css_classes(["background"])
             .build();
         let gl_area = gtk::GLArea::new();
-        let stack = BigMediaOverlayStack::new(&background);
+        let overlay = gtk::Overlay::builder()
+            .hexpand(true)
+            .vexpand(true)
+            .child(&background)
+            .build();
         // The offload path hides it and stacks a GraphicsOffload widget.
-        stack.add_primary_media_surface(&gl_area);
+        add_media_layer(&overlay, &gl_area, true);
         let software_picture = gtk::Picture::builder()
             .content_fit(gtk::ContentFit::Contain)
             .hexpand(true)
             .vexpand(true)
             .visible(false)
             .build();
-        stack.add_fallback_media_surface(&software_picture);
+        add_media_layer(&overlay, &software_picture, true);
         Self {
             background,
-            stack,
+            overlay,
             gl_area,
             software_picture,
             mpv: Rc::default(),
@@ -79,7 +83,7 @@ impl Screen {
     /// wire the render path. `host` is the mountable content, not a window:
     /// the GL backend needs only a `gdk::Display` and the widgets here.
     pub(in crate::video::ui) fn wire(&self, host: &impl IsA<gtk::Widget>, options: ScreenOptions) {
-        let main_overlay = self.stack.overlay().clone();
+        let main_overlay = self.overlay.clone();
         let gl_area = self.gl_area.clone();
         let software_picture = self.software_picture.clone();
         let software_render_context_slot = SoftwareRenderContextSlot::default();

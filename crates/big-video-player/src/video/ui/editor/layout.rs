@@ -71,9 +71,7 @@ pub(super) fn build(
         .css_classes(["picture-corners"])
         .can_target(false)
         .build();
-    let layers = gtk::Overlay::builder()
-        .child(screen.stack.overlay())
-        .build();
+    let layers = gtk::Overlay::builder().child(&screen.overlay).build();
     let cover = gtk::Picture::builder()
         .content_fit(gtk::ContentFit::Fill)
         .can_target(false)

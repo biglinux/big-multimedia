@@ -912,7 +912,7 @@ impl Editor {
             mpv,
             transform: &self.picture.transform,
             edits: &self.marking.marks.edits(),
-            still: video_still(self.screen.stack.overlay(), TILE_STILL),
+            still: video_still(&self.screen.overlay, TILE_STILL),
             is_photo: self.photo.is_some(),
             tracks: self.film.open().sounds(),
             has_others: self.film.len() > 1,
