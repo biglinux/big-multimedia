@@ -1,6 +1,6 @@
 //! One picture of a video, to show before it is converted.
 
-use std::ffi::OsStr;
+use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 
 use super::{VideoSource, parts};
 use crate::error::Result;
@@ -41,7 +41,10 @@ impl VideoSource {
             let halved = times.checked_ilog2().unwrap_or(0).min(3);
             command.args(["-lowres", &halved.to_string()]);
         }
-        command.args([OsStr::new("-i"), self.path.as_os_str()]);
+        command
+            .args(LOCAL_INPUT_PROTOCOLS)
+            .arg("-i")
+            .arg(&self.path);
         let filters = format!(
             "setpts=N,scale={longest}:{longest}:force_original_aspect_ratio=decrease:reset_sar=1"
         );

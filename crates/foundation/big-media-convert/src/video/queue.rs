@@ -21,7 +21,7 @@ use super::streams::Streams;
 use super::subtitles::{extract, place, subtitle_ends};
 use super::{
     Clip, Encoder, Loss, Picture, PictureCodec, PictureEncoding, Sound, Subtitles, VideoEntry,
-    VideoJob, VideoOutput,
+    VideoJob,
 };
 use crate::batch::{Original, side_by_side};
 use crate::error::{Error, Result};
@@ -306,7 +306,8 @@ fn convert(
             .iter()
             .map(|track| Loss::SoundAsItWas(track.stream)),
     );
-    sources.iter().try_for_each(check_unchanged)?;
+    let mut read = sources.iter();
+    read.try_for_each(|source| source.identity.check(&source.path))?;
     let (outputs, is_durable) = publish(&written, &entry.clip.path, cancel)?;
     tell(Step::at(1.0));
     let is_complete = written.iter().all(|(one, _)| one.is_complete);
@@ -344,8 +345,9 @@ pub(super) fn open(
     {
         return Err(invalid());
     }
-    let opened =
-        opened.filter(|opened| opened.path == entry.clip.path && check_unchanged(opened).is_ok());
+    let opened = opened.filter(|opened| {
+        opened.path == entry.clip.path && opened.identity.check(&opened.path).is_ok()
+    });
     let known = usize::from(opened.is_some());
     let others = side_by_side(OPENED_AT_ONCE, clips.len() - known, |number| {
         VideoSource::open(&clips[number + known].path, cancel)
@@ -417,7 +419,7 @@ fn only_subtitles(
         )));
     }
     let ends = subtitle_ends(&tracks);
-    let files = files_of(entry, &clips, wanted_path(entry, &entry.output)?);
+    let files = files_of(entry, &clips, wanted_path(entry)?);
     let share = 1.0 / files.len() as f64;
     let mut written = Vec::with_capacity(files.len());
     let mut is_complete = true;
@@ -428,7 +430,7 @@ fn only_subtitles(
         is_complete &= is_whole;
         written.push((files, wanted));
     }
-    check_unchanged(source)?;
+    source.identity.check(&source.path)?;
     let mut placed = Placed::default();
     for (files, wanted) in &written {
         place(&mut placed, files, &ends, wanted, cancel)?;
@@ -447,15 +449,6 @@ fn only_subtitles(
         source: source.identity,
         missing: Some(only_part()),
     })
-}
-
-fn check_unchanged(source: &VideoSource) -> Result<()> {
-    if Identity::of(&source.path).ok() == Some(source.identity) {
-        return Ok(());
-    }
-    Err(Error::new(i18n(
-        "The source changed during conversion. No output was published; add the file again.",
-    )))
 }
 
 fn sizes(outputs: &[PathBuf]) -> Result<Vec<u64>> {
@@ -557,7 +550,7 @@ pub(super) fn for_each_file<Done>(
     work: impl Fn(&Making<'_>, Way) -> Result<Option<Done>>,
 ) -> Result<Vec<Done>> {
     let chain = entry.output.chain()?;
-    let files = files_of(entry, clips, wanted_path(entry, &entry.output)?);
+    let files = files_of(entry, clips, wanted_path(entry)?);
     let mut all = Vec::with_capacity(files.len());
     let count = files.len();
     let share = 1.0 / count as f64;
@@ -634,7 +627,8 @@ fn publish(
 }
 
 /// Where the file made from `entry` is wanted, which may be where `entry` is.
-fn wanted_path(entry: &VideoEntry, output: &VideoOutput) -> io::Result<PathBuf> {
+fn wanted_path(entry: &VideoEntry) -> io::Result<PathBuf> {
+    let output = &entry.output;
     let of_source = || entry.clip.path.file_stem().unwrap_or_default();
     let stem = output
         .name

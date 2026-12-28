@@ -39,7 +39,7 @@ const FAILED: Status = 1;
 const MISUSED: Status = 2;
 /// Files that FFmpeg could write and this program does not.
 const OTHER_FORMATS: [&str; 6] = ["avi", "flv", "m4v", "mpeg", "mpg", "wmv"];
-/// Settings of the program before this one that nothing needs.
+/// Settings that scripts may still pass and that do nothing.
 const WITHOUT_EFFECT: [&str; 4] = [
     "ffprobe_executable",
     "gpu_probe_timeout",

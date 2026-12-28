@@ -8,7 +8,7 @@ use std::fs::File;
 use std::io;
 use std::ops::Range;
 use std::os::unix::fs::FileExt as _;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// The boxes down to the settings, by their names and the bytes each has before
 /// those within it.
@@ -98,7 +98,7 @@ struct Movie {
 
 impl Movie {
     /// `None` where the file at `path` is not one FFmpeg wrote with H.264 in it.
-    fn open(path: &PathBuf) -> io::Result<Option<Self>> {
+    fn open(path: &Path) -> io::Result<Option<Self>> {
         let file = File::options().read(true).write(true).open(path)?;
         let length = file.metadata()?.len();
         let mut place = 0;
