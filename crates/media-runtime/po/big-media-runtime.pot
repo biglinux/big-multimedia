@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 04:40-0300\n"
+"POT-Creation-Date: 2026-12-28 04:42-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4913,20 +4913,26 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/big-video-converter/src/window.rs
-msgid "They are here as they are in the files."
-msgstr ""
+msgid "It is here as it is in the file."
+msgid_plural "They are here as they are in the files."
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-video-converter/src/window.rs
 msgid "Use My Changes"
 msgstr ""
 
 #: crates/big-video-converter/src/window.rs
-msgid "The videos you edited are here again"
-msgstr ""
+msgid "The video you edited is here again"
+msgid_plural "The videos you edited are here again"
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-video-converter/src/window.rs
-msgid "They were not converted yet."
-msgstr ""
+msgid "It was not converted yet."
+msgid_plural "They were not converted yet."
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-video-converter/src/window.rs
 msgid "The computer shut down after the conversion."

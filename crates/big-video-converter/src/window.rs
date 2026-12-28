@@ -794,7 +794,11 @@ impl Window {
             )
             .replace("{count}", &several.len().to_string()),
         };
-        let text = i18n("They are here as they are in the files.");
+        let text = ni18n(
+            "It is here as it is in the file.",
+            "They are here as they are in the files.",
+            before.len() as u64,
+        );
         let again = gtk::Button::with_label(&i18n("Use My Changes"));
         let input = self.input.clone();
         again.connect_clicked(move |_| input.emit(Input::ChangeAgain));
@@ -804,11 +808,20 @@ impl Window {
     /// Go on with what an earlier conversion left, once the person says so.
     fn resume(&mut self, rest: Rest) {
         if rest.is_edited {
+            let count = rest.left.len() as u64;
             let added = self.queue.resume(rest.left);
             self.inspection.add(added);
             self.is_resumed = true;
-            let title = i18n("The videos you edited are here again");
-            let text = i18n("They were not converted yet.");
+            let title = ni18n(
+                "The video you edited is here again",
+                "The videos you edited are here again",
+                count,
+            );
+            let text = ni18n(
+                "It was not converted yet.",
+                "They were not converted yet.",
+                count,
+            );
             self.say(Kind::Accent, &title, Some(&text), &[]);
             return;
         }

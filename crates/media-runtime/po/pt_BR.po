@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 04:40-0300\n"
+"POT-Creation-Date: 2026-12-28 04:42-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5175,20 +5175,26 @@ msgstr[0] "Você já alterou {count} destes vídeos antes"
 msgstr[1] "Você já alterou {count} destes vídeos antes"
 
 #: crates/big-video-converter/src/window.rs
-msgid "They are here as they are in the files."
-msgstr "Aqui, eles estão como nos arquivos originais."
+msgid "It is here as it is in the file."
+msgid_plural "They are here as they are in the files."
+msgstr[0] "Ele está aqui como está no arquivo."
+msgstr[1] "Eles estão aqui como estão nos arquivos."
 
 #: crates/big-video-converter/src/window.rs
 msgid "Use My Changes"
 msgstr "Usar minhas alterações"
 
 #: crates/big-video-converter/src/window.rs
-msgid "The videos you edited are here again"
-msgstr "Os vídeos que você editou estão aqui de novo"
+msgid "The video you edited is here again"
+msgid_plural "The videos you edited are here again"
+msgstr[0] "O vídeo que você editou está aqui de novo"
+msgstr[1] "Os vídeos que você editou estão aqui de novo"
 
 #: crates/big-video-converter/src/window.rs
-msgid "They were not converted yet."
-msgstr "Eles ainda não foram convertidos."
+msgid "It was not converted yet."
+msgid_plural "They were not converted yet."
+msgstr[0] "Ele ainda não foi convertido."
+msgstr[1] "Eles ainda não foram convertidos."
 
 #: crates/big-video-converter/src/window.rs
 msgid "The computer shut down after the conversion."
@@ -12071,6 +12077,15 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "They are here as they are in the files."
+#~ msgstr "Aqui, eles estão como nos arquivos originais."
+
+#~ msgid "The videos you edited are here again"
+#~ msgstr "Os vídeos que você editou estão aqui de novo"
+
+#~ msgid "They were not converted yet."
+#~ msgstr "Eles ainda não foram convertidos."
 
 #~ msgid ""
 #~ "Connect the drive or card they are on, or put them back where they were."
