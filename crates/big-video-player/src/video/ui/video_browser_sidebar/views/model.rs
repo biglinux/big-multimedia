@@ -10,6 +10,7 @@ use big_media_engines::url::media_path;
 use gtk::{gio, glib};
 
 use super::super::{BrowserState, FilterKind, Refocus};
+use super::rows::{describe_new_items, mark_unbound_rows};
 use crate::i18n::i18n;
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 
@@ -104,12 +105,15 @@ pub(super) fn build_selection(
     (selection, filter)
 }
 
-/// A factory that gives each list item the child `build_child` makes.
+/// A factory that gives each list item the child `build_child` makes, and
+/// keeps the marks of those that leave the list or are new to it right.
 pub(super) fn child_factory<W: IsA<gtk::Widget>>(
     state: &Rc<BrowserState>,
     build_child: fn(&Rc<BrowserState>) -> W,
 ) -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
+    describe_new_items(state, &factory);
+    mark_unbound_rows(&factory);
     let state = state.clone();
     factory.connect_setup(move |_, item| {
         if let Some(item) = item.downcast_ref::<gtk::ListItem>() {

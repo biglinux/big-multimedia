@@ -7,7 +7,7 @@ use super::super::BrowserState;
 use super::model::{build_selection, child_factory, finish_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, centered_icon, folder_row_name,
-    is_bound, mark_unbound_rows, video_row_name,
+    is_bound, video_row_name,
 };
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 use crate::media::thumbnail;
@@ -31,7 +31,6 @@ pub(crate) fn build_grid_view(
             bind_card(&state, item);
         }
     });
-    mark_unbound_rows(&factory);
 
     let grid = gtk::GridView::new(Some(selection.clone()), Some(factory));
     grid.set_min_columns(2);

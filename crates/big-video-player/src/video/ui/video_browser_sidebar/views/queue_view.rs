@@ -6,8 +6,7 @@ use gtk::{gdk, gio, glib};
 use super::super::{BrowserState, chrome};
 use super::model::{build_selection, child_factory, finish_list_view};
 use super::rows::{
-    RowMarks, attach_context_menu, attach_context_menu_keys, is_bound, mark_unbound_rows,
-    queue_row_name, row_index,
+    RowMarks, attach_context_menu, attach_context_menu_keys, is_bound, queue_row_name, row_index,
 };
 use crate::i18n::i18n;
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
@@ -33,7 +32,6 @@ pub(crate) fn build_queue_view(
             bind_queue_row(&state, item);
         }
     });
-    mark_unbound_rows(&factory);
 
     let list = gtk::ListView::new(Some(selection.clone()), Some(factory));
     attach_context_menu_keys(state, &list);

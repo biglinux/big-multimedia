@@ -965,6 +965,54 @@ mod lifetime_tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
+    fn grid_keeps_its_cards_through_a_search() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let folder = tempfile::tempdir().unwrap();
+        for name in ["album", "season"] {
+            std::fs::create_dir(folder.path().join(name)).unwrap();
+        }
+        let files = ["film.mkv", "film.mp4", "film-1.mp4"].map(|name| {
+            let path = folder.path().join(name);
+            std::fs::write(&path, "").unwrap();
+            path.to_string_lossy().into_owned()
+        });
+        let controller = VideoBrowserSidebar::builder()
+            .launch(Settings::memory_only())
+            .detach();
+        let state = &controller.model().state.clone();
+        state.navigate_to_folder(&folder.path().to_string_lossy());
+        assert!(settle_until(|| state.count_label.borrow().is_some()));
+        state.settings.put_string(keys::PLAYLIST_VIEW, "grid");
+        controller.emit(VideoBrowserSidebarInput::SetPlaylist {
+            paths: files.to_vec(),
+            folder: Some(folder.path().to_string_lossy().into_owned()),
+        });
+        state.pos.set(0);
+        let window = gtk::Window::builder()
+            .default_width(360)
+            .default_height(400)
+            .child(controller.widget())
+            .build();
+        window.present();
+        let cards = || {
+            big_gtk_kit::widget_tree::descendants(&window)
+                .filter(|it| it.has_css_class("playlist-card") && it.is_mapped())
+                .count()
+        };
+        assert!(settle_until(|| cards() == 6));
+        for query in ["f", "fi", ""] {
+            schedule_search(state, query.to_owned());
+            assert!(settle_until(|| *state.search_text.borrow() == query));
+        }
+        assert!(settle_until(|| cards() == 6));
+        let (_, natural, _, _) = window.measure(gtk::Orientation::Horizontal, -1);
+        assert!(natural <= 360, "the cards widened the panel to {natural}");
+        window.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
     fn playlist_stays_while_folder_refreshes() {
         gtk::init().unwrap();
         adw::init().unwrap();

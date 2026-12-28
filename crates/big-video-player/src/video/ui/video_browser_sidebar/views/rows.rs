@@ -12,7 +12,7 @@ use gtk::glib;
 
 use super::super::{BrowserState, chrome};
 use crate::i18n::i18n;
-use crate::media::playlist::PlaylistEntry;
+use crate::media::playlist::{EntryKind, PlaylistEntry};
 
 /// Open the per-row context menu on a right-click or a touch long-press.
 pub(super) fn attach_context_menu(state: &Rc<BrowserState>, row: &gtk::Box) {
@@ -50,6 +50,25 @@ pub(super) fn mark_unbound_rows(factory: &gtk::SignalListItemFactory) {
         };
         if let Some(row) = item.child().and_downcast::<gtk::Box>() {
             row.set_widget_name(UNBOUND_ROW);
+        }
+    });
+}
+
+/// Tells the item `factory` binds before it is in the list whether it plays:
+/// [`RowMarks`] tells the others.
+pub(super) fn describe_new_items(state: &Rc<BrowserState>, factory: &gtk::SignalListItemFactory) {
+    let state = state.clone();
+    factory.connect_bind(move |_, item| {
+        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
+            return;
+        };
+        let in_list = item.child().is_some_and(|row| row.root().is_some());
+        let Some(entry) = item.item().and_downcast::<glib::BoxedAnyObject>() else {
+            return;
+        };
+        let entry = entry.borrow::<PlaylistEntry>();
+        if !in_list && entry.kind == EntryKind::Video && RowMarks::playing(&state, &entry) {
+            item.set_accessible_description(&i18n("Playing"));
         }
     });
 }
@@ -148,8 +167,10 @@ impl RowMarks {
     fn apply(self, widget: &gtk::Box, current_class: &str) {
         set_class(widget, current_class, self.current);
         set_class(widget, "selected", self.selected);
-        // The list's own item, not the row in it, is what is read aloud.
-        if let Some(item) = widget.parent() {
+        // The list's own item, not the row in it, is what is read aloud. While
+        // it is outside the list only GTK holds it, by a floating reference
+        // that `parent` would take and drop; [`describe_new_items`] serves it.
+        if let Some(item) = widget.root().and_then(|_| widget.parent()) {
             if self.current {
                 let playing = i18n("Playing");
                 item.update_property(&[gtk::accessible::Property::Description(&playing)]);
