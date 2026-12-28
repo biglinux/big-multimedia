@@ -58,6 +58,8 @@ struct Picker {
     /// Where the files of the video are.
     near: Option<PathBuf>,
     pages: gtk::Stack,
+    /// The button of the page that says there is nothing.
+    other_here: gtk::Button,
     view: ItemView,
     tiles: Rc<Tiles>,
     wanted: Wanted,
@@ -177,6 +179,7 @@ fn open(
         knows_drives: Cell::default(),
         near: near.map(Path::to_owned),
         pages,
+        other_here,
         view,
         tiles,
         wanted,
@@ -185,7 +188,7 @@ fn open(
         stop: Arc::default(),
         input: input.clone(),
     });
-    picker.connect(&[other, other_here]);
+    picker.connect(&other);
     picker.tell();
     for (at, place) in own_places().enumerate() {
         picker.look_in(at, place);
@@ -207,7 +210,7 @@ fn open(
 }
 
 impl Picker {
-    fn connect(self: &Rc<Self>, others: &[gtk::Button]) {
+    fn connect(self: &Rc<Self>, other: &gtk::Button) {
         let picker = Rc::downgrade(self);
         self.list.connect_row_selected(move |_, row| {
             if let (Some(picker), Some(row)) = (picker.upgrade(), row) {
@@ -226,7 +229,7 @@ impl Picker {
                 picker.say_place();
             }
         });
-        for other in others {
+        for other in [other, &self.other_here] {
             let picker = Rc::downgrade(self);
             other.connect_clicked(move |_| {
                 if let Some(picker) = picker.upgrade() {
@@ -432,7 +435,9 @@ impl Picker {
         };
         let Some(place) = near.or_else(first) else {
             self.pages.set_visible_child_name(NONE);
-            self.pages.child_focus(gtk::DirectionType::TabForward);
+            if let Some(dialog) = self.dialog.upgrade() {
+                dialog.dialog().set_focus(Some(&self.other_here));
+            }
             return;
         };
         if place.is_known() {
@@ -783,6 +788,10 @@ mod tests {
         let picker = open(&window, None, Wanted::PhotosAndVideos, &input, Vec::new);
         wait("word that there is nothing", &|| {
             picker.pages.visible_child_name().as_deref() == Some(NONE)
+        });
+        wait("focus on the way out", &|| {
+            let focus = gtk::prelude::GtkWindowExt::focus(&window);
+            focus.is_some_and(|focus| focus == picker.other_here)
         });
         window.destroy();
     }
