@@ -184,7 +184,7 @@ pub(super) fn shortcut_message(action: &str) -> Option<AudioShellInput> {
         "prev-track" | "prev-track-key" => {
             AudioShellInput::Playback(AudioPlaybackBarOutput::Previous)
         }
-        "toggle-repeat" => AudioShellInput::Playback(AudioPlaybackBarOutput::CycleRepeat),
+        "toggle-repeat" => AudioShellInput::CycleRepeatShortcut,
         "toggle-shuffle" => AudioShellInput::ToggleShuffleShortcut,
         "undo" => AudioShellInput::Undo,
         "redo" => AudioShellInput::Redo,

@@ -215,6 +215,8 @@ pub enum AudioShellInput {
     Redo,
     /// Toggle shuffle from a keyboard/action shortcut.
     ToggleShuffleShortcut,
+    /// Go to the next way of repeating from a keyboard/action shortcut.
+    CycleRepeatShortcut,
     /// Keyboard: scroll the queue to the playing track.
     ScrollToPlaying,
     /// Keyboard: select every track of the queue.

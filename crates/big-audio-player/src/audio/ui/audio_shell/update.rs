@@ -366,6 +366,19 @@ impl AudioShell {
                     AudioPlaybackBarOutput::ToggleShuffle(next_shuffle_state(self.queue.shuffle())),
                     &sender,
                 );
+                self.say_queue_order(if self.queue.shuffle() {
+                    i18n("Shuffle on")
+                } else {
+                    i18n("Shuffle off")
+                });
+            }
+            AudioShellInput::CycleRepeatShortcut => {
+                self.handle_playback(AudioPlaybackBarOutput::CycleRepeat, &sender);
+                self.say_queue_order(match self.queue.repeat() {
+                    RepeatMode::None => i18n("Repeat off"),
+                    RepeatMode::All => i18n("Repeat All"),
+                    RepeatMode::One => i18n("Repeat One"),
+                });
             }
             AudioShellInput::MprisCommand(command) => self.on_media_control(command, &sender),
             AudioShellInput::ArtResolved { r#gen, art } => {

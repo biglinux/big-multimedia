@@ -2,8 +2,9 @@
 //! command line (whose program name chooses the player or the converter),
 //! file-open (delivered to the Relm4 `VideoShell` via its thread-local
 //! broker), startup (decoration-icon strip, color-scheme, actions, accels).
-//! `--edit` after the converter's name opens its editor. `--new-window` (the desktop file's New Window action) sets `NON_UNIQUE`,
-//! so the player opens its own window instead of activating the running one.
+//! `--edit` after the converter's name opens its editor. `--new-window` (the
+//! desktop file's New Window action) sets `NON_UNIQUE`, so the player opens its
+//! own window instead of activating the running one.
 //! `--maximized` maps the window this process builds maximized.
 
 use adw::prelude::*;

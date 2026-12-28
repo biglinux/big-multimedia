@@ -14,6 +14,13 @@ impl AudioShell {
         }
     }
 
+    /// Tell a screen reader what a key made of the queue's order: the bar's
+    /// buttons show it and do not have the focus.
+    pub(super) fn say_queue_order(&self, order: String) {
+        self.key_answer
+            .say_rested(&self.view_stack, move |_| Some(order));
+    }
+
     pub(super) fn handle_playback(
         &mut self,
         out: AudioPlaybackBarOutput,
