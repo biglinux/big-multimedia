@@ -85,7 +85,7 @@ impl Saving<'_> {
                 let Some((span, encoded)) = piece else {
                     continue;
                 };
-                let name = format!("{kind}-{number}.mp4");
+                let name = format!("{kind}-{number}.{}", cut.source.codec.container());
                 let seconds = cut.lasts(span);
                 if let Some(encoded) = encoded {
                     self.encode(encoded, &name, delay)?;
@@ -152,7 +152,7 @@ impl Saving<'_> {
             has_output = true;
         };
         if let Some(copied) = stretch.copied {
-            let name = format!("copied-{number}.mp4");
+            let name = format!("copied-{number}.{}", cut.source.codec.container());
             let filter = cut.source.codec.filter();
             piece(picture, copied.span, filter, &copied.decoding(delay), &name);
         }
@@ -199,7 +199,7 @@ impl Saving<'_> {
             .arg(format!("trim=start_pts={from}:end_pts={to}"))
             .args(["-fps_mode", "passthrough", "-enc_time_base", "demux"])
             .arg("-c:v")
-            .args(codec.encoder())
+            .args(codec.encoder().unwrap_or_default())
             // Without them frames are decoded in the order they are shown, which
             // leaves their decoding times free to be set.
             .args(["-bf", "0", "-preset", "fast", "-crf", QUALITY])

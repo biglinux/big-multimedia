@@ -176,6 +176,54 @@ fn uneven_frames_keep_to_their_sound() {
     }
 }
 
+/// A picture that only a copy can cut stays whole where its key frames allow it.
+#[test]
+fn other_pictures_are_copied_from_a_key_frame() {
+    let folder = tempfile::tempdir().unwrap();
+    let anywhere = [cut(0.4, 1.2), cut(2.04, 2.8)];
+    let beginning = [cut(0.0, 1.32)];
+    for (name, options, format, parts) in [
+        (
+            "camera.avi",
+            &["-c:v", "mjpeg", "-q:v", "2", "-pix_fmt", "yuvj420p"][..],
+            VideoFormat::Mov,
+            &anywhere[..],
+        ),
+        (
+            "studio.mov",
+            &["-c:v", "prores_ks", "-pix_fmt", "yuv422p10le"],
+            VideoFormat::Mkv,
+            &anywhere,
+        ),
+        (
+            "web.mkv",
+            &["-c:v", "libvpx-vp9", "-crf", "10"],
+            VideoFormat::Mkv,
+            &beginning,
+        ),
+        (
+            "old.avi",
+            &["-c:v", "mpeg4", "-q:v", "1"],
+            VideoFormat::Mkv,
+            &beginning,
+        ),
+    ] {
+        let path = grouped(folder.path(), name, 3.0, options);
+        let mut job = job(&path, format, Picture::Kept);
+        job.entries[0].clip.cuts = parts.to_vec();
+        let source = VideoSource::open(&path, &Cancel::default()).unwrap();
+        let outlook = job.entries[0].outlook(&[source]).unwrap();
+        assert!(outlook.picture.is_none(), "{name}");
+        let converted = converted(&job);
+        assert_eq!(converted.losses, outlook.losses, "{name}");
+        assert_eq!(converted.encoded_by, None, "{name}");
+        assert_holds(&converted.outputs[0], parts);
+        let own: BTreeMap<_, _> = stored(&path, "v:0").into_iter().collect();
+        let made = stored(&converted.outputs[0], "v:0");
+        assert!(made.iter().all(|(one, _)| own.contains_key(one)), "{name}");
+    }
+}
+
 #[test]
 fn a_picture_that_cannot_be_cut_is_encoded_and_told() {
     let folder = tempfile::tempdir().unwrap();

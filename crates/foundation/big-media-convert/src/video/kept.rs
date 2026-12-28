@@ -14,7 +14,7 @@ use super::{
 };
 use crate::error::Result;
 use crate::process::Cancel;
-use crate::video_cut::{VideoCut, is_copied_sound, plan_picture_cut};
+use crate::video_cut::{VideoCut, is_copied_sound, is_whole_frames, plan_picture_cut};
 
 impl VideoFormat {
     /// How a picture that has to change is encoded in it, close to its source.
@@ -77,14 +77,27 @@ impl VideoSource {
     /// and with a new picture where the source's cannot be cut.
     pub(super) fn settled<'a>(&self, entry: &'a VideoEntry) -> Result<Cow<'a, VideoEntry>> {
         let entry = self.with_options(entry)?;
-        let picture = &self.picture;
-        let can_be_cut = matches!(picture.codec.as_str(), "h264" | "hevc")
-            && !picture.is_interlaced
-            && !picture.is_dolby_vision;
-        Ok(if entry.cuts_kept_picture() && !can_be_cut {
+        let is_cut = entry.cuts_kept_picture();
+        Ok(if is_cut && !self.can_be_cut(&entry)? {
             Cow::Owned(entry.into_owned().encoded_again())
         } else {
             entry
+        })
+    }
+
+    /// Whether the picture can be copied in the parts of `entry`, as far as is
+    /// known without reading its packets.
+    fn can_be_cut(&self, entry: &VideoEntry) -> Result<bool> {
+        let picture = &self.picture;
+        Ok(match picture.codec.as_str() {
+            "h264" | "hevc" => !picture.is_interlaced && !picture.is_dolby_vision,
+            codec if is_whole_frames(codec) => true,
+            // Only the first frame is sure to be a key frame.
+            "av1" | "vp9" | "mpeg2video" | "mpeg4" if !picture.is_reordered => {
+                let parts = placed(self, &entry.clip.cuts, entry.output.marked)?;
+                matches!(parts[..], [only] if only.start <= 0.0)
+            }
+            _ => false,
         })
     }
 

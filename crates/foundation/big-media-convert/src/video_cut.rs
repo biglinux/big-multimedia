@@ -131,18 +131,38 @@ impl TimeBase {
 enum Codec {
     H264,
     Hevc,
+    /// Copied only, and every frame is a key frame.
+    Whole,
     /// Copied only: AV1, VP9, MPEG-2, MPEG-4 part 2.
     Other,
 }
 
 impl Codec {
+    fn of(name: &str) -> Option<Self> {
+        Some(match name {
+            "h264" => Self::H264,
+            "hevc" => Self::Hevc,
+            _ if is_whole_frames(name) => Self::Whole,
+            "av1" | "vp9" | "mpeg2video" | "mpeg4" => Self::Other,
+            _ => return None,
+        })
+    }
+
+    /// The container of a piece: MP4 has no name for most of the whole frames.
+    fn container(self) -> &'static str {
+        match self {
+            Self::Whole => "mov",
+            Self::H264 | Self::Hevc | Self::Other => "mp4",
+        }
+    }
+
     /// Puts the parameter sets before each key frame, since the encoded frames
     /// have others than the copied ones.
     fn filter(self) -> &'static str {
         match self {
             Self::H264 => "h264_mp4toannexb,",
             Self::Hevc => "hevc_mp4toannexb,",
-            Self::Other => "",
+            Self::Whole | Self::Other => "",
         }
     }
 
@@ -151,18 +171,24 @@ impl Codec {
     fn name(self) -> &'static [&'static str] {
         match self {
             Self::Hevc => &["-tag:v", "hev1"],
-            Self::H264 | Self::Other => &[],
+            Self::H264 | Self::Whole | Self::Other => &[],
         }
     }
 
-    fn encoder(self) -> &'static [&'static str] {
-        match self {
+    /// Encodes frames that can stand among the copied ones.
+    fn encoder(self) -> Option<&'static [&'static str]> {
+        Some(match self {
             // An id of its own keeps these parameter sets apart from the source's.
             Self::H264 => &["libx264", "-x264-params", "sps-id=7"],
             Self::Hevc => &["libx265", "-x265-params", "log-level=error"],
-            Self::Other => &[],
-        }
+            Self::Whole | Self::Other => return None,
+        })
     }
+}
+
+/// Whether `codec` makes every frame a key frame.
+pub(crate) fn is_whole_frames(codec: &str) -> bool {
+    matches!(codec, "mjpeg" | "prores" | "dnxhd" | "dvvideo")
 }
 
 #[derive(Debug, Clone)]
@@ -340,6 +366,10 @@ fn plan(
         Ok(found) => found,
         Err(obstacle) => return Ok(Err(obstacle)),
     };
+    let is_encoded = |(one, _): &(Stretch, _)| one.head.is_some() || one.tail.is_some();
+    if source.codec.encoder().is_none() && found.iter().any(is_encoded) {
+        return Ok(Err(Obstacle::Picture));
+    }
     let base = source.picture.base;
     let mut stretches = Vec::with_capacity(found.len());
     let mut length = 0.0;
@@ -477,13 +507,8 @@ impl Source {
             }
         }
         let (stream, picture) = picture.ok_or(Obstacle::Picture)?;
-        let codec = match (text(stream, "codec_name").as_str(), ends) {
-            ("h264", _) => Codec::H264,
-            ("hevc", _) => Codec::Hevc,
-            ("av1" | "vp9" | "mpeg2video" | "mpeg4", Ends::KeyFrames) => Codec::Other,
-            _ => return Err(Obstacle::Picture),
-        };
-        if ends == Ends::Exact {
+        let codec = Codec::of(&text(stream, "codec_name")).ok_or(Obstacle::Picture)?;
+        if ends == Ends::Exact && codec.encoder().is_some() {
             let sides = stream.get("side_data_list").and_then(Value::as_array);
             let has_dolby = |side: &Value| text(side, "side_data_type").contains("DOVI");
             if sides.into_iter().flatten().any(has_dolby) {
@@ -512,6 +537,7 @@ impl Source {
                 (name, Some("webm")) if name.starts_with("matroska") => "webm",
                 (name, _) if name.starts_with("matroska") => "mkv",
                 (name, Some("mov")) if name.starts_with("mov") => "mov",
+                (name, _) if !name.starts_with("mov") && codec == Codec::Whole => "mov",
                 _ => "mp4",
             },
         };

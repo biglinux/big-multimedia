@@ -74,6 +74,8 @@ pub(super) struct PictureTrack {
     pub(super) begins: f64,
     /// It is later than that by some frames: AVI only orders them.
     pub(super) begins_later: bool,
+    /// Some frames are stored in another order than they are shown.
+    pub(super) is_reordered: bool,
 }
 
 /// What a track says of itself besides its tags.
@@ -272,6 +274,7 @@ impl PictureTrack {
         let dolby_vision = side_data(stream).find(|data| data.get("dv_profile").is_some());
         let other_picture: Option<u32> =
             dolby_vision.and_then(|data| number(data, "dv_bl_signal_compatibility_id"));
+        let is_reordered = number::<u32>(stream, "has_b_frames") > Some(0);
         Some(Self {
             index: number(stream, "index")?,
             codec: text(stream, "codec_name").to_owned(),
@@ -300,7 +303,8 @@ impl PictureTrack {
                 .pointer("/tags/alpha_mode")
                 .is_some_and(|on| on == "1"),
             begins: seconds(stream, "start_time").map_or(0.0, |begins| begins - origin),
-            begins_later: format == "avi" && number::<u32>(stream, "has_b_frames") > Some(0),
+            begins_later: format == "avi" && is_reordered,
+            is_reordered,
         })
     }
 

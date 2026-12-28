@@ -192,8 +192,11 @@ impl Look<'_> {
         let Some(opening) = opening else {
             return Ok(at_end.is_none().then_some(whole));
         };
+        // Frames that nothing shown earlier needs can go at any place.
+        let ends_anywhere = self.source.codec == Codec::Other && self.source.reordered == 0;
         let (to, decoded_until) = match after {
             None => (end, None),
+            Some(_) if ends_anywhere => (end, None),
             Some(_) => match last_key(&ending, end) {
                 Some((_, key)) if key.shown <= opening.shown => return Ok(Some(whole)),
                 Some((to, key)) => match self.decoded(key, stop - before) {

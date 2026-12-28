@@ -101,6 +101,7 @@ impl VideoFormat {
                 "hevc",
                 "prores",
                 "dnxhd",
+                "dvvideo",
                 "mjpeg",
                 "mpeg4",
                 "mpeg2video",
