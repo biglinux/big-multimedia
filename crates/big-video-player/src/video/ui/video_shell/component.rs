@@ -627,7 +627,6 @@ impl Component for VideoShell {
             playlist_panel: playlist_panel.revealer.downgrade(),
             chosen: Cell::new((0, 0)),
             fitted: Cell::new((0, 0)),
-            aspect: Cell::new(0.0),
             resizing: Cell::new(false),
             resize_gen: Cell::new(0),
         });

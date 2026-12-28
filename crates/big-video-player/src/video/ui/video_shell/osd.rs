@@ -406,20 +406,18 @@ fn idle_bg_image_css(path: &Path, dim: bool) -> String {
 /// after a file loads and (debounced 300 ms) on every default-size change,
 /// bailing when disabled, fullscreen, maximized, or the sidebar is open.
 pub(super) struct AspectSnap {
-    /// The content widget; the window to resize is resolved lazily from it (ADR
-    /// D14). Weak → no cycle with its own size-notify signals.
+    /// The content widget; the window to resize is resolved lazily from it.
+    /// Weak → no cycle with its own size-notify signals.
     pub(super) content: glib::WeakRef<gtk::Box>,
     /// Read for `AUTO_WINDOW_RESIZE` and the snap toggle.
     pub(super) settings: Settings,
-    /// Live mpv handle (read for the loaded video's pixel dimensions).
+    /// Live mpv handle (read for the open video's pixel dimensions).
     pub(super) mpv: Rc<RefCell<Option<Arc<MpvBackend>>>>,
     /// Video surface, re-rendered after a resize so a paused frame redraws.
     pub(super) gl_area: gtk::GLArea,
     /// The playlist panel: no snapping while it is open, as the window the
     /// person arranged around it would jump under the pointer.
     pub(super) playlist_panel: glib::WeakRef<gtk::Revealer>,
-    /// Cached video aspect ratio (`width/height`); `0.0` until a file loads.
-    pub(super) aspect: Cell<f64>,
     /// True during a programmatic resize so the size-notify does not re-enter.
     pub(super) resizing: Cell<bool>,
     /// The window size the person last chose, which every fit starts from: from
@@ -432,49 +430,42 @@ pub(super) struct AspectSnap {
 }
 
 impl AspectSnap {
-    /// Refresh the cached aspect from the loaded video's pixel dimensions.
-    fn update_aspect_from_mpv(&self) {
-        if let Some(mpv) = self.mpv.borrow().as_ref()
-            && let Some((w, h)) = mpv.get_video_dimensions()
-            && h > 0
-        {
-            self.aspect.set(w as f64 / h as f64);
-        }
+    /// Width over height of the video open now; `None` on the welcome screen and
+    /// for a sound without a picture, which leave the window as it is.
+    fn video_aspect(&self) -> Option<f64> {
+        let mpv = self.mpv.borrow();
+        let (width, height) = mpv.as_ref()?.get_video_dimensions()?;
+        Some(width as f64 / height as f64)
     }
 
-    /// Whether a snap is currently allowed (setting on, windowed, no playlist
+    /// The window, while a snap is allowed (setting on, windowed, no playlist
     /// panel open).
-    fn should_snap(&self) -> bool {
-        let Some(window) = self
+    fn window_to_fit(&self) -> Option<adw::ApplicationWindow> {
+        let window = self
             .content
-            .upgrade()
-            .and_then(|content| content.root())
-            .and_downcast::<adw::ApplicationWindow>()
-        else {
-            return false;
-        };
-        self.settings.get_bool(keys::AUTO_WINDOW_RESIZE)
+            .upgrade()?
+            .root()
+            .and_downcast::<adw::ApplicationWindow>()?;
+        let is_allowed = self.settings.get_bool(keys::AUTO_WINDOW_RESIZE)
             && !self.resizing.get()
             && !window.is_fullscreen()
             && !window.is_maximized()
             && !self
                 .playlist_panel
                 .upgrade()
-                .is_some_and(|panel| panel.reveals_child())
+                .is_some_and(|panel| panel.reveals_child());
+        is_allowed.then_some(window)
     }
 
-    /// Snap 200 ms after a file loads: read the new dimensions, then resize.
+    /// Snap 200 ms after a file loads, once mpv knows its dimensions.
     pub(super) fn snap_on_load(self: &Rc<Self>) {
         let this = self.clone();
-        glib::timeout_add_local_once(Duration::from_millis(200), move || {
-            this.update_aspect_from_mpv();
-            this.snap();
-        });
+        glib::timeout_add_local_once(Duration::from_millis(200), move || this.snap());
     }
 
     /// Debounced (300 ms) snap after a default-size change.
     pub(super) fn schedule(self: &Rc<Self>) {
-        if !self.should_snap() || self.aspect.get() <= 0.0 {
+        if self.window_to_fit().is_none() {
             return;
         }
         let r#gen = self.resize_gen.get().wrapping_add(1);
@@ -490,23 +481,15 @@ impl AspectSnap {
     /// Resize the window's default size to match the video aspect (480×270
     /// floor), keeping the larger dimension, then force a re-render.
     fn snap(&self) {
-        let Some(window) = self
-            .content
-            .upgrade()
-            .and_then(|content| content.root())
-            .and_downcast::<adw::ApplicationWindow>()
-        else {
+        let (Some(window), Some(aspect)) = (self.window_to_fit(), self.video_aspect()) else {
             return;
         };
-        if !self.should_snap() {
-            return;
-        }
         let size = window.default_size();
         if size != self.fitted.get() {
             self.chosen.set(size);
         }
         let (w, h) = self.chosen.get();
-        let (target_w, target_h) = aspect_snap_target(w, h, self.aspect.get()).unwrap_or((w, h));
+        let (target_w, target_h) = aspect_snap_target(w, h, aspect).unwrap_or((w, h));
         // The window never gets smaller than its content: asked to, it would
         // answer with another size, which reads as one the person chose.
         let target_w = target_w.max(window.measure(gtk::Orientation::Horizontal, -1).0);
