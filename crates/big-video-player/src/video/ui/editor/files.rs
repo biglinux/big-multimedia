@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use big_converter_ui::{Inspection, take_drops};
-use big_media_convert::{Cancel, Crop, Error, Turn, VideoSource};
+use big_media_convert::{Cancel, Crop, Cut, Error, Turn, VideoSource};
 use big_video_converter::{Edits, still, still_of};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -41,7 +41,8 @@ struct Asked {
     path: PathBuf,
     /// What it holds, where that is known.
     source: Option<Arc<VideoSource>>,
-    with_picture: bool,
+    /// The parts that stay, which its picture is of; `None` for no picture.
+    pictured: Option<Vec<Cut>>,
 }
 
 /// What was read of one.
@@ -59,7 +60,9 @@ type Changes = (Option<Crop>, Turn, bool);
 
 #[derive(Default)]
 struct Known {
-    is_picture_asked: bool,
+    is_reading: bool,
+    /// The parts that stay of which a picture was asked for.
+    pictured: Option<Vec<Cut>>,
     picture: Option<gdk::Texture>,
     /// The picture with these changes.
     shown: Option<(Changes, gdk::Paintable)>,
@@ -88,22 +91,30 @@ impl Files {
         self.known.clear();
     }
 
-    /// Read what is not known yet of `clips`, whose pictures are shown where
-    /// `with_pictures`.
-    pub(super) fn ask<'a>(&mut self, clips: impl Iterator<Item = &'a Clip>, with_pictures: bool) {
-        let asked = clips.filter_map(|clip| {
+    /// Read what is not known yet of `clips`, each with the parts of it that
+    /// stay, whose pictures are shown where `with_pictures`. One being read is
+    /// left alone: ask again once it is.
+    pub(super) fn ask<'a>(
+        &mut self,
+        clips: impl Iterator<Item = (&'a Clip, Vec<Cut>)>,
+        with_pictures: bool,
+    ) {
+        let asked = clips.filter_map(|(clip, kept)| {
             let is_new = !self.known.contains_key(&clip.id);
             let known = self.known.entry(clip.id).or_default();
-            let lacks_picture = with_pictures && !known.is_picture_asked;
-            known.is_picture_asked |= with_pictures;
-            (is_new || lacks_picture).then(|| {
-                let file = Asked {
-                    path: clip.path.clone(),
-                    source: clip.source.clone(),
-                    with_picture: with_pictures,
-                };
-                (clip.id, file)
-            })
+            let pictured = with_pictures.then_some(kept);
+            let lacks_picture = pictured.is_some() && pictured != known.pictured;
+            if known.is_reading || !(is_new || lacks_picture) {
+                return None;
+            }
+            known.is_reading = true;
+            known.pictured.clone_from(&pictured);
+            let file = Asked {
+                path: clip.path.clone(),
+                source: clip.source.clone(),
+                pictured,
+            };
+            Some((clip.id, file))
         });
         let asked = asked.collect();
         self.inspection.add(asked);
@@ -112,6 +123,7 @@ impl Files {
     /// Keep what was read of the clip `id`.
     pub(super) fn keep(&mut self, id: u64, read: FileRead) {
         let known = self.known.entry(id).or_default();
+        known.is_reading = false;
         if read.picture.is_some() {
             known.picture = read.picture;
             known.shown = None;
@@ -156,9 +168,9 @@ fn read(file: &Asked, cancel: &Cancel) -> Result<FileRead, Error> {
     let order = made
         .as_ref()
         .map_or_else(|| changed(path), glib::DateTime::to_unix);
-    let picture = || still_of(&source, LONGEST, &[], cancel);
-    let picture = file.with_picture.then(picture).and_then(|picture| {
-        picture
+    let pictured = file.pictured.as_ref();
+    let picture = pictured.and_then(|kept| {
+        still_of(&source, LONGEST, kept, cancel)
             .inspect_err(|problem| log::debug!("no picture of {}: {problem}", path.display()))
             .ok()
     });
@@ -168,4 +180,62 @@ fn read(file: &Asked, cancel: &Cancel) -> Result<FileRead, Error> {
         made,
         order,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::film::Film;
+    use super::super::tests::make;
+    use super::*;
+
+    /// Whether `texture` is red, else blue.
+    fn is_red(texture: &gdk::Texture) -> bool {
+        let stride = texture.width() as usize * 4;
+        let mut pixels = vec![0; stride * texture.height() as usize];
+        texture.download(&mut pixels, stride);
+        // Blue, green and red, in this order.
+        pixels[2] > pixels[0]
+    }
+
+    #[test]
+    #[cfg(not(miri))]
+    fn a_picture_is_of_what_stays() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().join("film.mkv");
+        let colors = ["color=red:s=64x36:r=25:d=2", "color=blue:s=64x36:r=25:d=2"];
+        make(|ffmpeg| {
+            for color in colors {
+                ffmpeg.args(["-f", "lavfi", "-i", color]);
+            }
+            ffmpeg.args(["-filter_complex", "concat", "-c:v", "mpeg4"]);
+            ffmpeg.arg(&path)
+        });
+        let mut film = Film::default();
+        film.expect(7, &path);
+        let clip = film.expected(7).expect("the clip");
+        let (sender, read) = std::sync::mpsc::channel();
+        let mut files = Files::new(move |_, read| sender.send(read).expect("the test"));
+        let ask = |files: &mut Files, kept: &[Cut]| {
+            files.ask([(clip, kept.to_vec())].into_iter(), true);
+        };
+
+        let second = [Cut {
+            start: 3.0,
+            stop: 4.0,
+        }];
+        ask(&mut files, &[]);
+        ask(&mut files, &second);
+        let whole = read.recv().expect("an answer").expect("a video");
+        assert!(is_red(whole.picture.as_ref().expect("a picture")));
+        files.keep(7, whole);
+
+        ask(&mut files, &second);
+        let kept = read.recv().expect("an answer").expect("a video");
+        assert!(!is_red(kept.picture.as_ref().expect("a picture")));
+        files.keep(7, kept);
+
+        ask(&mut files, &second);
+        drop(files);
+        assert!(read.recv().is_err(), "it is not read again");
+    }
 }

@@ -2605,11 +2605,14 @@ mod tests {
             model.is_loaded && model.film.place() == place
         };
         let ids = [0, 1].map(|place| window.model().film.clip(place).id);
+        window.model().mpv().expect("mpv").play();
         window.emit(Input::ChooseClip(ids[1], None));
         // As when mpv tells of the first one too late.
         window.emit(Input::Player(PlayerEvent::FileLoaded));
         wait("the second", || window.model().film.place() == 1);
         wait("its picture", || is_at(1));
+        let is_still = || window.model().mpv().expect("mpv").is_paused();
+        assert!(is_still(), "it would play on to another one");
         let duration = window.model().marking.marks.duration();
         assert!((duration - 1.0).abs() < 0.1, "{duration}");
         window.emit(Input::Title(TitleAct::Add));

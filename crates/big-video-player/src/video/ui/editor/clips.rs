@@ -467,8 +467,12 @@ impl Editor {
         }
         self.show_bottom();
         let is_film = self.is_film();
-        self.files.ask(self.film.clips(), is_film);
         let marks = &self.marking.marks;
+        let clips = (0..count).map(|place| {
+            let kept = self.film.edits(place, marks).cuts;
+            (self.film.clip(place), kept)
+        });
+        self.files.ask(clips, is_film);
         self.show_title();
         self.side.show_song(self.film.music(), self.total());
         let shape = self.film.shape(marks);
@@ -652,6 +656,10 @@ impl Editor {
         self.side.show_music(false);
         self.chosen = None;
         self.list_laid();
+        // Playing, it would go on to the next one, away from the one chosen.
+        if let Some(mpv) = self.mpv() {
+            mpv.pause();
+        }
         if place != self.film.place() || !self.is_loaded {
             self.turn_to(place, Start::Left(0.0));
         } else if let Some(share) = share {
@@ -696,6 +704,7 @@ impl Editor {
             self.film.expect(*id, path);
         }
         let added = ids.iter().filter_map(|id| self.film.expected(*id));
+        let added = added.map(|clip| (clip, Vec::new()));
         // A new video has its pictures once it is open.
         self.files.ask(added, !is_first);
         let adding = self.adding.get_or_insert_default();

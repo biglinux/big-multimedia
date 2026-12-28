@@ -4,7 +4,6 @@
 use adw::prelude::*;
 use big_gtk_kit::tooltip::name_control;
 use big_media_components::key_answer::KeyAnswer;
-use big_media_widgets::time::playback_time;
 use big_video_converter::Shape;
 
 use super::Input;
@@ -12,7 +11,7 @@ use super::put_on_menu;
 use super::shapes::ShapeButton;
 use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
-use crate::video::ui::video_shell::cutting::clock::keep_left_to_right;
+use crate::video::ui::video_shell::cutting::clock::{keep_left_to_right, length_text};
 use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
 use crate::video::ui::video_shell::cutting::tray::face;
 
@@ -161,7 +160,7 @@ impl Transport {
     /// Say that `seconds` of the `total` are over.
     pub(super) fn set_time(&self, seconds: f64, total: f64) {
         self.time.follow(seconds.min(total));
-        let total = format!("/ {}", playback_time(total));
+        let total = format!("/ {}", length_text(total));
         if self.total.label() != total {
             self.total.set_label(&total);
         }

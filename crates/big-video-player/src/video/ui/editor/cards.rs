@@ -8,18 +8,20 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_converter_ui::{Ordering, Shot, order_by_dragging};
 use big_gtk_kit::focus::holds_focus;
-use big_media_widgets::time::playback_time;
 use big_video_converter::Shape;
 use gtk::{gdk, glib};
 
 use super::Input;
 use super::shapes::drawn_size;
 use crate::i18n::i18n;
+use crate::video::ui::video_shell::cutting::clock::length_text;
 
 /// How high the picture of a card is.
 const HEIGHT: u32 = 97;
 /// Under this width there is no room for a name.
 const LEAST_WIDTH: i32 = 96;
+/// Pixels from the left of a picture that mean the very beginning.
+const START_REACH: f32 = 4.0;
 
 /// What a card shows.
 #[derive(Debug)]
@@ -233,8 +235,9 @@ impl Cards {
                     let (button, shot) = (button.upgrade()?, shot.upgrade()?);
                     let at = gtk::graphene::Point::new(x as f32, y as f32);
                     let at = button.compute_point(&shot, &at)?;
-                    let share = f64::from(at.x()) / f64::from(shot.width().max(1));
-                    button.is_active().then_some(share.clamp(0.0, 1.0))
+                    let x = if at.x() < START_REACH { 0.0 } else { at.x() };
+                    let share = f64::from(x) / f64::from(shot.width().max(1));
+                    button.is_active().then_some(share.min(1.0))
                 };
                 pressed.set(place());
             }
@@ -264,7 +267,7 @@ impl Card {
         } else if view.is_photo {
             i18n("{seconds} s").replace("{seconds}", &view.seconds.round().to_string())
         } else {
-            playback_time(view.seconds)
+            length_text(view.seconds)
         };
         self.length.set_label(&length);
         let told = match (view.is_photo, view.has_title) {

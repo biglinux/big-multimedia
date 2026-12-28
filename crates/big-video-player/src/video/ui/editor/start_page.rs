@@ -9,7 +9,6 @@ use adw::prelude::*;
 use big_converter_ui::Shot;
 use big_gtk_kit::tooltip::icon_menu_button;
 use big_media_app::files::file_name;
-use big_media_widgets::time::playback_time;
 use big_relm4_components::layout::hamburger_menu::{
     BigContextMenu, BigContextMenuContent, BigMenuModelPopoverLabels, attach_context_menu,
     popover_menu,
@@ -22,6 +21,7 @@ use super::Input;
 use super::days::{date_in_words, days_since};
 use super::files::add_dropped;
 use crate::i18n::i18n;
+use crate::video::ui::video_shell::cutting::clock::length_text;
 
 /// The picture of an edit, in pixels.
 const PICTURE: (i32, i32) = (256, 144);
@@ -376,5 +376,5 @@ fn told(edit: &KeptEdit) -> String {
     };
     let date = at.as_ref().map_or_default(date_in_words);
     told.replace("{date}", &date)
-        .replace("{length}", &playback_time(edit.seconds.unwrap_or(0.0)))
+        .replace("{length}", &length_text(edit.seconds.unwrap_or(0.0)))
 }
