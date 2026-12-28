@@ -19,7 +19,7 @@ adw.workspace = true
 gtk.workspace = true
 glib.workspace = true
 gio.workspace = true
-gdk = { version = "0.11", package = "gdk4" }
+gdk.workspace = true
 gdk-wayland-sys = { version = "0.11", package = "gdk4-wayland-sys" }
 mpv-sys = { version = "4", package = "libmpv2-sys" }
 libc.workspace = true
