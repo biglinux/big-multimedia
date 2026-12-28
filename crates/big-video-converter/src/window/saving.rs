@@ -122,15 +122,10 @@ impl Window {
             }
             SaveAct::Closed => {
                 self.saving.copying.take_if(|copying| !copying.is_running());
-                if self
-                    .saving
-                    .dialog
-                    .take_if(|dialog| dialog.is_ready())
-                    .is_some()
-                {
+                let dialog = self.saving.dialog.take();
+                if dialog.is_some_and(|dialog| dialog.is_ready()) {
                     self.saving.ready = None;
                 }
-                self.saving.dialog = None;
                 self.show_queue();
             }
         }
@@ -260,10 +255,7 @@ impl Window {
     /// The video on its way, if there is one, is over. Gives its entry.
     pub(super) fn saving_over(&mut self) -> Option<QueueEntry> {
         let (entry, asked) = self.saving.running.take()?;
-        let made = match &entry.state().outcome {
-            Some(Ok(made)) => Some(made.clone()),
-            _ => None,
-        };
+        let made = entry.state().made().cloned();
         if let Some(made) = made {
             self.saving.ready = Some((entry.clone(), made));
             // What was changed since then is not in it.

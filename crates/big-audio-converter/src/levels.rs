@@ -9,9 +9,6 @@ use big_media_convert::{AudioTrack, Cancel, Error, Peaks, peaks};
 /// Sounds kept, of up to 256 KiB each.
 const MOST_KEPT: usize = 16;
 
-/// What was read, and whether it is all of it.
-pub type Reading = Result<(Arc<Peaks>, bool), Error>;
-
 /// Reads one sound at a time, the last one asked for.
 pub struct Levels {
     kept: Arc<Kept<Sound, Peaks>>,
@@ -34,18 +31,18 @@ impl Levels {
         &mut self,
         path: PathBuf,
         track: AudioTrack,
-        tell: impl Fn(Reading) + Send + 'static,
+        tell: impl Fn(Result<Arc<Peaks>, Error>) + Send + 'static,
     ) {
         self.stop();
         let cancel = Arc::clone(&self.reading);
         let kept = Arc::clone(&self.kept);
         std::thread::spawn(move || {
             let read = read(&path, &track, &kept, &cancel, |so_far| {
-                tell(Ok((Arc::new(so_far), false)));
+                tell(Ok(Arc::new(so_far)));
             });
             // What replaced it has the screen.
             if !matches!(read, Err(Error::Cancelled)) {
-                tell(read.map(|peaks| (peaks, true)));
+                tell(read);
             }
         });
     }
@@ -102,19 +99,13 @@ mod tests {
             assert!(made.success());
             audio_tracks(&path, &Cancel::default()).unwrap().remove(0)
         };
-        let (sender, answers) = mpsc::channel();
         let mut levels = Levels::default();
         let mut read = |track: AudioTrack| {
-            let sender = sender.clone();
+            let (sender, answers) = mpsc::channel();
             levels.read(path.clone(), track, move |reading| {
                 sender.send(reading).unwrap();
             });
-            loop {
-                let (peaks, is_all) = answers.recv().unwrap().unwrap();
-                if is_all {
-                    break peaks;
-                }
-            }
+            answers.iter().last().unwrap().unwrap()
         };
         let track = make(1);
         let first = read(track.clone());

@@ -6,6 +6,7 @@
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::layout::menu::append_items;
 use big_media_widgets::layout::toolbar_pane::{BigToolbarHeader, BigToolbarHeaderSpec};
 use gtk::gio;
 use relm4::ComponentSender;
@@ -126,13 +127,7 @@ fn main_menu() -> gio::Menu {
         ),
     ];
     for (key, items) in groups {
-        big_gtk_kit::menu::append_shared_section(&menu, None, key, || {
-            let section = gio::Menu::new();
-            for (label, action) in items {
-                section.append(Some(&label), Some(action));
-            }
-            section
-        });
+        append_items(&menu, key, &items);
     }
     menu
 }

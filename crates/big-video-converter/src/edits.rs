@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
+use big_media_app::files::file_name;
 use big_media_convert::{
     Brightness, Clip, Cover, Crop, Cut, Effects, Look, Music, Noise, Overlay, Turn, VideoEntry,
     VideoSource,
@@ -152,10 +153,9 @@ const MOST_OF_TITLE: usize = 80;
 /// `more` there are.
 #[must_use]
 pub fn title(path: &Path, more: usize) -> String {
-    let name = path.file_name().unwrap_or(path.as_os_str());
-    let name = name.to_string_lossy();
+    let name = file_name(path);
     if more == 0 {
-        return name.into_owned();
+        return name;
     }
     let told = ni18n(
         "{name} and {count} more",

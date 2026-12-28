@@ -57,7 +57,8 @@ use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use big_converter_ui::{
-    Key, Named, OnlyWindow, PauseAct, Search, SearchNews, least_window, show_keys,
+    Key, Named, OnlyWindow, PauseAct, Search, SearchNews, action, action_on_id, least_window,
+    show_keys,
 };
 use big_gtk_kit::dialog::WeakDialog;
 use big_gtk_kit::timer::OnceTimer;
@@ -1403,27 +1404,12 @@ fn remember_closer(
 
 fn add_actions(root: &adw::ApplicationWindow, settings: &Settings, input: &relm4::Sender<Input>) {
     let settings = settings.clone();
-    let act = |name: &str, message: fn() -> Input| {
-        let input = input.clone();
-        gio::ActionEntry::builder(name)
-            .activate(move |_: &adw::ApplicationWindow, _, _| _ = input.send(message()))
-            .build()
-    };
+    let act = |name: &str, message: fn() -> Input| action(input, name, message);
     root.add_action_entries([
         act("add", || Input::ChooseFiles),
         act("save", || Input::Save),
         act("home", || Input::GoHome),
-        gio::ActionEntry::builder("forget")
-            .parameter_type(Some(glib::VariantTy::UINT64))
-            .activate({
-                let input = input.clone();
-                move |_: &adw::ApplicationWindow, _, id| {
-                    if let Some(id) = id.and_then(glib::Variant::get) {
-                        let _ = input.send(Input::Forget(id));
-                    }
-                }
-            })
-            .build(),
+        action_on_id(input, "forget", Input::Forget),
         act("clear", || Input::Clear),
         act("clear-clip", || Input::Clear),
         gio::ActionEntry::builder("show-shortcuts")

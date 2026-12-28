@@ -314,6 +314,18 @@ impl EntryState {
         self.edits.is_some() || self.joined.is_some() || self.music.is_some()
     }
 
+    /// What the last conversion made of it, if it went well.
+    #[must_use]
+    pub fn made(&self) -> Option<&ConvertedVideo> {
+        self.outcome.as_ref()?.as_ref().ok()
+    }
+
+    /// Whether what a person changed in it is still to be converted.
+    #[must_use]
+    pub fn waits_edited(&self) -> bool {
+        self.is_edited() && self.made().is_none()
+    }
+
     /// Work out what `choices` make of it, forgetting what was made of it.
     pub fn plan(&mut self, choices: &Choices) {
         self.outcome = None;
@@ -833,7 +845,7 @@ impl Queue {
                 is_forced: false,
             };
         }
-        let is_done = |entry: QueueEntry| matches!(entry.state().outcome, Some(Ok(_)));
+        let is_done = |entry: QueueEntry| entry.state().made().is_some();
         let entries = if self.iter().any(is_done) {
             Vec::new()
         } else {
