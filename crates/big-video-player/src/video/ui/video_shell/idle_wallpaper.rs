@@ -20,9 +20,6 @@ use big_relm4_components::task::spawn_blocking_result;
 use super::osd::IdleBackground;
 use crate::media::thumbnail::publish_converted;
 
-/// Image extensions accepted as wallpapers.
-const IMAGE_EXTS: &[&str] = big_media_components::media::files::IMAGE_EXTENSIONS;
-
 /// System wallpaper pool BigShell scans (mirrors `big_shell_core::paths`).
 const SYSTEM_WALLPAPER_DIR: &str = "/usr/share/wallpapers";
 /// BigShell's `WALLPAPER_SCAN_DEPTH`.
@@ -247,42 +244,34 @@ fn largest_image_in(dir: &Path) -> Option<PathBuf> {
 
 /// True when `path`'s extension is a known image type (case-insensitive).
 fn is_image_path(path: &Path) -> bool {
-    big_media_components::media::files::extension(path)
-        .is_some_and(|ext| IMAGE_EXTS.contains(&ext.as_str()))
+    big_media_components::media::files::extension(path).is_some_and(|ext| {
+        big_media_components::media::files::IMAGE_EXTENSIONS.contains(&ext.as_str())
+    })
+}
+
+/// Where `name` is cached, the other files starting with `prefix` removed.
+fn cache_file(prefix: &str, name: &str) -> Option<PathBuf> {
+    let dir = big_os_kit::settings::cache_home_checked()?.join(crate::config::video::CONFIG_DIR);
+    std::fs::create_dir_all(&dir).ok()?;
+    for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+        if entry.file_name().to_string_lossy().starts_with(prefix) && entry.file_name() != name {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+    Some(dir.join(name))
 }
 
 /// Return the cached blurred copy of `source`, blurring it with ffmpeg on a
 /// cache miss. The cache key folds in the source path and mtime so a changed
 /// wallpaper (re)blurs. `None` if ffmpeg is unavailable or fails.
 fn ensure_blurred(source: &Path) -> Option<PathBuf> {
-    let cache_dir =
-        big_os_kit::settings::cache_home_checked()?.join(crate::config::video::CONFIG_DIR);
-    std::fs::create_dir_all(&cache_dir).ok()?;
-
     let mtime = big_os_kit::file_io::modified_secs(source).unwrap_or(0);
     let key = big_os_kit::stable_hash::hash(&[
         source.as_os_str().as_encoded_bytes(),
         &mtime.to_le_bytes(),
     ]);
-    // A prefix apart from the `wallpaper-blur-`, `wallpaper-colours-` and
-    // `wallpaper-colors-` files of earlier releases, which are swept below.
     // PNG: JPEG's 8x8 blocks show once the window stretches the picture.
-    let name = format!("wallpaper-soft-{key:016x}.png");
-    if let Ok(entries) = std::fs::read_dir(&cache_dir) {
-        for entry in entries.flatten() {
-            let old = entry.file_name();
-            let old = old.to_string_lossy();
-            if old.starts_with("wallpaper-blur-")
-                || old.starts_with("wallpaper-colours-")
-                || old.starts_with("wallpaper-colors-")
-                || (old.starts_with("wallpaper-soft-") && *old != name)
-            {
-                let _ = std::fs::remove_file(entry.path());
-            }
-        }
-    }
-    let cache = cache_dir.join(name);
-
+    let cache = cache_file("wallpaper-", &format!("wallpaper-soft-{key:016x}.png"))?;
     if std::fs::metadata(&cache).is_ok_and(|m| m.len() > 0) {
         return Some(cache);
     }
@@ -299,20 +288,8 @@ pub(super) fn tv_backdrop(video: &str, seconds: f64) -> Option<PathBuf> {
     if !video_path.is_absolute() {
         return None;
     }
-    let cache_dir =
-        big_os_kit::settings::cache_home_checked()?.join(crate::config::video::CONFIG_DIR);
-    std::fs::create_dir_all(&cache_dir).ok()?;
     let key = big_os_kit::stable_hash::hash(&[video.as_bytes()]);
-    let name = format!("tv-backdrop-{key:016x}.jpg");
-    if let Ok(entries) = std::fs::read_dir(&cache_dir) {
-        for entry in entries.flatten() {
-            let old = entry.file_name();
-            if old.to_string_lossy().starts_with("tv-backdrop-") && old != name.as_str() {
-                let _ = std::fs::remove_file(entry.path());
-            }
-        }
-    }
-    let dest = cache_dir.join(name);
+    let dest = cache_file("tv-backdrop-", &format!("tv-backdrop-{key:016x}.jpg"))?;
     publish_converted(&dest, |partial| {
         backdrop_spec(&video_path, seconds, partial)
     })

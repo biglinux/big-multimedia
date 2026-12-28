@@ -383,7 +383,7 @@ impl Adjustment {
 
 impl VideoShell {
     /// Re-read the adjustments and update the header pill.
-    pub(super) fn refresh_adjustments(&mut self, _sender: &ComponentSender<Self>) {
+    pub(super) fn refresh_adjustments(&mut self) {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
@@ -433,7 +433,7 @@ impl VideoShell {
         }
         self.apply_adjustments(&adjustments, true);
         self.last_reset = Some(adjustments);
-        self.refresh_adjustments(sender);
+        self.refresh_adjustments();
         self.refresh_panel_home(sender);
     }
 
@@ -444,7 +444,7 @@ impl VideoShell {
     ) {
         self.apply_adjustments(adjustments, false);
         self.last_reset = None;
-        self.refresh_adjustments(sender);
+        self.refresh_adjustments();
         self.refresh_panel_home(sender);
     }
 

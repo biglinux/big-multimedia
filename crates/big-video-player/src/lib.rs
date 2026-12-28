@@ -151,19 +151,24 @@ mod lifetime_tests {
         time::{Duration, Instant},
     };
 
-    /// The player in a host's application, its engine started. The caller runs
-    /// in an isolated home.
-    fn open_player(id: &str) -> (relm4::RelmApp<()>, super::VideoEmbed) {
+    /// A host's application, registered as `id`.
+    fn host(id: &str) -> relm4::RelmApp<()> {
         // A host sets the process locale before its threads start; the test
         // keeps the C locale mpv needs instead of taking the session's.
         gtk::disable_setlocale();
         gtk::init().unwrap();
         adw::init().unwrap();
-        big_media_runtime::settings::Settings::for_video()
-            .put_string(big_media_runtime::settings::keys::AUDIO_OUTPUT, "null");
         let app = adw::Application::builder().application_id(id).build();
         app.register(gtk::gio::Cancellable::NONE).unwrap();
-        let relm = relm4::RelmApp::<()>::from_app(app);
+        relm4::RelmApp::from_app(app)
+    }
+
+    /// The player in a host's application, its engine started. The caller runs
+    /// in an isolated home.
+    fn open_player(id: &str) -> (relm4::RelmApp<()>, super::VideoEmbed) {
+        let relm = host(id);
+        big_media_runtime::settings::Settings::for_video()
+            .put_string(big_media_runtime::settings::keys::AUDIO_OUTPUT, "null");
         let player = super::open_in_application();
         iterate_until(|| player.controller.model().mpv_handle().borrow().is_some());
         (relm, player)
@@ -185,16 +190,7 @@ mod lifetime_tests {
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
     fn embedded_video_finalizes_after_close() {
-        // A host sets the process locale before its threads start; the test
-        // keeps the C locale mpv needs instead of taking the session's.
-        gtk::disable_setlocale();
-        gtk::init().unwrap();
-        adw::init().unwrap();
-        let app = adw::Application::builder()
-            .application_id("br.com.biglinux.VideoLifetimeTest")
-            .build();
-        app.register(gtk::gio::Cancellable::NONE).unwrap();
-        let _relm = relm4::RelmApp::<()>::from_app(app);
+        let _relm = host("br.com.biglinux.VideoLifetimeTest");
         let context = gtk::glib::MainContext::default();
         let finalized = Rc::new(Cell::new(0));
         struct Finalized(Rc<Cell<usize>>);

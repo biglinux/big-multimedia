@@ -775,20 +775,19 @@ impl Component for VideoShell {
             VideoShellInput::PanelNavigate(page) => self.show_panel(page, false, &sender),
             VideoShellInput::PanelBack => self.panel_back(false, &sender),
             VideoShellInput::PanelEscape => self.panel_back(true, &sender),
-            VideoShellInput::ClosePanel => self.close_panel(&sender),
+            VideoShellInput::ClosePanel => self.close_panel(),
             VideoShellInput::HidePlaylistPanel => self.playlist_panel.hide(),
             VideoShellInput::EnqueueFiles(paths) => self.enqueue_files(&paths),
             VideoShellInput::ShowSubtitleOptions(page) => {
-                self.show_subtitle_options(page, false, &sender);
+                self.show_subtitle_options(page, false);
             }
             VideoShellInput::ShowSubtitleStyleFromPreferences => {
                 self.show_subtitle_options(
                     crate::video::ui::track_options::SubtitlePage::Style,
                     true,
-                    &sender,
                 );
             }
-            VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page, &sender),
+            VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page),
             VideoShellInput::ShowYtdlQuality => {
                 if let Some(root) = window_ref {
                     self.show_ytdl_quality_dialog(root);
@@ -870,22 +869,22 @@ impl Component for VideoShell {
                     .start(minutes, action, mpv.as_deref(), move || {
                         let _ = input.send(VideoShellInput::SleepTick);
                     });
-                self.refresh_adjustments(&sender);
+                self.refresh_adjustments();
             }
             VideoShellInput::SleepTimerCancel => {
                 let mpv = self.mpv.borrow().clone();
                 self.sleep_timer.cancel(mpv.as_deref());
-                self.refresh_adjustments(&sender);
+                self.refresh_adjustments();
                 self.refresh_panel_home(&sender);
             }
-            VideoShellInput::RefreshAdjustments => self.refresh_adjustments(&sender),
+            VideoShellInput::RefreshAdjustments => self.refresh_adjustments(),
             VideoShellInput::SpeedChanged => {
                 // Keys, MPRIS and the adjustments set mpv's speed directly.
                 if let Some(mpv) = self.mpv.borrow().as_ref() {
                     self.controls
                         .emit(VideoControlsBarInput::SetSpeed(mpv.get_speed()));
                 }
-                self.refresh_adjustments(&sender);
+                self.refresh_adjustments();
                 self.refresh_panel_home(&sender);
             }
             VideoShellInput::SeekTo(secs) => self.seek_to(secs),
@@ -913,7 +912,7 @@ impl Component for VideoShell {
                 };
                 if self.sleep_timer.tick(mpv.as_deref(), &self.notice, cancel) {
                     self.tv.pause();
-                    self.refresh_adjustments(&sender);
+                    self.refresh_adjustments();
                     self.refresh_panel_home(&sender);
                 }
             }

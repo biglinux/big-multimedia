@@ -56,13 +56,7 @@ impl VideoShell {
                 }
             }
             PlayerEvent::DurationChanged(dur) => {
-                self.duration_secs = dur;
-                if !tv {
-                    self.controls
-                        .emit(VideoControlsBarInput::SetDuration(playback_time(dur)));
-                }
-                self.controls
-                    .emit(VideoControlsBarInput::SetDurationSecs(dur));
+                self.show_duration(dur, tv);
                 self.feed_cut_duration(dur);
             }
             PlayerEvent::PauseChanged(paused) => {
@@ -90,9 +84,10 @@ impl VideoShell {
                 }
                 self.settle_renamed_entries();
                 self.show_cut_file();
-                if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    self.follow_ending(mpv);
-                    self.video_transform.reset_for_new_file(mpv);
+                let mpv = self.mpv.borrow().clone();
+                if let Some(mpv) = mpv {
+                    self.follow_ending(&mpv);
+                    self.video_transform.reset_for_new_file(&mpv);
                     // `EndFile` cleared `playing`, but mpv keeps playing into
                     // the next file without a pause change to report it.
                     self.playing = !mpv.is_paused();
@@ -101,19 +96,7 @@ impl VideoShell {
                     }
                     // A live stream never reports a duration: without this the
                     // previous file's length stayed, and seeks used it.
-                    let duration = mpv.get_duration();
-                    let duration = if duration.is_finite() {
-                        duration.max(0.0)
-                    } else {
-                        0.0
-                    };
-                    self.duration_secs = duration;
-                    if !tv {
-                        self.controls
-                            .emit(VideoControlsBarInput::SetDuration(playback_time(duration)));
-                    }
-                    self.controls
-                        .emit(VideoControlsBarInput::SetDurationSecs(duration));
+                    self.show_duration(super::mpris::finite(mpv.get_duration()), tv);
                 }
                 self.feed_cut_duration(self.duration_secs);
                 self.hdr_hint.set_visible(false);
@@ -277,6 +260,17 @@ impl VideoShell {
             }
             _ => {}
         }
+    }
+
+    /// Take the length of what plays; the bar's text stays the TV's while `tv`.
+    fn show_duration(&mut self, seconds: f64, tv: bool) {
+        self.duration_secs = seconds;
+        if !tv {
+            self.controls
+                .emit(VideoControlsBarInput::SetDuration(playback_time(seconds)));
+        }
+        self.controls
+            .emit(VideoControlsBarInput::SetDurationSecs(seconds));
     }
 
     fn refresh_speech_steps(&self) {
@@ -464,9 +458,7 @@ impl VideoShell {
             .settings
             .get_bool(keys::PLAYLIST_SHUFFLE)
             .then_some((chosen, entries.len()));
-        self.playlist.emit(VideoBrowserSidebarInput::SetQueue(
-            self.playlist_paths.clone(),
-        ));
+        self.show_queue();
     }
 
     /// Store the repeat mode (`no`, `file` or `playlist`) and hand it to mpv.
@@ -789,6 +781,11 @@ impl VideoShell {
             .collect();
         mpv.load_files_append(&played, TargetSource::Person);
         self.playlist_paths.extend_from_slice(paths);
+        self.show_queue();
+    }
+
+    /// Hand the sidebar the playlist as it is.
+    fn show_queue(&self) {
         self.playlist.emit(VideoBrowserSidebarInput::SetQueue(
             self.playlist_paths.clone(),
         ));
@@ -883,9 +880,7 @@ impl VideoShell {
                 self.playlist_paths.insert(at, path);
             }
         }
-        self.playlist.emit(VideoBrowserSidebarInput::SetQueue(
-            self.playlist_paths.clone(),
-        ));
+        self.show_queue();
     }
 
     /// Files moved to the trash: out of mpv's playlist and the sidebar's
@@ -894,9 +889,7 @@ impl VideoShell {
         for path in paths {
             self.remove_playlist_entry(path);
         }
-        self.playlist.emit(VideoBrowserSidebarInput::SetQueue(
-            self.playlist_paths.clone(),
-        ));
+        self.show_queue();
     }
 
     /// Files renamed or moved on disk: the queue follows them. mpv keeps the
@@ -929,9 +922,7 @@ impl VideoShell {
             }
         }
         if changed {
-            self.playlist.emit(VideoBrowserSidebarInput::SetQueue(
-                self.playlist_paths.clone(),
-            ));
+            self.show_queue();
         }
     }
 
@@ -1013,9 +1004,7 @@ impl VideoShell {
             }
             None => self.stored_urls.insert_unlisted(urls.played, source),
         }
-        self.playlist.emit(VideoBrowserSidebarInput::SetQueue(
-            self.playlist_paths.clone(),
-        ));
+        self.show_queue();
         self.playlist.emit(VideoBrowserSidebarInput::SetPlaylist {
             paths: self.playlist_paths.clone(),
             folder: None,

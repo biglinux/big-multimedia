@@ -1,4 +1,3 @@
-use super::input::shell_input_sender;
 use super::playback::is_remote_uri;
 use super::*;
 use crate::video::ui::preferences::OpenAt;
@@ -83,12 +82,11 @@ impl VideoShell {
         &mut self,
         page: crate::video::ui::track_options::SubtitlePage,
         from_preferences: bool,
-        sender: &ComponentSender<Self>,
     ) {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
-        self.close_panel(sender);
+        self.close_panel();
         let (steps, dialog) = crate::video::ui::track_options::present_subtitle_options(
             self.main_overlay.upcast_ref(),
             &mpv,
@@ -108,15 +106,11 @@ impl VideoShell {
     }
 
     /// The audio options over the video: equalizer and sound sync.
-    pub(super) fn show_audio_options(
-        &mut self,
-        page: crate::video::ui::track_options::AudioPage,
-        sender: &ComponentSender<Self>,
-    ) {
+    pub(super) fn show_audio_options(&mut self, page: crate::video::ui::track_options::AudioPage) {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
-        self.close_panel(sender);
+        self.close_panel();
         crate::video::ui::track_options::present_audio_options(
             self.main_overlay.upcast_ref(),
             &mpv,
@@ -268,12 +262,9 @@ impl VideoShell {
     pub(super) fn show_iptv_browser(&self, root: &adw::ApplicationWindow) {
         present_controller_dialog(self.iptv.widget(), &i18n("IPTV"), 720, 720, root);
     }
+
     /// Present the open-file picker (video + playlist filters, multi-select).
     pub(super) fn show_open_file_dialog(root: &impl gtk::prelude::IsA<gtk::Window>) {
-        let Some(sender) = shell_input_sender() else {
-            log::warn!("video open-file dialog ignored before shell input registration");
-            return;
-        };
         big_gtk_kit::file_dialog::present_multiple(
             Some(root.upcast_ref::<gtk::Window>()),
             big_gtk_kit::file_dialog::FileRequest::open_files()
@@ -290,9 +281,7 @@ impl VideoShell {
                     .into_iter()
                     .map(|p| big_media_engines::url::path_text(&p).into_owned())
                     .collect();
-                if !strs.is_empty() {
-                    let _ = sender.send(VideoShellInput::OpenFiles(strs));
-                }
+                super::send_to_shell(VideoShellInput::OpenFiles(strs));
             },
         );
     }
@@ -300,10 +289,6 @@ impl VideoShell {
     /// Present the open-URL entry dialog → `open_files([url])`. Validates the URL
     /// shape and rejects a leading `-` (option-injection guard for mpv).
     pub(super) fn show_open_url_dialog(root: &adw::ApplicationWindow) {
-        let Some(sender) = shell_input_sender() else {
-            log::warn!("video open-url dialog ignored before shell input registration");
-            return;
-        };
         let spec = BigNamePromptSpec {
             title: i18n("Open URL"),
             description: Some(i18n(
@@ -320,7 +305,7 @@ impl VideoShell {
             &spec,
             accepted_open_url,
             move |url| {
-                let _ = sender.send(VideoShellInput::OpenFiles(vec![url]));
+                super::send_to_shell(VideoShellInput::OpenFiles(vec![url]));
                 true
             },
         );
@@ -330,10 +315,6 @@ impl VideoShell {
     /// Validates the device string (rejects empty and the `--` option-injection
     /// sequence) before handing mpv the device and the `dvd://` / `bd://` URI.
     pub(super) fn show_open_disc_dialog(root: &adw::ApplicationWindow) {
-        let Some(sender) = shell_input_sender() else {
-            log::warn!("video open-disc dialog ignored before shell input registration");
-            return;
-        };
         let dialog = big_gtk_kit::dialog::Dialog::builder(Some(root))
             .title(i18n("Open Disc"))
             .content_width(460)
@@ -405,7 +386,7 @@ impl VideoShell {
         let entry_for_accept = entry.clone();
         footer.accept_button().connect_clicked(move |_| {
             if let Some(input) = build_disc_input(dropdown.selected(), &entry_for_accept.text()) {
-                let _ = sender.send(input);
+                super::send_to_shell(input);
                 if let Some(dialog) = dialog_ref.upgrade() {
                     dialog.close();
                 }
@@ -440,11 +421,7 @@ impl VideoShell {
             &self.settings,
             mpv,
             open_at,
-            || {
-                if let Some(sender) = shell_input_sender() {
-                    let _ = sender.send(VideoShellInput::VolumeMaxChanged);
-                }
-            },
+            || super::send_to_shell(VideoShellInput::VolumeMaxChanged),
             move || {
                 appearance.apply(&settings);
                 osd_buttons.apply_settings(&settings);
@@ -459,12 +436,10 @@ impl VideoShell {
                 });
             },
         );
-        if let Some(sender) = shell_input_sender() {
-            window.connect_close_request(move |_| {
-                let _ = sender.send(VideoShellInput::PreferencesClosed);
-                glib::Propagation::Proceed
-            });
-        }
+        window.connect_close_request(|_| {
+            super::send_to_shell(VideoShellInput::PreferencesClosed);
+            glib::Propagation::Proceed
+        });
     }
 
     /// Reset the preferences and put them on the running player: mpv, the
@@ -490,10 +465,6 @@ impl VideoShell {
         parent: &impl IsA<gtk::Widget>,
         on_confirmed: impl Fn() + 'static,
     ) {
-        let Some(sender) = shell_input_sender() else {
-            log::warn!("video restore-defaults dialog ignored before shell input registration");
-            return;
-        };
         big_relm4_components::feedback::confirm::confirm_destructive(
             Some(parent),
             &i18n("Restore Default Settings?"),
@@ -504,7 +475,7 @@ impl VideoShell {
             &i18n("Cancel"),
             move |restore| {
                 if restore {
-                    let _ = sender.send(VideoShellInput::RestoreDefaultsConfirmed);
+                    super::send_to_shell(VideoShellInput::RestoreDefaultsConfirmed);
                     on_confirmed();
                 }
             },

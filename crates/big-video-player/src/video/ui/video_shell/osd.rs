@@ -152,6 +152,14 @@ pub(super) fn controls_bar_height(controls_revealer: &gtk::Revealer, settings: &
     natural - crate::video::ui::appearance::fade_height(settings)
 }
 
+/// The header bar's height: in the gradient look its box also holds the fade.
+pub(super) fn header_bar_height(header_revealer: &gtk::Revealer) -> i32 {
+    header_revealer
+        .child()
+        .and_then(|header| header.first_child())
+        .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1)
+}
+
 /// Keeps text subtitles above the controls bar while it shows, on top of the
 /// person's own distance from the bottom, and the second subtitle, drawn at
 /// the top, below the header. The cutting screen insets the video clear of the bars,
@@ -229,11 +237,7 @@ impl SubtitleLift {
         }
         let (width, height) = (overlay.width(), overlay.height());
         let video = mpv.get_video_dimensions();
-        // The header bar itself: in the gradient look its box also holds the fade.
-        let header = header_revealer
-            .child()
-            .and_then(|bar| bar.first_child())
-            .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
+        let header = header_bar_height(&header_revealer);
         mpv.set_chrome_clearance(
             edge_clearance(
                 controls_bar_height(&controls_revealer, &self.settings),
