@@ -17,6 +17,8 @@ use gtk::glib;
 
 /// What the rows show of a second.
 const SHOWN_PARTS: f64 = 100.0;
+/// The shortest stretch the rows can show, in seconds.
+const SHOWN: f64 = 1.0 / SHOWN_PARTS;
 
 /// A part being edited.
 struct Fields {
@@ -290,11 +292,12 @@ impl Editor {
         let latest = (self.seconds - 1.0).max(0.0);
         let position = position.min(latest);
         let free = |mut free: f64| {
-            while let Some(taken) = (parts.iter()).find(|cut| cut.start <= free && free < cut.stop)
+            while let Some(taken) =
+                (parts.iter()).find(|cut| cut.start < free + SHOWN && free < cut.stop)
             {
                 free = taken.stop;
             }
-            (free < self.seconds).then_some(free)
+            (free + SHOWN <= self.seconds).then_some(free)
         };
         let Some(free) = free(position).or_else(|| free(0.0)) else {
             return Cut {
@@ -423,6 +426,7 @@ mod tests {
             (&[(0.0, 8.5)], 0.0, [(8.5, 9.5), (9.5, 10.0)]),
             (&[(1.0, 2.0), (2.5, 3.0)], 1.0, [(2.0, 2.5), (3.0, 4.0)]),
             (&[], 10.0, [(9.0, 10.0), (0.0, 1.0)]),
+            (&[(1.0, 9.995)], 5.0, [(0.0, 1.0), (5.0, 6.0)]),
         ] {
             let there: Vec<_> = there.iter().copied().map(cut).collect();
             let edited = Edited {
