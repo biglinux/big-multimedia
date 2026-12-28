@@ -324,19 +324,11 @@ impl Batch<'_> {
                 )));
             }
         }
-        let (outputs, is_durable) = publish(staged, self.cancel)?;
+        let outputs = publish(staged, self.cancel)?;
         (self.report)(Step::at(1.0).news(first));
-        let loss = if !*is_complete {
-            Some(i18n(
-                "Part of the original may not have been read, so the original was kept.",
-            ))
-        } else if !is_durable {
-            Some(i18n(
-                "The converted file could not be verified, so the original was kept.",
-            ))
-        } else {
-            None
-        };
+        let loss = (!*is_complete).then(|| {
+            i18n("Part of the original may not have been read, so the original was kept.")
+        });
         Ok(self.tell(&finished, &outputs, loss.as_ref()))
     }
 

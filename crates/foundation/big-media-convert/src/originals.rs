@@ -5,6 +5,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use big_media_data::i18n::i18n;
+use big_media_data::staging::sync;
 
 use crate::batch::Original;
 use crate::media::Identity;
@@ -114,6 +115,13 @@ fn reason_to_keep<'a>(
             "The original is a link and was kept; its target is not moved.",
         ));
     }
+    let unverified = || i18n("The converted file could not be verified, so the original was kept.");
+    // From here on the outputs are all there is of it, even after a power cut.
+    let mut outputs = reads.iter().flat_map(|read| &read.outputs);
+    if let Err(error) = outputs.try_for_each(|output| sync(output)) {
+        log::warn!("an output was not synchronized: {error}");
+        return Some(unverified());
+    }
     let Some(current) = Identity::of(path)
         .ok()
         .filter(|current| reads.iter().all(|read| read.identity == *current))
@@ -130,9 +138,7 @@ fn reason_to_keep<'a>(
         !read.outputs.is_empty() && read.outputs.iter().all(holds)
     };
     if !reads.iter().all(is_sound) {
-        return Some(i18n(
-            "The converted file could not be verified, so the original was kept.",
-        ));
+        return Some(unverified());
     }
     None
 }

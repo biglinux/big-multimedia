@@ -5,7 +5,7 @@ use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
 use big_media_data::i18n::i18n;
-use big_media_data::staging::StagedFile;
+use big_media_data::staging::{StagedFile, sync_parent};
 use big_os_kit::mount_table::{mount_of, mountinfo};
 
 use crate::error::{Error, Result};
@@ -59,9 +59,15 @@ pub fn copy_files(
             done += copied;
             report(done as f64 / all.max(done) as f64);
         }
+        copy.sync_all()?;
         staged.push((stage, wanted));
     }
-    publish(&staged, cancel).map(|(copies, _)| copies)
+    let copies = publish(&staged, cancel)?;
+    // The drive may be taken out as soon as this is over.
+    if let Some(Err(error)) = copies.last().map(|copy| sync_parent(copy)) {
+        log::warn!("the folder of the copies was not synchronized: {error}");
+    }
+    Ok(copies)
 }
 
 /// Whether a file of `size` bytes can be on a drive of type `filesystem`.

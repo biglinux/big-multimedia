@@ -5,7 +5,7 @@ use std::io::{self, ErrorKind};
 use std::os::unix::ffi::OsStrExt as _;
 use std::path::{Path, PathBuf};
 
-use big_media_data::staging::{CommitOutcome, StagedFile};
+use big_media_data::staging::StagedFile;
 use big_media_engines::media_files::extension;
 
 use crate::error::Result;
@@ -93,11 +93,8 @@ pub(crate) fn fitting(stem: &OsStr, bytes: usize) -> &OsStr {
 
 /// Give finished files their wanted names, or a numbered one where the name
 /// is taken. When one cannot be placed, those already placed are removed.
-/// Also tells whether all of them would outlive a power cut.
-pub(crate) fn publish(
-    staged: &[(StagedFile, PathBuf)],
-    cancel: &Cancel,
-) -> Result<(Vec<PathBuf>, bool)> {
+/// None waits for the drive, as their sources are still there.
+pub(crate) fn publish(staged: &[(StagedFile, PathBuf)], cancel: &Cancel) -> Result<Vec<PathBuf>> {
     let mut placed = Placed::default();
     for (file, wanted) in staged {
         placed.add(file, wanted, cancel)?;
@@ -105,12 +102,12 @@ pub(crate) fn publish(
     placed.keep(cancel)
 }
 
-fn place(file: &StagedFile, wanted: &Path) -> io::Result<(PathBuf, CommitOutcome)> {
+fn place(file: &StagedFile, wanted: &Path) -> io::Result<PathBuf> {
     let mut path = wanted.to_owned();
     let mut number = 0_u32;
     loop {
-        match file.publish(&path) {
-            Ok(outcome) => return Ok((path, outcome)),
+        match file.publish_unsynced(&path) {
+            Ok(()) => return Ok(path),
             Err(error) if error.kind() == ErrorKind::AlreadyExists => {
                 number += 1;
                 path = with_addition(wanted, &format!("-{number}"));
@@ -124,8 +121,6 @@ fn place(file: &StagedFile, wanted: &Path) -> io::Result<(PathBuf, CommitOutcome
 #[derive(Default)]
 pub(crate) struct Placed {
     files: Vec<(PathBuf, Option<Identity>)>,
-    /// One of them might not outlive a power cut.
-    is_at_risk: bool,
 }
 
 impl Placed {
@@ -137,21 +132,16 @@ impl Placed {
         cancel: &Cancel,
     ) -> Result<PathBuf> {
         cancel.check()?;
-        let (path, outcome) = place(file, wanted)?;
+        let path = place(file, wanted)?;
         self.files.push((path.clone(), Identity::of(&path).ok()));
-        if let CommitOutcome::PublishedNotSynced(error) = outcome {
-            log::warn!("the folder of an output was not synchronized: {error}");
-            self.is_at_risk = true;
-        }
         Ok(path)
     }
 
-    /// Every file is in place. Also tells whether all would outlive a power cut.
-    pub(crate) fn keep(mut self, cancel: &Cancel) -> Result<(Vec<PathBuf>, bool)> {
+    /// Every file is in place.
+    pub(crate) fn keep(mut self, cancel: &Cancel) -> Result<Vec<PathBuf>> {
         cancel.check()?;
         let files = std::mem::take(&mut self.files);
-        let paths = files.into_iter().map(|(path, _)| path).collect();
-        Ok((paths, !self.is_at_risk))
+        Ok(files.into_iter().map(|(path, _)| path).collect())
     }
 }
 
@@ -256,7 +246,7 @@ mod tests {
                 .map(|number| {
                     let file = staged(folder, "song.wav", &[number]);
                     let cancel = &cancel;
-                    scope.spawn(move || publish(&[file], cancel).unwrap().0.remove(0))
+                    scope.spawn(move || publish(&[file], cancel).unwrap().remove(0))
                 })
                 .collect();
             publishing

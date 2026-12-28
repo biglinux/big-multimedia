@@ -37,6 +37,16 @@ impl CommitOutcome {
     }
 }
 
+/// Wait until the file at `path` and its name would outlive a power cut.
+///
+/// # Errors
+///
+/// The open or `fsync` failure of the file or of its directory.
+pub fn sync(path: &Path) -> io::Result<()> {
+    File::open(path)?.sync_all()?;
+    sync_parent(path)
+}
+
 /// Synchronize the containing directory after publication (no rewrite).
 ///
 /// # Errors
@@ -248,6 +258,17 @@ impl StagedFile {
         self.place(target, false)
     }
 
+    /// [`Self::publish`] without waiting for the drive, for what can be made
+    /// again: a power cut may still take the file. [`sync`] ends that.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::publish`], without the synchronization.
+    pub fn publish_unsynced(&self, target: &Path) -> io::Result<()> {
+        self.open(false)?;
+        self.name(target)
+    }
+
     /// [`Self::publish`] for a copy of a file that exists elsewhere, such as a
     /// move across filesystems, where an empty file is a complete copy.
     ///
@@ -259,6 +280,15 @@ impl StagedFile {
     }
 
     fn place(&self, target: &Path, empty_allowed: bool) -> io::Result<CommitOutcome> {
+        self.open(empty_allowed)?.sync_all()?;
+        self.name(target)?;
+        Ok(match sync_parent(target) {
+            Ok(()) => CommitOutcome::Durable,
+            Err(error) => CommitOutcome::PublishedNotSynced(error),
+        })
+    }
+
+    fn open(&self, empty_allowed: bool) -> io::Result<File> {
         let file = big_os_kit::file_io::open_regular_no_follow(&self.path)?;
         if file.metadata()?.len() == 0 && !empty_allowed {
             return Err(io::Error::new(
@@ -266,17 +296,16 @@ impl StagedFile {
                 "output is empty",
             ));
         }
-        file.sync_all()?;
+        Ok(file)
+    }
+
+    fn name(&self, target: &Path) -> io::Result<()> {
         place_no_replace(
             &self.path,
             target,
             hard_link,
             big_os_kit::file_io::rename_no_replace,
-        )?;
-        Ok(match sync_parent(target) {
-            Ok(()) => CommitOutcome::Durable,
-            Err(error) => CommitOutcome::PublishedNotSynced(error),
-        })
+        )
     }
 }
 

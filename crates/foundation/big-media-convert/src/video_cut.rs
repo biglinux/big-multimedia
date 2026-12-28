@@ -726,7 +726,7 @@ impl VideoCut {
         saving.join(staged.path())?;
         saving.check(staged.path())?;
         self.check_source()?;
-        let (mut paths, _) = publish(&[(staged, wanted.to_owned())], cancel)?;
+        let mut paths = publish(&[(staged, wanted.to_owned())], cancel)?;
         report(1.0);
         paths
             .pop()
