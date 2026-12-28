@@ -26,13 +26,14 @@ use super::picture::{Attempt, Drawing, new_size};
 use super::sound::Changed;
 use super::source::{Cover, PictureTrack, SubtitleTrack, VideoSource};
 use super::streams::Streams;
-use super::subtitles::{as_text, cut_subtitle};
+use super::subtitles::{as_text, cut_subtitle, subtitle_ends};
 use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat};
 use crate::batch::side_by_side;
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::media::{self, Cut, Identity, ffprobe, report};
 use crate::news::Step;
+use crate::output::fitting;
 use crate::process::{Cancel, Printed, Tell, all_of, beside, run_in_background, together};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 use crate::sequence::{Sequence, open_own};
@@ -408,10 +409,11 @@ impl Making<'_> {
     /// Write one file, with its picture encoded now where `prepared` has none.
     /// The fraction done goes through `span`.
     pub(super) fn write(&self, prepared: &Prepared, span: Range<f64>) -> Result<Written> {
-        let file = StagedFile::new(self.wanted)?;
+        let wanted = self.wanted_with_subtitles();
+        let file = StagedFile::new(&wanted)?;
         let beside = self.streams.beside.iter();
         let beside = beside
-            .map(|_| StagedFile::new(&self.wanted.with_extension("srt")))
+            .map(|_| StagedFile::new(&wanted.with_extension("srt")))
             .collect::<io::Result<Vec<_>>>()?;
         let shots = self.shots();
         let mut shot = shots[0];
@@ -434,10 +436,23 @@ impl Making<'_> {
         is_complete &= self.check(file.path(), &printed)?;
         Ok(Written {
             file,
-            wanted: self.wanted.to_owned(),
+            wanted,
             beside,
             is_complete,
         })
+    }
+
+    /// The name wanted, which that of each file beside it can begin with too:
+    /// players look for the subtitles there.
+    fn wanted_with_subtitles(&self) -> PathBuf {
+        let extension = self.wanted.extension().unwrap_or_default();
+        let ends = subtitle_ends(&self.streams.beside);
+        let longest = ends.iter().map(|end| end.len()).max().unwrap_or(0);
+        let stem = self.wanted.file_stem().unwrap_or_default();
+        let mut name = fitting(stem, longest.max(1 + extension.len())).to_owned();
+        name.push(".");
+        name.push(extension);
+        self.wanted.with_file_name(name)
     }
 
     pub(super) fn attempt(&self, encoding: PictureEncoding) -> Attempt<'_> {

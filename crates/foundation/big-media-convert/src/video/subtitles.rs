@@ -15,7 +15,7 @@ use super::{Loss, Subtitles, VideoEntry};
 use crate::error::Result;
 use crate::media::Cut;
 use crate::news::Step;
-use crate::output::Placed;
+use crate::output::{Placed, with_addition, with_ending};
 use crate::process::{Cancel, Tell, run_in_background};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 
@@ -95,7 +95,7 @@ pub(super) fn extract(
         .args(PROGRESS);
     let mut files = Vec::with_capacity(tracks.len());
     for track in tracks {
-        let file = StagedFile::new(&wanted.with_extension("srt"))?;
+        let file = StagedFile::new(&with_addition(&wanted.with_extension("srt"), ""))?;
         command.args(as_text(0, track));
         if !parts.is_empty() {
             cut_subtitle(&mut command, 0, parts, 0.0, folder.path())?;
@@ -133,8 +133,7 @@ pub(super) fn place(
             // A track can hold no line at all.
             continue;
         }
-        let mut name = video.file_stem().unwrap_or_default().to_owned();
-        name.push(end);
+        let name = with_ending(video.file_stem().unwrap_or_default(), end);
         placed.add(file, &video.with_file_name(name), cancel)?;
     }
     Ok(())

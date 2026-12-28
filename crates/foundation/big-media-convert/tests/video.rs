@@ -455,6 +455,34 @@ fn subtitles_beside_follow_the_name_of_the_video() {
 }
 
 #[test]
+fn a_long_name_keeps_what_was_made() {
+    let folder = tempfile::tempdir().unwrap();
+    let short = film(folder.path());
+    // As long as a name can be, with characters of two bytes.
+    let path = folder.path().join(format!("a{}.mkv", "é".repeat(125)));
+    std::fs::rename(short, &path).unwrap();
+    let mut job = job(&path, VideoFormat::Mkv, Picture::Kept);
+    job.entries[0].output.subtitles = Subtitles::Beside;
+    for (used_for, count) in [(CutUse::Together, 1), (CutUse::Separate, 2)] {
+        job.entries[0].clip.cuts = vec![cut(0.0, 0.4), cut(0.6, 1.0)];
+        job.entries[0].output.marked.used_for = used_for;
+        for _ in 0..2 {
+            let converted = converted(&job);
+            let (subtitles, videos): (Vec<_>, Vec<_>) =
+                (converted.outputs.iter()).partition(|path| path.extension().unwrap() == "srt");
+            assert_eq!(videos.len(), count);
+            for subtitle in subtitles {
+                let begins = |video: &&PathBuf| {
+                    let stem = video.file_stem().unwrap().to_str().unwrap();
+                    subtitle.to_str().unwrap().contains(&format!("/{stem}."))
+                };
+                assert!(videos.iter().any(begins), "{subtitle:?} {videos:?}");
+            }
+        }
+    }
+}
+
+#[test]
 fn additional_options_reach_what_they_are_for() {
     let folder = tempfile::tempdir().unwrap();
     let title = ["-metadata", "title=Old"];
