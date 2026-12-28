@@ -393,14 +393,15 @@ fn preview_frame_spec(file: &str, time: f64) -> BigSubprocessSpec {
         time,
         (THUMB_WIDTH, THUMB_HEIGHT),
         &bars,
-        output,
+        &output,
         false,
     )
 }
 
 fn strip_frame_spec(file: &str, time: f64, exact: bool) -> BigSubprocessSpec {
-    let output = ["-f", "image2pipe", "-c:v", "ppm"];
-    frame_spec(file, time, (STRIP_WIDTH, STRIP_HEIGHT), "", output, exact)
+    // Its depth would follow that of the video.
+    let output = ["-f", "image2pipe", "-c:v", "ppm", "-pix_fmt", "rgb24"];
+    frame_spec(file, time, (STRIP_WIDTH, STRIP_HEIGHT), "", &output, exact)
 }
 
 /// One frame of `file` at `time` within the size given, then through `filters`.
@@ -409,7 +410,7 @@ fn frame_spec(
     time: f64,
     (width, height): (i32, i32),
     filters: &str,
-    output: [&str; 4],
+    output: &[&str],
     exact: bool,
 ) -> BigSubprocessSpec {
     // The keyframe at or before `time`, decoded alone on one thread: quicker
@@ -522,7 +523,8 @@ mod tests {
     fn strip_frames_arrive_in_order() {
         let dir = tempfile::tempdir().expect("strip fixtures");
         let red = dir.path().join("red.ppm");
-        std::fs::write(&red, b"P6\n1 1\n255\n\xff\x00\x00").unwrap();
+        // Deeper than the strip's own 8 bits, as an HDR video is.
+        std::fs::write(&red, b"P6\n1 1\n65535\n\xff\xff\0\0\0\0").unwrap();
         let red = red.to_str().unwrap();
         let (tx, rx) = async_channel::bounded(4);
         let frames = StripFrames::new(tx);
