@@ -147,12 +147,7 @@ pub fn present(
         move |_| {
             if let (Some(editor), Some(position)) = (editor.upgrade(), position.upgrade()) {
                 position.update();
-                let start = editor.free_from(position.value());
-                let start = start.min((editor.seconds - 1.0).max(0.0));
-                editor.append(Cut {
-                    start,
-                    stop: (start + 1.0).min(editor.seconds),
-                });
+                editor.append(editor.free_from(position.value()));
                 if let Some(fields) = editor.parts.borrow().last() {
                     fields.start.grab_focus();
                 }
@@ -287,19 +282,36 @@ impl Editor {
         start.grab_focus();
     }
 
-    /// The first second from `position` on that is in no part, or `position`
-    /// where none is left.
-    fn free_from(&self, position: f64) -> f64 {
-        let parts = self.parts.borrow();
-        let mut free = position;
-        while let Some(taken) = parts
+    /// The first second, or what there is of one, that is in no part: from
+    /// `position` on, or from the beginning. The one at `position` where the
+    /// parts have it all.
+    fn free_from(&self, position: f64) -> Cut {
+        let parts: Vec<_> = self.parts.borrow().iter().map(Fields::cut).collect();
+        let latest = (self.seconds - 1.0).max(0.0);
+        let position = position.min(latest);
+        let free = |mut free: f64| {
+            while let Some(taken) = (parts.iter()).find(|cut| cut.start <= free && free < cut.stop)
+            {
+                free = taken.stop;
+            }
+            (free < self.seconds).then_some(free)
+        };
+        let Some(free) = free(position).or_else(|| free(0.0)) else {
+            return Cut {
+                start: position,
+                stop: self.seconds.min(position + 1.0),
+            };
+        };
+        let before = parts
             .iter()
-            .map(Fields::cut)
-            .find(|cut| cut.start <= free && free < cut.stop)
-        {
-            free = taken.stop;
+            .map(|cut| cut.stop)
+            .filter(|&stop| stop <= free);
+        let start = before.fold(free.min(latest), f64::max);
+        let after = (parts.iter().map(|cut| cut.start)).filter(|&start| start > free);
+        Cut {
+            start,
+            stop: after.fold(self.seconds.min(start + 1.0), f64::min),
         }
-        if free < self.seconds { free } else { position }
     }
 
     fn number(&self) {
@@ -404,20 +416,30 @@ mod tests {
         click(&dialog, "Apply");
         assert_eq!(applied.take(), Some(vec![second, first]));
 
-        // A new part begins where the one before it ends.
-        let edited = Edited {
-            cuts: &[],
-            ..edited
-        };
-        present(&window, &edited, |_| {}, {
-            let applied = Rc::clone(&applied);
-            move |cuts| _ = applied.replace(Some(cuts))
-        });
-        let dialog = window.visible_dialog().expect("dialog");
-        click(&dialog, "Add Segment");
-        click(&dialog, "Add Segment");
-        click(&dialog, "Apply");
-        let added = [(0.0, 1.0), (1.0, 2.0)].map(|(start, stop)| Cut { start, stop });
-        assert_eq!(applied.take(), Some(added.to_vec()));
+        // A new part takes none of what the others have.
+        let cut = |(start, stop)| Cut { start, stop };
+        for (there, position, added) in [
+            (&[][..], 0.0, [(0.0, 1.0), (1.0, 2.0)]),
+            (&[(0.0, 8.5)], 0.0, [(8.5, 9.5), (9.5, 10.0)]),
+            (&[(1.0, 2.0), (2.5, 3.0)], 1.0, [(2.0, 2.5), (3.0, 4.0)]),
+            (&[], 10.0, [(9.0, 10.0), (0.0, 1.0)]),
+        ] {
+            let there: Vec<_> = there.iter().copied().map(cut).collect();
+            let edited = Edited {
+                position,
+                cuts: &there,
+                ..edited
+            };
+            present(&window, &edited, |_| {}, {
+                let applied = Rc::clone(&applied);
+                move |cuts| _ = applied.replace(Some(cuts))
+            });
+            let dialog = window.visible_dialog().expect("dialog");
+            click(&dialog, "Add Segment");
+            click(&dialog, "Add Segment");
+            click(&dialog, "Apply");
+            let all = there.into_iter().chain(added.map(cut)).collect();
+            assert_eq!(applied.take(), Some(all));
+        }
     }
 }
