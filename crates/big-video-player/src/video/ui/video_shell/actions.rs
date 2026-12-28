@@ -77,7 +77,7 @@ pub(super) fn install_window_actions(
     for (name, message) in pairs {
         let sender = sender.clone();
         let message = *message;
-        big_media_app::desktop::install_action(&actions, name, move || {
+        big_media_app::actions::install_action(&actions, name, move || {
             let _ = sender.input_sender().send(message());
         });
     }

@@ -3,6 +3,7 @@
 use adw::prelude::*;
 use big_gtk_kit::alert::Alert;
 use big_media_data::i18n::{i18n, ni18n};
+use big_relm4_components::feedback::statement;
 
 /// Files named in one message.
 const MOST_NAMED: usize = 5;
@@ -73,10 +74,7 @@ pub fn not_deleted(permanently: bool, problem: &str) -> (String, String) {
 
 /// Say something over `parent` that only has to be read.
 pub fn tell(parent: &impl IsA<gtk::Widget>, heading: &str, body: &str) -> Alert {
-    let alert = Alert::new(Some(parent), Some(heading), Some(body));
-    alert.add_response("ok", &i18n("OK"));
-    alert.set_default_response(Some("ok"));
-    alert.dialog().set_close_response("ok");
+    let alert = statement::tell(Some(parent), heading, body, &i18n("OK"));
     alert.present();
     alert
 }

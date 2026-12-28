@@ -870,7 +870,7 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
     let folder_path = path.clone();
     let dialog_weak = dialog.downgrade();
     open_folder_button.connect_clicked(move |_| {
-        big_media_app::desktop::open_containing_folder(&folder_path);
+        big_media_app::desktop::reveal_in_file_manager(&folder_path);
         if let Some(dialog) = dialog_weak.upgrade() {
             dialog.close();
         }

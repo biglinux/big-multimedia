@@ -18,6 +18,7 @@ use big_media_components::player_chrome::spawn_blocking_result;
 use big_player_ui::preference_rows::{
     add_combo_row, add_spin_double_row, add_spin_int_row, add_switch_row,
 };
+use big_relm4_components::feedback::statement::tell;
 
 /// What the shell does when a desktop-integration switch changes, so the
 /// choice applies without a restart.
@@ -246,15 +247,15 @@ fn reset_group(parent: &gtk::Window) -> Option<adw::PreferencesGroup> {
 fn converter_is_in_the_way(window: &gtk::Window) -> bool {
     let is_open = big_audio_converter::is_open();
     if is_open {
-        let alert = big_gtk_kit::alert::Alert::new(
+        tell(
             Some(window),
-            Some(&i18n("Close Big Audio Converter First")),
-            Some(&i18n(
+            &i18n("Close Big Audio Converter First"),
+            &i18n(
                 "To reset, the player closes and opens again, and the converter would close with it.",
-            )),
-        );
-        alert.add_response("close", &i18n("Close"));
-        alert.present();
+            ),
+            &i18n("Close"),
+        )
+        .present();
     }
     is_open
 }
@@ -263,13 +264,13 @@ fn converter_is_in_the_way(window: &gtk::Window) -> bool {
 /// Reset stays off until they do.
 fn ask_what_to_reset(window: &gtk::Window, app: gtk::Application, stored: Vec<ResetPart>) {
     if stored.is_empty() {
-        let alert = big_gtk_kit::alert::Alert::new(
+        tell(
             Some(window),
-            Some(&i18n("Nothing to Reset")),
-            Some(&i18n("The player is already as on its first use.")),
-        );
-        alert.add_response("close", &i18n("Close"));
-        alert.present();
+            &i18n("Nothing to Reset"),
+            &i18n("The player is already as on its first use."),
+            &i18n("Close"),
+        )
+        .present();
         return;
     }
     let (list, checks) = reset_choices(&stored);
