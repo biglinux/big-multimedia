@@ -13,20 +13,6 @@
 //! Per-row gestures are recycled-safe (signal id stashed on bind, disconnected on
 //! unbind); the tree data changes via `splice`, never a full view rebuild.
 
-#[cfg(test)]
-use std::cell::RefCell;
-#[cfg(test)]
-use std::collections::HashMap;
-#[cfg(test)]
-use std::rc::Rc;
-
-#[cfg(test)]
-use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
-#[cfg(test)]
-use crate::db::models::Track;
-#[cfg(test)]
-use crate::i18n::i18n;
-
 mod interaction;
 mod model;
 mod presentation;
@@ -34,51 +20,30 @@ mod presentation;
 mod presentation_tests;
 mod view;
 
-#[cfg(test)]
-use gtk::{gio, prelude::*};
 pub use interaction::LibraryTreeSelection;
-#[cfg(test)]
-use interaction::{acted_on, chosen_songs, library_tree_selection, selected_leaf_drag_paths};
 pub(super) use model::LibraryTreeHandle;
-#[cfg(test)]
-use model::{
-    ChildStores, DIVIDER_THRESHOLD, LeafTracks, build_node, child_store, child_store_key,
-    group_divider_letter, to_browser_node,
-};
 pub(crate) use model::{LibraryTreeNode, LibraryTreeSnapshot};
-#[cfg(test)]
-use presentation::{
-    FileLeafPresentation, LibraryTreeAvatarPresentation, file_leaf_presentation,
-    library_tree_row_presentation,
-};
 pub(super) use view::build_library_tree;
-
-/// What a tree node shows, read back from the `BrowserNode` built for it.
-#[cfg(test)]
-#[derive(Debug, Clone, PartialEq)]
-struct BrowserNodeContract {
-    kind: BrowserNodeKind,
-    label: String,
-    key: String,
-    secondary: String,
-    track_count: i32,
-}
-
-#[cfg(test)]
-fn browser_node_contract_for_tree_node(node: &LibraryTreeNode) -> BrowserNodeContract {
-    let built = to_browser_node(node);
-    BrowserNodeContract {
-        kind: built.kind(),
-        label: built.label(),
-        key: built.key(),
-        secondary: built.secondary(),
-        track_count: built.track_count(),
-    }
-}
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::rc::Rc;
+
+    use gtk::{gio, prelude::*};
+
+    use super::interaction::{
+        acted_on, chosen_songs, library_tree_selection, selected_leaf_drag_paths,
+    };
+    use super::model::{
+        ChildStores, DIVIDER_THRESHOLD, LeafTracks, build_node, child_store, child_store_key,
+        group_divider_letter, to_browser_node,
+    };
     use super::*;
+    use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
+    use crate::db::models::Track;
+    use crate::i18n::i18n;
 
     fn library_tree_node(
         kind: BrowserNodeKind,
@@ -109,129 +74,6 @@ mod tests {
         assert_eq!(group_divider_letter("Éclair"), 'É');
         assert_eq!(group_divider_letter("9 Lives"), '#');
         assert_eq!(group_divider_letter(""), '#');
-    }
-
-    #[test]
-    fn cache_key_matches_legacy_format() {
-        let node = LibraryTreeNode {
-            kind: BrowserNodeKind::Artist,
-            key: "Radiohead".to_string(),
-            ..Default::default()
-        };
-        let cache_key = format!("{}:{}", node.kind as u32, node.key);
-        assert_eq!(cache_key, "1:Radiohead");
-    }
-
-    #[test]
-    fn browser_node_covers_core_kinds() {
-        let mut track = Track::new_external_path("/music/song.flac");
-        track.duration_secs = 61.0;
-        let various_artists_label = i18n("Various Artists");
-        let cases = [
-            (
-                library_tree_node(BrowserNodeKind::All, "All songs", "", 12, ""),
-                BrowserNodeContract {
-                    kind: BrowserNodeKind::All,
-                    label: "All songs".to_string(),
-                    key: String::new(),
-                    secondary: String::new(),
-                    track_count: 12,
-                },
-            ),
-            (
-                library_tree_node(BrowserNodeKind::Album, "Debut", "album-key", 9, "Alice"),
-                BrowserNodeContract {
-                    kind: BrowserNodeKind::Album,
-                    label: "Debut".to_string(),
-                    key: "album-key".to_string(),
-                    secondary: "Alice".to_string(),
-                    track_count: 9,
-                },
-            ),
-            (
-                library_tree_node(BrowserNodeKind::Year, "ignored", "1997", 6, ""),
-                BrowserNodeContract {
-                    kind: BrowserNodeKind::Year,
-                    label: "1997".to_string(),
-                    key: "1997".to_string(),
-                    secondary: String::new(),
-                    track_count: 6,
-                },
-            ),
-            (
-                library_tree_node(
-                    BrowserNodeKind::VariousArtists,
-                    "ignored",
-                    "various-key",
-                    5,
-                    "",
-                ),
-                BrowserNodeContract {
-                    kind: BrowserNodeKind::VariousArtists,
-                    label: various_artists_label,
-                    key: "various-key".to_string(),
-                    secondary: String::new(),
-                    track_count: 5,
-                },
-            ),
-            (
-                LibraryTreeNode {
-                    kind: BrowserNodeKind::File,
-                    label: "Song".to_string(),
-                    key: "/music/song.flac".to_string(),
-                    track: Some(track),
-                    ..Default::default()
-                },
-                BrowserNodeContract {
-                    kind: BrowserNodeKind::File,
-                    label: "Song".to_string(),
-                    key: "/music/song.flac".to_string(),
-                    secondary: big_media_components::time::playback_time(61.0),
-                    track_count: 0,
-                },
-            ),
-        ];
-
-        for (source_node, expected_contract) in cases {
-            assert_eq!(
-                browser_node_contract_for_tree_node(&source_node),
-                expected_contract
-            );
-        }
-    }
-
-    #[test]
-    fn browser_node_keeps_raw_year_key() {
-        let invalid_year_node =
-            library_tree_node(BrowserNodeKind::Year, "ignored", "unknown", 2, "");
-        assert_eq!(
-            browser_node_contract_for_tree_node(&invalid_year_node),
-            BrowserNodeContract {
-                kind: BrowserNodeKind::Year,
-                label: String::new(),
-                key: "unknown".to_string(),
-                secondary: String::new(),
-                track_count: 2,
-            }
-        );
-        let zero_year_node = library_tree_node(BrowserNodeKind::Year, "ignored", "0", 1, "");
-        assert_eq!(
-            browser_node_contract_for_tree_node(&zero_year_node).label,
-            String::new()
-        );
-
-        let file_node = LibraryTreeNode {
-            kind: BrowserNodeKind::File,
-            label: "Song".to_string(),
-            key: "/music/song.flac".to_string(),
-            secondary: "Album\t1:01\tArtist\thash".to_string(),
-            track: Some(Track::new_external_path("/music/song.flac")),
-            ..Default::default()
-        };
-        assert_eq!(
-            browser_node_contract_for_tree_node(&file_node).secondary,
-            "Album\t1:01\tArtist\thash"
-        );
     }
 
     #[cfg(not(miri))]
@@ -337,6 +179,9 @@ mod tests {
         assert_eq!(browser_node.label(), "");
         assert_eq!(browser_node.key(), "unknown");
         assert_eq!(browser_node.track_count(), 2);
+
+        let year_zero = library_tree_node(BrowserNodeKind::Year, "ignored", "0", 1, "");
+        assert_eq!(to_browser_node(&year_zero).label(), "");
     }
 
     #[cfg(not(miri))]
