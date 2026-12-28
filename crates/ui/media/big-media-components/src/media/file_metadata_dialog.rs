@@ -506,13 +506,22 @@ fn push_section_header(copyable_metadata_lines: &CopyableMetadataLines, title: &
     copyable_metadata_lines.push_line(format!("[{title}]"));
 }
 
-/// A picture's size as people call it, by its shorter side: "4K", "1080p".
+/// A picture's size as people call it: "4K", "1080p". Either side reaching a
+/// size gives its name, since a wide film stored without its black bars keeps
+/// only the width.
 fn resolution_label(width: u64, height: u64) -> String {
-    match width.min(height) {
-        4320.. => "8K".to_owned(),
-        2160.. => "4K".to_owned(),
-        short => format!("{short}p"),
-    }
+    const NAMES: [(u64, u64, &str); 5] = [
+        (7680, 4320, "8K"),
+        (3840, 2160, "4K"),
+        (2560, 1440, "1440p"),
+        (1920, 1080, "1080p"),
+        (1280, 720, "720p"),
+    ];
+    let (long, short) = (width.max(height), width.min(height));
+    NAMES
+        .iter()
+        .find(|(least_long, least_short, _)| long >= *least_long || short >= *least_short)
+        .map_or_else(|| format!("{short}p"), |(.., name)| (*name).to_owned())
 }
 
 /// Classify a sample rate as `Low`/`CD`/`Studio`/`Hi-Res`; pass it through
@@ -557,11 +566,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn resolution_goes_by_shorter_side() {
+    fn resolution_named_by_either_side() {
         for (width, height, label) in [
             (640, 480, "480p"),
             (1920, 1080, "1080p"),
+            (1440, 1080, "1080p"),
             (1080, 1920, "1080p"),
+            (1920, 800, "1080p"),
+            (1280, 534, "720p"),
+            (3840, 1600, "4K"),
             (2560, 1440, "1440p"),
             (3840, 2160, "4K"),
             (2160, 3840, "4K"),
