@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 02:06-0300\n"
+"POT-Creation-Date: 2026-12-28 03:19-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6065,10 +6065,6 @@ msgid "Folders"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Look for photos and videos in another folder"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 msgid "Other Folder"
 msgstr ""
 
@@ -6116,6 +6112,10 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
 msgid "Choose another folder."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+msgid "Look for photos and videos in another folder"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
@@ -6408,6 +6408,11 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/editor/tiles.rs
 #, rust-format
 msgid "Video, {length}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor/tiles.rs
+#, rust-format
+msgid "Number {number} of those chosen"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor/timeline.rs
