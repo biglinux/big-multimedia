@@ -46,7 +46,7 @@ impl Playing {
     fn new(id: u64, path: PathBuf, editor: &Editor) -> Self {
         let root = adw::Bin::new();
         let screen = Screen::new();
-        root.set_child(Some(screen.stack.overlay()));
+        root.set_child(Some(&screen.overlay));
         let (events, heard) = async_channel::bounded::<PlayerEvent>(32);
         let input = editor.input.clone();
         gtk::glib::spawn_future_local(async move {

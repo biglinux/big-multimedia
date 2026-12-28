@@ -23,7 +23,6 @@ members = [
     "crates/foundation/big-media-data",
     "crates/foundation/big-media-convert",
     "crates/app/big-media-app",
-    "crates/app/big-media-app-core",
     "crates/ui/generic/big-media-widgets",
     "crates/ui/media/big-media-components",
     "crates/ui/media/big-converter-ui",
@@ -55,7 +54,6 @@ rustix = "1.1.4"
 tikv-jemalloc-sys = "0.7"
 big-audio-effects = { path = "crates/foundation/big-audio-effects", version = "0.1.0" }
 big-media-app = { path = "crates/app/big-media-app", version = "0.1.0" }
-big-media-app-core = { path = "crates/app/big-media-app-core", version = "0.1.0" }
 big-media-allocator = { path = "crates/foundation/big-media-allocator", version = "0.1.0" }
 big-media-widgets = { path = "crates/ui/generic/big-media-widgets", version = "0.1.0" }
 big-media-components = { path = "crates/ui/media/big-media-components", version = "0.1.0" }

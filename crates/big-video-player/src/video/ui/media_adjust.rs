@@ -14,8 +14,7 @@ use adw::prelude::*;
 use big_media_components::player_chrome::percent_text;
 use big_media_convert::Brightness;
 use big_media_widgets::input::debounce::connect_debounced_adjustment;
-use big_media_widgets::input::preference_cards::BigSpinRange;
-use big_media_widgets::input::spin_button::accessible_spin_button;
+use big_media_widgets::input::spin_button::{BigSpinRange, accessible_spin_button};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use crate::i18n::i18n;

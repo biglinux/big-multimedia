@@ -31,8 +31,7 @@ pub fn present_shortcuts_dialog(
 ) {
     use big_media_app::keybindings::{display_accel, key_to_accel_string, resolve_accels};
     use big_media_widgets::input::shortcut_dialog::{
-        BigShortcutCategory, BigShortcutDialog, BigShortcutDialogSpec,
-        connect_shortcut_dialog_rebinds,
+        BigShortcutCategory, BigShortcutDialog, connect_shortcut_dialog_rebinds,
     };
     use gtk::prelude::{GtkWindowExt, WidgetExt};
 
@@ -55,11 +54,7 @@ pub fn present_shortcuts_dialog(
         clippy::disallowed_methods,
         reason = "the owner of the shortcuts dialog"
     )]
-    let dialog = BigShortcutDialog::new(
-        BigShortcutDialogSpec::new(i18n("Keyboard Shortcuts")),
-        &categories,
-        &entries,
-    );
+    let dialog = BigShortcutDialog::new(&i18n("Keyboard Shortcuts"), &categories, &entries);
     dialog.window().set_widget_name(SHORTCUTS_WINDOW_NAME);
     dialog.window().set_transient_for(Some(parent));
 

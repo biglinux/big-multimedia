@@ -395,7 +395,6 @@ mod tests {
         let folder = |id, path: &str| WatchFolder {
             id,
             path: path.to_owned(),
-            enabled: true,
         };
         let folders = vec![folder(1, "/music/a"), folder(2, "/music/b")];
         panel.emit(LibraryPanelInput::ShowManageFolders(folders));

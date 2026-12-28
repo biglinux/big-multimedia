@@ -264,14 +264,14 @@ impl Columns {
 
     /// The layout the settings keep: `key=width` for each column, in order,
     /// then `hidden=key+key…`.
-    pub(super) fn layout_spec(&self) -> Option<String> {
-        let widths = big_media_widgets::layout::column_persist::encode_column_width_entries(
-            self.order
-                .iter()
-                .map(|column| (column.key(), self.widths[column.id() as usize])),
-        )?;
+    pub(super) fn layout_spec(&self) -> String {
+        let widths: Vec<String> = self
+            .order
+            .iter()
+            .map(|column| format!("{}={}", column.key(), self.widths[column.id() as usize]))
+            .collect();
         let hidden: Vec<&str> = self.hidden.iter().map(|column| column.key()).collect();
-        Some(format!("{widths},{HIDDEN_COLUMNS}={}", hidden.join("+")))
+        format!("{},{HIDDEN_COLUMNS}={}", widths.join(","), hidden.join("+"))
     }
 
     /// Take a saved layout. A column it does not name keeps its width and
@@ -617,9 +617,7 @@ fn place_digits(rows: u32) -> usize {
 
 fn save_layout(columns: &RefCell<Columns>, event: &dyn Fn(ListEvent)) {
     let spec = columns.borrow().layout_spec();
-    if let Some(spec) = spec {
-        event(ListEvent::Layout(spec));
-    }
+    event(ListEvent::Layout(spec));
 }
 
 /// Which columns are shown, as checks under the heading pressed.
@@ -757,7 +755,7 @@ mod tests {
     fn widths_round_trip_title_stays_visible() {
         let mut columns = Columns::queue();
         columns.resize(Column::Artist, 210);
-        let spec = columns.layout_spec().expect("titled columns");
+        let spec = columns.layout_spec();
         let mut restored = Columns::queue();
         restored.apply_layout(&spec);
         assert_eq!(restored.widths, columns.widths);
@@ -794,7 +792,7 @@ mod tests {
         columns.toggle(Column::Duration);
         columns.reorder(Column::Artist, 0);
         let mut restored = Columns::queue();
-        restored.apply_layout(&columns.layout_spec().unwrap());
+        restored.apply_layout(&columns.layout_spec());
         assert_eq!(restored.order, columns.order);
         assert_eq!(
             shown(&restored),
@@ -812,7 +810,7 @@ mod tests {
                 columns.toggle(column);
             }
         }
-        restored.apply_layout(&columns.layout_spec().unwrap());
+        restored.apply_layout(&columns.layout_spec());
         assert_eq!(shown(&restored).len(), Column::ALL.len());
     }
 

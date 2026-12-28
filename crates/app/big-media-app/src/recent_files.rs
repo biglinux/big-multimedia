@@ -34,8 +34,7 @@ impl RecentStore {
     }
 
     /// History file for `kind`; the empty kind maps to `recent.jsonl`.
-    #[must_use]
-    pub fn path_for_kind(&self, kind: &str) -> PathBuf {
+    fn path_for_kind(&self, kind: &str) -> PathBuf {
         let filename = if kind.is_empty() {
             "recent.jsonl".to_string()
         } else {
@@ -44,19 +43,15 @@ impl RecentStore {
         self.state_dir.join(filename)
     }
 
-    /// Worker-oriented bounded read. Use try_load when distinguishing corruption
-    /// from absence matters; mutation paths always propagate read errors.
+    /// The entries of `kind`, newest first; none when its history cannot be
+    /// read. Reads the disk: call it on a worker.
     #[must_use]
     pub fn load(&self, kind: &str) -> Vec<RecentEntry> {
         self.try_load(kind).unwrap_or_default()
     }
-    /// Bounded regular-file read with explicit errors; never erase malformed history.
-    ///
-    /// # Errors
-    ///
-    /// `kind` is not a plain name, or the history cannot be read, is not UTF-8,
-    /// holds a line that does not parse or exceeds 10 000 entries.
-    pub fn try_load(&self, kind: &str) -> Result<Vec<RecentEntry>, String> {
+    /// [`Self::load`], or why the history could not be read: a change must not
+    /// erase one that does not parse.
+    fn try_load(&self, kind: &str) -> Result<Vec<RecentEntry>, String> {
         self.validate(kind)?;
         let Some(bytes) =
             big_os_kit::file_io::read_bounded_if_exists(&self.path_for_kind(kind), 1024 * 1024)
@@ -151,9 +146,6 @@ impl RecentStore {
             .map_err(|_| "Recent history clear failed".into())
     }
 }
-
-/// Basename of `path` for a recent-file row label.
-pub use crate::files::folder_display_name as display_name;
 
 fn save(path: &Path, entries: &[RecentEntry]) -> Result<(), String> {
     let content = entries

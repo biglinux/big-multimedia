@@ -27,20 +27,14 @@ pub enum BrowserNodeKind {
     Year = 4,
     /// A filesystem folder.
     Folder = 5,
-    /// A radio station.
-    Station = 6,
-    /// A user playlist.
-    Playlist = 7,
-    /// A rule-based (smart) playlist.
-    SmartPlaylist = 8,
     /// A single media file / track.
-    File = 9,
+    File = 6,
     /// A non-selectable alphabetical divider row.
-    Divider = 10,
+    Divider = 7,
     /// The "Various Artists" compilation grouping.
-    VariousArtists = 11,
+    VariousArtists = 8,
     /// An audio-format grouping (MP3, FLAC, …).
-    Format = 12,
+    Format = 9,
 }
 
 mod imp {
@@ -204,19 +198,6 @@ impl BrowserNode {
             "audio-x-generic-symbolic",
             path,
             "",
-            0,
-        )
-    }
-
-    /// Track node (a [`BrowserNodeKind::File`]) whose `secondary` line shows
-    /// what the caller says of it (its duration, or album and artist).
-    pub fn track_node(title: &str, path: &str, secondary: String) -> Self {
-        Self::with_fields(
-            BrowserNodeKind::File,
-            title,
-            "audio-x-generic-symbolic",
-            path,
-            secondary,
             0,
         )
     }

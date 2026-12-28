@@ -130,28 +130,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn capitalize_lowercase() {
-        assert_eq!(capitalize("rock"), "Rock");
-    }
-
-    #[test]
-    fn capitalize_already_upper() {
-        assert_eq!(capitalize("Rock"), "Rock");
-    }
-
-    #[test]
-    fn capitalize_empty() {
-        assert_eq!(capitalize(""), "");
-    }
-
-    #[test]
-    fn capitalize_single_char() {
-        assert_eq!(capitalize("x"), "X");
-    }
-
-    #[test]
-    fn capitalize_unicode() {
-        assert_eq!(capitalize("ñoño"), "Ñoño");
+    fn capitalize_changes_only_first_letter() {
+        for (text, capitalized) in [("ñoño", "Ñoño"), ("x", "X"), ("Rock", "Rock"), ("", "")] {
+            assert_eq!(capitalize(text), capitalized);
+        }
     }
 
     fn make_recording_json(score: i64, extras: &str) -> String {

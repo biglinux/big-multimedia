@@ -19,7 +19,6 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use big_media_app::mpris::PlaybackStatus;
-use big_media_widgets::layout::toolbar_pane::{BigToolbarPane, BigToolbarPaneSpec};
 
 use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, press_star, track_of};
 use crate::audio::ui::{
@@ -614,7 +613,7 @@ impl Component for PlaylistPanel {
     type Widgets = ();
 
     fn init_root() -> Self::Root {
-        BigToolbarPane::new(BigToolbarPaneSpec::new()).into_root()
+        adw::ToolbarView::new()
     }
 
     fn init(

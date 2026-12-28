@@ -441,7 +441,7 @@ fn append_video_stream_rows(
         stream.get("width").and_then(serde_json::Value::as_u64),
         stream.get("height").and_then(serde_json::Value::as_u64),
     ) {
-        let label = resolution_label(height);
+        let label = resolution_label(width, height);
         group.add(&copyable_metadata_row(
             &labels.resolution,
             &format!("{width}x{height} ({label})"),
@@ -506,22 +506,18 @@ fn push_section_header(copyable_metadata_lines: &CopyableMetadataLines, title: &
     copyable_metadata_lines.push_line(format!("[{title}]"));
 }
 
-/// Classify `height` into the marketing labels `SD`/`HD`/`FHD`/`4K`/`8K`.
-#[must_use]
-pub fn resolution_label(height: u64) -> &'static str {
-    match height {
-        0..=480 => "SD",
-        481..=720 => "HD",
-        721..=1080 => "FHD",
-        1081..=2160 => "4K",
-        _ => "8K",
+/// A picture's size as people call it, by its shorter side: "4K", "1080p".
+fn resolution_label(width: u64, height: u64) -> String {
+    match width.min(height) {
+        4320.. => "8K".to_owned(),
+        2160.. => "4K".to_owned(),
+        short => format!("{short}p"),
     }
 }
 
 /// Classify a sample rate as `Low`/`CD`/`Studio`/`Hi-Res`; pass it through
 /// `text` to show it.
-#[must_use]
-pub fn sample_rate_label(rate: u64) -> &'static str {
+fn sample_rate_label(rate: u64) -> &'static str {
     match rate {
         0..=22050 => crate::text::gettext_noop("Low"),
         22051..=44100 => "CD",
@@ -531,8 +527,7 @@ pub fn sample_rate_label(rate: u64) -> &'static str {
 }
 
 /// Render an ffmpeg rational frame-rate string (`num/den`) as `"<fps> fps"`.
-#[must_use]
-pub fn format_fps(raw: &str) -> String {
+fn format_fps(raw: &str) -> String {
     let Some((num, den)) = raw.split_once('/') else {
         return format!("{raw} fps");
     };
@@ -547,8 +542,7 @@ pub fn format_fps(raw: &str) -> String {
 }
 
 /// "Mono", "Stereo", "5.1" and "7.1", and the bare number of others.
-#[must_use]
-pub fn channel_label(channels: u64) -> String {
+fn channel_label(channels: u64) -> String {
     match channels {
         1 => crate::text::text("Mono"),
         2 => crate::text::text("Stereo"),
@@ -563,9 +557,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn resolution_goes_by_shorter_side() {
+        for (width, height, label) in [
+            (640, 480, "480p"),
+            (1920, 1080, "1080p"),
+            (1080, 1920, "1080p"),
+            (2560, 1440, "1440p"),
+            (3840, 2160, "4K"),
+            (2160, 3840, "4K"),
+            (7680, 4320, "8K"),
+        ] {
+            assert_eq!(resolution_label(width, height), label, "{width}x{height}");
+        }
+    }
+
+    #[test]
     fn media_labels_classify_known_values() {
-        assert_eq!(resolution_label(720), "HD");
-        assert_eq!(resolution_label(1080), "FHD");
         assert_eq!(sample_rate_label(44_100), "CD");
         assert_eq!(sample_rate_label(96_000), "Hi-Res");
     }

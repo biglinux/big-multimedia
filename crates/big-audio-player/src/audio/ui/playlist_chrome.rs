@@ -7,7 +7,7 @@ use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::layout::menu::append_items;
-use big_media_widgets::layout::toolbar_pane::{BigToolbarHeader, BigToolbarHeaderSpec};
+use big_relm4_components::layout::window_handle;
 use gtk::{gio, glib};
 use relm4::ComponentSender;
 
@@ -32,9 +32,10 @@ pub(super) fn build_toolbar(
         .ellipsize(gtk::pango::EllipsizeMode::End)
         .build();
     header_label.add_css_class("heading");
-    let bar = BigToolbarHeader::with_title_widget(
-        BigToolbarHeaderSpec::new().show_start_title_buttons(false),
-        &header_label,
+    let bar = window_handle::header_bar(
+        adw::HeaderBar::builder()
+            .show_start_title_buttons(false)
+            .title_widget(&header_label),
     );
 
     // A native menu: grouped, with each action's shortcut beside it.
@@ -64,12 +65,12 @@ pub(super) fn build_toolbar(
         .sync_create()
         .build();
     split_view
-        .bind_property("collapsed", bar.root(), "show-start-title-buttons")
+        .bind_property("collapsed", &bar, "show-start-title-buttons")
         .sync_create()
         .build();
     bar.pack_start(&sidebar_button);
 
-    (bar.into_root(), header_label, queue_actions)
+    (bar, header_label, queue_actions)
 }
 
 /// The queue first, then the library, sound and tools, other screens and
@@ -244,7 +245,7 @@ fn build_open_files_button(sender: &ComponentSender<PlaylistPanel>) -> gtk::Butt
                     .titled(i18n("Open Audio Files"))
                     .offering_suffixes(
                         i18n("Audio Files"),
-                        big_media_components::media::files::AUDIO_EXTENSIONS,
+                        big_media_engines::media_files::AUDIO_EXTENSIONS,
                     ),
                 move |answer| {
                     let paths: Vec<String> = file_dialog::local_paths(answer)

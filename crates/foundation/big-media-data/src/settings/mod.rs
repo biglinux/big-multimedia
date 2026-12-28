@@ -22,7 +22,6 @@ struct Inner {
     changed: HashSet<String>,
     load_error: Option<String>,
     revision: u64,
-    persisted_revision: u64,
     save_queued: bool,
     phase: store::SavePhase,
     save_error: Option<String>,

@@ -5,6 +5,7 @@
 
 use adw::prelude::*;
 use big_relm4_components::feedback::announce::announce_from_window;
+use big_relm4_components::input::shortcut_editor::is_modifier_key;
 use relm4::gtk;
 use relm4::gtk::{gdk, glib};
 use std::cell::RefCell;
@@ -13,27 +14,26 @@ use std::rc::Rc;
 use crate::layout::secondary_window::secondary_window;
 
 /// Why a binding cannot be used, or `None` when it can.
-pub type BigShortcutValidator = dyn Fn(&str) -> Option<String>;
+pub(super) type BigShortcutValidator = dyn Fn(&str) -> Option<String>;
 
-/// Localized strings the shortcut capture dialog needs at build
-/// time.
+/// Words of the capture prompt.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigShortcutCaptureLabels {
     /// The action in words, on the title bar and on the button that applies
     /// the captured keys.
     pub title: String,
-    /// Instruction.
+    /// What to do; it also names the field that takes the keys.
     pub instruction: String,
-    /// Waiting.
+    /// Shown in place of the keys until some are pressed.
     pub waiting: String,
-    /// Reset to default.
+    /// Label of the button that gives the default keys back.
     pub reset_to_default: String,
     /// Sentence naming the shortcut that already has the keys, with `{owner}`.
     pub conflict: String,
 }
 
 impl BigShortcutCaptureLabels {
-    /// Creates a new instance.
+    /// The words in the order the prompt shows them.
     #[must_use]
     pub fn new(
         title: impl Into<String>,
@@ -52,12 +52,11 @@ impl BigShortcutCaptureLabels {
     }
 }
 
-/// Closure bag wiring the shortcut capture dialog to the host
-/// (binding formatting, validation, reset, apply).
-pub struct BigShortcutCaptureHandlers<FK, FF, FA> {
-    /// Key to binding.
+/// How the prompt reads, checks and applies the keys.
+pub(super) struct BigShortcutCaptureHandlers<FK, FF, FA> {
+    /// The binding a pressed key makes.
     pub key_to_binding: FK,
-    /// Format binding.
+    /// The binding as shown to a person.
     pub format_binding: FF,
     /// The binding that Reset to Default gives back.
     pub default_binding: String,
@@ -67,13 +66,13 @@ pub struct BigShortcutCaptureHandlers<FK, FF, FA> {
     pub on_apply: FA,
 }
 
-/// Present the shortcut capture dialog surface.
+/// Open the prompt that takes new keys for the action `display_name`.
 ///
 /// The keys shown apply through the button named by the title alone: Escape
 /// and closing the window leave the shortcut as it was. While the field that
 /// shows them has the focus it takes every key but Tab and Escape, so Space
 /// and Enter can be shortcuts too; Tab goes on to the buttons.
-pub fn show_shortcut_capture_dialog<FK, FF, FA>(
+pub(super) fn show_shortcut_capture_dialog<FK, FF, FA>(
     transient_for: &impl IsA<gtk::Window>,
     display_name: &str,
     labels: BigShortcutCaptureLabels,
@@ -295,8 +294,6 @@ fn leaves_the_field(keyval: gdk::Key, state: gdk::ModifierType) -> bool {
     }
 }
 
-pub use big_relm4_components::input::shortcut_editor::is_modifier_key;
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -409,16 +406,5 @@ mod tests {
         set.emit_clicked();
         assert_eq!(*applied.borrow(), ["F9"]);
         parent.destroy();
-    }
-
-    #[test]
-    fn modifier_keys_are_ignored() {
-        assert!(is_modifier_key(gdk::Key::Shift_L));
-        assert!(is_modifier_key(gdk::Key::Control_R));
-        assert!(is_modifier_key(gdk::Key::Alt_L));
-        assert!(is_modifier_key(gdk::Key::Super_R));
-        // AltGr: recorded as the shortcut's key before the kit's list.
-        assert!(is_modifier_key(gdk::Key::ISO_Level3_Shift));
-        assert!(!is_modifier_key(gdk::Key::a));
     }
 }

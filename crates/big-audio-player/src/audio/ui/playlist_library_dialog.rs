@@ -25,7 +25,7 @@ use big_media_widgets::layout::{
     sidebar_dialog::{BigSidebarDialog, BigSidebarDialogSpec},
 };
 use big_media_widgets::list::{
-    bounded_list_box::{BigBoundedListBox, BigBoundedListBoxSpec, FocusedRow},
+    list_box_rows::FocusedRow,
     navigation_row::{BigNavigationRow, BigNavigationRowSpec},
 };
 use big_relm4_components::layout::{
@@ -317,9 +317,10 @@ impl PlaylistLibraryDialog {
         // The page header carries the count; the list itself is untitled.
         self.layout
             .set_content_title(&format!("{} ({})", i18n("Your Playlists"), entries.len()));
-        let saved_playlist_list =
-            BigBoundedListBox::new(BigBoundedListBoxSpec::default().css_class("boxed-list"));
-        let list = saved_playlist_list.root().clone();
+        let list = gtk::ListBox::builder()
+            .selection_mode(gtk::SelectionMode::None)
+            .css_classes(["boxed-list"])
+            .build();
         list.update_property(&[gtk::accessible::Property::Label(&i18n("Saved playlists"))]);
         for entry in entries {
             list.append(&build_playlist_row(entry, &self.names, sender, root));

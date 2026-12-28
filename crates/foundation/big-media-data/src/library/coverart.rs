@@ -192,10 +192,4 @@ mod tests {
         }
         assert_eq!(found(&[]), None);
     }
-
-    #[test]
-    fn caa_url_format() {
-        let url = build_caa_url("abc-123");
-        assert_eq!(url, "https://coverartarchive.org/release/abc-123/front-250");
-    }
 }

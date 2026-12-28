@@ -12,8 +12,7 @@ use crate::video::ui::video_controls_bar::named_buttons::ButtonFace;
 use big_gtk_kit::immersion::BIG_MEDIA_CHROME_IDLE_CSS_CLASS;
 use big_gtk_kit::tooltip;
 use big_media_components::surface::{
-    BigMediaChrome, BigMediaChromePlacement, MediaNotice, create_media_root,
-    toggle_surface_fullscreened,
+    BigMediaChrome, MediaNotice, add_media_layer, create_media_root, toggle_surface_fullscreened,
 };
 use big_media_widgets::layout::action_popover::{
     BigHamburgerMenuSpec, build_flat_action_popover_button,
@@ -87,7 +86,7 @@ impl Component for VideoShell {
             .launch(())
             .forward(sender.input_sender(), VideoShellInput::Iptv);
 
-        let main_overlay = screen.stack.overlay().clone();
+        let main_overlay = screen.overlay.clone();
 
         // Keep-Above toggle. Wayland has no keep-above request, so it goes
         // through the compositor's shortcut or wmctrl, and stays hidden where
@@ -315,9 +314,7 @@ impl Component for VideoShell {
                 *watched = Some((window.downgrade(), handler));
             }
         });
-        screen
-            .stack
-            .install_chrome(&chrome, BigMediaChromePlacement::Bottom);
+        chrome.install_bottom_into(&main_overlay);
 
         // Welcome screen: shown until the first file loads (hidden on
         // `FileLoaded`). A launch that opens files starts without it, on the
@@ -325,7 +322,7 @@ impl Component for VideoShell {
         let opening_files = super::input::take_opening_files();
         let welcome = build_welcome_screen(&sender);
         welcome.set_visible(!opening_files);
-        screen.stack.add_welcome_overlay(&welcome);
+        add_media_layer(&main_overlay, &welcome, false);
 
         let waiting_overlay = gtk::Box::builder()
             .halign(gtk::Align::Center)
@@ -339,7 +336,7 @@ impl Component for VideoShell {
             .build();
         spinner.update_property(&[gtk::accessible::Property::Label(&i18n("Loading…"))]);
         waiting_overlay.append(&spinner);
-        screen.stack.add_status_overlay(&waiting_overlay);
+        add_media_layer(&main_overlay, &waiting_overlay, false);
 
         // Drag-and-drop a file onto the window → open it.
         {
@@ -411,9 +408,7 @@ impl Component for VideoShell {
         // CSS of `Appearance::apply` styles `.osd-header headerbar` with
         // theme-aware colors (the `.osd-btn` header buttons get
         // `@player_icon_color`), so both light and dark themes stay readable.
-        screen
-            .stack
-            .install_chrome(&chrome, BigMediaChromePlacement::Header);
+        chrome.install_header_into(&main_overlay);
 
         // OSD auto-hide: reveal on pointer motion over the window, hide after
         // `OSD_HIDE_DELAY_MS` without it, wherever the pointer rests. The welcome

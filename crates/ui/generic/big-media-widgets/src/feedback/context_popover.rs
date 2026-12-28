@@ -17,7 +17,7 @@ pub struct BigContextPopover {
 }
 
 impl BigContextPopover {
-    /// Creates a new instance.
+    /// An empty popover, with an arrow to its parent when `has_arrow`.
     #[must_use]
     pub fn new(has_arrow: bool) -> Self {
         let content = gtk::Box::builder()

@@ -8,8 +8,8 @@ mod tests;
 mod trash;
 
 pub use crate::media::iptv::IptvChannel;
-pub use big_media_components::media::files::{is_audio_file, is_media_file, is_video_file};
 pub use big_media_components::playlist_order::sort_paths;
+pub use big_media_engines::media_files::{is_audio_file, is_media_file, is_video_file};
 pub use display::breadcrumb_segments;
 pub(super) use playlist_io::M3U_EXTENSIONS;
 pub use playlist_io::{

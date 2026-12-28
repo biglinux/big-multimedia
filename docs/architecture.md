@@ -18,7 +18,7 @@ crates/
 ├── media-runtime/           big-media-runtime: mpv engine, casting, probing, settings, translations
 ├── foundation/              big-media-allocator, big-audio-effects, big-media-engines, big-mpv-render, big-media-data,
 │                            big-media-convert
-├── app/                     big-media-app, big-media-app-core: actions, MPRIS, dialogs, shortcuts
+├── app/                     big-media-app: actions, MPRIS, the tray, shortcuts, recent files
 └── ui/
     ├── generic/big-media-widgets        Relm4/libadwaita widgets beyond big-gtk-kit's components
     └── media/big-media-components       Media chrome, transport, metadata dialogs

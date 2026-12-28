@@ -9,7 +9,7 @@ pub use super::playlist_scan::{
     list_subfolders, parse_playlist_file, restore_from_trash, scan_folder_flat,
     scan_folder_recursive, sort_paths, take_away, trash_file, write_m3u,
 };
-pub use big_media_components::media::files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
+pub use big_media_engines::media_files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
 
 #[derive(Default)]
 pub struct ScanResult {

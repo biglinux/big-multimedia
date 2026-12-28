@@ -10,11 +10,8 @@
 /// Number of bands in the canonical equalizer.
 pub const EQ_BAND_COUNT: usize = 10;
 
-/// Canonical 10-band EQ center frequencies as `f64`.
-///
-/// Provided so DSP code that already works in double precision does not
-/// need to convert each time.
-pub const EQ_BAND_FREQUENCIES_F64: [f64; EQ_BAND_COUNT] = [
+/// Center frequency of each band, in Hz.
+pub const EQ_BAND_FREQUENCIES: [f64; EQ_BAND_COUNT] = [
     31.0, 63.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0,
 ];
 
@@ -41,7 +38,7 @@ fn band_response(center: f64, gain: f64, frequency: f64, rate: f64) -> f64 {
 
 /// Level change in dB at `frequency` of one filter per band in a row.
 fn response(gains: &[f64; EQ_BAND_COUNT], frequency: f64, rate: f64) -> f64 {
-    EQ_BAND_FREQUENCIES_F64
+    EQ_BAND_FREQUENCIES
         .iter()
         .zip(gains)
         .map(|(&center, &gain)| band_response(center, gain, frequency, rate))
@@ -52,7 +49,7 @@ fn response(gains: &[f64; EQ_BAND_COUNT], frequency: f64, rate: f64) -> f64 {
 /// `points`, the level in dB wanted at each center frequency. A filter also
 /// moves its neighbors' bands, so the points used as gains would add up.
 #[must_use]
-pub fn filter_gains(points: &[f64; EQ_BAND_COUNT]) -> [f64; EQ_BAND_COUNT] {
+fn filter_gains(points: &[f64; EQ_BAND_COUNT]) -> [f64; EQ_BAND_COUNT] {
     const ROUNDS: usize = 4;
     /// A flat filter still needs a share: what a small gain spreads.
     const SMALL: f64 = 1e-3;
@@ -61,23 +58,18 @@ pub fn filter_gains(points: &[f64; EQ_BAND_COUNT]) -> [f64; EQ_BAND_COUNT] {
     }
     let mut gains = *points;
     for _ in 0..ROUNDS {
-        let shares = EQ_BAND_FREQUENCIES_F64.map(|frequency| {
+        let shares = EQ_BAND_FREQUENCIES.map(|frequency| {
             std::array::from_fn(|band| {
                 let gain = if gains[band].abs() < SMALL {
                     SMALL
                 } else {
                     gains[band]
                 };
-                band_response(
-                    EQ_BAND_FREQUENCIES_F64[band],
-                    gain,
-                    frequency,
-                    SAMPLE_RATES[0],
-                ) / gain
+                band_response(EQ_BAND_FREQUENCIES[band], gain, frequency, SAMPLE_RATES[0]) / gain
             })
         });
         let missing = std::array::from_fn(|band| {
-            points[band] - response(&gains, EQ_BAND_FREQUENCIES_F64[band], SAMPLE_RATES[0])
+            points[band] - response(&gains, EQ_BAND_FREQUENCIES[band], SAMPLE_RATES[0])
         });
         for (gain, step) in gains.iter_mut().zip(solved(shares, missing)) {
             *gain += step;
@@ -114,7 +106,7 @@ fn solved(
 /// The highest level change in dB that filters with these `gains` in a row
 /// make between 20 Hz and 20 kHz; 0 when they boost nothing.
 #[must_use]
-pub fn highest_boost(gains: &[f64; EQ_BAND_COUNT]) -> f64 {
+fn highest_boost(gains: &[f64; EQ_BAND_COUNT]) -> f64 {
     /// Twelve steps an octave: the peaks are an octave wide.
     const STEPS: i32 = 120;
     SAMPLE_RATES
@@ -143,7 +135,7 @@ pub fn lavfi_filters(points: &[f64; EQ_BAND_COUNT]) -> Vec<String> {
         // Loud music has no room for a boost: it would go past full scale.
         filters.push(format!("volume=-{boost:.2}dB"));
     }
-    for (frequency, gain) in EQ_BAND_FREQUENCIES_F64.into_iter().zip(gains) {
+    for (frequency, gain) in EQ_BAND_FREQUENCIES.into_iter().zip(gains) {
         if gain.abs() > LEAST {
             filters.push(format!("equalizer=f={frequency}:t=o:w=1.0:g={gain:.2}"));
         }
@@ -162,7 +154,7 @@ mod tests {
         let bass = [6.0, 5.0, 4.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         for points in [zigzag, one, bass, [12.0; 10], [-12.0; 10], [0.0; 10]] {
             let gains = filter_gains(&points);
-            for (point, frequency) in points.iter().zip(EQ_BAND_FREQUENCIES_F64) {
+            for (point, frequency) in points.iter().zip(EQ_BAND_FREQUENCIES) {
                 let level = response(&gains, frequency, 48_000.0);
                 assert!((level - point).abs() < 0.05, "{level} for {point}");
             }

@@ -2,9 +2,7 @@
 
 use adw::prelude::*;
 use big_media_widgets::layout::secondary_window::{present_open, secondary_window};
-use big_media_widgets::layout::toolbar_pane::{
-    BigToolbarHeader, BigToolbarHeaderSpec, BigToolbarPane, BigToolbarPaneSpec,
-};
+use big_relm4_components::layout::window_handle;
 use gtk::glib;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -137,11 +135,8 @@ fn present_equalizer_window(parent: &impl IsA<gtk::Window>, main_box: &gtk::Box)
         });
     }
 
-    let toolbar_pane = BigToolbarPane::new(BigToolbarPaneSpec::new());
-    let header = BigToolbarHeader::new(BigToolbarHeaderSpec::new());
-    toolbar_pane.add_top_bar(header.root());
-    toolbar_pane.set_content(main_box);
-    let toolbar_view = toolbar_pane.into_root();
+    let toolbar_view = adw::ToolbarView::builder().content(main_box).build();
+    toolbar_view.add_top_bar(&window_handle::header_bar(adw::HeaderBar::builder()));
     dialog.set_content(Some(&toolbar_view));
     dialog.set_widget_name(EQUALIZER_WINDOW_NAME);
     dialog.set_transient_for(Some(parent));

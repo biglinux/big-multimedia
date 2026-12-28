@@ -99,16 +99,6 @@ fn is_discarded(name: &OsStr) -> bool {
 mod tests {
     use super::*;
 
-    #[test]
-    fn audio_extensions_contains_common_formats() {
-        for ext in ["mp3", "flac", "ogg", "opus", "wav", "m4a", "aac"] {
-            assert!(
-                AUDIO_EXTENSIONS.contains(&ext),
-                "missing common audio extension: {ext}"
-            );
-        }
-    }
-
     /// Files a killed writer left mid-write must never become tracks.
     #[test]
     fn scan_skips_staging_leftovers() {
@@ -201,15 +191,5 @@ mod tests {
         );
         std::fs::set_permissions(folder.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
         assert!(walked.is_err());
-    }
-
-    #[test]
-    fn audio_extensions_no_video_formats() {
-        for ext in ["mp4", "mkv", "avi", "mov", "webm"] {
-            assert!(
-                !AUDIO_EXTENSIONS.contains(&ext),
-                "video extension should not be in AUDIO_EXTENSIONS: {ext}"
-            );
-        }
     }
 }

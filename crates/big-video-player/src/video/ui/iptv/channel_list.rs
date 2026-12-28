@@ -223,7 +223,6 @@ fn channel_row(channel: &IptvChannel, tag: u32, fetch_logo: &ImageFetcher) -> Me
         image,
         header: None,
         favicon: String::new(),
-        group: channel.group.clone(),
         tag,
     }
 }

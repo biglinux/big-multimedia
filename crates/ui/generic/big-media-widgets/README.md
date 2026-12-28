@@ -14,11 +14,11 @@ GTK/libadwaita widget already solves it.
 
 - `display`: the sleep timer dialog.
 - `feedback`: context and hover popovers.
-- `input`: slider, dropdown rows, the spin button row, shortcut
-  capture/dialog, and the zone-layout editor.
-- `layout`: media window chrome and sidebar, dialogs, flat action popovers,
-  menu sections, toolbar panes, zone applier.
-- `list`: `AdwActionRow` derivatives.
+- `input`: button content, dropdown and spin rows, shortcut capture and its
+  dialog, and the zone-layout editor.
+- `layout`: media window chrome, dialogs, flat action popovers, menu sections,
+  zone applier.
+- `list`: `AdwActionRow` derivatives, and the focus of a list filled again.
 - `time`, `theme`, `i18n`: small shared helpers.
 
 ## Validate a change

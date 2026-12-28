@@ -1,7 +1,6 @@
 //! Stateless widget builders for [`RadioPanel`]: toolbar,
-//! empty-state, loading skeleton, per-row action buttons + now-playing
-//! indicator, async favicon loader, and the add-station dialog.
-//! All `pub(super)`, called from the `Component` impl and the row builders.
+//! empty-state, loading skeleton, per-row action buttons and the add-station
+//! dialog.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -87,7 +86,7 @@ fn build_add_button(
             name: row.title.clone(),
             url: row.id.clone(),
             favicon: row.favicon.clone(),
-            group_name: row.group.clone(),
+            group_name: String::new(),
         };
         add.connect_clicked(move |button| {
             let _ = s
@@ -406,15 +405,7 @@ pub(super) fn present_add_dialog(root: &gtk::Box, sender: &ComponentSender<Radio
         ) else {
             return;
         };
-        let _ = s
-            .input_sender()
-            .send(RadioPanelInput::AddStation(RadioStation {
-                id: 0,
-                name: station.name,
-                url: station.url,
-                favicon: String::new(),
-                group_name: String::new(),
-            }));
+        let _ = s.input_sender().send(RadioPanelInput::AddStation(station));
         if let Some(dialog) = dialog_weak.upgrade() {
             dialog.close();
         }
@@ -424,13 +415,7 @@ pub(super) fn present_add_dialog(root: &gtk::Box, sender: &ComponentSender<Radio
     dialog.present();
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct RadioStationForm {
-    name: String,
-    url: String,
-}
-
-fn accepted_radio_station_form(name: &str, url: &str) -> Option<RadioStationForm> {
+fn accepted_radio_station_form(name: &str, url: &str) -> Option<RadioStation> {
     let name = name.trim();
     let url = url.trim();
     if name.is_empty() {
@@ -439,9 +424,12 @@ fn accepted_radio_station_form(name: &str, url: &str) -> Option<RadioStationForm
     if !big_media_engines::url::is_http_url(url) {
         return None;
     }
-    Some(RadioStationForm {
+    Some(RadioStation {
+        id: 0,
         name: name.to_owned(),
         url: url.to_owned(),
+        favicon: String::new(),
+        group_name: String::new(),
     })
 }
 
@@ -487,7 +475,7 @@ fn sync_add_station_accept_button(
 
 #[cfg(test)]
 mod tests {
-    use super::{RadioStationForm, accepted_radio_station_form};
+    use super::{RadioStation, accepted_radio_station_form};
 
     #[test]
     fn station_form_trims_valid_input() {
@@ -496,9 +484,12 @@ mod tests {
                 "  Night Radio  ",
                 "  https://stream.example.test/live.mp3  "
             ),
-            Some(RadioStationForm {
+            Some(RadioStation {
+                id: 0,
                 name: "Night Radio".into(),
                 url: "https://stream.example.test/live.mp3".into(),
+                favicon: String::new(),
+                group_name: String::new(),
             })
         );
     }

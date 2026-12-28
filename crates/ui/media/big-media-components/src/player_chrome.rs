@@ -1,11 +1,9 @@
 //! Player-UI chrome helpers shared across media-player front-ends: off-thread
-//! task spawn, play-button pulse, and the volume/speed/voice hover popovers.
+//! task spawn and the volume/speed/voice hover popovers.
 //!
 //! They live here so reusable player panels (`big-player-ui`) can use them
 //! without depending on the engine runtime. i18n routes through the crate
 //! translator hook ([`crate::text::text`]).
-
-use std::time::Duration;
 
 use gtk::glib;
 use gtk::prelude::*;
@@ -25,11 +23,9 @@ pub use big_media_widgets::feedback::hover_popover::{
     setup_exclusive_hover_popover_group, setup_hover_controller_exclusive,
 };
 
-/// The video stylesheet animates this class.
-const PLAY_BUTTON_PULSE_CSS_CLASS: &str = "play-pulse";
-const PLAY_BUTTON_PULSE: Duration = Duration::from_millis(250);
 const PLAYER_SCALE_HEIGHT_REQUEST: i32 = 200;
-const TROUGH_STYLE_PROVIDER_PRIORITY_OFFSET: u32 = 2;
+/// Above the players' own sheets (the video player's theme is USER + 1).
+const STYLE_PRIORITY: u32 = gtk::STYLE_PROVIDER_PRIORITY_USER + 2;
 const VOLUME_MINIMUM_PERCENT: f64 = 0.0;
 const VOLUME_STEP_PERCENT: f64 = 1.0;
 /// One mouse-wheel notch over the volume control, or one press of − or +.
@@ -47,40 +43,16 @@ const VOICE_MAXIMUM_PERCENT: f64 = 100.0;
 const VOICE_STEP_PERCENT: f64 = 1.0;
 /// One mouse-wheel notch over the voice control.
 const VOICE_SCROLL_PERCENT: f64 = 5.0;
-const VOICE_SCALE_WIDTH_REQUEST: i32 = -1;
 const VOICE_REFERENCE_MARK_PERCENT: f64 = 50.0;
 const VOICE_PRESET_EPSILON: f64 = 0.5;
 
-#[derive(Debug, Clone, PartialEq)]
-struct VoicePopoverSpec {
-    title: String,
-    shell_spacing: i32,
-    scale_accessible_label: String,
-    scale_minimum_percent: f64,
-    scale_maximum_percent: f64,
-    scale_step_percent: f64,
-    scale_width_request: i32,
-    scale_height_request: i32,
-    reference_mark_percent: f64,
-    initial_strength_percent: f64,
-}
-
 pub use big_relm4_components::task::spawn_blocking_result;
 
-/// Briefly pulse the play/pause button (CSS class for ~250ms).
-pub fn pulse_play_button(button: &gtk::Button) {
-    button.add_css_class(PLAY_BUTTON_PULSE_CSS_CLASS);
-    let pulsed_button = button.clone();
-    glib::timeout_add_local_once(PLAY_BUTTON_PULSE, move || {
-        pulsed_button.remove_css_class(PLAY_BUTTON_PULSE_CSS_CLASS);
-    });
-}
-
 /// Cycled by clicking the speed button while popover is open.
-pub const SPEED_PRESETS: &[f64] = &[1.0, 1.25, 1.50, 1.75, 2.0];
+const SPEED_PRESETS: &[f64] = &[1.0, 1.25, 1.50, 1.75, 2.0];
 
 /// Cycled by clicking the voice button while popover is open.
-pub const VOICE_PRESETS: &[f64] = &[0.0, 50.0, 70.0, 80.0, 90.0, 100.0];
+const VOICE_PRESETS: &[f64] = &[0.0, 50.0, 70.0, 80.0, 90.0, 100.0];
 
 /// Volume sliders built so far, which numbers the style class of the next.
 static VOLUME_SCALES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
@@ -100,17 +72,19 @@ pub fn build_volume_popover(
 ) -> (gtk::Popover, gtk::Scale, gtk::Button) {
     let (popover, scale) = vertical_scale_popover(
         parent,
-        volume_scale_popover_spec(
-            title,
-            scale_label,
-            maximum_volume_percent,
-            initial_volume_percent,
-        ),
+        BigVerticalScalePopoverSpec::new(title, scale_label)
+            .range(
+                VOLUME_MINIMUM_PERCENT,
+                maximum_volume_percent,
+                VOLUME_STEP_PERCENT,
+            )
+            .initial(initial_volume_percent)
+            .height_request(PLAYER_SCALE_HEIGHT_REQUEST),
     );
     scale.add_css_class("volume-scale");
     scale.add_mark(
-        volume_reference_mark_percent(),
-        popover_scale_mark_position(),
+        VOLUME_REFERENCE_MARK_PERCENT,
+        gtk::PositionType::Right,
         None,
     );
 
@@ -124,11 +98,7 @@ pub fn build_volume_popover(
     let trough = big_gtk_kit::css::provider();
     let initial_color = volume_trough_color(initial_volume_percent, maximum_volume_percent);
     update_scale_trough(&trough, &trough_class, &initial_color);
-    big_gtk_kit::css::add_provider_for_widget_lifetime(
-        &scale,
-        &trough,
-        trough_style_provider_priority(),
-    );
+    big_gtk_kit::css::add_provider_for_widget_lifetime(&scale, &trough, STYLE_PRIORITY);
     follow_volume_trough(&scale.adjustment(), trough, trough_class, initial_color);
 
     add_nudges(
@@ -204,8 +174,8 @@ pub fn set_volume_maximum(scale: &gtk::Scale, maximum_volume_percent: f64) {
     // GtkScale places a mark only when it is added, not when the range changes.
     scale.clear_marks();
     scale.add_mark(
-        volume_reference_mark_percent(),
-        popover_scale_mark_position(),
+        VOLUME_REFERENCE_MARK_PERCENT,
+        gtk::PositionType::Right,
         None,
     );
 }
@@ -259,7 +229,7 @@ fn open_then(
 }
 
 /// `speed_button` opens the popover and, clicked again while it is open, cycles
-/// [`SPEED_PRESETS`], so a click never changes the speed out of sight. Updates
+/// the presets, so a click never changes the speed out of sight. Updates
 /// `speed_label` ("1,5×") and invokes `on_speed_changed`, also for a value
 /// set on the returned scale.
 pub fn build_speed_popover(
@@ -268,10 +238,20 @@ pub fn build_speed_popover(
     speed_label: &gtk::Label,
     on_speed_changed: impl Fn(f64) + 'static,
 ) -> (gtk::Popover, gtk::Scale) {
-    let (popover, scale) = vertical_scale_popover(parent, speed_scale_popover_spec());
+    let (popover, scale) = vertical_scale_popover(
+        parent,
+        BigVerticalScalePopoverSpec::new(i18n("Speed"), i18n("Playback speed"))
+            .range(
+                SPEED_MINIMUM_MULTIPLIER,
+                SPEED_MAXIMUM_MULTIPLIER,
+                SPEED_STEP_MULTIPLIER,
+            )
+            .initial(SPEED_INITIAL_MULTIPLIER)
+            .height_request(PLAYER_SCALE_HEIGHT_REQUEST),
+    );
     scale.add_mark(
         SPEED_REFERENCE_MARK_MULTIPLIER,
-        popover_scale_mark_position(),
+        gtk::PositionType::Right,
         None,
     );
     add_nudges(
@@ -318,61 +298,43 @@ pub fn build_voice_popover(
     on_value_changed: impl Fn(f64) + 'static,
     settings: &impl IsA<gtk::Widget>,
 ) -> (gtk::Popover, gtk::Scale) {
-    let voice_spec = voice_popover_spec(initial_strength_percent);
-    let (popover, column) =
-        build_vertical_popover_shell(parent, &voice_spec.title, voice_spec.shell_spacing);
+    let (popover, column) = build_vertical_popover_shell(
+        parent,
+        &i18n("Reduce Background Noise"),
+        VOICE_SHELL_SPACING,
+    );
 
     let scale = big_gtk_kit::slider::with_range(
         gtk::Orientation::Vertical,
-        voice_spec.scale_minimum_percent,
-        voice_spec.scale_maximum_percent,
-        voice_spec.scale_step_percent,
+        VOICE_MINIMUM_PERCENT,
+        VOICE_MAXIMUM_PERCENT,
+        VOICE_STEP_PERCENT,
     );
     scale.set_inverted(true);
-    scale.set_size_request(
-        voice_spec.scale_width_request,
-        voice_spec.scale_height_request,
-    );
+    scale.set_size_request(-1, PLAYER_SCALE_HEIGHT_REQUEST);
     scale.set_draw_value(false);
     scale.add_css_class("voice-scale");
-    scale.update_property(&[gtk::accessible::Property::Label(
-        &voice_spec.scale_accessible_label,
-    )]);
-    scale.add_mark(
-        voice_spec.reference_mark_percent,
-        popover_scale_mark_position(),
-        None,
-    );
-    scale.set_value(voice_spec.initial_strength_percent);
+    scale.update_property(&[gtk::accessible::Property::Label(&i18n("Intensity"))]);
+    scale.add_mark(VOICE_REFERENCE_MARK_PERCENT, gtk::PositionType::Right, None);
+    scale.set_value(initial_strength_percent);
     column.append(&scale);
     scroll_moves(parent, &scale, VOICE_SCROLL_PERCENT);
 
     let trough = big_gtk_kit::css::provider();
-    let initial_color =
-        voice_trough_color(voice_spec.initial_strength_percent, VOICE_MAXIMUM_PERCENT);
+    let initial_color = voice_trough_color(initial_strength_percent, VOICE_MAXIMUM_PERCENT);
     update_scale_trough(&trough, "voice-scale", &initial_color);
     let shown_color = std::cell::RefCell::new(initial_color);
-    big_gtk_kit::css::add_provider_for_widget_lifetime(
-        &scale,
-        &trough,
-        trough_style_provider_priority(),
-    );
+    big_gtk_kit::css::add_provider_for_widget_lifetime(&scale, &trough, STYLE_PRIORITY);
 
-    let initial_text = voice_strength_label_text(voice_spec.initial_strength_percent);
+    let initial_text = voice_strength_label_text(initial_strength_percent);
     let val_label = gtk::Label::new(Some(&initial_text));
     val_label.add_css_class("dim-label");
     column.append(&val_label);
     scale.update_property(&[gtk::accessible::Property::ValueText(&initial_text)]);
 
-    // Above the players' own sheets (the video player's theme is USER + 1),
-    // which color their bar's buttons and words.
-    big_gtk_kit::css::install(VOICE_ON_CSS, gtk::STYLE_PROVIDER_PRIORITY_USER + 2);
+    big_gtk_kit::css::install(VOICE_ON_CSS, STYLE_PRIORITY);
     parent.add_css_class("voice-control");
-    mark_voice_on(
-        parent,
-        voice_button,
-        voice_spec.initial_strength_percent > 0.0,
-    );
+    mark_voice_on(parent, voice_button, initial_strength_percent > 0.0);
 
     {
         // Weak: the popover, and so this handler, lives under `parent`, and the
@@ -413,60 +375,6 @@ pub fn build_voice_popover(
     });
 
     (popover, scale)
-}
-
-fn volume_scale_popover_spec(
-    title: String,
-    scale_label: String,
-    maximum_volume_percent: f64,
-    initial_volume_percent: f64,
-) -> BigVerticalScalePopoverSpec {
-    BigVerticalScalePopoverSpec::new(title, scale_label)
-        .range(
-            VOLUME_MINIMUM_PERCENT,
-            maximum_volume_percent,
-            VOLUME_STEP_PERCENT,
-        )
-        .initial(initial_volume_percent)
-        .height_request(PLAYER_SCALE_HEIGHT_REQUEST)
-}
-
-fn speed_scale_popover_spec() -> BigVerticalScalePopoverSpec {
-    BigVerticalScalePopoverSpec::new(i18n("Speed"), i18n("Playback speed"))
-        .range(
-            SPEED_MINIMUM_MULTIPLIER,
-            SPEED_MAXIMUM_MULTIPLIER,
-            SPEED_STEP_MULTIPLIER,
-        )
-        .initial(SPEED_INITIAL_MULTIPLIER)
-        .height_request(PLAYER_SCALE_HEIGHT_REQUEST)
-}
-
-fn voice_popover_spec(initial_strength_percent: f64) -> VoicePopoverSpec {
-    VoicePopoverSpec {
-        title: i18n("Reduce Background Noise"),
-        shell_spacing: VOICE_SHELL_SPACING,
-        scale_accessible_label: i18n("Intensity"),
-        scale_minimum_percent: VOICE_MINIMUM_PERCENT,
-        scale_maximum_percent: VOICE_MAXIMUM_PERCENT,
-        scale_step_percent: VOICE_STEP_PERCENT,
-        scale_width_request: VOICE_SCALE_WIDTH_REQUEST,
-        scale_height_request: PLAYER_SCALE_HEIGHT_REQUEST,
-        reference_mark_percent: VOICE_REFERENCE_MARK_PERCENT,
-        initial_strength_percent,
-    }
-}
-
-fn volume_reference_mark_percent() -> f64 {
-    VOLUME_REFERENCE_MARK_PERCENT
-}
-
-fn popover_scale_mark_position() -> gtk::PositionType {
-    gtk::PositionType::Right
-}
-
-fn trough_style_provider_priority() -> u32 {
-    gtk::STYLE_PROVIDER_PRIORITY_USER + TROUGH_STYLE_PROVIDER_PRIORITY_OFFSET
 }
 
 /// A playback speed without trailing zeros, in the interface language's
@@ -627,22 +535,6 @@ mod tests {
     }
 
     #[test]
-    fn volume_popover_spec_exposes_accessible_scale_contract() {
-        let spec = volume_scale_popover_spec("Volume".into(), "Volume level".into(), 150.0, 75.0);
-
-        assert_eq!(spec.title, "Volume");
-        assert_eq!(spec.accessible_label, "Volume level");
-        assert_eq!(spec.minimum, 0.0);
-        assert_eq!(spec.maximum, 150.0);
-        assert_eq!(spec.step, 1.0);
-        assert_eq!(spec.initial, 75.0);
-        assert_eq!(spec.height_request, 200);
-        assert!(spec.inverted);
-        assert_eq!(volume_reference_mark_percent(), 100.0);
-        assert_eq!(popover_scale_mark_position(), gtk::PositionType::Right);
-    }
-
-    #[test]
     #[ignore = "requires an isolated GTK session"]
     fn volume_trough_follows_a_new_maximum() {
         gtk::init().expect("isolated GTK session");
@@ -691,33 +583,20 @@ mod tests {
     }
 
     #[test]
-    fn trough_provider_outranks_user_css() {
-        assert_eq!(
-            trough_style_provider_priority(),
-            gtk::STYLE_PROVIDER_PRIORITY_USER + 2
-        );
-        assert!(trough_style_provider_priority() > gtk::STYLE_PROVIDER_PRIORITY_USER);
+    fn speed_label_drops_trailing_zeros() {
+        for (speed, label) in [(1.25, "1.25×"), (1.5, "1.5×"), (1.0, "1×"), (0.25, "0.25×")] {
+            assert_eq!(speed_label_text(speed), label);
+        }
     }
 
     #[test]
-    fn speed_popover_matches_player_controls() {
-        let spec = speed_scale_popover_spec();
-
-        assert_eq!(spec.title, "Speed");
-        assert_eq!(spec.accessible_label, "Playback speed");
-        assert_eq!(spec.minimum, 0.25);
-        assert_eq!(spec.maximum, 4.0);
-        assert_eq!(spec.step, 0.25);
-        assert_eq!(spec.initial, 1.0);
-        assert_eq!(spec.height_request, 200);
-        assert_eq!(SPEED_REFERENCE_MARK_MULTIPLIER, 1.0);
-        assert_eq!(speed_label_text(1.25), "1.25×");
-        assert_eq!(speed_label_text(1.5), "1.5×");
-        assert_eq!(speed_label_text(1.0), "1×");
-        assert_eq!(speed_label_text(0.25), "0.25×");
+    fn next_preset_wraps_around() {
         assert_eq!(next_speed_preset(1.0), Some(1.25));
         assert_eq!(next_speed_preset(1.249), Some(1.5));
         assert_eq!(next_speed_preset(2.0), Some(1.0));
+        assert_eq!(next_voice_preset(70.0), Some(80.0));
+        assert_eq!(next_voice_preset(99.6), Some(0.0));
+        assert_eq!(next_voice_preset(100.0), Some(0.0));
     }
 
     #[test]
@@ -734,24 +613,9 @@ mod tests {
     }
 
     #[test]
-    fn voice_popover_matches_noise_controls() {
-        let spec = voice_popover_spec(70.0);
-
-        assert_eq!(spec.title, "Reduce Background Noise");
-        assert_eq!(spec.shell_spacing, 2);
-        assert_eq!(spec.scale_accessible_label, "Intensity");
-        assert_eq!(spec.scale_minimum_percent, 0.0);
-        assert_eq!(spec.scale_maximum_percent, 100.0);
-        assert_eq!(spec.scale_step_percent, 1.0);
-        assert_eq!(spec.scale_width_request, -1);
-        assert_eq!(spec.scale_height_request, 200);
-        assert_eq!(spec.reference_mark_percent, 50.0);
-        assert_eq!(spec.initial_strength_percent, 70.0);
+    fn voice_label_says_off() {
         assert_eq!(voice_strength_label_text(70.0), "70");
         assert_eq!(voice_strength_label_text(70.6), "71");
         assert_eq!(voice_strength_label_text(0.0), "Off");
-        assert_eq!(next_voice_preset(70.0), Some(80.0));
-        assert_eq!(next_voice_preset(99.6), Some(0.0));
-        assert_eq!(next_voice_preset(100.0), Some(0.0));
     }
 }

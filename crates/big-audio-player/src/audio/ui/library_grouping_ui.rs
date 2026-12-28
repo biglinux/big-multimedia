@@ -7,7 +7,6 @@
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
-use big_media_widgets::list::signal_factory;
 use gtk::{glib, pango};
 use relm4::ComponentSender;
 
@@ -120,8 +119,7 @@ fn build_age_dropdown(sender: &ComponentSender<LibraryPanel>) -> gtk::DropDown {
     // (index 0) shows only a clock icon; any active filter shows its label.
     let selected_factory = gtk::SignalListItemFactory::new();
     selected_factory.connect_setup(|_, factory_callback_value| {
-        let Some(list_item) = signal_factory::list_item_from_factory_value(factory_callback_value)
-        else {
+        let Some(list_item) = factory_callback_value.downcast_ref::<gtk::ListItem>() else {
             return;
         };
         let stack = gtk::Stack::new();
@@ -135,19 +133,17 @@ fn build_age_dropdown(sender: &ComponentSender<LibraryPanel>) -> gtk::DropDown {
         list_item.set_child(Some(&stack));
     });
     selected_factory.connect_bind(|_, factory_callback_value| {
-        let Some(list_item) = signal_factory::list_item_from_factory_value(factory_callback_value)
-        else {
+        let Some(list_item) = factory_callback_value.downcast_ref::<gtk::ListItem>() else {
             return;
         };
-        let Some(stack) = signal_factory::child_as::<gtk::Stack>(list_item) else {
+        let Some(stack) = list_item.child().and_downcast::<gtk::Stack>() else {
             return;
         };
         if list_item.position() == 0 {
             stack.set_visible_child_name("icon");
             return;
         }
-        let Some(string_object) = signal_factory::bound_model_as::<gtk::StringObject>(list_item)
-        else {
+        let Some(string_object) = list_item.item().and_downcast::<gtk::StringObject>() else {
             return;
         };
         let Some(label) = stack.child_by_name("label").and_downcast::<gtk::Label>() else {
@@ -209,8 +205,7 @@ fn build_search_entry(sender: &ComponentSender<LibraryPanel>) -> gtk::SearchEntr
 fn dropdown_list_factory() -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
     factory.connect_setup(|_, factory_callback_value| {
-        let Some(list_item) = signal_factory::list_item_from_factory_value(factory_callback_value)
-        else {
+        let Some(list_item) = factory_callback_value.downcast_ref::<gtk::ListItem>() else {
             return;
         };
         let label = gtk::Label::new(None);
@@ -225,15 +220,13 @@ fn dropdown_list_factory() -> gtk::SignalListItemFactory {
         list_item.set_child(Some(&label));
     });
     factory.connect_bind(|_, factory_callback_value| {
-        let Some(list_item) = signal_factory::list_item_from_factory_value(factory_callback_value)
-        else {
+        let Some(list_item) = factory_callback_value.downcast_ref::<gtk::ListItem>() else {
             return;
         };
-        let Some(label) = signal_factory::child_as::<gtk::Label>(list_item) else {
+        let Some(label) = list_item.child().and_downcast::<gtk::Label>() else {
             return;
         };
-        if let Some(string_object) = signal_factory::bound_model_as::<gtk::StringObject>(list_item)
-        {
+        if let Some(string_object) = list_item.item().and_downcast::<gtk::StringObject>() {
             label.set_label(&string_object.string());
         }
     });
