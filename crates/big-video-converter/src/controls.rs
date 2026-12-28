@@ -7,6 +7,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_gtk_kit::switch::set_active;
 use big_media_data::i18n::i18n;
+use big_media_widgets::theme::set_class;
 use big_relm4_components::input::dropdown::named_drop_down;
 use big_relm4_components::input::switch::named_switch;
 use big_relm4_components::layout::didactic_card::{BigDidacticCardSpec, didactic_card};
@@ -175,11 +176,7 @@ impl Controls {
         let emit = Rc::clone(&self.emit);
         entry.connect_changed(move |entry| {
             let value = parse(&entry.text());
-            if value.is_none() && !entry.text().is_empty() {
-                entry.add_css_class("error");
-            } else {
-                entry.remove_css_class("error");
-            }
+            set_class(entry, "error", value.is_none() && !entry.text().is_empty());
             if let Some(value) = value {
                 emit(Change::new(move |choices| set(choices, value.clone())));
             }

@@ -17,7 +17,7 @@ use big_converter_ui::{
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_gtk_kit::notice::{Kind, build as build_notice};
 use big_media_app::desktop::{BigSystemPowerAction, reveal_in_file_manager};
-use big_media_app::files::{abbreviate_home, mounted_drives};
+use big_media_app::files::{abbreviate_home, file_name, mounted_drives};
 use big_media_convert::{
     Call, ConvertedVideo, Error, Estimate, FfmpegOptions, Fitting, News, Original, Pace, Removal,
     Running, VideoCard, VideoJob, VideoSource, remove_sources, video_cards,
@@ -28,7 +28,7 @@ use big_media_engines::media_files::{VIDEO_EXTENSIONS, is_video_file};
 use big_media_engines::url::{media_path, path_text};
 use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
-use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, trash_file};
+use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, take_away};
 use big_media_runtime::power::{COUNTDOWN_SECS, ask_system, countdown_text};
 use big_os_kit::filesystem_capacity::filesystem_capacity;
 use big_relm4_components::feedback::announce::announce_from_window;
@@ -771,8 +771,7 @@ impl Window {
             let most = i18n("Only the first {count} files of the folder were looked at.");
             most.replace("{count}", &SCAN_LIMIT.to_string())
         } else if let Some(folder) = found.empty.first() {
-            let folder = folder.file_name().unwrap_or(folder.as_os_str());
-            i18n("There are no videos in “{folder}”").replace("{folder}", &folder.to_string_lossy())
+            i18n("There are no videos in “{folder}”").replace("{folder}", &file_name(folder))
         } else {
             return self.offer_changes();
         };
@@ -1214,13 +1213,8 @@ impl Window {
         self.removing += 1;
         self.show_queue();
         sender.spawn_oneshot_command(move || {
-            let originals = remove_sources(&videos, &removal, &|path| {
-                if permanently {
-                    std::fs::remove_file(path)
-                } else {
-                    trash_file(path).map_err(std::io::Error::other)
-                }
-            });
+            let take = |path: &Path| take_away(path, permanently);
+            let originals = remove_sources(&videos, &removal, &take);
             Heard::OriginalsRemoved(ids, originals)
         });
     }
@@ -1232,11 +1226,7 @@ impl Window {
         let permanently = self.choices.skips_trash;
         // A drive may take long to answer.
         sender.spawn_oneshot_command(move || {
-            let deleted = if permanently {
-                std::fs::remove_file(&path).map_err(|error| error.to_string())
-            } else {
-                trash_file(&path).map_err(|error| error.to_string())
-            };
+            let deleted = take_away(&path, permanently).map_err(|error| error.to_string());
             Heard::Deleted(path, deleted)
         });
     }

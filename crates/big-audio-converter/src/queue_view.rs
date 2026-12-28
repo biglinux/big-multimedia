@@ -10,6 +10,7 @@ use big_gtk_kit::tooltip::{icon_button, name_control};
 use big_media_components::player_chrome::percent_text;
 use big_media_convert::Error;
 use big_media_data::i18n::i18n;
+use big_media_widgets::theme::set_class;
 use gtk::{glib, pango};
 
 use crate::conversion_details::{status, went_well};
@@ -312,11 +313,7 @@ impl QueueRow {
             };
             item.set_accessible_description(&shown);
         }
-        if state.is_active {
-            self.add_css_class("active-entry");
-        } else {
-            self.remove_css_class("active-entry");
-        }
+        set_class(self, "active-entry", state.is_active);
         parts.play.set_sensitive(state.sound.is_some());
         let (icon, name) = if state.is_playing {
             ("media-playback-pause-symbolic", i18n("Pause"))

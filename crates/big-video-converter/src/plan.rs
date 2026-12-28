@@ -1,7 +1,6 @@
 //! What becomes of a video, in words, before anything is made of it.
 
-use std::path::Path;
-
+use big_media_app::files::file_name;
 use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_convert::{
     Error, Estimate, Fitting, Loss, Outlook, Picture, PictureCodec, Sound, Subtitles, VideoEntry,
@@ -84,7 +83,7 @@ impl Plan {
             Fate::Converts => becomes(source, video, is_changed, outlook, known),
             Fate::IsCopied => i18n("Already {what}: it will be copied to “{folder}”")
                 .replace("{what}", &what_it_is(source, video))
-                .replace("{folder}", &folder_name(folder)),
+                .replace("{folder}", &folder.map_or_default(file_name)),
             Fate::Stays | Fate::HasNone | Fate::Refused => {
                 i18n("Already {what}").replace("{what}", &what_it_is(source, video))
             }
@@ -197,12 +196,6 @@ pub fn about(state: &EntryState) -> String {
     parts.push(file_size(state.bytes()));
     parts.retain(|part| !part.is_empty());
     parts.join(" · ")
-}
-
-fn folder_name(folder: Option<&Path>) -> String {
-    let folder = folder.unwrap_or(Path::new("/"));
-    let name = folder.file_name().unwrap_or(folder.as_os_str());
-    name.to_string_lossy().into_owned()
 }
 
 /// "MP4 in H.264"; the format alone when any codec will do.
@@ -445,6 +438,7 @@ pub fn is_accepted(loss: Loss) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
     use std::process::Command;
 
     use big_media_convert::{FfmpegOptions, VideoFormat};

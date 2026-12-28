@@ -14,7 +14,7 @@ use big_converter_ui::{
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
-use big_media_app::files::abbreviate_home;
+use big_media_app::files::{abbreviate_home, file_name};
 use big_media_convert::{
     AudioTrack, Call, Channels, Converted, Cut, Effects, Error, News, Outcome, Pace, Running,
     audio_tracks, between,
@@ -24,7 +24,7 @@ use big_media_engines::media_files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_engines::url::path_text;
 use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
-use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, is_media_file, trash_file};
+use big_media_runtime::media::playlist::{Gathered, SCAN_LIMIT, gather, is_media_file, take_away};
 use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::feedback::confirm::confirm_destructive;
@@ -551,9 +551,8 @@ impl Window {
             let most = i18n("Only the first {count} files of the folder were looked at.");
             self.toast(&most.replace("{count}", &SCAN_LIMIT.to_string()));
         } else if let Some(folder) = found.empty.first() {
-            let folder = folder.file_name().unwrap_or(folder.as_os_str());
             let none = i18n("There is no audio or video in “{folder}”");
-            self.toast(&none.replace("{folder}", &folder.to_string_lossy()));
+            self.toast(&none.replace("{folder}", &file_name(folder)));
         }
         if !added.is_empty() {
             let count = added.len();
@@ -580,11 +579,10 @@ impl Window {
                 is_marked = true;
             }
             if is_replaced {
-                let name = path.file_name().unwrap_or(path.as_os_str());
                 let text = i18n(
                     "“{name}” was already in the queue: the new segments replaced the ones it had",
                 );
-                self.toast(&text.replace("{name}", &name.to_string_lossy()));
+                self.toast(&text.replace("{name}", &file_name(path)));
             }
         }
         if is_marked {
@@ -678,8 +676,7 @@ impl Window {
                 i18n("Move to Trash"),
             )
         };
-        let name = path.file_name().unwrap_or(path.as_os_str());
-        let body = body.replace("{name}", &name.to_string_lossy());
+        let body = body.replace("{name}", &file_name(&path));
         self.ask(&heading, &body, &verb, Input::DeleteFile(path), sender);
     }
 
@@ -691,11 +688,7 @@ impl Window {
         let heard = sender.command_sender().clone();
         // A drive may take long to answer.
         std::thread::spawn(move || {
-            let deleted = if permanently {
-                std::fs::remove_file(&path).map_err(|error| error.to_string())
-            } else {
-                trash_file(&path).map_err(|error| error.to_string())
-            };
+            let deleted = take_away(&path, permanently).map_err(|error| error.to_string());
             let _ = heard.send(Heard::Deleted(path, deleted));
         });
     }

@@ -2,7 +2,6 @@
 //! was made of it.
 
 use std::cell::RefCell;
-use std::path::Path;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -10,11 +9,12 @@ use big_converter_ui::{Shot, Work, time_to_end};
 use big_gtk_kit::dialog::{Dialog, WeakDialog};
 use big_gtk_kit::hover_card::CardEvent;
 use big_media_app::desktop::reveal_in_file_manager;
-use big_media_app::files::abbreviate_home;
+use big_media_app::files::{abbreviate_home, file_name};
 use big_media_components::player_chrome::percent_text;
 use big_media_convert::{ConvertedVideo, Error, Fill};
 use big_media_data::i18n::i18n;
 use big_media_engines::url::path_text;
+use big_media_widgets::theme::set_class;
 use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::layout::window_handle::header_bar;
@@ -392,11 +392,7 @@ impl Asking {
     fn show(&self, state: &EntryState, options: &Options<'_>) {
         let refusal = self.name(state, options.choices).err().unwrap_or_default();
         self.refusal.show(&refusal, Some(Mark::Bad));
-        if refusal.is_empty() {
-            self.name.remove_css_class("error");
-        } else {
-            self.name.add_css_class("error");
-        }
+        set_class(&self.name, "error", !refusal.is_empty());
 
         let plan = state.plan.as_ref();
         let has_none = plan.is_none_or(|plan| matches!(plan.fate, Fate::HasNone | Fate::Refused));
@@ -671,15 +667,11 @@ impl Made {
     fn show(&self, state: &EntryState, video: &ConvertedVideo) {
         self.copy.set_label(&i18n("Copy the new file"));
         let count = video.videos().count();
-        let name = |path: &Path| {
-            path.file_name()
-                .map(|name| name.to_string_lossy().into_owned())
-        };
         let mut told = Vec::new();
         match count {
             0 => told.push(names::subtitle_files(video.outputs.len())),
             1 => {
-                told.extend(video.videos().next().and_then(|(path, _)| name(path)));
+                told.extend(video.videos().next().map(|(path, _)| file_name(path)));
                 told.extend(state.lasts().map(duration_hms));
             }
             _ => told.push(names::files(count)),

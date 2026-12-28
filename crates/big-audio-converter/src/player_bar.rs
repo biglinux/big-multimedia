@@ -16,6 +16,7 @@ use big_media_data::i18n::i18n;
 use big_media_runtime::audio_effects::{mute_without_voice, noise_model_choice};
 use big_media_widgets::input::preference_cards::BigSpinRange;
 use big_media_widgets::input::spin_button::accessible_spin_button;
+use big_media_widgets::theme::set_class;
 use big_media_widgets::time::playback_time;
 use big_media_widgets::time::view::{MOST_ZOOM, place_of_zoom, zoom_at};
 use big_relm4_components::input::scale_popover::{
@@ -109,11 +110,7 @@ struct Control {
 impl Control {
     /// The value stands out where it changes the sound.
     fn mark(&self, is_applied: bool) {
-        if is_applied {
-            self.place.add_css_class("applied");
-        } else {
-            self.place.remove_css_class("applied");
-        }
+        set_class(&self.place, "applied", is_applied);
     }
 }
 
@@ -676,11 +673,8 @@ impl PlayerPanel {
             .set_visible(effects.volume > 1.0 && !effects.standard_volume);
         self.volume.mark(effects.volume != 1.0);
         self.speed.mark(effects.speed != 1.0);
-        if effects.equalizer.iter().any(|&gain| gain != 0.0) {
-            self.equalizer.add_css_class("applied");
-        } else {
-            self.equalizer.remove_css_class("applied");
-        }
+        let is_equalized = effects.equalizer.iter().any(|&gain| gain != 0.0);
+        set_class(&self.equalizer, "applied", is_equalized);
     }
 
     /// Whether the sound may be changed and marked: not while it is converted.

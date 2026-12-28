@@ -9,6 +9,7 @@ use adw::prelude::*;
 use big_gtk_kit::hover_card::{CardEvent, HoverCards};
 use big_gtk_kit::side_card::{CARD_WIDTH, ValueRow, tile};
 use big_gtk_kit::widget_tree::{children, descendants};
+use big_media_widgets::theme::set_class;
 use gtk::glib;
 
 /// Rows moving under a still pointer are not the pointer reaching them.
@@ -136,11 +137,7 @@ impl OptionRow {
 
     /// Tell a row that changes what is made from those that do not.
     pub fn mark_applied(&self, is_applied: bool) {
-        if is_applied {
-            self.row().add_css_class("applied");
-        } else {
-            self.row().remove_css_class("applied");
-        }
+        set_class(self.row(), "applied", is_applied);
     }
 
     /// What its card holds: `description`, the choices and, in a list of their
