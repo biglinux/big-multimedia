@@ -1,7 +1,7 @@
 //! What the person chose, under the keys of the program before this one.
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::rc::Rc;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
@@ -13,10 +13,11 @@ use big_media_convert::names::{
 };
 use big_media_convert::{
     Channels, CutUse, Cuts, Effects, Encoder, FfmpegOptions, Fitting, FrameRate, Noise, Originals,
-    Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding,
-    Speed, Subtitles, VideoCard, VideoFormat, VideoOutput,
+    Picture, PictureCodec, PictureEncoding, Preset, Quality, SizeLimit, Sound, SoundCodec,
+    SoundEncoding, Speed, Subtitles, VideoCard, VideoFormat, VideoOutput,
 };
 
+use big_media_engines::url::{media_path, path_text};
 use serde::{Deserialize, Serialize};
 
 use crate::presets::Listed;
@@ -251,7 +252,7 @@ impl Choices {
             0.0..=1.0,
             1.0,
         );
-        let folder = PathBuf::from(saved("output-folder"));
+        let folder = media_path(saved("output-folder")).into_owned();
         let is_elsewhere = is_on("use-custom-output-folder") && folder.is_absolute();
         let index = number("output-format-index", 0.0..=3.0).unwrap_or(0.0) as usize;
         let mut choices = Self {
@@ -318,7 +319,7 @@ impl Choices {
 
     /// Put them in `values`. `cards` are those of this computer.
     pub fn write(&self, values: &mut Values, cards: &[VideoCard]) {
-        let folder = self.folder.as_deref().map(Path::to_string_lossy);
+        let folder = self.folder.as_deref().map(path_text);
         let size = self.size.map(|(width, height)| format!("{width}x{height}"));
         let rate = self.rate.map(|rate| match rate.seconds {
             1 => rate.frames.to_string(),
@@ -421,13 +422,53 @@ impl Choices {
 
     /// Encode the picture in the way `mode` does.
     pub fn set_mode(&mut self, mode: Mode) {
+        self.leave_preset();
         if let Some((_, codec)) = MODES.iter().find(|(other, _)| *other == mode) {
             self.set_codec(*codec);
         }
         if mode != Mode::FastCopy {
             self.quality = QUALITIES[0].0;
         }
-        self.preset = None;
+    }
+
+    /// Use no preset. What the one in use says returns to the usual.
+    fn leave_preset(&mut self) {
+        let Some(used) = self.preset.take() else {
+            return;
+        };
+        let Preset { video, audio, .. } = &used.preset;
+        let usual = Self::default();
+        (self.size, self.rate, self.limit) = (usual.size, usual.rate, usual.limit);
+        if video.quality.is_some() {
+            self.quality = usual.quality;
+        }
+        if video.speed.is_some() {
+            self.speed = usual.speed;
+        }
+        if video.gpu.is_some() {
+            self.encoder = usual.encoder;
+        }
+        if audio.mode.is_some() {
+            self.sound = usual.sound;
+        }
+        if audio.codec.is_some() {
+            self.sound_codec = usual.sound_codec;
+        }
+        if audio.channels.is_some() {
+            self.channels = usual.channels;
+        }
+        if used.preset.kilobits().is_some() {
+            self.sound_bitrate = usual.sound_bitrate;
+        }
+        if audio.normalize.is_some() {
+            self.standard_volume = usual.standard_volume;
+        }
+        if used.preset.subtitles().is_some() {
+            self.subtitles = usual.subtitles;
+        }
+        if used.preset.format().is_some() {
+            self.set_format(usual.format);
+        }
     }
 
     /// Encode the picture with this `quality`.
@@ -441,6 +482,7 @@ impl Choices {
     /// Choose what the preset `used` says, and leave the rest. `cards` are those
     /// of this computer.
     pub fn use_preset(&mut self, used: Rc<Listed>, cards: &[VideoCard]) {
+        self.leave_preset();
         let preset = &used.preset;
         let (video, audio) = (&preset.video, &preset.audio);
         let is_copy = video.codec.as_deref() == Some("copy");
@@ -629,12 +671,17 @@ impl Choices {
 
 #[cfg(test)]
 mod tests {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+    use std::path::Path;
+
     use serde_json::json;
 
     use big_media_convert::CardMaker;
     use big_media_convert::names::TARGETS;
 
     use super::*;
+    use crate::presets;
 
     fn cards() -> [VideoCard; 2] {
         let card = |node: &str, maker| VideoCard {
@@ -726,7 +773,7 @@ mod tests {
     fn choices_come_back_as_they_were_saved() {
         let mut changed = Choices::default();
         changed.set_codec(None);
-        changed.folder = Some("/media/pen drive".into());
+        changed.folder = Some(OsStr::from_bytes(b"/media/pen drive \xe7").into());
         changed.encoder = Encoder::Card("/dev/dri/renderD129".into());
         changed.noise.is_on = true;
         changed.voice_only.value = 5;
@@ -780,6 +827,25 @@ mod tests {
         choices.set_mode(Mode::FastCopy);
         choices.set_format(VideoFormat::Webm);
         assert_eq!(choices.codec, None, "a copy asks nothing of the format");
+    }
+
+    #[test]
+    fn a_mode_undoes_what_a_preset_chose() {
+        let usual = Choices {
+            noise: Strength {
+                is_on: true,
+                value: 0.5,
+            },
+            ..Choices::default()
+        };
+        for id in presets::bundled() {
+            let mut choices = usual.clone();
+            let used = presets::find(Path::new("/nowhere"), id).unwrap();
+            choices.use_preset(Rc::new(used), &[]);
+            assert_ne!(choices, usual, "{id}");
+            choices.set_mode(Mode::Universal);
+            assert_eq!(choices, usual, "{id}");
+        }
     }
 
     #[test]

@@ -30,6 +30,8 @@ const GAP: i32 = 16;
 
 pub(super) struct StartPage {
     pub(super) root: adw::ToolbarView,
+    /// To the converter's list, where that is on screen.
+    pub(super) back: gtk::Button,
     pages: gtk::Stack,
     row: adw::WrapBox,
     /// The edits by their names, in that row.
@@ -132,8 +134,16 @@ impl StartPage {
             .content(&layer)
             .visible(false)
             .build();
-        root.add_top_bar(&header());
+        let back = gtk::Button::builder()
+            .label(i18n("Back to the List"))
+            .action_name("window.close")
+            .visible(false)
+            .build();
+        let bar = header();
+        bar.pack_start(&back);
+        root.add_top_bar(&bar);
         Self {
+            back,
             menu: BigContextMenu::new(&layer),
             root,
             pages,

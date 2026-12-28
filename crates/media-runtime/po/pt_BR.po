@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:48-0300\n"
+"POT-Creation-Date: 2026-12-28 01:20-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -627,6 +627,11 @@ msgid "{quality}, about {size} MB per minute"
 msgstr "{quality}, cerca de {size} MB por minuto"
 
 #: crates/big-audio-converter/src/sidebar.rs
+#, rust-format
+msgid "{bitrate} in mono"
+msgstr "{bitrate} em mono"
+
+#: crates/big-audio-converter/src/sidebar.rs
 msgid "Lossless"
 msgstr "Sem perdas"
 
@@ -651,12 +656,8 @@ msgid "Add a file first."
 msgstr "Adicione um arquivo primeiro."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Mark a segment on the waveform first."
-msgstr "Marque primeiro um trecho na forma de onda."
-
-#: crates/big-audio-converter/src/sidebar.rs
 msgid "Mark a segment first."
-msgstr "Marque um trecho primeiro."
+msgstr "Marque antes um trecho."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Removing keeps the timeline order."
@@ -2803,7 +2804,7 @@ msgstr "Ignorar lixeira — não pode ser desfeito"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
-msgstr "Excluir do armazenamento"
+msgstr "Excluir do computador"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move this file to the trash?"
@@ -3264,6 +3265,13 @@ msgstr[1] "{count} não ficaram prontos"
 
 #: crates/big-video-converter/src/done.rs
 #, rust-format
+msgid "{count} video was not converted"
+msgid_plural "{count} videos were not converted"
+msgstr[0] "{count} vídeo não foi convertido"
+msgstr[1] "{count} vídeos não foram convertidos"
+
+#: crates/big-video-converter/src/done.rs
+#, rust-format
 msgid "{ready}, in {count} file"
 msgid_plural "{ready}, in {count} files"
 msgstr[0] "{ready}, em {count} arquivo"
@@ -3656,6 +3664,14 @@ msgstr "Uma parte dele pode não ter sido lida"
 #, rust-format
 msgid "The new one has only {length} of it"
 msgstr "O novo tem só {length} dele"
+
+#: crates/big-video-converter/src/originals.rs
+msgid "The new one has only a part of the picture"
+msgstr "O novo só tem uma parte da imagem"
+
+#: crates/big-video-converter/src/originals.rs
+msgid "The new one has its sound moved, without one of its ends"
+msgstr "O som do novo foi deslocado, sem uma das pontas"
 
 #: crates/big-video-converter/src/originals.rs
 msgid "The new one has a song over the sound"
@@ -5126,6 +5142,26 @@ msgid "There are no videos in “{folder}”"
 msgstr "Não há vídeos em “{folder}”"
 
 #: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "You changed “{name}” before"
+msgstr "Você já alterou “{name}” antes"
+
+#: crates/big-video-converter/src/window.rs
+#, rust-format
+msgid "You changed {count} of these videos before"
+msgid_plural "You changed {count} of these videos before"
+msgstr[0] "Você já alterou {count} destes vídeos antes"
+msgstr[1] "Você já alterou {count} destes vídeos antes"
+
+#: crates/big-video-converter/src/window.rs
+msgid "They are here as they are in the files."
+msgstr "Aqui, eles estão como nos arquivos originais."
+
+#: crates/big-video-converter/src/window.rs
+msgid "Use My Changes"
+msgstr "Usar minhas alterações"
+
+#: crates/big-video-converter/src/window.rs
 msgid "The videos you edited are here again"
 msgstr "Os vídeos que você editou estão aqui de novo"
 
@@ -5439,6 +5475,7 @@ msgid "Cycle Closed Captions"
 msgstr "Trocar legenda oculta"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Screenshot"
@@ -5860,11 +5897,6 @@ msgstr "Vídeo de {date}"
 msgid "Photo"
 msgstr "Foto"
 
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Some Files Could Not Be Added"
-msgstr "Alguns arquivos não puderam ser adicionados"
-
 #: crates/big-video-player/src/video/ui/editor/color_table.rs
 msgid "Remove the Color File"
 msgstr "Tirar o arquivo de cor"
@@ -6080,8 +6112,8 @@ msgstr "Deixar o vídeo sem esta música"
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #, rust-format
-msgid "{length}, ends together with the video"
-msgstr "{length}, termina junto com o vídeo"
+msgid "Lasts {length}"
+msgstr "Dura {length}"
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
 msgid "through all of the video, lower when someone speaks"
@@ -6090,6 +6122,14 @@ msgstr "do começo ao fim do vídeo, mais baixa nas falas"
 #: crates/big-video-player/src/video/ui/editor/music.rs
 msgid "through all of the video"
 msgstr "do começo ao fim do vídeo"
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "once from the start, lower when someone speaks"
+msgstr "uma vez, desde o início, mais baixa quando alguém fala"
+
+#: crates/big-video-player/src/video/ui/editor/music.rs
+msgid "once from the start"
+msgstr "uma vez, desde o início"
 
 #: crates/big-video-player/src/video/ui/editor/music.rs
 #, rust-format
@@ -6335,13 +6375,6 @@ msgstr "Salvar…"
 msgid "Saving: {percent}%"
 msgstr "Salvando: {percent}%"
 
-#: crates/big-video-player/src/video/ui/editor/saving.rs
-#: crates/ui/media/big-converter-ui/src/pauses.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-#, rust-format
-msgid "{percent}%"
-msgstr "{percent}%"
-
 #: crates/big-video-player/src/video/ui/editor/shapes.rs
 #, rust-format
 msgid "Shape of the video: {shape}"
@@ -6542,6 +6575,10 @@ msgstr "Começar outro não apaga estes. Seus arquivos originais não mudam."
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Start Another"
 msgstr "Começar outro"
+
+#: crates/big-video-player/src/video/ui/editor/start_page.rs
+msgid "Back to the List"
+msgstr "Voltar à lista"
 
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Delete This Edit…"
@@ -8451,6 +8488,11 @@ msgid "Import Subtitle…"
 msgstr "Importar legenda…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgctxt "subtitle"
+msgid "Off"
+msgstr "Desligada"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Second Subtitle"
 msgstr "Segunda legenda"
 
@@ -8676,7 +8718,6 @@ msgid "TV Channels (IPTV)…"
 msgstr "Canais de TV (IPTV)…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/clock.rs
-#: crates/ui/media/big-media-components/src/preference_rows.rs
 #: crates/ui/media/big-media-components/src/text.rs
 msgctxt "decimal separator"
 msgid "."
@@ -8731,8 +8772,8 @@ msgid "In the folder {folder}. The original does not change."
 msgstr "Na pasta {folder}. O original não muda."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "Continue in Video Converter"
-msgstr "Continuar no Conversor de Vídeo"
+msgid "Continue in Big Video Converter"
+msgstr "Continuar no Big Video Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the parts ready."
@@ -9222,6 +9263,10 @@ msgstr "Nenhum arquivo em reprodução"
 msgid "Cannot export a network stream"
 msgstr "Não é possível exportar uma transmissão de rede"
 
+#: crates/big-video-player/src/video/ui/video_shell/export.rs
+msgid "This file is only sound. Cut and convert it in Big Audio Converter."
+msgstr "Este arquivo só tem som. Corte e converta no Big Audio Converter."
+
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Save Only the Sound"
 msgstr "Salvar só o som"
@@ -9482,6 +9527,14 @@ msgid ""
 msgstr ""
 "O arquivo convertido não tem os capítulos do original, então o original foi "
 "mantido."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The converted file does not have all tags and artwork of the original, so "
+"the original was kept."
+msgstr ""
+"O arquivo convertido não tem todas as informações e a capa do original, "
+"então o original foi mantido."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -9988,6 +10041,24 @@ msgstr ""
 "ficou."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "The new video has only a part of the picture, so the original was kept."
+msgstr "O vídeo novo só tem uma parte da imagem, então o original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid ""
+"The sound of the new video was moved, which cuts one of its ends, so the "
+"original was kept."
+msgstr ""
+"O som do vídeo novo foi deslocado, o que corta uma das pontas, então o "
+"original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid ""
+"The additional options may leave something out, so the original was kept."
+msgstr ""
+"As opções adicionais podem deixar algo de fora, então o original foi mantido."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "The new video has a song over the sound, so the original was kept."
 msgstr ""
 "O vídeo novo tem uma música por cima do som, por isso o original foi mantido."
@@ -10032,6 +10103,10 @@ msgid ""
 msgstr ""
 "Este vídeo não informa quanto dura, por isso uma música não pode ser o único "
 "som dele."
+
+#: crates/foundation/big-media-convert/src/video/source.rs
+msgid "This file is only sound. Big Audio Converter converts it."
+msgstr "Este arquivo só tem som. Use o Big Audio Converter para convertê-lo."
 
 #: crates/foundation/big-media-convert/src/video/source.rs
 msgid "This file has no picture to convert."
@@ -10812,8 +10887,10 @@ msgid "Takes about a minute for each hour of audio."
 msgstr "Leva cerca de um minuto para cada hora de áudio."
 
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
-msgid "Made for speech. Pauses are found on the voice cleaned by DPDFNet."
-msgstr "Feito para fala. As pausas são encontradas na voz limpa pelo DPDFNet."
+msgid ""
+"Made for speech. Pauses are found on the voice without its background noise."
+msgstr ""
+"Feito para fala. As pausas são encontradas na voz, já sem o ruído de fundo."
 
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #, rust-format
@@ -10836,11 +10913,10 @@ msgstr[0] "{count} pausa · {duration} a menos"
 msgstr[1] "{count} pausas · {duration} a menos"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid ""
-"Other valid files remain in the queue. Check these files and add them again."
-msgstr ""
-"Os outros arquivos válidos continuam na fila. Confira estes arquivos e "
-"adicione-os de novo."
+msgid "One File Could Not Be Added"
+msgid_plural "Some Files Could Not Be Added"
+msgstr[0] "Um arquivo não pôde ser adicionado"
+msgstr[1] "Alguns arquivos não puderam ser adicionados"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -10888,19 +10964,19 @@ msgstr ""
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
-msgstr "Contêiner"
+msgstr "Formato"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Video Stream"
-msgstr "Fluxo de vídeo"
+msgstr "Imagem"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Audio Stream"
-msgstr "Fluxo de áudio"
+msgstr "Som"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Subtitle Stream"
-msgstr "Fluxo de legendas"
+msgstr "Legenda"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -10922,6 +10998,11 @@ msgstr "Reduzir ruído de fundo: ligado"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise: Off"
 msgstr "Reduzir ruído de fundo: desligado"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+#, rust-format
+msgid "{percent}%"
+msgstr "{percent}%"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
@@ -11898,6 +11979,30 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Mark a segment on the waveform first."
+#~ msgstr "Marque primeiro um trecho na forma de onda."
+
+#~ msgid "Some Files Could Not Be Added"
+#~ msgstr "Alguns arquivos não puderam ser adicionados"
+
+#, rust-format
+#~ msgid "{length}, ends together with the video"
+#~ msgstr "{length}, termina junto com o vídeo"
+
+#~ msgid "Continue in Video Converter"
+#~ msgstr "Continuar no Conversor de Vídeo"
+
+#~ msgid "Made for speech. Pauses are found on the voice cleaned by DPDFNet."
+#~ msgstr ""
+#~ "Feito para fala. As pausas são encontradas na voz limpa pelo DPDFNet."
+
+#~ msgid ""
+#~ "Other valid files remain in the queue. Check these files and add them "
+#~ "again."
+#~ msgstr ""
+#~ "Os outros arquivos válidos continuam na fila. Confira estes arquivos e "
+#~ "adicione-os de novo."
 
 #~ msgid "video;converter;mkv;mp4;compress;ffmpeg;"
 #~ msgstr "vídeo;video;conversor;converter;mkv;mp4;comprimir;diminuir;ffmpeg;"

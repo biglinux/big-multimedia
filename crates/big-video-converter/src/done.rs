@@ -20,6 +20,8 @@ pub struct Done {
     before: u64,
     after: u64,
     pub failed: Vec<QueueEntry>,
+    /// How many the person did not wait for.
+    pub cancelled: usize,
     /// Originals that left, and those that were to and did not.
     pub gone: usize,
     pub kept: usize,
@@ -43,7 +45,7 @@ impl Done {
                         None => {}
                     }
                 }
-                Err(Error::Cancelled) => {}
+                Err(Error::Cancelled) => done.cancelled += 1,
                 Err(_) => done.failed.push(entry.clone()),
             }
         }
@@ -76,23 +78,34 @@ impl Done {
             failed as u64,
         )
         .replace("{count}", &failed.to_string());
-        match (made, failed) {
-            (0, 0) => None,
-            (0, _) => Some(not_ready),
-            (_, 0) if files > made => {
-                let told = ni18n(
-                    "{ready}, in {count} file",
-                    "{ready}, in {count} files",
-                    files as u64,
-                );
-                Some(
-                    told.replace("{ready}", &ready)
-                        .replace("{count}", &files.to_string()),
-                )
+        let cancelled = ni18n(
+            "{count} video was not converted",
+            "{count} videos were not converted",
+            self.cancelled as u64,
+        )
+        .replace("{count}", &self.cancelled.to_string());
+        let ready = if files > made {
+            let told = ni18n(
+                "{ready}, in {count} file",
+                "{ready}, in {count} files",
+                files as u64,
+            );
+            told.replace("{ready}", &ready)
+                .replace("{count}", &files.to_string())
+        } else {
+            ready
+        };
+        let mut told = Vec::new();
+        for (count, words) in [
+            (made, ready),
+            (failed, not_ready),
+            (self.cancelled, cancelled),
+        ] {
+            if count > 0 {
+                told.push(words);
             }
-            (_, 0) => Some(ready),
-            _ => Some(format!("{ready} · {not_ready}")),
         }
+        (made + failed > 0).then(|| told.join(" · "))
     }
 
     /// What there is to tell of them. `place` is where they are, unless that is

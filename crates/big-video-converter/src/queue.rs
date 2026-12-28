@@ -20,6 +20,7 @@ use crate::choices::Choices;
 use crate::edits::{Edited, Edits, change_sound, lay_over, title};
 use crate::estimates::MOST_ESTIMATED;
 use crate::joined::Joined;
+use crate::kept::KeptEdit;
 use crate::own_choices::OwnChoices;
 use crate::plan::{Fate, Plan, is_accepted, smaller_picture};
 use crate::unfinished::Left;
@@ -170,18 +171,24 @@ impl EntryState {
     /// What the person called it, or the file's name and how many more there are.
     #[must_use]
     pub fn title(&self) -> String {
-        if let Some(name) = &self.name {
-            return name.clone();
-        }
         let more = self.joined.as_ref().map_or(0, |joined| joined.then.len());
-        title(&self.path, more)
+        let name = self.name.clone().or_else(|| self.opening_title());
+        name.unwrap_or_else(|| title(&self.path, more))
     }
 
     /// What the new video is called without a name of its own.
     #[must_use]
     pub fn own_name(&self) -> String {
-        let stem = self.path.file_stem().unwrap_or_default();
-        stem.to_string_lossy().into_owned()
+        self.opening_title().unwrap_or_else(|| {
+            let stem = self.path.file_stem().unwrap_or_default();
+            stem.to_string_lossy().into_owned()
+        })
+    }
+
+    /// The words a video of several files opens with, which name it.
+    fn opening_title(&self) -> Option<String> {
+        self.joined.as_ref()?;
+        self.edits.as_ref()?.opening_title()
     }
 
     /// What the new video is called, without what tells it from other files.
@@ -232,7 +239,8 @@ impl EntryState {
     pub fn asked(&self, choices: &Choices) -> VideoEntry {
         let output = self.own.over(choices).output(self.is_forced);
         let mut video = VideoEntry::new(self.path.clone(), output);
-        video.output.name = self.name.as_ref().map(PathBuf::from);
+        let name = self.name.clone().or_else(|| self.opening_title());
+        video.output.name = name.map(PathBuf::from);
         let edits = &self.edits.clone().unwrap_or(Edits::NONE);
         edits.apply(&mut video.clip);
         if let Some(joined) = &self.joined {
@@ -602,6 +610,42 @@ impl Queue {
         });
         let entries = entries.collect();
         self.extend(entries)
+    }
+
+    /// Those that came here as they are in their files, though one of `kept`
+    /// says how the same video was changed before; each with the first that does.
+    pub fn changed_before(&self, kept: Vec<KeptEdit>) -> Vec<(QueueEntry, KeptEdit)> {
+        let mut by_path = HashMap::new();
+        for edit in kept {
+            if edit.video.joined.is_none() {
+                by_path.entry(edit.video.path.clone()).or_insert(edit);
+            }
+        }
+        let untouched = self.iter().filter(|entry| {
+            let state = entry.state();
+            state.kept.is_none()
+                && !state.is_edited()
+                && state.own == OwnChoices::default()
+                && state.outcome.is_none()
+        });
+        let found = untouched.filter_map(|entry| {
+            let edit = by_path.remove(&entry.state().path)?;
+            Some((entry, edit))
+        });
+        found.collect()
+    }
+
+    /// The video of `entry` as it was changed in `edit`.
+    pub fn change_again(entry: &QueueEntry, edit: KeptEdit, choices: &Choices) {
+        let video = edit.video;
+        entry.update(|state| {
+            state.edits = video.edits;
+            state.music = video.music;
+            state.own = video.own;
+            state.kept = Some(edit.id);
+            state.name = video.name;
+            state.plan(choices);
+        });
     }
 
     fn extend(&mut self, added: Vec<QueueEntry>) -> Vec<ToRead> {

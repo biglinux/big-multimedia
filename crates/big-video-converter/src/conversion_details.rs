@@ -4,6 +4,7 @@ use std::iter::once;
 
 use adw::prelude::*;
 use big_converter_ui::{Details, Told};
+use big_media_components::player_chrome::percent_text;
 use big_media_convert::{EncodedBy, Error};
 use big_media_data::i18n::i18n;
 use big_media_widgets::time::{duration_hm, time_left};
@@ -78,7 +79,7 @@ pub fn running(state: &EntryState) -> Vec<String> {
     if fraction >= 1.0 {
         return vec![i18n("Checking the new video")];
     }
-    let mut told = vec![format!("{}%", (fraction * 100.0) as u32)];
+    let mut told = vec![percent_text((fraction * 100.0).floor())];
     told.extend(pace.left().map(time_left));
     told.extend(quickness(state));
     told

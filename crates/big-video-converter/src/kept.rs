@@ -30,14 +30,16 @@ pub struct KeptEdit {
 }
 
 impl KeptEdit {
-    /// What the person called it, or the name of the file it begins with and how
+    /// What the person or its opening title calls it, or the name of the file it begins with and how
     /// many more there are.
     #[must_use]
     pub fn title(&self) -> String {
-        if let Some(name) = &self.video.name {
-            return name.clone();
-        }
-        title(&self.video.path, self.files().count() - 1)
+        let opening = || {
+            self.video.joined.as_ref()?;
+            self.video.edits.as_ref()?.opening_title()
+        };
+        let name = self.video.name.clone().or_else(opening);
+        name.unwrap_or_else(|| title(&self.video.path, self.files().count() - 1))
     }
 
     /// A picture of the file it begins with, as it is changed.

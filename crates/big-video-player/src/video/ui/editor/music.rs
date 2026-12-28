@@ -134,7 +134,7 @@ impl MusicPane {
 
     /// Say that the song lasts `seconds`, once that is known.
     fn show_length(&self, seconds: f64) {
-        let told = i18n("{length}, ends together with the video");
+        let told = i18n("Lasts {length}");
         self.line.set_label(&if seconds > 0.0 {
             told.replace("{length}", &playback_time(seconds))
         } else {
@@ -179,11 +179,13 @@ impl SongBar {
             return;
         };
         self.name.set_label(&song_name(music));
-        self.line.set_label(&if music.is_lower_under_voices {
-            i18n("through all of the video, lower when someone speaks")
-        } else {
-            i18n("through all of the video")
-        });
+        let line = match (music.repeats, music.is_lower_under_voices) {
+            (true, true) => i18n("through all of the video, lower when someone speaks"),
+            (true, false) => i18n("through all of the video"),
+            (false, true) => i18n("once from the start, lower when someone speaks"),
+            (false, false) => i18n("once from the start"),
+        };
+        self.line.set_label(&line);
     }
 }
 
