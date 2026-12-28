@@ -121,6 +121,9 @@ pub fn convert_videos(
     for path in clips.chain(added) {
         sources.remove(&path.canonicalize().unwrap_or_else(|_| path.clone()));
     }
+    let needed: BTreeSet<_> = (job.needed.iter())
+        .map(|path| path.canonicalize().unwrap_or_else(|_| path.clone()))
+        .collect();
     let mut cards = Cards::default();
     let mut outcomes = Vec::with_capacity(paths.len());
     let mut reads = Vec::with_capacity(paths.len());
@@ -148,7 +151,16 @@ pub fn convert_videos(
             && let Some((path, places)) = sources.iter().find(|(_, places)| is_last(places))
         {
             let permanently = job.originals == Originals::Delete;
-            let original = remove_original((path, places), &paths, &reads, permanently, remove);
+            let original = if needed.contains(path) {
+                Original {
+                    is_kept: true,
+                    message: i18n(
+                        "Another video you are editing needs this original, so it was kept.",
+                    ),
+                }
+            } else {
+                remove_original((path, places), &paths, &reads, permanently, remove)
+            };
             for &place in places {
                 if let Ok(converted) = &mut outcomes[place] {
                     converted.original = Some(original.clone());

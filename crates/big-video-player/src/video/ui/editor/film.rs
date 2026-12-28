@@ -336,13 +336,12 @@ impl Film {
         })
     }
 
-    /// All of it, once every clip that has to be known was read; `None` too
-    /// while a clip has nothing left.
+    /// All of it, once every clip that has to be known was read, without those
+    /// whose marks leave nothing; `None` where no other is there.
     pub(super) fn edited(&self, out: &Marks) -> Option<Edited> {
-        let places = 0..self.len();
-        if places.clone().any(|place| self.leaves_nothing(place, out)) {
-            return None;
-        }
+        let mut places = (0..self.len()).filter(|place| !self.leaves_nothing(*place, out));
+        let first = places.next()?;
+        let places: Vec<_> = places.collect();
         let edits = |place: usize| {
             let mut edits = self.edits(place, out);
             if self.is_photo(place) {
@@ -353,13 +352,16 @@ impl Film {
             }
             edits
         };
-        let sources: Option<Vec<_>> = self.clips().map(|clip| clip.source.clone()).collect();
+        let sources: Option<Vec<_>> = std::iter::once(first)
+            .chain(places.iter().copied())
+            .map(|place| self.clip(place).source.clone())
+            .collect();
         let joined = match (&sources, self.shape(out)) {
             (Some(_), Some(shape)) => Some(Joined {
                 shape,
-                fill: self.fill(0),
+                fill: self.fill(first),
                 then: places
-                    .skip(1)
+                    .into_iter()
                     .map(|place| JoinedClip {
                         path: self.clip(place).path.clone(),
                         edits: edits(place),
@@ -371,8 +373,8 @@ impl Film {
             _ => None,
         };
         Some(Edited {
-            path: self.clip(0).path.clone(),
-            edits: edits(0),
+            path: self.clip(first).path.clone(),
+            edits: edits(first),
             joined,
             music: self.now.music.clone(),
             sources: sources.unwrap_or_default(),
@@ -841,7 +843,7 @@ mod tests {
     }
 
     #[test]
-    fn a_clip_without_anything_left_waits() {
+    fn a_clip_without_anything_left_is_left_out() {
         let folder = tempfile::tempdir().unwrap();
         let mut film = film(folder.path(), &["a.mp4", "b.mp4"]);
         let mut out = film.take_marks(2.0);
@@ -854,6 +856,12 @@ mod tests {
         );
         film.turn_to(1, &mut out);
         assert!(film.leaves_nothing(0, &out) && !film.leaves_nothing(1, &out));
-        assert!(film.edited(&out).is_none());
+        let edited = film.edited(&out).unwrap();
+        assert_eq!(edited.path, folder.path().join("b.mp4"));
+        let joined = edited.joined.expect("the shape of the film");
+        assert!(joined.then.is_empty() && edited.sources.len() == 1);
+
+        film.remove(1, &mut out);
+        assert!(film.edited(&out).is_none(), "nothing else is there");
     }
 }

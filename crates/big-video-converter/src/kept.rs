@@ -120,6 +120,11 @@ impl KeptEdits {
         self.save(|values| _ = values.remove(&id.to_string()));
     }
 
+    /// Whether what was changed last is only in this window.
+    pub fn is_failing(&self) -> bool {
+        self.0.as_ref().is_none_or(SettingsFile::is_failing)
+    }
+
     fn save(&mut self, change: impl FnOnce(&mut serde_json::Map<String, Value>)) {
         if let Some(file) = &mut self.0 {
             file.save(change);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:14-0300\n"
+"POT-Creation-Date: 2026-12-28 00:48-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2201,6 +2201,28 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "This playlist has no songs yet."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+msgid "Shuffle on"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+msgid "Shuffle off"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+msgid "Repeat off"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Repeat All"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Repeat One"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
@@ -5448,6 +5470,10 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Reading the files added…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/editor.rs
+msgid "The changes could not be saved"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/editor.rs
@@ -9519,6 +9545,10 @@ msgid "“{key}” has a value that cannot be used."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "Another video you are editing needs this original, so it was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "The new video has a song over the sound, so the original was kept."
 msgstr ""
 
@@ -10648,14 +10678,6 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/media_list.rs
 msgid "This folder could not be opened. Check its permissions."
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "Repeat All"
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "Repeat One"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs

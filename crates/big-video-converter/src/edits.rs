@@ -37,6 +37,8 @@ pub struct News {
     pub name: Option<String>,
     /// Where the new video is.
     pub saving: Saving,
+    /// What was changed last could not be kept.
+    pub is_unkept: bool,
 }
 
 /// How far the video in the editor is on its way to a file.

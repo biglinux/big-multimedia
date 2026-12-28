@@ -59,6 +59,7 @@ impl Editor {
             Input::News(news) => {
                 self.news = news;
                 self.show_title();
+                self.show_saved();
                 self.show_finish();
             }
             Input::Finish if self.goes_to_list() => {

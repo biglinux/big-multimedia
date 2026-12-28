@@ -66,6 +66,7 @@ use big_media_data::i18n::gettext_noop;
 use big_media_runtime::app::close_after_writes;
 use big_media_runtime::audio_effects::present_equalizer;
 use big_media_runtime::playback_shortcuts::ShortcutKeys;
+use big_media_widgets::input::debounce::finish_resting;
 use big_relm4_components::task::spawn_blocking_result;
 use big_video_converter::{EditRequest, Edited, Edits, News, Saving, Shape, StartRequest};
 use gtk::{gdk, gio, glib};
@@ -154,6 +155,7 @@ const NAMED: [Named; 12] = [
 const NO_NEWS: News = News {
     name: None,
     saving: Saving::No,
+    is_unkept: false,
 };
 
 thread_local! {
@@ -275,7 +277,7 @@ enum Input {
     CropSide(Grip, i64),
     UncropPicture,
     FindBorders,
-    Borders(Result<Option<Crop>, Error>),
+    Borders(Arc<Cancel>, Result<Option<Crop>, Error>),
 
     Pauses(PauseAct),
 
@@ -564,6 +566,7 @@ impl Component for Editor {
             | Input::ShowAllFor
             | Input::Fill(_)
             | Input::Form(_)) => self.arrange(message),
+            Input::OnTop(OnTopAct::FileRead(path, read)) => self.file_read(path, read),
             _ if !self.is_loaded => {}
             Input::Settled => {
                 if self.take_rows() {
@@ -599,6 +602,14 @@ impl Component for Editor {
 impl Editor {
     fn mpv(&self) -> Option<Arc<MpvBackend>> {
         self.screen.mpv.borrow().clone()
+    }
+
+    /// Stop at the clip that is open, which is given what the person chooses
+    /// beside it.
+    fn hold_clip(&self) {
+        if let Some(mpv) = self.mpv() {
+            mpv.pause();
+        }
     }
 
     fn open(&mut self, request: EditRequest) {
@@ -1000,7 +1011,7 @@ impl Editor {
                 self.crop_to(None, None);
             }
             Input::FindBorders => self.find_borders(),
-            Input::Borders(found) => self.borders_found(found),
+            Input::Borders(asked, found) => self.borders_found(&asked, found),
             _ => {}
         }
     }
@@ -1018,16 +1029,17 @@ impl Editor {
         let path = self.film.open().path.clone();
         let cancel = Arc::new(Cancel::default());
         self.looking = Some(Arc::clone(&cancel));
-        let input = self.input.clone();
+        let (input, asked) = (self.input.clone(), Arc::clone(&cancel));
         spawn_blocking_result(
             move || VideoSource::open(&path, &cancel)?.without_borders(&cancel),
-            move |found| _ = input.send(Input::Borders(found)),
+            move |found| _ = input.send(Input::Borders(asked, found)),
         );
     }
 
-    fn borders_found(&mut self, found: Result<Option<Crop>, Error>) {
-        // The person left the tool, or the video.
-        if self.looking.take().is_none() {
+    fn borders_found(&mut self, asked: &Arc<Cancel>, found: Result<Option<Crop>, Error>) {
+        // The person left the tool, or the video, and may have asked again.
+        let is_awaited = |looking: &mut Arc<Cancel>| Arc::ptr_eq(looking, asked);
+        if self.looking.take_if(is_awaited).is_none() {
             return;
         }
         let told = match found {
@@ -1197,8 +1209,8 @@ impl Editor {
             .arm(RESTED, move || _ = input.send(Input::Report));
     }
 
-    /// Tell the list what changed. Marks that leave no video wait until they
-    /// leave one, and files until they were read.
+    /// Tell the list what changed. Files wait until they were read, and marks
+    /// that leave nothing of the only clip until they leave something.
     fn report(&mut self) {
         self.resting.cancel();
         if self.film.len() == 0 {
@@ -1227,6 +1239,8 @@ impl Editor {
         });
         let told = if self.adding.is_some() {
             i18n("Reading the files added…")
+        } else if is_changed && self.news.is_unkept {
+            i18n("The changes could not be saved")
         } else if is_changed {
             i18n("Changes saved")
         } else {
@@ -1239,6 +1253,7 @@ impl Editor {
     /// Take what the rows of a tool changed last.
     fn finish_rows(&mut self) {
         if self.is_loaded {
+            finish_resting();
             self.take_rows();
         }
     }
@@ -2256,8 +2271,11 @@ mod tests {
         window.emit(Input::News(News {
             name: Some("Natal".to_owned()),
             saving: Saving::Running(0.428),
+            is_unkept: true,
         }));
         wait("news", || says().1 == "42%");
+        let told = window.model().parts.title.subtitle();
+        assert_eq!(told, "The changes could not be saved");
         assert_eq!(says().0, "Saving: 42%");
         assert_eq!(window.model().parts.title.title(), "Natal");
         window.emit(Input::Finish);

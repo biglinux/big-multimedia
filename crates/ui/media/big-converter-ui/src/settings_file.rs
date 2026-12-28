@@ -85,7 +85,7 @@ impl SettingsFile {
         }
         Self {
             values,
-            document,
+            document: document.merging(merged),
             was_unreadable,
         }
     }
@@ -96,16 +96,40 @@ impl SettingsFile {
         &self.values
     }
 
+    /// Whether the last save did not reach the disk.
+    #[must_use]
+    pub fn is_failing(&self) -> bool {
+        self.document.status().phase == Phase::Failed
+    }
+
     /// Change what it holds, and save it in the background.
     pub fn save(&mut self, change: impl FnOnce(&mut Values)) {
         change(&mut self.values);
-        let saved = serde_json::to_vec_pretty(&self.values)
+        let saved = serde_json::to_vec(&self.values)
             .map_err(std::io::Error::from)
             .and_then(|bytes| self.document.replace(bytes));
         if let Err(error) = saved {
             log::warn!("the settings were not saved: {error}");
         }
     }
+}
+
+/// The file of another process, `theirs`, with what `ours` changed since
+/// `before`.
+fn merged(before: Option<&[u8]>, ours: &[u8], theirs: Option<&[u8]>) -> Option<Vec<u8>> {
+    let Some(theirs) = theirs else {
+        return Some(ours.to_vec());
+    };
+    let read = |bytes| serde_json::from_slice::<Values>(bytes).ok();
+    let before = before.map_or_else(|| Some(Values::new()), read)?;
+    let (ours, mut all) = (read(ours)?, read(theirs)?);
+    all.retain(|key, _| ours.contains_key(key) || !before.contains_key(key));
+    for (key, value) in ours {
+        if before.get(&key) != Some(&value) {
+            all.insert(key, value);
+        }
+    }
+    serde_json::to_vec(&all).ok()
 }
 
 #[cfg(test)]
@@ -131,6 +155,33 @@ mod tests {
             || -> Values { serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap() };
         wait_until(|| saved()["format"] == "flac");
         assert_eq!(saved()["strength"], "40");
+    }
+
+    #[test]
+    fn two_programs_keep_what_each_changed() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("edits.json");
+        std::fs::write(&path, r#"{"old": 1, "both": 1}"#).unwrap();
+        let mut files = [path.clone(), path.clone()].map(SettingsFile::open);
+        let saved =
+            || -> Values { serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap() };
+        files[0].save(|values| {
+            values.insert("first".into(), 1.into());
+            values.insert("both".into(), 2.into());
+            values.remove("old");
+        });
+        wait_until(|| saved().contains_key("first"));
+        files[1].save(|values| _ = values.insert("second".into(), 1.into()));
+        wait_until(|| saved().contains_key("second"));
+        let told = serde_json::json!({"first": 1, "second": 1, "both": 2});
+        assert_eq!(serde_json::Value::Object(saved()), told);
+        assert!(!files[1].is_failing());
+
+        std::fs::remove_dir_all(folder.path()).unwrap();
+        std::fs::write(folder.path(), "").unwrap();
+        files[0].save(|values| _ = values.insert("first".into(), 2.into()));
+        wait_until(|| files[0].is_failing());
+        std::fs::remove_file(folder.path()).unwrap();
     }
 
     #[test]

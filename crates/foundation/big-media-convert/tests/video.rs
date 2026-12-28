@@ -173,6 +173,7 @@ fn job(path: &Path, format: VideoFormat, picture: Picture) -> VideoJob {
     VideoJob {
         entries: vec![VideoEntry::new(path.to_owned(), output)],
         originals: Originals::Keep,
+        needed: Vec::new(),
     }
 }
 
@@ -995,6 +996,7 @@ fn a_card_shows_the_same_picture() {
             let job = VideoJob {
                 entries: vec![entry.clone()],
                 originals: Originals::Keep,
+                needed: Vec::new(),
             };
             let converted = converted(&job);
             let output = &converted.outputs[0];
@@ -1355,6 +1357,7 @@ fn a_skipped_video_stops_no_other() {
     let job = VideoJob {
         entries: jobs.to_vec(),
         originals: Originals::Delete,
+        needed: Vec::new(),
     };
     let cancel = Cancel::default();
     cancel.skip(2);
@@ -1389,6 +1392,25 @@ fn a_skipped_video_stops_no_other() {
     assert_eq!(begun.into_inner().unwrap(), BTreeSet::from([0, 1, 3]));
     let left = ["first.mp4", "fourth.mp4", "second.mkv", "third.mkv"];
     assert_eq!(names(folder.path()), left);
+}
+
+#[test]
+fn a_source_that_others_need_stays() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = quarters(folder.path(), "talk.mkv", (320, 240), 1.0, &H264);
+    let link = folder.path().join("link.mkv");
+    std::os::unix::fs::symlink(&path, &link).unwrap();
+    let mut job = job(&path, VideoFormat::Mp4, Picture::Kept);
+    job.originals = Originals::Delete;
+    job.needed = vec![link];
+    let remove = |_: &Path| -> std::io::Result<()> { panic!("the source is needed") };
+    let outcomes = convert_videos(&job, None, &Cancel::default(), &|_| {}, &remove);
+    let made = outcomes[0].as_ref().expect("a video");
+    assert!(
+        made.original
+            .as_ref()
+            .is_some_and(|original| original.is_kept)
+    );
 }
 
 #[test]

@@ -571,6 +571,9 @@ impl Queue {
             return None;
         }
         self.next_id += 1;
+        if edited.joined.is_none() {
+            self.files.insert(edited.path.clone());
+        }
         let entry = QueueEntry::new(self.next_id, edited.path.clone(), None);
         self.entries.append(&entry);
         self.change(&entry, edited, choices);

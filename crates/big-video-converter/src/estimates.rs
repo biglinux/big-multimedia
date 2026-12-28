@@ -67,6 +67,7 @@ impl Estimates {
         let job = VideoJob {
             entries: wanted.iter().map(|(_, video)| video.clone()).collect(),
             originals: Originals::Keep,
+            needed: Vec::new(),
         };
         self.running = Some(Running::estimates(job, move |call| heard(turn, call)));
         self.asked = wanted.into_iter().map(Some).collect();

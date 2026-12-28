@@ -3,9 +3,9 @@
 
 use big_converter_ui::SettingsFile;
 use big_media_convert::Music;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::edits::Edits;
 use crate::joined::Joined;
@@ -64,6 +64,19 @@ impl Left {
             name: state.name.clone(),
         }
     }
+
+    /// The files it is made from.
+    pub(crate) fn files(&self) -> impl Iterator<Item = &Path> {
+        let then = self.joined.iter().flat_map(|joined| &joined.then);
+        let paths = std::iter::once(&self.path)
+            .chain(then.clone().map(|clip| &clip.path))
+            .map(PathBuf::as_path);
+        let edits = self.edits.iter().chain(then.map(|clip| &clip.edits));
+        let on_top = edits.flat_map(|edits| &edits.on_top);
+        paths
+            .chain(on_top.filter_map(|one| one.kind.file()))
+            .chain(self.music.iter().map(|music| music.path.as_path()))
+    }
 }
 
 /// What there was of a conversion when the program ended.
@@ -72,11 +85,23 @@ impl Left {
 pub struct Rest {
     /// How many videos were ready.
     pub ready: usize,
+    #[serde(deserialize_with = "understood")]
     pub left: Vec<Left>,
     /// The conversion was over, and this is what it came to.
     pub outcome: Option<String>,
     /// There was none: the videos are here for what was changed in them.
     pub is_edited: bool,
+}
+
+/// Those that are understood, as another version may have kept the others.
+fn understood<'de, D: Deserializer<'de>>(from: D) -> Result<Vec<Left>, D::Error> {
+    let kept = Vec::<Value>::deserialize(from)?.into_iter();
+    let read = kept.filter_map(|video| {
+        let read = Left::deserialize(video);
+        read.inspect_err(|error| log::warn!("a video left is not understood: {error}"))
+            .ok()
+    });
+    Ok(read.collect())
 }
 
 impl Rest {
@@ -105,6 +130,10 @@ pub(crate) fn state_file(name: &str) -> Option<SettingsFile> {
     Some(SettingsFile::open(path))
 }
 
+/// All of it is under one key, as windows of two processes keep one or the
+/// other and no mix of both.
+const REST: &str = "rest";
+
 /// The file with it.
 pub struct Unfinished(Option<SettingsFile>);
 
@@ -115,8 +144,7 @@ impl Unfinished {
 
     /// What the last conversion left, if anything.
     pub fn rest(&self) -> Option<Rest> {
-        let values = self.0.as_ref()?.values();
-        let rest = serde_json::from_value::<Rest>(Value::Object(values.clone()));
+        let rest = Rest::deserialize(self.0.as_ref()?.values().get(REST)?);
         let rest = rest.inspect_err(|error| log::warn!("the videos left are unknown: {error}"));
         rest.ok().filter(|rest| !rest.left.is_empty())
     }
@@ -128,8 +156,7 @@ impl Unfinished {
             return;
         }
         match serde_json::to_value(rest) {
-            Ok(Value::Object(kept)) => self.save(kept),
-            Ok(_) => {}
+            Ok(rest) => self.save(serde_json::Map::from_iter([(REST.to_owned(), rest)])),
             Err(error) => log::warn!("the videos left were not saved: {error}"),
         }
     }

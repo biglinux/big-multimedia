@@ -673,6 +673,7 @@ fn work(path: PathBuf, settings: Settings, cancel: &Cancel) -> Status {
     let job = VideoJob {
         entries: vec![asked.entry],
         originals: Originals::Keep,
+        needed: Vec::new(),
     };
     let progress = io::stderr()
         .is_terminal()

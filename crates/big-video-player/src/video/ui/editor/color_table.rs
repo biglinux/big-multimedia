@@ -97,6 +97,7 @@ impl Editor {
     }
 
     fn choose_table(&self) {
+        self.hold_clip();
         let mut request = FileRequest::open_file()
             .titled(i18n("Choose the Color File"))
             .offering_suffixes(i18n("Color Files"), &SUFFIXES);

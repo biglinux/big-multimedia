@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use big_media_convert::PictureEffect;
+use big_media_widgets::input::debounce::Resting;
 
 use super::filter_specs::{LevelSlider, active_vf_graph, vf_graph_number};
 use super::groups_vf::filter_of;
@@ -151,7 +152,7 @@ pub(super) fn wire_filter_expander(
             remove();
         }
     });
-    let timer = big_gtk_kit::timer::OnceTimer::new();
+    let resting = Resting::default();
     // Weak: the expander owns the value widgets whose handlers keep this
     // callback, so a strong capture would be a cycle that leaks on close.
     let expander = expander.downgrade();
@@ -164,7 +165,7 @@ pub(super) fn wire_filter_expander(
         }
         let (apply, expander) = (apply.clone(), expander.clone());
         // Switched off before the delay ends: nothing to reapply.
-        timer.arm(debounce, move || {
+        resting.arm(debounce, move || {
             if expander
                 .upgrade()
                 .is_some_and(|row| row.enables_expansion())

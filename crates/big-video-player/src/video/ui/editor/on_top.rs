@@ -483,7 +483,6 @@ impl Editor {
                     self.stills.adding = Some(path);
                 }
             }
-            OnTopAct::FileRead(path, read) => self.file_read(path, read),
             OnTopAct::Heard(id, event) => self.heard_on_top(id, event),
             OnTopAct::AddMark => self.add_mark(),
             OnTopAct::Handle(Handled::Chosen(place)) => {
@@ -491,7 +490,7 @@ impl Editor {
                     self.choose_laid(Laid::OnTop(place));
                 }
             }
-            OnTopAct::Handle(Handled::Grasped(_)) => {}
+            OnTopAct::FileRead(..) | OnTopAct::Handle(Handled::Grasped(_)) => {}
             OnTopAct::Handle(Handled::Moved(place, part) | Handled::Resized(place, part)) => {
                 self.edit_on_top(Some(place), None, |one| one.place = part);
             }
@@ -588,12 +587,13 @@ impl Editor {
 
     fn ask_file(&mut self) {
         if !self.is_picking() {
+            self.hold_clip();
             let near = self.film.open().path.parent();
             self.picking = Some(pick(&self.root, near, Wanted::OnTop, &self.input));
         }
     }
 
-    fn file_read(&mut self, path: PathBuf, read: Result<Still, String>) {
+    pub(super) fn file_read(&mut self, path: PathBuf, read: Result<Still, String>) {
         let is_new = self
             .stills
             .adding
@@ -605,6 +605,7 @@ impl Editor {
         }
         self.stills.read.insert(path.clone(), Some(read));
         match self.stills.still(&path).cloned() {
+            _ if !self.is_loaded => {}
             Some(still) if is_new => self.add_file(path, &still),
             _ => self.list_laid(),
         }

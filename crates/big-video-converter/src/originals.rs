@@ -2,8 +2,8 @@
 //! they take.
 
 use std::cell::Cell;
-use std::collections::HashMap;
-use std::path::PathBuf;
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -14,8 +14,10 @@ use big_relm4_components::feedback::confirm::{confirm_destructive, confirm_sugge
 use big_relm4_components::text::file_size;
 
 use crate::edits::Edits;
+use crate::kept::KeptEdits;
 use crate::plan::is_accepted;
 use crate::queue::{EntryState, Queue, QueueEntry};
+use crate::unfinished::Left;
 
 /// An original that nothing in the queue needs any more.
 pub struct Spare {
@@ -29,8 +31,8 @@ pub struct Spare {
 }
 
 /// The originals of `queue` whose every entry was converted and that nobody
-/// asked to remove yet.
-pub fn spare(queue: &Queue) -> Vec<Spare> {
+/// asked to remove yet; `kept` are the edits that need theirs too.
+pub fn spare(queue: &Queue, kept: &KeptEdits) -> Vec<Spare> {
     let mut spares: Vec<Spare> = Vec::new();
     let mut places: HashMap<PathBuf, usize> = HashMap::new();
     for entry in queue.iter() {
@@ -58,16 +60,34 @@ pub fn spare(queue: &Queue) -> Vec<Spare> {
             }),
         });
     }
-    for entry in queue.iter() {
-        let state = entry.state();
-        if replaceable(&state).is_none() {
-            for place in state.paths().filter_map(|path| places.get(path)) {
-                spares[*place].entries.clear();
-            }
+    if spares.is_empty() {
+        return spares;
+    }
+    let made: Vec<_> = spares.iter().flat_map(|spare| &spare.entries).collect();
+    for path in needed(queue, kept, &made) {
+        if let Some(place) = places.get(&path) {
+            spares[*place].entries.clear();
         }
     }
     spares.retain(|spare| !spare.entries.is_empty());
     spares
+}
+
+/// The files that the videos of `queue` and the edits in `kept` are made from,
+/// but for `these` and what was made of others.
+pub fn needed(queue: &Queue, kept: &KeptEdits, these: &[&QueueEntry]) -> HashSet<PathBuf> {
+    let (over, waiting): (Vec<_>, Vec<_>) = queue
+        .iter()
+        .partition(|entry| these.contains(&entry) || replaceable(&entry.state()).is_some());
+    let over: HashSet<_> = over.iter().filter_map(|entry| entry.state().kept).collect();
+    let waiting = waiting.iter().map(|entry| Left::of(&entry.state()));
+    let kept = kept
+        .list()
+        .into_iter()
+        .filter(|kept| !over.contains(&kept.id));
+    let all = waiting.chain(kept.map(|kept| kept.video));
+    all.flat_map(|video| video.files().map(Path::to_owned).collect::<Vec<_>>())
+        .collect()
 }
 
 /// What was made of the video in `state`, while its original waits for a

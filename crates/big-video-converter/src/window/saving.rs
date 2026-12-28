@@ -315,7 +315,11 @@ impl Window {
                 None => State::No,
             };
             let name = entry.state().name.clone();
-            (self.editor.tell)(News { name, saving });
+            (self.editor.tell)(News {
+                name,
+                saving,
+                is_unkept: self.is_unkept,
+            });
         }
         let Some(dialog) = &self.saving.dialog else {
             return;

@@ -58,6 +58,8 @@ pub struct VideoJob {
     pub entries: Vec<VideoEntry>,
     /// What becomes of a video once all of it is converted.
     pub originals: Originals,
+    /// Files that stay all the same, as videos made another day need them.
+    pub needed: Vec<PathBuf>,
 }
 
 /// A video, or several and photos, and the file they become.

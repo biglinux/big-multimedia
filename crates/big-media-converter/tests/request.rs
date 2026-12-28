@@ -144,6 +144,7 @@ fn a_skipped_video_stops_no_other() {
     let mut job = VideoJob {
         entries: ["one.avi", "two.avi", "three.avi"].map(entry).to_vec(),
         originals: Originals::Keep,
+        needed: Vec::new(),
     };
     job.entries[1].output.picture = Picture::Encoded(PictureEncoding {
         codec: PictureCodec::Av1,

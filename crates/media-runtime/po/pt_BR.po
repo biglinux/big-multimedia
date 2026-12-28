@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:14-0300\n"
+"POT-Creation-Date: 2026-12-28 00:48-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2317,6 +2317,28 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "This playlist has no songs yet."
 msgstr "Esta playlist ainda não tem músicas."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+msgid "Shuffle on"
+msgstr "Aleatório ligado"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+msgid "Shuffle off"
+msgstr "Aleatório desligado"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+msgid "Repeat off"
+msgstr "Sem repetir"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Repeat All"
+msgstr "Repetir todas"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Repeat One"
+msgstr "Repetir uma"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -5716,6 +5738,10 @@ msgstr "Editar vídeo"
 #: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Reading the files added…"
 msgstr "Lendo os arquivos adicionados…"
+
+#: crates/big-video-player/src/video/ui/editor.rs
+msgid "The changes could not be saved"
+msgstr "As alterações não puderam ser salvas"
 
 #: crates/big-video-player/src/video/ui/editor.rs
 msgid "Changes saved"
@@ -9956,6 +9982,12 @@ msgid "“{key}” has a value that cannot be used."
 msgstr "“{key}” tem um valor que não pode ser usado."
 
 #: crates/foundation/big-media-convert/src/video/queue.rs
+msgid "Another video you are editing needs this original, so it was kept."
+msgstr ""
+"Outro vídeo que você está editando precisa deste original, por isso ele "
+"ficou."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "The new video has a song over the sound, so the original was kept."
 msgstr ""
 "O vídeo novo tem uma música por cima do som, por isso o original foi mantido."
@@ -11155,14 +11187,6 @@ msgstr ""
 #: crates/ui/media/big-player-ui/src/media_list.rs
 msgid "This folder could not be opened. Check its permissions."
 msgstr "Não foi possível abrir esta pasta. Verifique as permissões dela."
-
-#: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "Repeat All"
-msgstr "Repetir todas"
-
-#: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "Repeat One"
-msgstr "Repetir uma"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
