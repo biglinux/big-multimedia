@@ -7,7 +7,7 @@ use super::super::BrowserState;
 use super::model::{build_selection, child_factory, finish_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, centered_icon, folder_row_name,
-    mark_unbound_rows, set_accent, video_row_name,
+    is_bound, mark_unbound_rows, video_row_name,
 };
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 use crate::media::thumbnail;
@@ -22,14 +22,13 @@ pub(crate) fn build_grid_view(
     let (selection, filter) = build_selection(state, &store);
 
     let factory = child_factory(state, build_card);
-    let generation = state.scan_generation.get();
     factory.connect_bind({
         let state = state.clone();
         move |_, item| {
             let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
                 return;
             };
-            bind_card(&state, item, generation);
+            bind_card(&state, item);
         }
     });
     mark_unbound_rows(&factory);
@@ -69,7 +68,6 @@ pub(crate) fn build_grid_view(
 struct CardWidgets {
     card: gtk::Box,
     picture: gtk::Picture,
-    frame: gtk::Frame,
     placeholder: gtk::Image,
     badge: gtk::Label,
     play_icon: gtk::Image,
@@ -99,7 +97,6 @@ fn build_card(state: &Rc<BrowserState>) -> gtk::Box {
     overlay.set_height_request(132);
 
     let placeholder = centered_icon("video-x-generic-symbolic", 32);
-    placeholder.set_widget_name("placeholder-icon");
     overlay.add_overlay(&placeholder);
 
     let badge = gtk::Label::builder()
@@ -110,13 +107,11 @@ fn build_card(state: &Rc<BrowserState>) -> gtk::Box {
         .visible(false)
         .css_classes(["caption", "playlist-badge"])
         .build();
-    badge.set_widget_name("badge");
     overlay.add_overlay(&badge);
 
     let play_icon = centered_icon("media-playback-start-symbolic", 28);
     play_icon.set_visible(false);
     play_icon.add_css_class("card-play-icon");
-    play_icon.set_widget_name("play-icon");
     overlay.add_overlay(&play_icon);
 
     let folder_icon = gtk::Image::builder()
@@ -125,7 +120,6 @@ fn build_card(state: &Rc<BrowserState>) -> gtk::Box {
         .valign(gtk::Align::Center)
         .visible(false)
         .build();
-    folder_icon.set_widget_name("folder-icon");
     overlay.add_overlay(&folder_icon);
 
     // Triage select indicator (top-left), shown only in select mode.
@@ -138,7 +132,6 @@ fn build_card(state: &Rc<BrowserState>) -> gtk::Box {
         .visible(false)
         .build();
     select_check.add_css_class("card-select-check");
-    select_check.set_widget_name("select-check");
     overlay.add_overlay(&select_check);
 
     card.append(&overlay);
@@ -161,42 +154,29 @@ fn build_card(state: &Rc<BrowserState>) -> gtk::Box {
     card
 }
 
+/// A card's parts, in the order [`build_card`] puts them.
 fn extract_card(card: gtk::Box) -> Option<CardWidgets> {
     let overlay = card.first_child().and_downcast::<gtk::Overlay>()?;
     let frame = overlay.child().and_downcast::<gtk::Frame>()?;
-    let picture = frame.child().and_downcast::<gtk::Picture>()?;
-
-    let mut placeholder = None;
-    let mut badge = None;
-    let mut play_icon = None;
-    let mut folder_icon = None;
-    let mut select_check = None;
-    for w in big_gtk_kit::widget_tree::children(&overlay) {
-        match w.widget_name().as_str() {
-            "placeholder-icon" => placeholder = w.downcast::<gtk::Image>().ok(),
-            "badge" => badge = w.downcast::<gtk::Label>().ok(),
-            "play-icon" => play_icon = w.downcast::<gtk::Image>().ok(),
-            "folder-icon" => folder_icon = w.downcast::<gtk::Image>().ok(),
-            "select-check" => select_check = w.downcast::<gtk::Image>().ok(),
-            _ => {}
-        }
-    }
-    let name = overlay.next_sibling().and_downcast::<gtk::Label>()?;
-
+    let placeholder = frame.next_sibling()?;
+    let badge = placeholder.next_sibling()?;
+    let play_icon = badge.next_sibling()?;
+    let folder_icon = play_icon.next_sibling()?;
+    let select_check = folder_icon.next_sibling()?;
+    let name = overlay.next_sibling()?;
     Some(CardWidgets {
         card,
-        picture,
-        frame,
-        placeholder: placeholder?,
-        badge: badge?,
-        play_icon: play_icon?,
-        folder_icon: folder_icon?,
-        select_check: select_check?,
-        name,
+        picture: frame.child().and_downcast()?,
+        placeholder: placeholder.downcast().ok()?,
+        badge: badge.downcast().ok()?,
+        play_icon: play_icon.downcast().ok()?,
+        folder_icon: folder_icon.downcast().ok()?,
+        select_check: select_check.downcast().ok()?,
+        name: name.downcast().ok()?,
     })
 }
 
-fn bind_card(state: &Rc<BrowserState>, grid_cell: &gtk::ListItem, generation: u64) {
+fn bind_card(state: &Rc<BrowserState>, grid_cell: &gtk::ListItem) {
     let Some(obj) = grid_cell.item().and_downcast::<glib::BoxedAnyObject>() else {
         return;
     };
@@ -208,15 +188,13 @@ fn bind_card(state: &Rc<BrowserState>, grid_cell: &gtk::ListItem, generation: u6
     match entry.kind {
         EntryKind::ParentFolder => bind_folder_card(&w, &entry, "go-up-symbolic"),
         EntryKind::Folder => bind_folder_card(&w, &entry, "folder-symbolic"),
-        EntryKind::Video => bind_video_card(state, &w, &entry, generation),
+        EntryKind::Video => bind_video_card(state, &w, &entry),
     }
 }
 
 fn bind_folder_card(w: &CardWidgets, entry: &PlaylistEntry, icon: &str) {
     w.picture.set_paintable(gdk::Paintable::NONE);
     w.picture.set_visible(false);
-    w.frame.set_visible(true);
-    w.frame.remove_css_class("accent");
     w.placeholder.set_visible(false);
     w.folder_icon.set_icon_name(Some(icon));
     w.folder_icon.set_visible(true);
@@ -224,22 +202,15 @@ fn bind_folder_card(w: &CardWidgets, entry: &PlaylistEntry, icon: &str) {
     w.badge.set_visible(false);
     w.select_check.set_visible(false);
     w.name.set_label(&entry.display_name);
-    w.name.remove_css_class("accent");
     RowMarks::default().apply_to_card(&w.card);
     w.card.set_widget_name(&folder_row_name(&entry.path));
     w.card
         .update_property(&[gtk::accessible::Property::Label(&entry.display_name)]);
 }
 
-fn bind_video_card(
-    state: &Rc<BrowserState>,
-    w: &CardWidgets,
-    entry: &PlaylistEntry,
-    generation: u64,
-) {
+fn bind_video_card(state: &Rc<BrowserState>, w: &CardWidgets, entry: &PlaylistEntry) {
     w.picture.set_paintable(gdk::Paintable::NONE);
     w.picture.set_visible(true);
-    w.frame.set_visible(true);
     w.placeholder.set_visible(true);
     w.folder_icon.set_visible(false);
     w.badge.set_visible(false);
@@ -252,10 +223,6 @@ fn bind_video_card(
     w.card.set_widget_name(&token);
     w.card
         .update_property(&[gtk::accessible::Property::Label(&entry.display_name)]);
-
-    if state.scan_generation.get() != generation {
-        return;
-    }
 
     // Thumbnail + duration badge are filled off-thread (no main-loop file I/O
     // at bind time, even for the first paint of a cold cache).
@@ -273,9 +240,6 @@ fn bind_video_card(
 fn paint_marks(state: &BrowserState, w: &CardWidgets, entry: &PlaylistEntry) {
     let marks = RowMarks::of(state, entry);
     w.play_icon.set_visible(marks.current);
-    set_accent(&w.play_icon, marks.current);
-    set_accent(&w.frame, marks.current);
-    set_accent(&w.name, marks.current);
     w.select_check.set_icon_name(Some(marks.checkbox_icon()));
     w.select_check.set_visible(marks.selecting);
     marks.apply_to_card(&w.card);
@@ -298,12 +262,11 @@ fn spawn_thumbnail_load(
     placeholder_weak: glib::WeakRef<gtk::Image>,
     badge_weak: glib::WeakRef<gtk::Label>,
 ) {
-    let token_quark: glib::GString = token.into();
     let path_meta = path.clone();
     glib::spawn_future_local(async move {
         let texture = thumbnail::load_texture(path).await;
 
-        if card_weak.upgrade().map(|c| c.widget_name()) != Some(token_quark.clone()) {
+        if !is_bound(&card_weak, &token) {
             return;
         }
         if let (Some(texture), Some(picture)) = (texture, pic_weak.upgrade()) {
@@ -317,7 +280,7 @@ fn spawn_thumbnail_load(
             .await
             .ok()
             .flatten();
-        if card_weak.upgrade().map(|c| c.widget_name()) != Some(token_quark) {
+        if !is_bound(&card_weak, &token) {
             return;
         }
         if let Some(dur) = meta.and_then(|m| m.duration_secs).filter(|d| *d > 0.0)
