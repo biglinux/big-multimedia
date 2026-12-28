@@ -1,21 +1,12 @@
-//! App-local Relm4 IPTV browser.
+//! The IPTV browser: a provider dropdown (over the saved `IptvProviderStore`),
+//! a dialog to manage the providers, a search, a reload button and the grouped
+//! channel list with logos and favorites. Playing a channel emits
+//! `VideoIptvBrowserOutput::PlayChannel`; the shell gives its URL to mpv, and
+//! the browser keeps no playback state.
 //!
-//! Push-model component: a
-//! provider dropdown (backed by the persistent `IptvProviderStore`), a
-//! "Manage…" CRUD dialog, a live search filter, a refresh button, and a grouped
-//! channel list with cached logos and per-channel favorites. Playing a channel
-//! emits `VideoIptvBrowserOutput::PlayChannel`; the shell routes the URL to
-//! mpv. The browser owns no playback state.
-//!
-//! Async discipline (mirrors `big_audio_player`'s async→self pattern): every
-//! network / disk fetch runs on a worker thread and posts its result back to
-//! this component's own `VideoIptvBrowserInput`; the GTK main loop never
-//! blocks. A monotonically increasing `load_generation` guards against stale
-//! results from a superseded provider selection landing in the list.
-//!
-//! Video-local: IPTV is genuinely player-specific, so the composition lives in
-//! the app, reusing shared rows (`big-relm4-components`) and the runtime IPTV
-//! data model (`big-media-runtime::media::iptv`) rather than rewriting them.
+//! Every network or disk read runs on a worker thread and posts its result back
+//! as a `VideoIptvBrowserInput`. `load_generation` grows with each load, so the
+//! result for a provider the person has left is dropped.
 
 mod cache;
 pub mod channel_list;
@@ -71,12 +62,12 @@ pub enum VideoIptvBrowserInput {
     PlayChannel { url: String, title: String },
     /// A favorite star toggled → re-sync the list's favorites view.
     FavoriteToggled,
-    /// Cached channels resolved off-thread for load generation `gen`.
+    /// Cached channels resolved off-thread for load `generation`.
     CachedResolved {
         generation: u64,
         channels: Vec<IptvChannel>,
     },
-    /// Network channels resolved off-thread for load generation `gen`.
+    /// Network channels resolved off-thread for load `generation`.
     NetworkResolved {
         generation: u64,
         channels: Result<FetchedChannels, FetchError>,
@@ -197,11 +188,8 @@ impl Component for VideoIptvBrowser {
                 .hexpand(true),
         );
         ellipsize_choice(&provider_dropdown);
-        // A raw GtkDropDown derives its AT-SPI name from the selected item, so
-        // with an empty provider list the `Label` property is overridden to ''
-        // (screen-reader-invisible). Bind the visible "Provider" heading via the
-        // labeled-by relation so the control keeps a stable accessible name
-        // regardless of selection.
+        // GtkDropDown names itself after the selected item, which leaves an
+        // empty list without a name: the heading beside it names it always.
         provider_dropdown.update_property(&[gtk::accessible::Property::Label(&i18n("Provider"))]);
         big_gtk_kit::accessible::relate(
             &provider_dropdown,
@@ -235,7 +223,7 @@ impl Component for VideoIptvBrowser {
             .xalign(0.0)
             .margin_start(12)
             .margin_end(12)
-            .css_classes(["dim-label", "caption"])
+            .css_classes(["dimmed", "caption"])
             .build();
         root.append(&status);
 
@@ -349,7 +337,7 @@ impl Component for VideoIptvBrowser {
             VideoIptvBrowserInput::PlayChannel { url, title } => {
                 self.play_channel(url, title, root, &sender);
             }
-            VideoIptvBrowserInput::FavoriteToggled => self.list_view.reload_favorites(),
+            VideoIptvBrowserInput::FavoriteToggled => self.list_view.resplice(),
             VideoIptvBrowserInput::CachedResolved {
                 generation,
                 channels,
