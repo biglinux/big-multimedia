@@ -2812,6 +2812,14 @@ mod tests {
         wait(&window, "copy", |_| told_of("Copied to STICK"));
         assert_eq!(names(stick.path()), ["Natal.mp4"]);
         assert!(!button("Copy to STICK").expect("the button").is_sensitive());
+        window.emit(Input::Save(SaveAct::Drives(Vec::new())));
+        wait(&window, "ejected", |_| button("Copy to STICK").is_none());
+        assert!(told_of("Copied to STICK"));
+        assert!(!told_of("Copied to STICK. Eject"));
+        window.emit(Input::Save(SaveAct::Drives(drives.to_vec())));
+        wait(&window, "another", |_| {
+            button("Copy to STICK").is_some_and(|copy| copy.is_sensitive())
+        });
 
         window.emit(Input::Save(SaveAct::Closed));
         wait(&window, "rest", |_| told().saving == Saving::No);

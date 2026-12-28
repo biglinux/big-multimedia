@@ -110,6 +110,9 @@ impl Window {
             SaveAct::Typed => self.show_saving(),
             SaveAct::Save => self.save_video(sender),
             SaveAct::Drives(drives) => {
+                if let Some(copying) = &mut self.saving.copying {
+                    copying.drives_are(&drives);
+                }
                 if let Some(dialog) = &mut self.saving.dialog {
                     let to_drive = &mut dialog.made.to_drive;
                     to_drive.offer(drives, self.saving.copying.as_ref());

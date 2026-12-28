@@ -55,6 +55,8 @@ enum State {
         _awake: Option<KeepAwake>,
     },
     Done,
+    /// The copy is on a drive that was taken out since.
+    TakenOut,
     Failed(Error),
 }
 
@@ -88,6 +90,14 @@ impl Copying {
         self.state = result.map_or_else(State::Failed, |()| State::Done);
     }
 
+    /// What is mounted now. A drive that comes later is another one, even with
+    /// the name and the folder of the one that took the copy.
+    pub fn drives_are(&mut self, drives: &[Drive]) {
+        if matches!(self.state, State::Done) && !drives.contains(&self.drive) {
+            self.state = State::TakenOut;
+        }
+    }
+
     /// Why there is no copy, unless the person stopped it.
     pub fn failure(&self) -> Option<&Error> {
         match &self.state {
@@ -101,7 +111,7 @@ impl Copying {
     }
 
     pub fn is_done(&self) -> bool {
-        matches!(self.state, State::Done)
+        matches!(self.state, State::Done | State::TakenOut)
     }
 
     /// That it is done, in words.
@@ -252,7 +262,8 @@ impl ToDrive {
             self.widget.set_visible_child(&self.over);
         }
         for (drive, button) in &self.buttons {
-            let has_it = copying.is_some_and(|it| it.is_done() && it.drive == *drive);
+            let has_it =
+                copying.is_some_and(|it| matches!(it.state, State::Done) && it.drive == *drive);
             button.set_sensitive(!is_running && !has_it);
         }
         let Some(copying) = copying else {
@@ -280,13 +291,16 @@ impl ToDrive {
             }
             return;
         }
-        let (text, mark) = match copying.failure() {
-            Some(error) => (error.to_string(), Mark::Bad),
-            None if copying.is_done() => {
+        let (text, mark) = match &copying.state {
+            State::Done => {
                 let text = i18n("Copied to {drive}. Eject it before you pull it out.");
                 (copying.about(&text), Mark::Good)
             }
-            None => (String::new(), Mark::Good),
+            State::TakenOut => (copying.done(), Mark::Good),
+            State::Running { .. } | State::Failed(_) => {
+                let failure = copying.failure().map(Error::to_string);
+                (failure.unwrap_or_default(), Mark::Bad)
+            }
         };
         if was_running {
             self.announce(&text);
