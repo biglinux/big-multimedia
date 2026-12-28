@@ -23,24 +23,12 @@ fn is_queue_delete_key(keyval: gdk::Key) -> bool {
     keyval == gdk::Key::Delete || keyval == gdk::Key::BackSpace
 }
 
-pub(super) fn valid_reorder_source_index(raw_index: i64) -> Option<usize> {
-    if raw_index < 0 {
-        None
-    } else {
-        Some(raw_index as usize)
-    }
-}
-
 fn remove_from_queue_label(count: usize) -> String {
     if count > 1 {
         format!("{} ({count})", i18n("Remove from Queue"))
     } else {
         i18n("Remove from Queue")
     }
-}
-
-fn should_show_single_track_actions(count: usize) -> bool {
-    count == 1
 }
 
 fn downloadable_episode_items(selected: &[(usize, Track)]) -> Vec<(String, String)> {
@@ -122,7 +110,7 @@ pub(super) fn show_track_context_menu(
         });
     }
 
-    if should_show_single_track_actions(count) && first_track.in_library() {
+    if count == 1 && first_track.in_library() {
         let view = widget.downgrade();
         let out = sender.clone();
         let stars = rating_stars(first_track.rating);
@@ -144,7 +132,7 @@ pub(super) fn show_track_context_menu(
         });
     }
 
-    if should_show_single_track_actions(count) {
+    if count == 1 {
         menu.append_separator();
         {
             let out = sender.clone();

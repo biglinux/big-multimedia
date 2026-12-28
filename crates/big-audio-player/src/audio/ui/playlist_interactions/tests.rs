@@ -3,7 +3,7 @@
 use super::{
     delete_storage_body, delete_storage_heading, download_episode_label,
     downloadable_episode_items, is_queue_delete_key, press_star, rating_stars,
-    remove_from_queue_label, should_show_single_track_actions, valid_reorder_source_index,
+    remove_from_queue_label,
 };
 use crate::db::models::Track;
 use gtk::gdk;
@@ -76,18 +76,9 @@ fn delete_keys_are_delete_and_backspace() {
 }
 
 #[test]
-fn reorder_source_index_rejects_negative_payloads() {
-    assert_eq!(valid_reorder_source_index(-1), None);
-    assert_eq!(valid_reorder_source_index(0), Some(0));
-    assert_eq!(valid_reorder_source_index(7), Some(7));
-}
-
-#[test]
 fn queue_context_menu_labels_follow_selection_count() {
     assert_eq!(remove_from_queue_label(1), "Remove from Queue");
     assert_eq!(remove_from_queue_label(3), "Remove from Queue (3)");
-    assert!(should_show_single_track_actions(1));
-    assert!(!should_show_single_track_actions(2));
 }
 
 #[test]

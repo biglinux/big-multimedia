@@ -15,10 +15,6 @@ use crate::i18n::{i18n, ni18n};
 use super::playlist_panel::{FoundMusic, PlaylistPanel, PlaylistPanelOutput};
 use big_player_ui::radio_panel::RADIO_ICON;
 
-fn should_emit_open_audio_paths(file_paths: &[String]) -> bool {
-    !file_paths.is_empty()
-}
-
 /// Queue toolbar: a left-aligned header label (playlist name when empty,
 /// "N tracks · duration" when full) plus save-as / remove-duplicates / clear.
 /// Each button emits an intent. Saved-playlist load, smart playlists, and import/export belong to the library
@@ -265,7 +261,7 @@ fn build_open_files_button(sender: &ComponentSender<PlaylistPanel>) -> gtk::Butt
                         .into_iter()
                         .map(|path| big_media_engines::url::path_text(&path).into_owned())
                         .collect();
-                    if should_emit_open_audio_paths(&paths) {
+                    if !paths.is_empty() {
                         let _ = out.output(PlaylistPanelOutput::OpenFiles(paths));
                     }
                 },
@@ -439,13 +435,5 @@ mod tests {
             actions.iter().any(|actual| actual == "win.show-cast"),
             "missing TV menu action; actions={actions:?}"
         );
-    }
-
-    #[test]
-    fn empty_picker_emits_nothing() {
-        assert!(!should_emit_open_audio_paths(&[]));
-        assert!(should_emit_open_audio_paths(&[
-            "/music/song.flac".to_string()
-        ]));
     }
 }

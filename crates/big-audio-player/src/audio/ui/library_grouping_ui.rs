@@ -18,32 +18,11 @@ use crate::i18n::i18n;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum AgeFilterButtonChild {
-    Icon,
-    Label,
-}
-
 fn grouping_preset_index(grouping: &LibraryGrouping) -> u32 {
     LibraryGrouping::presets()
         .iter()
         .position(|(_, preset)| preset == grouping)
         .unwrap_or(0) as u32
-}
-
-fn age_filter_button_child(position: u32) -> AgeFilterButtonChild {
-    if position == 0 {
-        AgeFilterButtonChild::Icon
-    } else {
-        AgeFilterButtonChild::Label
-    }
-}
-
-fn age_filter_button_child_name(child: AgeFilterButtonChild) -> &'static str {
-    match child {
-        AgeFilterButtonChild::Icon => "icon",
-        AgeFilterButtonChild::Label => "label",
-    }
 }
 
 /// The grouping dropdown plus its selection-notify signal id, so the panel can
@@ -165,27 +144,19 @@ fn build_age_dropdown(sender: &ComponentSender<LibraryPanel>) -> gtk::DropDown {
         let Some(stack) = signal_factory::child_as::<gtk::Stack>(list_item) else {
             return;
         };
-        match age_filter_button_child(list_item.position()) {
-            AgeFilterButtonChild::Icon => {
-                stack.set_visible_child_name(age_filter_button_child_name(
-                    AgeFilterButtonChild::Icon,
-                ));
-            }
-            AgeFilterButtonChild::Label => {
-                let Some(string_object) =
-                    signal_factory::bound_model_as::<gtk::StringObject>(list_item)
-                else {
-                    return;
-                };
-                let Some(label) = stack.child_by_name("label").and_downcast::<gtk::Label>() else {
-                    return;
-                };
-                label.set_label(&string_object.string());
-                stack.set_visible_child_name(age_filter_button_child_name(
-                    AgeFilterButtonChild::Label,
-                ));
-            }
+        if list_item.position() == 0 {
+            stack.set_visible_child_name("icon");
+            return;
         }
+        let Some(string_object) = signal_factory::bound_model_as::<gtk::StringObject>(list_item)
+        else {
+            return;
+        };
+        let Some(label) = stack.child_by_name("label").and_downcast::<gtk::Label>() else {
+            return;
+        };
+        label.set_label(&string_object.string());
+        stack.set_visible_child_name("label");
     });
     dropdown.set_factory(Some(&selected_factory));
 
@@ -294,21 +265,6 @@ mod tests {
         assert_eq!(
             grouping_preset_index(&LibraryGrouping::deserialize("format/year/genre")),
             0
-        );
-    }
-
-    #[test]
-    fn all_time_filter_is_icon_only() {
-        assert_eq!(age_filter_button_child(0), AgeFilterButtonChild::Icon);
-        assert_eq!(age_filter_button_child(1), AgeFilterButtonChild::Label);
-        assert_eq!(age_filter_button_child(5), AgeFilterButtonChild::Label);
-        assert_eq!(
-            age_filter_button_child_name(AgeFilterButtonChild::Icon),
-            "icon"
-        );
-        assert_eq!(
-            age_filter_button_child_name(AgeFilterButtonChild::Label),
-            "label"
         );
     }
 }

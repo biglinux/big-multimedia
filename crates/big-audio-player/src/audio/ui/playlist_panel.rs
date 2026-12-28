@@ -32,28 +32,12 @@ use big_media_components::time::duration_hm;
 /// Style class of the queue's list, by which its shortcuts tell it focused too.
 pub(super) const QUEUE_LIST_CLASS: &str = "playlist-view";
 
+/// Wrap queue tracks as the `BoxedAnyObject`s the store holds.
 fn playlist_track_objects(tracks: &[Track]) -> Vec<glib::Object> {
     tracks
         .iter()
         .map(|track| glib::BoxedAnyObject::new(track.clone()).upcast())
         .collect()
-}
-
-fn is_current_indicator_track(
-    current_track_identity: Option<&glib::Object>,
-    track_identity: &glib::Object,
-) -> bool {
-    is_current_indicator_identity_match(
-        current_track_identity.is_some(),
-        current_track_identity == Some(track_identity),
-    )
-}
-
-fn is_current_indicator_identity_match(
-    has_current_track_identity: bool,
-    is_same_track_identity: bool,
-) -> bool {
-    has_current_track_identity && is_same_track_identity
 }
 
 /// The row to bring on screen before the playing one when the list scrolls
@@ -99,10 +83,6 @@ fn moved_order(selected: &[bool], down: bool) -> Option<Vec<usize>> {
         rows.reverse();
     }
     moved.then(|| rows.into_iter().map(|(row, _)| row).collect())
-}
-
-fn should_refresh_empty_placeholder(track_count: u32) -> bool {
-    track_count == 0
 }
 
 /// How many rows the store and a new snapshot share at the start and at the
@@ -381,11 +361,6 @@ pub struct PlaylistPanel {
 }
 
 impl PlaylistPanel {
-    /// Wrap queue tracks as the `BoxedAnyObject`s the store holds.
-    fn to_objects(tracks: &[Track]) -> Vec<glib::Object> {
-        playlist_track_objects(tracks)
-    }
-
     /// Scroll the current row into view, unless it is. The selection is the
     /// person's: Delete acts on it, so it never moves to what plays.
     fn scroll_to(&self, idx: usize) {
@@ -476,7 +451,7 @@ impl PlaylistPanel {
             .minimum()
             .min((tracks.len() as u32).saturating_sub(1));
 
-        let objects = Self::to_objects(&tracks[start..tracks.len() - end]);
+        let objects = playlist_track_objects(&tracks[start..tracks.len() - end]);
         let removed = rows - start - end;
         if removed > 0 || !objects.is_empty() {
             self.store.splice(start as u32, removed as u32, &objects);
@@ -594,7 +569,7 @@ fn queue_behavior(
     let (store_weak, out) = (store.downgrade(), sender.clone());
     Behavior {
         playback: Box::new(move |item| {
-            if is_current_indicator_track(current.borrow().as_ref(), item) {
+            if current.borrow().as_ref() == Some(item) {
                 playback.get()
             } else {
                 PlaybackStatus::Stopped
@@ -615,7 +590,7 @@ fn queue_behavior(
             };
             let count = store.n_items() as usize;
             if let Ok(from) = value.get::<i64>() {
-                let Some(from) = playlist_interactions::valid_reorder_source_index(from) else {
+                let Ok(from) = usize::try_from(from) else {
                     return false;
                 };
                 let to = target.map_or(count.saturating_sub(1), |at| at as usize);
@@ -847,13 +822,13 @@ impl Component for PlaylistPanel {
             PlaylistPanelInput::SetLibraryHasItems(has_items) => {
                 self.library_has_items = has_items;
                 // Refresh only matters while the placeholder is visible.
-                if should_refresh_empty_placeholder(self.store.n_items()) {
+                if self.store.n_items() == 0 {
                     self.refresh_empty_state(&sender);
                 }
             }
             PlaylistPanelInput::SetFoundMusic(found) => {
                 self.found_music = found;
-                if should_refresh_empty_placeholder(self.store.n_items()) {
+                if self.store.n_items() == 0 {
                     self.refresh_empty_state(&sender);
                 }
             }
@@ -917,12 +892,9 @@ fn on_list_event(
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        is_current_indicator_identity_match, look_ahead, moved_order, playlist_header_label,
-        shared_ends, should_refresh_empty_placeholder,
-    };
     #[cfg(not(miri))]
-    use super::{is_current_indicator_track, playlist_track_objects};
+    use super::playlist_track_objects;
+    use super::{look_ahead, moved_order, playlist_header_label, shared_ends};
     #[cfg(not(miri))]
     use crate::db::models::Track;
     #[cfg(not(miri))]
@@ -962,33 +934,6 @@ mod tests {
     }
 
     #[test]
-    fn indicator_needs_current_identity() {
-        assert!(is_current_indicator_identity_match(true, true));
-        assert!(!is_current_indicator_identity_match(true, false));
-        assert!(!is_current_indicator_identity_match(false, true));
-        assert!(!is_current_indicator_identity_match(false, false));
-    }
-
-    #[cfg(not(miri))]
-    #[test]
-    fn current_indicator_matches_exact_track_identity() {
-        let current_track_identity: glib::Object =
-            glib::BoxedAnyObject::new(track("/music/current.flac", "Current", 60.0)).upcast();
-        let other_track_identity: glib::Object =
-            glib::BoxedAnyObject::new(track("/music/other.flac", "Other", 60.0)).upcast();
-
-        assert!(is_current_indicator_track(
-            Some(&current_track_identity),
-            &current_track_identity
-        ));
-        assert!(!is_current_indicator_track(
-            Some(&current_track_identity),
-            &other_track_identity
-        ));
-        assert!(!is_current_indicator_track(None, &current_track_identity));
-    }
-
-    #[test]
     fn scroll_target_looks_three_rows_ahead() {
         assert_eq!(look_ahead(10, 2), 5);
         assert_eq!(look_ahead(4, 2), 3);
@@ -1022,12 +967,6 @@ mod tests {
             assert_eq!(moved(rows, false).as_deref(), up, "{rows} up");
             assert_eq!(moved(rows, true).as_deref(), down, "{rows} down");
         }
-    }
-
-    #[test]
-    fn empty_placeholder_refreshes_only_for_empty_queue() {
-        assert!(should_refresh_empty_placeholder(0));
-        assert!(!should_refresh_empty_placeholder(1));
     }
 
     #[test]
