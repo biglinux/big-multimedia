@@ -357,7 +357,7 @@ mod tests {
     }
 
     #[test]
-    fn from_csv_round_trips_to_zone_csv() {
+    fn zone_csv_round_trips() {
         let spec = spec();
         let layout = ZoneLayout::from_csv_zones(&spec, |bar, placement| match (bar, placement) {
             ("bar", ZonePlacement::Start) => "volume".to_string(),
@@ -371,7 +371,7 @@ mod tests {
     }
 
     #[test]
-    fn normalized_dedups_a_control_to_first_zone() {
+    fn repeated_control_stays_in_first_zone() {
         let spec = spec();
         let mut layout = ZoneLayout::default();
         // "play" appears in two zones; only the first in render order survives.

@@ -9,10 +9,8 @@ pub mod scale_trough;
 pub mod shortcut_capture;
 pub mod shortcut_dialog;
 pub mod spin_button;
-/// Display-free zone-layout model, re-exported from `big-media-app-core` so the
-/// spec layer owns it GTK-free while every `big_media_widgets::input::zone_layout::*`
-/// consumer path keeps working. The GTK editor ([`zone_layout_editor`]) and the
-/// runtime applier ([`crate::layout::zone_applier`]) build on it.
+/// The layout that the editor ([`zone_layout_editor`]) changes and the applier
+/// ([`crate::layout::zone_applier`]) puts on screen.
 #[doc(inline)]
-pub use big_media_app_core::zone_layout;
+pub use big_media_app::zone_layout;
 pub mod zone_layout_editor;

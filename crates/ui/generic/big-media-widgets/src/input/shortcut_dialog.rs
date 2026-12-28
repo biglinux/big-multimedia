@@ -4,10 +4,10 @@
 //! Keyboard shortcut editor dialog shell.
 
 use adw::prelude::*;
+use big_media_app::keybindings::canonical_accel;
 use big_media_app::keybindings::{
     lookup_shortcut, parse_custom, serialize_custom, set_custom_override,
 };
-use big_media_app_core::keybindings::canonical_accel;
 use relm4::gtk;
 use relm4::gtk::{gdk, glib};
 use std::{cell::RefCell, collections::HashMap, rc::Rc};

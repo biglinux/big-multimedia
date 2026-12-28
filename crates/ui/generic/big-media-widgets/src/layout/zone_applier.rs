@@ -5,7 +5,7 @@
 //! controls into their zone containers and apply per-control visibility.
 //!
 //! It pairs with the GTK-free
-//! [`ZoneLayout`](big_media_app_core::zone_layout::ZoneLayout) value and the visual
+//! [`ZoneLayout`](big_media_app::zone_layout::ZoneLayout) value and the visual
 //! [`BigZoneLayoutEditor`](crate::input::zone_layout_editor::BigZoneLayoutEditor):
 //! the editor produces a layout, this applier renders it onto live widgets.
 //!
@@ -23,7 +23,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use gtk::prelude::*;
 
-use big_media_app_core::zone_layout::ZoneLayout;
+use big_media_app::zone_layout::ZoneLayout;
 
 /// Apply `layout` onto live control widgets.
 ///
@@ -145,7 +145,7 @@ fn reparent_after(widget: &gtk::Widget, target: &gtk::Box, previous: Option<&gtk
 #[cfg(test)]
 mod tests {
     use super::*;
-    use big_media_app_core::zone_layout::{ZonePlacement, slot_key};
+    use big_media_app::zone_layout::{ZonePlacement, slot_key};
 
     fn slots() -> [String; 3] {
         [
