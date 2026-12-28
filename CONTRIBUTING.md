@@ -10,7 +10,6 @@ cargo build --workspace --locked
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo clippy -p big-audio-player --all-targets --locked -- -D warnings
 cargo test --workspace --locked --all-features
-scripts/check-media-surface-imports.sh
 python3 <big-gtk-kit checkout>/scripts/kit_revision.py --check
 ast-grep scan
 ```
