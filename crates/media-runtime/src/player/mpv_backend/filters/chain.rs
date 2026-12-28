@@ -34,7 +34,7 @@ pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES_F64;
+    use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES;
     use big_audio_effects::noise_reduction::NoiseModel;
 
     fn effects(normalize: bool, nr_strength: f64, eq_points: [f64; 10]) -> AudioEffects {
@@ -136,7 +136,7 @@ mod tests {
         let zigzag = std::array::from_fn(|band| if band % 2 == 0 { 12.0 } else { -12.0 });
         for (points, highest) in [(treble, 6.0), (zigzag, 12.0)] {
             let chain = build_audio_filter_chain(&effects(false, 0.0, points)).join(",");
-            for (point, frequency) in points.into_iter().zip(EQ_BAND_FREQUENCIES_F64) {
+            for (point, frequency) in points.into_iter().zip(EQ_BAND_FREQUENCIES) {
                 let level = level_through(&chain, frequency);
                 assert!(level < 0.05, "{level} dB louder at {frequency} Hz");
                 let off = level - (point - highest);

@@ -20,7 +20,7 @@ pub const LADSPA_FILTER_NAME: &str = "ladspa";
 const LEAD_IN_SAMPLES: u32 = 24_000;
 
 /// Either plugin's output delay, in samples at 48 kHz, while its voice gate runs.
-pub const VOICE_GATE_DELAY_SAMPLES: u32 = 3168;
+const VOICE_GATE_DELAY_SAMPLES: u32 = 3168;
 
 /// What a denoiser does while its voice detector, FireRedVAD, hears no voice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -91,7 +91,7 @@ impl NoiseModel {
 
     /// The plugin's shared object and the label it advertises.
     #[must_use]
-    pub fn plugin_and_label(self) -> (&'static str, &'static str) {
+    fn plugin_and_label(self) -> (&'static str, &'static str) {
         match self {
             Self::DeepFilterNet3 => (
                 "/usr/lib/ladspa/libdfn3_ladspa.so",
@@ -115,7 +115,7 @@ impl NoiseModel {
 
     /// Output delay of the plugin in samples at 48 kHz, measured.
     #[must_use]
-    pub fn delay_samples(self) -> u32 {
+    fn delay_samples(self) -> u32 {
         match self {
             Self::DeepFilterNet3 => 1919,
             Self::DpdfNet2 => 2880,
@@ -126,7 +126,7 @@ impl NoiseModel {
     /// filter uses: DPDFNet-2 at 48 dB has noise at -74 dBFS and music 35 dB
     /// down.
     #[must_use]
-    pub fn max_attenuation_db(self) -> f64 {
+    fn max_attenuation_db(self) -> f64 {
         match self {
             Self::DeepFilterNet3 => 30.0,
             Self::DpdfNet2 => 48.0,
@@ -135,7 +135,7 @@ impl NoiseModel {
 
     /// Attenuation cap for a unit-scale strength, to 0.1 dB. The strength is
     /// the share of the noise's loudness removed, up to that of
-    /// [`Self::max_attenuation_db`], loudness halving every 10 dB, so each
+    /// `max_attenuation_db`, loudness halving every 10 dB, so each
     /// slider step is heard as the same change.
     #[must_use]
     pub fn attenuation_db(self, strength: f64) -> f64 {
@@ -159,7 +159,7 @@ impl NoiseModel {
 
     /// The voice gate's depth, detector and sensitivity controls (`cN` indexes).
     #[must_use]
-    pub fn voice_gate_controls(self) -> (u8, u8, u8) {
+    fn voice_gate_controls(self) -> (u8, u8, u8) {
         match self {
             Self::DeepFilterNet3 => (17, 18, 19),
             Self::DpdfNet2 => (1, 2, 3),
@@ -209,7 +209,7 @@ pub fn any_model_available() -> bool {
 /// - DeepFilterNet3 mutes its first second and gates what it takes for no
 ///   voice by default, both meant for a live microphone; `c6=0` and `c17=0`
 ///   turn them off unless `voice_only` asks for the gate. The gate holds
-///   either plugin's output to [`VOICE_GATE_DELAY_SAMPLES`].
+///   either plugin's output to `VOICE_GATE_DELAY_SAMPLES`.
 /// - With `mono`, all channels are mixed into one first: one plugin instance
 ///   instead of one per channel, and every speaker gets the same cleaned
 ///   voice. `rematrix_maxval=1` keeps the mix from summing louder than its
