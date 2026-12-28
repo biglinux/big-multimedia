@@ -500,7 +500,9 @@ impl VideoShell {
                 super::dialogs::video_still(&self.main_overlay, super::dialogs::TILE_STILL),
             ),
             (PanelPage::Framing, Some(mpv)) => {
-                media_adjust::build_framing_section(mpv, &self.video_transform)
+                let changed: Rc<dyn Fn()> =
+                    Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments));
+                media_adjust::build_framing_section(mpv, &self.video_transform, &changed)
             }
             (PanelPage::Effects, Some(mpv)) => {
                 crate::video::ui::filters::effects_page(mpv, &self.settings).upcast()
@@ -587,22 +589,24 @@ impl VideoShell {
     }
 
     /// Read the adjustments again for a new file, and redraw the open page
-    /// when it still shows what the last file had changed.
+    /// when what it shows belongs to one file.
     pub(super) fn refresh_panel_of_file(&self) {
-        let page = self.panel.page.get();
-        let changed = self.adjustments.iter().any(|adjustment| {
-            matches!(
-                adjustment,
-                Adjustment::SourceColors(_)
-                    | Adjustment::Rotation(_)
-                    | Adjustment::Flip { .. }
-                    | Adjustment::Crop { .. }
-            ) && page_of(adjustment) == Some(page)
-        });
-        super::send_to_shell(if changed && self.panel.is_open() {
-            VideoShellInput::PanelNavigate(page)
-        } else {
-            VideoShellInput::RefreshAdjustments
+        let page = match self.panel.page.get() {
+            page @ (PanelPage::Hdr | PanelPage::Framing) => Some(page),
+            PanelPage::Chapters => {
+                let mpv = self.mpv.borrow();
+                let chapters = mpv.as_ref().map_or(0, |mpv| mpv.get_chapter_count());
+                Some(if chapters > 0 {
+                    PanelPage::Chapters
+                } else {
+                    PanelPage::Home
+                })
+            }
+            _ => None,
+        };
+        super::send_to_shell(match page.filter(|_| self.panel.is_open()) {
+            Some(page) => VideoShellInput::PanelNavigate(page),
+            None => VideoShellInput::RefreshAdjustments,
         });
     }
 

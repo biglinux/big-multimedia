@@ -277,6 +277,53 @@ mod lifetime_tests {
         std::fs::remove_file(file).unwrap();
     }
 
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn turn_shown_is_of_the_open_video() {
+        let (_relm, player) = open_player("br.com.biglinux.VideoTurnTest");
+        let mpv = player.controller.model().mpv_handle().borrow().clone();
+        let mpv = mpv.expect("video engine");
+        let folder = tempfile::tempdir().unwrap();
+        let open = |name: &str| {
+            let file = folder.path().join(name);
+            let made = std::process::Command::new("ffmpeg")
+                .args(["-v", "error", "-f", "lavfi", "-i", "testsrc=s=160x90:d=60"])
+                .arg(&file)
+                .status();
+            assert!(made.unwrap().success());
+            super::open_paths(vec![file.to_str().unwrap().to_owned()]);
+            let is_open = || {
+                mpv.source_frame().is_some()
+                    && mpv
+                        .get_current_file()
+                        .is_some_and(|open| open.ends_with(name))
+            };
+            assert!(iterate_until(is_open), "{name} not opened");
+        };
+        let content = player.controller.widget().upcast_ref::<gtk::Widget>();
+        let shows = |text: &str| {
+            big_gtk_kit::widget_tree::descendants(content)
+                .filter_map(|widget| widget.downcast::<gtk::Label>().ok())
+                .any(|label| label.label() == text)
+        };
+
+        open("first.mkv");
+        content.activate_action("win.show-framing", None).unwrap();
+        assert!(iterate_until(|| shows("No rotation")));
+        let turn = big_gtk_kit::widget_tree::descendants(content)
+            .filter_map(|widget| widget.downcast::<gtk::Image>().ok())
+            .find(|image| image.icon_name().as_deref() == Some("object-rotate-right-symbolic"))
+            .and_then(|image| image.ancestor(gtk::Button::static_type()))
+            .and_downcast::<gtk::Button>();
+        turn.expect("the turn button").emit_clicked();
+        assert!(shows("90°"));
+        assert!(iterate_until(|| shows("● Rotated 90°")), "no chip");
+
+        open("second.mkv");
+        assert!(iterate_until(|| !shows("90°") && shows("No rotation")));
+        player.window.destroy();
+    }
+
     /// A host that still holds the window after its close hears no more sound.
     #[test]
     #[ignore = "requires an isolated GTK session and home"]

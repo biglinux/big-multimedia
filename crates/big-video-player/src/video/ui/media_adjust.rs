@@ -93,17 +93,9 @@ impl VideoTransformState {
         self.vflip.get()
     }
 
-    fn set_hflip(&self, value: bool) {
-        self.hflip.set(value);
-    }
-
-    fn set_vflip(&self, value: bool) {
-        self.vflip.set(value);
-    }
-
     pub(crate) fn set_flip(&self, mpv: &MpvBackend, horizontal: bool, vertical: bool) {
-        self.set_hflip(horizontal);
-        self.set_vflip(vertical);
+        self.hflip.set(horizontal);
+        self.vflip.set(vertical);
         mpv.set_video_flip(horizontal, vertical);
     }
 
@@ -254,6 +246,7 @@ fn build_transform_group(
     content: &gtk::Box,
     mpv: &Arc<MpvBackend>,
     transform_state: &VideoTransformState,
+    changed: &Rc<dyn Fn()>,
 ) {
     let group = BigPreferencesGroupSpec::new(i18n("Rotate and Mirror")).build();
 
@@ -292,6 +285,7 @@ fn build_transform_group(
         let mpv = Arc::clone(mpv);
         let rotation_label = rotation_label.downgrade();
         let transform_state = transform_state.clone();
+        let changed = Rc::clone(changed);
         Rc::new(move |degrees| {
             let normalized = normalize_rotation(degrees);
             if let Some(label) = rotation_label.upgrade() {
@@ -299,6 +293,7 @@ fn build_transform_group(
             }
             mpv.set_video_rotate(normalized);
             transform_state.apply_crop(&mpv);
+            changed();
         })
     };
     rotate_left.connect_clicked({
@@ -340,17 +335,19 @@ fn build_transform_group(
     horizontal_flip_button.connect_toggled({
         let mpv = Arc::clone(mpv);
         let transform_state = transform_state.clone();
+        let changed = Rc::clone(changed);
         move |button| {
-            transform_state.set_hflip(button.is_active());
-            mpv.set_video_flip(transform_state.hflip(), transform_state.vflip());
+            transform_state.set_flip(&mpv, button.is_active(), transform_state.vflip());
+            changed();
         }
     });
     vertical_flip_button.connect_toggled({
         let mpv = Arc::clone(mpv);
         let transform_state = transform_state.clone();
+        let changed = Rc::clone(changed);
         move |button| {
-            transform_state.set_vflip(button.is_active());
-            mpv.set_video_flip(transform_state.hflip(), transform_state.vflip());
+            transform_state.set_flip(&mpv, transform_state.hflip(), button.is_active());
+            changed();
         }
     });
 
@@ -361,6 +358,7 @@ fn build_crop_group(
     content: &gtk::Box,
     mpv: &Arc<MpvBackend>,
     transform_state: &VideoTransformState,
+    changed: &Rc<dyn Fn()>,
 ) {
     let group = BigPreferencesGroupSpec::new(i18n("Crop")).build();
     let (width, height, _) = mpv.source_frame().unwrap_or_default();
@@ -399,6 +397,7 @@ fn build_crop_group(
         let mpv = Arc::clone(mpv);
         let transform_state = transform_state.clone();
         let updating = updating.clone();
+        let changed = Rc::clone(changed);
         let left = left.downgrade();
         let right = right.downgrade();
         let top = top.downgrade();
@@ -423,6 +422,7 @@ fn build_crop_group(
             };
             transform_state.set_crop_margins(margins);
             transform_state.apply_crop(&mpv);
+            changed();
         })
     };
     for spin in [&left, &right, &top, &bottom] {
@@ -432,6 +432,7 @@ fn build_crop_group(
     reset.connect_clicked({
         let mpv = Arc::clone(mpv);
         let transform_state = transform_state.clone();
+        let changed = Rc::clone(changed);
         move |_| {
             updating.set(true);
             for spin in [&left, &right, &top, &bottom] {
@@ -440,6 +441,7 @@ fn build_crop_group(
             updating.set(false);
             transform_state.set_crop_margins(CropMargins::default());
             mpv.set_video_crop("");
+            changed();
         }
     });
 
@@ -494,10 +496,12 @@ fn fill_words(fill: f64) -> String {
 }
 
 /// The settings panel's "Zoom and Position" section: zoom, fill, rotate,
-/// mirror and crop.
+/// mirror and crop. `changed` hears of every turn, mirror and crop, whichever
+/// way its control is worked.
 pub(super) fn build_framing_section(
     mpv: &Arc<MpvBackend>,
     transform_state: &VideoTransformState,
+    changed: &Rc<dyn Fn()>,
 ) -> gtk::Widget {
     let content = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -528,8 +532,8 @@ pub(super) fn build_framing_section(
         fill_mpv.set_panscan(value);
     });
     content.append(&level_list([&zoom, &fill]));
-    build_transform_group(&content, mpv, transform_state);
-    build_crop_group(&content, mpv, transform_state);
+    build_transform_group(&content, mpv, transform_state, changed);
+    build_crop_group(&content, mpv, transform_state, changed);
 
     content.upcast()
 }
