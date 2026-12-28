@@ -37,7 +37,7 @@ pub use log::Log;
 pub use only_window::{OnlyWindow, enable_action, least_window};
 pub use options::{Choice, OptionCards, OptionRow, current_choice, option_list};
 pub use order::{Ordering, order_by_dragging, order_with_keys};
-pub use originals::originals_told;
+pub use originals::{originals_told, synchronize};
 pub use pause_card::{PauseAct, PauseCard};
 pub use pauses::{PAUSE_LENGTHS, PauseSearch, PauseStage, Pauses, Search, SearchNews};
 pub use refusals::{Refusals, not_added, tell};

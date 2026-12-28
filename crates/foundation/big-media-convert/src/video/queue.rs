@@ -288,46 +288,12 @@ fn convert(
     let outputs = publish(&written, &entry.clip.path, cancel)?;
     tell(Step::at(1.0));
     let is_complete = written.iter().all(|(one, _)| one.is_complete);
-    let missing = if !is_complete {
+    let missing = if is_complete || entry.film.is_some() {
+        entry.reason_to_stay(&losses, &sources[0])
+    } else {
         Some(i18n(
             "Part of the original may not have been read, so the original was kept.",
         ))
-    } else if !entry.clip.cuts.is_empty() {
-        Some(only_part())
-    } else if !losses.is_subset(&entry.accepted) {
-        let told = losses.difference(&entry.accepted);
-        let told: Vec<_> = told.map(|loss| loss.told(sources[0].subtitles())).collect();
-        Some(i18n("{losses} The original was kept.").replace("{losses}", &told.join(" ")))
-    } else if entry.film.is_some() {
-        Some(i18n(
-            "The new video is made of several, so their originals were kept.",
-        ))
-    } else if entry.clip.crop.is_some() && !entry.clip.is_borderless {
-        Some(i18n(
-            "The new video has only a part of the picture, so the original was kept.",
-        ))
-    } else if entry.clip.sound_delay != 0.0 {
-        Some(i18n(
-            "The sound of the new video was moved, which cuts one of its ends, so the original was kept.",
-        ))
-    } else if entry.output.may_leave_out() {
-        Some(i18n(
-            "The additional options may leave something out, so the original was kept.",
-        ))
-    } else if entry.music.is_some() {
-        Some(i18n(
-            "The new video has a song over the sound, so the original was kept.",
-        ))
-    } else if !entry.clip.covers.is_empty() {
-        Some(i18n(
-            "The new video hides a part of the picture, so the original was kept.",
-        ))
-    } else if !entry.clip.overlays.is_empty() {
-        Some(i18n(
-            "The new video has something over the picture, so the original was kept.",
-        ))
-    } else {
-        None
     };
     Ok(ConvertedVideo {
         sizes: sizes(&outputs)?,
@@ -476,7 +442,7 @@ fn sizes(outputs: &[PathBuf]) -> Result<Vec<u64>> {
     sizes.collect()
 }
 
-fn only_part() -> String {
+pub(super) fn only_part() -> String {
     i18n("The converted file holds only part of the original, so the original was kept.")
 }
 
@@ -629,9 +595,8 @@ fn files_of<'a>(
     first.parts.iter().enumerate().map(file).collect()
 }
 
-/// Give the files of `written`, made of `source`, their names, all or none. With each go the ends
-/// of the names of its subtitles. Also tells whether all would outlive a power
-/// cut.
+/// Give the files of `written`, made of `source`, their names, all or
+/// none. With each go the ends of the names of its subtitles.
 fn publish(
     written: &[(Written, Vec<OsString>)],
     source: &Path,

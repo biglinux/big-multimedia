@@ -17,9 +17,10 @@ use big_media_convert::names::{
 };
 use big_media_convert::{
     Brightness, Cancel, CardMaker, ConvertedVideo, Cut, CutUse, Cuts, Effects, Encoder, Error,
-    FfmpegOptions, Fitting, FrameRate, News, Noise, Pace, Picture, PictureCodec, PictureEncoding,
-    Preset, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, VideoCard,
-    VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos, video_cards,
+    FfmpegOptions, Fitting, FrameRate, Loss, News, Noise, Pace, Picture, PictureCodec,
+    PictureEncoding, Preset, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed,
+    Subtitles, VideoCard, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource,
+    convert_videos, video_cards,
 };
 use big_os_kit::subprocess::find_program;
 use rustix::process::Signal;
@@ -714,8 +715,8 @@ fn clock(seconds: u64) -> String {
 /// them of their `source`.
 fn say(made: &ConvertedVideo, source: &VideoSource) -> io::Result<()> {
     let mut out = io::stdout().lock();
-    for loss in &made.losses {
-        writeln!(out, "{}", loss.told(source.subtitles()))?;
+    for loss in Loss::all_told(&made.losses, source.subtitles()) {
+        writeln!(out, "{loss}")?;
     }
     for file in &made.outputs {
         let is_subtitle = file.extension() == Some(OsStr::new("srt"));

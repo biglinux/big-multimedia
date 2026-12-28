@@ -5,7 +5,7 @@ use std::iter::once;
 use adw::prelude::*;
 use big_converter_ui::{Details, Told};
 use big_media_components::player_chrome::percent_text;
-use big_media_convert::{EncodedBy, Error};
+use big_media_convert::{EncodedBy, Error, Loss};
 use big_media_data::i18n::i18n;
 use big_media_widgets::time::{duration_hm, time_left};
 
@@ -34,9 +34,7 @@ pub fn show(parent: &impl IsA<gtk::Widget>, entry: &QueueEntry) -> Details {
                 tell(i18n("Time taken"), told.join(", "));
             }
             let subtitles = state.source().map(|source| source.subtitles());
-            let losses: Vec<_> = (made.losses.iter())
-                .map(|loss| loss.told(subtitles.unwrap_or_default()))
-                .collect();
+            let losses = Loss::all_told(&made.losses, subtitles.unwrap_or_default());
             tell(i18n("What changed"), losses.join("\n"));
             if let Some(original) = &made.original {
                 tell(i18n("The original"), original.message.clone());

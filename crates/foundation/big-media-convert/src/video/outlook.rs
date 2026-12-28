@@ -3,12 +3,13 @@
 use std::borrow::Borrow;
 use std::collections::BTreeSet;
 
+use big_media_data::i18n::i18n;
 use big_media_engines::media_files::extension;
 
 use super::limit::Way;
 use super::parts::Shown;
 use super::picture::new_size;
-use super::queue::shown;
+use super::queue::{only_part, shown};
 use super::source::VideoSource;
 use super::streams::{SoundAs, Streams};
 use super::{
@@ -47,6 +48,54 @@ pub struct NewPicture {
 }
 
 impl VideoEntry {
+    /// Why removing originals leaves `source`, that of a new file with `losses`;
+    /// `None` when the file is all there is to keep of it.
+    #[must_use]
+    pub fn reason_to_stay(&self, losses: &BTreeSet<Loss>, source: &VideoSource) -> Option<String> {
+        let clip = &self.clip;
+        if self.film.is_some() {
+            return Some(i18n(
+                "The new video is made of several, so their originals were kept.",
+            ));
+        }
+        if self.output.subtitles == Subtitles::Alone || !clip.cuts.is_empty() {
+            return Some(only_part());
+        }
+        if !losses.is_subset(&self.accepted) {
+            let told = Loss::all_told(losses.difference(&self.accepted), source.subtitles());
+            let told = told.join(" ");
+            return Some(i18n("{losses} The original was kept.").replace("{losses}", &told));
+        }
+        if clip.crop.is_some() && !clip.is_borderless {
+            return Some(i18n(
+                "The new video has only a part of the picture, so the original was kept.",
+            ));
+        }
+        if clip.sound_delay != 0.0 {
+            return Some(i18n(
+                "The sound of the new video was moved, which cuts one of its ends, so the original was kept.",
+            ));
+        }
+        if self.output.may_leave_out() {
+            return Some(i18n(
+                "The additional options may leave something out, so the original was kept.",
+            ));
+        }
+        if self.music.is_some() {
+            return Some(i18n(
+                "The new video has a song over the sound, so the original was kept.",
+            ));
+        }
+        if !clip.covers.is_empty() {
+            return Some(i18n(
+                "The new video hides a part of the picture, so the original was kept.",
+            ));
+        }
+        (!clip.overlays.is_empty()).then(|| {
+            i18n("The new video has something over the picture, so the original was kept.")
+        })
+    }
+
     /// What becomes of `sources`, its clips in order.
     ///
     /// # Errors

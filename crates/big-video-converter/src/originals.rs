@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_media_convert::ConvertedVideo;
+use big_media_convert::{ConvertedVideo, Loss};
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::confirm::{confirm_destructive, confirm_suggested};
@@ -148,10 +148,8 @@ fn lacks(state: &EntryState, made: &ConvertedVideo) -> Option<String> {
         return Some(i18n("The new one hides a part of the picture"));
     }
     let subtitles = state.source().map(|source| source.subtitles());
-    let mut losses: Vec<_> = (made.losses.iter())
-        .filter(|loss| !is_accepted(**loss))
-        .map(|loss| loss.told(subtitles.unwrap_or_default()))
-        .collect();
+    let left_behind = made.losses.iter().filter(|loss| !is_accepted(**loss));
+    let mut losses = Loss::all_told(left_behind, subtitles.unwrap_or_default());
     losses.extend(state.smaller_picture());
     if !losses.is_empty() {
         return Some(losses.join("\n"));

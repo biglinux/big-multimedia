@@ -12,7 +12,7 @@ use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_converter_ui::settings_file::text;
 use big_converter_ui::{
     Batch, Details, Inspection, KeepAwake, Log, Ordering, Refusals, SettingsFile, enable_action,
-    least_window, notify_when_away, show_file_information, tell,
+    least_window, notify_when_away, show_file_information, synchronize, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_gtk_kit::notice::{Kind, build as build_notice};
@@ -1230,13 +1230,23 @@ impl Window {
             return;
         }
         let permanently = self.choices.skips_trash;
+        let made = |entry: QueueEntry| match &entry.state().outcome {
+            Some(Ok(made)) => made.outputs.clone(),
+            _ => Vec::new(),
+        };
+        let is_of_it = |entry: &QueueEntry| entry.state().paths().any(|one| *one == path);
+        let outputs: Vec<_> = (self.queue.iter().filter(is_of_it))
+            .flat_map(made)
+            .collect();
         // A drive may take long to answer.
         sender.spawn_oneshot_command(move || {
-            let deleted = if permanently {
-                std::fs::remove_file(&path).map_err(|error| error.to_string())
-            } else {
-                trash_file(&path).map_err(|error| error.to_string())
-            };
+            let deleted = synchronize(&outputs).and_then(|()| {
+                if permanently {
+                    std::fs::remove_file(&path).map_err(|error| error.to_string())
+                } else {
+                    trash_file(&path).map_err(|error| error.to_string())
+                }
+            });
             Heard::Deleted(path, deleted)
         });
     }

@@ -579,9 +579,25 @@ pub enum Loss {
 }
 
 impl Loss {
-    /// What it is in words, for a video with these `subtitles`.
+    /// `losses` in words, each sentence once, for a video with these
+    /// `subtitles`.
     #[must_use]
-    pub fn told(self, subtitles: &[SubtitleTrack]) -> String {
+    pub fn all_told<'a>(
+        losses: impl IntoIterator<Item = &'a Self>,
+        subtitles: &[SubtitleTrack],
+    ) -> Vec<String> {
+        let mut told = Vec::new();
+        for loss in losses {
+            let loss = loss.told(subtitles);
+            if !told.contains(&loss) {
+                told.push(loss);
+            }
+        }
+        told
+    }
+
+    /// What it is in words, for a video with these `subtitles`.
+    fn told(self, subtitles: &[SubtitleTrack]) -> String {
         let language = |stream: u32| {
             let track = subtitles.iter().find(|track| track.stream == stream);
             track.and_then(|track| language_name(&track.language))

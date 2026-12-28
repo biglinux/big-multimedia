@@ -101,19 +101,30 @@ pub(crate) fn publish(staged: &[(StagedFile, PathBuf)], cancel: &Cancel) -> Resu
     placed.keep(cancel)
 }
 
+/// Whether a person may take out the drive that `path` is on.
+fn is_removable(path: &Path) -> bool {
+    let folder = path.parent().unwrap_or(path);
+    let folder = folder.canonicalize().unwrap_or_else(|_| folder.to_owned());
+    ["/run/media", "/media", "/mnt"]
+        .iter()
+        .any(|mounts| folder.starts_with(mounts))
+}
+
 /// Give `file` the name `wanted`, or a numbered one. Its source is still there,
 /// so only a drive that may be taken out right after this is waited for.
 fn place(file: &StagedFile, wanted: &Path) -> io::Result<PathBuf> {
-    let may_be_taken_out = wanted.starts_with("/run/media");
+    let may_be_taken_out = is_removable(wanted);
     let mut path = wanted.to_owned();
     let mut number = 0_u32;
     loop {
         let placed = if may_be_taken_out {
-            file.publish(&path).map(|outcome| {
-                if let CommitOutcome::PublishedNotSynced(error) = outcome {
-                    log::warn!("the folder of an output was not synchronized: {error}");
+            match file.publish(&path) {
+                Ok(CommitOutcome::PublishedNotSynced(error)) => {
+                    std::fs::remove_file(&path)?;
+                    return Err(error);
                 }
-            })
+                outcome => outcome.map(|_| ()),
+            }
         } else {
             file.publish_unsynced(&path)
         };
@@ -221,6 +232,16 @@ mod tests {
             wanted(&song, Format::Mp3, "mp3", None),
             "/music/film .._ track 2.mp3"
         );
+    }
+
+    #[test]
+    fn a_linked_folder_is_known_by_its_drive() {
+        let folder = tempfile::tempdir().unwrap();
+        let link = folder.path().join("stick");
+        std::os::unix::fs::symlink("/mnt", &link).unwrap();
+        assert!(is_removable(&link.join("a.mp4")));
+        assert!(is_removable(Path::new("/run/media/ana/STICK/a.mp4")));
+        assert!(!is_removable(&folder.path().join("a.mp4")));
     }
 
     #[test]
