@@ -2,8 +2,9 @@
 
 use std::ffi::OsStr;
 
-use super::VideoSource;
+use super::{VideoSource, parts};
 use crate::error::Result;
+use crate::media::Cut;
 use crate::process::{Cancel, captured};
 use crate::render::ffmpeg;
 
@@ -14,19 +15,25 @@ const MOST_BYTES: (usize, usize) = (4, 1 << 16);
 
 impl VideoSource {
     /// A picture of the video as it is shown, as PNG, with no side over
-    /// `longest` pixels. Blocks while FFmpeg reads it.
+    /// `longest` pixels, from the parts in `kept`, or from anywhere where it
+    /// is empty. Blocks while FFmpeg reads it.
     ///
     /// # Errors
     ///
     /// FFmpeg cannot read the picture or is not installed, or `cancel` was
     /// asked for.
-    pub fn still(&self, longest: u16, cancel: &Cancel) -> Result<Vec<u8>> {
+    pub fn still(&self, longest: u16, kept: &[Cut], cancel: &Cancel) -> Result<Vec<u8>> {
         let mut command = ffmpeg()?;
         if !self.is_photo() {
-            let start = format!("{:.3}", self.seconds().unwrap_or(0.0) * PLACE);
-            // The key frame before is quick to find and to decode; FFmpeg would
-            // drop it for its time without a new one.
-            command.args(["-skip_frame", "nokey", "-noaccurate_seek", "-ss", &start]);
+            let place = if kept.is_empty() {
+                // The key frame before is quick to find and to decode; FFmpeg
+                // would drop it for its time without a new one.
+                command.args(["-skip_frame", "nokey", "-noaccurate_seek"]);
+                self.seconds().unwrap_or(0.0) * PLACE
+            } else {
+                parts::place(kept, PLACE)
+            };
+            command.args(["-ss", &format!("{place:.3}")]);
         } else if self.picture.codec == "mjpeg" {
             // JPEG decodes to a half, a quarter or an eighth in less time.
             let (width, height) = self.picture.stored;

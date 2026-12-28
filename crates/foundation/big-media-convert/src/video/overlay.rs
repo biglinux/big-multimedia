@@ -170,7 +170,7 @@ impl Overlay {
                 let (width, height) = photo.size();
                 let longest = width.max(height).min(LONGEST_PHOTO);
                 let longest = u16::try_from(longest).unwrap_or(u16::MAX);
-                std::fs::write(to, photo.still(longest, cancel)?)?;
+                std::fs::write(to, photo.still(longest, &[], cancel)?)?;
             }
         }
         Ok(())

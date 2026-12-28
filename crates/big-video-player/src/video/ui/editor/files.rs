@@ -136,7 +136,7 @@ fn read(file: &Asked, cancel: &Cancel) -> Result<FileRead, Error> {
     let order = made
         .as_ref()
         .map_or_else(|| changed(path), glib::DateTime::to_unix);
-    let picture = || still_of(&source, LONGEST, cancel);
+    let picture = || still_of(&source, LONGEST, &[], cancel);
     let picture = file.with_picture.then(picture).and_then(|picture| {
         picture
             .inspect_err(|problem| log::debug!("no picture of {}: {problem}", path.display()))

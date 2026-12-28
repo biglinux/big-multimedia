@@ -104,7 +104,7 @@ impl Still {
         let cancel = Cancel::default();
         let source = VideoSource::open(path, &cancel).map_err(|error| error.to_string())?;
         Ok(Self {
-            texture: still_of(&source, LONGEST, &cancel)?,
+            texture: still_of(&source, LONGEST, &[], &cancel)?,
             is_video: !source.is_photo(),
             seconds: source.seconds(),
         })

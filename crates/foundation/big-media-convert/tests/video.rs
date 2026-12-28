@@ -1284,10 +1284,34 @@ fn a_still_stands_as_the_video_does() {
     ] {
         let source = VideoSource::open(path, &Cancel::default()).unwrap();
         let still = folder.path().join("still.png");
-        let bytes = source.still(longest, &Cancel::default()).unwrap();
+        let bytes = source.still(longest, &[], &Cancel::default()).unwrap();
         std::fs::write(&still, bytes).unwrap();
         let (colors, size) = seen(&still);
         assert_eq!((&*colors, size), seen_as);
+    }
+}
+
+#[test]
+fn a_still_is_from_what_stays() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("two.mp4");
+    let picture = "color=red:s=64x64:d=6[a];color=blue:s=64x64:d=4[b];[a][b]concat";
+    let made = ["-filter_complex", picture, "-c:v", "libx264", "-g", "999"];
+    ffmpeg(&made, &path);
+    let source = VideoSource::open(&path, &Cancel::default()).unwrap();
+    let cut = |start, stop| Cut { start, stop };
+    for (kept, seen_as) in [
+        (vec![], "red"),
+        (vec![cut(6.5, 8.0)], "blue"),
+        (vec![cut(7.0, 8.0), cut(1.0, 2.0)], "blue"),
+        (vec![cut(1.0, 1.2), cut(6.5, 8.0)], "blue"),
+    ] {
+        let still = folder.path().join("still.png");
+        let bytes = source.still(64, &kept, &Cancel::default()).unwrap();
+        std::fs::write(&still, bytes).unwrap();
+        let ([[red, _, blue], ..], _) = middles(&still);
+        let color = if red > blue { "red" } else { "blue" };
+        assert_eq!(color, seen_as, "{kept:?}");
     }
 }
 

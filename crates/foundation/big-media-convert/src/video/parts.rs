@@ -113,6 +113,18 @@ pub(super) fn seconds(parts: &[Cut]) -> f64 {
     parts.iter().map(|part| part.seconds()).sum()
 }
 
+/// Where in the video `share` of the length of `parts` has passed.
+pub(super) fn place(parts: &[Cut], share: f64) -> f64 {
+    let mut left = seconds(parts) * share;
+    for part in parts {
+        if left < part.seconds() {
+            return part.start + left;
+        }
+        left -= part.seconds();
+    }
+    parts.last().map_or(0.0, |part| part.start)
+}
+
 /// A clip that was opened.
 #[derive(Debug, Clone)]
 pub(super) struct Shown<'a> {

@@ -135,7 +135,7 @@ pub fn show(
     if let Some(source) = entry.state().source().cloned() {
         let (parts, entry) = (Rc::downgrade(&parts), entry.downgrade());
         spawn_blocking_result(
-            move || still_of(&source, LONGEST_STILL, &Cancel::default()),
+            move || still_of(&source, LONGEST_STILL, &[], &Cancel::default()),
             move |texture| match (texture, parts.upgrade(), entry.upgrade()) {
                 (Ok(texture), Some(parts), Some(entry)) => {
                     parts.texture.replace(Some(texture));
