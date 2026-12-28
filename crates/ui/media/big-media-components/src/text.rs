@@ -122,7 +122,7 @@ pub fn text(message: &str) -> String {
 /// `text` with its letters stripped of accents, for matching and ordering
 /// names people write either way ("Ágata", "Agata").
 #[must_use]
-pub fn without_accents(text: &str) -> Cow<'_, str> {
+pub(crate) fn without_accents(text: &str) -> Cow<'_, str> {
     if text.is_ascii() {
         return Cow::Borrowed(text);
     }

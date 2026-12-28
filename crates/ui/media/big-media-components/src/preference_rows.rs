@@ -14,32 +14,6 @@ use gtk::glib;
 use crate::text::{decimal_text, precise_time};
 use crate::time::parse_playback_time;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct PreferenceSwitchRowSpec {
-    title: String,
-    subtitle: Option<String>,
-    active: bool,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-struct PreferenceSpinRowSpec {
-    title: String,
-    subtitle: Option<String>,
-    value: f64,
-    minimum: f64,
-    maximum: f64,
-    step: f64,
-    page_increment: f64,
-    digits: u32,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct PreferenceEntryRowSpec {
-    title: String,
-    tooltip_text: Option<String>,
-    text: String,
-}
-
 /// Append an [`adw::SwitchRow`] bound to `on_change` to `group`.
 pub fn switch_row(
     group: &adw::PreferencesGroup,
@@ -48,12 +22,11 @@ pub fn switch_row(
     active: bool,
     on_change: impl Fn(bool) + 'static,
 ) -> adw::SwitchRow {
-    let spec = switch_row_spec(title, subtitle, active);
     let row = adw::SwitchRow::builder()
-        .title(&spec.title)
-        .active(spec.active)
+        .title(title)
+        .active(active)
         .build();
-    if let Some(subtitle) = spec.subtitle.as_deref() {
+    if !subtitle.is_empty() {
         row.set_subtitle(subtitle);
     }
     row.connect_active_notify(move |r| on_change(r.is_active()));
@@ -95,8 +68,10 @@ pub fn spin_int_row(
     step: f64,
     on_change: impl Fn(i32) + 'static,
 ) -> adw::SpinRow {
-    let spec = spin_row_spec(title, subtitle, f64::from(value), min, max, step, 0);
-    add_spin_row(group, &spec, move |value| on_change(value as i32))
+    let adjustment = gtk::Adjustment::new(f64::from(value), min, max, step, step * 10.0, 0.0);
+    add_spin_row(group, title, subtitle, &adjustment, 0, move |value| {
+        on_change(value as i32);
+    })
 }
 
 /// Append a floating-point [`adw::SpinRow`] showing `digits` decimal places.
@@ -115,8 +90,30 @@ pub fn spin_double_row(
     digits: u32,
     on_change: impl Fn(f64) + 'static,
 ) -> adw::SpinRow {
-    let spec = spin_row_spec(title, subtitle, value, min, max, step, digits);
-    add_spin_row(group, &spec, on_change)
+    let adjustment = gtk::Adjustment::new(value, min, max, step, step * 10.0, 0.0);
+    add_spin_row(group, title, subtitle, &adjustment, digits, on_change)
+}
+
+fn add_spin_row(
+    group: &adw::PreferencesGroup,
+    title: &str,
+    subtitle: &str,
+    adjustment: &gtk::Adjustment,
+    digits: u32,
+    on_change: impl Fn(f64) + 'static,
+) -> adw::SpinRow {
+    let row = spin_row::builder()
+        .title(title)
+        .adjustment(adjustment)
+        .digits(digits)
+        .build();
+    if !subtitle.is_empty() {
+        row.set_subtitle(subtitle);
+    }
+    use_language_decimals(&row);
+    adjustment.connect_value_changed(move |adjustment| on_change(adjustment.value()));
+    group.add(&row);
+    row
 }
 
 /// Write the numbers of `row` with the separator of the interface's language,
@@ -135,33 +132,6 @@ pub fn use_language_decimals(row: &adw::SpinRow) {
     }
 }
 
-fn add_spin_row(
-    group: &adw::PreferencesGroup,
-    spec: &PreferenceSpinRowSpec,
-    on_change: impl Fn(f64) + 'static,
-) -> adw::SpinRow {
-    let adj = gtk::Adjustment::new(
-        spec.value,
-        spec.minimum,
-        spec.maximum,
-        spec.step,
-        spec.page_increment,
-        0.0,
-    );
-    let row = spin_row::builder()
-        .title(&spec.title)
-        .adjustment(&adj)
-        .digits(spec.digits)
-        .build();
-    if let Some(subtitle) = spec.subtitle.as_deref() {
-        row.set_subtitle(subtitle);
-    }
-    use_language_decimals(&row);
-    adj.connect_value_changed(move |a| on_change(a.value()));
-    group.add(&row);
-    row
-}
-
 /// Append an [`adw::EntryRow`] with optional `tooltip_text` to `group`.
 pub fn entry_row(
     group: &adw::PreferencesGroup,
@@ -170,65 +140,15 @@ pub fn entry_row(
     text: &str,
     on_change: impl Fn(&str) + 'static,
 ) -> adw::EntryRow {
-    let spec = entry_row_spec(title, tooltip_text, text);
     let row = big_relm4_components::input::entry_row::build(
-        adw::EntryRow::builder().title(&spec.title).text(&spec.text),
+        adw::EntryRow::builder().title(title).text(text),
     );
-    if let Some(tooltip_text) = spec.tooltip_text.as_deref() {
+    if !tooltip_text.is_empty() {
         row.set_tooltip_text(Some(tooltip_text));
     }
     row.connect_changed(move |r| on_change(&r.text()));
     group.add(&row);
     row
-}
-
-fn switch_row_spec(title: &str, subtitle: &str, active: bool) -> PreferenceSwitchRowSpec {
-    PreferenceSwitchRowSpec {
-        title: title.to_string(),
-        subtitle: optional_non_empty_text(subtitle),
-        active,
-    }
-}
-
-fn spin_row_spec(
-    title: &str,
-    subtitle: &str,
-    value: f64,
-    minimum: f64,
-    maximum: f64,
-    step: f64,
-    digits: u32,
-) -> PreferenceSpinRowSpec {
-    PreferenceSpinRowSpec {
-        title: title.to_string(),
-        subtitle: optional_non_empty_text(subtitle),
-        value,
-        minimum,
-        maximum,
-        step,
-        page_increment: spin_page_increment(step),
-        digits,
-    }
-}
-
-fn entry_row_spec(title: &str, tooltip_text: &str, text: &str) -> PreferenceEntryRowSpec {
-    PreferenceEntryRowSpec {
-        title: title.to_string(),
-        tooltip_text: optional_non_empty_text(tooltip_text),
-        text: text.to_string(),
-    }
-}
-
-fn optional_non_empty_text(text: &str) -> Option<String> {
-    if text.is_empty() {
-        None
-    } else {
-        Some(text.to_string())
-    }
-}
-
-fn spin_page_increment(step: f64) -> f64 {
-    step * 10.0
 }
 
 /// A row for a moment of a recording `duration` seconds long, starting at
@@ -310,41 +230,5 @@ mod tests {
             assert_eq!((row.value(), saved.get()), (value, value), "{typed:?}");
         }
         assert_eq!(decimal.text(), "2,5");
-    }
-
-    #[test]
-    fn empty_optional_text_is_omitted() {
-        assert_eq!(optional_non_empty_text(""), None);
-        assert_eq!(optional_non_empty_text("Shown"), Some("Shown".to_string()));
-    }
-
-    #[test]
-    fn switch_spec_preserves_subtitle_contract() {
-        let switch_spec = switch_row_spec("Shuffle", "Keep current track first", true);
-        assert_eq!(switch_spec.title, "Shuffle");
-        assert_eq!(
-            switch_spec.subtitle,
-            Some("Keep current track first".to_string())
-        );
-        assert!(switch_spec.active);
-    }
-
-    #[test]
-    fn spin_specs_keep_increment_and_digits() {
-        assert_eq!(spin_page_increment(0.25), 2.5);
-
-        let double_spec = spin_row_spec("Speed", "", 1.25, 0.25, 4.0, 0.25, 2);
-        assert_eq!(double_spec.subtitle, None);
-        assert_eq!(double_spec.value, 1.25);
-        assert_eq!(double_spec.page_increment, 2.5);
-        assert_eq!(double_spec.digits, 2);
-    }
-
-    #[test]
-    fn entry_keeps_optional_text() {
-        let entry_spec = entry_row_spec("Command", "Shell-free argv", "mpv");
-        assert_eq!(entry_spec.title, "Command");
-        assert_eq!(entry_spec.tooltip_text, Some("Shell-free argv".to_string()));
-        assert_eq!(entry_spec.text, "mpv");
     }
 }

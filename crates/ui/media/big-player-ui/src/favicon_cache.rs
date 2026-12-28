@@ -1,13 +1,10 @@
-//! Radio favicon cache (memory + disk), explore-results cache, and
-//! initials-texture generator for stations without icons.
+//! Radio favicon cache (memory + disk) and explore-results cache.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-#[cfg(test)]
-use big_media_components::initials_avatar::{extract_initials, hsl_to_rgb};
 use big_media_components::media::images::is_known_image;
 use big_media_data::disk_cache;
 // Only the radio panel's explore cache needs the radio data types. `media_list`
@@ -199,42 +196,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn initials_two_words() {
-        assert_eq!(extract_initials("Big Radio"), "BR");
-    }
-
-    #[test]
-    fn initials_single_word() {
-        assert_eq!(extract_initials("Jazz"), "J");
-    }
-
-    #[test]
-    fn initials_empty_name() {
-        assert_eq!(extract_initials(""), "R");
-    }
-
-    #[test]
-    fn initials_three_words_takes_first_two() {
-        assert_eq!(extract_initials("Classic Rock FM"), "CR");
-    }
-
-    #[test]
-    fn hsl_red() {
-        let (r, g, b) = hsl_to_rgb(0.0, 1.0, 0.5);
-        assert!((r - 1.0).abs() < 0.01);
-        assert!(g.abs() < 0.01);
-        assert!(b.abs() < 0.01);
-    }
-
-    #[test]
-    fn hsl_grey() {
-        let (r, g, b) = hsl_to_rgb(0.0, 0.0, 0.5);
-        assert!((r - 0.5).abs() < 0.01);
-        assert!((g - 0.5).abs() < 0.01);
-        assert!((b - 0.5).abs() < 0.01);
-    }
-
-    #[test]
     fn cache_key_is_hex() {
         let key = favicon_cache_key("https://example.com/icon.png");
         assert_eq!(key.len(), 16);
@@ -335,58 +296,6 @@ mod tests {
     fn fetch_favicon_rejects_non_http() {
         assert!(fetch_favicon_bytes("ftp://example.com/icon.png").is_none());
         assert!(fetch_favicon_bytes("data:image/png;base64,abc").is_none());
-    }
-
-    #[test]
-    fn initials_unicode_chars() {
-        assert_eq!(extract_initials("Rádio Brasil"), "RB");
-    }
-
-    #[test]
-    fn initials_numbers_prefix() {
-        assert_eq!(extract_initials("101.5 FM"), "1F");
-    }
-
-    #[test]
-    fn initials_whitespace_only() {
-        assert_eq!(extract_initials("   "), " ");
-    }
-
-    #[test]
-    fn initials_very_long_name() {
-        assert_eq!(extract_initials("A Very Long Station Name Indeed"), "AV");
-    }
-
-    #[test]
-    fn hsl_blue() {
-        let (r, g, b) = hsl_to_rgb(240.0, 1.0, 0.5);
-        assert!(r.abs() < 0.01);
-        assert!(g.abs() < 0.01);
-        assert!((b - 1.0).abs() < 0.01);
-    }
-
-    #[test]
-    fn hsl_green() {
-        let (r, g, b) = hsl_to_rgb(120.0, 1.0, 0.5);
-        assert!(r.abs() < 0.01);
-        assert!((g - 1.0).abs() < 0.01);
-        assert!(b.abs() < 0.01);
-    }
-
-    #[test]
-    fn hsl_black() {
-        let (r, g, b) = hsl_to_rgb(0.0, 0.0, 0.0);
-        assert!(r.abs() < 0.01);
-        assert!(g.abs() < 0.01);
-        assert!(b.abs() < 0.01);
-    }
-
-    #[test]
-    fn hsl_white() {
-        let (r, g, b) = hsl_to_rgb(0.0, 0.0, 1.0);
-        assert!((r - 1.0).abs() < 0.01);
-        assert!((g - 1.0).abs() < 0.01);
-        assert!((b - 1.0).abs() < 0.01);
     }
 
     #[test]
