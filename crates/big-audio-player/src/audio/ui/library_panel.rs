@@ -349,7 +349,14 @@ mod tests {
             children,
             ..LibraryTreeNode::default()
         };
-        let song = |key| node(BrowserNodeKind::File, key, artist, Vec::new());
+        let song = |key| {
+            let mut track = Track::new_external_path(key);
+            track.artist = Some(artist.to_owned());
+            LibraryTreeNode {
+                track: Some(track),
+                ..node(BrowserNodeKind::File, key, "", Vec::new())
+            }
+        };
         let album = |artist| {
             let songs = vec![song("/a.flac"), song("/b.flac")];
             node(BrowserNodeKind::Album, "Debut", artist, songs)

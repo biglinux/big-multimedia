@@ -3,6 +3,7 @@
 use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 use crate::db::models::Track;
 use crate::i18n::i18n;
+use big_media_components::time::playback_time;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct LibraryTreeAvatarPresentation {
@@ -23,11 +24,10 @@ pub(super) struct LibraryTreeRowPresentation {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct FileLeafPresentation {
-    pub(super) duration_label: Option<String>,
+    pub(super) duration_label: String,
     pub(super) artist_label: Option<String>,
-    pub(super) fallback_badge_label: Option<String>,
-    pub(super) avatar_text: Option<String>,
-    pub(super) has_embedded_art: bool,
+    pub(super) avatar_text: String,
+    pub(super) art_hash: Option<String>,
 }
 
 pub(super) fn library_tree_row_presentation(node: &BrowserNode) -> LibraryTreeRowPresentation {
@@ -84,35 +84,15 @@ pub(super) fn library_tree_row_presentation(node: &BrowserNode) -> LibraryTreeRo
     }
 }
 
-pub(super) fn file_leaf_presentation(
-    node: &BrowserNode,
-    source_track: Option<&Track>,
-) -> FileLeafPresentation {
-    let secondary = node.secondary();
-    let secondary_fields: Vec<&str> = secondary.splitn(4, '\t').collect();
-    if secondary_fields.len() < 2 {
-        return FileLeafPresentation {
-            duration_label: None,
-            artist_label: None,
-            fallback_badge_label: (!secondary.is_empty()).then_some(secondary),
-            avatar_text: None,
-            has_embedded_art: false,
-        };
-    }
-
-    let duration = secondary_fields[1].to_string();
-    let artist = secondary_fields.get(2).copied().unwrap_or("");
-    let artist_label = (!artist.is_empty()).then(|| artist.to_string());
-    let avatar_text = artist_label.clone().unwrap_or_else(|| node.label());
-    let has_embedded_art = source_track
-        .and_then(|track| track.art_hash.as_deref())
-        .is_some_and(|art_hash| !art_hash.is_empty());
-
+pub(super) fn file_leaf_presentation(track: &Track) -> FileLeafPresentation {
+    let artist = track.display_artist();
+    let artist_label = (!artist.is_empty()).then(|| artist.to_owned());
     FileLeafPresentation {
-        duration_label: Some(duration),
+        duration_label: playback_time(track.duration_secs),
+        avatar_text: artist_label
+            .clone()
+            .unwrap_or_else(|| track.display_title().into_owned()),
         artist_label,
-        fallback_badge_label: None,
-        avatar_text: Some(avatar_text),
-        has_embedded_art,
+        art_hash: track.art_hash.clone(),
     }
 }

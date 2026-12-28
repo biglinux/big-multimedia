@@ -28,7 +28,7 @@ mod tests {
     use std::collections::HashMap;
     use std::rc::Rc;
 
-    use gtk::{gio, prelude::*};
+    use gtk::{gio, glib, prelude::*};
 
     use super::interaction::{
         acted_on, chosen_songs, library_tree_selection, selected_leaf_drag_paths,
@@ -37,6 +37,7 @@ mod tests {
         ChildStores, DIVIDER_THRESHOLD, LeafTracks, build_node, child_store, child_store_key,
         group_divider_letter, to_browser_node,
     };
+    use super::presentation::file_leaf_presentation;
     use super::*;
     use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
     use crate::db::models::Track;
@@ -193,37 +194,50 @@ mod tests {
         }
     }
 
+    /// The view keeps the drawing of an item by the item's address, so a row
+    /// whose song has other tags is drawn again only as another item.
     #[cfg(not(miri))]
     #[test]
-    fn file_node_shows_duration_and_override() {
-        let mut track = Track::new_external_path("/music/song.flac");
-        track.duration_secs = 61.0;
-        let source_node = LibraryTreeNode {
-            kind: BrowserNodeKind::File,
-            label: "Song".to_string(),
-            key: "/music/song.flac".to_string(),
-            track: Some(track),
-            ..Default::default()
+    fn refreshed_song_is_another_item() {
+        let handle = LibraryTreeHandle {
+            root_store: gio::ListStore::new::<BrowserNode>(),
+            child_stores: Rc::default(),
+            leaf_tracks: Rc::default(),
+            view: glib::WeakRef::new(),
         };
-        let browser_node = to_browser_node(&source_node);
-
-        assert_eq!(browser_node.kind(), BrowserNodeKind::File);
-        assert_eq!(browser_node.label(), "Song");
-        assert_eq!(browser_node.key(), "/music/song.flac");
-        assert_eq!(
-            browser_node.secondary(),
-            big_media_components::time::playback_time(61.0)
-        );
-
-        let source_node_with_secondary = LibraryTreeNode {
-            secondary: "Album\t1:01\tArtist\thash".to_string(),
-            ..source_node
+        let path = "/music/song.flac";
+        let show = |artist: &str| {
+            let mut track = Track::new_external_path(path);
+            track.artist = Some(artist.to_string());
+            let song = LibraryTreeNode {
+                track: Some(track),
+                ..library_tree_node(BrowserNodeKind::File, "Song", path, 0, "")
+            };
+            let album = LibraryTreeNode {
+                children: vec![song.clone()],
+                ..library_tree_node(BrowserNodeKind::Album, "Debut", "Debut", 1, "")
+            };
+            handle.set_tree(LibraryTreeSnapshot {
+                level0: vec![album, song],
+            });
+            let album = child_browser_node(&handle.root_store, 0).expect("album");
+            let songs = child_store(
+                &child_store_key(&album),
+                &mut handle.child_stores.borrow_mut(),
+                &mut handle.leaf_tracks.borrow_mut(),
+            );
+            let nested = child_browser_node(&songs.expect("songs"), 0).expect("nested song");
+            let root = child_browser_node(&handle.root_store, 1).expect("song");
+            let shown = file_leaf_presentation(&handle.leaf_tracks.borrow()[path]);
+            ([album, nested, root], shown.artist_label)
         };
-        let browser_node_with_secondary = to_browser_node(&source_node_with_secondary);
-        assert_eq!(
-            browser_node_with_secondary.secondary(),
-            "Album\t1:01\tArtist\thash"
-        );
+        let (old, _) = show("Alice");
+        let (new, artist) = show("Bob");
+        assert_eq!(artist.as_deref(), Some("Bob"));
+        for (old, new) in old.iter().zip(&new) {
+            assert_eq!(child_store_key(old), child_store_key(new));
+            assert_ne!(old, new);
+        }
     }
 
     #[cfg(not(miri))]

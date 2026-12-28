@@ -117,27 +117,20 @@ impl ItemPresenter for TreePresenter {
         let mut said = Vec::new();
         if row.is_file_leaf {
             let file_path = node.key();
-            let (leaf, art_hash) = {
-                let leaves = self.leaves.borrow();
-                let track = leaves.get(&file_path);
-                (
-                    file_leaf_presentation(node, track),
-                    track.and_then(|track| track.art_hash.clone()),
-                )
-            };
             out.icon = themed();
             out.frame = IconFrame::Small;
-            if let Some(badge) = leaf.fallback_badge_label {
-                out.cells = vec![badge];
-                return;
-            }
-            let Some(duration) = leaf.duration_label else {
+            let leaf = self
+                .leaves
+                .borrow()
+                .get(&file_path)
+                .map(file_leaf_presentation);
+            let Some(leaf) = leaf else {
                 return;
             };
-            let picture = art_hash
-                .filter(|hash| leaf.has_embedded_art && !hash.is_empty())
+            let picture = leaf
+                .art_hash
                 .and_then(|hash| self.cover(&hash, &file_path))
-                .or_else(|| self.initials(leaf.avatar_text.as_deref()?));
+                .or_else(|| self.initials(&leaf.avatar_text));
             if let Some(texture) = picture {
                 out.icon = IconSource::Texture(texture);
                 out.frame = IconFrame::Cover;
@@ -146,8 +139,8 @@ impl ItemPresenter for TreePresenter {
                 said.push(artist.clone());
                 out.subtitle = Some(artist);
             }
-            said.push(duration.clone());
-            out.cells = vec![duration];
+            said.push(leaf.duration_label.clone());
+            out.cells = vec![leaf.duration_label];
         } else {
             let initials = row
                 .avatar

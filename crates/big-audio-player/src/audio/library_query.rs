@@ -323,22 +323,14 @@ fn group_nodes(
         .collect()
 }
 
-/// A file-leaf node carrying the full track (drag/export) + the tab-joined
-/// metadata the tree row shows (`album\tduration\tartist\thash`).
+/// A song's node, with the track its row shows and its actions are for.
 fn file_node(track: &Track) -> LibraryTreeNode {
-    let secondary = format!(
-        "{}\t{}\t{}\t{}",
-        track.display_album(),
-        big_media_components::time::playback_time(track.duration_secs),
-        track.display_artist(),
-        track.art_hash.as_deref().unwrap_or(""),
-    );
     LibraryTreeNode {
         kind: BrowserNodeKind::File,
         label: track.display_title().to_string(),
         key: track.file_path.clone(),
         count: 0,
-        secondary,
+        secondary: String::new(),
         children: Vec::new(),
         track: Some(track.clone()),
     }
