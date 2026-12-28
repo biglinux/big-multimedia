@@ -5,7 +5,7 @@ use std::io::{self, ErrorKind};
 use std::os::unix::ffi::OsStrExt as _;
 use std::path::{Path, PathBuf};
 
-use big_media_data::staging::StagedFile;
+use big_media_data::staging::{CommitOutcome, StagedFile};
 use big_media_engines::media_files::extension;
 
 use crate::error::Result;
@@ -93,7 +93,6 @@ pub(crate) fn fitting(stem: &OsStr, bytes: usize) -> &OsStr {
 
 /// Give finished files their wanted names, or a numbered one where the name
 /// is taken. When one cannot be placed, those already placed are removed.
-/// None waits for the drive, as their sources are still there.
 pub(crate) fn publish(staged: &[(StagedFile, PathBuf)], cancel: &Cancel) -> Result<Vec<PathBuf>> {
     let mut placed = Placed::default();
     for (file, wanted) in staged {
@@ -102,11 +101,23 @@ pub(crate) fn publish(staged: &[(StagedFile, PathBuf)], cancel: &Cancel) -> Resu
     placed.keep(cancel)
 }
 
+/// Give `file` the name `wanted`, or a numbered one. Its source is still there,
+/// so only a drive that may be taken out right after this is waited for.
 fn place(file: &StagedFile, wanted: &Path) -> io::Result<PathBuf> {
+    let may_be_taken_out = wanted.starts_with("/run/media");
     let mut path = wanted.to_owned();
     let mut number = 0_u32;
     loop {
-        match file.publish_unsynced(&path) {
+        let placed = if may_be_taken_out {
+            file.publish(&path).map(|outcome| {
+                if let CommitOutcome::PublishedNotSynced(error) = outcome {
+                    log::warn!("the folder of an output was not synchronized: {error}");
+                }
+            })
+        } else {
+            file.publish_unsynced(&path)
+        };
+        match placed {
             Ok(()) => return Ok(path),
             Err(error) if error.kind() == ErrorKind::AlreadyExists => {
                 number += 1;
