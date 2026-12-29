@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:55-0300\n"
+"POT-Creation-Date: 2026-12-29 12:22-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -51,7 +51,7 @@ msgstr "Breyta bútum"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
@@ -175,7 +175,7 @@ msgid "Reset All Settings…"
 msgstr "Endurstilla allar stillingar…"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About"
@@ -322,7 +322,7 @@ msgstr "Hlusta með eða án aðlagana"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
@@ -351,7 +351,7 @@ msgstr "Hlustaðu á næstu skrá."
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -433,7 +433,7 @@ msgid "More Information..."
 msgstr "Nánari upplýsingar…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/ui/media/big-converter-ui/src/deleting.rs
@@ -450,7 +450,7 @@ msgid "Details: {status}"
 msgstr "Nánar: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Eyða varanlega"
@@ -856,8 +856,8 @@ msgstr "Halda áfram að umbreyta"
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-converter/src/originals.rs
 #: crates/big-video-converter/src/pages/mod.rs
@@ -1113,8 +1113,8 @@ msgstr "Víxla stokkun af/á"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/reset.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 msgid "Queue"
 msgstr "Biðröð"
 
@@ -1480,7 +1480,7 @@ msgid "Appearance"
 msgstr "Útlit"
 
 #: crates/big-audio-player/src/audio/reset.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
@@ -1551,7 +1551,7 @@ msgid "Radio"
 msgstr "Útvarp"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Sleep Timer"
 msgstr "Svefntímamælir"
 
@@ -1592,7 +1592,7 @@ msgid "Files"
 msgstr "Skrár"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Podcasts"
 msgstr "Hlaðvörp"
 
@@ -1830,7 +1830,7 @@ msgid "Voice"
 msgstr "Rödd"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Trim & Export"
 msgstr "Klippa og flytja út"
 
@@ -2276,7 +2276,7 @@ msgid "Search library"
 msgstr "Leita í safni"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Music Folders"
 msgstr "Tónlistarmöppur"
 
@@ -2319,7 +2319,7 @@ msgstr "Bæta við möppu"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Select Music Folder"
 msgstr "Veldu tónlistarmöppu"
 
@@ -2372,12 +2372,12 @@ msgstr ""
 "bæta þeim í safnið"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Choose Folder…"
 msgstr "Velja möppu…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "The Library Could Not Be Opened"
 msgstr "Ekki var hægt að opna safnið"
 
@@ -2413,7 +2413,7 @@ msgstr "Lög úr möppunum sem þú velur birtast hér."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 msgid "Track Info"
 msgstr "Upplýsingar um lag"
 
@@ -2512,12 +2512,12 @@ msgid "Add to Queue"
 msgstr "Bæta í biðröð"
 
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 msgid "Add to Playlist…"
 msgstr "Bæta á spilunarlista…"
 
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 msgid "Show in File Manager"
 msgstr "Birta í skráastjóra"
 
@@ -2535,178 +2535,14 @@ msgid_plural "{count} tracks · {duration}"
 msgstr[0] "{count} lag · {duration}"
 msgstr[1] "{count} lög · {duration}"
 
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Main Menu"
-msgstr "Aðalvalmynd"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Show Sidebar"
-msgstr "Sýna hliðarstiku"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-msgid "Save Queue as Playlist"
-msgstr "Vista biðröð sem spilunarlista"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Remove Duplicates"
-msgstr "Fjarlægja afrit"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Hreinsa biðröð"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-msgid "Manage Playlists"
-msgstr "Sýsla með spilunarlista"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Convert…"
-msgstr "Umbreyta…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Listen on a TV"
-msgstr "Hlusta í sjónvarpi"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No Episodes Queued"
-msgstr "Engir þættir í biðröð"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Choose a podcast on the left to queue its episodes."
-msgstr "Veldu hlaðvarp vinstra megin til að setja þætti þess í biðröð."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "You can still open files and listen to radio and podcasts."
-msgstr "Þú getur áfram opnað skrár og hlustað á útvarp og hlaðvörp."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play All"
-msgstr "Spila allt"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Or drag music into this window."
-msgstr "Eða dragðu tónlist inn í þennan glugga."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Choose a Song from the Library"
-msgstr "Veldu lag úr safninu"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files…"
-msgstr "Opna skrár…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Audio Files"
-msgstr "Opna hljóðskrár"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/editor/tools/music.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Audio Files"
-msgstr "Hljóðskrár"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, rust-format
-msgid "We Found {count} Song"
-msgid_plural "We Found {count} Songs"
-msgstr[0] "Við fundum {count} lag"
-msgstr[1] "Við fundum {count} lög"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, rust-format
-msgid ""
-"In your {folder} folder. Use it so your music always shows up here, or open "
-"a few files to listen now."
-msgstr ""
-"Í möppunni {folder}. Notaðu hana svo tónlistin þín birtist alltaf hér, eða "
-"opnaðu nokkrar skrár til að hlusta núna."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, rust-format
-msgid "Use the {folder} Folder"
-msgstr "Nota möppuna {folder}"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Where Is Your Music?"
-msgstr "Hvar er tónlistin þín?"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid ""
-"Choose the folder where you keep your music so it always shows up here, or "
-"open a few files to listen now."
-msgstr ""
-"Veldu möppuna þar sem þú geymir tónlistina þína svo hún birtist alltaf hér, "
-"eða opnaðu nokkrar skrár til að hlusta núna."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Listen to Radio"
-msgstr "Hlusta á útvarp"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Remove from Queue"
-msgstr "Fjarlægja úr biðröð"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Download Episode…"
-msgstr "Sækja þátt…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Download Episodes…"
-msgstr "Sækja þætti…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Rating"
-msgstr "Einkunn"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Edit / Convert…"
-msgstr "Breyta / umbreyta…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Remove Rating"
-msgstr "Fjarlægja einkunn"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#, rust-format
-msgid "{} of 5 stars"
-msgstr "{} af 5 stjörnum"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Skip trash: cannot be undone"
-msgstr "Sleppa ruslinu — ekki hægt að afturkalla"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete from Storage"
-msgstr "Eyða úr geymslu"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Move this file to the trash?"
-msgstr "Færa þessa skrá í ruslið?"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete this file permanently?"
-msgstr "Eyða þessari skrá varanlega?"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Move these files to the trash?"
-msgstr "Færa þessar skrár í ruslið?"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete these files permanently?"
-msgstr "Eyða þessum skrám varanlega?"
-
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "A playlist with this name already exists"
 msgstr "Spilunarlisti með þessu heiti er þegar til"
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Save Queue as Playlist"
+msgstr "Vista biðröð sem spilunarlista"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Name for the new playlist"
@@ -2720,6 +2556,11 @@ msgstr "Endurnefna spilunarlista"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "New name"
 msgstr "Nýtt heiti"
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Manage Playlists"
+msgstr "Sýsla með spilunarlista"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Your Playlists"
@@ -2794,31 +2635,190 @@ msgstr "Eyða spilunarlista?"
 msgid "This will permanently delete “{name}”."
 msgstr "Þetta eyðir „{name}“ varanlega."
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Main Menu"
+msgstr "Aðalvalmynd"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Show Sidebar"
+msgstr "Sýna hliðarstiku"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Remove Duplicates"
+msgstr "Fjarlægja afrit"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Clear Queue"
+msgstr "Hreinsa biðröð"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Convert…"
+msgstr "Umbreyta…"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Listen on a TV"
+msgstr "Hlusta í sjónvarpi"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "No Episodes Queued"
+msgstr "Engir þættir í biðröð"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Choose a podcast on the left to queue its episodes."
+msgstr "Veldu hlaðvarp vinstra megin til að setja þætti þess í biðröð."
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "You can still open files and listen to radio and podcasts."
+msgstr "Þú getur áfram opnað skrár og hlustað á útvarp og hlaðvörp."
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Play All"
+msgstr "Spila allt"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Or drag music into this window."
+msgstr "Eða dragðu tónlist inn í þennan glugga."
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Choose a Song from the Library"
+msgstr "Veldu lag úr safninu"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Open Files…"
+msgstr "Opna skrár…"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Open Audio Files"
+msgstr "Opna hljóðskrár"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Audio Files"
+msgstr "Hljóðskrár"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#, rust-format
+msgid "We Found {count} Song"
+msgid_plural "We Found {count} Songs"
+msgstr[0] "Við fundum {count} lag"
+msgstr[1] "Við fundum {count} lög"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#, rust-format
+msgid ""
+"In your {folder} folder. Use it so your music always shows up here, or open "
+"a few files to listen now."
+msgstr ""
+"Í möppunni {folder}. Notaðu hana svo tónlistin þín birtist alltaf hér, eða "
+"opnaðu nokkrar skrár til að hlusta núna."
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#, rust-format
+msgid "Use the {folder} Folder"
+msgstr "Nota möppuna {folder}"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Where Is Your Music?"
+msgstr "Hvar er tónlistin þín?"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid ""
+"Choose the folder where you keep your music so it always shows up here, or "
+"open a few files to listen now."
+msgstr ""
+"Veldu möppuna þar sem þú geymir tónlistina þína svo hún birtist alltaf hér, "
+"eða opnaðu nokkrar skrár til að hlusta núna."
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Listen to Radio"
+msgstr "Hlusta á útvarp"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Remove from Queue"
+msgstr "Fjarlægja úr biðröð"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Download Episode…"
+msgstr "Sækja þátt…"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Download Episodes…"
+msgstr "Sækja þætti…"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Rating"
+msgstr "Einkunn"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Edit / Convert…"
+msgstr "Breyta / umbreyta…"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Remove Rating"
+msgstr "Fjarlægja einkunn"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#, rust-format
+msgid "{} of 5 stars"
+msgstr "{} af 5 stjörnum"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Skip trash: cannot be undone"
+msgstr "Sleppa ruslinu — ekki hægt að afturkalla"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Delete from Storage"
+msgstr "Eyða úr geymslu"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Move this file to the trash?"
+msgstr "Færa þessa skrá í ruslið?"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Delete this file permanently?"
+msgstr "Eyða þessari skrá varanlega?"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Move these files to the trash?"
+msgstr "Færa þessar skrár í ruslið?"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Delete these files permanently?"
+msgstr "Eyða þessum skrám varanlega?"
+
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 #, rust-format
 msgid "{count} episode · {duration}"
 msgid_plural "{count} episodes · {duration}"
 msgstr[0] "{count} þáttur · {duration}"
 msgstr[1] "{count} þættir · {duration}"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 #, rust-format
 msgid "{count} episode"
 msgid_plural "{count} episodes"
 msgstr[0] "{count} þáttur"
 msgstr[1] "{count} þættir"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 msgid "Loading episodes…"
 msgstr "Hleð þáttum…"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "Hleð…"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 msgid "Drop to Play"
 msgstr "Slepptu til að spila"
 

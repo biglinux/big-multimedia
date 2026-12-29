@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:55-0300\n"
+"POT-Creation-Date: 2026-12-29 12:22-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -51,7 +51,7 @@ msgstr "Επεξεργασία τμημάτων"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
@@ -175,7 +175,7 @@ msgid "Reset All Settings…"
 msgstr "Επαναφορά όλων των ρυθμίσεων…"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About"
@@ -325,7 +325,7 @@ msgstr "Ακρόαση με ή χωρίς προσαρμογές"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
@@ -354,7 +354,7 @@ msgstr "Ακούστε το επόμενο αρχείο."
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -436,7 +436,7 @@ msgid "More Information..."
 msgstr "Περισσότερες πληροφορίες…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/ui/media/big-converter-ui/src/deleting.rs
@@ -453,7 +453,7 @@ msgid "Details: {status}"
 msgstr "Λεπτομέρειες: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Οριστική διαγραφή"
@@ -865,8 +865,8 @@ msgstr "Συνέχεια μετατροπής"
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-converter/src/originals.rs
 #: crates/big-video-converter/src/pages/mod.rs
@@ -1121,8 +1121,8 @@ msgstr "Εναλλαγή τυχαίας σειράς"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/reset.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 msgid "Queue"
 msgstr "Ουρά"
 
@@ -1492,7 +1492,7 @@ msgid "Appearance"
 msgstr "Εμφάνιση"
 
 #: crates/big-audio-player/src/audio/reset.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
@@ -1564,7 +1564,7 @@ msgid "Radio"
 msgstr "Ραδιόφωνο"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Sleep Timer"
 msgstr "Χρονόμετρο ύπνου"
 
@@ -1605,7 +1605,7 @@ msgid "Files"
 msgstr "Αρχεία"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Podcasts"
 msgstr "Podcast"
 
@@ -1846,7 +1846,7 @@ msgid "Voice"
 msgstr "Φωνή"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Trim & Export"
 msgstr "Περικοπή και εξαγωγή"
 
@@ -2304,7 +2304,7 @@ msgid "Search library"
 msgstr "Αναζήτηση στη βιβλιοθήκη"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Music Folders"
 msgstr "Φάκελοι μουσικής"
 
@@ -2346,7 +2346,7 @@ msgstr "Προσθήκη φακέλου"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Select Music Folder"
 msgstr "Επιλογή φακέλου μουσικής"
 
@@ -2402,12 +2402,12 @@ msgstr ""
 "οποιονδήποτε φάκελο χωρίς να τα προσθέσετε στη βιβλιοθήκη"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Choose Folder…"
 msgstr "Επιλογή φακέλου…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "The Library Could Not Be Opened"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της βιβλιοθήκης"
 
@@ -2442,7 +2442,7 @@ msgstr "Τα τραγούδια από τους φακέλους που επιλ
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 msgid "Track Info"
 msgstr "Πληροφορίες κομματιού"
 
@@ -2541,12 +2541,12 @@ msgid "Add to Queue"
 msgstr "Προσθήκη στην ουρά"
 
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 msgid "Add to Playlist…"
 msgstr "Προσθήκη σε λίστα αναπαραγωγής…"
 
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 msgid "Show in File Manager"
 msgstr "Εμφάνιση στη διαχείριση αρχείων"
 
@@ -2564,180 +2564,14 @@ msgid_plural "{count} tracks · {duration}"
 msgstr[0] "{count} κομμάτι · {duration}"
 msgstr[1] "{count} κομμάτια · {duration}"
 
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Main Menu"
-msgstr "Κύριο μενού"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Show Sidebar"
-msgstr "Εμφάνιση πλευρικής στήλης"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-msgid "Save Queue as Playlist"
-msgstr "Αποθήκευση ουράς ως λίστας αναπαραγωγής"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Remove Duplicates"
-msgstr "Αφαίρεση διπλοτύπων"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Εκκαθάριση ουράς"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-msgid "Manage Playlists"
-msgstr "Διαχείριση λιστών αναπαραγωγής"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Convert…"
-msgstr "Μετατροπή…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Listen on a TV"
-msgstr "Ακρόαση σε τηλεόραση"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No Episodes Queued"
-msgstr "Δεν υπάρχουν επεισόδια στην ουρά"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Choose a podcast on the left to queue its episodes."
-msgstr ""
-"Επιλέξτε ένα podcast στα αριστερά για να προσθέσετε τα επεισόδιά του στην "
-"ουρά."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "You can still open files and listen to radio and podcasts."
-msgstr "Μπορείτε ακόμα να ανοίγετε αρχεία και να ακούτε ραδιόφωνο και podcast."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play All"
-msgstr "Αναπαραγωγή όλων"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Or drag music into this window."
-msgstr "Ή σύρετε μουσική σε αυτό το παράθυρο."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Choose a Song from the Library"
-msgstr "Επιλέξτε ένα τραγούδι από τη βιβλιοθήκη"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files…"
-msgstr "Άνοιγμα αρχείων…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Audio Files"
-msgstr "Άνοιγμα αρχείων ήχου"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/editor/tools/music.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Audio Files"
-msgstr "Αρχεία ήχου"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, rust-format
-msgid "We Found {count} Song"
-msgid_plural "We Found {count} Songs"
-msgstr[0] "Βρέθηκε {count} τραγούδι"
-msgstr[1] "Βρέθηκαν {count} τραγούδια"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, rust-format
-msgid ""
-"In your {folder} folder. Use it so your music always shows up here, or open "
-"a few files to listen now."
-msgstr ""
-"Στον φάκελο {folder}. Χρησιμοποιήστε τον ώστε η μουσική σας να εμφανίζεται "
-"πάντα εδώ ή ανοίξτε μερικά αρχεία για να ακούσετε τώρα."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, rust-format
-msgid "Use the {folder} Folder"
-msgstr "Χρήση του φακέλου {folder}"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Where Is Your Music?"
-msgstr "Πού είναι η μουσική σας;"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid ""
-"Choose the folder where you keep your music so it always shows up here, or "
-"open a few files to listen now."
-msgstr ""
-"Επιλέξτε τον φάκελο όπου κρατάτε τη μουσική σας ώστε να εμφανίζεται πάντα "
-"εδώ ή ανοίξτε μερικά αρχεία για να ακούσετε τώρα."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Listen to Radio"
-msgstr "Ακρόαση ραδιοφώνου"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Remove from Queue"
-msgstr "Αφαίρεση από την ουρά"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Download Episode…"
-msgstr "Λήψη επεισοδίου…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Download Episodes…"
-msgstr "Λήψη επεισοδίων…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Rating"
-msgstr "Βαθμολογία"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Edit / Convert…"
-msgstr "Επεξεργασία / Μετατροπή…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Remove Rating"
-msgstr "Αφαίρεση βαθμολογίας"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#, rust-format
-msgid "{} of 5 stars"
-msgstr "{} από 5 αστέρια"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Skip trash: cannot be undone"
-msgstr "Παράκαμψη κάδου απορριμμάτων — δεν μπορεί να αναιρεθεί"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete from Storage"
-msgstr "Διαγραφή από τον αποθηκευτικό χώρο"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Move this file to the trash?"
-msgstr "Μετακίνηση αυτού του αρχείου στον κάδο απορριμμάτων;"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete this file permanently?"
-msgstr "Οριστική διαγραφή αυτού του αρχείου;"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Move these files to the trash?"
-msgstr "Μετακίνηση αυτών των αρχείων στον κάδο απορριμμάτων;"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete these files permanently?"
-msgstr "Οριστική διαγραφή αυτών των αρχείων;"
-
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "A playlist with this name already exists"
 msgstr "Υπάρχει ήδη λίστα αναπαραγωγής με αυτό το όνομα"
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Save Queue as Playlist"
+msgstr "Αποθήκευση ουράς ως λίστας αναπαραγωγής"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Name for the new playlist"
@@ -2751,6 +2585,11 @@ msgstr "Μετονομασία λίστας αναπαραγωγής"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "New name"
 msgstr "Νέο όνομα"
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Manage Playlists"
+msgstr "Διαχείριση λιστών αναπαραγωγής"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Your Playlists"
@@ -2825,31 +2664,192 @@ msgstr "Διαγραφή λίστας αναπαραγωγής;"
 msgid "This will permanently delete “{name}”."
 msgstr "Αυτό θα διαγράψει οριστικά το «{name}»."
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Main Menu"
+msgstr "Κύριο μενού"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Show Sidebar"
+msgstr "Εμφάνιση πλευρικής στήλης"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Remove Duplicates"
+msgstr "Αφαίρεση διπλοτύπων"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Clear Queue"
+msgstr "Εκκαθάριση ουράς"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Convert…"
+msgstr "Μετατροπή…"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Listen on a TV"
+msgstr "Ακρόαση σε τηλεόραση"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "No Episodes Queued"
+msgstr "Δεν υπάρχουν επεισόδια στην ουρά"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Choose a podcast on the left to queue its episodes."
+msgstr ""
+"Επιλέξτε ένα podcast στα αριστερά για να προσθέσετε τα επεισόδιά του στην "
+"ουρά."
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "You can still open files and listen to radio and podcasts."
+msgstr "Μπορείτε ακόμα να ανοίγετε αρχεία και να ακούτε ραδιόφωνο και podcast."
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Play All"
+msgstr "Αναπαραγωγή όλων"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Or drag music into this window."
+msgstr "Ή σύρετε μουσική σε αυτό το παράθυρο."
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Choose a Song from the Library"
+msgstr "Επιλέξτε ένα τραγούδι από τη βιβλιοθήκη"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Open Files…"
+msgstr "Άνοιγμα αρχείων…"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Open Audio Files"
+msgstr "Άνοιγμα αρχείων ήχου"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Audio Files"
+msgstr "Αρχεία ήχου"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#, rust-format
+msgid "We Found {count} Song"
+msgid_plural "We Found {count} Songs"
+msgstr[0] "Βρέθηκε {count} τραγούδι"
+msgstr[1] "Βρέθηκαν {count} τραγούδια"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#, rust-format
+msgid ""
+"In your {folder} folder. Use it so your music always shows up here, or open "
+"a few files to listen now."
+msgstr ""
+"Στον φάκελο {folder}. Χρησιμοποιήστε τον ώστε η μουσική σας να εμφανίζεται "
+"πάντα εδώ ή ανοίξτε μερικά αρχεία για να ακούσετε τώρα."
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#, rust-format
+msgid "Use the {folder} Folder"
+msgstr "Χρήση του φακέλου {folder}"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Where Is Your Music?"
+msgstr "Πού είναι η μουσική σας;"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid ""
+"Choose the folder where you keep your music so it always shows up here, or "
+"open a few files to listen now."
+msgstr ""
+"Επιλέξτε τον φάκελο όπου κρατάτε τη μουσική σας ώστε να εμφανίζεται πάντα "
+"εδώ ή ανοίξτε μερικά αρχεία για να ακούσετε τώρα."
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Listen to Radio"
+msgstr "Ακρόαση ραδιοφώνου"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Remove from Queue"
+msgstr "Αφαίρεση από την ουρά"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Download Episode…"
+msgstr "Λήψη επεισοδίου…"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Download Episodes…"
+msgstr "Λήψη επεισοδίων…"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Rating"
+msgstr "Βαθμολογία"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Edit / Convert…"
+msgstr "Επεξεργασία / Μετατροπή…"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Remove Rating"
+msgstr "Αφαίρεση βαθμολογίας"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#, rust-format
+msgid "{} of 5 stars"
+msgstr "{} από 5 αστέρια"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Skip trash: cannot be undone"
+msgstr "Παράκαμψη κάδου απορριμμάτων — δεν μπορεί να αναιρεθεί"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Delete from Storage"
+msgstr "Διαγραφή από τον αποθηκευτικό χώρο"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Move this file to the trash?"
+msgstr "Μετακίνηση αυτού του αρχείου στον κάδο απορριμμάτων;"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Delete this file permanently?"
+msgstr "Οριστική διαγραφή αυτού του αρχείου;"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Move these files to the trash?"
+msgstr "Μετακίνηση αυτών των αρχείων στον κάδο απορριμμάτων;"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Delete these files permanently?"
+msgstr "Οριστική διαγραφή αυτών των αρχείων;"
+
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 #, rust-format
 msgid "{count} episode · {duration}"
 msgid_plural "{count} episodes · {duration}"
 msgstr[0] "{count} επεισόδιο · {duration}"
 msgstr[1] "{count} επεισόδια · {duration}"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 #, rust-format
 msgid "{count} episode"
 msgid_plural "{count} episodes"
 msgstr[0] "{count} επεισόδιο"
 msgstr[1] "{count} επεισόδια"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 msgid "Loading episodes…"
 msgstr "Φόρτωση επεισοδίων…"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "Φόρτωση…"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 msgid "Drop to Play"
 msgstr "Αφήστε για αναπαραγωγή"
 

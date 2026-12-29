@@ -6,7 +6,7 @@ impl AudioShell {
     pub(super) fn sync_queue_to_panels(&self) {
         let tracks = self.queue.tracks().to_vec();
         let current_idx = self.queue.current_index();
-        self.playlist.emit(PlaylistPanelInput::SetQueue {
+        self.playlist.emit(QueuePanelInput::SetQueue {
             tracks,
             current_idx,
             podcast_title: self.podcast_title.clone(),
@@ -21,8 +21,7 @@ impl AudioShell {
     /// unchanged, so the panel keeps its rows instead of rebuilding all of them.
     pub(super) fn sync_current_to_panels(&self) {
         if let Some(idx) = self.queue.current_index() {
-            self.playlist
-                .emit(PlaylistPanelInput::ScrollToCurrent { idx });
+            self.playlist.emit(QueuePanelInput::ScrollToCurrent { idx });
         }
         self.sync_now_playing();
     }
@@ -51,7 +50,7 @@ impl AudioShell {
                 .is_some_and(|track| is_waiting || track.file_path == self.current_file))
         .then(|| self.queue.current_index())
         .flatten();
-        self.playlist.emit(PlaylistPanelInput::SetPlaying {
+        self.playlist.emit(QueuePanelInput::SetPlaying {
             idx: current,
             playback,
         });

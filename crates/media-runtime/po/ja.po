@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:55-0300\n"
+"POT-Creation-Date: 2026-12-29 12:22-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -51,7 +51,7 @@ msgstr "区間の編集"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
@@ -175,7 +175,7 @@ msgid "Reset All Settings…"
 msgstr "すべての設定をリセット…"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About"
@@ -319,7 +319,7 @@ msgstr "調整あり・なしで聴く"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/pages/effects.rs
 #: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
@@ -348,7 +348,7 @@ msgstr "次のファイルを試聴します。"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -430,7 +430,7 @@ msgid "More Information..."
 msgstr "詳細情報…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/ui/media/big-converter-ui/src/deleting.rs
@@ -447,7 +447,7 @@ msgid "Details: {status}"
 msgstr "詳細: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "完全に削除"
@@ -850,8 +850,8 @@ msgstr "変換を続ける"
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-converter/src/originals.rs
 #: crates/big-video-converter/src/pages/mod.rs
@@ -1100,8 +1100,8 @@ msgstr "シャッフルを切り替え"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/reset.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 msgid "Queue"
 msgstr "キュー"
 
@@ -1465,7 +1465,7 @@ msgid "Appearance"
 msgstr "外観"
 
 #: crates/big-audio-player/src/audio/reset.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
@@ -1535,7 +1535,7 @@ msgid "Radio"
 msgstr "ラジオ"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Sleep Timer"
 msgstr "スリープタイマー"
 
@@ -1576,7 +1576,7 @@ msgid "Files"
 msgstr "ファイル"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Podcasts"
 msgstr "ポッドキャスト"
 
@@ -1813,7 +1813,7 @@ msgid "Voice"
 msgstr "声"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Trim & Export"
 msgstr "トリミングと書き出し"
 
@@ -2253,7 +2253,7 @@ msgid "Search library"
 msgstr "ライブラリを検索"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Music Folders"
 msgstr "ミュージックフォルダー"
 
@@ -2295,7 +2295,7 @@ msgstr "フォルダーを追加"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Select Music Folder"
 msgstr "ミュージックフォルダーを選択"
 
@@ -2349,12 +2349,12 @@ msgstr ""
 "を再生できます"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Choose Folder…"
 msgstr "フォルダーを選択…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "The Library Could Not Be Opened"
 msgstr "ライブラリを開けませんでした"
 
@@ -2388,7 +2388,7 @@ msgstr "選んだフォルダーの曲がここに表示されます。"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 msgid "Track Info"
 msgstr "トラック情報"
 
@@ -2487,12 +2487,12 @@ msgid "Add to Queue"
 msgstr "キューに追加"
 
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 msgid "Add to Playlist…"
 msgstr "プレイリストに追加…"
 
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
 msgid "Show in File Manager"
 msgstr "ファイルマネージャーで表示"
 
@@ -2508,178 +2508,14 @@ msgid "{count} track · {duration}"
 msgid_plural "{count} tracks · {duration}"
 msgstr[0] "{count} トラック · {duration}"
 
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Main Menu"
-msgstr "メインメニュー"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Show Sidebar"
-msgstr "サイドバーを表示"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-msgid "Save Queue as Playlist"
-msgstr "キューをプレイリストとして保存"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Remove Duplicates"
-msgstr "重複を削除"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "キューをクリア"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-msgid "Manage Playlists"
-msgstr "プレイリストを管理"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Convert…"
-msgstr "変換…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Listen on a TV"
-msgstr "TV で聴く"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No Episodes Queued"
-msgstr "キューにエピソードがありません"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Choose a podcast on the left to queue its episodes."
-msgstr "左側でポッドキャストを選ぶと、そのエピソードがキューに追加されます。"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "You can still open files and listen to radio and podcasts."
-msgstr ""
-"ファイルを開いたり、ラジオやポッドキャストを聴いたりすることはできます。"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play All"
-msgstr "すべて再生"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Or drag music into this window."
-msgstr "またはこのウィンドウに音楽をドラッグしてください。"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Choose a Song from the Library"
-msgstr "ライブラリから曲を選んでください"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files…"
-msgstr "ファイルを開く…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Audio Files"
-msgstr "オーディオファイルを開く"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/editor/tools/music.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Audio Files"
-msgstr "オーディオファイル"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, rust-format
-msgid "We Found {count} Song"
-msgid_plural "We Found {count} Songs"
-msgstr[0] "{count} 曲が見つかりました"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, rust-format
-msgid ""
-"In your {folder} folder. Use it so your music always shows up here, or open "
-"a few files to listen now."
-msgstr ""
-"{folder} フォルダーにあります。このフォルダーを使うと音楽がいつもここに表示さ"
-"れます。いくつかのファイルを開いてすぐに聴くこともできます。"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, rust-format
-msgid "Use the {folder} Folder"
-msgstr "{folder} フォルダーを使う"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Where Is Your Music?"
-msgstr "音楽はどこにありますか？"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid ""
-"Choose the folder where you keep your music so it always shows up here, or "
-"open a few files to listen now."
-msgstr ""
-"音楽を保存しているフォルダーを選ぶと、いつもここに表示されます。いくつかの"
-"ファイルを開いてすぐに聴くこともできます。"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Listen to Radio"
-msgstr "ラジオを聴く"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Remove from Queue"
-msgstr "キューから削除"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Download Episode…"
-msgstr "エピソードをダウンロード…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Download Episodes…"
-msgstr "エピソードをダウンロード…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Rating"
-msgstr "評価"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Edit / Convert…"
-msgstr "編集 / 変換…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Remove Rating"
-msgstr "評価を削除"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#, rust-format
-msgid "{} of 5 stars"
-msgstr "5 つ星中 {}"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Skip trash: cannot be undone"
-msgstr "ゴミ箱を経由せず削除します。元に戻せません"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete from Storage"
-msgstr "ストレージから削除"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Move this file to the trash?"
-msgstr "このファイルをゴミ箱に移動しますか?"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete this file permanently?"
-msgstr "このファイルを完全に削除しますか？"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Move these files to the trash?"
-msgstr "これらのファイルをゴミ箱に移動しますか?"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete these files permanently?"
-msgstr "これらのファイルを完全に削除しますか？"
-
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "A playlist with this name already exists"
 msgstr "この名前のプレイリストはすでにあります"
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Save Queue as Playlist"
+msgstr "キューをプレイリストとして保存"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Name for the new playlist"
@@ -2693,6 +2529,11 @@ msgstr "プレイリスト名を変更"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "New name"
 msgstr "新しい名前"
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Manage Playlists"
+msgstr "プレイリストを管理"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Your Playlists"
@@ -2767,29 +2608,188 @@ msgstr "プレイリストを削除しますか?"
 msgid "This will permanently delete “{name}”."
 msgstr "「{name}」を完全に削除します。"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Main Menu"
+msgstr "メインメニュー"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Show Sidebar"
+msgstr "サイドバーを表示"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Remove Duplicates"
+msgstr "重複を削除"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Clear Queue"
+msgstr "キューをクリア"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Convert…"
+msgstr "変換…"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Listen on a TV"
+msgstr "TV で聴く"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "No Episodes Queued"
+msgstr "キューにエピソードがありません"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Choose a podcast on the left to queue its episodes."
+msgstr "左側でポッドキャストを選ぶと、そのエピソードがキューに追加されます。"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "You can still open files and listen to radio and podcasts."
+msgstr ""
+"ファイルを開いたり、ラジオやポッドキャストを聴いたりすることはできます。"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Play All"
+msgstr "すべて再生"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Or drag music into this window."
+msgstr "またはこのウィンドウに音楽をドラッグしてください。"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Choose a Song from the Library"
+msgstr "ライブラリから曲を選んでください"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Open Files…"
+msgstr "ファイルを開く…"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Open Audio Files"
+msgstr "オーディオファイルを開く"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Audio Files"
+msgstr "オーディオファイル"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#, rust-format
+msgid "We Found {count} Song"
+msgid_plural "We Found {count} Songs"
+msgstr[0] "{count} 曲が見つかりました"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#, rust-format
+msgid ""
+"In your {folder} folder. Use it so your music always shows up here, or open "
+"a few files to listen now."
+msgstr ""
+"{folder} フォルダーにあります。このフォルダーを使うと音楽がいつもここに表示さ"
+"れます。いくつかのファイルを開いてすぐに聴くこともできます。"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+#, rust-format
+msgid "Use the {folder} Folder"
+msgstr "{folder} フォルダーを使う"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Where Is Your Music?"
+msgstr "音楽はどこにありますか？"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid ""
+"Choose the folder where you keep your music so it always shows up here, or "
+"open a few files to listen now."
+msgstr ""
+"音楽を保存しているフォルダーを選ぶと、いつもここに表示されます。いくつかの"
+"ファイルを開いてすぐに聴くこともできます。"
+
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
+msgid "Listen to Radio"
+msgstr "ラジオを聴く"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Remove from Queue"
+msgstr "キューから削除"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Download Episode…"
+msgstr "エピソードをダウンロード…"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Download Episodes…"
+msgstr "エピソードをダウンロード…"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Rating"
+msgstr "評価"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Edit / Convert…"
+msgstr "編集 / 変換…"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Remove Rating"
+msgstr "評価を削除"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#, rust-format
+msgid "{} of 5 stars"
+msgstr "5 つ星中 {}"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Skip trash: cannot be undone"
+msgstr "ゴミ箱を経由せず削除します。元に戻せません"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Delete from Storage"
+msgstr "ストレージから削除"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Move this file to the trash?"
+msgstr "このファイルをゴミ箱に移動しますか?"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Delete this file permanently?"
+msgstr "このファイルを完全に削除しますか？"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Move these files to the trash?"
+msgstr "これらのファイルをゴミ箱に移動しますか?"
+
+#: crates/big-audio-player/src/audio/ui/queue_interactions.rs
+msgid "Delete these files permanently?"
+msgstr "これらのファイルを完全に削除しますか？"
+
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 #, rust-format
 msgid "{count} episode · {duration}"
 msgid_plural "{count} episodes · {duration}"
 msgstr[0] "{count} エピソード · {duration}"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 #, rust-format
 msgid "{count} episode"
 msgid_plural "{count} episodes"
 msgstr[0] "{count} エピソード"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 msgid "Loading episodes…"
 msgstr "エピソードを読み込み中…"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "読み込み中…"
 
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-audio-player/src/audio/ui/queue_panel.rs
 msgid "Drop to Play"
 msgstr "ドロップして再生"
 

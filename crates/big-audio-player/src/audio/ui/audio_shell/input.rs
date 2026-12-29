@@ -21,7 +21,7 @@ pub enum AudioShellInput {
     /// An intent emitted by the library panel.
     Library(LibraryPanelOutput),
     /// An intent emitted by the queue panel.
-    Playlist(PlaylistPanelOutput),
+    Playlist(QueuePanelOutput),
     /// An mpv backend event (position, EOF, pause, …) from the player loop.
     Player(PlayerEvent),
     /// An intent emitted by the playback bar (transport controls).
@@ -106,7 +106,7 @@ pub enum AudioShellInput {
     RebuildLibraryTree,
     /// The first-run look for the music folder ended: the folder and its
     /// count of audio files, `None` when it holds none or does not exist.
-    MusicFolderRead(Option<crate::audio::ui::playlist_panel::FoundMusic>),
+    MusicFolderRead(Option<crate::audio::ui::queue_panel::FoundMusic>),
     LibraryTreeFailed {
         generation: u64,
     },

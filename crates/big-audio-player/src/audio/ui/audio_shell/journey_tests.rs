@@ -220,7 +220,7 @@ fn ways_to_leave_a_station(other: &str, song: &str) -> Vec<(&'static str, Vec<Au
         ("stop, then play", vec![stop(), play()]),
         (
             "a song of the queue",
-            vec![AudioShellInput::Playlist(PlaylistPanelOutput::JumpTo {
+            vec![AudioShellInput::Playlist(QueuePanelOutput::JumpTo {
                 index: 1,
             })],
         ),
@@ -459,7 +459,7 @@ fn cuts_stay_with_their_song() {
     let next_ways = [
         AudioShellInput::Playback(AudioPlaybackBarOutput::Next),
         AudioShellInput::MprisCommand(MprisCommand::Next),
-        AudioShellInput::Playlist(PlaylistPanelOutput::JumpTo { index: 1 }),
+        AudioShellInput::Playlist(QueuePanelOutput::JumpTo { index: 1 }),
     ];
     for next in next_ways {
         let way = format!("{next:?}");
@@ -518,11 +518,9 @@ fn removed_song_plays_on() {
     let journey = Journey::open();
     let title = || journey.shell(|shell| shell.mpris_state.snapshot.lock().unwrap().title.clone());
     let remove = |indices: &[usize]| {
-        journey.send(AudioShellInput::Playlist(
-            PlaylistPanelOutput::RemoveTracks {
-                indices: indices.to_vec(),
-            },
-        ));
+        journey.send(AudioShellInput::Playlist(QueuePanelOutput::RemoveTracks {
+            indices: indices.to_vec(),
+        }));
     };
     let next = || AudioShellInput::MprisCommand(MprisCommand::Next);
 
@@ -546,7 +544,7 @@ fn removed_song_plays_on() {
     journey.wait_loaded(&songs[1]);
 
     let playing = title();
-    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::ClearQueue));
+    journey.send(AudioShellInput::Playlist(QueuePanelOutput::ClearQueue));
     assert_eq!(title(), playing);
     journey.send(AudioShellInput::Undo);
     journey.wait("the queue is back around the song", |shell| {
@@ -580,7 +578,7 @@ fn rating_stays_after_queue_changes() {
     };
     journey.send(enqueue());
     journey.send(enqueue());
-    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::RateTrack {
+    journey.send(AudioShellInput::Playlist(QueuePanelOutput::RateTrack {
         id: 7,
         rating: 4,
     }));
@@ -698,9 +696,9 @@ fn next_leaves_a_repeating_song() {
 
     // Taken out of the queue, it has no turn left to repeat, and the song
     // before it already had its own.
-    journey.send(AudioShellInput::Playlist(
-        PlaylistPanelOutput::RemoveTracks { indices: vec![3] },
-    ));
+    journey.send(AudioShellInput::Playlist(QueuePanelOutput::RemoveTracks {
+        indices: vec![3],
+    }));
     end_song();
     assert!(!journey.shell(|shell| shell.is_playing));
     assert!(journey.shell(|shell| shell.queue.repeat() == RepeatMode::One));
@@ -1046,7 +1044,7 @@ fn scanned_song_is_the_queued_one() {
         rating: 2,
         ..Track::new_external_path(song(dir.path(), "b.wav", 30))
     };
-    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::RateTrack {
+    journey.send(AudioShellInput::Playlist(QueuePanelOutput::RateTrack {
         id,
         rating: 4,
     }));
@@ -1293,9 +1291,9 @@ fn songs_mix_into_the_next() {
     settings.put_int(keys::CROSSFADE_SECONDS, 2);
     journey.wait("b.wav ready again", waits);
     // The queue changes after mpv took its next song.
-    journey.send(AudioShellInput::Playlist(
-        PlaylistPanelOutput::RemoveTracks { indices: vec![1] },
-    ));
+    journey.send(AudioShellInput::Playlist(QueuePanelOutput::RemoveTracks {
+        indices: vec![1],
+    }));
     journey.wait_loaded(&songs[2]);
     journey.wait("a.wav under c.wav", mixing);
     assert!(journey.shell(|shell| shell.is_playing));

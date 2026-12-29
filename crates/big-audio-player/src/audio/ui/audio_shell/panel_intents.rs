@@ -83,33 +83,33 @@ impl AudioShell {
     /// Do what the queue panel asks.
     pub(super) fn handle_playlist(
         &mut self,
-        out: PlaylistPanelOutput,
+        out: QueuePanelOutput,
         sender: &ComponentSender<Self>,
     ) {
         match out {
-            PlaylistPanelOutput::JumpTo { index } => {
+            QueuePanelOutput::JumpTo { index } => {
                 self.queue.jump_to(index);
                 self.play_current();
             }
-            PlaylistPanelOutput::RemoveTracks { indices } => {
+            QueuePanelOutput::RemoveTracks { indices } => {
                 self.snapshot_queue();
                 let removed = remove_rows(&mut self.queue, indices);
                 self.keep_loaded_beside(removed);
                 self.commit_queue();
             }
-            PlaylistPanelOutput::ReorderTrack { from, to } => {
+            QueuePanelOutput::ReorderTrack { from, to } => {
                 self.snapshot_queue();
                 self.queue.move_track(from, to);
                 self.commit_queue();
             }
-            PlaylistPanelOutput::CommitOrder { order } => {
+            QueuePanelOutput::CommitOrder { order } => {
                 let before = self.queue.tracks().to_vec();
                 if self.queue.reorder(&order) {
                     self.history().snapshot(&before);
                     self.commit_queue();
                 }
             }
-            PlaylistPanelOutput::MoveRows {
+            QueuePanelOutput::MoveRows {
                 order,
                 number,
                 continues,
@@ -123,7 +123,7 @@ impl AudioShell {
                     self.sync_queue_to_panels();
                 }
             }
-            PlaylistPanelOutput::ClearQueue => {
+            QueuePanelOutput::ClearQueue => {
                 self.cancel_pending_opens();
                 self.snapshot_queue();
                 let rows = (0..self.queue.len()).collect();
@@ -131,7 +131,7 @@ impl AudioShell {
                 self.keep_loaded_beside(removed);
                 self.commit_queue();
             }
-            PlaylistPanelOutput::RemoveDuplicates => {
+            QueuePanelOutput::RemoveDuplicates => {
                 let before = self.queue.tracks().to_vec();
                 let removed = self.queue.remove_duplicates();
                 self.snapshot_queue_change(&before);
@@ -141,48 +141,48 @@ impl AudioShell {
                     self.set_bar_status(i18n("No song appears twice in the queue."));
                 }
             }
-            PlaylistPanelOutput::RateTrack { id, rating } => self.rate_track(id, rating),
-            PlaylistPanelOutput::SaveQueueAsPlaylist => self.ask_queue_playlist_name(sender),
-            PlaylistPanelOutput::PersistColumnLayout(spec) => {
+            QueuePanelOutput::RateTrack { id, rating } => self.rate_track(id, rating),
+            QueuePanelOutput::SaveQueueAsPlaylist => self.ask_queue_playlist_name(sender),
+            QueuePanelOutput::PersistColumnLayout(spec) => {
                 self.settings
                     .put_string(keys::PLAYLIST_COLUMN_WIDTHS, &spec);
             }
-            PlaylistPanelOutput::ConvertTracks(paths) => {
+            QueuePanelOutput::ConvertTracks(paths) => {
                 let files: Vec<_> = paths.iter().map(gio::File::for_commandline_arg).collect();
                 super::export::open_converter(&files, &[]);
             }
-            PlaylistPanelOutput::RevealInFileManager(path) => {
+            QueuePanelOutput::RevealInFileManager(path) => {
                 big_media_app::desktop::reveal_in_file_manager(
                     &big_media_engines::url::media_path(&path),
                 );
             }
-            PlaylistPanelOutput::DeleteTracksFromStorage { tracks, permanent } => {
+            QueuePanelOutput::DeleteTracksFromStorage { tracks, permanent } => {
                 Self::delete_tracks_from_storage(tracks, permanent, sender);
             }
-            PlaylistPanelOutput::DropPaths { insert_pos, paths } => {
+            QueuePanelOutput::DropPaths { insert_pos, paths } => {
                 self.resolve_and_insert(insert_pos, paths, sender);
             }
-            PlaylistPanelOutput::AddMusicFolder(path) => self.add_music_folder(&path, sender),
-            PlaylistPanelOutput::ShowTab(page) => self.view_stack.set_visible_child_name(page),
-            PlaylistPanelOutput::WelcomeShown(shown) => {
+            QueuePanelOutput::AddMusicFolder(path) => self.add_music_folder(&path, sender),
+            QueuePanelOutput::ShowTab(page) => self.view_stack.set_visible_child_name(page),
+            QueuePanelOutput::WelcomeShown(shown) => {
                 self.library.emit(LibraryPanelInput::SetWelcomeShown(shown));
             }
             // All of them, whatever the sidebar's search and age filter hide.
-            PlaylistPanelOutput::PlayAll => self.queue_nodes(
+            QueuePanelOutput::PlayAll => self.queue_nodes(
                 vec![LibraryTreeSelection::default()],
                 String::new(),
                 None,
                 true,
                 sender,
             ),
-            PlaylistPanelOutput::OpenFiles(paths) => {
+            QueuePanelOutput::OpenFiles(paths) => {
                 self.resolve_and_insert(self.queue.len(), paths, sender);
             }
-            PlaylistPanelOutput::ShowAddToPlaylistDialog(path) => {
+            QueuePanelOutput::ShowAddToPlaylistDialog(path) => {
                 self.request_add_to_playlist(vec![path], sender);
             }
-            PlaylistPanelOutput::ShowTrackInfo(track) => self.show_track_metadata_dialog(&track),
-            PlaylistPanelOutput::DownloadEpisodes(episodes) => {
+            QueuePanelOutput::ShowTrackInfo(track) => self.show_track_metadata_dialog(&track),
+            QueuePanelOutput::DownloadEpisodes(episodes) => {
                 self.download_episodes(episodes, sender);
             }
         }

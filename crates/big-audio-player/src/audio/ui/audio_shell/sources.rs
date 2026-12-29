@@ -306,7 +306,7 @@ impl AudioShell {
                 }
                 self.current_file.clone_from(&url);
                 // A stream is not a queue/library track; clear those indicators.
-                self.playlist.emit(PlaylistPanelInput::SetPlaying {
+                self.playlist.emit(QueuePanelInput::SetPlaying {
                     idx: None,
                     playback: PlaybackStatus::Stopped,
                 });
@@ -537,8 +537,7 @@ impl AudioShell {
             PodcastPanelOutput::LoadFeed(url) => {
                 self.podcast_feed_request = self.podcast_feed_request.wrapping_add(1);
                 let request = self.podcast_feed_request;
-                self.playlist
-                    .emit(PlaylistPanelInput::LoadingEpisodes(true));
+                self.playlist.emit(QueuePanelInput::LoadingEpisodes(true));
                 let input = sender.input_sender().clone();
                 let podcasts = self.podcast.sender().clone();
                 let feed_url = url.clone();
@@ -580,8 +579,7 @@ impl AudioShell {
         if request != self.podcast_feed_request {
             return;
         }
-        self.playlist
-            .emit(PlaylistPanelInput::LoadingEpisodes(false));
+        self.playlist.emit(QueuePanelInput::LoadingEpisodes(false));
         let feed = match feed {
             Ok(feed) => feed,
             Err(error) => {

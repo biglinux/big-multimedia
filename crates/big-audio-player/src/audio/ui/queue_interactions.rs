@@ -1,4 +1,4 @@
-//! Queue interactions for the `PlaylistPanel`: Delete/Backspace removal and the
+//! Queue interactions for the `QueuePanel`: Delete/Backspace removal and the
 //! right-click track context menu. Each emits an `Output` intent; the shell
 //! owns the queue mutation + undo.
 
@@ -15,7 +15,7 @@ use big_relm4_components::layout::{
 use big_media_data::db::models::Track;
 use big_media_data::i18n::i18n;
 
-use super::playlist_panel::{PlaylistPanel, PlaylistPanelOutput};
+use super::queue_panel::{QueuePanel, QueuePanelOutput};
 use super::track_count_text;
 use super::track_list::press_star;
 
@@ -51,7 +51,7 @@ fn download_episode_label(episode_count: usize) -> Option<String> {
 pub(super) fn wire_delete_key(
     view: &big_item_view::ItemView,
     selection: &gtk::MultiSelection,
-    sender: &ComponentSender<PlaylistPanel>,
+    sender: &ComponentSender<QueuePanel>,
 ) {
     let key = gtk::EventControllerKey::new();
     let (sel, out) = (selection.downgrade(), sender.clone());
@@ -69,7 +69,7 @@ pub(super) fn wire_delete_key(
         if indices.is_empty() {
             return glib::Propagation::Proceed;
         }
-        let _ = out.output(PlaylistPanelOutput::RemoveTracks { indices });
+        let _ = out.output(QueuePanelOutput::RemoveTracks { indices });
         glib::Propagation::Stop
     });
     view.add_controller(key);
@@ -81,7 +81,7 @@ pub(super) fn show_track_context_menu(
     x: f64,
     y: f64,
     selected: Vec<(usize, Track)>,
-    sender: &ComponentSender<PlaylistPanel>,
+    sender: &ComponentSender<QueuePanel>,
 ) {
     let count = selected.len();
     let first_idx = selected[0].0;
@@ -96,7 +96,7 @@ pub(super) fn show_track_context_menu(
     {
         let out = sender.clone();
         menu.append_button(i18n("Play"), &[], move || {
-            let _ = out.output(PlaylistPanelOutput::JumpTo { index: first_idx });
+            let _ = out.output(QueuePanelOutput::JumpTo { index: first_idx });
         });
     }
     {
@@ -104,7 +104,7 @@ pub(super) fn show_track_context_menu(
         let indices: Vec<usize> = selected.iter().map(|(i, _)| *i).collect();
         let out = sender.clone();
         menu.append_button(label, &[], move || {
-            let _ = out.output(PlaylistPanelOutput::RemoveTracks {
+            let _ = out.output(QueuePanelOutput::RemoveTracks {
                 indices: indices.clone(),
             });
         });
@@ -126,7 +126,7 @@ pub(super) fn show_track_context_menu(
                 let position = first_idx as u32;
                 if let Some((id, rating)) = press_star(&store, position, star) {
                     view.refresh(position..position + 1);
-                    let _ = out.output(PlaylistPanelOutput::RateTrack { id, rating });
+                    let _ = out.output(QueuePanelOutput::RateTrack { id, rating });
                 }
             }
         });
@@ -138,21 +138,21 @@ pub(super) fn show_track_context_menu(
             let out = sender.clone();
             let t = Box::new(first_track.clone());
             menu.append_button(i18n("Track Info"), &[], move || {
-                let _ = out.output(PlaylistPanelOutput::ShowTrackInfo(t.clone()));
+                let _ = out.output(QueuePanelOutput::ShowTrackInfo(t.clone()));
             });
         }
         if first_track.in_library() {
             let out = sender.clone();
             let path = first_track.file_path.clone();
             menu.append_button(i18n("Add to Playlist…"), &[], move || {
-                let _ = out.output(PlaylistPanelOutput::ShowAddToPlaylistDialog(path.clone()));
+                let _ = out.output(QueuePanelOutput::ShowAddToPlaylistDialog(path.clone()));
             });
         }
         if local {
             let out = sender.clone();
             let fp = first_track.file_path;
             menu.append_button(i18n("Show in File Manager"), &[], move || {
-                let _ = out.output(PlaylistPanelOutput::RevealInFileManager(fp.clone()));
+                let _ = out.output(QueuePanelOutput::RevealInFileManager(fp.clone()));
             });
         }
     }
@@ -162,7 +162,7 @@ pub(super) fn show_track_context_menu(
     if let Some(label) = download_episode_label(http_episodes.len()) {
         let out = sender.clone();
         menu.append_button(label, &[], move || {
-            let _ = out.output(PlaylistPanelOutput::DownloadEpisodes(http_episodes.clone()));
+            let _ = out.output(QueuePanelOutput::DownloadEpisodes(http_episodes.clone()));
         });
     }
 
@@ -178,7 +178,7 @@ pub(super) fn show_track_context_menu(
         let out = sender.clone();
         let paths: Vec<String> = selected.iter().map(|(_, t)| t.file_path.clone()).collect();
         menu.append_button(i18n("Edit / Convert…"), &[], move || {
-            let _ = out.output(PlaylistPanelOutput::ConvertTracks(paths.clone()));
+            let _ = out.output(QueuePanelOutput::ConvertTracks(paths.clone()));
         });
     }
 
@@ -210,7 +210,7 @@ fn rating_stars(rating: i32) -> Vec<(&'static str, String)> {
 fn show_delete_confirm(
     parent: Option<&gtk::Window>,
     tracks: Vec<Track>,
-    sender: &ComponentSender<PlaylistPanel>,
+    sender: &ComponentSender<QueuePanel>,
 ) {
     let count = tracks.len();
     let heading = delete_storage_heading(count);
@@ -261,7 +261,7 @@ fn show_delete_confirm(
     let out = sender.clone();
     let dialog_weak = dialog.downgrade();
     footer.accept_button().connect_clicked(move |_| {
-        let _ = out.output(PlaylistPanelOutput::DeleteTracksFromStorage {
+        let _ = out.output(QueuePanelOutput::DeleteTracksFromStorage {
             tracks: tracks.clone(),
             permanent: perm_row.is_active(),
         });

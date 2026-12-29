@@ -65,8 +65,8 @@ use crate::audio::ui::playlist_library_dialog::{
     PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput, SmartPlaylist,
     prompt_playlist_name, save_queue_prompt_spec,
 };
-use crate::audio::ui::playlist_panel::{
-    PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput, PlaylistPanelOutput, QUEUE_LIST_CLASS,
+use crate::audio::ui::queue_panel::{
+    QUEUE_LIST_CLASS, QueuePanel, QueuePanelInit, QueuePanelInput, QueuePanelOutput,
 };
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_app::mpris::{
@@ -116,7 +116,7 @@ pub struct AudioShell {
     library: Controller<LibraryPanel>,
     /// Playlist library dialog (save/load/rename/export/import/delete).
     playlist_library_dialog: Controller<PlaylistLibraryDialog>,
-    playlist: Controller<PlaylistPanel>,
+    playlist: Controller<QueuePanel>,
     /// Bottom transport bar (play/seek/volume/repeat/shuffle).
     playback_bar: Controller<AudioPlaybackBar>,
     /// This player's line to BigNetScreen: TV dialog, strip and controls.

@@ -22,7 +22,7 @@ use big_media_app::mpris::PlaybackStatus;
 
 use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, press_star, track_of};
 use crate::audio::ui::{
-    playlist_chrome, playlist_interactions, track_count_duration_text, track_count_text,
+    queue_chrome, queue_interactions, track_count_duration_text, track_count_text,
 };
 use big_media_components::time::duration_hm;
 use big_media_data::db::models::Track;
@@ -154,7 +154,7 @@ fn playlist_header_label(
 
 /// Messages the shell pushes into the playlist panel.
 #[derive(Debug)]
-pub enum PlaylistPanelInput {
+pub enum QueuePanelInput {
     /// Full queue snapshot (initial load, or after a mutation the shell applied).
     SetQueue {
         /// Ordered queue tracks.
@@ -165,7 +165,7 @@ pub enum PlaylistPanelInput {
         podcast_title: String,
         /// The queue holds podcast episodes, not music.
         podcasts: bool,
-        /// The last [`PlaylistPanelOutput::MoveRows`] these tracks include.
+        /// The last [`QueuePanelOutput::MoveRows`] these tracks include.
         moves: u64,
     },
     /// Current-track changed (track-identity re-light; no rebuild).
@@ -206,7 +206,7 @@ pub enum PlaylistPanelInput {
 
 /// Intents the playlist panel emits for the shell to act on.
 #[derive(Debug)]
-pub enum PlaylistPanelOutput {
+pub enum QueuePanelOutput {
     /// Play the queue track at `index` (row activated).
     JumpTo {
         /// Queue index to jump to.
@@ -232,7 +232,7 @@ pub enum PlaylistPanelOutput {
     },
     /// The person moved the selected rows one place, and the list shows it
     /// already. The shell gives the queue this order and answers with a
-    /// [`PlaylistPanelInput::SetQueue`] naming `number`.
+    /// [`QueuePanelInput::SetQueue`] naming `number`.
     MoveRows {
         /// The queue position of each row, in the new order.
         order: Vec<usize>,
@@ -307,7 +307,7 @@ pub struct FoundMusic {
 }
 
 /// What the shell shares with the panel.
-pub struct PlaylistPanelInit {
+pub struct QueuePanelInit {
     /// The window's split view, whose folded sidebar the title row reopens.
     pub split_view: adw::OverlaySplitView,
     /// The lyrics split: the panel puts its list at the end of it, so the
@@ -316,7 +316,7 @@ pub struct PlaylistPanelInit {
 }
 
 /// Relm4 playlist/queue panel component.
-pub struct PlaylistPanel {
+pub struct QueuePanel {
     store: gio::ListStore,
     selection: gtk::MultiSelection,
     list: TrackList,
@@ -358,7 +358,7 @@ pub struct PlaylistPanel {
     queue_actions: gio::SimpleActionGroup,
 }
 
-impl PlaylistPanel {
+impl QueuePanel {
     /// Scroll the current row into view, unless it is. The selection is the
     /// person's: Delete acts on it, so it never moves to what plays.
     fn scroll_to(&self, idx: usize) {
@@ -424,7 +424,7 @@ impl PlaylistPanel {
         let number = self.moves.get() + 1;
         self.moves.set(number);
         let continues = self.moved.replace(moved).equals(&selection);
-        let _ = sender.output(PlaylistPanelOutput::MoveRows {
+        let _ = sender.output(QueuePanelOutput::MoveRows {
             order,
             number,
             continues,
@@ -494,7 +494,7 @@ impl PlaylistPanel {
             && !self.library_failed;
         self.header_label.set_visible(!welcome);
         if self.welcome_shown.replace(welcome) != welcome {
-            let _ = sender.output(PlaylistPanelOutput::WelcomeShown(welcome));
+            let _ = sender.output(QueuePanelOutput::WelcomeShown(welcome));
         }
         for name in self.queue_actions.list_actions() {
             if let Some(action) = self
@@ -518,7 +518,7 @@ impl PlaylistPanel {
             loading.set_paintable(Some(&adw::SpinnerPaintable::new(Some(&loading))));
             self.scroll.set_child(Some(&loading));
         } else if empty {
-            let placeholder = playlist_chrome::build_empty_state(
+            let placeholder = queue_chrome::build_empty_state(
                 self.podcasts,
                 self.library_failed,
                 self.library_has_items,
@@ -558,7 +558,7 @@ fn queue_behavior(
     selection: &gtk::MultiSelection,
     current: &Rc<RefCell<Option<glib::Object>>>,
     playback: &Rc<Cell<PlaybackStatus>>,
-    sender: &ComponentSender<PlaylistPanel>,
+    sender: &ComponentSender<QueuePanel>,
 ) -> Behavior {
     let current = Rc::clone(current);
     let playback = Rc::clone(playback);
@@ -591,23 +591,23 @@ fn queue_behavior(
                     return false;
                 };
                 let to = target.map_or(count.saturating_sub(1), |at| at as usize);
-                let _ = out.output(PlaylistPanelOutput::ReorderTrack { from, to });
+                let _ = out.output(QueuePanelOutput::ReorderTrack { from, to });
                 return true;
             }
             let Some(paths) = big_media_app::widgets::drop_text_paths(value) else {
                 return false;
             };
             let insert_pos = target.map_or(count, |at| at as usize);
-            let _ = out.output(PlaylistPanelOutput::DropPaths { insert_pos, paths });
+            let _ = out.output(QueuePanelOutput::DropPaths { insert_pos, paths });
             true
         })),
     }
 }
 
-impl Component for PlaylistPanel {
-    type Init = PlaylistPanelInit;
-    type Input = PlaylistPanelInput;
-    type Output = PlaylistPanelOutput;
+impl Component for QueuePanel {
+    type Init = QueuePanelInit;
+    type Input = QueuePanelInput;
+    type Output = QueuePanelOutput;
     type CommandOutput = ();
     type Root = adw::ToolbarView;
     type Widgets = ();
@@ -621,7 +621,7 @@ impl Component for PlaylistPanel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let PlaylistPanelInit {
+        let QueuePanelInit {
             split_view,
             lyrics_paned,
         } = init;
@@ -663,12 +663,12 @@ impl Component for PlaylistPanel {
         {
             let out = sender.clone();
             list.view.connect_activate(move |_, position| {
-                let _ = out.output(PlaylistPanelOutput::JumpTo {
+                let _ = out.output(QueuePanelOutput::JumpTo {
                     index: position as usize,
                 });
             });
         }
-        playlist_interactions::wire_delete_key(&list.view, &selection, &sender);
+        queue_interactions::wire_delete_key(&list.view, &selection, &sender);
         {
             let (store, selection, out) =
                 (store.downgrade(), selection.downgrade(), sender.clone());
@@ -683,7 +683,7 @@ impl Component for PlaylistPanel {
                 }
                 let selected = Self::selected_tracks(&store, &selection);
                 if !selected.is_empty() {
-                    playlist_interactions::show_track_context_menu(view, x, y, selected, &out);
+                    queue_interactions::show_track_context_menu(view, x, y, selected, &out);
                 }
             });
         }
@@ -696,7 +696,7 @@ impl Component for PlaylistPanel {
         let page = list.page(&scroll);
 
         let (toolbar, header_label, queue_actions) =
-            playlist_chrome::build_toolbar(&sender, &split_view);
+            queue_chrome::build_toolbar(&sender, &split_view);
         root.add_top_bar(&toolbar);
         let content = gtk::Overlay::new();
         content.add_css_class("queue-content");
@@ -736,7 +736,7 @@ impl Component for PlaylistPanel {
                     return false;
                 };
                 let insert_pos = store.n_items() as usize;
-                let _ = out.output(PlaylistPanelOutput::DropPaths { insert_pos, paths });
+                let _ = out.output(QueuePanelOutput::DropPaths { insert_pos, paths });
                 true
             });
         }
@@ -774,7 +774,7 @@ impl Component for PlaylistPanel {
 
     fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, _root: &Self::Root) {
         match message {
-            PlaylistPanelInput::SetQueue {
+            QueuePanelInput::SetQueue {
                 tracks,
                 current_idx,
                 podcast_title,
@@ -805,37 +805,37 @@ impl Component for PlaylistPanel {
                     self.scroll_to(idx);
                 }
             }
-            PlaylistPanelInput::SetPlaying { idx, playback } => {
+            QueuePanelInput::SetPlaying { idx, playback } => {
                 *self.current_track_identity.borrow_mut() =
                     idx.and_then(|i| self.store.item(i as u32));
                 self.playback.set(playback);
                 self.list.view.refresh_all();
             }
-            PlaylistPanelInput::ScrollToCurrent { idx } => self.scroll_to(idx),
-            PlaylistPanelInput::SelectAll => {
+            QueuePanelInput::ScrollToCurrent { idx } => self.scroll_to(idx),
+            QueuePanelInput::SelectAll => {
                 self.selection.select_all();
             }
-            PlaylistPanelInput::MoveSelected { down } => self.move_selected(down, &sender),
-            PlaylistPanelInput::SetLibraryHasItems(has_items) => {
+            QueuePanelInput::MoveSelected { down } => self.move_selected(down, &sender),
+            QueuePanelInput::SetLibraryHasItems(has_items) => {
                 self.library_has_items = has_items;
                 // Refresh only matters while the placeholder is visible.
                 if self.store.n_items() == 0 {
                     self.refresh_empty_state(&sender);
                 }
             }
-            PlaylistPanelInput::SetFoundMusic(found) => {
+            QueuePanelInput::SetFoundMusic(found) => {
                 self.found_music = found;
                 if self.store.n_items() == 0 {
                     self.refresh_empty_state(&sender);
                 }
             }
-            PlaylistPanelInput::ApplyColumnLayout(spec) => self.list.apply_layout(&spec),
-            PlaylistPanelInput::QueueRestored { library_open } => {
+            QueuePanelInput::ApplyColumnLayout(spec) => self.list.apply_layout(&spec),
+            QueuePanelInput::QueueRestored { library_open } => {
                 self.restoring = false;
                 self.library_failed = !library_open;
                 self.refresh_empty_state(&sender);
             }
-            PlaylistPanelInput::LoadingEpisodes(loading) => {
+            QueuePanelInput::LoadingEpisodes(loading) => {
                 self.loading_episodes = loading;
                 self.refresh_empty_state(&sender);
             }
@@ -848,7 +848,7 @@ fn on_list_event(
     store: &gio::ListStore,
     selection: &gtk::MultiSelection,
     event: ListEvent,
-    out: &ComponentSender<PlaylistPanel>,
+    out: &ComponentSender<QueuePanel>,
 ) {
     match event {
         // The queue takes the order the heading asks for.
@@ -867,20 +867,20 @@ fn on_list_event(
             });
             // Already in that order: nothing to undo or save.
             if !order.is_sorted() {
-                let _ = out.output(PlaylistPanelOutput::CommitOrder { order });
+                let _ = out.output(QueuePanelOutput::CommitOrder { order });
             }
         }
         ListEvent::Layout(spec) => {
-            let _ = out.output(PlaylistPanelOutput::PersistColumnLayout(spec));
+            let _ = out.output(QueuePanelOutput::PersistColumnLayout(spec));
         }
         ListEvent::Rate(position, star) => {
             if let Some((id, rating)) = press_star(store, position, star) {
-                let _ = out.output(PlaylistPanelOutput::RateTrack { id, rating });
+                let _ = out.output(QueuePanelOutput::RateTrack { id, rating });
             }
         }
         ListEvent::Action(position) => {
             selection.unselect_all();
-            let _ = out.output(PlaylistPanelOutput::RemoveTracks {
+            let _ = out.output(QueuePanelOutput::RemoveTracks {
                 indices: vec![position as usize],
             });
         }
@@ -993,20 +993,20 @@ mod tests {
     #[test]
     #[ignore = "requires an isolated GTK session"]
     fn deleting_moves_the_selection_down() {
-        use super::{PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput};
+        use super::{QueuePanel, QueuePanelInit, QueuePanelInput};
         use gtk::prelude::SelectionModelExt;
         use relm4::{Component, ComponentController};
 
         gtk::init().unwrap();
         adw::init().unwrap();
-        let panel = PlaylistPanel::builder()
-            .launch(PlaylistPanelInit {
+        let panel = QueuePanel::builder()
+            .launch(QueuePanelInit {
                 split_view: adw::OverlaySplitView::new(),
                 lyrics_paned: gtk::Paned::new(gtk::Orientation::Vertical),
             })
             .detach();
         let show = |names: &[&str], playing: &str| {
-            panel.emit(PlaylistPanelInput::SetQueue {
+            panel.emit(QueuePanelInput::SetQueue {
                 tracks: names.iter().map(|name| track(name, name, 1.0)).collect(),
                 current_idx: names.iter().position(|name| *name == playing),
                 podcast_title: String::new(),
@@ -1021,7 +1021,7 @@ mod tests {
         };
         let selected = || {
             let model = panel.model();
-            PlaylistPanel::selected_tracks(&model.store, &model.selection)
+            QueuePanel::selected_tracks(&model.store, &model.selection)
                 .into_iter()
                 .map(|(_, track)| track.file_path)
                 .collect::<Vec<_>>()
@@ -1041,7 +1041,7 @@ mod tests {
         show(&["a", "d", "g"], "g");
         assert_eq!(selected(), ["g"]);
         show(&["a", "d", "g", "h"], "a");
-        panel.emit(PlaylistPanelInput::ScrollToCurrent { idx: 0 });
+        panel.emit(QueuePanelInput::ScrollToCurrent { idx: 0 });
         while glib::MainContext::default().iteration(false) {}
         assert_eq!(selected(), ["g"]);
         show(&[], "");
@@ -1052,15 +1052,15 @@ mod tests {
     #[test]
     #[ignore = "requires an isolated GTK session"]
     fn added_playing_row_is_scrolled_to() {
-        use super::{PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput};
+        use super::{QueuePanel, QueuePanelInit, QueuePanelInput};
         use gtk::prelude::*;
         use relm4::{Component, ComponentController};
 
         gtk::init().unwrap();
         adw::init().unwrap();
         let lyrics_paned = gtk::Paned::new(gtk::Orientation::Vertical);
-        let panel = PlaylistPanel::builder()
-            .launch(PlaylistPanelInit {
+        let panel = QueuePanel::builder()
+            .launch(QueuePanelInit {
                 split_view: adw::OverlaySplitView::new(),
                 lyrics_paned,
             })
@@ -1073,7 +1073,7 @@ mod tests {
         window.present();
         let show = |count: usize, playing: usize| {
             let names = (0..count).map(|row| format!("song {row}"));
-            panel.emit(PlaylistPanelInput::SetQueue {
+            panel.emit(QueuePanelInput::SetQueue {
                 tracks: names.map(|name| track(&name, &name, 1.0)).collect(),
                 current_idx: Some(playing),
                 podcast_title: String::new(),

@@ -20,14 +20,14 @@ mod library_tag_editor;
 /// Left-pane library tree (TreeListModel of BrowserNode; atomic preload).
 /// `pub(crate)` so `library_query` can build the `LibraryTreeSnapshot` payload.
 pub(crate) mod library_tree;
-/// Queue-panel chrome: toolbar, main menu, empty states.
-mod playlist_chrome;
-/// Queue interactions: Delete removal and the track context menu.
-mod playlist_interactions;
 /// Playlist library dialog (save / load / rename / export / import / delete).
 pub mod playlist_library_dialog;
+/// Queue-panel chrome: toolbar, main menu, empty states.
+mod queue_chrome;
+/// Queue interactions: Delete removal and the track context menu.
+mod queue_interactions;
 /// App-local playlist/queue panel (push-model; queue is shell-owned).
-pub mod playlist_panel;
+pub mod queue_panel;
 /// Audio appearance application (palette + high-contrast CSS providers).
 pub(crate) mod theming;
 /// The drawn track lists of the queue and the library: columns, sorting, stars.

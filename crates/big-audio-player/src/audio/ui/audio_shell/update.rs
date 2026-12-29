@@ -25,7 +25,7 @@ impl AudioShell {
                     Err(detail) => self.queue_persistence.open_failed(detail),
                 }
                 self.playlist
-                    .emit(PlaylistPanelInput::QueueRestored { library_open });
+                    .emit(QueuePanelInput::QueueRestored { library_open });
                 self.library
                     .emit(LibraryPanelInput::SetLibraryOpen(library_open));
                 if first_load {
@@ -191,7 +191,7 @@ impl AudioShell {
                         has_items,
                     });
                     self.playlist
-                        .emit(PlaylistPanelInput::SetLibraryHasItems(has_items));
+                        .emit(QueuePanelInput::SetLibraryHasItems(has_items));
                     // Counted once, for the welcome an empty library and an
                     // empty queue show; the saved queue is restored by now.
                     if !has_items && self.queue.is_empty() && !self.music_folder_read {
@@ -201,7 +201,7 @@ impl AudioShell {
                 }
             }
             AudioShellInput::MusicFolderRead(found) => {
-                self.playlist.emit(PlaylistPanelInput::SetFoundMusic(found));
+                self.playlist.emit(QueuePanelInput::SetFoundMusic(found));
             }
             AudioShellInput::SaveQueueAs(name) => self.save_queue_as_playlist(name, &sender),
             AudioShellInput::PlaylistChanged(message) => {
@@ -352,10 +352,9 @@ impl AudioShell {
             AudioShellInput::Redo => self.redo_queue(&sender),
             AudioShellInput::SeekBy(seconds) => self.seek_by(seconds),
             AudioShellInput::ScrollToPlaying => self.sync_current_to_panels(),
-            AudioShellInput::SelectAllInQueue => self.playlist.emit(PlaylistPanelInput::SelectAll),
+            AudioShellInput::SelectAllInQueue => self.playlist.emit(QueuePanelInput::SelectAll),
             AudioShellInput::MoveSelectedInQueue { down } => {
-                self.playlist
-                    .emit(PlaylistPanelInput::MoveSelected { down });
+                self.playlist.emit(QueuePanelInput::MoveSelected { down });
             }
             AudioShellInput::ToggleShuffleShortcut => {
                 self.handle_playback(

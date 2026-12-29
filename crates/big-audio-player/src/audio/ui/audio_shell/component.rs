@@ -74,8 +74,8 @@ impl Component for AudioShell {
             .resize_start_child(true)
             .resize_end_child(true)
             .build();
-        let playlist = PlaylistPanel::builder()
-            .launch(PlaylistPanelInit {
+        let playlist = QueuePanel::builder()
+            .launch(QueuePanelInit {
                 split_view: split_view.clone(),
                 lyrics_paned: lyrics_paned.clone(),
             })
@@ -493,7 +493,7 @@ impl Component for AudioShell {
         // Sync the grouping dropdown to the restored preset (no re-emit); the
         // tree is built once the database opens.
         library.emit(LibraryPanelInput::SetGrouping(initial_grouping.clone()));
-        playlist.emit(PlaylistPanelInput::ApplyColumnLayout(
+        playlist.emit(QueuePanelInput::ApplyColumnLayout(
             settings.get_string(keys::PLAYLIST_COLUMN_WIDTHS),
         ));
 
