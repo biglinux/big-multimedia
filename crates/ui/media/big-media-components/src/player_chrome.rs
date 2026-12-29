@@ -369,6 +369,7 @@ pub fn build_voice_popover(
         .label(i18n("Options"))
         .halign(gtk::Align::Center)
         .margin_top(6)
+        .css_classes(["voice-options"])
         .build();
     column.append(&options);
     // The settings sit beside the slider, which keeps its own column.
@@ -428,6 +429,8 @@ const VOICE_ON_CSS: &str = "
   text-shadow: none;
 }
 .voice-control.voice-on > button:focus-visible { outline-color: @accent_fg_color; }
+/* A bar's rules for its icon buttons reach into the card. */
+.voice-options { min-height: 24px; padding: 5px 16px; }
 ";
 
 /// The pill's fill, and for a screen reader the button's name, say whether the
