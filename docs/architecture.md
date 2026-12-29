@@ -14,8 +14,8 @@ change: `cargo nextest run NAME`.
 |---|---|---|
 | Which button stands where in the bar, and which show | `VIDEO/appearance/layout/bar_layout.rs` (the two layouts), `VIDEO/appearance/layout/buttons_group.rs` (the page in Settings) | `default_places_match_zone_defaults` |
 | What a button of the bar does | `VIDEO/video_controls_bar/zones.rs` builds the button; the action it names runs in `VIDEO/video_shell/actions.rs` | `every_listed_shortcut_has_target` |
-| The card a bar button opens | `crates/ui/media/big-media-components/src/player_chrome.rs` (Volume, Speed, Voice), `VIDEO/video_controls_bar/tracks.rs` (Audio, Subtitles) | |
-| The main menu's card (Picture, Effects, Chapters, TV…) | `VIDEO/video_shell/panel.rs`; its first page is `VIDEO/video_shell/panel/home.rs` | |
+| The card a bar button opens | `crates/ui/media/big-media-components/src/player_chrome.rs` (Volume, Speed, Voice), `VIDEO/video_controls_bar/tracks.rs` (Audio, Subtitles), `VIDEO/video_shell/tv.rs` (Watch on TV) | `end_menus_open_at_their_buttons` |
+| The main menu's card (Picture, Effects, Chapters…) | `VIDEO/video_shell/panel.rs`; its first page is `VIDEO/video_shell/panel/home.rs` | |
 | The start screen | `VIDEO/video_shell/start_screen.rs` | `latest_videos_open_from_start` |
 | What happens when a file, a folder or an address is opened | `VIDEO/video_shell/opening.rs`, `VIDEO/video_shell/opened_list.rs` | `local_file_queues_its_folder` |
 | Sharpness, colors and the other picture filters, in the player and in the editor | `VIDEO/filters/filter_specs.rs` | `active_filters_read_back_from_mpv` |
