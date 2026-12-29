@@ -45,7 +45,7 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use self::adding::files::{FileRead, Files};
 use self::adding::start_page::StartPage;
-use self::layout::Parts;
+use self::layout::Widgets;
 use self::over_picture::covers::CoverAct;
 use self::over_picture::on_top::{OnTopAct, Stills};
 use self::over_picture::overlay_selection::{Laid, LaidAct};
@@ -253,7 +253,7 @@ enum Heard {
 
 struct Editor {
     root: adw::ApplicationWindow,
-    parts: Parts,
+    widgets: Widgets,
     bottom: Bottom,
     screen: Screen,
     picture: Picture,
@@ -354,15 +354,15 @@ impl Component for Editor {
         let screen = Screen::new();
         let bottom = Bottom::new(&marking.tray.root, &input);
         let start_page = StartPage::new(&input);
-        let parts = layout::build(&root, &screen, &side.root, &bottom, &start_page, &input);
-        bring_up(&root, &screen, &parts, &settings, &input);
+        let widgets = layout::build(&root, &screen, &side.root, &bottom, &start_page, &input);
+        bring_up(&root, &screen, &widgets, &settings, &input);
         remember_closer(&bottom.transport.look_closer, &settings, &input);
         add_actions(&root, &settings, &input);
         give_keys_back(&root);
         let timeline = &bottom.near.timeline;
         follow_keys(
             &root,
-            &parts.column,
+            &widgets.column,
             &side.root,
             timeline,
             &settings,
@@ -370,7 +370,7 @@ impl Component for Editor {
         );
         for beside in [
             marking.tray.root.upcast_ref::<gtk::Widget>(),
-            parts.picture.upcast_ref(),
+            widgets.picture.upcast_ref(),
         ] {
             leave_keys_to_video(beside);
         }
@@ -392,7 +392,7 @@ impl Component for Editor {
         });
         let model = Self {
             root,
-            parts,
+            widgets,
             bottom,
             screen,
             picture: Picture::new(&settings),
@@ -446,7 +446,7 @@ impl Component for Editor {
         match message {
             Input::Open(request) => self.open(*request),
             Input::Player(event) => self.follow(event),
-            Input::EngineFailed(message) => self.parts.notice.show(&message),
+            Input::EngineFailed(message) => self.widgets.notice.show(&message),
             Input::Closed => self.end(),
             Input::Over => {
                 let edited = self.request.as_ref().map(|request| &request.over);
@@ -826,13 +826,13 @@ impl Editor {
         self.side.show_in_all(&edits, seen, |change| {
             self.film.is_in_all(&self.marking.marks, change)
         });
-        self.parts.crop_frame.set_visible(is_cropping);
+        self.widgets.crop_frame.set_visible(is_cropping);
         if let Some(seen) = seen {
             let inside = seen.shown(edits.crop);
             let around = if is_cropping { seen.whole() } else { inside };
             self.place_picture(seen.ratio(around), is_cropping, &mpv);
             if let Some(pane) = self.side.crop_pane() {
-                self.parts.crop_frame.show(seen, inside, self.ratio);
+                self.widgets.crop_frame.show(seen, inside, self.ratio);
                 pane.show(seen, inside, self.ratio);
             }
         }
@@ -843,8 +843,8 @@ impl Editor {
     /// Whether there are steps to go back or forth and a video left to convert.
     fn show_steps(&mut self) {
         self.film.notice(&self.marking.marks);
-        self.parts.undo.set_sensitive(self.film.can_undo());
-        self.parts.redo.set_sensitive(self.film.can_redo());
+        self.widgets.undo.set_sensitive(self.film.can_undo());
+        self.widgets.redo.set_sensitive(self.film.can_redo());
         self.show_finish();
         self.show_pauses();
         let input = self.input.clone();
@@ -889,8 +889,8 @@ impl Editor {
         } else {
             String::new()
         };
-        self.parts.told.set_label(&told);
-        self.parts.told.set_visible(!told.is_empty());
+        self.widgets.told.set_label(&told);
+        self.widgets.told.set_visible(!told.is_empty());
         self.show_finish();
     }
 

@@ -219,7 +219,7 @@ impl Editor {
         let second = self.second_of_cover();
         let is_shown = !covers.is_empty() && self.is_loaded;
         let Some(seen) = self.picture.seen(edits).filter(|_| is_shown) else {
-            self.parts.covers.show(Vec::new(), None);
+            self.widgets.covers.show(Vec::new(), None);
             if let Some(mpv) = self.mpv().filter(|_| covers.is_empty()) {
                 self.picture.hide(Vec::new(), &mpv);
             }
@@ -253,7 +253,7 @@ impl Editor {
                 face: Face::Hiding,
             })
             .collect();
-        self.parts.covers.show(boxes, chosen);
+        self.widgets.covers.show(boxes, chosen);
 
         let hiding = covers
             .iter()

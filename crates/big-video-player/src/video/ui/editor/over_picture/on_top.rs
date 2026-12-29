@@ -411,7 +411,7 @@ impl Editor {
                 },
             })
             .collect();
-        self.parts.on_top.show(boxes, self.chosen_on_top());
+        self.widgets.on_top.show(boxes, self.chosen_on_top());
         self.follow_on_top();
     }
 
@@ -445,7 +445,7 @@ impl Editor {
 
     /// The width of the new picture for each of its height.
     fn stage(&self) -> f64 {
-        f64::from(self.parts.picture.ratio())
+        f64::from(self.widgets.picture.ratio())
     }
 
     pub fn change_on_top(&mut self, act: OnTopAct) {

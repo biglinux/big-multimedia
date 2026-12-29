@@ -77,13 +77,13 @@ fn marked_parts_are_converted_into_one_file() {
     assert!(window.model().applied().joins_cuts);
     WidgetExt::activate_action(window.widget(), "win.convert", None).expect("convert");
     wait(&window, "conversion", |window| {
-        window.batch.is_none() && window.parts.banner.is_revealed()
+        window.batch.is_none() && window.widgets.banner.is_revealed()
     });
     assert_eq!(names(folder.path()), ["song.mp3", "song.wav"]);
     let entry = window.model().queue.iter().next().expect("entry");
     assert!(matches!(entry.state().outcome, Some(Ok(_))));
     assert!(entry.state().log.text().starts_with("$ "));
-    let title = window.model().parts.banner.title();
+    let title = window.model().widgets.banner.title();
     assert_eq!(title, "1 file converted");
 }
 
@@ -114,12 +114,12 @@ fn what_became_of_the_originals_is_told() {
     removes(true);
     WidgetExt::activate_action(window.widget(), "win.convert", None).expect("convert");
     wait(&window, "conversion", |window| {
-        window.batch.is_none() && window.parts.banner.is_revealed()
+        window.batch.is_none() && window.widgets.banner.is_revealed()
     });
     removes(false);
     assert_eq!(names(folder.path()), ["cut.mp3", "cut.wav", "whole.mp3"]);
     assert_eq!(
-        window.model().parts.banner.title(),
+        window.model().widgets.banner.title(),
         "2 files converted · 1 original was deleted. 1 original was kept."
     );
 }
@@ -137,7 +137,7 @@ fn a_refused_file_leaves_nothing_to_join() {
     let model = window.model();
     assert_eq!(model.queue.len(), 1);
     assert!(model.refusals.is_told());
-    assert!(!model.parts.sidebar.can_join());
+    assert!(!model.widgets.sidebar.can_join());
 }
 
 #[test]
@@ -158,7 +158,7 @@ fn quality_told_for_one_channel_once_read() {
     }
     let model = window.model();
     assert!(
-        descendants(model.parts.sidebar.widget())
+        descendants(model.widgets.sidebar.widget())
             .filter_map(|widget| widget.downcast::<gtk::Label>().ok())
             .any(|label| label.text().ends_with(" in mono"))
     );
@@ -174,16 +174,16 @@ fn a_cancelled_conversion_can_be_tried_again() {
     open(&window, &[&song], None);
     WidgetExt::activate_action(window.widget(), "win.convert", None).expect("convert");
     wait(&window, "start", |window| window.batch.is_some());
-    assert!(window.model().parts.band.widget().is_visible());
-    assert!(!window.model().parts.convert.is_visible());
-    assert!(!window.model().parts.sidebar.widget().is_sensitive());
+    assert!(window.model().widgets.band.widget().is_visible());
+    assert!(!window.model().widgets.convert.is_visible());
+    assert!(!window.model().widgets.sidebar.widget().is_sensitive());
     WidgetExt::activate_action(window.widget(), "win.cancel-conversion", None).expect("cancel");
     wait(&window, "end", |window| window.batch.is_none());
     assert_eq!(names(folder.path()), ["song.flac"]);
     let model = window.model();
-    assert!(!model.parts.band.widget().is_visible());
-    assert!(model.parts.convert.is_sensitive());
-    assert!(model.parts.sidebar.widget().is_sensitive());
+    assert!(!model.widgets.band.widget().is_visible());
+    assert!(model.widgets.convert.is_sensitive());
+    assert!(model.widgets.sidebar.widget().is_sensitive());
     assert!(matches!(model.follow_up, Some(FollowUp::TryAgain(_))));
 }
 
@@ -239,7 +239,7 @@ fn silence(window: &Controller<Window>) {
 }
 
 fn drawn(window: &Window) -> bool {
-    let seconds = window.parts.panel.waveform.seconds();
+    let seconds = window.widgets.panel.waveform.seconds();
     window.active.is_some() && (seconds - 3.0).abs() < 0.1
 }
 
@@ -345,7 +345,7 @@ fn taking_the_heard_file_out_shows_its_neighbor() {
     assert_eq!(window.model().active.as_ref(), Some(&entries[0]));
     window.emit(Input::Clear);
     wait(&window, "nothing", |window| window.active.is_none());
-    assert!(!window.model().parts.panel.widget.is_visible());
+    assert!(!window.model().widgets.panel.widget.is_visible());
 }
 
 #[test]

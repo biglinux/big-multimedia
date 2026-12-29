@@ -116,7 +116,7 @@ impl Window {
 
     pub(super) fn show_choices(&mut self) {
         let choices = self.applied();
-        self.parts.sidebar.show(&choices, self.session());
+        self.widgets.sidebar.show(&choices, self.session());
         self.show_pauses();
         self.show_heard(&choices);
         let effects = choices.effects();
@@ -131,9 +131,9 @@ impl Window {
         let count = count.into_iter().filter(|is_applied| *is_applied).count();
         let adjustments = ni18n("{count} adjustment", "{count} adjustments", count as u64)
             .replace("{count}", &count.to_string());
-        self.parts.adjustments.set_label(&adjustments);
-        self.parts.adjustments.set_visible(count > 0);
-        let sidebar_button = &self.parts.sidebar_button;
+        self.widgets.adjustments.set_label(&adjustments);
+        self.widgets.adjustments.set_visible(count > 0);
+        let sidebar_button = &self.widgets.sidebar_button;
         if count > 0 {
             sidebar_button.update_property(&[gtk::accessible::Property::Description(&adjustments)]);
         } else {
@@ -141,7 +141,7 @@ impl Window {
         }
         self.show_folder();
         big_gtk_kit::switch::set_active(
-            &self.parts.removes_originals,
+            &self.widgets.removes_originals,
             self.choices.removes_originals,
         );
         self.show_removal();
@@ -152,14 +152,14 @@ impl Window {
         let folder = self.choices.folder.as_ref();
         // A folder chosen with its button hidden is a person asking for one.
         if folder.is_some() {
-            self.parts.folder.set_visible(true);
+            self.widgets.folder.set_visible(true);
         }
-        self.parts.place.set_selected(u32::from(folder.is_some()));
-        self.parts.folder.set_visible(folder.is_some());
+        self.widgets.place.set_selected(u32::from(folder.is_some()));
+        self.widgets.folder.set_visible(folder.is_some());
         let shown = folder.map(|folder| abbreviate_home(&path_text(folder)));
         let shown = shown.as_deref().unwrap_or_default();
-        self.parts.folder_name.set_label(shown);
-        let button = &self.parts.folder;
+        self.widgets.folder_name.set_label(shown);
+        let button = &self.widgets.folder;
         button.set_tooltip_text(Some(shown).filter(|shown| !shown.is_empty()));
         button.update_property(&[gtk::accessible::Property::Description(shown)]);
     }
@@ -174,7 +174,7 @@ impl Window {
         } else {
             i18n("Originals go to the Trash only after every file converted from them is checked")
         };
-        self.parts.removal.set_tooltip_text(Some(&told));
+        self.widgets.removal.set_tooltip_text(Some(&told));
         if self.shared.skips_trash.replace(skips) != skips {
             for entry in self.queue.iter() {
                 entry.update(|_| {});

@@ -478,7 +478,7 @@ fn a_title_shows_in_its_time() {
     let (window, taken, over) = edit(path);
     let act = |act| window.emit(Input::Title(act));
     let titles = || taken.borrow().edits.titles.clone();
-    let seen = || window.model().parts.titles.places();
+    let seen = || window.model().widgets.titles.places();
     act(TitleAct::Add);
     for text in ["N", "Na", "Natal"] {
         act(TitleAct::Text(text.to_owned()));
@@ -607,7 +607,7 @@ fn a_cover_hides_what_it_is_put_on() {
     wait("another place", || covers()[0].places.len() == 2);
     act(CoverAct::GoToPlace { is_next: false });
     wait("the first place", || {
-        let boxes = window.model().parts.covers.boxes();
+        let boxes = window.model().widgets.covers.boxes();
         boxes
             .first()
             .is_some_and(|shown| shown.part[0].abs() < 1e-9)
@@ -616,7 +616,9 @@ fn a_cover_hides_what_it_is_put_on() {
     window.emit(Input::Laid(LaidAct::Time(Grasp::Stop, 1.5)));
     wait("its end", || covers()[0].shown.stop == 1.5);
     window.emit(Input::Cut(CutAction::Seek(1.8)));
-    wait("no box", || window.model().parts.covers.boxes().is_empty());
+    wait("no box", || {
+        window.model().widgets.covers.boxes().is_empty()
+    });
     window.emit(Input::Laid(LaidAct::Remove));
     wait("none", || covers().is_empty() && !is_hidden());
     for places in [2, 2, 1, 1] {
@@ -647,7 +649,7 @@ fn a_photo_and_a_mark_go_on_top() {
     let (window, taken, over) = edit(path);
     let act = |act| window.emit(Input::OnTop(act));
     let on_top = || taken.borrow().edits.on_top.clone();
-    let boxes = || window.model().parts.on_top.boxes();
+    let boxes = || window.model().widgets.on_top.boxes();
     act(OnTopAct::AddFile(photo));
     wait("a photo", || on_top().len() == 1 && boxes().len() == 1);
     assert_eq!(window.model().chosen, Some(Laid::OnTop(0)));
@@ -719,7 +721,7 @@ fn a_video_on_top_keeps_in_step() {
             volume: 0.0
         }
     );
-    let boxes = window.model().parts.on_top.boxes();
+    let boxes = window.model().widgets.on_top.boxes();
     assert!(matches!(boxes[0].face, Face::Video(_)), "{boxes:?}");
     window.emit(Input::Cut(CutAction::Seek(1.5)));
     wait("a second of it", || is_at(1.0));
@@ -762,7 +764,7 @@ fn the_chosen_one_is_dragged_from_under_others() {
     let (across, down) = taken.borrow().edits.titles[0].center;
     let is_titles = || {
         let model = window.model();
-        let titles = &model.parts.titles;
+        let titles = &model.widgets.titles;
         let (width, height) = (f64::from(titles.width()), f64::from(titles.height()));
         titles.contains(across * width, down * height)
     };
@@ -785,7 +787,7 @@ fn the_blue_button_ends_the_work() {
     video(&path);
     let (window, taken, over) = edit(path);
     let says = || {
-        let finish = &window.model().parts.finish;
+        let finish = &window.model().widgets.finish;
         (finish.long.label(), finish.short.label())
     };
     assert_eq!(says().0, "Finish and Return to the List");
@@ -814,12 +816,12 @@ fn the_blue_button_ends_the_work() {
         making_way: Some("Easter".to_owned()),
     }));
     wait("news", || says().1 == "42%");
-    let leaves = window.model().parts.making_way.title();
+    let leaves = window.model().widgets.making_way.title();
     assert!(leaves.contains("Easter"), "{leaves}");
-    let told = window.model().parts.told.label();
+    let told = window.model().widgets.told.label();
     assert_eq!(told, "The changes could not be saved");
     assert_eq!(says().0, "Saving: 42%");
-    assert_eq!(window.model().parts.title.label(), "Natal");
+    assert_eq!(window.model().widgets.title.label(), "Natal");
     window.emit(Input::Finish);
     wait("the dialog", || SAVED.take());
     assert!(window.widget().is_visible());
@@ -893,12 +895,12 @@ fn several_files_become_one_video() {
     window.emit(Input::Cut(CutAction::SeekBy(1.7)));
     window.emit(Input::Cut(CutAction::TogglePlay));
     wait("second clip", || is_at(1));
-    wait("its picture", || !window.model().parts.cover.is_visible());
+    wait("its picture", || !window.model().widgets.cover.is_visible());
     window.emit(Input::Cut(CutAction::SeekBy(1.7)));
     wait("photo", || is_at(2));
     assert!(window.model().is_playing);
     wait("sides of the photo", || {
-        window.model().parts.beside.is_drawn()
+        window.model().widgets.beside.is_drawn()
     });
     window.emit(Input::ShowFor(3.0));
     window.emit(Input::Cut(CutAction::SeekBy(2.8)));
@@ -1037,7 +1039,7 @@ fn videos_are_seen_from_nearer() {
     let (window, taken, over) = edit(files[0].clone());
     let mpv = window.model().mpv().expect("mpv");
     window.emit(Input::OnTop(OnTopAct::AddFile(files[1].clone())));
-    let boxes = || window.model().parts.on_top.boxes();
+    let boxes = || window.model().widgets.on_top.boxes();
     let is_video = |shown: &Shown| matches!(shown.face, Face::Video(_));
     wait("a video on top", || boxes().iter().any(is_video));
     window.emit(Input::Add(vec![files[1].clone()]));

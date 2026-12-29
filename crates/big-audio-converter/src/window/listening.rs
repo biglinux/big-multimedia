@@ -77,7 +77,7 @@ impl Window {
 
     /// Put the active sound in the panel, from its beginning.
     pub(super) fn show_active(&mut self) {
-        let panel = &self.parts.panel;
+        let panel = &self.widgets.panel;
         panel.widget.set_visible(self.active.is_some());
         enable_action(&self.root, "play-pause", self.active.is_some());
         enable_action(&self.root, "edit-segments", self.active.is_some());
@@ -118,7 +118,7 @@ impl Window {
         if self.active.as_ref().is_none_or(|entry| entry.id() != id) {
             return;
         }
-        let panel = &self.parts.panel;
+        let panel = &self.widgets.panel;
         match reading {
             Ok(peaks) => {
                 panel.waveform.set_levels(waveform::Levels::Read(peaks));
@@ -137,7 +137,7 @@ impl Window {
             Some(entry) => entry.state().cuts.clone(),
             None => Vec::new(),
         };
-        let panel = &self.parts.panel;
+        let panel = &self.widgets.panel;
         panel.waveform.set_cuts(&parts);
         panel.waveform.set_removes(self.removes_cuts);
         panel.show(choices, !parts.is_empty(), self.hears_original);
@@ -182,8 +182,8 @@ impl Window {
 
     pub(super) fn show_playing(&self) {
         let is_playing = self.preview.is_playing();
-        self.parts.panel.set_playing(is_playing);
-        self.parts
+        self.widgets.panel.set_playing(is_playing);
+        self.widgets
             .panel
             .set_position(self.preview.position(), is_playing);
         if let Some(entry) = &self.active
@@ -197,7 +197,7 @@ impl Window {
         match self.preview.handle(signal) {
             None => {}
             Some(preview::News::Position(position)) => {
-                self.parts.panel.set_position(position, true);
+                self.widgets.panel.set_position(position, true);
             }
             Some(preview::News::PartsEnded) => self.show_playing(),
             Some(preview::News::Ended) => {
@@ -270,7 +270,7 @@ impl Window {
             Asked::Seek(position) => {
                 let position = self.preview.seek(position);
                 let is_playing = self.preview.is_playing();
-                self.parts.panel.set_position(position, is_playing);
+                self.widgets.panel.set_position(position, is_playing);
             }
             Asked::Mark(cuts) => self.set_parts(id, |marked| *marked = cuts),
             Asked::Remove(index) => {
@@ -287,7 +287,7 @@ impl Window {
                 );
             }
             Asked::Start(_) | Asked::Drag(_) => {}
-            Asked::Zoomed(zoom) => self.parts.panel.set_zoom(zoom),
+            Asked::Zoomed(zoom) => self.widgets.panel.set_zoom(zoom),
         }
     }
 
@@ -387,7 +387,7 @@ impl Window {
         let stage = self
             .pauses
             .stage(state.as_deref().map(|state| &*state.cuts));
-        self.parts.sidebar.show_pauses(&self.choices, &stage);
+        self.widgets.sidebar.show_pauses(&self.choices, &stage);
     }
 
     fn edit_parts(&self, sender: &ComponentSender<Self>) {
@@ -398,7 +398,7 @@ impl Window {
         let state = entry.state();
         let edited = Edited {
             name: state.title(),
-            seconds: self.parts.panel.waveform.seconds(),
+            seconds: self.widgets.panel.waveform.seconds(),
             position: self.preview.position(),
             cuts: &state.cuts,
             is_ordered: true,

@@ -229,7 +229,9 @@ impl Editor {
             .map(|(place, _)| place)
             .filter(|_| self.is_loaded && !is_cropping)
             .collect();
-        self.parts.titles.show(titles, &places, self.chosen_title());
+        self.widgets
+            .titles
+            .show(titles, &places, self.chosen_title());
     }
 
     fn chosen_title(&self) -> Option<usize> {

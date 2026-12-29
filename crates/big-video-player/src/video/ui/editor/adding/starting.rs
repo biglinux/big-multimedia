@@ -77,7 +77,7 @@ impl Editor {
 
     pub fn show_start(&self, is_starting: bool) {
         self.start_page.root.set_visible(is_starting);
-        self.parts.column.set_visible(!is_starting);
+        self.widgets.column.set_visible(!is_starting);
     }
 
     /// Go on with the kept edit `id`, or tell which files it lacks.

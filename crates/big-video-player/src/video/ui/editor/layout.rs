@@ -28,7 +28,7 @@ use crate::video::ui::video_shell::render::Screen;
 const SIDE_WIDTH: f64 = 340.0;
 
 /// The widgets that change.
-pub(super) struct Parts {
+pub(super) struct Widgets {
     /// All there is of a video, in the place of which others are offered.
     pub(super) column: gtk::Box,
     pub(super) title: gtk::Label,
@@ -62,7 +62,7 @@ pub(super) fn build(
     bottom: &Bottom,
     start: &StartPage,
     input: &relm4::Sender<Input>,
-) -> Parts {
+) -> Widgets {
     let crop_frame = CropFrame::new({
         let input = input.clone();
         move |shown, is_over| _ = input.send(Input::Crop(shown, is_over))
@@ -181,7 +181,7 @@ pub(super) fn build(
     content.append(&column);
     root.set_content(Some(&content));
     header.fold_with(root, &split, &bottom.transport);
-    Parts {
+    Widgets {
         column,
         title: header.title,
         told: header.told,

@@ -96,7 +96,7 @@ impl Editor {
 
     /// Tell which kept edit the first change to this video deletes.
     pub(super) fn show_making_way(&self) {
-        let banner = &self.parts.making_way;
+        let banner = &self.widgets.making_way;
         if let Some(name) = &self.news.making_way {
             let told = i18n("Changing this video deletes your oldest edit, “{name}”");
             banner.set_title(&told.replace("{name}", name));
@@ -120,7 +120,7 @@ impl Editor {
 
     pub(super) fn show_finish(&self) {
         let is_whole = self.is_whole();
-        self.parts.finish.button.set_sensitive(is_whole);
+        self.widgets.finish.button.set_sensitive(is_whole);
         self.root.action_set_enabled("win.save", is_whole);
         let (long, short) = match self.news.saving {
             Saving::No if self.goes_to_list() => {
@@ -137,6 +137,6 @@ impl Editor {
             }
             Saving::Ready => (i18n("Video Ready"), i18n("Video Ready")),
         };
-        self.parts.finish.say(&long, &short);
+        self.widgets.finish.say(&long, &short);
     }
 }

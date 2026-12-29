@@ -338,7 +338,7 @@ impl Editor {
             PlayerEvent::DurationChanged(seconds) => self.side.music.show_length(seconds),
             PlayerEvent::EndFile(EndReason::Error) => {
                 let name = song_name(&song.music);
-                self.parts.notice.show(&not_heard(&name));
+                self.widgets.notice.show(&not_heard(&name));
             }
             _ => {}
         }
@@ -354,7 +354,7 @@ impl Editor {
                 self.chosen = None;
                 self.list_laid();
                 self.side.show_music(true);
-                self.parts.split.set_show_sidebar(true);
+                self.widgets.split.set_show_sidebar(true);
                 self.side.music.back.grab_focus();
                 return;
             }

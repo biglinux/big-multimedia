@@ -26,7 +26,7 @@ use crate::sidebar::Sidebar;
 use crate::window::{EntryAct, Input, opened};
 
 /// The widgets that change.
-pub struct Parts {
+pub struct Widgets {
     pub toasts: adw::ToastOverlay,
     pub sidebar: Sidebar,
     pub sidebar_button: gtk::ToggleButton,
@@ -119,7 +119,7 @@ pub fn build(
     shared: &Rc<Shared>,
     choices: &Choices,
     input: &relm4::Sender<Input>,
-) -> Parts {
+) -> Widgets {
     // The cards and what is dragged in show over the whole window.
     let layer = gtk::Overlay::new();
     let emit = input.clone();
@@ -216,7 +216,7 @@ pub fn build(
     root.set_content(Some(&layer));
 
     add_breakpoints(root, &split, &header, &panel.layout);
-    Parts {
+    Widgets {
         toasts,
         sidebar,
         sidebar_button: header.sidebar,

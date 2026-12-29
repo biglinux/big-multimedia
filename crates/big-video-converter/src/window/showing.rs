@@ -53,21 +53,21 @@ impl Window {
             notice.append(button);
         }
         let words = text.map_or_else(|| title.to_owned(), |text| format!("{title}. {text}"));
-        self.parts.say(Some((&notice, &words)));
+        self.widgets.say(Some((&notice, &words)));
     }
 
     /// What may be done while converting, and what waits.
     pub(super) fn show_running(&mut self) {
         let is_converting = self.batch.is_some();
-        let (convert, pages) = (&self.parts.convert, &self.parts.pages);
-        self.parts.band.hand_focus(is_converting, convert, pages);
+        let (convert, pages) = (&self.widgets.convert, &self.widgets.pages);
+        self.widgets.band.hand_focus(is_converting, convert, pages);
         self.shared.ordering.is_open.set(!is_converting);
         if is_converting {
-            self.parts.sidebar.close();
+            self.widgets.sidebar.close();
             self.close_equalizer();
         }
-        self.parts.sidebar.widget().set_sensitive(!is_converting);
-        self.parts.foot.options.set_sensitive(!is_converting);
+        self.widgets.sidebar.widget().set_sensitive(!is_converting);
+        self.widgets.foot.options.set_sensitive(!is_converting);
         for name in [
             "add-files",
             "add-folder",
@@ -84,7 +84,7 @@ impl Window {
             enable_action(&self.root, name, self.may_edit());
         }
         enable_action(&self.root, "cancel-conversion", is_converting);
-        self.parts.band.show(self.batch.as_ref().map(Batch::work));
+        self.widgets.band.show(self.batch.as_ref().map(Batch::work));
         self.show_details();
         self.show_queue();
     }
@@ -99,16 +99,16 @@ impl Window {
         let is_empty = self.queue.is_empty();
         let is_converting = self.batch.is_some();
         let page = if is_empty { "empty" } else { "videos" };
-        self.parts.pages.set_visible_child_name(page);
-        self.parts.acting.set_visible(!is_empty);
-        self.parts.foot.widget.set_visible(!is_empty);
+        self.widgets.pages.set_visible_child_name(page);
+        self.widgets.acting.set_visible(!is_empty);
+        self.widgets.foot.widget.set_visible(!is_empty);
         enable_action(&self.root, "clear-queue", !is_empty && !is_converting);
 
         let ready = self.queue.to_convert();
         let count = ready.entries.len();
         let can_convert = count > 0 && !is_converting;
         // The band over the queue cancels it.
-        self.parts.convert.set_visible(can_convert);
+        self.widgets.convert.set_visible(can_convert);
         enable_action(
             &self.root,
             "convert",
@@ -130,7 +130,7 @@ impl Window {
             )
         };
         let label = label.replace("{count}", &count.to_string());
-        self.parts.convert.set_label(&label);
+        self.widgets.convert.set_label(&label);
         self.show_spare();
         let ready = if can_convert { &*ready.entries } else { &[] };
         self.show_sum(ready);
@@ -148,7 +148,7 @@ impl Window {
         let is_offered = is_idle
             && !self.choices.removes_originals
             && !originals::spare(&self.queue, &self.kept).is_empty();
-        let foot = &self.parts.foot;
+        let foot = &self.widgets.foot;
         foot.spare.set_visible(is_offered);
         foot.spare.set_label(&if self.choices.skips_trash {
             i18n("Delete Originals…")
@@ -159,7 +159,7 @@ impl Window {
 
     /// Say what the videos to convert come to, `ready`, and how many stay.
     pub(super) fn show_sum(&self, ready: &[QueueEntry]) {
-        let foot = &self.parts.foot;
+        let foot = &self.widgets.foot;
         let lacking = self.lacking.as_ref().filter(|_| !ready.is_empty());
         let lacking = lacking.map_or_default(too_little_room);
         foot.lacking.show(&lacking, Some(Mark::Warning));

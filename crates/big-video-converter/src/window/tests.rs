@@ -96,13 +96,13 @@ fn names(folder: &Path) -> Vec<String> {
 
 /// The buttons on what is said over the queue.
 fn offered(window: &Window) -> Vec<gtk::Button> {
-    descendants(&window.parts.notices)
+    descendants(&window.widgets.notices)
         .filter_map(|widget| widget.downcast::<gtk::Button>().ok())
         .collect()
 }
 
 fn convert_label(window: &Window) -> String {
-    window.parts.convert.label().unwrap_or_default().into()
+    window.widgets.convert.label().unwrap_or_default().into()
 }
 
 #[test]
@@ -115,19 +115,19 @@ fn only_what_is_not_as_wanted_is_converted() {
     let window = open_window();
     open(&window, &[&ready, &old], 2);
     assert_eq!(convert_label(&window.model()), "Convert 1 video");
-    let rest = window.model().parts.foot.rest.label();
+    let rest = window.model().widgets.foot.rest.label();
     assert_eq!(rest, "1 video stays as it is");
     act(&window, "win.convert");
     wait(&window, "start", |window| window.batch.is_some());
-    assert!(window.model().parts.band.widget().is_visible());
-    assert!(!window.model().parts.sidebar.widget().is_sensitive());
+    assert!(window.model().widgets.band.widget().is_visible());
+    assert!(!window.model().widgets.sidebar.widget().is_sensitive());
     wait(&window, "end", |window| window.batch.is_none());
     let made = names(folder.path());
     assert_eq!(made, ["old.avi", "old.mp4", "ready.mp4"]);
     let model = window.model();
     assert_eq!(offered(&model).len(), 1, "the folder");
     // What is left already is as wanted.
-    assert!(!model.parts.convert.is_visible());
+    assert!(!model.widgets.convert.is_visible());
     let entry = model.queue.iter().nth(1).expect("entry");
     assert!(matches!(entry.state().outcome, Some(Ok(_))));
     assert!(entry.state().took.is_some());
@@ -160,13 +160,13 @@ fn subtitles_alone_leave_the_video_as_it_was() {
     wait(&window, "plan", |window| {
         convert_label(window) == "Extract Subtitles"
     });
-    let foot = |label: fn(&Parts) -> gtk::Label| label(&window.model().parts).label();
+    let foot = |label: fn(&Widgets) -> gtk::Label| label(&window.model().widgets).label();
     assert_eq!(
-        foot(|parts| parts.foot.sum.clone()),
+        foot(|widgets| widgets.foot.sum.clone()),
         "1 subtitle, as an .srt file"
     );
     assert_eq!(
-        foot(|parts| parts.foot.rest.clone()),
+        foot(|widgets| widgets.foot.rest.clone()),
         "1 video without subtitles"
     );
     act(&window, "win.convert");
@@ -180,7 +180,7 @@ fn subtitles_alone_leave_the_video_as_it_was() {
     let title = model.done.as_ref().and_then(Done::title);
     assert_eq!(title.as_deref(), Some("1 subtitle file is ready"));
     assert!(
-        !model.parts.foot.spare.is_visible(),
+        !model.widgets.foot.spare.is_visible(),
         "the film is still needed"
     );
 }
@@ -204,7 +204,7 @@ fn what_a_video_takes_is_told_before_it_is_made() {
     open(&window, &[&film], 1);
     let entry = window.model().queue.iter().next().expect("entry");
     let text = || entry.state().plan.as_ref().expect("a plan").text.clone();
-    let sum = |window: &Window| window.parts.foot.sum.label();
+    let sum = |window: &Window| window.widgets.foot.sum.label();
     assert_eq!(text(), "Becomes MP4 in H.264");
     wait(&window, "estimate", |window| {
         sum(window).ends_with(", less than a minute")
@@ -216,7 +216,7 @@ fn what_a_video_takes_is_told_before_it_is_made() {
     });
     window.emit(Input::Sidebar(Event::Change(limited)));
     let split = |window: &Window| {
-        let buttons = descendants(&window.parts.pages)
+        let buttons = descendants(&window.widgets.pages)
             .filter_map(|widget| widget.downcast::<gtk::Button>().ok());
         let is_split = |button: &gtk::Button| {
             let label = button.label().unwrap_or_default();
@@ -458,16 +458,16 @@ fn a_cancelled_conversion_can_start_again() {
     video(&old, "mpeg4", 600);
     let window = open_window();
     open(&window, &[&old], 1);
-    let convert = window.model().parts.convert.clone();
+    let convert = window.model().widgets.convert.clone();
     assert!(convert.grab_focus());
     act(&window, "win.convert");
     let entry = window.model().queue.iter().next().expect("entry");
     wait(&window, "progress", |_| {
         matches!(entry.state().work, Some(Work::Running(_)))
     });
-    let on_queue = || holds_focus(&window.model().parts.pages);
+    let on_queue = || holds_focus(&window.model().widgets.pages);
     assert!(on_queue(), "the button that converts took the focus along");
-    let band = window.model().parts.band.widget().clone();
+    let band = window.model().widgets.band.widget().clone();
     assert!(band.child_focus(gtk::DirectionType::TabForward));
     act(&window, "win.cancel-conversion");
     wait(&window, "end", |window| window.batch.is_none());
@@ -475,8 +475,8 @@ fn a_cancelled_conversion_can_start_again() {
     assert_eq!(names(folder.path()), ["old.avi"]);
     let model = window.model();
     assert_eq!(convert_label(&model), "Convert 1 video");
-    assert!(!model.parts.notices.is_visible());
-    assert!(model.parts.sidebar.widget().is_sensitive());
+    assert!(!model.widgets.notices.is_visible());
+    assert!(model.widgets.sidebar.widget().is_sensitive());
     assert!(entry.state().work.is_none());
 }
 
@@ -529,11 +529,11 @@ fn originals_leave_when_a_person_says_so() {
     wait(&window, "inspection", |window| {
         window.queue.len() == 2 && !window.queue.is_pending()
     });
-    assert!(!window.model().parts.foot.spare.is_visible());
+    assert!(!window.model().widgets.foot.spare.is_visible());
     act(&window, "win.convert");
     wait(&window, "start", |window| window.batch.is_some());
     wait(&window, "end", |window| window.batch.is_none());
-    assert!(window.model().parts.foot.spare.is_visible());
+    assert!(window.model().widgets.foot.spare.is_visible());
 
     act(&window, "win.remove-originals");
     let root = window.widget().clone();
@@ -549,7 +549,7 @@ fn originals_leave_when_a_person_says_so() {
     wait(&window, "removal", |_| names(folder.path()).len() == 3);
     assert_eq!(names(folder.path()), ["old.mp4", "part.avi", "part.mp4"]);
     wait(&window, "the other", |window| {
-        window.removing == 0 && window.parts.foot.spare.is_visible()
+        window.removing == 0 && window.widgets.foot.spare.is_visible()
     });
     let over = Edits {
         on_top: vec![OnTop {
@@ -565,7 +565,7 @@ fn originals_leave_when_a_person_says_so() {
     let new = folder.path().join("old.mp4");
     window.emit(Input::OpenEdited(new, Box::new(over)));
     wait(&window, "one that needs it", |window| {
-        !window.parts.foot.spare.is_visible()
+        !window.widgets.foot.spare.is_visible()
     });
     window.emit(Input::SkipsTrash(false));
 }
@@ -1049,7 +1049,7 @@ fn the_row_shows_the_first_file_as_edited() {
     open(&window, &[&old], 1);
     let picture = |window: &Window| {
         let mut pictures =
-            descendants(&window.parts.pages).filter_map(|widget| widget.downcast::<Shot>().ok());
+            descendants(&window.widgets.pages).filter_map(|widget| widget.downcast::<Shot>().ok());
         pictures.find_map(|shot| shot.picture())
     };
     wait(&window, "the video", |window| picture(window).is_some());
@@ -1251,16 +1251,16 @@ fn changes_of_another_day_are_offered() {
     wait(&window, "removal", |window| window.queue.is_empty());
 
     open(&window, &[&plain], 1);
-    assert!(!window.model().parts.notices.is_visible());
+    assert!(!window.model().widgets.notices.is_visible());
     open(&window, &[&changed], 2);
-    assert!(window.model().parts.notices.is_visible());
+    assert!(window.model().widgets.notices.is_visible());
     let entry = window.model().queue.iter().last().expect("a video");
     assert_eq!(entry.state().edits, None);
     window.emit(Input::ChangeAgain);
     wait(&window, "changes", |_| entry.state().edits.is_some());
     assert_eq!(entry.state().edits, Some(edits));
     assert_eq!(entry.state().kept, kept);
-    assert!(!window.model().parts.notices.is_visible());
+    assert!(!window.model().widgets.notices.is_visible());
 
     window.emit(Input::Forget(kept.expect("a name")));
     Unfinished::open().forget();
@@ -1283,7 +1283,7 @@ fn missing_videos_are_not_said_to_be_back() {
     let next = Window::builder().launch(EDITOR).detach();
     assert!(next.model().is_resumed);
     wait(&next, "refusal", |window| window.queue.is_empty());
-    assert!(!next.model().parts.notices.is_visible());
+    assert!(!next.model().widgets.notices.is_visible());
     assert!(
         Unfinished::open().rest().is_some(),
         "the drive may come back"
@@ -1305,13 +1305,13 @@ fn folders_give_the_videos_in_them() {
     std::fs::write(below.join("notes.txt"), "x").expect("written");
     let window = open_window();
     open(&window, &[folder.path()], 1);
-    assert!(!window.model().parts.notices.is_visible());
+    assert!(!window.model().widgets.notices.is_visible());
     window.emit(Input::Open {
         paths: vec![folder.path().join("empty")],
         has_remote: false,
     });
     wait(&window, "notice", |window| {
-        window.parts.notices.is_visible()
+        window.widgets.notices.is_visible()
     });
     assert_eq!(window.model().queue.len(), 1);
 }

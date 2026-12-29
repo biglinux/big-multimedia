@@ -19,7 +19,7 @@ use super::{Heard, Input, Window};
 use crate::app::{ABOUT, SHOW_ACTION};
 use crate::done::Done;
 use crate::estimates::{lacking, needed};
-use crate::layout::Parts;
+use crate::layout::Widgets;
 use crate::originals;
 use crate::queue::{Outcome, QueueEntry, Work};
 use crate::shut_down::count_down;
@@ -121,7 +121,7 @@ impl Window {
         self.is_resumed = false;
         self.keep_rest();
         self.awake = KeepAwake::new(&self.root, &i18n("Converting videos"));
-        self.parts.say(None);
+        self.widgets.say(None);
         self.show_running();
     }
 
@@ -132,12 +132,12 @@ impl Window {
 
     pub(super) fn cancel(&mut self) {
         if let Some(batch) = &mut self.batch {
-            let Parts {
+            let Widgets {
                 band,
                 convert,
                 pages,
                 ..
-            } = &self.parts;
+            } = &self.widgets;
             band.cancel(batch, convert, pages);
             enable_action(&self.root, "cancel-conversion", false);
         }
@@ -180,7 +180,7 @@ impl Window {
                 }
             }
         }
-        self.parts.band.show(Some(batch.work()));
+        self.widgets.band.show(Some(batch.work()));
         // What a person stops is not over, though the news says so.
         if !finished.is_empty() && !batch.work().is_cancelling {
             self.keep_rest();

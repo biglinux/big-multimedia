@@ -92,7 +92,7 @@ impl Editor {
         self.borderless = None;
         self.photo = None;
         self.playing.clear();
-        self.parts.on_top.take_in(Vec::new());
+        self.widgets.on_top.take_in(Vec::new());
         self.ticking.cancel();
         self.revealing.cancel();
         self.pauses.turn_to(None);
@@ -107,7 +107,7 @@ impl Editor {
         self.reported = None;
         self.news = NO_NEWS;
         self.show_making_way();
-        self.parts.told.set_visible(false);
+        self.widgets.told.set_visible(false);
         self.hold_clip();
         self.song = None;
         self.side.show_music(false);
@@ -116,7 +116,7 @@ impl Editor {
         self.adding = None;
         self.is_marking = false;
         self.beside = None;
-        self.parts.beside.show(None);
+        self.widgets.beside.show(None);
         self.marking.marks = Marks::default();
         self.uncover_picture();
     }
@@ -142,13 +142,13 @@ impl Editor {
         let stage = &self.screen.overlay;
         let width = f64::from(stage.width() * stage.scale_factor());
         let still = video_still(stage, width);
-        self.parts.cover.set_visible(still.is_some());
-        self.parts.cover.set_paintable(still.as_ref());
+        self.widgets.cover.set_visible(still.is_some());
+        self.widgets.cover.set_paintable(still.as_ref());
     }
 
     fn uncover_picture(&self) {
-        self.parts.cover.set_visible(false);
-        self.parts.cover.set_paintable(gtk::gdk::Paintable::NONE);
+        self.widgets.cover.set_visible(false);
+        self.widgets.cover.set_paintable(gtk::gdk::Paintable::NONE);
     }
 
     /// Put the picture, `ratio` times as wide as high, into the shape of the
@@ -167,7 +167,7 @@ impl Editor {
             f64::from(width) / f64::from(height)
         });
         let stage = stage.unwrap_or(ratio);
-        self.parts.picture.set_ratio(stage as f32);
+        self.widgets.picture.set_ratio(stage as f32);
         let wide = ratio / stage;
         let (across, down) = if (wide > 1.0) == is_covering {
             (wide, 1.0)
@@ -175,7 +175,7 @@ impl Editor {
             (1.0, wide.recip())
         };
         let before = |length: f64| (1.0 - length) / 2.0;
-        self.parts
+        self.widgets
             .covers
             .place([before(across), before(down), across, down]);
         self.wait_for_picture();
@@ -194,7 +194,7 @@ impl Editor {
             return;
         }
         self.uncover_picture();
-        self.parts.beside.show(self.beside);
+        self.widgets.beside.show(self.beside);
         self.refresh_beside();
     }
 
@@ -208,7 +208,7 @@ impl Editor {
 
     fn refresh_beside(&mut self) {
         self.beside_at = Some(Instant::now());
-        self.parts.beside.refresh(&self.screen.overlay);
+        self.widgets.beside.refresh(&self.screen.overlay);
     }
 
     /// Go to where the open clip starts, which `mpv` just loaded.
@@ -455,7 +455,7 @@ impl Editor {
         if count > 0 {
             let name = self.news.name.clone();
             let name = name.unwrap_or_else(|| title(&self.film.clip(0).path, count - 1));
-            self.parts.title.set_label(&name);
+            self.widgets.title.set_label(&name);
         }
     }
 

@@ -122,7 +122,7 @@ impl Window {
     }
 
     pub(super) fn show_choices(&mut self) {
-        self.parts.sidebar.show(&self.choices);
+        self.widgets.sidebar.show(&self.choices);
         self.page = self.page.take().filter(|page| page.show(&self.choices));
         if let Some(dialog) = &mut self.saving.dialog {
             dialog.asking.show_choices(&self.choices);
@@ -146,7 +146,7 @@ impl Window {
     }
 
     pub(super) fn show_folder(&self) {
-        let foot = &self.parts.foot;
+        let foot = &self.widgets.foot;
         let folder = self.choices.folder.as_deref();
         let label = folder.map_or_else(
             || i18n("Save in the same folder as the original"),
@@ -198,7 +198,7 @@ impl Window {
 
     /// Say when originals leave, while they do, and for where.
     pub(super) fn show_removal(&self) {
-        let foot = &self.parts.foot;
+        let foot = &self.widgets.foot;
         let removes = self.choices.removes_originals;
         big_gtk_kit::switch::set_active(&foot.removes_originals, removes);
         foot.removal.set_visible(removes);

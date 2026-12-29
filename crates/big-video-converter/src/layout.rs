@@ -32,7 +32,7 @@ pub const SAVE_TO: &str = "save-to";
 pub const SHUT_DOWN: &str = "shut-down-when-finished";
 
 /// The widgets that change.
-pub struct Parts {
+pub struct Widgets {
     pub sidebar: Sidebar,
     /// Adds and converts; not there without a video.
     pub acting: gtk::Box,
@@ -131,7 +131,7 @@ pub fn build(
     queue: &Queue,
     shared: &Rc<Shared>,
     input: &relm4::Sender<Input>,
-) -> Parts {
+) -> Widgets {
     // The cards and what is dragged in show over the whole window.
     let layer = gtk::Overlay::new();
     let emit = input.clone();
@@ -206,7 +206,7 @@ pub fn build(
     );
     root.set_content(Some(&layer));
     add_breakpoints(root, &split, &header);
-    Parts {
+    Widgets {
         sidebar,
         acting: header.acting,
         convert: header.convert,
@@ -217,7 +217,7 @@ pub fn build(
     }
 }
 
-impl Parts {
+impl Widgets {
     /// Show the notice over the queue and have its words read aloud, or show
     /// nothing there.
     pub fn say(&self, notice: Option<(&gtk::Box, &str)>) {

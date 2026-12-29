@@ -154,7 +154,7 @@ impl Window {
             &window,
             &self.root,
             &entry,
-            &self.parts.foot.places,
+            &self.widgets.foot.places,
             &self.shared,
             &self.input,
         ));

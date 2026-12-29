@@ -219,7 +219,7 @@ impl Editor {
         self.marking.marks.end_step();
         self.chosen = Some(laid);
         self.list_laid();
-        self.parts.split.set_show_sidebar(true);
+        self.widgets.split.set_show_sidebar(true);
     }
 
     /// Back to the tools.

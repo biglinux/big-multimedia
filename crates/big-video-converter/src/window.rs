@@ -46,7 +46,7 @@ use crate::done::Done;
 use crate::edits::{Begun, Edited, Editor, Edits, title};
 use crate::estimates::{Estimates, Lacking};
 use crate::kept::KeptEdits;
-use crate::layout::{Parts, SHUT_DOWN, add_actions, build};
+use crate::layout::{SHUT_DOWN, Widgets, add_actions, build};
 use crate::own_choices::OwnChange;
 use crate::pages::OpenPage;
 use crate::presets::{self, Listed};
@@ -216,7 +216,7 @@ pub enum Heard {
 /// The window's state.
 pub struct Window {
     root: adw::ApplicationWindow,
-    parts: Parts,
+    widgets: Widgets,
     choices: Choices,
     file: SettingsFile,
     cards: Vec<VideoCard>,
@@ -314,7 +314,7 @@ impl Component for Window {
         });
         let queue = Queue::default();
         add_actions(&root, &choices, sender.input_sender());
-        let parts = build(&root, &queue, &shared, sender.input_sender());
+        let widgets = build(&root, &queue, &shared, sender.input_sender());
         root.connect_close_request({
             let input = sender.input_sender().clone();
             move |_| {
@@ -327,7 +327,7 @@ impl Component for Window {
         let looked = heard.clone();
         let mut model = Self {
             root,
-            parts,
+            widgets,
             choices,
             file,
             cards,
@@ -465,7 +465,7 @@ impl Component for Window {
                 });
             }
             Input::Entry(act, id) => self.act_on(act, id, &sender),
-            Input::Sidebar(Event::Card(event)) => self.parts.sidebar.handle(event),
+            Input::Sidebar(Event::Card(event)) => self.widgets.sidebar.handle(event),
             Input::ListPlaces => sender.spawn_oneshot_command(|| Heard::Drives(drives())),
             // What converts was decided when it began.
             Input::Move(..)
@@ -548,7 +548,7 @@ impl Component for Window {
             }
             Input::ShutsDown(shuts_down) => {
                 self.shuts_down = shuts_down;
-                self.parts.band.show_ending(shuts_down);
+                self.widgets.band.show_ending(shuts_down);
             }
             Input::ShutDown(true) => {
                 let root = self.root.clone();
@@ -643,7 +643,7 @@ impl Component for Window {
                             let name = entry.state().title();
                             self.refusals.add(&self.root, name, error.to_string());
                             if self.is_resumed && self.queue.is_empty() {
-                                self.parts.say(None);
+                                self.widgets.say(None);
                             }
                         }
                     }
@@ -924,7 +924,7 @@ impl Window {
     fn queue_changed(&mut self) {
         if self.batch.is_none() {
             self.done = None;
-            self.parts.say(None);
+            self.widgets.say(None);
             self.is_resumed = false;
             self.keep_edited();
         }

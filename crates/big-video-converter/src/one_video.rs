@@ -35,7 +35,7 @@ const STILL_HEIGHT: i32 = 200;
 const LONGEST_STILL: u16 = 800;
 
 /// What follows the video.
-struct Parts {
+struct Widgets {
     choices: Choices,
     still: gtk::Picture,
     texture: RefCell<Option<gdk::Texture>>,
@@ -99,11 +99,11 @@ pub fn show(
     page.header()
         .set_title_widget(Some(&adw::WindowTitle::new(&title, "")));
 
-    let parts = Rc::new(Parts::new(entry, choices, presets, &choose));
+    let widgets = Rc::new(Widgets::new(entry, choices, presets, &choose));
     let halves = gtk::Box::builder().spacing(24).homogeneous(true).build();
-    halves.append(&parts.picture_half(&dialog, entry, &choose));
-    if parts.sounds.is_some() || parts.subtitles.is_some() {
-        halves.append(&parts.track_half());
+    halves.append(&widgets.picture_half(&dialog, entry, &choose));
+    if widgets.sounds.is_some() || widgets.subtitles.is_some() {
+        halves.append(&widgets.track_half());
     }
     page.content().append(&halves);
     page.root().add_bottom_bar(&foot(&dialog, others, share));
@@ -121,10 +121,10 @@ pub fn show(
     dialog.dialog().set_size_request(320, 240);
     big_gtk_kit::breakpoint::add(dialog.dialog(), narrow);
 
-    parts.show(&entry.state());
+    widgets.show(&entry.state());
     let changed = entry.connect_changed({
-        let parts = Rc::clone(&parts);
-        move |entry| parts.show(&entry.state())
+        let widgets = Rc::clone(&widgets);
+        move |entry| widgets.show(&entry.state())
     });
     let followed = RefCell::new(Some((entry.clone(), changed)));
     dialog.connect_closed(move |_| {
@@ -133,13 +133,13 @@ pub fn show(
         }
     });
     if let Some(source) = entry.state().source().cloned() {
-        let (parts, entry) = (Rc::downgrade(&parts), entry.clone());
+        let (widgets, entry) = (Rc::downgrade(&widgets), entry.clone());
         spawn_blocking_result(
             move || still_of(&source, LONGEST_STILL, &[], &Cancel::default()),
-            move |texture| match (texture, parts.upgrade()) {
-                (Ok(texture), Some(parts)) => {
-                    parts.texture.replace(Some(texture));
-                    parts.show_still(&entry.state());
+            move |texture| match (texture, widgets.upgrade()) {
+                (Ok(texture), Some(widgets)) => {
+                    widgets.texture.replace(Some(texture));
+                    widgets.show_still(&entry.state());
                 }
                 (Err(problem), _) => log::debug!("no picture of the video: {problem}"),
                 (Ok(_), None) => {}
@@ -149,7 +149,7 @@ pub fn show(
     dialog.present();
 }
 
-impl Parts {
+impl Widgets {
     fn new(
         entry: &QueueEntry,
         choices: &Choices,

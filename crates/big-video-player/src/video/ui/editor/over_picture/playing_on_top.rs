@@ -63,7 +63,7 @@ impl Playing {
                 custom_mpv_options: mpv_options(&settings),
                 audio_output: settings.get_string(keys::AUDIO_OUTPUT),
                 render_mode: "sw".to_owned(),
-                notice: editor.parts.notice.clone(),
+                notice: editor.widgets.notice.clone(),
                 events,
                 prepare: Box::new(move |mpv| {
                     mpv.set_volume_max(most);
@@ -155,7 +155,9 @@ impl Editor {
         }
         self.playing = playing;
         let roots = self.playing.iter().map(|(_, video)| video.root.clone());
-        self.parts.on_top.take_in(roots.map(Cast::upcast).collect());
+        self.widgets
+            .on_top
+            .take_in(roots.map(Cast::upcast).collect());
     }
 
     /// Have them be where the clip under them is, and playing or not.

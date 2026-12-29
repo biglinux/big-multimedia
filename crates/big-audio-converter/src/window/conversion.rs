@@ -14,7 +14,7 @@ use relm4::ComponentSender;
 
 use super::{FollowUp, Heard, Window};
 use crate::app::{ABOUT, SHOW_ACTION};
-use crate::layout::Parts;
+use crate::layout::Widgets;
 use crate::queue::{Queue, QueueEntry, to_convert};
 
 impl Window {
@@ -50,18 +50,18 @@ impl Window {
         self.batch = Some(Batch::new(running, pace));
         self.converting = entries;
         self.awake = KeepAwake::new(&self.root, &i18n("Converting audio"));
-        self.parts.banner.set_revealed(false);
+        self.widgets.banner.set_revealed(false);
         self.show_running();
     }
 
     pub(super) fn cancel(&mut self) {
         if let Some(batch) = &mut self.batch {
-            let Parts {
+            let Widgets {
                 band,
                 convert,
                 pages,
                 ..
-            } = &self.parts;
+            } = &self.widgets;
             band.cancel(batch, convert, pages);
             enable_action(&self.root, "cancel-conversion", false);
         }
@@ -94,7 +94,7 @@ impl Window {
                 }
             }
         }
-        self.parts.band.show(Some(batch.work()));
+        self.widgets.band.show(Some(batch.work()));
         self.show_details();
     }
 
@@ -165,7 +165,7 @@ impl Window {
         output: Option<PathBuf>,
     ) {
         let failed = unfinished.len();
-        let banner = &self.parts.banner;
+        let banner = &self.widgets.banner;
         let title = if failed > 0 {
             banner.set_button_label(Some(&i18n("Try Again")));
             self.follow_up = Some(FollowUp::TryAgain(unfinished));
@@ -205,7 +205,7 @@ impl Window {
                 return;
             }
         };
-        let menu = &self.parts.outputs;
+        let menu = &self.widgets.outputs;
         menu.remove_all();
         for (name, description) in outputs {
             let label = if name == "auto" {

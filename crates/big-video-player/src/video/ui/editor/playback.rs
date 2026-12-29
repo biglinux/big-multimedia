@@ -8,7 +8,7 @@ use big_media_data::settings::{Settings, keys};
 use big_media_runtime::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
 use gtk::glib;
 
-use super::layout::Parts;
+use super::layout::Widgets;
 use super::{Editor, Input, SETTLED};
 use crate::video::ui::marking::sound::SoundSource;
 use crate::video::ui::preferences::{apply_picture_preferences, mpv_options};
@@ -104,7 +104,7 @@ impl Editor {
         if mpv.get_current_file().as_deref() != Some(&*path) || tracks.is_empty() {
             return;
         }
-        self.parts.notice.withdraw(&unplayable_text());
+        self.widgets.notice.withdraw(&unplayable_text());
         let duration = mpv.get_duration();
         let is_known = duration.is_finite() && !self.film.is_photo(self.film.place());
         let duration = if is_known { duration } else { 0.0 };
@@ -168,10 +168,10 @@ impl Editor {
             }
         }
         match reason {
-            EndReason::Error => self.parts.notice.show(&unplayable_text()),
+            EndReason::Error => self.widgets.notice.show(&unplayable_text()),
             EndReason::AudioOutputFailed => {
                 let notice = EndReason::audio_output_failed_notice();
-                self.parts.notice.show(&notice);
+                self.widgets.notice.show(&notice);
             }
             _ => {}
         }
@@ -195,7 +195,7 @@ impl Editor {
 pub(super) fn bring_up(
     root: &adw::ApplicationWindow,
     screen: &Screen,
-    parts: &Parts,
+    widgets: &Widgets,
     settings: &Settings,
     input: &relm4::Sender<Input>,
 ) {
@@ -216,7 +216,7 @@ pub(super) fn bring_up(
             custom_mpv_options: mpv_options(settings),
             audio_output: settings.get_string(keys::AUDIO_OUTPUT),
             render_mode: settings.get_string(keys::RENDER_MODE),
-            notice: parts.notice.clone(),
+            notice: widgets.notice.clone(),
             events,
             prepare: Box::new(move |mpv| {
                 mpv.set_volume_max(i64::from(preferences.volume_max_percent()));

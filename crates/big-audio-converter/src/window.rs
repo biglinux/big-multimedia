@@ -37,7 +37,7 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::choices::Choices;
 use crate::conversion_details;
-use crate::layout::{Parts, add_actions, build};
+use crate::layout::{Widgets, add_actions, build};
 use crate::pauses::PauseFinder;
 use crate::player_bar::BarEvent;
 use crate::preview::{Preview, Signal};
@@ -165,7 +165,7 @@ enum FollowUp {
 /// The window's state.
 pub struct Window {
     root: adw::ApplicationWindow,
-    parts: Parts,
+    widgets: Widgets,
     choices: Choices,
     file: SettingsFile,
     /// The marked parts are taken out. Not saved: marks do not outlive the
@@ -235,7 +235,7 @@ impl Component for Window {
         });
         let queue = Queue::default();
         add_actions(&root, &choices, sender.input_sender());
-        let parts = build(&root, &queue, &shared, &choices, sender.input_sender());
+        let widgets = build(&root, &queue, &shared, &choices, sender.input_sender());
         let heard = sender.command_sender().clone();
         let input = sender.input_sender().clone();
         let preview = Preview::new(move |signal| _ = input.send(Input::Preview(signal)));
@@ -249,7 +249,7 @@ impl Component for Window {
 
         let mut model = Self {
             root,
-            parts,
+            widgets,
             choices,
             removes_cuts: false,
             joins_files: false,
@@ -340,7 +340,7 @@ impl Component for Window {
                     self.queue_changed();
                 }
             }
-            Input::Sidebar(Event::Card(event)) => self.parts.sidebar.handle(event),
+            Input::Sidebar(Event::Card(event)) => self.widgets.sidebar.handle(event),
             Input::Sidebar(Event::Change(change)) => self.change(change),
             Input::Sidebar(Event::Pauses(act)) => self.act_on_pauses(act, &sender),
             Input::Bar(event) => self.act_on_bar(event, &sender),
@@ -480,7 +480,7 @@ impl Window {
 
     fn toast(&self, text: &str) {
         let toast = adw::Toast::builder().title(text).use_markup(false).build();
-        self.parts.toasts.add_toast(toast);
+        self.widgets.toasts.add_toast(toast);
     }
 
     /// Ask before `act`, named `verb`, is sent.
@@ -653,7 +653,7 @@ impl Window {
         self.preview.close_file();
         self.levels.stop();
         self.choices.is_maximized = self.root.is_maximized();
-        let waveform = &self.parts.panel.waveform_frame;
+        let waveform = &self.widgets.panel.waveform_frame;
         if waveform.is_mapped() {
             self.choices.waveform_height = waveform.height();
         }
@@ -667,7 +667,7 @@ impl Window {
 
     /// The queue has other files than the last conversion told of.
     fn queue_changed(&mut self) {
-        self.parts.banner.set_revealed(false);
+        self.widgets.banner.set_revealed(false);
         self.show_choices();
         self.show_queue();
     }
@@ -675,16 +675,16 @@ impl Window {
     /// What may be done while converting, and what waits.
     fn show_running(&mut self) {
         let is_converting = self.batch.is_some();
-        let (convert, pages) = (&self.parts.convert, &self.parts.pages);
-        self.parts.band.hand_focus(is_converting, convert, pages);
+        let (convert, pages) = (&self.widgets.convert, &self.widgets.pages);
+        self.widgets.band.hand_focus(is_converting, convert, pages);
         self.shared.ordering.is_open.set(!is_converting);
         if is_converting {
-            self.parts.sidebar.close();
+            self.widgets.sidebar.close();
             self.close_equalizer();
         }
-        self.parts.panel.set_editable(!is_converting);
-        self.parts.sidebar.widget().set_sensitive(!is_converting);
-        self.parts.destination.set_sensitive(!is_converting);
+        self.widgets.panel.set_editable(!is_converting);
+        self.widgets.sidebar.widget().set_sensitive(!is_converting);
+        self.widgets.destination.set_sensitive(!is_converting);
         for name in [
             "add-files",
             "add-source-folder",
@@ -696,7 +696,7 @@ impl Window {
             enable_action(&self.root, name, !is_converting);
         }
         enable_action(&self.root, "cancel-conversion", is_converting);
-        self.parts.band.show(self.batch.as_ref().map(Batch::work));
+        self.widgets.band.show(self.batch.as_ref().map(Batch::work));
         self.show_details();
         self.show_convert();
     }
@@ -704,7 +704,7 @@ impl Window {
     fn show_convert(&self) {
         let count = self.queue.len();
         let is_converting = self.batch.is_some();
-        let button = &self.parts.convert;
+        let button = &self.widgets.convert;
         enable_action(&self.root, "clear-queue", count > 0 && !is_converting);
         enable_action(
             &self.root,
@@ -730,16 +730,16 @@ impl Window {
     fn show_queue(&self) {
         let is_empty = self.queue.is_empty();
         let page = if is_empty { "empty" } else { "files" };
-        self.parts.pages.set_visible_child_name(page);
-        self.parts.acting.set_visible(!is_empty);
-        self.parts.clear.set_visible(self.queue.len() > 1);
+        self.widgets.pages.set_visible_child_name(page);
+        self.widgets.acting.set_visible(!is_empty);
+        self.widgets.clear.set_visible(self.queue.len() > 1);
         self.show_convert();
         self.show_summary();
     }
 
     /// The queue's size and length.
     fn show_summary(&self) {
-        let label = &self.parts.summary;
+        let label = &self.widgets.summary;
         let count = self.queue.len();
         let files = ni18n("{count} file", "{count} files", count as u64);
         let mut parts = vec![files.replace("{count}", &count.to_string())];
