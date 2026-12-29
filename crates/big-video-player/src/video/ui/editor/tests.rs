@@ -1036,10 +1036,23 @@ fn videos_are_seen_from_nearer() {
     });
     let (window, taken, over) = edit(files[0].clone());
     let mpv = window.model().mpv().expect("mpv");
+    let has_bar = || window.model().laid_strip.is_mapped();
+    assert!(!has_bar());
     window.emit(Input::OnTop(OnTopAct::AddFile(files[1].clone())));
     let boxes = || window.model().widgets.on_top.boxes();
     let is_video = |shown: &Shown| matches!(shown.face, Face::Video(_));
     wait("a video on top", || boxes().iter().any(is_video));
+    wait("its bar over the graph", has_bar);
+    let time_on_top = || {
+        let edits = window.model().marking.marks.edits();
+        (edits.on_top[0].shown.start, edits.on_top[0].shown.stop)
+    };
+    // The video has 2 seconds, and what lies over it 1.
+    window.emit(Input::Laid(LaidAct::TimeInFile(Grasp::All, 9.0)));
+    wait("it at the end", || {
+        let (start, stop) = time_on_top();
+        (start - 1.0).abs() < 0.1 && (stop - 2.0).abs() < 0.1
+    });
     window.emit(Input::Add(vec![files[1].clone()]));
     wait("a film", || window.model().shows_cards());
 

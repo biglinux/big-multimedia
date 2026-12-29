@@ -35,6 +35,8 @@ pub struct CardView {
     /// With its changes; `None` until it was read.
     pub picture: Option<gdk::Paintable>,
     pub has_title: bool,
+    /// When something lies over it, in shares of its time.
+    pub laid: Vec<(f64, f64)>,
     /// The picture fills the shape of the video.
     pub is_covering: bool,
 }
@@ -257,6 +259,7 @@ impl Card {
         self.button.set_width_request(width.max(LEAST_WIDTH));
         self.shot
             .set_picture(view.picture.as_ref(), view.is_covering);
+        self.shot.set_marked(view.laid.clone());
         self.photo.set_visible(view.is_photo);
         self.title.set_visible(view.has_title);
         let stem = Path::new(&view.name).file_stem();

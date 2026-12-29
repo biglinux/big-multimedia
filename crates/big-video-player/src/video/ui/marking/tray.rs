@@ -154,6 +154,11 @@ impl Tray {
         }
     }
 
+    /// Put `widget` over the graph, as wide as that is.
+    pub fn put_over_graph(&self, widget: &impl IsA<gtk::Widget>) {
+        self.rows.prepend(widget);
+    }
+
     /// Leave undoing and redoing to other buttons of the window.
     pub fn hide_steps_back(&self) {
         for button in [&self.marking.undo, &self.marking.redo] {

@@ -11,7 +11,8 @@ use big_media_data::i18n::i18n;
 use big_media_widgets::time::playback_time;
 use big_media_widgets::time::view::{place_of_zoom, zoom_at};
 
-use super::timeline::{ClipSpan, LaidSpan, Timeline, VideoSpan};
+use super::laid_bars::LaidSpan;
+use super::timeline::{ClipSpan, Timeline, VideoSpan};
 use crate::video::ui::editor::over_picture::overlay_selection::all_laid;
 use crate::video::ui::editor::{Editor, Input};
 use crate::video::ui::marking::clock::keep_left_to_right;

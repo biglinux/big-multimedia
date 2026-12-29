@@ -20,6 +20,7 @@ use super::film::{Clip, Film};
 use super::photo_clock::PhotoClock;
 use crate::video::ui::editor::adding::files::FileRead;
 use crate::video::ui::editor::adding::pick_dialog::{Wanted, pick};
+use crate::video::ui::editor::over_picture::overlay_selection::all_laid;
 use crate::video::ui::editor::{Editor, Input, NO_NEWS};
 use crate::video::ui::marking::marks::{GoOn, Marks};
 use crate::video::ui::marking::pictures::Changed;
@@ -500,8 +501,11 @@ impl Editor {
             return;
         };
         self.bottom.transport.show(is_photo, Some(shape));
+        let laid = (0..count).map(|place| self.shares_laid(place, &self.film.edits(place, marks)));
+        let laid: Vec<_> = laid.collect();
         let views: Vec<_> = (0..count)
-            .map(|place| {
+            .zip(laid)
+            .map(|(place, laid)| {
                 let clip = self.film.clip(place);
                 let edits = self.film.edits(place, marks);
                 CardView {
@@ -512,6 +516,7 @@ impl Editor {
                     is_empty: self.film.leaves_nothing(place, marks),
                     picture: self.files.picture(clip, &edits),
                     has_title: !edits.titles.is_empty(),
+                    laid,
                     is_covering: self.film.fill(place) == Fill::Covering
                         || !self.film.has_sides(place, marks),
                 }
@@ -521,6 +526,24 @@ impl Editor {
         self.show_timeline();
         self.bottom.show_song(self.film.music(), self.total());
         self.show_time();
+    }
+
+    /// When something lies over the clip at `place` with `edits`, in shares of
+    /// what is left of it.
+    fn shares_laid(&self, place: usize, edits: &Edits) -> Vec<(f64, f64)> {
+        let marks = &self.marking.marks;
+        let (before, seconds) = (
+            self.film.seconds_before(place, marks),
+            self.film.seconds(place, marks),
+        );
+        if seconds <= 0.0 {
+            return Vec::new();
+        }
+        let laid = all_laid(edits).into_iter().map(|(_, _, shown)| {
+            let (from, until) = self.told_in(place, shown);
+            ((from - before) / seconds, (until - before) / seconds)
+        });
+        laid.collect()
     }
 
     /// What there is to say of the clip at `place` under its name.

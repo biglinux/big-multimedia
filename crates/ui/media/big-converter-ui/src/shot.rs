@@ -8,6 +8,11 @@ use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene};
 
 const PLAYHEAD: f32 = 3.0;
+/// The line that marks stretches: how far from the top and how high, with a
+/// dark one all along around it.
+const MARK_TOP: f32 = 7.0;
+const MARK: f32 = 5.0;
+const MARK_EDGE: f32 = 2.0;
 const BLUR: f64 = 8.0;
 /// How much of its light the copy loses.
 const DARKER: f32 = 0.3;
@@ -23,6 +28,8 @@ mod imp {
         pub(super) is_covering: Cell<bool>,
         /// The pixel the playhead is at.
         pub(super) playhead: Cell<Option<i32>>,
+        /// From which share of the width to which.
+        pub(super) marked: RefCell<Vec<(f64, f64)>>,
     }
 
     #[glib::object_subclass]
@@ -68,6 +75,18 @@ mod imp {
                 draw(snapshot);
                 snapshot.restore();
             }
+            let marked = self.marked.borrow();
+            let line = |from: f64, until: f64, edge: f32| {
+                let (from, until) = (from as f32 * whole.width(), until as f32 * whole.width());
+                graphene::Rect::new(from, MARK_TOP - edge, until - from, MARK + 2.0 * edge)
+            };
+            if !marked.is_empty() {
+                let dark = gdk::RGBA::BLACK.with_alpha(0.6);
+                snapshot.append_color(&dark, &line(0.0, 1.0, MARK_EDGE));
+            }
+            for (from, until) in &*marked {
+                snapshot.append_color(&shot.color(), &line(*from, *until, 0.0));
+            }
             if let Some(x) = self.playhead.get() {
                 let line = graphene::Rect::new(x as f32, 0.0, PLAYHEAD, whole.height());
                 snapshot.append_color(&shot.color(), &line);
@@ -106,6 +125,15 @@ impl Shot {
     #[must_use]
     pub fn picture(&self) -> Option<gdk::Paintable> {
         self.imp().picture.borrow().clone()
+    }
+
+    /// Mark these stretches near the top, each from one share of the width to
+    /// another.
+    pub fn set_marked(&self, marked: Vec<(f64, f64)>) {
+        if *self.imp().marked.borrow() != marked {
+            self.imp().marked.replace(marked);
+            self.queue_draw();
+        }
     }
 
     /// Put the playhead this far through the picture.

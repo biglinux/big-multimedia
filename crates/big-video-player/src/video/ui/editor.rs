@@ -56,6 +56,7 @@ use self::playback::bring_up;
 use self::row::bottom::Bottom;
 use self::row::clips::{Adding, Start};
 use self::row::film::Film;
+use self::row::laid_strip::LaidStrip;
 use self::row::photo_clock::PhotoClock;
 use self::tools::color_table::TableAct;
 use self::tools::crop::Grip;
@@ -258,6 +259,8 @@ struct Editor {
     screen: Screen,
     picture: Picture,
     marking: Marking,
+    /// When what lies over the open clip shows, over the graph.
+    laid_strip: LaidStrip,
     side: Side,
     start_page: StartPage,
     /// Those kept are offered, or files of a new video read.
@@ -350,6 +353,16 @@ impl Component for Editor {
         });
         let marking = Marking::new(&act);
         marking.tray.hide_steps_back();
+        let laid_strip = LaidStrip::new(&input);
+        marking.tray.put_over_graph(&laid_strip);
+        marking.tray.graph.waveform.connect_view({
+            let laid_strip = laid_strip.downgrade();
+            move |view, position| {
+                if let Some(laid_strip) = laid_strip.upgrade() {
+                    laid_strip.follow(view, position);
+                }
+            }
+        });
         let side = Side::new(&input);
         let screen = Screen::new();
         let bottom = Bottom::new(&marking.tray.root, &input);
@@ -397,6 +410,7 @@ impl Component for Editor {
             screen,
             picture: Picture::new(&settings),
             marking,
+            laid_strip,
             side,
             start_page,
             starting: None,

@@ -136,6 +136,7 @@ mod imp {
         pub(super) cursor: OnceCell<super::CursorLayer>,
         pub(super) asked: OnceCell<Box<dyn Fn(Asked)>>,
         pub(super) pointed: OnceCell<Box<dyn Fn(Option<Pointer>)>>,
+        pub(super) followed: OnceCell<Box<dyn Fn(View, f64)>>,
     }
 
     impl Default for Waveform {
@@ -157,6 +158,7 @@ mod imp {
                 cursor: OnceCell::new(),
                 asked: OnceCell::new(),
                 pointed: OnceCell::new(),
+                followed: OnceCell::new(),
             }
         }
     }
@@ -335,6 +337,12 @@ impl Waveform {
         let _ = self.imp().pointed.set(Box::new(tell));
     }
 
+    /// Have `follow` hear which stretch shows and the second the playhead is at,
+    /// also where neither changed. Only the first one hears.
+    pub fn connect_view(&self, follow: impl Fn(View, f64) + 'static) {
+        let _ = self.imp().followed.set(Box::new(follow));
+    }
+
     fn tell_pointer(&self) {
         let imp = self.imp();
         if let Some(tell) = imp.pointed.get() {
@@ -507,6 +515,9 @@ impl Waveform {
             return;
         };
         let (view, width) = (imp.view.get(), f64::from(self.width()));
+        if let Some(follow) = imp.followed.get() {
+            follow(view, imp.position.get());
+        }
         let has_sound = view.seconds > 0.0;
         let x = view.x_of(imp.position.get(), width);
         cursor.set_playhead((has_sound && (0.0..=width).contains(&x)).then_some(x));

@@ -10,6 +10,7 @@ use crate::video::ui::editor::Editor;
 use crate::video::ui::editor::row::clip_pane::LONGEST_PHOTO;
 use crate::video::ui::editor::row::clips::Start;
 use crate::video::ui::editor::row::film::USUAL_SECONDS;
+use crate::video::ui::editor::row::laid_bars::LaidSpan;
 use crate::video::ui::editor::tools::side::LaidRow;
 use crate::video::ui::marking::marks::Outcome;
 
@@ -41,6 +42,8 @@ pub enum LaidAct {
     ChooseIn(u64, Laid),
     /// Bring this of the chosen one to this second, as a person is told it.
     Time(Grasp, f64),
+    /// The same, to this second of its file.
+    TimeInFile(Grasp, f64),
     /// Take out the chosen one.
     Remove,
     /// From its choices to the tools.
@@ -119,7 +122,24 @@ impl Editor {
         }
         self.side.show_laid(rows);
         self.side.show_chosen(self.chosen);
+        self.show_strip_of_laid(&edits);
         self.show_timeline();
+    }
+
+    /// Show over the graph of the open clip when what lies over it shows.
+    fn show_strip_of_laid(&self, edits: &Edits) {
+        let clip = self.film.open().id;
+        let spans = all_laid(edits).into_iter().map(|(laid, name, shown)| {
+            let time = (shown.start, shown.stop);
+            LaidSpan {
+                clip,
+                laid,
+                name,
+                time,
+            }
+        });
+        let chosen = self.chosen.map(|chosen| (clip, chosen));
+        self.laid_strip.show(spans.collect(), chosen);
     }
 
     pub fn change_laid(&mut self, act: LaidAct) {
@@ -135,6 +155,10 @@ impl Editor {
             LaidAct::Time(grasp, told) => {
                 self.take_rows();
                 self.time_laid(grasp, told);
+            }
+            LaidAct::TimeInFile(grasp, second) => {
+                self.take_rows();
+                self.time_laid_in_file(grasp, second);
             }
             LaidAct::Remove => {
                 self.take_rows();
@@ -163,29 +187,52 @@ impl Editor {
     }
 
     fn time_laid(&mut self, grasp: Grasp, second: f64) {
-        let Some(laid) = self.chosen else {
-            return;
-        };
-        let mut edits = self.marking.marks.edits();
-        let Some(shown) = time_of(&mut edits, laid) else {
+        let Some(shown) = self.chosen_time() else {
             return;
         };
         match grasp {
-            Grasp::Start => set_start(shown, self.untold(second)),
-            Grasp::Stop => set_stop(shown, self.untold(second)),
+            Grasp::Start | Grasp::Stop => self.time_laid_in_file(grasp, self.untold(second)),
             Grasp::All => {
-                let (from, until) = self.told(*shown);
+                let (from, until) = self.told(shown);
                 let place = self.film.place();
                 let first = self.film.seconds_before(place, &self.marking.marks);
                 let last = first + self.film.seconds(place, &self.marking.marks);
                 let start = second.min(last - (until - from)).max(first);
-                *shown = Cut {
+                let shown = Cut {
                     start: self.untold(start),
                     stop: self.untold(start + until - from),
                 };
+                self.set_time(grasp, shown);
             }
         }
-        let shown = *shown;
+    }
+
+    fn time_laid_in_file(&mut self, grasp: Grasp, second: f64) {
+        let Some(mut shown) = self.chosen_time() else {
+            return;
+        };
+        let duration = self.marking.marks.duration();
+        match grasp {
+            Grasp::Start => set_start(&mut shown, second),
+            Grasp::Stop => set_stop(&mut shown, second.min(duration)),
+            Grasp::All => {
+                let seconds = shown.stop - shown.start;
+                shown.start = second.min(duration - seconds).max(0.0);
+                shown.stop = shown.start + seconds;
+            }
+        }
+        self.set_time(grasp, shown);
+    }
+
+    fn chosen_time(&self) -> Option<Cut> {
+        time_of(&mut self.marking.marks.edits(), self.chosen?).copied()
+    }
+
+    /// Have the chosen one show at `shown`, brought there by `grasp`.
+    fn set_time(&mut self, grasp: Grasp, shown: Cut) {
+        let Some(laid) = self.chosen else {
+            return;
+        };
         let level = match grasp {
             Grasp::Start => "laid-start",
             Grasp::Stop => "laid-end",
