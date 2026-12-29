@@ -6,6 +6,7 @@
 //! marking the parts is shared with the cutting screen.
 
 mod adding;
+mod drag;
 mod in_step;
 mod layout;
 mod over_picture;

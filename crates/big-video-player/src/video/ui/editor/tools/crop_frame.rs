@@ -9,6 +9,7 @@ use gtk::subclass::prelude::*;
 use gtk::{glib, graphene};
 
 use super::crop::{Grip, Seen};
+use crate::video::ui::editor::drag;
 use crate::video::ui::video_shell::edits::Rectangle;
 
 /// How far from a corner or a side it can still be held.
@@ -141,32 +142,15 @@ impl CropFrame {
             }
         });
         frame.add_controller(motion);
-        let drag = gtk::GestureDrag::new();
-        drag.connect_drag_begin(|drag, x, y| {
-            let Some(frame) = drag.widget().and_downcast::<Self>() else {
-                return;
-            };
-            let grip = frame.grip_at(x, y);
-            let held = grip.map(|grip| (grip, frame.imp().shown.get()));
-            frame.imp().held.set(held);
-            drag.set_state(if held.is_some() {
-                gtk::EventSequenceState::Claimed
-            } else {
-                gtk::EventSequenceState::Denied
-            });
-        });
-        drag.connect_drag_update(|drag, x, y| {
-            if let Some(frame) = drag.widget().and_downcast::<Self>() {
-                frame.drag_to(x, y, false);
-            }
-        });
-        drag.connect_drag_end(|drag, x, y| {
-            if let Some(frame) = drag.widget().and_downcast::<Self>() {
+        drag::follow(
+            &frame,
+            Self::hold,
+            |frame, x, y| frame.drag_to(x, y, false),
+            |frame, x, y| {
                 frame.drag_to(x, y, true);
                 frame.imp().held.set(None);
-            }
-        });
-        frame.add_controller(drag);
+            },
+        );
         frame
     }
 
@@ -204,6 +188,14 @@ impl CropFrame {
             REACH,
             self.imp().ratio.get().is_none(),
         )
+    }
+
+    fn hold(&self, x: f64, y: f64) -> bool {
+        let grip = self.grip_at(x, y);
+        self.imp()
+            .held
+            .set(grip.map(|grip| (grip, self.imp().shown.get())));
+        grip.is_some()
     }
 
     fn drag_to(&self, x: f64, y: f64, is_over: bool) {

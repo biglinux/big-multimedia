@@ -10,16 +10,12 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
 
+use crate::video::ui::editor::drag::{self, HOLD, STILL};
 use crate::video::ui::editor::tools::crop::{Grip, Pull};
 
 /// How far from an edge it can still be held, in points.
 const REACH: f64 = 12.0;
-/// How far the hand goes before a press is a drag, in points.
-const STILL: f64 = 4.0;
 const CORNER_SIZE: f64 = 16.0;
-/// How near to the middle or to an edge of the picture a box stays there, in
-/// points.
-const HOLD: f64 = 8.0;
 /// The least side of a box, as a part of that of the picture.
 pub const LEAST_SIDE: f64 = 0.02;
 
@@ -225,27 +221,12 @@ impl BoxLayer {
             }
         });
         layer.add_controller(motion);
-        let drag = gtk::GestureDrag::new();
-        drag.connect_drag_begin(|drag, x, y| {
-            let layer = drag.widget().and_downcast::<Self>();
-            let is_held = layer.is_some_and(|layer| layer.hold(x, y));
-            drag.set_state(if is_held {
-                gtk::EventSequenceState::Claimed
-            } else {
-                gtk::EventSequenceState::Denied
-            });
-        });
-        drag.connect_drag_update(|drag, x, y| {
-            if let Some(layer) = drag.widget().and_downcast::<Self>() {
-                layer.drag_to(x, y);
-            }
-        });
-        drag.connect_drag_end(|drag, x, y| {
-            if let Some(layer) = drag.widget().and_downcast::<Self>() {
-                layer.let_go(x, y);
-            }
-        });
-        layer.add_controller(drag);
+        drag::follow(
+            &layer,
+            Self::hold,
+            |layer, x, y| _ = layer.drag_to(x, y),
+            Self::let_go,
+        );
         layer
     }
 

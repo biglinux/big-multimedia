@@ -10,11 +10,7 @@ use gtk::subclass::prelude::*;
 use gtk::{glib, graphene};
 
 use super::box_layer::AtPoint;
-
-/// How near to the middle a title stays there, in points.
-const HOLD: f64 = 8.0;
-/// How far the hand goes before a press is a drag, in points.
-const STILL: f64 = 4.0;
+use crate::video::ui::editor::drag::{self, HOLD, STILL};
 
 /// What a person does to a title on the picture, named by its place among those
 /// of the clip.
@@ -139,33 +135,12 @@ impl TitleLayer {
         let layer: Self = glib::Object::new();
         layer.set_cursor_from_name(Some("move"));
         let _ = layer.imp().touched.set(Box::new(touched));
-        let drag = gtk::GestureDrag::new();
-        drag.connect_drag_begin(|drag, x, y| {
-            let layer = drag.widget().and_downcast::<Self>();
-            let held = layer.as_ref().and_then(|layer| layer.hold(x, y));
-            drag.set_state(if held.is_some() {
-                gtk::EventSequenceState::Claimed
-            } else {
-                gtk::EventSequenceState::Denied
-            });
-        });
-        drag.connect_drag_update(|drag, x, y| {
-            if let Some(layer) = drag.widget().and_downcast::<Self>() {
-                layer.drag_to(x, y);
-            }
-        });
-        drag.connect_drag_end(|drag, x, y| {
-            if let Some(layer) = drag.widget().and_downcast::<Self>() {
-                let moved = layer.drag_to(x, y);
-                let held = layer.imp().held.take();
-                match (held, moved) {
-                    (Some(held), Some(center)) => layer.tell(Touched::Moved(held.place, center)),
-                    (Some(held), None) => _ = layer.choose_at(held.pressed.0, held.pressed.1),
-                    (None, _) => {}
-                }
-            }
-        });
-        layer.add_controller(drag);
+        drag::follow(
+            &layer,
+            |layer, x, y| layer.hold(x, y).is_some(),
+            |layer, x, y| _ = layer.drag_to(x, y),
+            Self::let_go,
+        );
         layer
     }
 
@@ -331,6 +306,17 @@ impl TitleLayer {
         self.queue_allocate();
         self.queue_draw();
         Some(center)
+    }
+
+    fn let_go(&self, x: f64, y: f64) {
+        let moved = self.drag_to(x, y);
+        let Some(held) = self.imp().held.take() else {
+            return;
+        };
+        match moved {
+            Some(center) => self.tell(Touched::Moved(held.place, center)),
+            None => _ = self.choose_at(held.pressed.0, held.pressed.1),
+        }
     }
 }
 
