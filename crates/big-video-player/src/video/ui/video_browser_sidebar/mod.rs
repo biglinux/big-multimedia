@@ -88,6 +88,8 @@ pub enum VideoBrowserSidebarInput {
         paths: Vec<String>,
         folder: Option<String>,
     },
+    /// What the TV channel at `url` is called, before it is listed.
+    NameChannel { url: String, title: String },
     /// The currently-playing file changed; re-light the matching row.
     SetCurrentFile(Option<String>),
     /// Switch the active mode (driven by the two main-window header buttons).
@@ -224,6 +226,8 @@ pub(crate) struct BrowserState {
     lengths: RefCell<std::collections::HashMap<String, f64>>,
     /// What the videos of the list on screen are called.
     names: RefCell<views::Names>,
+    /// The URL of the last TV channel, and its name.
+    channel: RefCell<Option<(String, String)>>,
     /// Where the playing video is, in seconds.
     position: Cell<f64>,
 }
@@ -267,7 +271,14 @@ impl BrowserState {
             path: path.to_owned(),
             kind: EntryKind::Video,
             index,
-            display_name: self.names.borrow().name(path),
+            display_name: self.name(path),
+        }
+    }
+
+    fn name(&self, path: &str) -> String {
+        match &*self.channel.borrow() {
+            Some((url, title)) if url == path => title.clone(),
+            _ => self.names.borrow().name(path),
         }
     }
 
@@ -756,6 +767,7 @@ impl Component for VideoBrowserSidebar {
             summary: RefCell::new(None),
             lengths: RefCell::default(),
             names: RefCell::default(),
+            channel: RefCell::default(),
             position: Cell::new(0.0),
             filter: RefCell::new(None),
         });
@@ -794,6 +806,9 @@ impl Component for VideoBrowserSidebar {
                     self.state.turn_to(SidebarMode::Playlist);
                     self.state.rebuild();
                 }
+            }
+            VideoBrowserSidebarInput::NameChannel { url, title } => {
+                self.state.channel.replace(Some((url, title)));
             }
             VideoBrowserSidebarInput::SetPosition(seconds) => {
                 self.state.position.set(seconds);
@@ -1043,6 +1058,30 @@ mod lifetime_tests {
         assert!(settle_until(|| state.entries.borrow().len() == 1));
         assert_eq!(controller.widget().first_child(), shown);
         assert!(state.counts.borrow().is_empty(), "counted again when shown");
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn channel_is_listed_by_its_name() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let controller = VideoBrowserSidebar::builder()
+            .launch(Settings::memory_only())
+            .detach();
+        let state = &controller.model().state.clone();
+        let url = "http://192.0.2.1/live/42.m3u8";
+        controller.emit(VideoBrowserSidebarInput::NameChannel {
+            url: url.into(),
+            title: "News".into(),
+        });
+        controller.emit(VideoBrowserSidebarInput::SetPlaylist {
+            paths: vec![url.into(), "/videos/trip.mkv".into()],
+            folder: None,
+        });
+        assert!(settle_until(|| state.mode.get() == SidebarMode::Playlist));
+        for (path, name) in [(url, "News"), ("/videos/trip.mkv", "trip")] {
+            assert_eq!(state.entry(0, path).display_name, name);
+        }
     }
 
     #[test]

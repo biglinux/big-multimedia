@@ -247,6 +247,10 @@ impl VideoShell {
         match urls.stored {
             Some(stored) => {
                 self.playlist_paths.push(stored.clone());
+                self.playlist.emit(VideoBrowserSidebarInput::NameChannel {
+                    url: stored.clone(),
+                    title: title.to_owned(),
+                });
                 self.stored_urls.insert(stored, urls.played);
             }
             None => self.stored_urls.insert_unlisted(urls.played, source),
