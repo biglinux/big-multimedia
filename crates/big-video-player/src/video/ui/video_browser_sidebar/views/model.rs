@@ -60,9 +60,7 @@ pub(crate) fn build_store(
     // Recursive mode flattens the tree → no parent/sub folders to surface.
     if !recursive_on && let Some(folder) = folder {
         let folder_path = media_path(folder);
-        if let Some(parent) = folder_path.parent()
-            && parent.exists()
-        {
+        if let Some(parent) = folder_path.parent() {
             store.append(&glib::BoxedAnyObject::new(PlaylistEntry {
                 path: big_media_engines::url::path_text(parent).into_owned(),
                 kind: EntryKind::ParentFolder,

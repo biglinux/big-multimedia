@@ -42,7 +42,6 @@ pub(crate) fn add_key_controller(state: &Rc<BrowserState>, search_entry: &gtk::S
                 }
                 let parent = big_media_engines::url::media_path(&folder)
                     .parent()
-                    .filter(|p| p.exists())
                     .map(|p| big_media_engines::url::path_text(p).into_owned());
                 if let Some(parent) = parent {
                     state.navigate_to_folder(&parent);

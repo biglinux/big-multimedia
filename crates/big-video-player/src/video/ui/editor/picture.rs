@@ -1,7 +1,9 @@
 //! Making mpv show the changes to a video, and reading back what the side's
 //! rows, which drive mpv themselves, changed there.
 
-use std::path::Path;
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -10,6 +12,7 @@ use big_media_convert::{
     Brightness, Cover, Effects, Look, Noise, PictureEffect, cover_filters, preview_filters,
     table_filters,
 };
+use big_relm4_components::task::spawn_blocking_result;
 use big_video_converter::Edits;
 
 use super::crop::Seen;
@@ -43,6 +46,8 @@ pub(super) struct Picture {
     is_first: bool,
     /// What mpv was asked to show last.
     shown: Edits,
+    /// The table of `shown`, which goes to mpv once its file was found.
+    table: Rc<RefCell<Option<PathBuf>>>,
     /// What it was asked to hide last.
     hidden: Vec<Cover>,
     /// The light and the colors as mpv told them right after that.
@@ -67,6 +72,7 @@ impl Picture {
             pixel_aspect: 1.0,
             is_first: false,
             shown: Edits::NONE,
+            table: Rc::default(),
             hidden: Vec::new(),
             told: (Look::NONE, Brightness::AsWritten),
             heard: Effects::NONE,
@@ -143,7 +149,7 @@ impl Picture {
             self.told = self.read(mpv, frame);
         }
         if edits.look.table != self.shown.look.table {
-            show_table(edits.look.table.as_deref(), mpv);
+            self.show_table(edits.look.table.as_deref(), mpv);
         }
         if edits.volume != self.shown.volume {
             mpv.set_volume_gain(decibels(edits.volume));
@@ -157,6 +163,37 @@ impl Picture {
             mpv,
         );
         self.shown = edits;
+    }
+
+    /// Change the colors by this table. mpv would show nothing at all with one
+    /// that is gone, which the row of the table tells.
+    fn show_table(&self, table: Option<&Path>, mpv: &Arc<MpvBackend>) {
+        self.table.replace(table.map(Path::to_owned));
+        let Some((path, filters)) = table.and_then(|table| Some((table, table_filters(table)?)))
+        else {
+            mpv.vf_remove(MpvBackend::TABLE_VF_LABEL);
+            return;
+        };
+        let path = path.to_owned();
+        let (asked, wanted) = (path.clone(), Rc::clone(&self.table));
+        let mpv = Arc::downgrade(mpv);
+        // It may be on a drive that takes its time.
+        spawn_blocking_result(
+            move || path.is_file(),
+            move |is_there| {
+                let Some(mpv) = mpv.upgrade() else {
+                    return;
+                };
+                if wanted.borrow().as_ref() != Some(&asked) {
+                    return;
+                }
+                if is_there {
+                    mpv.vf_append(MpvBackend::TABLE_VF_LABEL, &filters);
+                } else {
+                    mpv.vf_remove(MpvBackend::TABLE_VF_LABEL);
+                }
+            },
+        );
     }
 
     /// Let the sound go through `effects`.
@@ -239,18 +276,6 @@ impl Picture {
         let profile = self.settings.get_string(keys::RENDER_PROFILE);
         let edits = edits_of(&changes, shader_effects(mpv, &profile), false, frame);
         (edits.look, edits.brightness)
-    }
-}
-
-/// Change the colors by this table. mpv would show nothing at all with one that
-/// is gone, which the row of the table tells.
-fn show_table(table: Option<&Path>, mpv: &MpvBackend) {
-    match table
-        .filter(|table| table.is_file())
-        .and_then(table_filters)
-    {
-        Some(filters) => mpv.vf_append(MpvBackend::TABLE_VF_LABEL, &filters),
-        None => mpv.vf_remove(MpvBackend::TABLE_VF_LABEL),
     }
 }
 

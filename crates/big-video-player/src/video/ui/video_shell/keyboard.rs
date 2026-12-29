@@ -362,6 +362,15 @@ fn close_open_popovers(popovers: &[glib::WeakRef<gtk::Popover>]) -> bool {
     closed
 }
 
+/// The path in `text`, a `file://` URI or a path, once a file is found there.
+async fn existing_file(text: &str) -> Option<String> {
+    let path = gtk::gio::File::for_commandline_arg(text).path()?;
+    // It may be on a drive that takes its time.
+    let found = gtk::gio::spawn_blocking(move || path.is_file().then_some(path)).await;
+    let path = found.ok().flatten()?;
+    Some(big_media_engines::url::path_text(&path).into_owned())
+}
+
 /// Play what the clipboard holds: a stream URL, a `file://` URI or a path to
 /// a file that exists.
 pub(super) fn paste_and_play(root: &gtk::Box, sender: &ComponentSender<VideoShell>) {
@@ -372,11 +381,10 @@ pub(super) fn paste_and_play(root: &gtk::Box, sender: &ComponentSender<VideoShel
             return;
         };
         let text = text.trim();
-        let target = super::dialogs::accepted_open_url(text).or_else(|| {
-            let path = gtk::gio::File::for_commandline_arg(text).path()?;
-            path.is_file()
-                .then(|| big_media_engines::url::path_text(&path).into_owned())
-        });
+        let target = match super::dialogs::accepted_open_url(text) {
+            Some(url) => Some(url),
+            None => existing_file(text).await,
+        };
         if let Some(target) = target {
             let _ = sender
                 .input_sender()

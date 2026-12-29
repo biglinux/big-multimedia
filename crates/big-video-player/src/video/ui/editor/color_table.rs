@@ -1,6 +1,8 @@
 //! The file with a table of colors that a video of the editor goes through.
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
@@ -28,6 +30,8 @@ pub(super) enum TableAct {
 pub(super) struct TableRow {
     pub(super) root: adw::ActionRow,
     remove: gtk::Button,
+    /// The table its text is about.
+    told: Rc<RefCell<Option<PathBuf>>>,
 }
 
 impl TableRow {
@@ -53,25 +57,48 @@ impl TableRow {
         root.remove(&arrow);
         root.add_suffix(&remove);
         root.add_suffix(&arrow);
-        let row = Self { root, remove };
+        root.set_subtitle(&i18n("A LUT, in .cube or .3dl"));
+        remove.set_visible(false);
+        let row = Self {
+            root,
+            remove,
+            told: Rc::default(),
+        };
         row.show(table);
         row
     }
 
     /// Say which table is in use.
     pub(super) fn show(&self, table: Option<&Path>) {
-        let text = match table {
-            None => i18n("A LUT, in .cube or .3dl"),
-            Some(table) if table.is_file() => file_name(table),
-            Some(table) => {
-                i18n("{file} is not there any more").replace("{file}", &file_name(table))
-            }
-        };
+        if self.told.borrow().as_deref() == table {
+            return;
+        }
+        self.told.replace(table.map(Path::to_owned));
+        let text = table.map_or_else(|| i18n("A LUT, in .cube or .3dl"), file_name);
         self.root.set_subtitle(&text);
+        if let Some(table) = table {
+            self.tell_when_gone(table.to_owned());
+        }
         if table.is_none() && self.remove.is_focus() {
             self.root.grab_focus();
         }
         self.remove.set_visible(table.is_some());
+    }
+
+    fn tell_when_gone(&self, table: PathBuf) {
+        let (root, told) = (self.root.downgrade(), Rc::clone(&self.told));
+        let asked = table.clone();
+        // It may be on a drive that takes its time.
+        spawn_blocking_result(
+            move || table.is_file(),
+            move |is_there| {
+                let is_told = told.borrow().as_ref() == Some(&asked);
+                if let Some(root) = root.upgrade().filter(|_| is_told && !is_there) {
+                    let text = i18n("{file} is not there any more");
+                    root.set_subtitle(&text.replace("{file}", &file_name(&asked)));
+                }
+            },
+        );
     }
 }
 

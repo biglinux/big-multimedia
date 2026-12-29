@@ -2116,8 +2116,8 @@ mod tests {
         window.emit(Input::Undo);
         wait("one that is gone", || {
             taken.borrow().edits.look.table.is_some()
+                && told().is_some_and(|told| told != r"it's a, [table];1:x\y%.cube")
         });
-        assert_ne!(told().as_deref(), Some(r"it's a, [table];1:x\y%.cube"));
         assert!(!is_shown());
         goes_with_all_it_has(window, &over, mpv);
     }
