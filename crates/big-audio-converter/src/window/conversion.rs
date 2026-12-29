@@ -99,6 +99,7 @@ impl Window {
     }
 
     pub(super) fn finish(&mut self, outcomes: Vec<Outcome>, sender: &ComponentSender<Self>) {
+        self.show_news();
         if self.batch.take().is_none() {
             return;
         }
@@ -137,6 +138,7 @@ impl Window {
             }
         };
         self.take_out(remove_all, sender);
+        self.show_details();
         if self.closes_when_done {
             self.close();
             return;
