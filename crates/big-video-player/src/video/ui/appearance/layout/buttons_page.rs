@@ -56,7 +56,7 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
     },
     OsdControl {
         id: "playlist",
-        label: gettext_noop("Files and Playlist"),
+        label: gettext_noop("Videos"),
         icon: "view-list-symbolic",
         bar: "top",
         placement: ZonePlacement::Start,
@@ -169,18 +169,12 @@ fn build_spec() -> ZoneLayoutSpec {
     let controls = CONTROLS
         .iter()
         .map(|control| {
-            let zone_control = ZoneControl::new(
+            ZoneControl::new(
                 control.id,
                 i18n(control.label),
                 control.icon,
                 slot_key(control.bar, control.placement),
-            );
-            // The header shows it as two buttons, Files then Playlist.
-            if control.id == "playlist" {
-                zone_control.with_companion_icon("folder-symbolic")
-            } else {
-                zone_control
-            }
+            )
         })
         .collect();
     let bars = vec![

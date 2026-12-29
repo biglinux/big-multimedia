@@ -209,6 +209,22 @@ button.osd-btn:active, button.osd-btn:checked {{
   padding: 4px;
   -gtk-icon-size: 16px;
 }}
+.osd-header headerbar button.osd-btn.named {{
+  padding: 4px 8px;
+}}
+.osd-header headerbar button.osd-btn.keep-above:checked {{
+  background: @accent_bg_color;
+  color: @accent_fg_color;
+}}
+.osd-header headerbar button.osd-btn.keep-above:checked image,
+.osd-header headerbar button.osd-btn.keep-above:checked label {{
+  -gtk-icon-shadow: none;
+  text-shadow: none;
+}}
+/* On the dark card the theme's own mark of the open tab barely shows. */
+.settings-panel toggle-group > toggle:checked {{
+  background: alpha(@window_fg_color, 0.18);
+}}
 /* The header is drawn over the video in the player's colors. Desktop themes
  * restyle headerbar through libadwaita's variables (BigStyle maps them to the
  * KDE title bar, dark text on dark video) and give :backdrop a light plate, so

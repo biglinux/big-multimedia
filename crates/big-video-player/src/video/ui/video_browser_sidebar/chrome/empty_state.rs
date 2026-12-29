@@ -4,13 +4,14 @@ use std::rc::Rc;
 use adw::prelude::*;
 
 use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput};
-use super::header::add_files;
+use super::header::{add_files, build_tools_row};
 use crate::i18n::i18n;
 use crate::settings::keys;
 
 /// Playlist mode empty state: the queue has nothing in it. Add files, go
 /// to a folder in the other tab, or drop videos on the panel.
 pub(crate) fn build_playlist_empty_state(state: &Rc<BrowserState>) {
+    build_tools_row(state);
     let add = pill_button(&i18n("Add Files"), &["pill", "suggested-action"], {
         let state = state.clone();
         move || add_files(&state)

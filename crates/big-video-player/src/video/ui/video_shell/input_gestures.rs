@@ -217,6 +217,9 @@ pub(super) fn wire_video_input(
         playback.append(Some(&i18n("Play / Pause")), Some("win.play-pause"));
         playback.append(Some(&i18n("Fullscreen")), Some("win.fullscreen"));
         playback.append(Some(&i18n("Screenshot")), Some("win.screenshot"));
+        let keep_above = gio::MenuItem::new(Some(&i18n("Keep Above")), Some("win.keep-above"));
+        keep_above.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+        playback.append_item(&keep_above);
         playback
     });
     big_gtk_kit::menu::append_shared_section(&context_menu, None, "video-context-make", || {

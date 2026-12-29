@@ -61,6 +61,8 @@ pub enum VideoShellInput {
     ShowOpenUrl,
     /// Present the open-disc entry dialog (Open menu).
     ShowOpenDisc,
+    /// Open the panel of the files and the playlist at its last tab, or close it.
+    ToggleSidebar,
     /// Toggle the Files sidebar, reachable without the auto-hidden OSD header.
     ToggleFilesSidebar,
     /// Toggle the Playlist sidebar, reachable without the auto-hidden OSD header.

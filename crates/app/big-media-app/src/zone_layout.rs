@@ -64,9 +64,6 @@ pub struct ZoneControl {
     pub label: String,
     /// Symbolic icon name shown in the miniature.
     pub icon: String,
-    /// An icon shown before `icon`, for a control that is two buttons in the
-    /// bar which move together (Files and Playlist).
-    pub companion_icon: Option<String>,
     /// `"<bar>:<placement>"` slot this control lands in when otherwise unplaced.
     pub default_slot: String,
 }
@@ -85,16 +82,8 @@ impl ZoneControl {
             id: id.into(),
             label: label.into(),
             icon: icon.into(),
-            companion_icon: None,
             default_slot: default_slot.into(),
         }
-    }
-
-    /// Show `icon` before the control's own, as its first button.
-    #[must_use]
-    pub fn with_companion_icon(mut self, icon: impl Into<String>) -> Self {
-        self.companion_icon = Some(icon.into());
-        self
     }
 }
 

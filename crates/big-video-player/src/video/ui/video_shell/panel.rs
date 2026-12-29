@@ -659,7 +659,9 @@ impl VideoShell {
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
             .build();
-        // Not on the bar: this, the right-click menu and its key take a picture.
+        // Not on the bars: these, the right-click menu and their keys do it.
+        let tools = gtk::Box::builder().spacing(8).homogeneous(true).build();
+        page.append(&tools);
         if mpv.is_some() {
             let capture = gtk::Button::builder()
                 .child(
@@ -674,7 +676,20 @@ impl VideoShell {
                 let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
                 let _ = sender.input_sender().send(VideoShellInput::Screenshot);
             });
-            page.append(&capture);
+            tools.append(&capture);
+        }
+        if self.win_actions.is_action_enabled("keep-above") {
+            tools.append(
+                &gtk::ToggleButton::builder()
+                    .action_name("win.keep-above")
+                    .child(
+                        &adw::ButtonContent::builder()
+                            .icon_name("view-pin-symbolic")
+                            .label(i18n("Keep Above"))
+                            .build(),
+                    )
+                    .build(),
+            );
         }
         page.append(&grid);
         if !self.adjustments.is_empty() {

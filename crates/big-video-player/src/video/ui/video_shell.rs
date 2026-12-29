@@ -87,11 +87,10 @@ pub struct VideoShell {
     playlist_panel: playlist_panel::PlaylistPanel,
     /// Last sidebar mode requested by a button, keyboard shortcut, or GAction.
     sidebar_mode: Cell<SidebarMode>,
-    /// Header Files toggle, mirrored when keyboard/GAction opens the sidebar.
-    files_sidebar_button: gtk::ToggleButton,
-    /// Header Playlist toggle, mirrored when keyboard/GAction opens the sidebar.
-    playlist_sidebar_button: gtk::ToggleButton,
-    /// Guard shared with the header toggles to avoid re-entrant state changes.
+    /// Header toggle of the panel, mirrored when keyboard/GAction opens it.
+    videos_button: gtk::ToggleButton,
+    /// Guard shared with the header toggle and the panel's tabs to avoid
+    /// re-entrant state changes.
     sidebar_toggle_updating: Rc<Cell<bool>>,
     /// The header buttons the Buttons page places, re-placed when it changes.
     osd_buttons: OsdButtons,

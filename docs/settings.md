@@ -213,9 +213,9 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-show-menu` | bool | `true` | Shows the Settings button in the video header. |
 | `ui-show-next` | bool | `true` |  |
 | `ui-show-open` | bool | `true` | Shows the Open button in the video header; its actions keep their shortcuts. |
-| `ui-show-pin` | bool | `true` | Shows the Keep Above button in the video header. |
+| `ui-show-pin` | bool | `false` | Keeps the Keep Above button in the video header. Off, it shows only while the window stays above the others; the menu and the right click turn it on. |
 | `ui-show-play` | bool | `true` |  |
-| `ui-show-playlist` | bool | `true` | Shows the Files and Playlist buttons in the video header; their shortcuts still open the sidebar. |
+| `ui-show-playlist` | bool | `true` | Shows the Videos button in the video header, which opens the panel of the playlist and the files; its shortcuts still do. |
 | `ui-show-prev` | bool | `true` |  |
 | `ui-show-speed` | bool | `true` |  |
 | `ui-show-subtitle` | bool | `true` |  |
@@ -228,7 +228,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-zone-bottom-center` | string | `prev,play,next` |  |
 | `ui-zone-bottom-left` | string | `volume,audio-track,voice,speed` |  |
 | `ui-zone-bottom-right` | string | `tv,subtitle,fullscreen` |  |
-| `ui-zone-top-left` | string | `pin,open,playlist` | The video header buttons on the left, in order, separated by commas: `pin` (Keep Above), `open`, `playlist` (Files and Playlist) and `menu` (Settings). Other names are dropped, a name given twice takes its first place, and a button neither top zone names goes to its default side. |
+| `ui-zone-top-left` | string | `pin,open,playlist` | The video header buttons on the left, in order, separated by commas: `pin` (Keep Above), `open`, `playlist` (Videos) and `menu` (Settings). Other names are dropped, a name given twice takes its first place, and a button neither top zone names goes to its default side. |
 | `ui-zone-top-right` | string | `menu` | The video header buttons on the right, before the window controls, read as `ui-zone-top-left`. |
 
 ### Audio player appearance

@@ -219,7 +219,7 @@ catalog! {
     UI_SHOW_AUDIO_TRACK: BoolKey("ui-show-audio-track") = "true";
     UI_SHOW_TV: BoolKey("ui-show-tv") = "true";
     UI_SHOW_FULLSCREEN: BoolKey("ui-show-fullscreen") = "true";
-    UI_SHOW_PIN: BoolKey("ui-show-pin") = "true";
+    UI_SHOW_PIN: BoolKey("ui-show-pin") = "false";
     UI_SHOW_OPEN: BoolKey("ui-show-open") = "true";
     UI_SHOW_PLAYLIST: BoolKey("ui-show-playlist") = "true";
     UI_SHOW_MENU: BoolKey("ui-show-menu") = "true";

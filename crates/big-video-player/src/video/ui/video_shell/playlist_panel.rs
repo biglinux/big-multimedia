@@ -1,7 +1,9 @@
 //! The playlist and the folder browser, floating over the video on the left in
 //! the settings panel's see-through card, without squeezing the picture
-//! aside. It opens from the header buttons or their shortcuts and closes the
-//! same way, on Escape, or on a click on the video.
+//! aside. It opens from the header button or its shortcuts and closes the
+//! same way, on its own button, on Escape, or on a click on the video.
+
+use big_gtk_kit::tooltip;
 
 use super::*;
 
@@ -9,6 +11,7 @@ const PANEL_WIDTH: i32 = 400;
 
 pub(super) struct PlaylistPanel {
     pub(super) revealer: gtk::Revealer,
+    tabs: adw::ToggleGroup,
     /// What had the focus when the card opened.
     opener: glib::WeakRef<gtk::Widget>,
 }
@@ -16,6 +19,7 @@ pub(super) struct PlaylistPanel {
 impl PlaylistPanel {
     pub(super) fn new(
         content: &impl IsA<gtk::Widget>,
+        updating: &Rc<Cell<bool>>,
         sender: &ComponentSender<VideoShell>,
     ) -> Self {
         let card = gtk::Box::builder()
@@ -23,9 +27,32 @@ impl PlaylistPanel {
             .width_request(PANEL_WIDTH)
             .css_classes([super::panel::SETTINGS_PANEL])
             .build();
+        let tabs = tabs(updating, sender);
+        let close = tooltip::icon_button("window-close-symbolic", &i18n("Close"), &["flat"]);
+        close.set_halign(gtk::Align::End);
+        close.set_hexpand(true);
+        close.connect_clicked({
+            let sender = sender.clone();
+            move |_| {
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::HidePlaylistPanel);
+            }
+        });
+        let top = gtk::Box::builder()
+            .margin_start(8)
+            .margin_end(8)
+            .margin_top(8)
+            .margin_bottom(8)
+            .build();
+        top.append(&tabs);
+        top.append(&close);
+        card.append(&top);
         content.set_vexpand(true);
         card.append(content);
-        card.update_property(&[gtk::accessible::Property::Label(&i18n("Playlist"))]);
+        card.update_property(&[gtk::accessible::Property::Label(&i18n(
+            "Files and Playlist",
+        ))]);
         let keys = gtk::EventControllerKey::new();
         keys.connect_key_pressed({
             let sender = sender.clone();
@@ -95,12 +122,18 @@ impl PlaylistPanel {
         });
         Self {
             revealer,
+            tabs,
             opener: glib::WeakRef::new(),
         }
     }
 
     pub(super) fn shows(&self) -> bool {
         self.revealer.reveals_child()
+    }
+
+    /// Mark the tab of `mode`, which the panel holds.
+    pub(super) fn mark_tab(&self, mode: SidebarMode) {
+        self.tabs.set_active_name(Some(tab_name(mode)));
     }
 
     pub(super) fn show(&self) {
@@ -152,6 +185,50 @@ impl PlaylistPanel {
             ))
         });
     }
+}
+
+fn tab_name(mode: SidebarMode) -> &'static str {
+    match mode {
+        SidebarMode::Playlist => "playlist",
+        SidebarMode::Files => "files",
+    }
+}
+
+/// The two lists the panel holds. A tab only asks for its list, and asks
+/// nothing while `updating`: the shell then says what shows.
+fn tabs(updating: &Rc<Cell<bool>>, sender: &ComponentSender<VideoShell>) -> adw::ToggleGroup {
+    let tabs = adw::ToggleGroup::builder().build();
+    for (mode, label) in [
+        (SidebarMode::Playlist, i18n("Playlist")),
+        (SidebarMode::Files, i18n("Files")),
+    ] {
+        tabs.add(
+            adw::Toggle::builder()
+                .name(tab_name(mode))
+                .label(label)
+                .build(),
+        );
+    }
+    tabs.set_active_name(Some(tab_name(SidebarMode::Files)));
+    tabs.connect_active_name_notify({
+        let updating = Rc::clone(updating);
+        let sender = sender.clone();
+        move |tabs| {
+            if updating.get() {
+                return;
+            }
+            let playlist = tabs.active_name().is_some_and(|name| name == "playlist");
+            let mode = if playlist {
+                SidebarMode::Playlist
+            } else {
+                SidebarMode::Files
+            };
+            let _ = sender.input_sender().send(VideoShellInput::Playlist(
+                VideoBrowserSidebarOutput::ShowTab(mode),
+            ));
+        }
+    });
+    tabs
 }
 
 /// Where a `child_width` × `child_height` widget goes in a `width` × `height`

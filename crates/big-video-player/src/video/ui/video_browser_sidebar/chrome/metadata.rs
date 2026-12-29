@@ -128,20 +128,29 @@ pub(crate) fn build_breadcrumb(state: &Rc<BrowserState>, folder: &str) {
     }
 }
 
-/// Debounced fuzzy search entry.
+/// Debounced fuzzy search entry, with the tab's buttons at its end.
 pub(crate) fn build_search(state: &Rc<BrowserState>) -> gtk::SearchEntry {
     let entry = gtk::SearchEntry::builder()
         .placeholder_text(i18n("Filter…"))
-        .margin_start(8)
-        .margin_end(8)
-        .margin_bottom(4)
+        .hexpand(true)
+        // The buttons beside it keep their width, and the panel its own.
+        .width_chars(6)
+        .max_width_chars(6)
         .build();
     entry.connect_search_changed({
         let state = state.clone();
         move |e| schedule_search(&state, e.text().to_string().to_lowercase())
     });
     if let Some(panel) = state.container() {
-        panel.append(&entry);
+        let row = gtk::Box::builder()
+            .spacing(6)
+            .margin_start(8)
+            .margin_end(8)
+            .margin_bottom(4)
+            .build();
+        row.append(&entry);
+        row.append(&super::header::build_tools(state));
+        panel.append(&row);
     }
     entry
 }

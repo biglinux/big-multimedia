@@ -29,8 +29,7 @@ impl VideoShell {
         &self.settings
     }
 
-    /// Show `mode` in the open panel (or open it there), with its header
-    /// button pressed and the other one released.
+    /// Show `mode` in the open panel (or open it there).
     pub(crate) fn show_sidebar_mode(&self, mode: SidebarMode) {
         if !(self.playlist_panel.shows() && self.sidebar_mode.get() == mode) {
             self.toggle_sidebar_mode(mode);
@@ -41,7 +40,7 @@ impl VideoShell {
     /// the auto-hidden OSD header buttons being visible.
     pub(crate) fn toggle_sidebar_mode(&self, mode: SidebarMode) {
         let is_same_visible = self.playlist_panel.shows() && self.sidebar_mode.get() == mode;
-        self.press_sidebar_button((!is_same_visible).then_some(mode));
+        self.mark_sidebar(!is_same_visible, mode);
         if is_same_visible {
             self.playlist_panel.hide();
             return;
@@ -52,13 +51,12 @@ impl VideoShell {
         self.playlist_panel.show();
     }
 
-    /// Press the header button of the tab that shows and release the other.
-    pub(super) fn press_sidebar_button(&self, shown: Option<SidebarMode>) {
+    /// Say on the header button whether the panel shows, and on its tabs which
+    /// one it holds.
+    pub(super) fn mark_sidebar(&self, shown: bool, mode: SidebarMode) {
         self.sidebar_toggle_updating.set(true);
-        self.files_sidebar_button
-            .set_active(shown == Some(SidebarMode::Files));
-        self.playlist_sidebar_button
-            .set_active(shown == Some(SidebarMode::Playlist));
+        self.videos_button.set_active(shown);
+        self.playlist_panel.mark_tab(mode);
         self.sidebar_toggle_updating.set(false);
     }
 }

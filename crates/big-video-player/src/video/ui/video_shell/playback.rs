@@ -602,7 +602,7 @@ impl VideoShell {
             VideoBrowserSidebarOutput::ShowTab(mode) => self.show_sidebar_mode(mode),
             VideoBrowserSidebarOutput::TurnedTo(mode) => {
                 self.sidebar_mode.set(mode);
-                self.press_sidebar_button(self.playlist_panel.shows().then_some(mode));
+                self.mark_sidebar(self.playlist_panel.shows(), mode);
             }
             VideoBrowserSidebarOutput::RemoveEntry(path) => self.remove_playlist_entry(&path),
             VideoBrowserSidebarOutput::Clear => {

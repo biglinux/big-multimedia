@@ -3,7 +3,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_gtk_kit::tooltip;
-use big_relm4_components::layout::{hamburger_menu::popover_menu, window_handle};
+use big_relm4_components::layout::hamburger_menu::popover_menu;
 use gtk::{gio, glib};
 
 use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput};
@@ -13,42 +13,25 @@ use crate::media::playlist;
 use crate::settings::keys;
 use crate::video::ui::preferences::general::{LOOP_MODE_VALUES, loop_mode_labels};
 
-/// Mode-specific header: in Files, a "load folder" button + a files options menu
-/// (subfolders / sort); in Playlist, an "add files" button + a playlist options
-/// menu (shuffle / repeat / save / load / clear). Both keep the list/grid
-/// toggle. The Files ⇄ Playlist switch itself lives in the main window header.
-pub(crate) fn build_header(state: &Rc<BrowserState>) {
+/// The buttons of the active tab, for the end of its search's row: in Files,
+/// "load folder", selecting, the view and the folder's options (subfolders,
+/// sort); in Playlist, "add files" and the playlist's options (shuffle, repeat,
+/// save, load, clear).
+pub(crate) fn build_tools(state: &Rc<BrowserState>) -> gtk::Box {
     let mode = state.mode.get();
-    let title = if mode == SidebarMode::Files {
-        i18n("Files")
-    } else {
-        i18n("Playlist")
-    };
-    let title = gtk::Label::builder()
-        .label(title)
-        .css_classes(["heading"])
-        .build();
-    // A card floating over the video: the window's own buttons are not
-    // this header's to show (its close would quit the player).
-    let sidebar_header = window_handle::header_bar(
-        adw::HeaderBar::builder()
-            .title_widget(&title)
-            .show_start_title_buttons(false)
-            .show_end_title_buttons(false),
-    );
-    sidebar_header.add_css_class("flat");
+    let tools = gtk::Box::builder().spacing(2).build();
 
     // Selecting, the view and the sort act on an open folder; the places
     // page has none.
     let browsing = mode == SidebarMode::Playlist || state.folder.borrow().is_some();
     if mode == SidebarMode::Files {
         let folder_button =
-            tooltip::icon_button("folder-open-symbolic", &i18n("Load folder…"), &[]);
+            tooltip::icon_button("folder-open-symbolic", &i18n("Load folder…"), &["flat"]);
         folder_button.connect_clicked({
             let state = state.clone();
             move |_| pick_folder(&state)
         });
-        sidebar_header.pack_start(&folder_button);
+        tools.append(&folder_button);
     }
     if mode == SidebarMode::Files && browsing {
         // Triage multi-select toggle (creator workflow).
@@ -62,28 +45,35 @@ pub(crate) fn build_header(state: &Rc<BrowserState>) {
             let state = state.clone();
             move |button| state.set_select_mode(button.is_active())
         });
-        sidebar_header.pack_start(&select_mode_button);
+        tools.append(&select_mode_button);
     } else if mode == SidebarMode::Playlist {
-        let add_files_button = tooltip::icon_button("list-add-symbolic", &i18n("Add files…"), &[]);
+        let add_files_button =
+            tooltip::icon_button("list-add-symbolic", &i18n("Add files…"), &["flat"]);
         add_files_button.connect_clicked({
             let state = state.clone();
             move |_| add_files(&state)
         });
-        sidebar_header.pack_start(&add_files_button);
+        tools.append(&add_files_button);
     }
 
-    // pack_end is right-to-left → menu rightmost, view toggle to its left.
-    if browsing {
-        sidebar_header.pack_end(&build_options_menu(state, mode));
-    }
     // The list/grid toggle only makes sense for the Files browser; the Playlist
     // is always a compact ordered queue.
     if mode == SidebarMode::Files && browsing {
-        sidebar_header.pack_end(&build_view_toggle(state));
+        tools.append(&build_view_toggle(state));
     }
+    if browsing {
+        tools.append(&build_options_menu(state, mode));
+    }
+    tools
+}
 
+/// The tab's buttons on a row of their own, where there is no list to search.
+pub(crate) fn build_tools_row(state: &Rc<BrowserState>) {
     if let Some(panel) = state.container() {
-        panel.append(&sidebar_header);
+        let tools = build_tools(state);
+        tools.set_halign(gtk::Align::End);
+        tools.set_margin_end(8);
+        panel.append(&tools);
     }
 }
 

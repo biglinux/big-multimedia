@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 06:38-0300\n"
+"POT-Creation-Date: 2026-12-29 06:52-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1457,6 +1457,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/editor/starting.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 #: crates/media-runtime/src/media/playlist_export.rs
 #: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 msgid "Close"
@@ -1613,8 +1614,7 @@ msgid "No Songs Match"
 msgstr "Nenhuma música encontrada"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 msgid "Files"
 msgstr "Arquivos"
 
@@ -5129,7 +5129,9 @@ msgid "Select Videos"
 msgstr "Escolher vídeos"
 
 #: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Vídeos"
 
@@ -5484,6 +5486,8 @@ msgstr "Aleatório e repetição"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Keep Above"
 msgstr "Manter acima"
 
@@ -5493,10 +5497,6 @@ msgstr "Manter acima"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open"
 msgstr "Abrir"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Files and Playlist"
-msgstr "Arquivos e playlist"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
@@ -8295,12 +8295,6 @@ msgid "Got it"
 msgstr "Entendi"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
-msgid "Playlist"
-msgstr "Playlist"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Load folder…"
 msgstr "Carregar pasta…"
 
@@ -8723,6 +8717,11 @@ msgstr "Para às {time}"
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Click to see or undo"
 msgstr "Clique para ver ou desfazer"
+
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
+msgid "Files and Playlist"
+msgstr "Arquivos e playlist"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Minimize"
@@ -9390,6 +9389,10 @@ msgstr[1] "{} arquivos movidos para a lixeira"
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 msgid "Nothing to play was found in what you opened"
 msgstr "Não há nada para reproduzir no que você abriu"
+
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
+msgid "Playlist"
+msgstr "Playlist"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""

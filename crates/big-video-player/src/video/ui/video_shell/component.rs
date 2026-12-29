@@ -1,6 +1,4 @@
-use super::actions::{
-    build_welcome_screen, install_window_actions, keep_above_support, toggle_keep_above,
-};
+use super::actions::{build_welcome_screen, install_keep_above, install_window_actions};
 use super::input::SHELL_INPUT;
 use super::input_gestures::{
     wire_osd_autohide, wire_osd_focus_out, wire_osd_in_use, wire_video_input,
@@ -97,15 +95,8 @@ impl Component for VideoShell {
             false,
             OSD_BUTTON,
         );
-        let keep_above = Rc::new(Cell::new(None));
-        keep_above_toggle_button.connect_toggled({
-            let keep_above = keep_above.clone();
-            move |_| {
-                if let Some(support) = keep_above.get() {
-                    toggle_keep_above(support);
-                }
-            }
-        });
+        keep_above_toggle_button.add_css_class("keep-above");
+        keep_above_toggle_button.set_action_name(Some("win.keep-above"));
 
         // Open popover button: a real GtkButton exposes AT-SPI DoAction while
         // the popover rows keep named, activatable file-opening actions.
@@ -119,41 +110,30 @@ impl Component for VideoShell {
         let open_menu_root = open_popover_button.root().clone();
         let open_menu_popover = open_popover_button.popover().clone();
 
-        // Two separate sidebar entry points: Files (folder browser) and Playlist
-        // (the play queue). Each reveals the sidebar in its mode; clicking the
-        // active one hides it. Not a radio pair: both off hides the sidebar.
-        let files_sidebar_toggle_button =
-            tooltip::icon_toggle_button("folder-symbolic", &i18n("Files"), false, OSD_BUTTON);
-        let playlist_sidebar_toggle_button =
-            tooltip::icon_toggle_button("view-list-symbolic", &i18n("Playlist"), false, OSD_BUTTON);
-        let sidebar_switch = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        sidebar_switch.append(&files_sidebar_toggle_button);
-        sidebar_switch.append(&playlist_sidebar_toggle_button);
-
-        // Guard so programmatic `set_active` doesn't re-enter the handlers.
+        // Opens the panel of the playlist and the files, on the tab it was left
+        // at, and closes it.
+        let videos_button = tooltip::icon_toggle_button(
+            "view-list-symbolic",
+            &i18n("Files and Playlist"),
+            false,
+            OSD_BUTTON,
+        );
+        videos_button.update_property(&[gtk::accessible::Property::Label(&i18n("Videos"))]);
+        // Guard so what the shell shows does not come back as a request.
         let toggles_updating = Rc::new(Cell::new(false));
-        // The shell decides what the buttons show: a click only asks.
-        for (button, mode) in [
-            (&files_sidebar_toggle_button, SidebarMode::Files),
-            (&playlist_sidebar_toggle_button, SidebarMode::Playlist),
-        ] {
+        videos_button.connect_toggled({
             let sender = sender.clone();
             let updating = toggles_updating.clone();
-            button.connect_toggled(move |_| {
+            move |_| {
                 if !updating.get() {
-                    let _ = sender.input_sender().send(match mode {
-                        SidebarMode::Files => VideoShellInput::ToggleFilesSidebar,
-                        SidebarMode::Playlist => VideoShellInput::TogglePlaylistSidebar,
-                    });
+                    let _ = sender.input_sender().send(VideoShellInput::ToggleSidebar);
                 }
-            });
-        }
+            }
+        });
 
         // The header's main button opens the settings panel, not a menu.
         let settings_button =
             tooltip::icon_button("open-menu-symbolic", &i18n("Main Menu"), OSD_BUTTON);
-        // In the header these show icons only; moved to the bottom bar, they
-        // have a name as its own buttons do.
         for (button, icon, name) in [
             (
                 keep_above_toggle_button.upcast_ref::<gtk::Button>(),
@@ -161,14 +141,9 @@ impl Component for VideoShell {
                 i18n("Keep Above"),
             ),
             (
-                files_sidebar_toggle_button.upcast_ref(),
-                "folder-symbolic",
-                i18n("Files"),
-            ),
-            (
-                playlist_sidebar_toggle_button.upcast_ref(),
+                videos_button.upcast_ref(),
                 "view-list-symbolic",
-                i18n("Playlist"),
+                i18n("Videos"),
             ),
             (&settings_button, "open-menu-symbolic", i18n("Main Menu")),
         ] {
@@ -183,21 +158,11 @@ impl Component for VideoShell {
         let osd_buttons = OsdButtons::new(
             &keep_above_toggle_button,
             &open_menu_root,
-            &sidebar_switch,
+            &videos_button,
             &settings_button,
             controls.model().buttons(),
         );
         osd_buttons.apply_settings(&settings);
-        glib::spawn_future_local({
-            let osd_buttons = osd_buttons.clone();
-            let settings = settings.clone();
-            let display = root.display();
-            async move {
-                let support = keep_above_support(&display).await;
-                keep_above.set(support);
-                osd_buttons.set_pin_available(support.is_some(), &settings);
-            }
-        });
         // The end zone takes the primary button's place, beside the window
         // controls; the status pills pack on its left.
         let chrome = BigMediaChrome::new(&osd_buttons.header_end, true);
@@ -350,7 +315,11 @@ impl Component for VideoShell {
         }
 
         // The playlist / folder browser floats over the video on the left.
-        let playlist_panel = super::playlist_panel::PlaylistPanel::new(playlist.widget(), &sender);
+        let playlist_panel = super::playlist_panel::PlaylistPanel::new(
+            playlist.widget(),
+            &toggles_updating,
+            &sender,
+        );
         playlist_panel.keep_clear(&main_overlay, &welcome);
         // Videos dropped on the panel join the list; dropped on the video
         // they replace it (the window's own drop target, above).
@@ -373,20 +342,16 @@ impl Component for VideoShell {
             });
         }
 
-        // Put away by Escape or a click on the video: release both buttons.
+        // Put away by Escape or a click on the video: release its button.
         playlist_panel.revealer.connect_reveal_child_notify({
-            let files_sidebar_toggle_button = files_sidebar_toggle_button.downgrade();
-            let playlist_sidebar_toggle_button = playlist_sidebar_toggle_button.downgrade();
+            let videos_button = videos_button.downgrade();
             let updating = toggles_updating.clone();
             move |revealer| {
                 if revealer.reveals_child() {
                     return;
                 }
                 updating.set(true);
-                if let Some(button) = files_sidebar_toggle_button.upgrade() {
-                    button.set_active(false);
-                }
-                if let Some(button) = playlist_sidebar_toggle_button.upgrade() {
+                if let Some(button) = videos_button.upgrade() {
                     button.set_active(false);
                 }
                 updating.set(false);
@@ -394,6 +359,11 @@ impl Component for VideoShell {
         });
 
         let win_actions = install_window_actions(&root, &sender);
+        install_keep_above(&win_actions, &root.display(), {
+            let osd_buttons = osd_buttons.clone();
+            let settings = settings.clone();
+            move |is_above| osd_buttons.set_pinned(is_above, &settings)
+        });
 
         // Header is an OSD overlay over edge-to-edge video, not an
         // AdwToolbarView top bar: wrapping the video surface in a
@@ -647,8 +617,7 @@ impl Component for VideoShell {
                 playlist,
                 playlist_panel,
                 sidebar_mode: Cell::new(SidebarMode::Files),
-                files_sidebar_button: files_sidebar_toggle_button,
-                playlist_sidebar_button: playlist_sidebar_toggle_button,
+                videos_button,
                 sidebar_toggle_updating: toggles_updating,
                 osd_buttons,
                 iptv,
@@ -797,6 +766,9 @@ impl Component for VideoShell {
                 if let Some(root) = window_ref {
                     Self::show_open_disc_dialog(root);
                 }
+            }
+            VideoShellInput::ToggleSidebar => {
+                self.toggle_sidebar_mode(self.sidebar_mode.get());
             }
             VideoShellInput::ToggleFilesSidebar => {
                 self.toggle_sidebar_mode(SidebarMode::Files);

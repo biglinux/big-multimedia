@@ -15,6 +15,10 @@ use crate::video::ui::appearance::layout::{CONTROLS, ZONE_KEYS};
 use crate::video::ui::video_controls_bar::named_buttons::{ButtonFace, NamePlace};
 use crate::video::ui::video_controls_bar::{BarButtons, CUT};
 
+/// What the header names beside the icon: neither the glyphs alone nor the
+/// platform say what these do.
+const NAMED_IN_HEADER: &[&str] = &["pin", "open", "playlist"];
+
 /// The zones of both bars and the buttons placed in them. The window
 /// controls, the title and the status pills stay outside the zones.
 #[derive(Clone)]
@@ -23,9 +27,10 @@ pub(super) struct OsdButtons {
     pub(super) header_end: gtk::Box,
     bottom_zones: [gtk::Box; 3],
     controls: HashMap<String, gtk::Widget>,
-    /// Whether this session can keep the window above the others; the pin
-    /// stays hidden until it is known.
-    pin_available: Rc<Cell<bool>>,
+    /// Whether the window was asked to stay above the others, which the pin
+    /// shows, and undoes, whatever the layout says. `None` in a session that
+    /// has no way to keep it there.
+    pinned: Rc<Cell<Option<bool>>>,
     /// A file is open. Without one the controls that act on it are hidden,
     /// whatever the layout says: on the welcome screen they did nothing.
     has_media: Rc<Cell<bool>>,
@@ -35,7 +40,7 @@ impl OsdButtons {
     pub(super) fn new(
         pin: &impl IsA<gtk::Widget>,
         open: &impl IsA<gtk::Widget>,
-        sidebar_switch: &impl IsA<gtk::Widget>,
+        videos: &impl IsA<gtk::Widget>,
         menu: &impl IsA<gtk::Widget>,
         bottom: BarButtons,
     ) -> Self {
@@ -44,7 +49,7 @@ impl OsdButtons {
         let controls = [
             ("pin", pin.as_ref().clone()),
             ("open", open.as_ref().clone()),
-            ("playlist", sidebar_switch.as_ref().clone()),
+            ("playlist", videos.as_ref().clone()),
             ("menu", menu.as_ref().clone()),
         ]
         .into_iter()
@@ -56,7 +61,7 @@ impl OsdButtons {
             header_end: zone(),
             bottom_zones: bottom.zones,
             controls,
-            pin_available: Rc::default(),
+            pinned: Rc::default(),
             has_media: Rc::default(),
         }
     }
@@ -94,16 +99,16 @@ impl OsdButtons {
             &self.visibility(settings),
         );
 
-        // The header has room for icons only.
         let names = NamePlace::of(settings);
-        for (zones, place, align) in [
+        for (zones, in_header, place, align) in [
             (
                 &[&self.header_start, &self.header_end][..],
+                true,
                 NamePlace::Nowhere,
                 gtk::Align::Center,
             ),
             // As tall as the row, so the icons and the names each share a line.
-            (&[start, center, end][..], names, gtk::Align::Fill),
+            (&[start, center, end][..], false, names, gtk::Align::Fill),
         ] {
             for zone in zones {
                 if place == NamePlace::Beside {
@@ -117,10 +122,21 @@ impl OsdButtons {
                 for face in big_gtk_kit::widget_tree::descendants(*zone)
                     .filter_map(|widget| widget.downcast::<ButtonFace>().ok())
                 {
-                    face.set_name_place(place);
+                    let named = in_header
+                        && names != NamePlace::Nowhere
+                        && NAMED_IN_HEADER
+                            .iter()
+                            .filter_map(|id| self.controls.get(*id))
+                            .any(|control| face.is_ancestor(control));
+                    face.set_name_place(if named { NamePlace::Beside } else { place });
                     face.set_valign(align);
                     if let Some(button) = face.parent() {
                         button.set_valign(align);
+                        if named {
+                            button.add_css_class("named");
+                        } else {
+                            button.remove_css_class("named");
+                        }
                     }
                 }
             }
@@ -132,26 +148,27 @@ impl OsdButtons {
     /// button has no flag of its own.
     fn visibility(&self, settings: &Settings) -> HashMap<String, bool> {
         let media = self.has_media.get();
+        let pinned = self.pinned.get();
         CONTROLS
             .iter()
             .map(|control| {
                 let usable = match control.id {
-                    "pin" => self.pin_available.get(),
+                    "pin" => pinned.is_some(),
                     "voice" => big_media_runtime::audio_effects::has_noise_reduction_backend(),
                     "prev" | "play" | "next" | "subtitle" | "audio-track" | "tv" => media,
                     _ => true,
                 };
-                let shown = settings.get_bool(control.show) && usable;
+                let shown = (settings.get_bool(control.show) && usable)
+                    || (control.id == "pin" && pinned == Some(true));
                 (control.id.to_owned(), shown)
             })
             .chain([(CUT.to_owned(), media)])
             .collect()
     }
 
-    /// Show the pin, where the settings place it, once the session is known
-    /// to keep a window above the others.
-    pub(super) fn set_pin_available(&self, available: bool, settings: &Settings) {
-        self.pin_available.set(available);
+    /// The session can keep the window above the others, and was asked to or not.
+    pub(super) fn set_pinned(&self, pinned: bool, settings: &Settings) {
+        self.pinned.set(Some(pinned));
         self.apply_settings(settings);
     }
 
@@ -253,6 +270,8 @@ mod tests {
         };
         buttons.apply_settings(&settings);
         default_places();
+        settings.set_boolean(keys::UI_SHOW_PIN.0, true);
+        buttons.apply_settings(&settings);
         assert!(
             !buttons.shows("pin"),
             "hidden until the session can keep it above"
@@ -267,7 +286,7 @@ mod tests {
         settings.set_string(keys::UI_ZONE_BOTTOM_LEFT.0, "speed,voice,volume");
         settings.set_string(keys::UI_ZONE_BOTTOM_RIGHT.0, "menu,tv,fullscreen");
         settings.set_boolean(keys::UI_SHOW_OPEN.0, false);
-        buttons.set_pin_available(true, &settings);
+        buttons.set_pinned(false, &settings);
         buttons.set_has_media(true, &settings);
         assert_eq!(
             buttons.placed(&buttons.header_start),
@@ -297,6 +316,9 @@ mod tests {
         settings.reset_to_defaults();
         buttons.apply_settings(&settings);
         default_places();
+        assert!(!buttons.shows("pin"));
+        buttons.set_pinned(true, &settings);
+        assert!(buttons.shows("pin"), "shown while the window stays above");
         assert!(buttons.shows("open"));
     }
 }

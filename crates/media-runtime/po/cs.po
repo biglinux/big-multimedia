@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 06:38-0300\n"
+"POT-Creation-Date: 2026-12-29 06:52-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1460,6 +1460,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/editor/starting.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 #: crates/media-runtime/src/media/playlist_export.rs
 #: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 msgid "Close"
@@ -1615,8 +1616,7 @@ msgid "No Songs Match"
 msgstr "Žádné odpovídající skladby"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 msgid "Files"
 msgstr "Soubory"
 
@@ -5157,7 +5157,9 @@ msgid "Select Videos"
 msgstr "Vybrat videa"
 
 #: crates/big-video-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Videa"
 
@@ -5519,6 +5521,8 @@ msgstr "Náhodné přehrávání a opakování"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Keep Above"
 msgstr "Vždy nahoře"
 
@@ -5528,10 +5532,6 @@ msgstr "Vždy nahoře"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open"
 msgstr "Otevřít"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Files and Playlist"
-msgstr "Soubory a seznam skladeb"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
@@ -8331,12 +8331,6 @@ msgid "Got it"
 msgstr "Rozumím"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
-msgid "Playlist"
-msgstr "Seznam skladeb"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Load folder…"
 msgstr "Načíst složku…"
 
@@ -8764,6 +8758,11 @@ msgstr "Zastaví se v {time}"
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Click to see or undo"
 msgstr "Kliknutím zobrazíte nebo vrátíte zpět"
+
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
+msgid "Files and Playlist"
+msgstr "Soubory a seznam skladeb"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Minimize"
@@ -9432,6 +9431,10 @@ msgstr[2] "{} souborů přesunuto do koše"
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 msgid "Nothing to play was found in what you opened"
 msgstr "V tom, co jste otevřeli, není nic k přehrání"
+
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
+msgid "Playlist"
+msgstr "Seznam skladeb"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""

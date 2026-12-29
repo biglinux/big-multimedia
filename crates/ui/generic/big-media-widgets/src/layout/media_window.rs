@@ -237,15 +237,32 @@ impl BigMediaChrome {
                 window.minimize();
             }
         });
+        let close_button = media_window_control_button("window-close-symbolic");
+        close_button.connect_clicked(|button| {
+            if let Some(window) = window_for_control(button) {
+                window.close();
+            }
+        });
         let maximize_restore_button = media_window_control_button(WINDOW_MAXIMIZE_ICON);
         let maximize_restore_labels = MaximizeRestoreLabels::default();
         maximize_restore_button.connect_root_notify({
             let labels = maximize_restore_labels.clone();
+            let others = [&minimize_button, &close_button].map(ObjectExt::downgrade);
             move |button| {
                 let Some(window) = window_for_control(button) else {
                     return;
                 };
                 update_maximize_restore_button(button, is_enlarged(&window), &labels);
+                // Over a whole screen the way back is enough.
+                for other in &others {
+                    if let Some(other) = other.upgrade() {
+                        window
+                            .bind_property("fullscreened", &other, "visible")
+                            .invert_boolean()
+                            .sync_create()
+                            .build();
+                    }
+                }
                 for property in ["maximized", "fullscreened"] {
                     let button = button.downgrade();
                     let labels = labels.clone();
@@ -268,12 +285,6 @@ impl BigMediaChrome {
                 window.unmaximize();
             } else {
                 window.maximize();
-            }
-        });
-        let close_button = media_window_control_button("window-close-symbolic");
-        close_button.connect_clicked(|button| {
-            if let Some(window) = window_for_control(button) {
-                window.close();
             }
         });
         let window_controls = gtk::Box::new(gtk::Orientation::Horizontal, 0);

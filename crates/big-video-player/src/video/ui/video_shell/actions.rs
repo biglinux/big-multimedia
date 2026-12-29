@@ -90,6 +90,35 @@ pub(super) fn install_window_actions(
     actions
 }
 
+/// `win.keep-above`: its state is whether the window was asked to stay over the
+/// others. Disabled, which hides its menu item, until the session is known to
+/// have a way. `changed` gets the state then, and each new one.
+pub(super) fn install_keep_above(
+    actions: &gio::SimpleActionGroup,
+    display: &gtk::gdk::Display,
+    changed: impl Fn(bool) + 'static,
+) {
+    let action = gio::SimpleAction::new_stateful("keep-above", None, &false.to_variant());
+    action.set_enabled(false);
+    actions.add_action(&action);
+    let display = display.clone();
+    glib::spawn_future_local(async move {
+        let Some(support) = keep_above_support(&display).await else {
+            return;
+        };
+        changed(false);
+        action.connect_change_state(move |action, state| {
+            let Some(state) = state else {
+                return;
+            };
+            toggle_keep_above(support);
+            action.set_state(state);
+            changed(state.get() == Some(true));
+        });
+        action.set_enabled(true);
+    });
+}
+
 /// Enable/disable a `win.*` action by name (no-op if absent or not a
 /// `SimpleAction`). Gates context-dependent entries (e.g. Stream Quality
 /// for online media only).
@@ -172,7 +201,7 @@ fn welcome_button(
 
 /// How this session keeps the active window above the others.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum KeepAbove {
+enum KeepAbove {
     /// KWin's global shortcut, which big-compositor answers too.
     KWinShortcut,
     /// wmctrl, which reaches only X11 windows.
@@ -187,7 +216,7 @@ const KWIN_KEEP_ABOVE: &str = "Window Above Other Windows";
 /// The way this session keeps a window above the others, or `None` where it
 /// has none. Asks the running kglobalaccel only: starting one outside KDE
 /// would offer a shortcut no window manager answers.
-pub(super) async fn keep_above_support(display: &gtk::gdk::Display) -> Option<KeepAbove> {
+async fn keep_above_support(display: &gtk::gdk::Display) -> Option<KeepAbove> {
     let introspected = match gio::bus_get_future(gio::BusType::Session).await {
         Ok(bus) => bus
             .call_future(
@@ -218,7 +247,7 @@ pub(super) async fn keep_above_support(display: &gtk::gdk::Display) -> Option<Ke
 }
 
 /// Toggle the active window's keep-above state the way `support` found.
-pub(super) fn toggle_keep_above(support: KeepAbove) {
+fn toggle_keep_above(support: KeepAbove) {
     match support {
         KeepAbove::KWinShortcut => {
             glib::spawn_future_local(async {

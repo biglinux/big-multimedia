@@ -149,14 +149,14 @@ impl BrowserState {
         });
     }
 
-    /// Replace the container with a centered scanning spinner (header kept).
+    /// Replace the container with a centered scanning spinner under the tab's buttons.
     pub(super) fn show_scanning_spinner(self: &Rc<Self>) {
         let Some(container) = self.container() else {
             return;
         };
         self.keep_focus(&container);
         clear_box_children(&container);
-        chrome::build_header(self);
+        chrome::build_tools_row(self);
 
         let spinner_box = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)

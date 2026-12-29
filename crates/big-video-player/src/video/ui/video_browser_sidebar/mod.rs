@@ -451,7 +451,7 @@ impl BrowserState {
         })
     }
 
-    /// Clear and rebuild the sidebar: its header, then the body of the mode.
+    /// Clear and rebuild the sidebar for its mode.
     fn rebuild(self: &Rc<Self>) {
         let Some(container) = self.container() else {
             return;
@@ -466,8 +466,6 @@ impl BrowserState {
         // the list would stay filtered under an empty box.
         self.search_text.borrow_mut().clear();
         self.search_gen.set(self.search_gen.get().wrapping_add(1));
-
-        chrome::build_header(self);
 
         match self.mode.get() {
             SidebarMode::Files => self.rebuild_files(),

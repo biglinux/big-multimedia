@@ -280,12 +280,6 @@ impl BigZoneLayoutEditor {
                 layout.is_visible(&control.id),
                 &["image-button", "zle-button"],
             );
-            if let Some(companion) = &control.companion_icon {
-                let icons = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-                icons.append(&gtk::Image::from_icon_name(companion));
-                icons.append(&gtk::Image::from_icon_name(&control.icon));
-                button.set_child(Some(&icons));
-            }
             button.set_widget_name(&control.id);
             button.update_property(&[gtk::accessible::Property::KeyShortcuts(
                 "Alt+ArrowLeft Alt+ArrowRight",
