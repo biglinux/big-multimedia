@@ -73,6 +73,13 @@ impl OsdButtons {
         self.controls.get("menu")
     }
 
+    /// The button `id`, while the settings and the open file have it shown.
+    pub(super) fn shown(&self, id: &str) -> Option<&gtk::Widget> {
+        self.controls
+            .get(id)
+            .filter(|button| button.is_visible() && button.parent().is_some())
+    }
+
     /// Place and show the buttons as the settings say; a hidden button's
     /// action and accelerator stay.
     pub(super) fn apply_settings(&self, settings: &Settings) {

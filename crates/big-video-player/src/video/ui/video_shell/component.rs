@@ -448,7 +448,8 @@ impl Component for VideoShell {
         main_overlay.add_overlay(&playlist_panel.revealer);
         super::panel::keep_between_bars(
             &main_overlay,
-            &[&panel.revealer, &playlist_panel.revealer],
+            &panel,
+            &playlist_panel.revealer,
             &osd,
             &settings,
         );

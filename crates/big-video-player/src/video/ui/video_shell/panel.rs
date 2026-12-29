@@ -1,5 +1,5 @@
-//! The settings panel: one translucent card on the right, between the header
-//! and the controls, in place of a menu of separate dialogs. Its first page
+//! The settings panel: one translucent card at the button that opens it,
+//! between the header and the controls, in place of a menu of separate dialogs. Its first page
 //! is a grid of blocks (Picture, Effects, Chapters, …) that each say, in
 //! words, how that part is set now; a block opens its section in the same
 //! card, with "Back". A shortcut, a chip or the right-click menu opens a
@@ -54,9 +54,17 @@ impl PanelPage {
         }
     }
 
-    /// The card's (horizontal, vertical) corner: the TV page rises from its
-    /// button in the controls' corner, Recent hangs below the Open menu on
-    /// the left, the rest below the settings button.
+    /// The button that opens the page, by its id in the Buttons preferences.
+    /// Recent opens from the start screen.
+    fn button(self) -> Option<&'static str> {
+        match self {
+            Self::Tv => Some("tv"),
+            Self::Recent => None,
+            _ => Some("menu"),
+        }
+    }
+
+    /// The card's (horizontal, vertical) corner while its button is not shown.
     fn corner(self) -> (gtk::Align, gtk::Align) {
         match self {
             Self::Tv => (gtk::Align::End, gtk::Align::End),
@@ -101,6 +109,8 @@ struct PanelLayout {
 /// The card's inner margins around its head row and around a page.
 const HEAD_INSET: i32 = 8;
 const PAGE_INSET: i32 = 12;
+/// Between the card and the window's edge.
+const EDGE_GAP: i32 = 8;
 /// The height the home page needs with its blocks in full size.
 const ROOMY_PAGE: i32 = 448;
 /// Longer than the slowest write delay of a section's control (a filter's
@@ -113,7 +123,7 @@ fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLay
     // Clear of the seek bar and time even in a short window, where the card
     // scrolls instead.
     let bottom = (controls + 6).max(8);
-    let room = width - 16;
+    let room = width - 2 * EDGE_GAP;
     // One column wide enough for two blocks: the card stays beside the
     // video, never over most of it.
     let (columns, card) = if room >= 620 {
@@ -129,6 +139,19 @@ fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLay
         top,
         bottom,
         compact: height - top - bottom < ROOMY_PAGE,
+    }
+}
+
+/// The part of a window `width` pixels wide, as (left, width), at whose end a
+/// card stands centered on `button`, as far as the edges let it.
+fn span_to_button(width: i32, card: i32, button: i32, rtl: bool) -> (i32, i32) {
+    let widest = card + 2 * EDGE_GAP;
+    let past = button - widest / 2;
+    if rtl {
+        let left = past.clamp(0, (width - widest).max(0));
+        (left, width - left)
+    } else {
+        (0, (past + widest).clamp(widest.min(width), width))
     }
 }
 
@@ -149,6 +172,8 @@ pub(super) struct SettingsPanel {
     back_from: Cell<Option<PanelPage>>,
     /// What had the keyboard when the panel opened.
     opener: glib::WeakRef<gtk::Widget>,
+    /// The button the card stands at, while that is shown.
+    button: glib::WeakRef<gtk::Widget>,
 }
 
 impl SettingsPanel {
@@ -175,7 +200,7 @@ impl SettingsPanel {
 
         let (card, scroller, revealer) = side_card(&top, &[SETTINGS_PANEL]);
         card.update_property(&[gtk::accessible::Property::Label(&i18n("Main Menu"))]);
-        revealer.set_margin_end(8);
+        revealer.set_margin_end(EDGE_GAP);
 
         back.connect_clicked({
             let sender = sender.clone();
@@ -247,6 +272,7 @@ impl SettingsPanel {
                 blocks: RefCell::default(),
                 back_from: Cell::new(None),
                 opener: glib::WeakRef::new(),
+                button: glib::WeakRef::new(),
             }
         })
     }
@@ -369,36 +395,44 @@ fn layout_between_bars(
     )
 }
 
-/// Keep `panels`, children of `overlay`, in the room between the header and
-/// the controls while they are open too: the controls grow a seek bar with
-/// the first video, and a notice over the content makes the window shorter.
+/// Keep the settings `panel` and the `playlist`, children of `overlay`, in the
+/// room between the header and the controls while they are open too: the
+/// controls grow a seek bar with the first video, and a notice over the content
+/// makes the window shorter. The settings panel follows its button.
 pub(super) fn keep_between_bars(
     overlay: &gtk::Overlay,
-    panels: &[&gtk::Revealer],
+    panel: &Rc<SettingsPanel>,
+    playlist: &gtk::Revealer,
     osd: &super::osd::OsdState,
     settings: &Settings,
 ) {
-    let panels: Vec<_> = panels.iter().map(|panel| panel.downgrade()).collect();
+    let (panel, playlist) = (Rc::downgrade(panel), playlist.downgrade());
     let (header, controls) = (
         osd.header_revealer.downgrade(),
         osd.controls_revealer.downgrade(),
     );
     let settings = settings.clone();
     overlay.connect_get_child_position(move |overlay, child| {
-        if !panels
-            .iter()
-            .any(|panel| panel.upgrade().is_some_and(|panel| *child == panel))
-        {
+        let panel = panel.upgrade().filter(|panel| *child == panel.revealer);
+        if panel.is_none() && playlist.upgrade().is_none_or(|list| *child != list) {
             return None;
         }
         let layout =
             layout_between_bars(overlay, &header.upgrade()?, &controls.upgrade()?, &settings);
         // The panel aligns itself inside, and gets at least what it asks for.
         let least = child.measure(gtk::Orientation::Vertical, -1).0;
+        let button = panel
+            .and_then(|panel| panel.button.upgrade())
+            .and_then(|button| button.compute_bounds(overlay))
+            .map(|bounds| bounds.center().x() as i32);
+        let rtl = overlay.direction() == gtk::TextDirection::Rtl;
+        let (left, width) = button.map_or((0, overlay.width()), |button| {
+            span_to_button(overlay.width(), layout.width, button, rtl)
+        });
         Some(gtk::gdk::Rectangle::new(
-            0,
+            left,
             layout.top,
-            overlay.width(),
+            width,
             (overlay.height() - layout.top - layout.bottom).max(least),
         ))
     });
@@ -438,20 +472,38 @@ impl VideoShell {
         // The chip says what the home page's "Changed" lists.
         self.refresh_adjustments();
         let layout = self.panel_layout_now();
-        let (halign, valign) = page.corner();
+        let (halign, corner) = page.corner();
+        let button = page
+            .button()
+            .and_then(|id| self.osd_buttons.shown(id))
+            .inspect(|button| panel.button.set(Some(button)));
+        if button.is_none() {
+            panel.button.set(None);
+        }
+        let valign = match button {
+            Some(button) if button.is_ancestor(&self.osd.controls_revealer) => gtk::Align::End,
+            Some(_) => gtk::Align::Start,
+            None => corner,
+        };
         if !panel.is_open() || (panel.revealer.halign(), panel.card.valign()) != (halign, valign) {
             panel.columns.set(layout.columns);
             // The card hangs at the top of the room between header and controls
             // or rests on its bottom, never past it.
             panel.revealer.set_halign(halign);
             let on_left = halign == gtk::Align::Start;
-            panel.revealer.set_margin_start(if on_left { 8 } else { 0 });
-            panel.revealer.set_margin_end(if on_left { 0 } else { 8 });
+            panel
+                .revealer
+                .set_margin_start(if on_left { EDGE_GAP } else { 0 });
+            panel
+                .revealer
+                .set_margin_end(if on_left { 0 } else { EDGE_GAP });
             panel.card.set_valign(valign);
-            panel.revealer.set_transition_type(match page {
-                PanelPage::Tv => gtk::RevealerTransitionType::SlideUp,
-                PanelPage::Recent => gtk::RevealerTransitionType::SlideRight,
-                _ => gtk::RevealerTransitionType::SlideLeft,
+            panel.revealer.set_transition_type(if on_left {
+                gtk::RevealerTransitionType::SlideRight
+            } else if valign == gtk::Align::End {
+                gtk::RevealerTransitionType::SlideUp
+            } else {
+                gtk::RevealerTransitionType::SlideLeft
             });
             if layout.compact {
                 panel.card.add_css_class("compact");
@@ -644,6 +696,19 @@ mod tests {
         assert_eq!((layout.columns, layout.width, layout.top), (2, 440, 50));
         assert_eq!(layout.bottom, 116);
         assert!(!layout.compact);
+    }
+
+    #[test]
+    fn card_stands_at_its_button() {
+        // 440 wide with 8 around it, centered on 1492 of 2560.
+        assert_eq!(span_to_button(2560, 440, 1492, false), (0, 1720));
+        assert_eq!(span_to_button(2560, 440, 1068, true), (840, 1720));
+        // Near an edge it stops there.
+        assert_eq!(span_to_button(1100, 440, 1045, false), (0, 1100));
+        assert_eq!(span_to_button(1100, 440, 40, false), (0, 456));
+        assert_eq!(span_to_button(1100, 440, 55, true), (0, 1100));
+        assert_eq!(span_to_button(1100, 440, 1060, true), (644, 456));
+        assert_eq!(span_to_button(300, 284, 150, false), (0, 300));
     }
 
     #[test]
