@@ -209,7 +209,13 @@ impl ToDrive {
 
     /// Follow what drives come and go, through `input`, while this is shown.
     pub fn watch(&self) {
-        let monitor = self.monitor.get_or_init(gio::VolumeMonitor::get);
+        let monitor = self.monitor.get_or_init(|| self.followed_monitor());
+        let drives = Drive::all(monitor);
+        let _ = self.input.send(Input::Save(SaveAct::Drives(drives)));
+    }
+
+    fn followed_monitor(&self) -> gio::VolumeMonitor {
+        let monitor = gio::VolumeMonitor::get();
         let widget = &self.widget;
         for signal in ["mount-added", "mount-removed"] {
             let input = self.input.clone();
@@ -228,8 +234,7 @@ impl ToDrive {
                 ),
             );
         }
-        let drives = Drive::all(monitor);
-        let _ = self.input.send(Input::Save(SaveAct::Drives(drives)));
+        monitor
     }
 
     /// Offer `drives`, with what there is of a copy to one.
