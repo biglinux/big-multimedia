@@ -1,8 +1,8 @@
-use super::*;
-
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use big_media_runtime::app::ShellInputSlot;
+
+use super::*;
 
 #[derive(Debug)]
 pub enum VideoShellInput {
@@ -89,7 +89,7 @@ pub enum VideoShellInput {
     /// has been resolved off the main thread. Dispatched by `open_files` so the
     /// blocking disk I/O never runs on the GTK main loop.
     PlaylistResolved {
-        list: super::playback::OpenedList,
+        list: super::opened_list::OpenedList,
         /// The request's `open_generation`; an older one is stale.
         generation: u64,
     },

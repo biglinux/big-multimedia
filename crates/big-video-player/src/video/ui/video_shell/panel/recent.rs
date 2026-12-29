@@ -1,6 +1,5 @@
 //! The panel's "Recent" page.
 
-use super::*;
 use big_media_components::text::search_text;
 use big_media_widgets::feedback::context_popover::{
     BigContextPopover, open_context_menu_on_pointer,
@@ -8,6 +7,7 @@ use big_media_widgets::feedback::context_popover::{
 use big_media_widgets::time::duration_hm;
 use big_relm4_components::task::spawn_blocking_result;
 
+use super::*;
 use crate::video::resume::resume_seconds;
 
 /// The last videos opened, as cards: picture, name and length. A click
@@ -245,7 +245,7 @@ pub(in super::super) fn recent_card(
             let _ = sender.send(VideoShellInput::ClosePanel);
         });
     }
-    if !playback::is_remote_uri(&path) {
+    if !opened_list::is_remote_uri(&path) {
         let answered = CardMedia {
             card: card.downgrade(),
             detail,

@@ -14,11 +14,11 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
+use big_media_runtime::media::thumbnail::publish_converted;
 use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use big_relm4_components::task::spawn_blocking_result;
 
-use super::osd::IdleBackground;
-use big_media_runtime::media::thumbnail::publish_converted;
+use super::idle_background::IdleBackground;
 
 /// System wallpaper pool BigShell scans (mirrors `big_shell_core::paths`).
 const SYSTEM_WALLPAPER_DIR: &str = "/usr/share/wallpapers";

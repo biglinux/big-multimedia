@@ -1,15 +1,14 @@
-use super::playback::is_remote_uri;
+//! The dialogs and pages the window opens over the video.
+
+use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
+use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
+use big_relm4_components::layout::dialog_page::{BigDialogPage, focus_when_shown};
+use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
+
+use super::opened_list::is_remote_uri;
 use super::*;
 use crate::video::ui::preferences::OpenAt;
-use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
-use big_media_widgets::layout::{
-    dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    name_prompt::{BigNamePromptSpec, prompt_name},
-};
-use big_relm4_components::layout::{
-    dialog_page::{BigDialogPage, focus_when_shown},
-    preferences::BigPreferencesGroupSpec,
-};
 
 /// yt-dlp's `ytdl-format` for the best picture and sound a page has.
 const BEST_QUALITY: &str = "bestvideo*+bestaudio/best";
@@ -118,44 +117,6 @@ impl VideoShell {
             page,
             Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
         );
-    }
-
-    /// "Play on a TV", the settings panel's page: hand the loaded video,
-    /// at its current position, to a Chromecast or DLNA TV, pausing it here once the
-    /// TV plays.
-    pub(super) fn tv_page(&self) -> gtk::Widget {
-        use big_media_runtime::cast::daemon::{PlaybackStart, TvTracks};
-        use big_media_runtime::cast::tv::{TvMedia, tv_page};
-        let mpv = self.mpv.borrow().clone();
-        let current = mpv.clone();
-        let settings = self.settings.clone();
-        // A file renamed since it opened is sent by its new name.
-        let opened_as = mpv.as_ref().and_then(|mpv| mpv.get_current_file());
-        let on_disk = self.current_file();
-        let media = move || {
-            let mpv = current.as_ref()?;
-            let playing = mpv.get_current_file()?;
-            Some(TvMedia {
-                source: on_disk
-                    .clone()
-                    .filter(|_| opened_as.as_ref() == Some(&playing))
-                    .unwrap_or(playing),
-                title: mpv.get_media_title().unwrap_or_default(),
-                audio: false,
-                format: mpv.get_file_format(),
-                start: PlaybackStart::from_player(mpv),
-                tracks: TvTracks::of(mpv),
-                subtitle_style: big_media_runtime::cast::daemon::tv_subtitle_style(&settings),
-            })
-        };
-        tv_page(&self.tv, &self.settings, true, media, move || {
-            if let Some(mpv) = &mpv {
-                mpv.pause();
-            }
-            // The card over the video says it from here; the panel repeating
-            // it beside the card only doubled it.
-            super::send_to_shell(VideoShellInput::ClosePanel);
-        })
     }
 
     /// "Online Video Quality": the page that plays opens again in the one chosen.

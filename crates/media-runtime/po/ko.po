@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:52-0300\n"
+"POT-Creation-Date: 2026-12-29 11:55-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -177,7 +177,7 @@ msgstr "모든 설정 초기화…"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About"
 msgstr "정보"
 
@@ -558,7 +558,7 @@ msgstr "원본 형식은 오디오를 그대로 둡니다."
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
@@ -1113,8 +1113,8 @@ msgstr "선택한 곡 아래로 이동"
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/marking/tray.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Undo"
 msgstr "실행 취소"
@@ -1458,7 +1458,7 @@ msgstr "모양"
 #: crates/big-audio-player/src/audio/reset.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr "설정"
@@ -1621,7 +1621,7 @@ msgstr ""
 "“{file}”을(를) 재생할 수 없습니다. 지원되지 않거나 손상된 파일일 수 있습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+#: crates/big-video-player/src/video/ui/video_shell/opened_list.rs
 #, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
@@ -2869,7 +2869,7 @@ msgstr "곡을 찾는 중…"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/keyboard.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/chapters.rs
 msgid "Playing"
 msgstr "재생 중"
 
@@ -5269,7 +5269,7 @@ msgstr "클로즈드 캡션 순환"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Screenshot"
 msgstr "스크린샷"
 
@@ -5347,7 +5347,7 @@ msgstr "셔플 및 반복"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Keep Above"
 msgstr "항상 위에 표시"
 
@@ -6477,7 +6477,7 @@ msgid "Find Pauses"
 msgstr "공백 찾기"
 
 #: crates/big-video-player/src/video/ui/editor/tools/side.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Changed"
 msgstr "변경됨"
 
@@ -7215,6 +7215,7 @@ msgstr "다음 이음매"
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "HDR"
 msgstr "HDR"
 
@@ -7224,7 +7225,7 @@ msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Normal"
@@ -7352,6 +7353,7 @@ msgstr "일반"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Chapters"
 msgstr "챕터"
 
@@ -8845,6 +8847,7 @@ msgstr "비디오 열기"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Picture"
 msgstr "화면"
 
@@ -9095,20 +9098,27 @@ msgstr "소리만 저장"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Zoom and Position"
 msgstr "확대/축소 및 위치"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Effects and Filters"
 msgstr "효과 및 필터"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About This Video"
 msgstr "이 비디오 정보"
 
+#: crates/big-video-player/src/video/ui/video_shell/opened_list.rs
+msgid "Nothing to play was found in what you opened"
+msgstr "연 항목에서 재생할 것을 찾을 수 없습니다"
+
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Stop After…"
 msgstr "정지 시각 설정…"
 
@@ -9117,47 +9127,47 @@ msgstr "정지 시각 설정…"
 msgid "Recent Files"
 msgstr "최근 파일"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/chapters.rs
+msgid "Jump to a Chapter"
+msgstr "챕터로 이동"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Put back what was just set to normal"
 msgstr "방금 기본값으로 되돌린 설정을 다시 적용합니다"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Shortcuts"
 msgstr "단축키"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #, rust-format
 msgid "{current} of {total}"
 msgstr "{current} / {total}"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Online Quality"
 msgstr "온라인 화질"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Choose"
 msgstr "선택"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Kept for every video"
 msgstr "모든 비디오에 유지됨"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Back to Normal"
 msgstr "기본값으로 되돌리기"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #, rust-format
 msgid "Undo: {setting}"
 msgstr "실행 취소: {setting}"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Undo every change to the picture and sound"
 msgstr "화면과 소리에 대한 모든 변경 사항을 되돌립니다"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a Chapter"
-msgstr "챕터로 이동"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "No Recent Files"
@@ -9213,31 +9223,27 @@ msgstr "스크린샷이 너무 오래 걸려 저장하지 못했습니다"
 msgid "Playing video"
 msgstr "비디오 재생 중"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 msgid "Could not move to trash"
 msgstr "휴지통으로 이동할 수 없습니다"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "{} file could not be restored. Restore it from the trash."
 msgid_plural "{} files could not be restored. Restore them from the trash."
 msgstr[0] "파일 {}개를 복원하지 못했습니다. 휴지통에서 복원하세요."
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
 msgstr[0] "파일 {total}개 중 {failed}개를 휴지통으로 이동할 수 없습니다"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "{} file moved to trash"
 msgid_plural "{} files moved to trash"
 msgstr[0] "파일 {}개를 휴지통으로 이동했습니다"
-
-#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-msgid "Nothing to play was found in what you opened"
-msgstr "연 항목에서 재생할 것을 찾을 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 msgid "Playlist"

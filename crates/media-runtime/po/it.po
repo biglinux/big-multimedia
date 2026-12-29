@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:52-0300\n"
+"POT-Creation-Date: 2026-12-29 11:55-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -177,7 +177,7 @@ msgstr "Ripristina tutte le impostazioni…"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About"
 msgstr "Informazioni"
 
@@ -562,7 +562,7 @@ msgstr "Il formato originale lascia l’audio invariato."
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
@@ -1137,8 +1137,8 @@ msgstr "Sposta in basso i brani selezionati"
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/marking/tray.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Undo"
 msgstr "Annulla"
@@ -1487,7 +1487,7 @@ msgstr "Aspetto"
 #: crates/big-audio-player/src/audio/reset.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr "Impostazioni"
@@ -1651,7 +1651,7 @@ msgstr ""
 "danneggiato."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+#: crates/big-video-player/src/video/ui/video_shell/opened_list.rs
 #, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
@@ -2945,7 +2945,7 @@ msgstr "Ricerca di brani…"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/keyboard.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/chapters.rs
 msgid "Playing"
 msgstr "In riproduzione"
 
@@ -5426,7 +5426,7 @@ msgstr "Scorri i sottotitoli per non udenti"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Screenshot"
 msgstr "Schermata"
 
@@ -5504,7 +5504,7 @@ msgstr "Riproduzione casuale e ripetizione"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Keep Above"
 msgstr "Mantieni in primo piano"
 
@@ -6652,7 +6652,7 @@ msgid "Find Pauses"
 msgstr "Trova pause"
 
 #: crates/big-video-player/src/video/ui/editor/tools/side.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Changed"
 msgstr "Modificato"
 
@@ -7401,6 +7401,7 @@ msgstr "Giunzione successiva"
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "HDR"
 msgstr "HDR"
 
@@ -7410,7 +7411,7 @@ msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Normal"
@@ -7538,6 +7539,7 @@ msgstr "Generale"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Chapters"
 msgstr "Capitoli"
 
@@ -9058,6 +9060,7 @@ msgstr "Apri il video"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Picture"
 msgstr "Immagine"
 
@@ -9314,20 +9317,27 @@ msgstr "Salva solo l’audio"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Zoom and Position"
 msgstr "Zoom e posizione"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Effects and Filters"
 msgstr "Effetti e filtri"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About This Video"
 msgstr "Informazioni su questo video"
 
+#: crates/big-video-player/src/video/ui/video_shell/opened_list.rs
+msgid "Nothing to play was found in what you opened"
+msgstr "In ciò che hai aperto non c’è nulla da riprodurre"
+
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Stop After…"
 msgstr "Interrompi dopo…"
 
@@ -9336,47 +9346,47 @@ msgstr "Interrompi dopo…"
 msgid "Recent Files"
 msgstr "File recenti"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/chapters.rs
+msgid "Jump to a Chapter"
+msgstr "Vai a un capitolo"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Put back what was just set to normal"
 msgstr "Ripristina quanto è appena stato impostato su normale"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Shortcuts"
 msgstr "Scorciatoie"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #, rust-format
 msgid "{current} of {total}"
 msgstr "{current} di {total}"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Online Quality"
 msgstr "Qualità online"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Choose"
 msgstr "Scegli"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Kept for every video"
 msgstr "Mantenuto per ogni video"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Back to Normal"
 msgstr "Torna normale"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #, rust-format
 msgid "Undo: {setting}"
 msgstr "Annulla: {setting}"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Undo every change to the picture and sound"
 msgstr "Annulla ogni modifica a immagine e audio"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a Chapter"
-msgstr "Vai a un capitolo"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "No Recent Files"
@@ -9434,34 +9444,30 @@ msgstr ""
 msgid "Playing video"
 msgstr "Riproduzione del video"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 msgid "Could not move to trash"
 msgstr "Impossibile spostare nel cestino"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "{} file could not be restored. Restore it from the trash."
 msgid_plural "{} files could not be restored. Restore them from the trash."
 msgstr[0] "Impossibile ripristinare {} file. Ripristinalo dal cestino."
 msgstr[1] "Impossibile ripristinare {} file. Ripristinali dal cestino."
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
 msgstr[0] "Impossibile spostare nel cestino {failed} di {total} file"
 msgstr[1] "Impossibile spostare nel cestino {failed} di {total} file"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "{} file moved to trash"
 msgid_plural "{} files moved to trash"
 msgstr[0] "{} file spostato nel cestino"
 msgstr[1] "{} file spostati nel cestino"
-
-#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-msgid "Nothing to play was found in what you opened"
-msgstr "In ciò che hai aperto non c’è nulla da riprodurre"
 
 #: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 msgid "Playlist"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:52-0300\n"
+"POT-Creation-Date: 2026-12-29 11:55-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -177,7 +177,7 @@ msgstr "Obnovit všechna nastavení…"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About"
 msgstr "O aplikaci"
 
@@ -562,7 +562,7 @@ msgstr "Původní formát ponechá zvuk beze změny."
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
@@ -1139,8 +1139,8 @@ msgstr "Posunout vybrané skladby dolů"
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/marking/tray.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Undo"
 msgstr "Zpět"
@@ -1486,7 +1486,7 @@ msgstr "Vzhled"
 #: crates/big-audio-player/src/audio/reset.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr "Nastavení"
@@ -1648,7 +1648,7 @@ msgid "Could not play “{file}”: it may be unsupported or corrupt."
 msgstr "„{file}“ nelze přehrát: soubor může být nepodporovaný nebo poškozený."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+#: crates/big-video-player/src/video/ui/video_shell/opened_list.rs
 #, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
@@ -2954,7 +2954,7 @@ msgstr "Hledají se skladby…"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/keyboard.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/chapters.rs
 msgid "Playing"
 msgstr "Přehrává se"
 
@@ -5434,7 +5434,7 @@ msgstr "Procházet skryté titulky"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Screenshot"
 msgstr "Snímek obrazovky"
 
@@ -5512,7 +5512,7 @@ msgstr "Náhodné přehrávání a opakování"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Keep Above"
 msgstr "Vždy nahoře"
 
@@ -6658,7 +6658,7 @@ msgid "Find Pauses"
 msgstr "Najít pauzy"
 
 #: crates/big-video-player/src/video/ui/editor/tools/side.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Changed"
 msgstr "Změněno"
 
@@ -7405,6 +7405,7 @@ msgstr "Další spoj"
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "HDR"
 msgstr "HDR"
 
@@ -7414,7 +7415,7 @@ msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Normal"
@@ -7542,6 +7543,7 @@ msgstr "Obecné"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Chapters"
 msgstr "Kapitoly"
 
@@ -9051,6 +9053,7 @@ msgstr "Otevřít video"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Picture"
 msgstr "Obraz"
 
@@ -9303,20 +9306,27 @@ msgstr "Uložit jen zvuk"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Zoom and Position"
 msgstr "Zvětšení a poloha"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Effects and Filters"
 msgstr "Efekty a filtry"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About This Video"
 msgstr "O tomto videu"
 
+#: crates/big-video-player/src/video/ui/video_shell/opened_list.rs
+msgid "Nothing to play was found in what you opened"
+msgstr "V tom, co jste otevřeli, není nic k přehrání"
+
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Stop After…"
 msgstr "Zastavit po…"
 
@@ -9325,47 +9335,47 @@ msgstr "Zastavit po…"
 msgid "Recent Files"
 msgstr "Nedávné soubory"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/chapters.rs
+msgid "Jump to a Chapter"
+msgstr "Přejít na kapitolu"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Put back what was just set to normal"
 msgstr "Vrátit zpět to, co bylo právě nastaveno na normální"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Shortcuts"
 msgstr "Zkratky"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #, rust-format
 msgid "{current} of {total}"
 msgstr "{current} z {total}"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Online Quality"
 msgstr "Kvalita online"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Choose"
 msgstr "Vybrat"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Kept for every video"
 msgstr "Zachováno pro všechna videa"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Back to Normal"
 msgstr "Zpět na normál"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #, rust-format
 msgid "Undo: {setting}"
 msgstr "Vrátit zpět: {setting}"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Undo every change to the picture and sound"
 msgstr "Vrátit zpět každou změnu obrazu a zvuku"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a Chapter"
-msgstr "Přejít na kapitolu"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "No Recent Files"
@@ -9420,11 +9430,11 @@ msgstr "Pořízení snímku obrazovky trvalo příliš dlouho a snímek nebyl ul
 msgid "Playing video"
 msgstr "Přehrávané video"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 msgid "Could not move to trash"
 msgstr "Nelze přesunout do koše"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "{} file could not be restored. Restore it from the trash."
 msgid_plural "{} files could not be restored. Restore them from the trash."
@@ -9432,7 +9442,7 @@ msgstr[0] "{} soubor nelze obnovit. Obnovte jej z koše."
 msgstr[1] "{} soubory nelze obnovit. Obnovte je z koše."
 msgstr[2] "{} souborů nelze obnovit. Obnovte je z koše."
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
@@ -9440,17 +9450,13 @@ msgstr[0] "Do koše se nepodařilo přesunout {failed} z {total} souboru"
 msgstr[1] "Do koše se nepodařilo přesunout {failed} ze {total} souborů"
 msgstr[2] "Do koše se nepodařilo přesunout {failed} z {total} souborů"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "{} file moved to trash"
 msgid_plural "{} files moved to trash"
 msgstr[0] "{} soubor přesunut do koše"
 msgstr[1] "{} soubory přesunuty do koše"
 msgstr[2] "{} souborů přesunuto do koše"
-
-#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-msgid "Nothing to play was found in what you opened"
-msgstr "V tom, co jste otevřeli, není nic k přehrání"
 
 #: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 msgid "Playlist"

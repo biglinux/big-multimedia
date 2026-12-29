@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:52-0300\n"
+"POT-Creation-Date: 2026-12-29 11:55-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -177,7 +177,7 @@ msgstr "Επαναφορά όλων των ρυθμίσεων…"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About"
 msgstr "Πληροφορίες"
 
@@ -565,7 +565,7 @@ msgstr "Η αρχική μορφή αφήνει τον ήχο ως έχει."
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
@@ -1143,8 +1143,8 @@ msgstr "Μετακίνηση επιλεγμένων τραγουδιών προ�
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/marking/tray.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Undo"
 msgstr "Αναίρεση"
@@ -1494,7 +1494,7 @@ msgstr "Εμφάνιση"
 #: crates/big-audio-player/src/audio/reset.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr "Ρυθμίσεις"
@@ -1660,7 +1660,7 @@ msgstr ""
 "υποστηρίζεται ή να είναι κατεστραμμένο."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+#: crates/big-video-player/src/video/ui/video_shell/opened_list.rs
 #, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
@@ -2965,7 +2965,7 @@ msgstr "Αναζήτηση τραγουδιών…"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/keyboard.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/chapters.rs
 msgid "Playing"
 msgstr "Αναπαράγεται"
 
@@ -5451,7 +5451,7 @@ msgstr "Εναλλαγή υποτίτλων για κωφούς"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Screenshot"
 msgstr "Στιγμιότυπο οθόνης"
 
@@ -5529,7 +5529,7 @@ msgstr "Τυχαία σειρά και επανάληψη"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Keep Above"
 msgstr "Διατήρηση από πάνω"
 
@@ -6681,7 +6681,7 @@ msgid "Find Pauses"
 msgstr "Εύρεση παύσεων"
 
 #: crates/big-video-player/src/video/ui/editor/tools/side.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Changed"
 msgstr "Άλλαξε"
 
@@ -7441,6 +7441,7 @@ msgstr "Επόμενη ένωση"
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "HDR"
 msgstr "HDR"
 
@@ -7450,7 +7451,7 @@ msgstr "HDR (τηλεόραση)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Normal"
@@ -7578,6 +7579,7 @@ msgstr "Γενικά"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Chapters"
 msgstr "Κεφάλαια"
 
@@ -9116,6 +9118,7 @@ msgstr "Άνοιγμα του βίντεο"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Picture"
 msgstr "Εικόνα"
 
@@ -9374,20 +9377,27 @@ msgstr "Αποθήκευση μόνο του ήχου"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Zoom and Position"
 msgstr "Ζουμ και θέση"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Effects and Filters"
 msgstr "Εφέ και φίλτρα"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About This Video"
 msgstr "Σχετικά με αυτό το βίντεο"
 
+#: crates/big-video-player/src/video/ui/video_shell/opened_list.rs
+msgid "Nothing to play was found in what you opened"
+msgstr "Δεν βρέθηκε τίποτα για αναπαραγωγή σε αυτό που ανοίξατε"
+
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Stop After…"
 msgstr "Διακοπή μετά από…"
 
@@ -9396,47 +9406,47 @@ msgstr "Διακοπή μετά από…"
 msgid "Recent Files"
 msgstr "Πρόσφατα αρχεία"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/chapters.rs
+msgid "Jump to a Chapter"
+msgstr "Μετάβαση σε κεφάλαιο"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Put back what was just set to normal"
 msgstr "Επαναφορά όσων μόλις ορίστηκαν σε κανονικά"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Shortcuts"
 msgstr "Συντομεύσεις"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #, rust-format
 msgid "{current} of {total}"
 msgstr "{current} από {total}"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Online Quality"
 msgstr "Διαδικτυακή ποιότητα"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Choose"
 msgstr "Επιλογή"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Kept for every video"
 msgstr "Διατηρείται για κάθε βίντεο"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Back to Normal"
 msgstr "Επιστροφή στο κανονικό"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #, rust-format
 msgid "Undo: {setting}"
 msgstr "Αναίρεση: {setting}"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Undo every change to the picture and sound"
 msgstr "Αναίρεση κάθε αλλαγής στην εικόνα και τον ήχο"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a Chapter"
-msgstr "Μετάβαση σε κεφάλαιο"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "No Recent Files"
@@ -9497,11 +9507,11 @@ msgstr ""
 msgid "Playing video"
 msgstr "Αναπαραγωγή βίντεο"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 msgid "Could not move to trash"
 msgstr "Δεν ήταν δυνατή η μετακίνηση στον κάδο απορριμμάτων"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "{} file could not be restored. Restore it from the trash."
 msgid_plural "{} files could not be restored. Restore them from the trash."
@@ -9512,7 +9522,7 @@ msgstr[1] ""
 "{} αρχεία δεν ήταν δυνατό να επαναφερθούν. Επαναφέρετέ τα από τον κάδο "
 "απορριμμάτων."
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
@@ -9523,16 +9533,12 @@ msgstr[1] ""
 "Δεν ήταν δυνατή η μετακίνηση {failed} από {total} αρχεία στον κάδο "
 "απορριμμάτων"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "{} file moved to trash"
 msgid_plural "{} files moved to trash"
 msgstr[0] "{} αρχείο μετακινήθηκε στον κάδο απορριμμάτων"
 msgstr[1] "{} αρχεία μετακινήθηκαν στον κάδο απορριμμάτων"
-
-#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-msgid "Nothing to play was found in what you opened"
-msgstr "Δεν βρέθηκε τίποτα για αναπαραγωγή σε αυτό που ανοίξατε"
 
 #: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 msgid "Playlist"

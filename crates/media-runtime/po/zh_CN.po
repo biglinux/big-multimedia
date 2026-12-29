@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:52-0300\n"
+"POT-Creation-Date: 2026-12-29 11:55-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -176,7 +176,7 @@ msgstr "重置所有设置…"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About"
 msgstr "关于"
 
@@ -551,7 +551,7 @@ msgstr "原始格式保持音频不变。"
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
@@ -1097,8 +1097,8 @@ msgstr "下移所选歌曲"
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/marking/tray.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Undo"
 msgstr "撤销"
@@ -1434,7 +1434,7 @@ msgstr "外观"
 #: crates/big-audio-player/src/audio/reset.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr "设置"
@@ -1591,7 +1591,7 @@ msgid "Could not play “{file}”: it may be unsupported or corrupt."
 msgstr "无法播放“{file}”：它可能不受支持或已损坏。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+#: crates/big-video-player/src/video/ui/video_shell/opened_list.rs
 #, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
@@ -2814,7 +2814,7 @@ msgstr "正在查找歌曲…"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/keyboard.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/chapters.rs
 msgid "Playing"
 msgstr "正在播放"
 
@@ -5168,7 +5168,7 @@ msgstr "循环切换隐藏式字幕"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Screenshot"
 msgstr "截图"
 
@@ -5246,7 +5246,7 @@ msgstr "随机播放和重复播放"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Keep Above"
 msgstr "置顶"
 
@@ -6371,7 +6371,7 @@ msgid "Find Pauses"
 msgstr "查找停顿"
 
 #: crates/big-video-player/src/video/ui/editor/tools/side.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Changed"
 msgstr "已更改"
 
@@ -7088,6 +7088,7 @@ msgstr "下一个拼接点"
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "HDR"
 msgstr "HDR"
 
@@ -7097,7 +7098,7 @@ msgstr "HDR（电视）"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/ui/media/big-media-components/src/audio/voice_detection.rs
 msgid "Normal"
@@ -7225,6 +7226,7 @@ msgstr "常规"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Chapters"
 msgstr "章节"
 
@@ -8697,6 +8699,7 @@ msgstr "打开视频"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Picture"
 msgstr "画面"
 
@@ -8946,20 +8949,27 @@ msgstr "仅保存声音"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Zoom and Position"
 msgstr "缩放和位置"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Effects and Filters"
 msgstr "效果和滤镜"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "About This Video"
 msgstr "关于此视频"
 
+#: crates/big-video-player/src/video/ui/video_shell/opened_list.rs
+msgid "Nothing to play was found in what you opened"
+msgstr "在您打开的内容中未找到可播放的项目"
+
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Stop After…"
 msgstr "在此之后停止…"
 
@@ -8968,47 +8978,47 @@ msgstr "在此之后停止…"
 msgid "Recent Files"
 msgstr "最近的文件"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/chapters.rs
+msgid "Jump to a Chapter"
+msgstr "跳转到章节"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Put back what was just set to normal"
 msgstr "恢复刚刚设为正常的内容"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Shortcuts"
 msgstr "快捷键"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #, rust-format
 msgid "{current} of {total}"
 msgstr "第 {current} 个，共 {total} 个"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Online Quality"
 msgstr "在线质量"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Choose"
 msgstr "选择"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Kept for every video"
 msgstr "对所有视频保留"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Back to Normal"
 msgstr "恢复正常"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 #, rust-format
 msgid "Undo: {setting}"
 msgstr "撤销：{setting}"
 
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel/home.rs
 msgid "Undo every change to the picture and sound"
 msgstr "撤销对画面和声音的所有更改"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a Chapter"
-msgstr "跳转到章节"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "No Recent Files"
@@ -9061,31 +9071,27 @@ msgstr "截图耗时过长，未保存"
 msgid "Playing video"
 msgstr "正在播放视频"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 msgid "Could not move to trash"
 msgstr "无法移到回收站"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "{} file could not be restored. Restore it from the trash."
 msgid_plural "{} files could not be restored. Restore them from the trash."
 msgstr[0] "有 {} 个文件无法恢复。请从回收站中恢复。"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
 msgstr[0] "{total} 个文件中有 {failed} 个无法移到回收站"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 #, rust-format
 msgid "{} file moved to trash"
 msgid_plural "{} files moved to trash"
 msgstr[0] "已将 {} 个文件移到回收站"
-
-#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-msgid "Nothing to play was found in what you opened"
-msgstr "在您打开的内容中未找到可播放的项目"
 
 #: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 msgid "Playlist"

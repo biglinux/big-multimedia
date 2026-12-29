@@ -48,23 +48,29 @@ const DRAG_THRESHOLD: f64 = 8.0;
 
 mod actions;
 pub(super) mod adjustments;
+mod aspect_snap;
 mod component;
 pub(super) mod cutting;
 pub(super) mod dialogs;
 pub(super) mod edits;
 mod export;
+mod idle_background;
 mod idle_wallpaper;
 mod input;
 mod input_gestures;
 pub(super) mod keyboard;
 pub mod menus;
 mod mpris;
+mod opened_list;
+mod opening;
 mod osd;
 mod osd_buttons;
 mod panel;
+mod playlist_edits;
+mod subtitle_lift;
 pub(crate) use panel::{focus_first, panel_holding};
 pub(super) mod playback;
-pub(crate) use playback::is_remote_uri;
+pub(crate) use opened_list::is_remote_uri;
 mod playlist_panel;
 pub(super) mod render;
 mod start_screen;
@@ -74,9 +80,12 @@ mod tv;
 
 pub use input::{VideoShellInput, mark_opening_files, send_to_shell};
 
-use osd::{AspectSnap, IdleBackground, OsdState, SubtitleLift};
+use aspect_snap::AspectSnap;
+use idle_background::IdleBackground;
+use osd::OsdState;
 use osd_buttons::OsdButtons;
 use start_screen::StartScreen;
+use subtitle_lift::SubtitleLift;
 
 pub struct VideoShell {
     /// OSD controls bar (seek row + volume/speed/voice + transport + tracks).

@@ -5,11 +5,12 @@
 // kept: the rules both players share are `TvSession`'s; the audio player's
 // copies of what stays here move its queue and its transport bar.
 
+use big_media_runtime::cast::daemon::{State, TvTracks};
+use big_media_runtime::cast::tv::{TvCardAction, TvChange, keep_in_step};
+
 use super::playback::seek_fraction;
 use super::*;
 use crate::video::ui::iptv::fetcher::ChannelUrls;
-use big_media_runtime::cast::daemon::{State, TvTracks};
-use big_media_runtime::cast::tv::{TvCardAction, TvChange, keep_in_step};
 
 impl VideoShell {
     pub(super) fn on_tv_card(&mut self, action: TvCardAction) {
@@ -24,6 +25,44 @@ impl VideoShell {
             TvCardAction::Replace => self.replace_tv(),
             TvCardAction::Follow => self.follow_tv(),
         }
+    }
+
+    /// "Play on a TV", the settings panel's page: hand the loaded video,
+    /// at its current position, to a Chromecast or DLNA TV, pausing it here once the
+    /// TV plays.
+    pub(super) fn tv_page(&self) -> gtk::Widget {
+        use big_media_runtime::cast::daemon::{PlaybackStart, TvTracks};
+        use big_media_runtime::cast::tv::{TvMedia, tv_page};
+        let mpv = self.mpv.borrow().clone();
+        let current = mpv.clone();
+        let settings = self.settings.clone();
+        // A file renamed since it opened is sent by its new name.
+        let opened_as = mpv.as_ref().and_then(|mpv| mpv.get_current_file());
+        let on_disk = self.current_file();
+        let media = move || {
+            let mpv = current.as_ref()?;
+            let playing = mpv.get_current_file()?;
+            Some(TvMedia {
+                source: on_disk
+                    .clone()
+                    .filter(|_| opened_as.as_ref() == Some(&playing))
+                    .unwrap_or(playing),
+                title: mpv.get_media_title().unwrap_or_default(),
+                audio: false,
+                format: mpv.get_file_format(),
+                start: PlaybackStart::from_player(mpv),
+                tracks: TvTracks::of(mpv),
+                subtitle_style: big_media_runtime::cast::daemon::tv_subtitle_style(&settings),
+            })
+        };
+        tv_page(&self.tv, &self.settings, true, media, move || {
+            if let Some(mpv) = &mpv {
+                mpv.pause();
+            }
+            // The card over the video says it from here; the panel repeating
+            // it beside the card only doubled it.
+            super::send_to_shell(VideoShellInput::ClosePanel);
+        })
     }
 
     /// No card over the video, and no TV backdrop behind it.
