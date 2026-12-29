@@ -331,7 +331,11 @@ mod lifetime_tests {
         let (_relm, player) = open_player("br.com.biglinux.VideoClosedTest");
         let mpv = player.controller.model().mpv_handle().borrow().clone();
         let mpv = mpv.expect("video engine");
+        // mpv answers these in its own time: a late one would undo the close.
+        mpv.pause();
+        assert!(iterate_until(|| mpv.is_paused()), "never paused");
         mpv.play();
+        assert!(iterate_until(|| !mpv.is_paused()), "never played");
         let window = &player.window;
         window.close();
         assert!(iterate_until(|| !window.is_visible()));
