@@ -35,7 +35,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>List of videos, conversion options and the folder of the new videos</caption>
-      <image type="source">https://raw.githubusercontent.com/biglinux/big-video-converter/main/docs/screenshot.png</image>
+      <image type="source">https://raw.githubusercontent.com/biglinux/big-multimedia/main/docs/screenshots/video-converter-main.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The video editor</caption>
+      <image type="source">https://raw.githubusercontent.com/biglinux/big-multimedia/main/docs/screenshots/video-editor.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
@@ -44,4 +48,16 @@
     <control>keyboard</control>
     <control>touch</control>
   </supports>
+  <releases>
+    <release version="2.2.0" date="2026-12-29">
+      <description>
+        <ul>
+          <li>Join videos and add titles, music, shapes and colors in the new video editor</li>
+          <li>Each conversion shows its speed and the time left</li>
+          <li>The conversion goes on when the window is closed</li>
+          <li>If you choose to delete the originals, each new video is checked first</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
 </component>

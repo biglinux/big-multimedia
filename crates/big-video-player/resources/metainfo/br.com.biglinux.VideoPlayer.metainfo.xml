@@ -7,9 +7,18 @@
     <name>BigLinux</name>
   </developer>
   <name>Big Video Player</name>
-  <summary>Hardware-accelerated video player for BigLinux</summary>
+  <summary>Watch videos, TV channels and online videos</summary>
   <description>
-    <p>Big Video Player is a libadwaita video player built in Rust on top of mpv and the shared BigLinux components. It supports hardware-accelerated decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. Common containers include MP4, MKV, WebM, MOV, and AVI.</p>
+    <p>Watch the videos on your computer, TV channels from the list of your provider and videos from web pages.</p>
+    <ul>
+      <li>Play MP4, MKV, WebM, MOV, AVI and most other formats, DVDs and Blu-ray discs</li>
+      <li>Let the video card do the work and leave the processor free</li>
+      <li>Choose the size, the color and the timing of the subtitles</li>
+      <li>Make voices easier to understand</li>
+      <li>Continue each video from where you stopped</li>
+      <li>Cut a video and save the segments you want without leaving the player</li>
+      <li>Play on a TV in your home network</li>
+    </ul>
   </description>
   <launchable type="desktop-id">br.com.biglinux.VideoPlayer.desktop</launchable>
   <provides>
@@ -38,6 +47,14 @@
       <caption>Main window playing a video</caption>
       <image type="source">https://raw.githubusercontent.com/biglinux/big-multimedia/main/docs/screenshots/video-player-main.png</image>
     </screenshot>
+    <screenshot>
+      <caption>Marking the segments of a video to save</caption>
+      <image type="source">https://raw.githubusercontent.com/biglinux/big-multimedia/main/docs/screenshots/video-player-cutting.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The video editor</caption>
+      <image type="source">https://raw.githubusercontent.com/biglinux/big-multimedia/main/docs/screenshots/video-editor.png</image>
+    </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
   <supports>
@@ -46,16 +63,22 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="2.2.0" date="2026-12-29">
+      <description>
+        <ul>
+          <li>The bar under the video has a new look, with the name of each button; the former layout is in Settings</li>
+          <li>A new screen to cut videos shows their pictures while you mark the segments</li>
+          <li>Join videos and add titles, music, shapes and colors in the new video editor</li>
+          <li>Big Video Converter comes with the player and opens from its menus</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.0" date="2026-12-13"/>
     <release version="2.0.0" date="2026-11-18">
       <description>
         <p>Plays videos and playlists with hardware-accelerated decoding, subtitles, chapters and upscaling filters.</p>
       </description>
     </release>
-    <release version="0.1.0" date="2026-04-26">
-      <description>
-        <p>Initial Rust release with libadwaita UI, mpv backend, hardware decoding, and BigLinux desktop integration.</p>
-      </description>
-    </release>
+    <release version="0.1.0" date="2026-04-26"/>
   </releases>
 </component>

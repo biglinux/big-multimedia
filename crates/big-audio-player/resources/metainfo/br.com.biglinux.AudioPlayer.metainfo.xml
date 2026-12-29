@@ -7,9 +7,18 @@
     <name>BigLinux</name>
   </developer>
   <name>Big Audio Player</name>
-  <summary>Music and audio player for BigLinux</summary>
+  <summary>Play music, radio stations and podcasts</summary>
   <description>
-    <p>Big Audio Player is a libadwaita music and audio player built in Rust on top of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, Opus, AAC and WAV files, keeps a music library with playlists and a play queue, plays internet radio and podcasts, shows lyrics, and exposes MPRIS controls for media keys and the desktop.</p>
+    <p>Listen to the music on your computer, to radio stations and to podcasts in one window.</p>
+    <ul>
+      <li>Find songs by title, album, artist, genre or year, and make playlists</li>
+      <li>Choose what plays next in a queue that is still there on the next start</li>
+      <li>Read the lyrics while the song plays</li>
+      <li>Mix the end of each song into the start of the next</li>
+      <li>Adjust the sound with an equalizer, and play every song at a similar volume</li>
+      <li>Correct the titles, the covers and the other tags of your files</li>
+      <li>Play on a TV in your home network</li>
+    </ul>
   </description>
   <launchable type="desktop-id">br.com.biglinux.AudioPlayer.desktop</launchable>
   <provides>
@@ -38,6 +47,10 @@
       <caption>Main window playing a track</caption>
       <image type="source">https://raw.githubusercontent.com/biglinux/big-multimedia/main/docs/screenshots/audio-player-main.png</image>
     </screenshot>
+    <screenshot>
+      <caption>The music library grouped by album</caption>
+      <image type="source">https://raw.githubusercontent.com/biglinux/big-multimedia/main/docs/screenshots/audio-player-albums.png</image>
+    </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
   <supports>
@@ -46,16 +59,21 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="2.2.0" date="2026-12-29">
+      <description>
+        <ul>
+          <li>Mix songs into each other for up to 12 seconds, as you choose</li>
+          <li>Songs with more than two sound channels keep all of them</li>
+          <li>Big Audio Converter comes with the player and opens from its menus</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.0" date="2026-12-13"/>
     <release version="2.0.0" date="2026-11-18">
       <description>
         <p>Plays music files, internet radio and podcasts, keeps a music library with playlists and a play queue, and shows lyrics.</p>
       </description>
     </release>
-    <release version="0.1.0" date="2026-04-26">
-      <description>
-        <p>Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop integration.</p>
-      </description>
-    </release>
+    <release version="0.1.0" date="2026-04-26"/>
   </releases>
 </component>
