@@ -9424,10 +9424,9 @@ msgid "File not found"
 msgstr "Nie znaleziono pliku"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy, rust-format
-#| msgid "About {time} left"
+#, rust-format
 msgid "{time} left"
-msgstr "Zostało około {time}"
+msgstr "Zostało {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -9536,15 +9535,13 @@ msgid "Drop a file or open one to start"
 msgstr "Upuść plik lub otwórz jeden, aby zacząć"
 
 #: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
-#, fuzzy
-#| msgid "Select All"
 msgctxt "recent files"
 msgid "See All"
-msgstr "Zaznacz wszystko"
+msgstr "Zobacz wszystkie"
 
 #: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Link, Disc or TV"
-msgstr ""
+msgstr "Link, płyta lub TV"
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -11238,10 +11235,8 @@ msgid "Playback speed"
 msgstr "Prędkość odtwarzania"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
-#| msgid "The video was not copied"
 msgid "Turns down what is not voice"
-msgstr "Wideo nie zostało skopiowane"
+msgstr "Ścisza to, co nie jest głosem"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise: On"

@@ -9335,10 +9335,9 @@ msgid "File not found"
 msgstr "Skrá fannst ekki"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy, rust-format
-#| msgid "About {time} left"
+#, rust-format
 msgid "{time} left"
-msgstr "Um {time} eftir"
+msgstr "{time} eftir"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -9444,15 +9443,13 @@ msgid "Drop a file or open one to start"
 msgstr "Slepptu skrá eða opnaðu eina til að byrja"
 
 #: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
-#, fuzzy
-#| msgid "Select All"
 msgctxt "recent files"
 msgid "See All"
-msgstr "Velja allt"
+msgstr "Sjá allar"
 
 #: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Link, Disc or TV"
-msgstr ""
+msgstr "Tengill, diskur eða sjónvarp"
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -11121,10 +11118,8 @@ msgid "Playback speed"
 msgstr "Afspilunarhraði"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
-#| msgid "The video was not copied"
 msgid "Turns down what is not voice"
-msgstr "Myndskeiðið var ekki afritað"
+msgstr "Lækkar í því sem er ekki rödd"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise: On"

@@ -9308,10 +9308,9 @@ msgid "File not found"
 msgstr "Faili ei leitud"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy, rust-format
-#| msgid "About {time} left"
+#, rust-format
 msgid "{time} left"
-msgstr "Jäänud on umbes {time}"
+msgstr "Jäänud {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -9415,15 +9414,13 @@ msgid "Drop a file or open one to start"
 msgstr "Alustamiseks lohistage fail siia või avage fail"
 
 #: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
-#, fuzzy
-#| msgid "Select All"
 msgctxt "recent files"
 msgid "See All"
-msgstr "Vali kõik"
+msgstr "Vaata kõiki"
 
 #: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Link, Disc or TV"
-msgstr ""
+msgstr "Link, ketas või TV"
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -11067,10 +11064,8 @@ msgid "Playback speed"
 msgstr "Esituskiirus"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
-#| msgid "The video was not copied"
 msgid "Turns down what is not voice"
-msgstr "Videot ei kopeeritud"
+msgstr "Vähendab kõike, mis pole hääl"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise: On"
