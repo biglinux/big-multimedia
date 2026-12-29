@@ -148,6 +148,7 @@ impl Application {
         let app: Self = glib::Object::builder()
             .property("application-id", config::video::APP_ID)
             .property("flags", flags)
+            .property("version", config::APP_VERSION)
             .build();
         if is_converter {
             return app;

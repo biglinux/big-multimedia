@@ -245,6 +245,7 @@ impl Application {
     pub fn new() -> Self {
         let app: Self = glib::Object::builder()
             .property("application-id", config::audio::APP_ID)
+            .property("version", config::APP_VERSION)
             .property(
                 "flags",
                 gio::ApplicationFlags::HANDLES_OPEN | gio::ApplicationFlags::HANDLES_COMMAND_LINE,
