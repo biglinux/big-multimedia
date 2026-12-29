@@ -120,7 +120,10 @@ pub fn cached_image(
                 "picture not fetched: {:?}",
                 answer.map(|answer| answer.status)
             );
-            refused().insert(url.to_owned(), Instant::now() + wait);
+            let now = Instant::now();
+            let mut refused = refused();
+            refused.retain(|_, until| now < *until);
+            refused.insert(url.to_owned(), now + wait);
             return None;
         }
     };
