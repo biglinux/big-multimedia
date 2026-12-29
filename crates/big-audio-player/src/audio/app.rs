@@ -3,11 +3,11 @@
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
+use big_media_data::config;
+use big_media_data::i18n::{gettext_noop, i18n};
 use gtk::{gio, glib};
 
 use crate::audio::ui::audio_shell::{AudioShellInput, send_to_shell, shortcut_message};
-use big_media_data::config;
-use big_media_data::i18n::{gettext_noop, i18n};
 
 const AUDIO_ABOUT_COMMENTS: &str = gettext_noop(
     "Lyrics: LRCLIB · lyrics.ovh\n\

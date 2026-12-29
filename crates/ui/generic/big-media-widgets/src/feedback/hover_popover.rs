@@ -3,11 +3,11 @@
 
 //! Hover-to-open popover helpers with mutual exclusion.
 
-use adw::prelude::*;
-use relm4::gtk;
-use relm4::gtk::glib;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+
+use adw::prelude::*;
+use relm4::gtk::{self, glib};
 
 /// How long the pointer rests on a button before the first popover opens, so
 /// that crossing the bar opens none.

@@ -6,10 +6,11 @@
 // kept: the rules both players share are `TvSession`'s; the video player's
 // copies of what stays here move mpv's playlist and the controls over the video.
 
-use super::playback::volume_indicator;
-use super::*;
 use big_media_runtime::cast::daemon::State;
 use big_media_runtime::cast::tv::{TvCardAction, TvChange, TvCommand, keep_in_step};
+
+use super::playback::volume_indicator;
+use super::*;
 
 impl AudioShell {
     pub(super) fn on_tv_card(&mut self, action: TvCardAction) {

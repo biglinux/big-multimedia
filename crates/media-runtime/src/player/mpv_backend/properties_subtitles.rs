@@ -1,8 +1,9 @@
 //! Subtitle properties: appearance, colors, delay, language, SDH, secondary subs,
 //! closed captions, image subs, border/scaling.
 
-use super::MpvBackend;
 use std::sync::atomic::Ordering;
+
+use super::MpvBackend;
 
 impl MpvBackend {
     /// The second subtitle track's id, -1 for none.

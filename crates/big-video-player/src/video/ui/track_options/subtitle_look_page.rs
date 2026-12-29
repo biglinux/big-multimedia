@@ -6,6 +6,13 @@ use std::rc::{Rc, Weak};
 use std::sync::Arc;
 
 use adw::prelude::*;
+use big_media_components::text::decimal_text;
+use big_media_data::i18n::{gettext_noop, i18n};
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
+use big_media_widgets::input::radio_group::{choice_tile, make_radio_group};
+use big_media_widgets::input::slider_keys::page_step;
+use big_player_ui::preference_rows::add_switch_row;
 use gtk::{gdk, pango};
 
 use super::color_choices::{ColorChoices, Swatch};
@@ -13,14 +20,6 @@ use super::subtitle_preview::SubtitlePreview;
 use super::subtitle_style::{
     Backdrop, Look, NORMAL_MARGIN, NORMAL_SIZE, SubtitleStyle, matching_look, named_looks,
 };
-use big_media_components::text::decimal_text;
-use big_media_data::i18n::gettext_noop;
-use big_media_data::i18n::i18n;
-use big_media_data::settings::{Settings, keys};
-use big_media_runtime::player::mpv_backend::MpvBackend;
-use big_media_widgets::input::radio_group::{choice_tile, make_radio_group};
-use big_media_widgets::input::slider_keys::page_step;
-use big_player_ui::preference_rows::add_switch_row;
 
 const TEXT_COLORS: [Swatch; 5] = [
     ("#FFFFFFFF", gettext_noop("White")),

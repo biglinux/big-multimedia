@@ -11,6 +11,12 @@ mod groups_shader;
 mod groups_vf;
 mod vf_row;
 
+use std::sync::Arc;
+
+use adw::prelude::*;
+use big_media_data::settings::Settings;
+use big_media_runtime::player::mpv_backend::MpvBackend;
+
 pub(crate) use filter_specs::{colortemp_vf, temperature_kelvin, temperature_position};
 pub(crate) use groups_shader::{
     ShaderEffects, apply_saved_enhancement, put_enhancement, saved_enhancement, shader_effects,
@@ -18,13 +24,6 @@ pub(crate) use groups_shader::{
 };
 pub(crate) use groups_vf::{effect_entry, picture_effect};
 pub(super) use vf_row::{align_with_expanders, filter_expander};
-
-use std::sync::Arc;
-
-use adw::prelude::*;
-
-use big_media_data::settings::Settings;
-use big_media_runtime::player::mpv_backend::MpvBackend;
 
 /// The effects a new video can have too, read from what `mpv` shows and changing
 /// it: what improves the picture, its color and the artistic ones.

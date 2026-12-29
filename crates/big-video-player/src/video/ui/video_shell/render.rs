@@ -1,5 +1,6 @@
-use super::*;
 use big_media_components::surface::{MediaNotice, add_media_layer};
+
+use super::*;
 
 /// Shared, interior-mutable handle to the live mpv render context.
 type FastRenderContextSlot = Rc<RefCell<Option<FastRenderContext>>>;

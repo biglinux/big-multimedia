@@ -5,15 +5,14 @@
 //! and small edit/delete chips. Playback, seeking, mpv, and export stay in the
 //! host shell.
 
-use adw::prelude::*;
-use relm4::{Component, ComponentParts, ComponentSender};
+use std::collections::HashMap;
 
+use adw::prelude::*;
 use big_gtk_kit::tooltip;
 use big_media_components::time;
 use big_media_data::i18n::i18n;
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
-
-use std::collections::HashMap;
+use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::cut_list::{Cut, CutList};
 

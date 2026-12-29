@@ -6,11 +6,11 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_media_data::i18n::i18n;
 use big_media_widgets::input::slider_keys::page_step;
 use gtk::glib;
 
 use crate::video::ui::video_shell::panel_holding;
-use big_media_data::i18n::i18n;
 
 /// How long the panel stays aside after the slider last moved.
 const SETTLE: Duration = Duration::from_millis(900);

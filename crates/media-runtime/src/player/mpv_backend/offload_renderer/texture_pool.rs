@@ -1,14 +1,15 @@
 //! Bounded, release-driven texture ownership. GDK may retain several frames;
 //! alternating texture IDs do not prove that a buffer is safe to overwrite.
 
-use super::gl_fns::GlFns;
-use gtk::{gdk, glib, prelude::*};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::sync::{
-    Arc,
-    atomic::{AtomicBool, AtomicUsize, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+use gtk::prelude::*;
+use gtk::{gdk, glib};
+
+use super::gl_fns::GlFns;
 
 pub(super) const SLOT_COUNT: usize = 3;
 type RetiredTexture = (u32, usize);

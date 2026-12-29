@@ -18,15 +18,15 @@ use std::collections::HashSet;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_data::db::models::RadioStation;
+use big_media_data::i18n::gettext_noop;
+use big_media_data::radio::RadioExploreEntry;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::favicon_cache::{load_explore_cache, save_explore_cache};
 use crate::media_list::MediaListView;
 use crate::search_notice::SearchNotice;
-use big_media_data::db::models::RadioStation;
-use big_media_data::i18n::gettext_noop;
-use big_media_data::radio::RadioExploreEntry;
 
 /// The radio icon, shipped in the audio resources (`icons/scalable/actions`)
 /// so it is symbolic and takes the palette's text color in every icon theme.

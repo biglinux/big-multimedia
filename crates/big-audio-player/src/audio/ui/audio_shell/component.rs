@@ -1,12 +1,13 @@
+use big_media_components::surface::{MediaNotice, create_media_root, plain_banner};
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button_content};
+use big_media_widgets::theme::CssSlot;
+use big_relm4_components::layout::window_handle;
+
 use super::engine::build_mpv_backend;
 use super::input::SHELL_INPUT;
 use super::mpris::build_mpris_service;
 use super::playback::transport_labels;
 use super::*;
-use big_media_components::surface::{MediaNotice, create_media_root, plain_banner};
-use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button_content};
-use big_media_widgets::theme::CssSlot;
-use big_relm4_components::layout::window_handle;
 
 impl Component for AudioShell {
     type Init = ();

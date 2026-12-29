@@ -4,9 +4,10 @@
 //! on stdin, never argv/attributes. It may prompt to unlock the default collection.
 //! A missing helper, locked service, declined prompt, timeout or missing referenced
 //! item is an error; no case authorizes writing plaintext instead.
-use big_os_kit::subprocess::BigSubprocessSpec;
 use std::io;
 use std::time::Duration;
+
+use big_os_kit::subprocess::BigSubprocessSpec;
 
 /// Limit below secret-tool's 8192-byte stdin buffer.
 const MAX_SECRET_BYTES: usize = 7900;

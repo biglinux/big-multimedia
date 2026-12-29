@@ -13,7 +13,6 @@
 //! are data from another process: only absolute paths to videos that are
 //! there now are shown.
 
-use big_gtk_kit::tooltip;
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
@@ -23,7 +22,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
 use big_media_app::files::{abbreviate_home, file_name, mounted_drives};
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_data::settings::keys;
+use big_media_runtime::media::{playlist, thumbnail};
 use big_os_kit::settings::{UserDir, home_dir, runtime_dir_checked, user_dir};
 use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
@@ -31,9 +34,6 @@ use gtk::{gio, glib};
 use super::views::Names;
 use super::{BrowserState, VideoBrowserSidebarOutput};
 use crate::video::ui::video_shell::focus_first;
-use big_media_data::i18n::{i18n, ni18n};
-use big_media_data::settings::keys;
-use big_media_runtime::media::{playlist, thumbnail};
 
 /// Search results listed; a search that wants more is better narrowed.
 const SHOWN: usize = 40;

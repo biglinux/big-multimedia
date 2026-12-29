@@ -14,8 +14,9 @@
 use std::io;
 use std::path::PathBuf;
 
-use super::keyring::Vault;
 use serde::{Deserialize, Serialize};
+
+use super::keyring::Vault;
 
 /// Source kinds understood by the IPTV subsystem.
 ///

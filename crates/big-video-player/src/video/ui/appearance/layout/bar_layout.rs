@@ -1,8 +1,9 @@
 //! The two layouts of the bar: how it draws its buttons, where each one stands
 //! and what goes with choosing one.
 
-use super::{CONTROLS, ZONE_KEYS};
 use big_media_data::settings::{Settings, keys};
+
+use super::{CONTROLS, ZONE_KEYS};
 
 /// How the bottom bar draws its buttons (`ui-bar-layout`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

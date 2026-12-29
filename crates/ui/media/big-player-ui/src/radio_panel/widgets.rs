@@ -7,21 +7,17 @@ use std::collections::HashSet;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use relm4::ComponentSender;
-
 use big_gtk_kit::tooltip;
-use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
-use big_relm4_components::input::entry_row;
-use big_relm4_components::layout::{
-    dialog_page::{BigDialogPage, focus_when_shown},
-    preferences::BigPreferencesGroupSpec,
-};
-
-use crate::media_list::MediaRow;
 use big_media_data::db::models::RadioStation;
 use big_media_data::i18n::i18n;
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
+use big_relm4_components::input::entry_row;
+use big_relm4_components::layout::dialog_page::{BigDialogPage, focus_when_shown};
+use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
+use relm4::ComponentSender;
 
 use super::{RadioPanel, RadioPanelInput, TAG_EXPLORE, TAG_SAVED};
+use crate::media_list::MediaRow;
 
 /// Per-row buttons, rebuilt on each visible bind: delete or add, and record on
 /// the playing station's row. Each names its station, as a screen reader reaches it alone.

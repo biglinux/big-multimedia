@@ -19,6 +19,7 @@
 use std::fmt;
 
 use big_media_engines::url::encode_query_value as urlencode;
+use big_media_runtime::media::iptv::{MAX_PLAYLIST_BYTES, MAX_PLAYLIST_ENTRIES, parse_m3u_content};
 use big_os_kit::http_client::RequestHeaders;
 use big_os_kit::uri_path::percent_decoded;
 use serde::Deserialize;
@@ -28,7 +29,6 @@ use serde::de::{
 use serde_json::Value;
 
 use super::fetcher::{FetchError, fetch_text};
-use big_media_runtime::media::iptv::{MAX_PLAYLIST_BYTES, MAX_PLAYLIST_ENTRIES, parse_m3u_content};
 
 /// Largest account answer parsed into a JSON tree; a real one is a few
 /// kilobytes.

@@ -1,12 +1,12 @@
-use big_gtk_kit::tooltip;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::keys;
 
 use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput};
 use super::header::{add_files, build_tools_row};
-use big_media_data::i18n::i18n;
-use big_media_data::settings::keys;
 
 /// Playlist mode empty state: the queue has nothing in it. Add files, go
 /// to a folder in the other tab, or drop videos on the panel.

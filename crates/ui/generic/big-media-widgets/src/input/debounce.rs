@@ -3,13 +3,13 @@
 
 //! Debounced GTK input signal helpers.
 
-use relm4::gtk;
-use relm4::gtk::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
 use big_gtk_kit::timer::OnceTimer;
+use relm4::gtk;
+use relm4::gtk::prelude::*;
 
 thread_local! {
     /// The controls whose change waits.

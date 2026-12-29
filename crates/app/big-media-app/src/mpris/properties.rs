@@ -1,11 +1,12 @@
+use glib::Variant;
+use glib::variant::{ObjectPath, ToVariant};
+use gtk::{gio, glib};
+
 use super::metadata::build_metadata;
 use super::types::{
     CommandCallback, LoopStatus, MprisCommand as C, PlaybackStatus, PlayerState, StateCallback,
     micros, rate, volume,
 };
-use glib::Variant;
-use glib::variant::{ObjectPath, ToVariant};
-use gtk::{gio, glib};
 
 pub(super) const CHANGING: &[&str] = &[
     "PlaybackStatus",

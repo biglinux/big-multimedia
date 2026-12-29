@@ -3,12 +3,12 @@
 //! flavors (artist/album/genre/year/station/playlist). Reusable by any media
 //! app; the constructors are convenience factories, not a fixed taxonomy.
 
-use gtk::glib;
-use gtk::prelude::*;
-use gtk::subclass::prelude::*;
 use std::cell::{Cell, RefCell};
 
 use big_media_data::i18n::i18n;
+use gtk::glib;
+use gtk::prelude::*;
+use gtk::subclass::prelude::*;
 
 /// Category of a [`BrowserNode`]: what the row represents in the library/file tree.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, glib::Enum)]

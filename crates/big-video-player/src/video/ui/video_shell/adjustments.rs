@@ -6,9 +6,10 @@
 //! mpv (and, for the equalizer, `Settings`) stays the source of truth: the
 //! list is re-read from it whenever the controls appear or a dialog closes.
 
+use big_media_runtime::player::mpv_backend::filters::{vf_entries, vf_label};
+
 use super::*;
 use crate::video::ui::media_adjust::{CropMargins, source_color_names};
-use big_media_runtime::player::mpv_backend::filters::{vf_entries, vf_label};
 
 /// `vf` labels that are no effect of their own: flip, source colors and
 /// temperature have their own chips, the YUV filter follows the effects, and

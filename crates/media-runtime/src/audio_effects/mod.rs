@@ -6,11 +6,11 @@ use std::sync::Arc;
 use adw::prelude::*;
 use big_audio_effects::noise_reduction::{MODELS, NoiseModel, any_model_available};
 use big_media_components::audio::voice_detection::voice_detection_controls;
+use big_media_data::i18n::{i18n, pi18n};
+use big_media_data::settings::keys;
 use big_player_ui::audio_preferences::PlayerAudioPreferenceActions;
 
 use crate::player::mpv_backend::MpvBackend;
-use big_media_data::i18n::{i18n, pi18n};
-use big_media_data::settings::keys;
 
 mod equalizer;
 mod response_curve;

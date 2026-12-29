@@ -5,15 +5,14 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use adw::prelude::*;
+use big_media_data::i18n::{gettext_noop, i18n};
+use big_media_runtime::player::mpv_backend::MpvBackend;
+use big_media_widgets::input::debounce::connect_debounced_adjustment;
+use big_media_widgets::input::radio_group::{choice_tile, make_radio_group};
 use gtk::{gdk, glib};
 
 use super::SLIDER_DEBOUNCE;
 use super::level_row::{LevelRow, LevelSpec, level_list, whole_number};
-use big_media_data::i18n::gettext_noop;
-use big_media_data::i18n::i18n;
-use big_media_runtime::player::mpv_backend::MpvBackend;
-use big_media_widgets::input::debounce::connect_debounced_adjustment;
-use big_media_widgets::input::radio_group::{choice_tile, make_radio_group};
 
 /// mpv's video equalizer, in the order [`Look::levels`] lists it.
 #[derive(Clone, Copy)]

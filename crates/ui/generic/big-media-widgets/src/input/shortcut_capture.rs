@@ -3,13 +3,13 @@
 
 //! Keyboard shortcut capture dialog.
 
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use adw::prelude::*;
 use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::input::shortcut_editor::is_modifier_key;
-use relm4::gtk;
-use relm4::gtk::{gdk, glib};
-use std::cell::RefCell;
-use std::rc::Rc;
+use relm4::gtk::{self, gdk, glib};
 
 use crate::layout::secondary_window::secondary_window;
 

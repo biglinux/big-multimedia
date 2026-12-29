@@ -1,8 +1,9 @@
 mod opening;
 
+use std::time::{Duration, Instant};
+
 use super::*;
 use crate::player::mpv_backend::types::{AudioCacheProfile, TargetSource};
-use std::time::{Duration, Instant};
 
 fn wait_until(label: &str, condition: impl Fn() -> bool) {
     let deadline = Instant::now() + Duration::from_secs(5);

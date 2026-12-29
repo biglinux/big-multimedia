@@ -13,10 +13,10 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_image::{pixbuf_to_rgba, rgba_to_texture};
+use big_media_runtime::media::{playlist, thumbnail};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 
 use super::BrowserState;
-use big_media_runtime::media::{playlist, thumbnail};
 
 /// Number of frames sampled across a clip.
 const SCRUB_FRAME_COUNT: usize = 8;

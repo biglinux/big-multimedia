@@ -1,19 +1,20 @@
 //! Sleep timer: labels, settings persistence, and the countdown both players run.
 
+use std::rc::Rc;
+use std::time::Duration;
+
 use big_media_app::desktop::BigSystemPowerAction;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
 use big_media_widgets::display::sleep_timer::{
     BIG_SLEEP_ACTION_POWEROFF, BIG_SLEEP_ACTION_QUIT, BIG_SLEEP_ACTION_SUSPEND,
     BigSleepTimerAction, BigSleepTimerSetupLabels, standard_sleep_timer_actions,
 };
 use big_media_widgets::layout::media_window::MediaNotice;
 use gtk::prelude::*;
-use std::rc::Rc;
-use std::time::Duration;
 
 use crate::player::mpv_backend::MpvBackend;
 use crate::power::{COUNTDOWN_SECS, ask_system, countdown_text};
-use big_media_data::i18n::i18n;
-use big_media_data::settings::{Settings, keys};
 
 /// The sound fades out over the last seconds of the countdown.
 const FADE_SECS: u32 = 10;

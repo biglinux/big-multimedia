@@ -1,15 +1,16 @@
 //! Rows the audio and video players' Appearance pages share.
 
+use std::rc::Rc;
+
 use adw::prelude::*;
+use big_media_components::player_chrome::percent_text;
 use big_media_data::i18n::{gettext_noop, i18n};
-use big_media_data::settings::{Settings, keys::StringKey};
+use big_media_data::settings::Settings;
+use big_media_data::settings::keys::StringKey;
 use big_media_widgets::theme::{self, opaque_rgba, parse_hex_color};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
 use gtk::gdk;
-use std::rc::Rc;
-
-use big_media_components::player_chrome::percent_text;
 
 pub(super) struct ColorPreset {
     pub(super) bg: &'static str,

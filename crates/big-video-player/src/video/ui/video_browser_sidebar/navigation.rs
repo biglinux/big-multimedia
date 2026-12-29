@@ -4,11 +4,11 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_data::settings::keys;
 use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
 
 use super::{BrowserState, SidebarMode, chrome};
-use big_media_data::settings::keys;
 
 impl BrowserState {
     /// Back to the library's places, leaving the open folder.

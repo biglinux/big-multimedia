@@ -5,17 +5,16 @@
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::layout::menu::append_items;
+use big_player_ui::radio_panel::RADIO_ICON;
 use big_relm4_components::layout::window_handle;
 use gtk::{gio, glib};
 use relm4::ComponentSender;
 
-use big_media_data::i18n::{i18n, ni18n};
-
 use super::pick_music_folder;
 use super::queue_panel::{FoundMusic, QueuePanel, QueuePanelOutput};
-use big_player_ui::radio_panel::RADIO_ICON;
 
 /// The queue's toolbar, with the main menu that holds the queue's actions.
 /// Returns the bar, its title and those actions, which the panel refreshes on

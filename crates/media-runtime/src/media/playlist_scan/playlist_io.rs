@@ -4,6 +4,7 @@ use std::os::unix::fs::MetadataExt as _;
 use std::path::{Component, Path, PathBuf};
 use std::time::Duration;
 
+use big_media_data::error::Result;
 use big_media_data::staging::{CommitOutcome, StagedFile};
 use big_media_engines::media_files::extension;
 use big_media_engines::url::{ListOrigin, accepts_list_entry, is_http_url, is_stream_uri};
@@ -14,7 +15,6 @@ use crate::media::iptv::{
     MAX_PLAYLIST_ENTRIES, PlaylistEntries, decode_playlist, extract_display_name,
 };
 use crate::media::playlist::display_name;
-use big_media_data::error::Result;
 
 /// One entry of a playlist file.
 #[derive(Debug, Clone, Default, PartialEq)]

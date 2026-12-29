@@ -1,9 +1,10 @@
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
 use big_media_components::playback::cut_timeline::CutTimeline;
 use big_player_ui::cut_list::Cut;
 use big_player_ui::cut_timeline::wire_cut_timeline_interaction;
 use gtk::prelude::*;
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
 
 #[test]
 #[ignore = "requires an isolated GTK session"]

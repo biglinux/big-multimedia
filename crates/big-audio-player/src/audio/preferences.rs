@@ -2,23 +2,23 @@
 //! leveling, gapless, resume, taskbar progress, tray icon), Audio and
 //! Appearance, the last two built by the pages the video player shares.
 
-use adw::prelude::*;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use big_player_ui::appearance::create_audio_colors_page;
-use big_player_ui::audio_preferences::create_music_audio_page;
-use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
-
-use crate::audio::reset::{self, RESET_ACTION, ResetChoice, ResetPart};
+use adw::prelude::*;
 use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 use big_media_runtime::player::mpv_backend::MpvBackend;
+use big_player_ui::appearance::create_audio_colors_page;
+use big_player_ui::audio_preferences::create_music_audio_page;
 use big_player_ui::preference_rows::{
     add_combo_row, add_spin_double_row, add_spin_int_row, add_switch_row,
 };
+use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
 use big_relm4_components::feedback::statement::tell;
+
+use crate::audio::reset::{self, RESET_ACTION, ResetChoice, ResetPart};
 
 /// What the shell does when a desktop-integration switch changes, so the
 /// choice applies without a restart.

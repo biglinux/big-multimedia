@@ -16,8 +16,10 @@ use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_gtk_kit::tooltip;
 use big_media_app::files::file_stem_display_name;
+use big_media_data::i18n::i18n;
 use big_media_engines::url::path_text;
 use big_media_runtime::media::iptv::keyring::{SecretService, Vault};
+use big_media_runtime::media::iptv::{IptvKind, IptvProvider, IptvProviderStore};
 use big_media_runtime::media::playlist_scan::M3U_EXTENSIONS;
 use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
@@ -25,16 +27,13 @@ use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_media_widgets::list::list_box_rows::{FocusedRow, clear_list_box_rows};
 use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::input::entry_row;
-use big_relm4_components::layout::{
-    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
-};
+use big_relm4_components::layout::dialog_page::BigDialogPage;
+use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use gtk::glib;
 use relm4::ComponentSender;
 
 use crate::video::ui::iptv::fetcher::provider_identifier;
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserInput};
-use big_media_data::i18n::i18n;
-use big_media_runtime::media::iptv::{IptvKind, IptvProvider, IptvProviderStore};
 
 /// Present the providers-management dialog over `parent`, notifying the browser
 /// component (via `sender`) when it closes so the dropdown can refresh.

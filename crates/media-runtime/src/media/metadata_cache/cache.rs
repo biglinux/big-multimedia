@@ -1,10 +1,12 @@
-use crate::media::playlist::VideoMeta;
-use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Condvar, LazyLock, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
+
+use serde::{Deserialize, Serialize};
+
+use crate::media::playlist::VideoMeta;
 
 pub(super) const MAX_PROBES: u32 = 4;
 pub(super) const MAX_CACHE_ENTRIES: usize = 2000;

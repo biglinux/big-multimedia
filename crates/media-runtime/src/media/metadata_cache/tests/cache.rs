@@ -1,7 +1,8 @@
+use std::collections::HashMap;
+
 use super::super::cache::{MAX_CACHE_ENTRIES, cached, meta_cache_json, parse_meta_cache, remember};
 use super::super::probe::parse_ffprobe;
 use crate::media::playlist::VideoMeta;
-use std::collections::HashMap;
 
 /// Oracle: cache files with absent fields for unknown values and with nulls,
 /// both written by released versions, plus an entry of the wrong type and

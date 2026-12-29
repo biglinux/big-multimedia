@@ -3,9 +3,10 @@
 
 //! Recent-file JSONL store shared by desktop apps.
 
-use serde_json::json;
 use std::fs;
 use std::path::{Path, PathBuf};
+
+use serde_json::json;
 
 /// Single entry inside a recent collection.
 #[derive(Debug, Clone, PartialEq, Eq)]

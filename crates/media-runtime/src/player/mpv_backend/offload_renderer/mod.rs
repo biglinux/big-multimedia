@@ -7,26 +7,28 @@ mod gl_fns;
 mod slot_buffers;
 mod texture_pool;
 
-use super::egl_dmabuf::{self, DmaBufExport, EglDmaBufFns, FenceError};
-use super::fast_render::is_proprietary_nvidia;
-use crate::player::mpv_backend::fast_render::{FastRenderContext, GlDriver, current_gl_driver};
-use gtk::glib::translate::{ToGlibPtr, from_glib_full};
-use gtk::{gdk, prelude::*};
-use log::{debug, error, info, warn};
 use std::cell::Cell;
 use std::os::fd::AsRawFd;
 use std::rc::Rc;
 use std::time::Duration;
-pub(super) use texture_pool::CurrentContext;
-use texture_pool::{SLOT_COUNT, TextureLease, TexturePool};
 
+use gtk::gdk;
+use gtk::glib::translate::{ToGlibPtr, from_glib_full};
+use gtk::prelude::*;
+use log::{debug, error, info, warn};
+
+use super::egl_dmabuf::{self, DmaBufExport, EglDmaBufFns, FenceError};
+use super::fast_render::is_proprietary_nvidia;
+use crate::player::mpv_backend::fast_render::{FastRenderContext, GlDriver, current_gl_driver};
 use gl_fns::{
     GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER, GL_FRAMEBUFFER_COMPLETE, GL_LINEAR, GL_RGBA, GL_RGBA8,
     GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_TEXTURE_MIN_FILTER, GL_UNSIGNED_BYTE, GlFns,
 };
 use slot_buffers::SlotBuffers;
+use texture_pool::{SLOT_COUNT, TextureLease, TexturePool};
 
 pub use backend::VideoBackend;
+pub(super) use texture_pool::CurrentContext;
 
 const STATS_LOG_INTERVAL: Duration = Duration::from_secs(5);
 

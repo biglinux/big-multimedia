@@ -3,10 +3,11 @@
 
 //! File drag-and-drop helpers for app widgets.
 
+use std::path::PathBuf;
+
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use relm4::gtk;
-use std::path::PathBuf;
 
 /// Parse a `text/uri-list` payload into one entry per line.
 ///

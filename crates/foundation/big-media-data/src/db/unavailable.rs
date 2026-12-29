@@ -1,10 +1,13 @@
 //! Explicit, paged review of unavailable local library entries. Filesystem
 //! absence never deletes a row by itself. This API never removes a media file.
-use super::{DbHandle, models::Track, queries};
-use crate::{Error, Result};
-use rusqlite::{Connection, OptionalExtension, params};
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
+
+use rusqlite::{Connection, OptionalExtension, params};
+
+use super::models::Track;
+use super::{DbHandle, queries};
+use crate::{Error, Result};
 const CHUNK: usize = 128;
 const MAX_CHECKED: usize = 2048;
 pub const MAX_SELECTED: usize = 100;

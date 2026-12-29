@@ -3,21 +3,21 @@
 
 //! Keyboard shortcut editor dialog shell.
 
-use adw::prelude::*;
-use big_media_app::keybindings::canonical_accel;
-use big_media_app::keybindings::{
-    lookup_shortcut, parse_custom, serialize_custom, set_custom_override,
-};
-use relm4::gtk;
-use relm4::gtk::{gdk, glib};
-use std::{cell::RefCell, collections::HashMap, rc::Rc};
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
 
-use crate::layout::secondary_window::secondary_window;
-use crate::list::row_core::plain;
+use adw::prelude::*;
+use big_media_app::keybindings::{
+    canonical_accel, lookup_shortcut, parse_custom, serialize_custom, set_custom_override,
+};
+use relm4::gtk::{self, gdk, glib};
 
 use super::shortcut_capture::{
     BigShortcutCaptureHandlers, BigShortcutCaptureLabels, show_shortcut_capture_dialog,
 };
+use crate::layout::secondary_window::secondary_window;
+use crate::list::row_core::plain;
 
 /// Grouping header for a set of [`BigShortcutEntry`] rows.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -1,11 +1,13 @@
 //! One acknowledged writer and one newest queue snapshot. Failed saves retain
 //! the user's current queue for retry; normal window close can query that state.
-use super::*;
+use std::sync::Mutex;
+
 use big_media_data::db::queries_advanced::{
     QueueSession, load_queue_session, save_queue_positions, save_queue_session,
 };
 use big_media_data::deferred::{Phase, Status};
-use std::sync::Mutex;
+
+use super::*;
 
 #[derive(Default)]
 struct State {

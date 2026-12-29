@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use big_media_data::db::models::Track;
+use big_media_data::i18n::i18n;
+
 use super::presentation::{
     FileLeafPresentation, LibraryTreeAvatarPresentation, file_leaf_presentation,
     library_tree_row_presentation,
 };
 use crate::audio::browser_node::BrowserNode;
-use big_media_data::db::models::Track;
-use big_media_data::i18n::i18n;
 
 #[cfg(not(miri))]
 #[test]

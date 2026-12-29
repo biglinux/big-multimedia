@@ -3,9 +3,10 @@
 //! The shell changes the state on the main thread; the D-Bus thread reads only
 //! the snapshot published from it.
 
-use big_media_app::mpris::{PlaybackStatus, PlayerState};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
+
+use big_media_app::mpris::{PlaybackStatus, PlayerState};
 
 pub(crate) struct MprisState {
     pub(crate) snapshot: Arc<Mutex<PlayerState>>,

@@ -3,10 +3,11 @@
 //! under one cooperating-writer lock. This is not a user-document overwrite API.
 //! Saves are atomic but not fsynced: losing the last seconds of player state to
 //! a power cut is acceptable, a sync per edit is not.
-use big_os_kit::{file_io, storage};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
+
+use big_os_kit::{file_io, storage};
 
 /// Per-document allocation/read limit. Larger user documents need their own policy.
 pub const MAX_BYTES: usize = 1024 * 1024;

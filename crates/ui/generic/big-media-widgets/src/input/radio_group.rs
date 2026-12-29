@@ -4,10 +4,10 @@
 //! Toggle buttons of one group that the keyboard treats as a radio group, and
 //! the tile such a choice may be.
 
-use relm4::gtk;
-use relm4::gtk::glib;
-use relm4::gtk::prelude::*;
 use std::rc::Rc;
+
+use relm4::gtk::prelude::*;
+use relm4::gtk::{self, glib};
 
 /// Make `buttons`, toggle buttons already in one group, a single Tab stop:
 /// the chosen one, or the first while none is. The arrow keys choose the

@@ -32,14 +32,14 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::media::playlist::{EntryKind, PlaylistEntry};
 use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::video::ui::video_shell::focus_first;
-use big_media_data::i18n::{i18n, ni18n};
-use big_media_data::settings::{Settings, keys};
-use big_media_runtime::media::playlist::{EntryKind, PlaylistEntry};
 
 /// "N video" or "N videos", in the person's language.
 fn video_count_text(count: usize) -> String {

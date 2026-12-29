@@ -1,20 +1,17 @@
 //! Bounded review of unavailable files. No file deletion, no implicit selection,
 //! no destructive result inferred from an offline disk or a failed SQL read.
-use adw::prelude::*;
-use big_media_data::db::{
-    DbHandle,
-    unavailable::{self, Availability, ReviewItem},
-};
-use big_media_data::i18n::{i18n, ni18n};
-use big_relm4_components::layout::dialog_page::BigDialogPage;
-use gtk::{glib, pango};
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
-use std::sync::{
-    Arc,
-    atomic::{AtomicBool, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use adw::prelude::*;
+use big_media_data::db::DbHandle;
+use big_media_data::db::unavailable::{self, Availability, ReviewItem};
+use big_media_data::i18n::{i18n, ni18n};
+use big_relm4_components::layout::dialog_page::BigDialogPage;
+use gtk::{glib, pango};
 
 #[derive(Default)]
 struct PageState {

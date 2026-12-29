@@ -1,5 +1,6 @@
-use super::*;
 use big_media_runtime::app::ShellInputSlot;
+
+use super::*;
 
 /// Messages into the shell. Almost all are child-panel `Output`s forwarded by
 /// the Controllers' `forward` maps.

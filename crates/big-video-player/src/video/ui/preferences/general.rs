@@ -1,12 +1,12 @@
 //! General page: what happens during and after playback, the window, screen
 //! lock, screenshots, and the reset-everything action.
 
-use adw::prelude::*;
-use big_gtk_kit::file_dialog::FileRequest;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use adw::prelude::*;
+use big_gtk_kit::file_dialog::FileRequest;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 use big_media_runtime::player::mpv_backend::MpvBackend;

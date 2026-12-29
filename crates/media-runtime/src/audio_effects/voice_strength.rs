@@ -1,15 +1,17 @@
 //! The voice (noise reduction) strength slider both players show: heard at
 //! once, written into the filter chain once the slider rests.
 
-use crate::audio_effects;
-use crate::player::mpv_backend::MpvBackend;
-use big_media_data::settings::{Settings, keys};
-use gtk::glib;
-use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
+
+use big_media_data::settings::{Settings, keys};
+use gtk::glib;
+use gtk::prelude::*;
+
+use crate::audio_effects;
+use crate::player::mpv_backend::MpvBackend;
 
 /// Voice slider state kept by each player between slider events.
 pub struct VoiceStrength {

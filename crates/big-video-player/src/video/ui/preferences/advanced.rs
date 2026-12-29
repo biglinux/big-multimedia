@@ -1,10 +1,10 @@
 //! Advanced page: technical mpv options for people who know what they need.
 //! The defaults suit almost everyone, and the page says so up front.
 
-use adw::prelude::*;
-use big_gtk_kit::file_dialog::FileRequest;
 use std::sync::Arc;
 
+use adw::prelude::*;
+use big_gtk_kit::file_dialog::FileRequest;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 use big_media_runtime::player::mpv_backend::{LEAST_TARGET_PEAK, MpvBackend};

@@ -7,6 +7,9 @@
 use std::path::PathBuf;
 
 use adw::prelude::*;
+use big_media_data::db::models::{Track, WatchFolder};
+use big_media_data::i18n::i18n;
+use big_media_data::library::tags::TagField;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
@@ -16,9 +19,6 @@ use crate::audio::ui::library_tree::{
 use crate::audio::ui::{
     library_dialogs, library_grouping_ui, library_io, library_tag_editor, pick_music_folder,
 };
-use big_media_data::db::models::{Track, WatchFolder};
-use big_media_data::i18n::i18n;
-use big_media_data::library::tags::TagField;
 
 /// Messages the shell pushes into the library panel.
 #[derive(Debug)]

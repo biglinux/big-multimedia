@@ -7,14 +7,13 @@
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
+use big_media_data::i18n::i18n;
 use gtk::{glib, pango};
 use relm4::ComponentSender;
 
-use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
-use big_media_data::i18n::i18n;
-
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
 use super::pick_music_folder;
+use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
 
 fn grouping_preset_index(grouping: &LibraryGrouping) -> u32 {
     LibraryGrouping::presets()

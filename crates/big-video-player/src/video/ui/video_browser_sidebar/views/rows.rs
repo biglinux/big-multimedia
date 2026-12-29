@@ -4,6 +4,8 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_data::i18n::i18n;
+use big_media_runtime::media::playlist::{EntryKind, PlaylistEntry};
 use big_media_widgets::feedback::context_popover::{
     open_context_menu_on_keys, open_context_menu_on_pointer,
 };
@@ -11,8 +13,6 @@ use big_media_widgets::theme::set_class;
 use gtk::glib;
 
 use super::super::{BrowserState, chrome};
-use big_media_data::i18n::i18n;
-use big_media_runtime::media::playlist::{EntryKind, PlaylistEntry};
 
 /// Open the per-row context menu on a right-click or a touch long-press.
 pub(super) fn attach_context_menu(state: &Rc<BrowserState>, row: &gtk::Box) {

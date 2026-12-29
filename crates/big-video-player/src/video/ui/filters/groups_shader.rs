@@ -9,16 +9,15 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use big_media_convert::PictureEffect;
+use big_media_data::config;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::{MpvBackend, shader_gen};
 use big_player_ui::preference_rows::add_combo_row;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use super::filter_specs::SHARPNESS;
 use super::vf_row::{filter_expander, level_row, wire_filter_expander};
-use big_media_data::config;
-use big_media_data::i18n::i18n;
-use big_media_data::settings::{Settings, keys};
-use big_media_runtime::player::mpv_backend::MpvBackend;
-use big_media_runtime::player::mpv_backend::shader_gen;
 
 /// mpv's `sharpen` at 100% strength.
 const SHARPEN_AT_FULL: f64 = 4.4;

@@ -21,19 +21,16 @@ use std::cell::OnceCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::glib;
-use relm4::ComponentSender;
-
 use big_media_components::player_chrome::spawn_blocking_result;
-use big_media_widgets::input::entry_refusal::show_refusal;
-use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
-use big_relm4_components::layout::{
-    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
-};
-
 use big_media_data::db::models::Track;
 use big_media_data::i18n::i18n;
 use big_media_data::library::tags::TagField;
+use big_media_widgets::input::entry_refusal::show_refusal;
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
+use big_relm4_components::layout::dialog_page::BigDialogPage;
+use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
+use gtk::glib;
+use relm4::ComponentSender;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
 use spec::{

@@ -10,11 +10,11 @@
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
+use big_media_data::config;
+use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
 
 use crate::video::ui::editor::EDITOR;
-use big_media_data::config;
-use big_media_data::i18n::i18n;
 
 /// Show the player with `files`, or as it is without any.
 fn open_in_player(app: &gtk::Application, files: &[gio::File]) {

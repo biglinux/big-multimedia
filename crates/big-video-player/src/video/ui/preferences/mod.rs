@@ -3,23 +3,24 @@
 //! `big_media_data::settings` and, when a player is running, apply to mpv at once.
 //! Technical options live on the Advanced page instead of behind a mode switch.
 
-use adw::prelude::*;
-use big_gtk_kit::file_dialog::{self, FileRequest};
-use big_gtk_kit::tooltip;
-use big_player_ui::appearance::create_video_colors_page;
-use big_player_ui::audio_preferences::create_player_audio_page;
-use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::video::ui::appearance::layout::add_layout_groups;
+use adw::prelude::*;
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_gtk_kit::tooltip;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 use big_media_runtime::player::mpv_backend::MpvBackend;
+use big_player_ui::appearance::create_video_colors_page;
+use big_player_ui::audio_preferences::create_player_audio_page;
 use big_player_ui::preference_rows::{
     add_combo_row, add_entry_row, add_index_combo_row, add_spin_double_row, add_spin_int_row,
     add_switch_row,
 };
+use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
+
+use crate::video::ui::appearance::layout::add_layout_groups;
 
 mod advanced;
 pub(crate) mod general;

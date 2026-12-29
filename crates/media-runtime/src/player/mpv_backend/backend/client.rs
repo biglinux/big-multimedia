@@ -3,12 +3,13 @@
 //! The runtime uses the system `libmpv` C API directly here so consumers do
 //! not pull the higher-level Rust `libmpv2` wrapper into every binary.
 
-use crate::player::mpv_backend::EndReason;
 use std::ffi::{CStr, CString, NulError, OsString};
 use std::fmt;
 use std::os::raw::{c_char, c_int, c_ulong, c_void};
 use std::os::unix::ffi::{OsStrExt as _, OsStringExt as _};
 use std::ptr::NonNull;
+
+use crate::player::mpv_backend::EndReason;
 
 type Result<T> = std::result::Result<T, MpvError>;
 

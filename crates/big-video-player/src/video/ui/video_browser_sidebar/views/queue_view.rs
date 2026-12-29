@@ -1,6 +1,10 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_components::time::duration_hms as format_duration_hms;
+use big_media_data::i18n::i18n;
+use big_media_runtime::media::playlist::{self, EntryKind, PlaylistEntry};
+use big_media_runtime::media::thumbnail;
 use gtk::{gdk, gio, glib};
 
 use super::super::{BrowserState, chrome};
@@ -9,10 +13,6 @@ use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, is_bound, queue_row_name, row_index,
 };
 use crate::video::resume::resume_seconds;
-use big_media_components::time::duration_hms as format_duration_hms;
-use big_media_data::i18n::i18n;
-use big_media_runtime::media::playlist::{self, EntryKind, PlaylistEntry};
-use big_media_runtime::media::thumbnail;
 
 /// The playlist (queue) view: a compact ordered list, each row with its place,
 /// picture, title and a remove button that shows under the pointer or on the

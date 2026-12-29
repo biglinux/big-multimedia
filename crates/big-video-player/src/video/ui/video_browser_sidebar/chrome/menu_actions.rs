@@ -3,16 +3,16 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_app::actions::install_action;
-use big_media_engines::media_files::PLAYLIST_EXTENSIONS;
-use gtk::{gio, glib};
-
-use super::super::{BrowserState, VideoBrowserSidebarOutput};
 use big_media_data::i18n::i18n;
 use big_media_data::settings::keys;
+use big_media_engines::media_files::PLAYLIST_EXTENSIONS;
 use big_media_runtime::media::playlist;
 use big_media_runtime::media::playlist_export::{
     playlist_export_message, playlist_save_request, show_playlist_export_result,
 };
+use gtk::{gio, glib};
+
+use super::super::{BrowserState, VideoBrowserSidebarOutput};
 
 /// Register the stateful + plain actions backing the overflow menu.
 pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::SimpleActionGroup) {

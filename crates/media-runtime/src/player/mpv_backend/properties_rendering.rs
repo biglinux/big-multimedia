@@ -1,10 +1,10 @@
 //! Rendering & GPU: hardware decoding, GPU API, ICC color management,
 //! render context, sharpen, deband, auto-window-resize, screensaver, render profiles.
 
+use big_mpv_render::{MpvPropertyValue, render_profile_properties};
 use log::info;
 
 use super::MpvBackend;
-use big_mpv_render::{MpvPropertyValue, render_profile_properties};
 
 impl MpvBackend {
     /// The ids [`Self::apply_render_profile`] knows, lightest first.

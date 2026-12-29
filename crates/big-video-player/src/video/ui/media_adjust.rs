@@ -4,21 +4,20 @@
 //!
 //! mpv is the source of truth for these live values.
 
-use big_gtk_kit::tooltip;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::percent_text;
 use big_media_convert::Brightness;
+use big_media_data::i18n::i18n;
+use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_media_widgets::input::debounce::connect_debounced_adjustment;
 use big_media_widgets::input::spin_button::{BigSpinRange, accessible_spin_button};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
-
-use big_media_data::i18n::i18n;
-use big_media_runtime::player::mpv_backend::MpvBackend;
 
 pub(crate) mod level_row;
 mod picture;

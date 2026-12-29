@@ -1,9 +1,10 @@
-use glib::variant::ToVariant;
-use gtk::{gio, glib};
-use log::warn;
 use std::cell::{Cell, OnceCell};
 use std::rc::Rc;
 use std::sync::Arc;
+
+use glib::variant::ToVariant;
+use gtk::{gio, glib};
+use log::warn;
 
 use super::properties::{
     get_player_property, get_root_property, handle_player_method, set_player_property,

@@ -2,13 +2,13 @@
 //! a song the library holds again only when its size or time changed.
 //! One batch has at most 64 records; filesystem metadata is read outside the
 //! DB mutex and transaction. Earlier committed batches survive later failures.
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
 use big_media_data::db::models::Track;
 use big_media_data::db::{DbHandle, queries, unavailable};
 use big_media_data::library::{metadata, scanner};
-use std::path::Path;
-
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 /// Why a scan left a file or a folder out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

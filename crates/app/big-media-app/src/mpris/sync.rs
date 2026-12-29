@@ -1,12 +1,12 @@
-use super::{
-    properties::{CHANGING, player_property},
-    signals::{emit_launcher_entry, emit_properties_changed},
-    types::{PlaybackStatus, PlayerState, StateCallback},
-};
-use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
+
+use gtk::{gio, glib};
+
+use super::properties::{CHANGING, player_property};
+use super::signals::{emit_launcher_entry, emit_properties_changed};
+use super::types::{PlaybackStatus, PlayerState, StateCallback};
 
 /// Sends the player's changes as D-Bus signals.
 pub(super) struct Publisher {

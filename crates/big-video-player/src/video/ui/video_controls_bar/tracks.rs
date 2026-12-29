@@ -1,6 +1,7 @@
-use super::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_components::track_labels::{TrackFacts, TrackLabelText, name_tracks};
+
+use super::*;
 
 /// A track row of a menu: the id it selects and its check mark.
 type TrackMark = (i64, gtk::Button, gtk::Image);

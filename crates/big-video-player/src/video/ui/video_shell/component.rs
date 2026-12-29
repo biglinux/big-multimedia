@@ -1,13 +1,3 @@
-use super::actions::{install_keep_above, install_window_actions};
-use super::input::SHELL_INPUT;
-use super::input_gestures::{
-    wire_osd_autohide, wire_osd_focus_out, wire_osd_in_use, wire_video_input,
-};
-use super::render::{Screen, ScreenOptions, wire_close};
-use super::start_screen::StartScreen;
-use super::*;
-use crate::video::ui::appearance::{Appearance, OSD_BUTTON};
-use crate::video::ui::video_controls_bar::named_buttons::ButtonFace;
 use big_gtk_kit::immersion::BIG_MEDIA_CHROME_IDLE_CSS_CLASS;
 use big_gtk_kit::tooltip;
 use big_media_components::surface::{
@@ -18,6 +8,17 @@ use big_media_widgets::layout::action_popover::{
 };
 use big_media_widgets::theme::CssSlot;
 use big_relm4_components::layout::hamburger_menu::BigMenuActionItem;
+
+use super::actions::{install_keep_above, install_window_actions};
+use super::input::SHELL_INPUT;
+use super::input_gestures::{
+    wire_osd_autohide, wire_osd_focus_out, wire_osd_in_use, wire_video_input,
+};
+use super::render::{Screen, ScreenOptions, wire_close};
+use super::start_screen::StartScreen;
+use super::*;
+use crate::video::ui::appearance::{Appearance, OSD_BUTTON};
+use crate::video::ui::video_controls_bar::named_buttons::ButtonFace;
 
 impl Component for VideoShell {
     type Init = ();

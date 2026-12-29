@@ -2,9 +2,9 @@
 //! look is set beside a preview, which subtitles load and sound descriptions;
 //! picture-based (DVD/Blu-ray) subtitles are on the Advanced page.
 
-use adw::prelude::*;
 use std::sync::Arc;
 
+use adw::prelude::*;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 use big_media_runtime::player::mpv_backend::MpvBackend;

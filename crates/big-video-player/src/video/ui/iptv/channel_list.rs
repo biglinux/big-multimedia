@@ -10,14 +10,13 @@ use std::sync::Arc;
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
 use big_media_components::text::search_text;
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_runtime::media::iptv::IptvChannel;
 use big_player_ui::media_list::{ImageFetcher, MediaListView, MediaRow, RowImage};
 use relm4::ComponentSender;
 
 use crate::video::ui::iptv::favorites::IptvFavorites;
-use crate::video::ui::iptv::logos;
-use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserInput};
-use big_media_data::i18n::{i18n, ni18n};
-use big_media_runtime::media::iptv::IptvChannel;
+use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserInput, logos};
 
 /// Logo pixel size in the channel list.
 const LOGO_PX: i32 = 40;

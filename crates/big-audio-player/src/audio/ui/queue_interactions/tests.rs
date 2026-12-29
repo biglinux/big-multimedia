@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use big_media_data::db::models::Track;
+use gtk::gdk;
+
 use super::{
     delete_storage_body, delete_storage_heading, download_episode_label,
     downloadable_episode_items, is_queue_delete_key, press_star, rating_stars,
     remove_from_queue_label,
 };
-use big_media_data::db::models::Track;
-use gtk::gdk;
 
 fn track(path: &str, title: &str) -> Track {
     Track::new_external_path_with_title(path, Some(title.to_string()))

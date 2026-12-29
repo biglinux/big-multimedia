@@ -5,10 +5,6 @@
 //! without depending on the engine runtime. i18n routes through the crate
 //! translator hook ([`crate::text::text`]).
 
-use gtk::glib;
-use gtk::prelude::*;
-
-use crate::text::{short_decimal_text, text as i18n};
 use big_media_widgets::feedback::hover_popover::{
     build_vertical_popover_shell, next_cyclic_preset,
 };
@@ -18,6 +14,10 @@ use big_media_widgets::input::scale_trough::{
 use big_relm4_components::input::scale_popover::{
     BigVerticalScalePopoverSpec, vertical_scale_popover,
 };
+use gtk::glib;
+use gtk::prelude::*;
+
+use crate::text::{short_decimal_text, text as i18n};
 
 pub use big_media_widgets::feedback::hover_popover::{
     setup_exclusive_hover_popover_group, setup_hover_controller_exclusive,

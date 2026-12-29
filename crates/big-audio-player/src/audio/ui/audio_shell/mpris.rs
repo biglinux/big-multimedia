@@ -1,6 +1,8 @@
-use super::*;
-use big_media_app::mpris::LoopStatus;
 use std::sync::Mutex;
+
+use big_media_app::mpris::LoopStatus;
+
+use super::*;
 
 impl AudioShell {
     pub(super) fn handle_mpris_command(

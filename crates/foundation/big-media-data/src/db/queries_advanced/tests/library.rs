@@ -1,7 +1,8 @@
+use rusqlite::Connection;
+
 use super::setup_db;
 use crate::db::queries_advanced::library::validate_column;
 use crate::db::queries_advanced::{get_library_track_count, get_library_tracks};
-use rusqlite::Connection;
 
 /// Insert a track with an explicit INTEGER `year`/`bitrate` so the integer
 /// column affinity tests have non-zero values to group and filter on.

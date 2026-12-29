@@ -1,12 +1,14 @@
 //! MPRIS2 for the video player: mirror mpv state into the snapshot the D-Bus
 //! service polls, and turn bus commands into mpv calls.
 
-use super::*;
+use std::sync::{Mutex, PoisonError};
+
 use big_media_app::mpris::{
     CommandCallback, LoopStatus, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
 use big_media_runtime::cast::tv::{TvCommand, TvPlayback};
-use std::sync::{Mutex, PoisonError};
+
+use super::*;
 
 /// Start the service. Commands cross a `Send` channel because the shell's own
 /// input type carries GTK objects and cannot leave the main thread.

@@ -8,20 +8,19 @@
 //! a dialog in the audio player, [`present_tv_dialog`]), the card over the
 //! video, and the transport controls, which drive the TV while it plays.
 
-use big_gtk_kit::tooltip;
-use big_media_components::playback::set_play_pause;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use gtk::glib;
-
-use big_media_widgets::time::playback_time;
-
-use crate::cast::daemon::{Client, PlaybackStart, Receiver, State, TvTracks};
+use big_gtk_kit::tooltip;
+use big_media_components::playback::set_play_pause;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
+use big_media_widgets::time::playback_time;
+use gtk::glib;
+
+use crate::cast::daemon::{Client, PlaybackStart, Receiver, State, TvTracks};
 
 mod card;
 mod media_controls;

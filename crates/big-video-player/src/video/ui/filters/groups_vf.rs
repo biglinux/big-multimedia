@@ -7,7 +7,10 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use adw::prelude::*;
+use big_media_components::text::decimal_text;
 use big_media_convert::PictureEffect;
+use big_media_data::i18n::i18n;
+use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use super::filter_specs::{
@@ -15,9 +18,6 @@ use super::filter_specs::{
     vf_graph_param,
 };
 use super::vf_row::{VfFilterSpec, build_vf_expander_row};
-use big_media_components::text::decimal_text;
-use big_media_data::i18n::i18n;
-use big_media_runtime::player::mpv_backend::MpvBackend;
 
 /// The `vf` label of the color style.
 const COLOR_STYLE_LABEL: &str = "curves_preset";

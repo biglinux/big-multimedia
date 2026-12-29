@@ -1,8 +1,9 @@
+use std::io;
+use std::path::Path;
+
 use super::*;
 use crate::media::iptv::PlaylistEntries;
 use crate::media::playlist_scan::playlist_io::network_entries;
-use std::io;
-use std::path::Path;
 
 /// `content` written to `name` in a new directory, which the caller keeps.
 fn playlist(name: &str, content: &[u8]) -> (tempfile::TempDir, std::path::PathBuf) {

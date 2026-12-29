@@ -1,10 +1,12 @@
-use super::*;
+use std::path::PathBuf;
+use std::process::Command;
+
 use lofty::config::{ParseOptions, WriteOptions};
 use lofty::file::AudioFile;
 use lofty::flac::FlacFile;
 use lofty::tag::TagExt;
-use std::path::PathBuf;
-use std::process::Command;
+
+use super::*;
 
 fn ffmpeg(args: &[&str], output: &Path) {
     let made = Command::new("ffmpeg")

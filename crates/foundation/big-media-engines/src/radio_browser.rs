@@ -5,8 +5,9 @@
 //! payload themselves and pass it to `parse_stations_json` or
 //! `parse_stations_json_filtered`.
 
-use crate::url::is_http_url;
 use log::warn;
+
+use crate::url::is_http_url;
 
 /// One station row as `(name, url, country, tags, favicon)`.
 ///

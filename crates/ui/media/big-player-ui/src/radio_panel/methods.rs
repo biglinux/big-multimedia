@@ -4,11 +4,6 @@
 //! [`MediaListView`](crate::media_list), with no per-row widget build.
 
 use adw::prelude::*;
-use gtk::{gio, glib};
-use relm4::ComponentSender;
-
-use crate::favicon_cache::fetch_favicon_bytes;
-use crate::media_list::{MediaRow, RowImage};
 use big_media_components::text::search_text;
 use big_media_data::db::models::RadioStation;
 use big_media_data::i18n::{country_name, i18n};
@@ -17,8 +12,12 @@ use big_media_data::radio::api::{
     fetch_top_stations, search_radio_browser_api, settings_servers_raw,
 };
 use big_media_data::settings::Settings;
+use gtk::{gio, glib};
+use relm4::ComponentSender;
 
 use super::{RadioPanel, RadioPanelInput, TAG_EXPLORE, TAG_SAVED};
+use crate::favicon_cache::fetch_favicon_bytes;
+use crate::media_list::{MediaRow, RowImage};
 
 /// Leading-image pixel size for a station row.
 const ICON_PX: i32 = 24;

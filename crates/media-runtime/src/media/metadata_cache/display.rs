@@ -1,5 +1,6 @@
-use crate::media::playlist::VideoMeta;
 use big_media_components::time::duration_hms as format_duration_hms;
+
+use crate::media::playlist::VideoMeta;
 
 #[must_use]
 pub fn meta_summary(meta: &VideoMeta) -> String {

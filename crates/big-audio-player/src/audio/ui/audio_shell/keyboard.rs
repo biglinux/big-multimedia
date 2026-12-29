@@ -8,12 +8,11 @@
 
 use std::rc::Rc;
 
-use super::*;
-
 use big_media_app::keybindings::{attach_to_window, build_accel_map, focus_accepts_text};
 use big_media_components::seek_bar::{SEEK_LONG_SECS, SEEK_SHORT_SECS};
 use big_media_runtime::playback_shortcuts::{MediaKey, ShortcutKeys, media_key};
 
+use super::*;
 use crate::audio::keybindings::SHORTCUTS;
 
 /// Install the shortcut controllers.

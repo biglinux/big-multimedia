@@ -3,20 +3,23 @@
 //! picks for a GL texture (Y-tiled on Sandy Bridge, which that GPU's planes
 //! refuse). Any step that fails leaves the slot to `glTexImage2D` and export.
 
-use super::super::dmabuf_feedback::{self, FeedbackSession, Layout};
-use super::super::egl_dmabuf::{self, DmaBufExport, EglDmaBufFns};
-use super::super::gl_proc_address::{SystemLibrary, library_function};
-use super::DRM_FORMAT_XBGR8888;
-use super::gl_fns::GlFns;
-use super::texture_pool::SLOT_COUNT;
-use gtk::{gdk, glib, prelude::*};
-use log::{debug, info};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::ffi::{CStr, c_int, c_void};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::ffi::OsStrExt;
 use std::ptr::NonNull;
 use std::rc::Rc;
+
+use gtk::prelude::*;
+use gtk::{gdk, glib};
+use log::{debug, info};
+
+use super::super::dmabuf_feedback::{self, FeedbackSession, Layout};
+use super::super::egl_dmabuf::{self, DmaBufExport, EglDmaBufFns};
+use super::super::gl_proc_address::{SystemLibrary, library_function};
+use super::DRM_FORMAT_XBGR8888;
+use super::gl_fns::GlFns;
+use super::texture_pool::SLOT_COUNT;
 
 const GBM_BO_USE_SCANOUT: u32 = 1 << 0;
 const GBM_BO_USE_RENDERING: u32 = 1 << 2;

@@ -1,9 +1,10 @@
 //! The Radio Browser servers asked, in turn: those of the settings, or while
 //! that list is empty those the DNS names, or a fixed list when it fails.
 
+use std::net::ToSocketAddrs;
+
 use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 use log::{debug, info, warn};
-use std::net::ToSocketAddrs;
 
 const DNS_DISCOVERY_DOMAIN: &str = "all.api.radio-browser.info";
 /// A mirror that hangs is left for the next one after this long, so a search

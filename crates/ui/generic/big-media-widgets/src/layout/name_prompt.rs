@@ -7,13 +7,12 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use relm4::gtk;
-
-use crate::input::entry_refusal::show_refusal;
-
-use super::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_relm4_components::layout::dialog_page::{BigDialogPage, focus_when_shown};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
+use relm4::gtk;
+
+use super::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
+use crate::input::entry_refusal::show_refusal;
 
 /// What a [`prompt_name`] dialog shows; every string is already translated.
 #[derive(Debug, Clone, PartialEq, Eq)]

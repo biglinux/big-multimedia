@@ -10,12 +10,12 @@
 //! would present it at about 1 fps. Auto-hide is driven by
 //! `big_gtk_kit::immersion::BigMediaImmersionController`.
 
-use adw::prelude::*;
-use relm4::gtk;
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use adw::prelude::*;
 use big_gtk_kit::timer::OnceTimer;
+use relm4::gtk;
 
 /// Add `layer` over what `overlay` holds, out of its size request. A media
 /// surface is clipped to the overlay (`clip`); floating UI is not.

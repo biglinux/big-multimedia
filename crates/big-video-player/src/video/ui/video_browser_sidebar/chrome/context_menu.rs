@@ -1,9 +1,9 @@
 use std::rc::Rc;
 
+use big_media_data::i18n::i18n;
 use big_media_widgets::feedback::context_popover::BigContextPopover;
 
 use super::super::{BrowserState, Refocus, SidebarMode, VideoBrowserSidebarOutput, fileops};
-use big_media_data::i18n::i18n;
 
 /// Per-row right-click menu (Play / Remove / Open containing folder). Keyed by
 /// `path` (not a row index) so a position shift between bind and click can never

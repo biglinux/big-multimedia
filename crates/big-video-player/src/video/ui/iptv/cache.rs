@@ -15,8 +15,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, Once, PoisonError};
 
-use crate::video::redaction::redact_path;
 use big_media_data::config;
+
+use crate::video::redaction::redact_path;
 
 /// The cache directory, cleared of files named the old way on first use.
 fn cache_dir() -> Option<PathBuf> {

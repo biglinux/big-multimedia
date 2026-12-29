@@ -1,8 +1,10 @@
 //! Streaming discovery; unavailable files are never an instruction to delete rows.
-use crate::error::Result;
-pub use big_media_engines::media_files::AUDIO_EXTENSIONS;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
+
+use crate::error::Result;
+
+pub use big_media_engines::media_files::AUDIO_EXTENSIONS;
 
 /// Cancellation is checked between directory entries; a kernel filesystem call
 /// itself is not forcibly interruptible by this cooperative API.

@@ -9,10 +9,12 @@
 //! `EGL_ANDROID_native_fence_sync`, the GPU work that drew a frame becomes the
 //! dma-buf's write fence, so readers wait for it instead of this thread.
 
-use super::gl_proc_address::{egl_function, gl_function};
-use log::{debug, info, warn};
 use std::ffi::{CStr, c_char, c_void};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+
+use log::{debug, info, warn};
+
+use super::gl_proc_address::{egl_function, gl_function};
 
 type EglDisplayHandle = *mut c_void;
 type EglContextHandle = *mut c_void;

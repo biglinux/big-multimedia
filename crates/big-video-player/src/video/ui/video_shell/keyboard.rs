@@ -8,15 +8,15 @@
 //! drive the live mpv backend directly. Mirrors the audio player's controller
 //! (`big_audio_player::audio::ui::audio_shell` key handler).
 
-use super::*;
-
-use crate::video::keybindings::build_single_key_map;
 use big_media_app::keybindings::focus_accepts_text;
 use big_media_components::key_answer::KeyAnswer;
 use big_media_components::player_chrome::{speed_label_text, volume_readout};
 use big_media_components::seek_bar::{SEEK_LONG_SECS, SEEK_SHORT_SECS};
 use big_media_components::time::playback_time;
 use big_media_runtime::playback_shortcuts::{MediaKey, ShortcutKeys, media_key};
+
+use super::*;
+use crate::video::keybindings::build_single_key_map;
 
 const VOLUME_STEP: f64 = 5.0;
 const SPEED_STEP: f64 = 0.1;

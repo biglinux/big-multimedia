@@ -12,14 +12,11 @@ use adw::prelude::*;
 use big_item_view::{
     Column, ColumnShows, Geometry, IconFrame, IconSource, ItemContent, ItemPresenter, ItemView,
 };
-use gtk::{gdk, gio, glib};
-use relm4::ComponentSender;
-
-use big_media_widgets::feedback::context_popover::BigContextPopover;
-
-use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 use big_media_data::db::models::Track;
 use big_media_data::i18n::i18n;
+use big_media_widgets::feedback::context_popover::BigContextPopover;
+use gtk::{gdk, gio, glib};
+use relm4::ComponentSender;
 
 use super::super::library_panel::{LibraryPanel, LibraryPanelInput, LibraryPanelOutput};
 use super::super::track_count_text;
@@ -30,6 +27,7 @@ use super::model::{
     ChildStores, LeafTracks, LibraryTreeHandle, child_store, child_store_key, selected_positions,
 };
 use super::presentation::{file_leaf_presentation, library_tree_row_presentation};
+use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 
 /// The picture's edge in a row; covers and initials are made at twice that.
 const PICTURE_PX: i32 = 32;

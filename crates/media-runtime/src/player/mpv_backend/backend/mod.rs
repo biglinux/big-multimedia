@@ -6,10 +6,12 @@ mod init_options;
 mod opening;
 mod volume;
 
-pub use client::MpvError;
-use client::MpvEvent;
-pub(in crate::player::mpv_backend) use client::{MpvClient, queue_command};
 use log::{debug, info};
+
+use client::MpvEvent;
+
+pub use client::MpvError;
+pub(in crate::player::mpv_backend) use client::{MpvClient, queue_command};
 #[cfg(feature = "video")]
 pub(in crate::player::mpv_backend) use opening::REFERENCES;
 use std::ffi::c_void;

@@ -1,7 +1,8 @@
 //! System tray icon, shown only when Preferences asks for it.
 
-use super::*;
 use big_media_app::tray::{Tray, TrayCallback, TrayCommand, TrayMenuItem, TraySpec};
+
+use super::*;
 
 const SHOW: &str = "show";
 const PLAY_PAUSE: &str = "play-pause";

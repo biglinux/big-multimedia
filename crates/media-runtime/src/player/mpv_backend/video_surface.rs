@@ -3,19 +3,19 @@
 //! Keeps the main video path on mpv's render API + GraphicsOffload when
 //! available, with GtkGLArea as fallback. Do not use CPU frame copies here.
 
+use std::ffi::c_void;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use adw::prelude::*;
+use big_media_data::error::{Error, Result};
 use glib::translate::ToGlibPtr;
 use gtk::{gdk, glib};
 use log::{error, info};
-use std::ffi::c_void;
 
 use super::MpvBackend;
 use super::fast_render::FastRenderContext;
 use super::offload_renderer::{CurrentContext, VideoBackend};
-use big_media_data::error::{Error, Result};
 
 pub(super) fn wayland_display_ptr(display: &gdk::Display) -> Option<*mut c_void> {
     if !gdk::prelude::DisplayExtManual::backend(display).is_wayland() {

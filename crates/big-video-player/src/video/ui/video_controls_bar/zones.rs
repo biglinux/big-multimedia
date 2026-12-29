@@ -1,11 +1,12 @@
-use super::*;
-use crate::video::ui::appearance::OSD_BUTTON;
 use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover, percent_text,
     setup_exclusive_hover_popover_group, speed_label_text, volume_icon_name, volume_readout,
 };
 use big_media_widgets::layout::action_popover::attach_popover_to_button;
+
+use super::*;
+use crate::video::ui::appearance::OSD_BUTTON;
 
 /// START box widgets: the reparentable control boxes and the hover popovers.
 pub(super) struct StartBoxWidgets {

@@ -10,11 +10,12 @@
 
 mod menu;
 
+use std::cell::{OnceCell, RefCell};
+use std::rc::Rc;
+
 use glib::variant::{ObjectPath, ToVariant};
 use gtk::{gio, glib};
 use log::{debug, info, warn};
-use std::cell::{OnceCell, RefCell};
-use std::rc::Rc;
 
 const ITEM_PATH: &str = "/StatusNotifierItem";
 const MENU_PATH: &str = "/MenuBar";

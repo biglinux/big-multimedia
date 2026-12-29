@@ -1,17 +1,17 @@
 //! Video-player color preferences page.
 
+use std::rc::Rc;
+
 use adw::prelude::*;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 use big_media_widgets::theme;
 
-use crate::preference_rows::add_switch_row;
-use std::rc::Rc;
-
 use super::color_palette_controls::{
     CustomColorKeys, add_custom_color_group, color_source_group, color_source_row,
     save_color_source, transparency_row,
 };
+use crate::preference_rows::add_switch_row;
 
 /// Build the video player's Appearance page with its color groups.
 pub fn create_video_colors_page(

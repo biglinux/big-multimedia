@@ -5,17 +5,19 @@
 //! a worker thread and so the pure `provider_identifier` mapping is unit
 //! testable.
 
-use crate::video::ui::iptv::{cache, xtream};
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
+use std::io;
+use std::time::Duration;
+
 use big_media_runtime::media::iptv::keyring::{SecretService, Vault};
 use big_media_runtime::media::iptv::{
     IptvChannel, IptvKind, IptvProvider, MAX_PLAYLIST_BYTES, PlaylistEntries, decode_playlist,
     parse_channel_list, read_playlist_text,
 };
 use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
-use std::collections::hash_map::Entry;
-use std::collections::{HashMap, HashSet};
-use std::io;
-use std::time::Duration;
+
+use crate::video::ui::iptv::{cache, xtream};
 
 /// A whole provider list comes in one answer, tens of megabytes on a slow
 /// panel: far longer than the default request time.

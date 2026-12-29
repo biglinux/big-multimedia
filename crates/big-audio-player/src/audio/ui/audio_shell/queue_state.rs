@@ -1,7 +1,9 @@
+use std::collections::HashSet;
+
+use big_media_data::db::queries_advanced::QueueSession;
+
 use super::*;
 use crate::audio::queue_undo::append_new;
-use big_media_data::db::queries_advanced::QueueSession;
-use std::collections::HashSet;
 
 impl AudioShell {
     /// Show the saved queue, with the songs queued before it could be read

@@ -2,8 +2,9 @@
 
 use std::collections::HashMap;
 
-use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 use big_media_data::db::models::Track;
+
+use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 
 /// A tree row as the shell resolves it into tracks; by default, all of them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

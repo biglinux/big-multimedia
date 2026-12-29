@@ -1,13 +1,13 @@
 //! What the window shows while no video is open: the ways to open one, and the
 //! last ones to go on with.
 
+use big_media_data::i18n::pi18n;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use big_relm4_components::layout::widget_container::clear_box_children;
 use big_relm4_components::task::spawn_blocking_result;
 
 use super::panel::{CardDetail, offer_removal, recent_card};
 use super::*;
-use big_media_data::i18n::pi18n;
 
 /// The recent videos shown, which "See All" goes past.
 const SHOWN: usize = 4;

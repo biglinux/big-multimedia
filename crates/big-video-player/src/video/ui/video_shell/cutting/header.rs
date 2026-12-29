@@ -4,10 +4,10 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_data::i18n::i18n;
 
 use super::CutAction;
 use super::saving::Saving;
-use big_media_data::i18n::i18n;
 
 pub(super) struct CutHeader {
     header: adw::HeaderBar,

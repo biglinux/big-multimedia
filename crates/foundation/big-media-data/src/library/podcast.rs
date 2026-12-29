@@ -1,14 +1,16 @@
 //! RSS 2.0 podcast feed parser (`<enclosure>` audio items).
 
-use crate::deferred::Document;
-use crate::error::Result;
+use std::path::PathBuf;
+use std::time::Duration;
+
 use big_media_engines::url::ListOrigin;
 use big_os_kit::http_client::{
     HttpError, HttpResponseBytes, RequestHeaders, http_get_bytes_capped, http_get_with_retry,
 };
 use roxmltree::Node;
-use std::path::PathBuf;
-use std::time::Duration;
+
+use crate::deferred::Document;
+use crate::error::Result;
 
 /// Shows with thousands of episodes publish feeds past 20 MB.
 pub const MAX_FEED_BYTES: u64 = 64_000_000;

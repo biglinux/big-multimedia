@@ -1,20 +1,20 @@
 //! Binds equalizer dialog to app settings/mpv callbacks.
 
-use adw::prelude::*;
-use big_media_widgets::layout::secondary_window::{present_open, secondary_window};
-use big_relm4_components::layout::window_handle;
-use gtk::glib;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::player::mpv_backend::MpvBackend;
+use adw::prelude::*;
 use big_media_data::i18n::{gettext_noop, i18n};
 use big_media_data::settings::keys;
+use big_media_widgets::layout::secondary_window::{present_open, secondary_window};
+use big_relm4_components::layout::window_handle;
+use gtk::glib;
 
 use super::response_curve::ResponseCurve;
 use super::{parse_eq_bands, rebuild_filters};
+use crate::player::mpv_backend::MpvBackend;
 
 /// `id` is what `EQ_PRESET` stores; `name` is the label (a msgid) every
 /// surface shows.

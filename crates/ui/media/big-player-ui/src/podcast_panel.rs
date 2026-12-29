@@ -11,18 +11,12 @@
 //! Push-model: subscription CRUD, podcast search (network) and feed-title
 //! fetches are internal; selecting a feed emits `PodcastPanelOutput::LoadFeed`.
 
-use big_gtk_kit::tooltip;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::{gio, glib};
-use relm4::{Component, ComponentParts, ComponentSender};
-
-use crate::favicon_cache::cached_image;
-use crate::media_list::{MediaListView, MediaRow, RowImage};
-use crate::search_notice::SearchNotice;
+use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_data::i18n::i18n;
 use big_media_data::library::podcast::{
@@ -31,6 +25,12 @@ use big_media_data::library::podcast::{
 };
 use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
 use big_os_kit::http_client::RequestHeaders;
+use gtk::{gio, glib};
+use relm4::{Component, ComponentParts, ComponentSender};
+
+use crate::favicon_cache::cached_image;
+use crate::media_list::{MediaListView, MediaRow, RowImage};
+use crate::search_notice::SearchNotice;
 
 /// Artwork pixel size for a podcast row.
 const ICON_PX: i32 = 40;

@@ -11,12 +11,13 @@ pub mod schema;
 /// Explicit, non-destructive review of unavailable media references.
 pub mod unavailable;
 
-use log::info;
-use rusqlite::Connection;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};
+
+use log::info;
+use rusqlite::Connection;
 
 pub type DbHandle = Arc<Mutex<Connection>>;
 

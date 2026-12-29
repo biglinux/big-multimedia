@@ -9,12 +9,12 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use big_media_convert::PictureEffect;
+use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_media_widgets::input::debounce::Resting;
 
 use super::filter_specs::{LevelSlider, active_vf_graph, vf_graph_number};
 use super::groups_vf::filter_of;
 use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec};
-use big_media_runtime::player::mpv_backend::MpvBackend;
 
 /// How long a slider rests before its filter is rebuilt in mpv's chain.
 const APPLY_DEBOUNCE: Duration = Duration::from_millis(300);

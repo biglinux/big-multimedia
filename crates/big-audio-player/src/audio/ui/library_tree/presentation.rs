@@ -1,9 +1,10 @@
 //! Pure row presentation decisions for the audio library tree.
 
-use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 use big_media_components::time::playback_time;
 use big_media_data::db::models::Track;
 use big_media_data::i18n::i18n;
+
+use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct LibraryTreeAvatarPresentation {

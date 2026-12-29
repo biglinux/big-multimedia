@@ -15,12 +15,12 @@ use std::sync::atomic::Ordering;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
+use big_media_data::i18n::i18n;
 use big_relm4_components::text::file_size;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::download::transfer::{ExistingDestination, download_file};
 use crate::download::{DownloadProgress, DownloadStatus, DownloadTask};
-use big_media_data::i18n::i18n;
 
 /// Downloads that run at once; the rest wait their turn.
 const MAX_RUNNING: u32 = 3;

@@ -2,11 +2,12 @@
 //! Free API, no key needed; MusicBrainz allows one request per second.
 //! Data is CC0 licensed.
 
+use std::sync::{Mutex, PoisonError};
+use std::time::{Duration, Instant};
+
 use big_media_engines::url::encode_query_value as url_encode;
 use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped, http_get_with_retry};
 use big_os_kit::text_fold::fold;
-use std::sync::{Mutex, PoisonError};
-use std::time::{Duration, Instant};
 
 const MB_SEARCH: &str = "https://musicbrainz.org/ws/2/release";
 

@@ -16,22 +16,20 @@ mod logos;
 mod providers_dialog;
 mod xtream;
 
-use big_gtk_kit::tooltip;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_relm4_components::feedback::announce::announce_from_window;
-use big_relm4_components::task::spawn_blocking_result;
-use relm4::{Component, ComponentParts, ComponentSender};
-
+use big_gtk_kit::tooltip;
 use big_media_data::i18n::i18n;
 use big_media_engines::url::ListOrigin;
 use big_media_runtime::media::iptv::keyring::{SecretService, Vault};
-
 use big_media_runtime::media::iptv::{
     IptvChannel, IptvProvider, IptvProviderStore, left_out_notice, parse_channel_list,
 };
+use big_relm4_components::feedback::announce::announce_from_window;
+use big_relm4_components::task::spawn_blocking_result;
+use relm4::{Component, ComponentParts, ComponentSender};
 
 use channel_list::ChannelListView;
 use fetcher::{

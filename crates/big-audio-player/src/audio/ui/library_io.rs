@@ -6,24 +6,21 @@
 //! `parent` is the toplevel window, which both the file dialog and the alerts
 //! take.
 
-use big_media_app::files::abbreviate_home;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use big_gtk_kit::tooltip;
-
 use adw::prelude::*;
-use big_relm4_components::feedback::announce::announce_from_window;
-use gtk::glib;
-
-use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
-use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
-use big_relm4_components::layout::dialog_page::BigDialogPage;
-use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
-use relm4::ComponentSender;
-
+use big_gtk_kit::tooltip;
+use big_media_app::files::abbreviate_home;
 use big_media_data::db::models::WatchFolder;
 use big_media_data::i18n::i18n;
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
+use big_relm4_components::feedback::announce::announce_from_window;
+use big_relm4_components::layout::dialog_page::BigDialogPage;
+use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
+use gtk::glib;
+use relm4::ComponentSender;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
 use super::pick_music_folder;

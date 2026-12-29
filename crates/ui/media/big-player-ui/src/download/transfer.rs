@@ -1,10 +1,12 @@
 //! HTTP download worker: streamed read with cancel polling, progress counters
 //! and the file name derived from the URL.
 
-use super::DownloadProgress;
+use std::sync::atomic::Ordering;
+
 use big_media_data::i18n::i18n;
 use big_media_data::staging::CommitOutcome;
-use std::sync::atomic::Ordering;
+
+use super::DownloadProgress;
 
 /// A download fails after this long without receiving a byte; its total length is unbounded.
 const STALL_TIMEOUT_SECS: u64 = 30;

@@ -1,9 +1,10 @@
 //! The shell driven through its messages against a real mpv with no sound
 //! output, local silence and a radio on the loopback.
 
-use super::*;
 use std::io::{Read, Write};
 use std::time::{Duration, Instant};
+
+use super::*;
 
 /// 26 ms of silence: an MPEG-1 Layer III frame, 128 kbit/s at 44.1 kHz, with
 /// empty side information.
