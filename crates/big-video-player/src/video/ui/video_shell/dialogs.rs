@@ -1,5 +1,6 @@
 //! The dialogs and pages the window opens over the video.
 
+use big_converter_ui::contained;
 use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
@@ -44,8 +45,18 @@ pub(in crate::video::ui) fn video_frame(overlay: &gtk::Overlay) -> Option<gtk::g
     let parent = surface.parent()?;
     let bounds = surface.compute_bounds(&parent)?;
     let snapshot = gtk::Snapshot::new();
-    snapshot.translate(&gtk::graphene::Point::new(-bounds.x(), -bounds.y()));
-    parent.snapshot_child(&surface, &snapshot);
+    if let Some(picture) = surface.downcast_ref::<gtk::Picture>() {
+        // GTK draws nothing of a widget waiting for its place, as a picture
+        // does once its video comes with another size.
+        let shown = picture.paintable()?;
+        let whole = gtk::graphene::Rect::new(0.0, 0.0, bounds.width(), bounds.height());
+        let inside = contained(whole, shown.intrinsic_aspect_ratio());
+        snapshot.translate(&gtk::graphene::Point::new(inside.x(), inside.y()));
+        shown.snapshot(&snapshot, inside.width().into(), inside.height().into());
+    } else {
+        snapshot.translate(&gtk::graphene::Point::new(-bounds.x(), -bounds.y()));
+        parent.snapshot_child(&surface, &snapshot);
+    }
     let size = gtk::graphene::Size::new(bounds.width(), bounds.height());
     snapshot.to_paintable(Some(&size))
 }
@@ -506,7 +517,7 @@ pub(super) fn present_controller_dialog(
 
 #[cfg(test)]
 mod tests {
-    use super::{VideoShellInput, accepted_open_url, build_disc_input};
+    use super::*;
 
     #[test]
     fn open_url_accepts_trimmed_remote_media_urls() {
@@ -558,5 +569,30 @@ mod tests {
         assert_eq!(disc(0, ""), None);
         assert_eq!(disc(1, "  "), None);
         assert_eq!(disc(1, "--foo"), None);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn picture_of_new_size_is_copied() {
+        gtk::init().unwrap();
+        let texture = |width: i32, height: i32| {
+            let pixels = glib::Bytes::from_owned(vec![255_u8; (width * height * 4) as usize]);
+            let format = gtk::gdk::MemoryFormat::B8g8r8x8;
+            gtk::gdk::MemoryTexture::new(width, height, format, &pixels, width as usize * 4)
+        };
+        let picture = gtk::Picture::for_paintable(&texture(4, 4));
+        let overlay = gtk::Overlay::new();
+        overlay.add_overlay(&picture);
+        let window = gtk::Window::builder().child(&overlay).build();
+        window.present();
+        while picture.width() == 0 {
+            glib::MainContext::default().iteration(true);
+        }
+        picture.set_paintable(Some(&texture(8, 2)));
+        let snapshot = gtk::Snapshot::new();
+        let frame = video_frame(&overlay).expect("a picture");
+        frame.snapshot(&snapshot, 80.0, 80.0);
+        assert!(snapshot.to_node().is_some(), "nothing was drawn");
+        window.destroy();
     }
 }

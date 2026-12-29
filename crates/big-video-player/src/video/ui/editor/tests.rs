@@ -1089,10 +1089,9 @@ fn videos_are_seen_from_nearer() {
     });
     let shown = || {
         let taken = taken.borrow();
-        taken.joined.as_ref().map(|joined| {
-            let shown = joined.then[0].edits.titles[0].shown;
-            (shown.start, shown.stop)
-        })
+        // The list hears of a change once the changes rest.
+        let title = taken.joined.as_ref()?.then[0].edits.titles.first()?;
+        Some((title.shown.start, title.shown.stop))
     };
     // The second video begins at 2 seconds of the film.
     for (grasp, told, expected) in [
