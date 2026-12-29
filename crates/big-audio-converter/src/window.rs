@@ -394,8 +394,9 @@ impl Component for Window {
                 }
                 Some(FollowUp::TryAgain(entries)) => {
                     // Files taken out since then stay out.
-                    let queued: HashSet<_> = self.queue.iter().collect();
-                    let entries = entries.into_iter().filter(|entry| queued.contains(entry));
+                    let queued: HashSet<_> = self.queue.iter().map(|entry| entry.id()).collect();
+                    let entries = entries.into_iter();
+                    let entries = entries.filter(|entry| queued.contains(&entry.id()));
                     self.convert(entries.collect(), &sender);
                 }
                 None => {}
@@ -427,7 +428,7 @@ impl Component for Window {
                 self.queue.inspected(id, &tracks);
                 // The quality of files with one channel is told by half its
                 // rate, known once every file was read.
-                if self.queue.len() != before || !self.queue.is_pending() {
+                if self.queue.len() != before || !self.queue.is_reading() {
                     self.show_choices();
                 }
                 self.show_queue();
@@ -621,7 +622,7 @@ impl Window {
     }
 
     fn act_on(&mut self, act: EntryAct, id: u64, sender: &ComponentSender<Self>) {
-        let Some(entry) = self.queue.iter().find(|entry| entry.id() == id) else {
+        let Some(entry) = self.queue.find(id) else {
             return;
         };
         match act {
@@ -758,7 +759,7 @@ impl Window {
     }
 
     fn convert(&mut self, entries: Vec<QueueEntry>, sender: &ComponentSender<Self>) {
-        if self.batch.is_some() || self.queue.is_pending() || entries.is_empty() {
+        if self.batch.is_some() || self.queue.is_reading() || entries.is_empty() {
             return;
         }
         // What is marked now is what is converted.
@@ -1079,7 +1080,7 @@ impl Window {
         enable_action(
             &self.root,
             "convert",
-            count > 0 && !is_converting && !self.queue.is_pending(),
+            count > 0 && !is_converting && !self.queue.is_reading(),
         );
         // The band over the queue cancels it.
         button.set_visible(count > 0 && !is_converting);
@@ -1132,7 +1133,7 @@ impl Window {
     fn activate_first(&mut self, sender: &ComponentSender<Self>) {
         if self.active.is_none() {
             // Files are read side by side: the first one may be late.
-            let is_pending = self.queue.is_pending();
+            let is_pending = self.queue.is_reading();
             let first = self
                 .queue
                 .iter()
@@ -1206,7 +1207,7 @@ impl Window {
         };
         let before: Vec<_> = self.queue.iter().collect();
         remove(&mut self.queue);
-        if self.queue.contains(&active) {
+        if self.queue.position(&active).is_some() {
             return;
         }
         let place = before.iter().position(|entry| *entry == active);
@@ -1214,7 +1215,7 @@ impl Window {
         let nearest = after
             .iter()
             .chain(ahead.iter().rev())
-            .find(|entry| entry.state().sound.is_some() && self.queue.contains(entry));
+            .find(|entry| entry.state().sound.is_some() && self.queue.position(entry).is_some());
         self.activate(nearest.cloned(), sender);
     }
 
@@ -1601,7 +1602,7 @@ mod tests {
             has_remote: false,
         });
         wait(window, "inspection", |window| {
-            !window.queue.is_empty() && !window.queue.is_pending()
+            !window.queue.is_empty() && !window.queue.is_reading()
         });
     }
 
@@ -1668,7 +1669,7 @@ mod tests {
         open(&window, &[&cut], Some((vec![part], true)));
         open(&window, &[&whole], None);
         wait(&window, "both", |window| {
-            window.queue.len() == 2 && !window.queue.is_pending()
+            window.queue.len() == 2 && !window.queue.is_reading()
         });
         let removes = |removes: bool| {
             window.emit(Input::SkipsTrash(removes));
@@ -1719,7 +1720,7 @@ mod tests {
         for (song, count) in songs.iter().zip(1..) {
             open(&window, &[song], None);
             wait(&window, "reading", |window| {
-                window.queue.len() == count && !window.queue.is_pending()
+                window.queue.len() == count && !window.queue.is_reading()
             });
         }
         let model = window.model();

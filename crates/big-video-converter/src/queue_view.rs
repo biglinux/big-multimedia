@@ -6,8 +6,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use adw::subclass::prelude::*;
-use big_converter_ui::{Ordering, Shot, order_by_dragging, order_with_keys};
+use big_converter_ui::{Ordering, QueueRow, RowContent, Shot};
 use big_gtk_kit::tooltip::{icon_button, name_control};
 use big_media_app::files::file_name;
 use big_media_convert::{ConvertedVideo, Crop, Turn};
@@ -74,84 +73,15 @@ pub fn queue_list(
     shared: &Rc<Shared>,
     host: &impl IsA<gtk::Widget>,
 ) -> gtk::ListView {
-    let factory = gtk::SignalListItemFactory::new();
     let menu = BigContextMenu::new(host);
-    factory.connect_setup({
+    let name = i18n("Videos to convert");
+    big_converter_ui::queue_list(queue, &shared.ordering, &name, {
         let shared = Rc::clone(shared);
-        move |_, item| {
-            if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
-                item.set_child(Some(&QueueRow::new(&shared, &menu, item)));
-                item.set_activatable(false);
-            }
+        move |row, item| {
+            item.set_activatable(false);
+            EntryRow::fill(row, item, &shared, &menu)
         }
-    });
-    let row_of = |item: &glib::Object| {
-        let item = item.downcast_ref::<gtk::ListItem>()?.clone();
-        Some((item.child().and_downcast::<QueueRow>()?, item))
-    };
-    factory.connect_bind(move |_, item| {
-        if let Some((row, item)) = row_of(item)
-            && let Some(entry) = item.item().and_downcast::<QueueEntry>()
-        {
-            row.bind(entry);
-        }
-    });
-    factory.connect_unbind(move |_, item| {
-        if let Some((row, _)) = row_of(item) {
-            row.unbind();
-        }
-    });
-    let list = gtk::ListView::builder()
-        .model(&gtk::NoSelection::new(Some(queue.model().clone())))
-        .factory(&factory)
-        .css_classes(["conversion-queue"])
-        .build();
-    list.update_property(&[gtk::accessible::Property::Label(&i18n("Videos to convert"))]);
-    order_with_keys(&list, &shared.ordering, entry_of);
-    list
-}
-
-/// The entry `row` shows.
-fn entry_of(row: &gtk::Widget) -> Option<QueueEntry> {
-    row.downcast_ref::<QueueRow>()?.entry()
-}
-
-mod imp {
-    use std::cell::{OnceCell, RefCell};
-    use std::rc::Rc;
-
-    use adw::subclass::prelude::*;
-    use gtk::glib;
-
-    use super::Shared;
-    use crate::queue::QueueEntry;
-
-    #[derive(Default)]
-    pub struct QueueRow {
-        pub(super) parts: OnceCell<super::Parts>,
-        pub(super) shared: OnceCell<Rc<Shared>>,
-        /// What a screen reader stops at.
-        pub(super) item: glib::WeakRef<gtk::ListItem>,
-        pub(super) bound: RefCell<Option<(QueueEntry, glib::SignalHandlerId)>>,
-    }
-
-    #[glib::object_subclass]
-    impl ObjectSubclass for QueueRow {
-        const NAME: &'static str = "BigVideoConverterQueueRow";
-        type Type = super::QueueRow;
-        type ParentType = gtk::Box;
-    }
-
-    impl ObjectImpl for QueueRow {}
-    impl WidgetImpl for QueueRow {}
-    impl BoxImpl for QueueRow {}
-}
-
-glib::wrapper! {
-    /// One video.
-    pub struct QueueRow(ObjectSubclass<imp::QueueRow>)
-        @extends gtk::Box, gtk::Widget,
-        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget, gtk::Orientable;
+    })
 }
 
 /// A line that starts with an icon.
@@ -247,7 +177,11 @@ impl Pictured {
     }
 }
 
-struct Parts {
+/// One video.
+struct EntryRow {
+    shared: Rc<Shared>,
+    /// What a screen reader stops at.
+    item: glib::WeakRef<gtk::ListItem>,
     picture: Shot,
     /// What the picture is of.
     pictured: RefCell<Option<Pictured>>,
@@ -274,12 +208,15 @@ struct Parts {
     acting: Vec<gtk::Button>,
 }
 
-impl QueueRow {
-    fn new(shared: &Rc<Shared>, menu: &BigContextMenu, item: &gtk::ListItem) -> Self {
-        let row: Self = glib::Object::builder()
-            .property("spacing", 12)
-            .property("css-classes", ["queue-row", "video-row"].as_slice())
-            .build();
+impl EntryRow {
+    fn fill(
+        row: &QueueRow,
+        item: &gtk::ListItem,
+        shared: &Rc<Shared>,
+        menu: &BigContextMenu,
+    ) -> Self {
+        row.set_spacing(12);
+        row.add_css_class("video-row");
         let (thumbnail, picture) = thumbnail_button();
         let title = gtk::Label::builder()
             .xalign(0.0)
@@ -335,7 +272,7 @@ impl QueueRow {
         copy.connect_clicked({
             let row = row.downgrade();
             move |copy| {
-                let entry = row.upgrade().and_then(|row| row.entry());
+                let entry = row.upgrade().and_then(|row: QueueRow| row.entry());
                 if let Some(made) = entry
                     .as_ref()
                     .map(QueueEntry::state)
@@ -385,7 +322,15 @@ impl QueueRow {
             details.clone(),
             remove.clone(),
         ];
-        let _ = row.imp().parts.set(Parts {
+        attach_context_menu(row, menu, |row, _, _| {
+            let entry: QueueEntry = row.downcast_ref::<QueueRow>()?.entry()?;
+            let labels = BigMenuModelPopoverLabels::new(entry.state().title());
+            let menu = entry_menu(entry.id(), entry.state().joined.is_some());
+            Some(BigContextMenuContent::new(menu, labels))
+        });
+        Self {
+            shared: Rc::clone(shared),
+            item: item.downgrade(),
             picture,
             pictured: RefCell::default(),
             title,
@@ -403,141 +348,31 @@ impl QueueRow {
             remove,
             is_stopping: Cell::new(false),
             acting,
-        });
-        let _ = row.imp().shared.set(Rc::clone(shared));
-        row.imp().item.set(Some(item));
-        order_by_dragging(&row, &shared.ordering, entry_of);
-        attach_context_menu(&row, menu, |row, _, _| {
-            let entry = entry_of(row.upcast_ref())?;
-            let labels = BigMenuModelPopoverLabels::new(entry.state().title());
-            let menu = entry_menu(entry.id(), entry.state().joined.is_some());
-            Some(BigContextMenuContent::new(menu, labels))
-        });
-        row
-    }
-
-    /// The entry it shows.
-    #[must_use]
-    pub fn entry(&self) -> Option<QueueEntry> {
-        let bound = self.imp().bound.borrow();
-        bound.as_ref().map(|(entry, _)| entry.clone())
-    }
-
-    fn bind(&self, entry: QueueEntry) {
-        let Some(parts) = self.imp().parts.get() else {
-            return;
-        };
-        for button in &parts.acting {
-            button.set_action_target_value(Some(&entry.id().to_variant()));
         }
-        let row = self.downgrade();
-        let changed = entry.connect_changed(move |entry| {
-            if let Some(row) = row.upgrade() {
-                row.show_state(&entry.state());
-            }
-        });
-        self.show_state(&entry.state());
-        self.imp().bound.replace(Some((entry, changed)));
     }
 
     /// Show how the video of `state` looks, cut, turned and mirrored.
-    fn show_picture(&self, parts: &Parts, state: &EntryState) {
+    fn show_picture(self: &Rc<Self>, state: &EntryState) {
         let pictured = Pictured::of(state);
-        if parts.pictured.borrow().as_ref() == Some(&pictured) {
+        if self.pictured.borrow().as_ref() == Some(&pictured) {
             return;
         }
-        parts.pictured.replace(Some(pictured.clone()));
-        let row = self.downgrade();
+        self.pictured.replace(Some(pictured.clone()));
+        let row = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let picture = pictured.picture().await;
             // The row may show another video since.
             if let Some(row) = row.upgrade()
-                && let Some(parts) = row.imp().parts.get()
-                && parts.pictured.borrow().as_ref() == Some(&pictured)
+                && row.pictured.borrow().as_ref() == Some(&pictured)
             {
                 let is_covering = pictured.is_covering;
-                parts.picture.set_picture(picture.as_ref(), is_covering);
+                row.picture.set_picture(picture.as_ref(), is_covering);
             }
         });
     }
 
-    fn unbind(&self) {
-        if let Some((entry, changed)) = self.imp().bound.take() {
-            entry.disconnect(changed);
-        }
-        if let Some(parts) = self.imp().parts.get() {
-            parts.picture.set_picture(None, false);
-            parts.pictured.take();
-            parts.files.remove_all();
-        }
-    }
-
-    fn show_state(&self, state: &EntryState) {
-        let (Some(parts), Some(shared)) = (self.imp().parts.get(), self.imp().shared.get()) else {
-            return;
-        };
-        self.show_picture(parts, state);
-        let made = state.made();
-        let videos: Vec<_> = made.map_or_default(|made| made.videos().collect());
-        let title = match videos.as_slice() {
-            [(video, _)] => file_name(video),
-            _ => state.title(),
-        };
-        parts.title.set_label(&title);
-        parts.title.set_tooltip_text(Some(&title));
-        if let Some(item) = self.imp().item.upgrade() {
-            item.set_accessible_label(&title);
-        }
-        let about = if videos.len() == 1 {
-            String::new()
-        } else {
-            about(state)
-        };
-        parts.about.set_label(&about);
-        parts.about.set_visible(!about.is_empty());
-
-        let (text, mark) = told(state);
-        parts.told.show(&text, mark);
-        parts.warnings.show(&warnings(state), Some(Mark::Warning));
-        let is_working = state.work.is_some();
-        let answer = answer(state).filter(|_| !is_working);
-        parts.answer.set_visible(answer.is_some());
-        if let Some((label, action)) = answer {
-            parts.answer.set_label(&label);
-            parts.answer.set_action_name(Some(&format!("win.{action}")));
-        }
-
-        let fraction = match &state.work {
-            Some(Work::Running(pace)) => Some(pace.fraction()),
-            Some(Work::Waiting) | None => None,
-        };
-        parts.progress.set_visible(fraction.is_some());
-        parts.progress.set_fraction(fraction.unwrap_or(0.0));
-        let is_open = matches!(state.fate(), Some(fate) if fate != Fate::HasNone);
-        for button in [&parts.edit, &parts.options] {
-            button.set_visible(is_open && !is_working);
-        }
-        parts.watch.set_visible(videos.len() == 1);
-        parts.copy.set_visible(made.is_some());
-        parts.copy.set_icon_name("edit-copy-symbolic");
-        let has_details = state.outcome.is_some() || fraction.is_some();
-        parts.details.set_visible(has_details);
-        parts.show_files(&videos, shared);
-        let stops = matches!(state.work, Some(Work::Running(_)));
-        if parts.is_stopping.replace(stops) != stops {
-            let name = if stops {
-                i18n("Cancel This Video")
-            } else {
-                i18n("Remove from the List")
-            };
-            name_control(&parts.remove, &name);
-        }
-    }
-}
-
-impl Parts {
     /// List `videos` when they are several.
-    fn show_files(&self, videos: &[(&Path, u64)], shared: &Rc<Shared>) {
+    fn show_files(&self, videos: &[(&Path, u64)]) {
         let is_listed = videos.len() > 1;
         self.files.set_visible(is_listed);
         // They change only with a new conversion.
@@ -565,7 +400,7 @@ impl Parts {
                 &["flat", "circular", "image-button"],
             );
             watch.connect_clicked({
-                let (shared, path) = (Rc::clone(shared), path.to_path_buf());
+                let (shared, path) = (Rc::clone(&self.shared), path.to_path_buf());
                 move |_| (shared.play)(path.clone())
             });
             let line = gtk::Box::builder().spacing(12).build();
@@ -579,6 +414,79 @@ impl Parts {
                 .build();
             self.files.append(&row);
         }
+    }
+}
+
+impl RowContent for EntryRow {
+    type State = EntryState;
+
+    fn acting(&self) -> &[gtk::Button] {
+        &self.acting
+    }
+
+    fn show(self: &Rc<Self>, state: &EntryState) {
+        self.show_picture(state);
+        let made = state.made();
+        let videos: Vec<_> = made.map_or_default(|made| made.videos().collect());
+        let title = match videos.as_slice() {
+            [(video, _)] => file_name(video),
+            _ => state.title(),
+        };
+        self.title.set_label(&title);
+        self.title.set_tooltip_text(Some(&title));
+        if let Some(item) = self.item.upgrade() {
+            item.set_accessible_label(&title);
+        }
+        let about = if videos.len() == 1 {
+            String::new()
+        } else {
+            about(state)
+        };
+        self.about.set_label(&about);
+        self.about.set_visible(!about.is_empty());
+
+        let (text, mark) = told(state);
+        self.told.show(&text, mark);
+        self.warnings.show(&warnings(state), Some(Mark::Warning));
+        let is_working = state.work.is_some();
+        let answer = answer(state).filter(|_| !is_working);
+        self.answer.set_visible(answer.is_some());
+        if let Some((label, action)) = answer {
+            self.answer.set_label(&label);
+            self.answer.set_action_name(Some(&format!("win.{action}")));
+        }
+
+        let fraction = match &state.work {
+            Some(Work::Running(pace)) => Some(pace.fraction()),
+            Some(Work::Waiting) | None => None,
+        };
+        self.progress.set_visible(fraction.is_some());
+        self.progress.set_fraction(fraction.unwrap_or(0.0));
+        let is_open = matches!(state.fate(), Some(fate) if fate != Fate::HasNone);
+        for button in [&self.edit, &self.options] {
+            button.set_visible(is_open && !is_working);
+        }
+        self.watch.set_visible(videos.len() == 1);
+        self.copy.set_visible(made.is_some());
+        self.copy.set_icon_name("edit-copy-symbolic");
+        let has_details = state.outcome.is_some() || fraction.is_some();
+        self.details.set_visible(has_details);
+        self.show_files(&videos);
+        let stops = matches!(state.work, Some(Work::Running(_)));
+        if self.is_stopping.replace(stops) != stops {
+            let name = if stops {
+                i18n("Cancel This Video")
+            } else {
+                i18n("Remove from the List")
+            };
+            name_control(&self.remove, &name);
+        }
+    }
+
+    fn clear(&self) {
+        self.picture.set_picture(None, false);
+        self.pictured.take();
+        self.files.remove_all();
     }
 }
 

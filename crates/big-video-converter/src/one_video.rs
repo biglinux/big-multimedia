@@ -133,16 +133,16 @@ pub fn show(
         }
     });
     if let Some(source) = entry.state().source().cloned() {
-        let (parts, entry) = (Rc::downgrade(&parts), entry.downgrade());
+        let (parts, entry) = (Rc::downgrade(&parts), entry.clone());
         spawn_blocking_result(
             move || still_of(&source, LONGEST_STILL, &[], &Cancel::default()),
-            move |texture| match (texture, parts.upgrade(), entry.upgrade()) {
-                (Ok(texture), Some(parts), Some(entry)) => {
+            move |texture| match (texture, parts.upgrade()) {
+                (Ok(texture), Some(parts)) => {
                     parts.texture.replace(Some(texture));
                     parts.show_still(&entry.state());
                 }
-                (Err(problem), ..) => log::debug!("no picture of the video: {problem}"),
-                _ => {}
+                (Err(problem), _) => log::debug!("no picture of the video: {problem}"),
+                (Ok(_), None) => {}
             },
         );
     }

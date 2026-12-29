@@ -7,6 +7,9 @@ use std::rc::Rc;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 
+use crate::queue::QueueEntry;
+use crate::queue_list::QueueRow;
+
 /// What may be done with the entries of a queue.
 pub struct Ordering<Entry> {
     /// The queue may change now: not while it is converted.
@@ -15,6 +18,11 @@ pub struct Ordering<Entry> {
     pub moved: Box<dyn Fn(Entry, Entry)>,
     /// Take the entry out.
     pub removed: Box<dyn Fn(Entry)>,
+}
+
+/// The entry `row` shows.
+pub(crate) fn entry_of<State: 'static>(row: &gtk::Widget) -> Option<QueueEntry<State>> {
+    row.downcast_ref::<QueueRow>()?.entry()
 }
 
 #[derive(Clone, Copy)]
@@ -26,10 +34,9 @@ enum RowKey {
 
 /// Let Delete take the focused row of `list` out, and Alt with the arrows move
 /// it.
-pub fn order_with_keys<Entry: IsA<glib::Object>>(
+pub(crate) fn order_with_keys<State: 'static>(
     list: &gtk::ListView,
-    ordering: &Rc<Ordering<Entry>>,
-    entry_of: fn(&gtk::Widget) -> Option<Entry>,
+    ordering: &Rc<Ordering<QueueEntry<State>>>,
 ) {
     let keys = gtk::EventControllerKey::new();
     // The list takes the arrow keys for itself.
@@ -57,16 +64,16 @@ pub fn order_with_keys<Entry: IsA<glib::Object>>(
 
 /// Do what `key` asks of `entry`, the focused one, and keep the focus in the
 /// list.
-fn act_on_focused<Entry: IsA<glib::Object>>(
+fn act_on_focused<State: 'static>(
     list: &gtk::ListView,
-    entry: Entry,
+    entry: QueueEntry<State>,
     key: RowKey,
-    ordering: &Ordering<Entry>,
+    ordering: &Ordering<QueueEntry<State>>,
 ) {
     let Some(model) = list.model() else {
         return;
     };
-    let at = |position: u32| model.item(position).and_downcast::<Entry>();
+    let at = |position: u32| QueueEntry::<State>::of(&model.item(position)?);
     let Some(position) = (0..model.n_items()).find(|&place| at(place).as_ref() == Some(&entry))
     else {
         return;
@@ -99,7 +106,7 @@ fn act_on_focused<Entry: IsA<glib::Object>>(
 }
 
 /// Let `row` be dragged onto another of its queue, to take its place.
-pub fn order_by_dragging<Entry: IsA<glib::Object>>(
+pub fn order_by_dragging<Entry: Clone + PartialEq + 'static>(
     row: &impl IsA<gtk::Widget>,
     ordering: &Rc<Ordering<Entry>>,
     entry_of: fn(&gtk::Widget) -> Option<Entry>,
@@ -111,7 +118,9 @@ pub fn order_by_dragging<Entry: IsA<glib::Object>>(
         let ordering = Rc::clone(ordering);
         move |source, _, _| {
             let entry = entry_of(&source.widget()?).filter(|_| ordering.is_open.get())?;
-            Some(gdk::ContentProvider::for_value(&entry.to_value()))
+            Some(gdk::ContentProvider::for_value(
+                &glib::BoxedAnyObject::new(entry).to_value(),
+            ))
         }
     });
     source.connect_drag_begin(|source, _| {
@@ -127,11 +136,13 @@ pub fn order_by_dragging<Entry: IsA<glib::Object>>(
         }
     });
     row.add_controller(source);
-    let target = gtk::DropTarget::new(Entry::static_type(), gdk::DragAction::MOVE);
+    let target = gtk::DropTarget::new(glib::BoxedAnyObject::static_type(), gdk::DragAction::MOVE);
     let ordering = Rc::clone(ordering);
     target.connect_drop(move |target, value, _, _| {
+        let carried = value.get::<glib::BoxedAnyObject>().ok();
+        let entry = carried.and_then(|carried| Some(carried.try_borrow::<Entry>().ok()?.clone()));
         let other = target.widget().as_ref().and_then(entry_of);
-        let (Ok(entry), Some(other)) = (value.get::<Entry>(), other) else {
+        let (Some(entry), Some(other)) = (entry, other) else {
             return false;
         };
         let is_moved = entry != other && ordering.is_open.get();

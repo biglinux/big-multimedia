@@ -4,8 +4,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use adw::subclass::prelude::*;
-use big_converter_ui::{Ordering, order_by_dragging, order_with_keys};
+use big_converter_ui::{Ordering, QueueRow, RowContent};
 use big_gtk_kit::tooltip::{icon_button, name_control};
 use big_media_components::player_chrome::percent_text;
 use big_media_convert::Error;
@@ -47,94 +46,28 @@ pub struct Shared {
 /// A list of the entries of `queue`.
 #[must_use]
 pub fn queue_list(queue: &Queue, shared: &Rc<Shared>) -> gtk::ListView {
-    let factory = gtk::SignalListItemFactory::new();
-    factory.connect_setup({
+    let name = i18n("Files to convert");
+    let list = big_converter_ui::queue_list(queue, &shared.ordering, &name, {
         let shared = Rc::clone(shared);
-        move |_, item| {
-            if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
-                item.set_child(Some(&QueueRow::new(&shared, item)));
-            }
-        }
+        move |row, item| EntryRow::fill(row, item, &shared)
     });
-    let row_of = |item: &glib::Object| {
-        let item = item.downcast_ref::<gtk::ListItem>()?.clone();
-        Some((item.child().and_downcast::<QueueRow>()?, item))
-    };
-    factory.connect_bind(move |_, item| {
-        if let Some((row, item)) = row_of(item)
-            && let Some(entry) = item.item().and_downcast::<QueueEntry>()
-        {
-            item.set_accessible_label(entry.state().title());
-            row.bind(entry);
-        }
-    });
-    factory.connect_unbind(move |_, item| {
-        if let Some((row, _)) = row_of(item) {
-            row.unbind();
-        }
-    });
-    let list = gtk::ListView::builder()
-        .model(&gtk::NoSelection::new(Some(queue.model().clone())))
-        .factory(&factory)
-        .css_classes(["conversion-queue"])
-        .single_click_activate(true)
-        .build();
+    list.set_single_click_activate(true);
     list.connect_activate(|list, position| {
-        let entry = list.model().and_then(|model| model.item(position));
-        if let Some(entry) = entry.and_downcast::<QueueEntry>() {
+        let item = list.model().and_then(|model| model.item(position));
+        if let Some(entry) = item.as_ref().and_then(QueueEntry::of) {
             let name = format!("win.{}", actions::SHOW);
             let _ = list.activate_action(&name, Some(&entry.id().to_variant()));
         }
     });
-    list.update_property(&[gtk::accessible::Property::Label(&i18n("Files to convert"))]);
-    order_with_keys(&list, &shared.ordering, entry_of);
     list
 }
 
-/// The entry `row` shows.
-fn entry_of(row: &gtk::Widget) -> Option<QueueEntry> {
-    row.downcast_ref::<QueueRow>()?.entry()
-}
-
-mod imp {
-    use std::cell::{OnceCell, RefCell};
-    use std::rc::Rc;
-
-    use adw::subclass::prelude::*;
-    use gtk::glib;
-
-    use super::Shared;
-    use crate::queue::QueueEntry;
-
-    #[derive(Default)]
-    pub struct QueueRow {
-        pub(super) parts: OnceCell<super::Parts>,
-        pub(super) shared: OnceCell<Rc<Shared>>,
-        /// What a screen reader stops at.
-        pub(super) item: glib::WeakRef<gtk::ListItem>,
-        pub(super) bound: RefCell<Option<(QueueEntry, glib::SignalHandlerId)>>,
-    }
-
-    #[glib::object_subclass]
-    impl ObjectSubclass for QueueRow {
-        const NAME: &'static str = "BigAudioConverterQueueRow";
-        type Type = super::QueueRow;
-        type ParentType = gtk::Box;
-    }
-
-    impl ObjectImpl for QueueRow {}
-    impl WidgetImpl for QueueRow {}
-    impl BoxImpl for QueueRow {}
-}
-
-glib::wrapper! {
-    /// One entry: its name, what it holds, and what may be done with it.
-    pub struct QueueRow(ObjectSubclass<imp::QueueRow>)
-        @extends gtk::Box, gtk::Widget,
-        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget, gtk::Orientable;
-}
-
-struct Parts {
+/// One entry: its name, what it holds, and what may be done with it.
+struct EntryRow {
+    shared: Rc<Shared>,
+    row: glib::WeakRef<QueueRow>,
+    /// What a screen reader stops at.
+    item: glib::WeakRef<gtk::ListItem>,
     title: gtk::Label,
     subtitle: gtk::Label,
     progress: gtk::ProgressBar,
@@ -147,12 +80,9 @@ struct Parts {
     acting: Vec<gtk::Button>,
 }
 
-impl QueueRow {
-    fn new(shared: &Rc<Shared>, item: &gtk::ListItem) -> Self {
-        let row: Self = glib::Object::builder()
-            .property("spacing", 6)
-            .property("css-classes", ["queue-row"].as_slice())
-            .build();
+impl EntryRow {
+    fn fill(row: &QueueRow, item: &gtk::ListItem, shared: &Rc<Shared>) -> Self {
+        row.set_spacing(6);
         let label = |classes: &[&str]| {
             gtk::Label::builder()
                 .xalign(0.0)
@@ -253,7 +183,10 @@ impl QueueRow {
             delete.clone(),
             output.clone(),
         ];
-        let _ = row.imp().parts.set(Parts {
+        Self {
+            shared: Rc::clone(shared),
+            row: row.downgrade(),
+            item: item.downgrade(),
             title,
             subtitle,
             progress,
@@ -262,50 +195,22 @@ impl QueueRow {
             delete,
             play,
             acting,
-        });
-        let _ = row.imp().shared.set(Rc::clone(shared));
-        row.imp().item.set(Some(item));
-        order_by_dragging(&row, &shared.ordering, entry_of);
-        row
-    }
-
-    /// The entry it shows.
-    #[must_use]
-    pub fn entry(&self) -> Option<QueueEntry> {
-        let bound = self.imp().bound.borrow();
-        bound.as_ref().map(|(entry, _)| entry.clone())
-    }
-
-    fn bind(&self, entry: QueueEntry) {
-        let Some(parts) = self.imp().parts.get() else {
-            return;
-        };
-        for button in &parts.acting {
-            button.set_action_target_value(Some(&entry.id().to_variant()));
-        }
-        let row = self.downgrade();
-        let changed = entry.connect_changed(move |entry| {
-            if let Some(row) = row.upgrade() {
-                row.show_state(&entry.state());
-            }
-        });
-        self.show_state(&entry.state());
-        self.imp().bound.replace(Some((entry, changed)));
-    }
-
-    fn unbind(&self) {
-        if let Some((entry, changed)) = self.imp().bound.take() {
-            entry.disconnect(changed);
         }
     }
+}
 
-    fn show_state(&self, state: &EntryState) {
-        let (Some(parts), Some(shared)) = (self.imp().parts.get(), self.imp().shared.get()) else {
-            return;
-        };
-        parts.title.set_label(state.title());
-        parts.subtitle.set_label(&state.subtitle());
-        if let Some(item) = self.imp().item.upgrade() {
+impl RowContent for EntryRow {
+    type State = EntryState;
+
+    fn acting(&self) -> &[gtk::Button] {
+        &self.acting
+    }
+
+    fn show(self: &Rc<Self>, state: &EntryState) {
+        self.title.set_label(state.title());
+        self.subtitle.set_label(&state.subtitle());
+        if let Some(item) = self.item.upgrade() {
+            item.set_accessible_label(state.title());
             let shown = if state.is_active {
                 i18n("Shown in the waveform")
             } else {
@@ -313,26 +218,27 @@ impl QueueRow {
             };
             item.set_accessible_description(&shown);
         }
-        set_class(self, "active-entry", state.is_active);
-        parts.play.set_sensitive(state.sound.is_some());
+        if let Some(row) = self.row.upgrade() {
+            set_class(&row, "active-entry", state.is_active);
+        }
+        self.play.set_sensitive(state.sound.is_some());
         let (icon, name) = if state.is_playing {
             ("media-playback-pause-symbolic", i18n("Pause"))
         } else {
             ("media-playback-start-symbolic", i18n("Play this file"))
         };
-        if parts.play.icon_name().as_deref() != Some(icon) {
-            parts.play.set_icon_name(icon);
-            name_control(&parts.play, &name);
+        if self.play.icon_name().as_deref() != Some(icon) {
+            self.play.set_icon_name(icon);
+            name_control(&self.play, &name);
         }
-        parts.progress.set_visible(state.progress.is_some());
+        self.progress.set_visible(state.progress.is_some());
         if let Some(progress) = state.progress {
-            parts.progress.set_fraction(progress);
+            self.progress.set_fraction(progress);
             let percent = (progress * 100.0).floor();
-            parts.progress.set_text(Some(&percent_text(percent)));
+            self.progress.set_text(Some(&percent_text(percent)));
         }
         let outcome = state.outcome.as_ref();
-        parts
-            .told
+        self.told
             .set_visible(outcome.is_some() || state.progress.is_some());
         let (icon, class) = match outcome {
             None => ("dialog-information-symbolic", "dimmed"),
@@ -340,25 +246,24 @@ impl QueueRow {
             Some(Err(Error::Failed { .. })) => ("dialog-error-symbolic", "error"),
             Some(_) => ("dialog-warning-symbolic", "warning"),
         };
-        if parts.told.icon_name().as_deref() != Some(icon) || outcome.is_some() {
-            parts.told.set_icon_name(icon);
-            parts
-                .told
+        if self.told.icon_name().as_deref() != Some(icon) || outcome.is_some() {
+            self.told.set_icon_name(icon);
+            self.told
                 .set_css_classes(&["flat", "circular", "image-button", class]);
             // How far it got is in the bar beside it.
             let name = match outcome {
                 Some(_) => i18n("Details: {status}").replace("{status}", &status(state)),
                 None => i18n("Details"),
             };
-            name_control(&parts.told, &name);
+            name_control(&self.told, &name);
         }
         let has_output = matches!(outcome, Some(Ok(made)) if !made.outputs.is_empty());
-        parts.output.set_visible(has_output);
-        let deleting = if shared.skips_trash.get() {
+        self.output.set_visible(has_output);
+        let deleting = if self.shared.skips_trash.get() {
             i18n("Delete Permanently")
         } else {
             i18n("Move to Trash")
         };
-        name_control(&parts.delete, &deleting);
+        name_control(&self.delete, &deleting);
     }
 }

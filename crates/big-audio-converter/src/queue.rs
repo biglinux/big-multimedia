@@ -1,12 +1,11 @@
 //! The files to convert, in order.
 
 use std::collections::HashMap;
+use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use adw::prelude::*;
-use adw::subclass::prelude::*;
-use big_converter_ui::Log;
+use big_converter_ui::{Entries, Log, MOST_FILES};
 use big_media_app::files::file_name;
 use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_components::text::short_decimal_text;
@@ -14,10 +13,9 @@ use big_media_convert::{AudioTrack, Cut, Entry, Outcome, Track};
 use big_media_data::i18n::{i18n, language_name, ni18n};
 use big_media_engines::media_files::extension;
 use big_media_widgets::time::duration_hms;
-use gtk::{gio, glib};
 
-/// Files one batch may hold.
-pub const MOST_FILES: usize = 10_000;
+/// A file in the queue, or one audio track of a video.
+pub type QueueEntry = big_converter_ui::QueueEntry<EntryState>;
 
 /// What a row shows of its file.
 #[derive(Debug, Default)]
@@ -45,74 +43,6 @@ pub struct EntryState {
     title: String,
     /// Codec, sample rate and language.
     kind: String,
-}
-
-mod imp {
-    use std::cell::{Cell, RefCell};
-    use std::sync::OnceLock;
-
-    use super::{EntryState, ObjectImpl, ObjectSubclass, glib};
-
-    #[derive(Debug, Default)]
-    pub struct QueueEntry {
-        pub(super) id: Cell<u64>,
-        pub(super) state: RefCell<EntryState>,
-    }
-
-    #[glib::object_subclass]
-    impl ObjectSubclass for QueueEntry {
-        const NAME: &'static str = "BigAudioConverterQueueEntry";
-        type Type = super::QueueEntry;
-    }
-
-    impl ObjectImpl for QueueEntry {
-        fn signals() -> &'static [glib::subclass::Signal] {
-            static SIGNALS: OnceLock<Vec<glib::subclass::Signal>> = OnceLock::new();
-            SIGNALS.get_or_init(|| vec![glib::subclass::Signal::builder("changed").build()])
-        }
-    }
-}
-
-glib::wrapper! {
-    /// A file in the queue, or one audio track of a video.
-    pub struct QueueEntry(ObjectSubclass<imp::QueueEntry>);
-}
-
-impl QueueEntry {
-    fn new(id: u64, state: EntryState) -> Self {
-        let entry: Self = glib::Object::new();
-        entry.imp().id.set(id);
-        entry.imp().state.replace(state);
-        entry
-    }
-
-    /// Names the entry to the inspection of its file.
-    #[must_use]
-    pub fn id(&self) -> u64 {
-        self.imp().id.get()
-    }
-
-    /// What the row shows.
-    #[must_use]
-    pub fn state(&self) -> std::cell::Ref<'_, EntryState> {
-        self.imp().state.borrow()
-    }
-
-    /// Change what the row shows, and tell the row.
-    pub fn update(&self, change: impl FnOnce(&mut EntryState)) {
-        change(&mut self.imp().state.borrow_mut());
-        self.emit_by_name::<()>("changed", &[]);
-    }
-
-    /// Run `changed` after each [`Self::update`].
-    pub fn connect_changed(&self, changed: impl Fn(&Self) + 'static) -> glib::SignalHandlerId {
-        self.connect_local("changed", false, move |values| {
-            if let Some(entry) = values.first().and_then(|value| value.get().ok()) {
-                changed(&entry);
-            }
-            None
-        })
-    }
 }
 
 impl EntryState {
@@ -173,58 +103,23 @@ impl EntryState {
 }
 
 /// The entries and what is known of them all.
+#[derive(Default)]
 pub struct Queue {
-    entries: gio::ListStore,
-    /// Entries whose file is being read, by [`QueueEntry::id`].
-    pending: HashMap<u64, QueueEntry>,
+    entries: Entries<EntryState>,
     /// How many entries each file has.
     files: HashMap<PathBuf, usize>,
-    next_id: u64,
     seconds: f64,
 }
 
-impl Default for Queue {
-    fn default() -> Self {
-        Self {
-            entries: gio::ListStore::new::<QueueEntry>(),
-            pending: HashMap::new(),
-            files: HashMap::new(),
-            next_id: 0,
-            seconds: 0.0,
-        }
+impl Deref for Queue {
+    type Target = Entries<EntryState>;
+
+    fn deref(&self) -> &Self::Target {
+        &self.entries
     }
 }
 
 impl Queue {
-    /// The entries, for a list to show.
-    #[must_use]
-    pub fn model(&self) -> &gio::ListStore {
-        &self.entries
-    }
-
-    /// The entries, in order.
-    pub fn iter(&self) -> impl Iterator<Item = QueueEntry> + '_ {
-        self.entries.iter::<QueueEntry>().filter_map(Result::ok)
-    }
-
-    /// How many entries there are.
-    #[must_use]
-    pub fn len(&self) -> usize {
-        self.entries.n_items() as usize
-    }
-
-    /// Whether there is nothing to convert.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.len() == 0
-    }
-
-    /// Whether some file is still being read.
-    #[must_use]
-    pub fn is_pending(&self) -> bool {
-        !self.pending.is_empty()
-    }
-
     /// Length of all entries together, in seconds.
     #[must_use]
     pub fn seconds(&self) -> f64 {
@@ -245,26 +140,21 @@ impl Queue {
                 break;
             }
             self.files.insert(path.clone(), 1);
-            added.push(self.make(EntryState::of_file(path)));
+            added.push(self.entries.make(EntryState::of_file(path)));
         }
-        self.entries.extend_from_slice(&added);
+        self.entries.append(&added);
         let mut to_inspect = Vec::with_capacity(added.len());
         for entry in added {
             to_inspect.push((entry.id(), entry.state().path.clone()));
-            self.pending.insert(entry.id(), entry);
+            self.entries.await_reading(entry);
         }
         (to_inspect, has_room)
-    }
-
-    fn make(&mut self, state: EntryState) -> QueueEntry {
-        self.next_id += 1;
-        QueueEntry::new(self.next_id, state)
     }
 
     /// Show the `tracks` found in the file of entry `id`: one track is the
     /// file, more take its place, each with the parts marked in it.
     pub fn inspected(&mut self, id: u64, tracks: &[AudioTrack]) {
-        let Some(entry) = self.pending.remove(&id) else {
+        let Some(entry) = self.entries.take_read(id) else {
             return;
         };
         if let [track] = tracks {
@@ -272,7 +162,7 @@ impl Queue {
             self.seconds += entry.state().seconds;
             return;
         }
-        let Some(position) = self.entries.find(&entry) else {
+        let Some(position) = self.entries.position(&entry) else {
             return;
         };
         let (path, cuts) = {
@@ -295,27 +185,25 @@ impl Queue {
                 state.cuts.clone_from(&cuts);
                 state.learn(track);
                 self.seconds += state.seconds;
-                self.make(state)
+                self.entries.make(state)
             })
             .collect();
-        self.entries.splice(position, 1, &made);
+        self.entries.replace(position, &made);
         self.files.insert(path, made.len());
     }
 
     /// Take the entry whose file could not be read out, and give it back.
     pub fn refused(&mut self, id: u64) -> Option<QueueEntry> {
-        let entry = self.pending.get(&id)?.clone();
+        let entry = self.entries.unread(id)?.clone();
         self.remove(&entry);
         Some(entry)
     }
 
     /// Take `entry` out; whether it was here.
     pub fn remove(&mut self, entry: &QueueEntry) -> bool {
-        let Some(position) = self.entries.find(entry) else {
+        if !self.entries.remove(entry) {
             return false;
-        };
-        self.entries.remove(position);
-        self.pending.remove(&entry.id());
+        }
         let state = entry.state();
         self.seconds -= state.seconds;
         if let Some(count) = self.files.get_mut(&state.path) {
@@ -339,21 +227,9 @@ impl Queue {
 
     /// Take everything out.
     pub fn clear(&mut self) {
-        self.entries.remove_all();
-        self.pending.clear();
+        self.entries.clear();
         self.files.clear();
         self.seconds = 0.0;
-    }
-
-    /// Move `entry` to where `target` is.
-    pub fn move_to(&self, entry: &QueueEntry, target: &QueueEntry) {
-        let (Some(from), Some(to)) = (self.entries.find(entry), self.entries.find(target)) else {
-            return;
-        };
-        if from != to {
-            self.entries.remove(from);
-            self.entries.insert(to, entry);
-        }
     }
 
     /// The entries of the file at `path`.
@@ -367,25 +243,18 @@ impl Queue {
             .collect()
     }
 
-    /// Whether `entry` is still here.
-    #[must_use]
-    pub fn contains(&self, entry: &QueueEntry) -> bool {
-        self.entries.find(entry).is_some()
-    }
-
     /// The nearest entry `step` places after `entry`, or before it when
     /// negative, that can be heard; `wraps` goes on from the other end.
     #[must_use]
     pub fn neighbor(&self, entry: &QueueEntry, step: i64, wraps: bool) -> Option<QueueEntry> {
-        let count = i64::from(self.entries.n_items());
-        let mut position = i64::from(self.entries.find(entry)?);
+        let count = i64::try_from(self.len()).ok()?;
+        let mut position = i64::from(self.position(entry)?);
         for _ in 1..count {
             position += step;
             if wraps {
                 position = position.rem_euclid(count);
             }
-            let position = u32::try_from(position).ok()?;
-            let found = self.entries.item(position).and_downcast::<QueueEntry>()?;
+            let found = self.at(u32::try_from(position).ok()?)?;
             if found.state().sound.is_some() {
                 return Some(found);
             }
@@ -491,9 +360,9 @@ mod tests {
     #[test]
     fn a_file_shows_its_length_type_and_rate() {
         let (mut queue, added) = with(&["/a.WAV"]);
-        assert!(queue.is_pending());
+        assert!(queue.is_reading());
         queue.inspected(added[0].0, &[track(0, "")]);
-        assert!(!queue.is_pending());
+        assert!(!queue.is_reading());
         let entry = queue.iter().next().unwrap();
         assert_eq!(entry.state().subtitle(), "1:01 · WAV · 44.1 kHz");
         assert_eq!(to_convert(&[entry])[0].track, None);
@@ -506,16 +375,6 @@ mod tests {
         queue.inspected(added[0].0, &[track(0, ""), track(1, "")]);
         assert!(queue.refused(added[0].0).is_none());
         assert_eq!(titles(&queue), ["b.wav"]);
-    }
-
-    #[test]
-    fn an_entry_moves_to_where_it_is_dropped() {
-        let (queue, _) = with(&["/a", "/b", "/c"]);
-        let entries: Vec<_> = queue.iter().collect();
-        queue.move_to(&entries[0], &entries[2]);
-        assert_eq!(titles(&queue), ["b", "c", "a"]);
-        queue.move_to(&entries[0], &entries[1]);
-        assert_eq!(titles(&queue), ["a", "b", "c"]);
     }
 
     #[test]

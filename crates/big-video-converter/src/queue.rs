@@ -2,20 +2,18 @@
 
 use std::cell::Cell;
 use std::collections::{BTreeSet, HashMap, HashSet};
+use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use adw::prelude::*;
-use adw::subclass::prelude::*;
-use big_converter_ui::Log;
+use big_converter_ui::{Entries, Log, MOST_FILES};
 use big_media_convert::{
     ConvertedVideo, Crop, Error, Estimate, Loss, Music, Original, Outlook, Pace, VideoEntry,
     VideoSource,
 };
 use big_media_data::i18n::i18n;
-use gtk::{gio, glib};
 
 use crate::choices::Choices;
 use crate::edits::{Edited, Edits, change_sound, lay_over, title};
@@ -29,8 +27,8 @@ use crate::unfinished::Left;
 /// An entry by its [`QueueEntry::id`], and its files.
 pub type ToRead = (u64, Vec<PathBuf>);
 
-/// Files one batch may hold.
-pub const MOST_FILES: usize = 10_000;
+/// A video in the queue.
+pub type QueueEntry = big_converter_ui::QueueEntry<EntryState>;
 
 /// What became of a video.
 pub type Outcome = Result<ConvertedVideo, Error>;
@@ -98,81 +96,16 @@ pub struct EntryState {
     pub log: Rc<Log>,
 }
 
-mod imp {
-    use std::cell::{Cell, RefCell};
-    use std::sync::OnceLock;
-
-    use super::{EntryState, ObjectImpl, ObjectSubclass, glib};
-
-    #[derive(Debug, Default)]
-    pub struct QueueEntry {
-        pub(super) id: Cell<u64>,
-        pub(super) state: RefCell<EntryState>,
-    }
-
-    #[glib::object_subclass]
-    impl ObjectSubclass for QueueEntry {
-        const NAME: &'static str = "BigVideoConverterQueueEntry";
-        type Type = super::QueueEntry;
-    }
-
-    impl ObjectImpl for QueueEntry {
-        fn signals() -> &'static [glib::subclass::Signal] {
-            static SIGNALS: OnceLock<Vec<glib::subclass::Signal>> = OnceLock::new();
-            SIGNALS.get_or_init(|| vec![glib::subclass::Signal::builder("changed").build()])
-        }
-    }
-}
-
-glib::wrapper! {
-    /// A video in the queue.
-    pub struct QueueEntry(ObjectSubclass<imp::QueueEntry>);
-}
-
-impl QueueEntry {
-    fn new(id: u64, path: PathBuf, edits: Option<Edits>) -> Self {
-        let entry: Self = glib::Object::new();
-        entry.imp().id.set(id);
-        entry.imp().state.replace(EntryState {
+impl EntryState {
+    fn new(path: PathBuf, edits: Option<Edits>) -> Self {
+        Self {
             path,
             first_edits: edits.clone(),
             edits,
-            ..EntryState::default()
-        });
-        entry
+            ..Self::default()
+        }
     }
 
-    /// Names the entry to the inspection of its file and to the window's
-    /// actions.
-    #[must_use]
-    pub fn id(&self) -> u64 {
-        self.imp().id.get()
-    }
-
-    /// What the row shows.
-    #[must_use]
-    pub fn state(&self) -> std::cell::Ref<'_, EntryState> {
-        self.imp().state.borrow()
-    }
-
-    /// Change what the row shows, and tell the row.
-    pub fn update(&self, change: impl FnOnce(&mut EntryState)) {
-        change(&mut self.imp().state.borrow_mut());
-        self.emit_by_name::<()>("changed", &[]);
-    }
-
-    /// Run `changed` after each [`Self::update`].
-    pub fn connect_changed(&self, changed: impl Fn(&Self) + 'static) -> glib::SignalHandlerId {
-        self.connect_local("changed", false, move |values| {
-            if let Some(entry) = values.first().and_then(|value| value.get().ok()) {
-                changed(&entry);
-            }
-            None
-        })
-    }
-}
-
-impl EntryState {
     /// What the person called it, or the file's name and how many more there are.
     #[must_use]
     pub fn title(&self) -> String {
@@ -526,54 +459,26 @@ fn sized(mut video: VideoEntry) -> VideoEntry {
 }
 
 /// The entries and what is known of them all.
+#[derive(Default)]
 pub struct Queue {
-    entries: gio::ListStore,
-    /// Entries whose files are being read, by [`QueueEntry::id`].
-    pending: HashMap<u64, QueueEntry>,
+    entries: Entries<EntryState>,
     /// The files that are a video of the list by themselves.
     files: HashSet<PathBuf>,
-    next_id: u64,
 }
 
-impl Default for Queue {
-    fn default() -> Self {
-        Self {
-            entries: gio::ListStore::new::<QueueEntry>(),
-            pending: HashMap::new(),
-            files: HashSet::new(),
-            next_id: 0,
-        }
+impl Deref for Queue {
+    type Target = Entries<EntryState>;
+
+    fn deref(&self) -> &Self::Target {
+        &self.entries
     }
 }
 
 impl Queue {
-    /// The entries, for a list to show.
-    #[must_use]
-    pub fn model(&self) -> &gio::ListStore {
-        &self.entries
-    }
-
-    /// The entries, in order.
-    pub fn iter(&self) -> impl Iterator<Item = QueueEntry> + '_ {
-        self.entries.iter::<QueueEntry>().filter_map(Result::ok)
-    }
-
-    /// How many entries there are.
-    #[must_use]
-    pub fn len(&self) -> usize {
-        self.entries.n_items() as usize
-    }
-
-    /// Whether it holds no video.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.len() == 0
-    }
-
     /// Whether something of a video that Convert takes is not known yet.
     #[must_use]
     pub fn is_pending(&self) -> bool {
-        !self.pending.is_empty() || self.iter().any(|entry| entry.state().waits_for_borders())
+        self.is_reading() || self.iter().any(|entry| entry.state().waits_for_borders())
     }
 
     /// Put the files at `paths` at the end, but those already here: changed as
@@ -595,8 +500,7 @@ impl Queue {
                 has_room = false;
                 break;
             }
-            self.next_id += 1;
-            added.push(QueueEntry::new(self.next_id, path, edits.cloned()));
+            added.push(self.entries.make(EntryState::new(path, edits.cloned())));
         }
         (self.extend(added), has_room)
     }
@@ -615,12 +519,13 @@ impl Queue {
         if self.len() >= MOST_FILES {
             return None;
         }
-        self.next_id += 1;
         if edited.joined.is_none() {
             self.files.insert(edited.path.clone());
         }
-        let entry = QueueEntry::new(self.next_id, edited.path.clone(), None);
-        self.entries.append(&entry);
+        let entry = self
+            .entries
+            .make(EntryState::new(edited.path.clone(), None));
+        self.entries.append(std::slice::from_ref(&entry));
         self.change(&entry, edited, choices);
         Some(entry)
     }
@@ -630,20 +535,18 @@ impl Queue {
     pub fn resume(&mut self, left: Vec<Left>) -> Vec<ToRead> {
         let room = MOST_FILES - self.len();
         let entries = left.into_iter().take(room).map(|left| {
-            self.next_id += 1;
             if left.joined.is_none() {
                 self.files.insert(left.path.clone());
             }
-            let entry = QueueEntry::new(self.next_id, left.path, left.edits);
-            entry.update(|state| {
-                state.joined = left.joined;
-                state.music = left.music;
-                state.own = left.own;
-                state.is_forced = left.is_forced;
-                state.kept = left.kept;
-                state.name = left.name;
-            });
-            entry
+            self.entries.make(EntryState {
+                joined: left.joined,
+                music: left.music,
+                own: left.own,
+                is_forced: left.is_forced,
+                kept: left.kept,
+                name: left.name,
+                ..EntryState::new(left.path, left.edits)
+            })
         });
         let entries = entries.collect();
         self.extend(entries)
@@ -687,10 +590,10 @@ impl Queue {
     }
 
     fn extend(&mut self, added: Vec<QueueEntry>) -> Vec<ToRead> {
-        self.entries.extend_from_slice(&added);
+        self.entries.append(&added);
         let to_inspect = added.into_iter().map(|entry| {
             let named = (entry.id(), entry.state().paths().cloned().collect());
-            self.pending.insert(entry.id(), entry);
+            self.entries.await_reading(entry);
             named
         });
         to_inspect.collect()
@@ -708,7 +611,7 @@ impl Queue {
 
     /// The entry `id` holds `sources`, of which `choices` make something.
     pub fn inspected(&mut self, id: u64, sources: Vec<VideoSource>, choices: &Choices) {
-        if let Some(entry) = self.pending.remove(&id) {
+        if let Some(entry) = self.entries.take_read(id) {
             entry.update(|state| {
                 state.sources = sources.into_iter().map(Arc::new).collect();
                 state.plan(choices);
@@ -719,7 +622,7 @@ impl Queue {
     /// Take `changed` in the place of what `entry` was.
     pub fn change(&mut self, entry: &QueueEntry, changed: Edited, choices: &Choices) {
         if !changed.sources.is_empty() {
-            self.pending.remove(&entry.id());
+            self.entries.take_read(entry.id());
         }
         let own_file = |entry: &QueueEntry| {
             let state = entry.state();
@@ -737,16 +640,14 @@ impl Queue {
 
     /// Take the entry whose file could not be read out, and give it back.
     pub fn refused(&mut self, id: u64) -> Option<QueueEntry> {
-        let entry = self.pending.get(&id)?.clone();
+        let entry = self.entries.unread(id)?.clone();
         self.remove(&entry);
         Some(entry)
     }
 
     /// Take `entry` out.
     pub fn remove(&mut self, entry: &QueueEntry) {
-        if let Some(position) = self.entries.find(entry) {
-            self.entries.remove(position);
-            self.pending.remove(&entry.id());
+        if self.entries.remove(entry) {
             let state = entry.state();
             let is_alone = |other: &QueueEntry| {
                 let other = other.state();
@@ -760,20 +661,8 @@ impl Queue {
 
     /// Take everything out.
     pub fn clear(&mut self) {
-        self.entries.remove_all();
-        self.pending.clear();
+        self.entries.clear();
         self.files.clear();
-    }
-
-    /// Move `entry` to where `target` is.
-    pub fn move_to(&self, entry: &QueueEntry, target: &QueueEntry) {
-        let (Some(from), Some(to)) = (self.entries.find(entry), self.entries.find(target)) else {
-            return;
-        };
-        if from != to {
-            self.entries.remove(from);
-            self.entries.insert(to, entry);
-        }
     }
 
     /// Work out what `choices` make of every video. One whose file left with
@@ -789,12 +678,6 @@ impl Queue {
         for entry in self.iter() {
             entry.update(|state| state.plan(choices));
         }
-    }
-
-    /// The entry with this [`QueueEntry::id`].
-    #[must_use]
-    pub fn find(&self, id: u64) -> Option<QueueEntry> {
-        self.iter().find(|entry| entry.id() == id)
     }
 
     /// The videos to estimate and how `choices` ask for them: `awaited`, then
