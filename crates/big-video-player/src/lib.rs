@@ -106,12 +106,12 @@ pub fn run() -> gtk::glib::ExitCode {
     big_media_runtime::app::init_logging(
         "big_media_runtime=info,big_media_data=warn,big_video_player=info,big_video_converter=info,lofty=error,glycin=error",
     );
-    // mpv renders through GL, so the GSK renderer has to be the OpenGL one.
-    // Override it, since the session often exports GSK_RENDERER=cairo, which
-    // would push every frame through a software upload. "opengl" is the name
+    // mpv renders through GL where a card draws, so the GSK renderer has to be
+    // the OpenGL one there. Override it, since the session often exports
+    // GSK_RENDERER=cairo, which would copy every frame to memory. "opengl" is the name
     // GTK 4.18+ accepts without a warning: it ignores "ngl" and falls back to
     // its own default, which may be Vulkan.
-    big_media_runtime::app::use_gl_renderer(true);
+    big_media_runtime::app::choose_renderer(true);
     big_media_runtime::app::prepare_hardware_decoding();
     big_media_runtime::app::init_process_locale();
     big_media_runtime::app::boot_player(&[resources::VIDEO_PLAYER_SHELL]);

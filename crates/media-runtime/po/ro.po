@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 14:11-0300\n"
+"POT-Creation-Date: 2026-12-29 15:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9550,7 +9550,7 @@ msgstr ""
 "Motorul de redare nu a putut porni. Verificați Opțiuni mpv în Setări → "
 "Avansat, apoi redeschideți playerul."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
@@ -9558,7 +9558,7 @@ msgstr ""
 "Videoclipul nu a putut porni. Setați Mod de compatibilitate la Automat în "
 "Setări sau verificați dacă mpv este instalat."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
@@ -9566,7 +9566,7 @@ msgstr ""
 "Zona video este prea mare pentru modul de compatibilitate. Micșorați "
 "fereastra sau setați Mod de compatibilitate la Automat în Setări."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."

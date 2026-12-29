@@ -142,7 +142,7 @@ pub fn vf_label(entry: &str) -> Option<&str> {
 }
 
 /// Puts the filters in the order Big Video Converter runs them (source colors,
-/// effects as they were turned on, temperature, color table, covers, flip), so a
+/// effects as they were turned on, temperature, color table, covers, flip, turn), so a
 /// saved video looks as it does here, with the [`MpvBackend::YUV_OUT_VF_LABEL`] filter last while
 /// another lavfi filter runs.
 pub(in crate::player::mpv_backend) fn order_video_filters(mpv: &MpvClient) {
@@ -164,6 +164,7 @@ pub(in crate::player::mpv_backend) fn order_video_filters(mpv: &MpvClient) {
         Some(MpvBackend::TABLE_VF_LABEL) => 3,
         Some(MpvBackend::COVERS_VF_LABEL) => 4,
         Some(MpvBackend::FLIP_VF_LABEL) => 5,
+        Some(MpvBackend::TURN_VF_LABEL) => 6,
         _ => 1,
     });
     if ordered.iter().any(|entry| entry.contains("lavfi")) {

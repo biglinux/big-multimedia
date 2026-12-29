@@ -44,18 +44,25 @@ pub fn prepare_hardware_decoding() {
     }
 }
 
-/// Render with GTK's GL renderer and keep GDK from opening Vulkan.
+/// Render with GTK's GL renderer and keep GDK from opening Vulkan. Where no
+/// [graphics card draws](crate::graphics_card::draws), Cairo costs the
+/// processor less than GL does.
 ///
 /// GDK creates a Vulkan instance to probe dmabuf formats even when GSK renders
 /// with GL, and on NVIDIA that instance alone holds tens of MiB. GL imports
 /// dmabufs through EGL instead, so nothing is lost. `force` overrides a `GSK_RENDERER`
 /// the session exported; otherwise it is respected, and Vulkan stays available
 /// if that is the renderer it asked for.
-pub fn use_gl_renderer(force: bool) {
-    if force {
-        set_bootstrap_env("GSK_RENDERER", "opengl");
+pub fn choose_renderer(force: bool) {
+    let renderer = if crate::graphics_card::draws() {
+        "opengl"
     } else {
-        set_default_env("GSK_RENDERER", "opengl");
+        "cairo"
+    };
+    if force {
+        set_bootstrap_env("GSK_RENDERER", renderer);
+    } else {
+        set_default_env("GSK_RENDERER", renderer);
     }
     if std::env::var("GSK_RENDERER").is_ok_and(|renderer| renderer == "vulkan") {
         return;

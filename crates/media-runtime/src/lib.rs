@@ -8,6 +8,7 @@
 //!   a TV" page and card.
 //! - `converter_handoff`: hands files (and marked cuts) to the audio converter.
 //! - `db_query`: off-thread library database queries.
+//! - `graphics_card`: whether a card draws, or the processor has to.
 //! - `media`: playlists, metadata probing, IPTV lists and thumbnails.
 //! - `playback_shortcuts`: play/pause and seek shortcuts both players share.
 //! - `player`: mpv backend, playback queue and seek-bar preview frames.
@@ -25,6 +26,7 @@ pub mod cast;
 pub mod converter_handoff;
 #[cfg(feature = "audio")]
 pub mod db_query;
+pub mod graphics_card;
 pub mod media;
 pub mod playback_shortcuts;
 pub mod player;

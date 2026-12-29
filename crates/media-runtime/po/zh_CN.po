@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 14:11-0300\n"
+"POT-Creation-Date: 2026-12-29 15:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9081,20 +9081,20 @@ msgid ""
 msgstr ""
 "播放引擎无法启动。请检查“设置 → 高级”中的“mpv 选项”，然后重新打开播放器。"
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
 msgstr "视频无法启动。请在设置中将“兼容模式”设为“自动”，或检查是否已安装 mpv。"
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
 msgstr ""
 "视频区域对兼容模式来说太大。请缩小窗口，或在设置中将“兼容模式”设为“自动”。"
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."

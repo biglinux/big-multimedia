@@ -2,6 +2,8 @@
 //! rotate, flip, panscan, crop, deinterlace, sync, interpolation, HDR, tone mapping,
 //! shaders.
 
+use std::sync::atomic::Ordering;
+
 use super::MpvBackend;
 
 /// mpv's description of a video's frames, empty or 0 where it gives none.
@@ -212,6 +214,60 @@ impl MpvBackend {
 
     pub fn deinterlace(&self) -> bool {
         self.get_property_bool("deinterlace")
+    }
+
+    /// The `vf` label of [`Self::turn_frames`].
+    pub const TURN_VF_LABEL: &str = "turn";
+
+    /// Turn the frames as the file and the person ask, for a picture drawn in
+    /// memory: mpv leaves the turn to the drawing, and only OpenGL's does it.
+    pub fn turn_frames(&self) {
+        let degrees = self.with_mpv(|m| m.get_property::<i64>("video-out-params/rotate"));
+        let Ok(degrees) = degrees else {
+            return;
+        };
+        let graph = match degrees {
+            90 => "transpose=clock",
+            180 => "hflip,vflip",
+            270 => "transpose=cclock",
+            _ => "",
+        };
+        let vf = self.get_vf();
+        let turned = super::filters::vf_entries(&vf)
+            .into_iter()
+            .find(|entry| super::filters::vf_label(entry) == Some(Self::TURN_VF_LABEL));
+        match turned {
+            None if graph.is_empty() => {}
+            Some(entry) if !graph.is_empty() && entry.contains(graph) => {}
+            Some(_) if graph.is_empty() => self.vf_remove(Self::TURN_VF_LABEL),
+            _ => self.vf_append(Self::TURN_VF_LABEL, graph),
+        }
+    }
+
+    /// Run `change`, which gives mpv another way to draw, and go on from the
+    /// same place. mpv leaves the video track with the drawing, and a file
+    /// with nothing else to play would be over.
+    pub fn keep_video_through(&self, change: impl FnOnce()) {
+        let track = self.get_property_string("vid");
+        let place = self.get_position();
+        let is_silent = matches!(self.get_property_string("aid").as_str(), "" | "no");
+        let keep_open = self.get_property_string("keep-open");
+        let was_loading = self.loading.swap(true, Ordering::Relaxed);
+        self.with_mpv(|m| {
+            m.set_property_logged("keep-open", "always");
+            m.set_property_logged("vid", "no");
+        });
+        change();
+        self.with_mpv(|m| {
+            m.set_property_logged("vid", track);
+            if is_silent && let Err(error) = m.command("seek", &[&place.to_string(), "absolute"]) {
+                log::warn!("Cannot go back to {place} s: {error}");
+            }
+            m.set_property_logged("keep-open", keep_open);
+        });
+        if !was_loading {
+            self.loading.store(false, Ordering::Relaxed);
+        }
     }
 
     pub fn set_deinterlace(&self, enable: bool) {

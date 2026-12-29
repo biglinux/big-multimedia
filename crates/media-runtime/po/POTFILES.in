@@ -194,6 +194,7 @@ crates/big-video-player/src/video/ui/video_shell/playback.rs
 crates/big-video-player/src/video/ui/video_shell/playlist_edits.rs
 crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 crates/big-video-player/src/video/ui/video_shell/render.rs
+crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 crates/big-video-player/src/video/ui/video_shell/tv.rs
 crates/foundation/big-media-convert/src/apart.rs

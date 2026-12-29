@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 14:11-0300\n"
+"POT-Creation-Date: 2026-12-29 15:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9391,7 +9391,7 @@ msgstr ""
 "Afspilningsmotoren kunne ikke starte. Kontrollér mpv-indstillinger i "
 "Indstillinger → Avanceret, og åbn afspilleren igen."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
@@ -9399,7 +9399,7 @@ msgstr ""
 "Videoen kunne ikke starte. Sæt Kompatibilitetstilstand til Automatisk i "
 "Indstillinger, eller kontrollér, at mpv er installeret."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
@@ -9407,7 +9407,7 @@ msgstr ""
 "Videoområdet er for stort til kompatibilitetstilstand. Gør vinduet mindre, "
 "eller sæt Kompatibilitetstilstand til Automatisk i Indstillinger."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."

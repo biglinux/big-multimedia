@@ -131,7 +131,7 @@ pub fn run() -> gtk::glib::ExitCode {
     }
     // GL instead of GTK's default Vulkan: less memory at startup for the same
     // CPU while scrolling the library. A renderer the session exports still wins.
-    big_media_runtime::app::use_gl_renderer(false);
+    big_media_runtime::app::choose_renderer(false);
     big_media_runtime::app::init_process_locale();
     boot();
 

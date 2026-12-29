@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 14:11-0300\n"
+"POT-Creation-Date: 2026-12-29 15:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9234,7 +9234,7 @@ msgstr ""
 "재생 엔진을 시작할 수 없습니다. 설정 → 고급에서 ‘mpv 옵션’을 확인한 다음 플레"
 "이어를 다시 여세요."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
@@ -9242,7 +9242,7 @@ msgstr ""
 "비디오를 시작할 수 없습니다. 설정에서 ‘호환 모드’를 ‘자동’으로 바꾸거나 mpv"
 "가 설치되어 있는지 확인하세요."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
@@ -9250,7 +9250,7 @@ msgstr ""
 "비디오 영역이 호환 모드에서 쓰기에는 너무 큽니다. 창 크기를 줄이거나 설정에"
 "서 ‘호환 모드’를 ‘자동’으로 바꾸세요."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/software_drawing.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."

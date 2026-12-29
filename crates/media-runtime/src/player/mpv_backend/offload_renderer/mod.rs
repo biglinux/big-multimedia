@@ -59,26 +59,28 @@ pub struct OffloadRenderer {
 }
 
 impl OffloadRenderer {
-    /// `None` when GL context creation fails, GL fns are missing, or the driver
-    /// is proprietary NVIDIA or draws on the CPU and offload is not `forced`.
-    pub(crate) fn try_new(display: &gdk::Display, forced: bool) -> Option<Self> {
-        let gl_context = display
-            .create_gl_context()
-            .map_err(|e| {
-                warn!("Offload: cannot create GL context: {e}");
-            })
-            .ok()?;
+    /// # Errors
+    ///
+    /// The backend to draw with instead: the GL area when GL context creation
+    /// fails, GL fns are missing or the driver is proprietary NVIDIA, memory
+    /// when the driver draws on the CPU. `forced` overrides both drivers'.
+    pub(crate) fn try_new(
+        display: &gdk::Display,
+        forced: bool,
+    ) -> std::result::Result<Self, VideoBackend> {
+        let gl_context = display.create_gl_context().map_err(|e| {
+            warn!("Offload: cannot create GL context: {e}");
+            VideoBackend::GlArea
+        })?;
 
-        gl_context
-            .realize()
-            .map_err(|e| {
-                warn!("Offload: cannot realize GL context: {e}");
-            })
-            .ok()?;
+        gl_context.realize().map_err(|e| {
+            warn!("Offload: cannot realize GL context: {e}");
+            VideoBackend::GlArea
+        })?;
 
-        let gl = GlFns::load().or_else(|| {
+        let gl = GlFns::load().ok_or_else(|| {
             warn!("Offload: missing GL functions");
-            None
+            VideoBackend::GlArea
         })?;
 
         let picture = gtk::Picture::new();
@@ -99,7 +101,11 @@ impl OffloadRenderer {
         // SAFETY: `gl_context` was made current above.
         let diagnostics = unsafe { current_gl_driver() };
         if !driver_allows_offload(&diagnostics, forced) {
-            return None;
+            return Err(if is_software_renderer(&diagnostics.renderer) {
+                VideoBackend::Software
+            } else {
+                VideoBackend::GlArea
+            });
         }
 
         // Requires a current GL context.
@@ -133,7 +139,7 @@ impl OffloadRenderer {
             diagnostics.version, diagnostics.renderer
         );
 
-        Some(Self {
+        Ok(Self {
             gl_context,
             gl,
             picture,
@@ -531,9 +537,7 @@ fn driver_allows_offload(driver: &GlDriver, forced: bool) -> bool {
             backend::FORCE_GRAPHICS_OFFLOAD,
         );
     } else {
-        info!(
-            "Offload disabled for GL {vendor} / {renderer} because {reason}; using GtkGLArea fallback"
-        );
+        info!("Offload disabled for GL {vendor} / {renderer} because {reason}");
     }
     forced
 }
@@ -565,7 +569,9 @@ mod tests {
         use gtk::prelude::*;
         gtk::init().expect("isolated GTK session");
         let display = gtk::gdk::Display::default().unwrap();
-        let renderer = super::OffloadRenderer::try_new(&display, true).expect("GL context");
+        let renderer = super::OffloadRenderer::try_new(&display, true)
+            .ok()
+            .expect("GL context");
         let picture = renderer.picture.downgrade();
         drop(renderer);
         assert!(picture.upgrade().is_none());

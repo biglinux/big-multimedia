@@ -66,6 +66,7 @@ mod osd;
 mod osd_buttons;
 mod panel;
 mod playlist_edits;
+mod software_drawing;
 mod subtitle_lift;
 pub(crate) use panel::{focus_first, panel_holding};
 pub(super) mod playback;

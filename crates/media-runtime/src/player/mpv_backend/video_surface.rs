@@ -92,7 +92,12 @@ pub fn install_best_backend(
         gl_area.set_valign(gtk::Align::Fill);
         gl_area.set_hexpand(true);
         gl_area.set_vexpand(true);
-        info!("{surface_name}: using GLArea backend (fallback)");
+        // Realizing it would open OpenGL for nothing.
+        let draws_in_memory = matches!(backend, VideoBackend::Software);
+        gl_area.set_visible(!draws_in_memory);
+        if !draws_in_memory {
+            info!("{surface_name}: using GLArea backend (fallback)");
+        }
     }
 
     backend

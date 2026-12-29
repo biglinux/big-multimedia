@@ -3,13 +3,11 @@
 
 use big_media_components::surface::{MediaNotice, add_media_layer};
 
+use super::software_drawing::SoftwareDrawing;
 use super::*;
 
 /// Shared, interior-mutable handle to the live mpv render context.
 type FastRenderContextSlot = Rc<RefCell<Option<FastRenderContext>>>;
-
-/// Interior-mutable handle to the software (no-GL) render context.
-type SoftwareRenderContextSlot = Rc<RefCell<Option<SoftwareRenderContext>>>;
 
 /// Builds the GL render path on first use, before the first `loadfile`.
 /// Creating the libmpv render context loads every hwdec interop (for libmpv,
@@ -25,8 +23,8 @@ pub(in crate::video::ui) struct Screen {
     pub(in crate::video::ui) background: gtk::Box,
     pub(in crate::video::ui) overlay: gtk::Overlay,
     pub(in crate::video::ui) gl_area: gtk::GLArea,
-    /// Hidden until the GL render context fails to come up (a software
-    /// compositor, a machine without GL): frames show here as textures.
+    /// Hidden until mpv draws in memory, as where no graphics card draws or GL
+    /// fails: frames show here as textures.
     pub(in crate::video::ui) software_picture: gtk::Picture,
     pub(in crate::video::ui) mpv: Rc<RefCell<Option<Arc<MpvBackend>>>>,
     pub(in crate::video::ui) backend: Rc<RefCell<Option<VideoBackend>>>,
@@ -37,8 +35,9 @@ pub(in crate::video::ui) struct Screen {
 pub(in crate::video::ui) struct ScreenOptions {
     pub(in crate::video::ui) custom_mpv_options: String,
     pub(in crate::video::ui) audio_output: String,
-    /// The `render-mode` setting: `"sw"` draws in software; any other value takes
-    /// the best GL backend, and software when that fails.
+    /// The `render-mode` setting: `"sw"` draws in memory, `"gl"` with OpenGL
+    /// even where the processor has to do it; any other value takes the best
+    /// backend, and memory when that fails.
     pub(in crate::video::ui) render_mode: String,
     /// Where a video that cannot be drawn says so.
     pub(in crate::video::ui) notice: MediaNotice,
@@ -89,8 +88,7 @@ impl Screen {
     pub(in crate::video::ui) fn wire(&self, host: &impl IsA<gtk::Widget>, options: ScreenOptions) {
         let main_overlay = self.overlay.clone();
         let gl_area = self.gl_area.clone();
-        let software_picture = self.software_picture.clone();
-        let software_render_context_slot = SoftwareRenderContextSlot::default();
+        let software = SoftwareDrawing::new(&self.software_picture, &options.notice);
         let fast_render_context_slot = FastRenderContextSlot::default();
         let mpv = self.mpv.clone();
         let video_backend = self.backend.clone();
@@ -118,45 +116,39 @@ impl Screen {
             mpv.replace(Some(mpv_backend.clone()));
 
         // "sw" never touches GL, so video plays where GL is not viable, such as
-        // a VM without it. The GL paths fall back to software on a
-        // render-context error (see `wire_render`).
+        // a VM without it. The GL paths come to the same on a render-context
+        // error (see `wire_render`).
         if options.render_mode == "sw" {
-            log::info!("video: render-mode=sw, forcing the software render path");
-            wire_software_fallback(
-                &mpv_backend,
-                &gl_area,
-                &software_picture,
-                &software_render_context_slot,
-                &options.notice,
-            );
+            log::info!("video: render-mode=sw, drawing in memory");
+            draw_in_memory(&mpv_backend, &gl_area, &software);
             return;
         }
         let display = WidgetExt::display(realized_widget);
-        let selected_video_backend =
+        let mut selected_video_backend =
             video_surface::install_best_backend(&display, &main_overlay, &gl_area, "Player");
+        if options.render_mode == "gl" && matches!(selected_video_backend, VideoBackend::Software) {
+            gl_area.set_visible(true);
+            selected_video_backend = VideoBackend::GlArea;
+        }
         // The idle background covers the GL area already; the offload widget
         // that comes in its place takes the same cover.
         if let VideoBackend::Offload(renderer) = &selected_video_backend {
             renderer.widget().set_opacity(gl_area.opacity());
         }
-        let is_offload_backend = selected_video_backend.is_offload();
         video_backend.replace(Some(selected_video_backend));
         // Held by the shell, which the widgets do not own; weak all the same,
         // so a window closed before anything played lets mpv go.
         let start = {
             let mpv_backend = Arc::downgrade(&mpv_backend);
             let gl_area = gl_area.downgrade();
-            let software_picture = software_picture.downgrade();
             let main_overlay = main_overlay.downgrade();
             let fast_render_context_slot = fast_render_context_slot.clone();
-            let software_render_context_slot = software_render_context_slot.clone();
+            let software = software.clone();
             let video_backend = video_backend.clone();
-            let notice = options.notice.clone();
             move || {
-                let (Some(mpv_backend), Some(gl_area), Some(software_picture), Some(main_overlay)) = (
+                let (Some(mpv_backend), Some(gl_area), Some(main_overlay)) = (
                     mpv_backend.upgrade(),
                     gl_area.upgrade(),
-                    software_picture.upgrade(),
                     main_overlay.upgrade(),
                 ) else {
                     return;
@@ -164,13 +156,10 @@ impl Screen {
                 wire_render(
                     &mpv_backend,
                     &gl_area,
-                    &software_picture,
                     &main_overlay,
                     &fast_render_context_slot,
-                    &software_render_context_slot,
+                    &software,
                     &video_backend,
-                    is_offload_backend,
-                    &notice,
                 );
             }
         };
@@ -179,24 +168,24 @@ impl Screen {
     }
 }
 
-/// Wire the mpv render path: offload (DMA-BUF/GraphicsOffload) when available,
-/// GLArea fallback otherwise.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "each argument is a widget or state the wiring reaches"
-)]
+/// Wire the mpv render path of the backend chosen for this screen.
 fn wire_render(
     mpv: &Arc<MpvBackend>,
     gl_area: &gtk::GLArea,
-    software_picture: &gtk::Picture,
     main_overlay: &gtk::Overlay,
     fast_render_context_slot: &FastRenderContextSlot,
-    software_render_context_slot: &SoftwareRenderContextSlot,
+    software: &Rc<SoftwareDrawing>,
     video_backend: &Rc<RefCell<Option<VideoBackend>>>,
-    is_offload_backend: bool,
-    notice: &MediaNotice,
 ) {
-    if is_offload_backend {
+    if matches!(*video_backend.borrow(), Some(VideoBackend::Software)) {
+        draw_by_need(mpv, gl_area, fast_render_context_slot, software);
+        return;
+    }
+    let is_offload = video_backend
+        .borrow()
+        .as_ref()
+        .is_some_and(VideoBackend::is_offload);
+    if is_offload {
         // This callback is stored inside `fast_render_context_slot`, so it must not capture
         // `fast_render_context_slot` strongly. Otherwise the offload path keeps the render
         // context, video backend, overlay, and mpv backend alive after the host
@@ -239,13 +228,7 @@ fn wire_render(
                 if let Some(VideoBackend::Offload(renderer)) = video_backend.borrow().as_ref() {
                     renderer.widget().set_visible(false);
                 }
-                wire_software_fallback(
-                    mpv,
-                    gl_area,
-                    software_picture,
-                    software_render_context_slot,
-                    notice,
-                );
+                draw_in_memory(mpv, gl_area, software);
             }
         }
         // `create_render_context` makes the offload renderer's GL context current
@@ -256,7 +239,17 @@ fn wire_render(
         return;
     }
 
-    // GLArea fallback. It keeps drawing at every snapshot: without that a paused
+    wire_glarea(mpv, gl_area, fast_render_context_slot, software);
+}
+
+/// Let `gl_area` draw `mpv` once it is realized, which it may already be.
+fn wire_glarea(
+    mpv: &Arc<MpvBackend>,
+    gl_area: &gtk::GLArea,
+    fast_render_context_slot: &FastRenderContextSlot,
+    software: &Rc<SoftwareDrawing>,
+) {
+    // It keeps drawing at every snapshot: without that a paused
     // picture that GTK snapshots again shows an older texture of its pool.
     gl_area.set_has_depth_buffer(false);
     gl_area.set_has_stencil_buffer(false);
@@ -273,49 +266,26 @@ fn wire_render(
     {
         let mpv = mpv.clone();
         let fast_render_context_slot = fast_render_context_slot.clone();
-        let software_picture = software_picture.clone();
-        let software_render_context_slot = software_render_context_slot.clone();
-        let notice = notice.clone();
+        let software = software.clone();
         gl_area.connect_realize(move |area| {
-            ensure_glarea_context(
-                &mpv,
-                area,
-                &software_picture,
-                &fast_render_context_slot,
-                &software_render_context_slot,
-                &notice,
-            );
+            ensure_glarea_context(&mpv, area, &fast_render_context_slot, &software);
         });
     }
     gl_area.connect_resize(|area, _, _| area.queue_render());
-    // The GLArea may already be realized (added to a realized window); create
-    // the context now so we do not miss the realize signal.
     if gl_area.is_realized() {
-        ensure_glarea_context(
-            mpv,
-            gl_area,
-            software_picture,
-            fast_render_context_slot,
-            software_render_context_slot,
-            notice,
-        );
+        ensure_glarea_context(mpv, gl_area, fast_render_context_slot, software);
     }
 }
 
 /// Create the GLArea-path render context once (GL must be current → realize).
-/// When GL is unavailable the context creation fails; fall back to the
-/// software render path so video still plays on no-GL hosts.
+/// Where GL is unavailable the context creation fails and mpv draws in memory.
 fn ensure_glarea_context(
     mpv: &Arc<MpvBackend>,
     gl_area: &gtk::GLArea,
-    software_picture: &gtk::Picture,
     fast_render_context_slot: &FastRenderContextSlot,
-    software_render_context_slot: &SoftwareRenderContextSlot,
-    notice: &MediaNotice,
+    software: &Rc<SoftwareDrawing>,
 ) {
-    if fast_render_context_slot.borrow().is_some()
-        || software_render_context_slot.borrow().is_some()
-    {
+    if fast_render_context_slot.borrow().is_some() || software.is_drawing() {
         return;
     }
     match video_surface::create_render_context(mpv, None, gl_area, "Player GLArea", || {}) {
@@ -323,143 +293,98 @@ fn ensure_glarea_context(
             fast_render_context_slot.replace(Some(fast_render_context));
         }
         Err(e) => {
-            error!("video: GLArea render context failed: {e}; using software fallback");
-            wire_software_fallback(
-                mpv,
-                gl_area,
-                software_picture,
-                software_render_context_slot,
-                notice,
-            );
+            error!("video: GLArea render context failed: {e}; drawing in memory");
+            draw_in_memory(mpv, gl_area, software);
         }
     }
 }
 
-/// Compatibility renderer: wake on mpv updates, buffer release or resize, not
-/// on a permanent 16 ms timer. CPU pixels are leased to GBytes without a copy.
-fn wire_software_fallback(
+/// Draw `mpv` in memory from here on, turning the frames that ask for it.
+fn draw_in_memory(mpv: &Arc<MpvBackend>, gl_area: &gtk::GLArea, software: &Rc<SoftwareDrawing>) {
+    gl_area.set_visible(false);
+    software.start(mpv);
+    let changes = mpv.drawing_changes();
+    let mpv = Arc::downgrade(mpv);
+    glib::spawn_future_local(async move {
+        while changes.recv().await.is_ok() {
+            let Some(mpv) = mpv.upgrade() else {
+                break;
+            };
+            mpv.turn_frames();
+        }
+    });
+}
+
+/// No graphics card draws: mpv draws in memory, a third of the work of OpenGL
+/// done by the processor, and with OpenGL only while the picture needs it. A
+/// file that began with OpenGL keeps it, so a control passing by its normal
+/// value does not stop the picture.
+fn draw_by_need(
     mpv: &Arc<MpvBackend>,
     gl_area: &gtk::GLArea,
-    software_picture: &gtk::Picture,
-    software_render_context_slot: &SoftwareRenderContextSlot,
-    notice: &MediaNotice,
+    fast_render_context_slot: &FastRenderContextSlot,
+    software: &Rc<SoftwareDrawing>,
 ) {
-    if software_render_context_slot.borrow().is_some() {
-        return;
+    mpv.decode_on_processor();
+    wire_glarea(mpv, gl_area, fast_render_context_slot, software);
+    if mpv.needs_gl() {
+        show_glarea(mpv, gl_area, fast_render_context_slot, software);
+    } else {
+        software.start(mpv);
     }
-    let mut context = match mpv.create_sw_render_context() {
-        Ok(context) => context,
-        Err(error) => {
-            error!("video: software render context failed: {error}");
-            big_media_runtime::app::show_start_problem(
-                notice,
-                &i18n(
-                    "Video could not start. Set Compatibility Mode to Automatic in Settings, or check that mpv is installed.",
-                ),
-            );
-            return;
-        }
-    };
-    let (wake, receiver) = async_channel::bounded::<()>(1);
-    let wake = Arc::new(wake);
-    let callback_wake = wake.clone();
-    context.set_update_callback(move || {
-        let _ = callback_wake.try_send(());
-    });
-    software_render_context_slot.replace(Some(context));
-    gl_area.set_visible(false);
-    software_picture.set_visible(true);
 
-    // Picture has no resize signal. A transparent DrawingArea in the same
-    // overlay observes allocation changes without polling or painting pixels.
-    if let Some(overlay) = software_picture.parent().and_downcast::<gtk::Overlay>() {
-        let probe = gtk::DrawingArea::new();
-        probe.set_can_target(false);
-        probe.set_opacity(0.0);
-        probe.set_hexpand(true);
-        probe.set_vexpand(true);
-        let resize_wake = wake.clone();
-        probe.connect_resize(move |_, _, _| {
-            let _ = resize_wake.try_send(());
-        });
-        overlay.add_overlay(&probe);
-    }
-    let weak_wake = Arc::downgrade(&wake);
-    let slot = Rc::downgrade(software_render_context_slot);
-    let picture = software_picture.downgrade();
-    let pool =
-        big_media_runtime::player::mpv_backend::software_frames::SoftwareFramePool::default();
-    let notice = notice.clone();
+    let changes = mpv.drawing_changes();
+    let mpv = Arc::downgrade(mpv);
+    let gl_area = gl_area.downgrade();
+    let slot = Rc::downgrade(fast_render_context_slot);
+    let software = Rc::downgrade(software);
     glib::spawn_future_local(async move {
-        let mut pending = true;
-        let mut last_size = (0, 0, 0);
-        let mut error_shown = false;
-        while receiver.recv().await.is_ok() {
-            let (Some(slot), Some(picture), Some(wake)) =
-                (slot.upgrade(), picture.upgrade(), weak_wake.upgrade())
-            else {
+        let mut drawn_with_gl = String::new();
+        let mut gl_fails = false;
+        while changes.recv().await.is_ok() {
+            let (Some(mpv), Some(gl_area), Some(slot), Some(software)) = (
+                mpv.upgrade(),
+                gl_area.upgrade(),
+                slot.upgrade(),
+                software.upgrade(),
+            ) else {
                 break;
             };
-            let borrowed = slot.borrow();
-            let Some(context) = borrowed.as_ref() else {
-                break;
-            };
-            let size = (picture.width(), picture.height(), picture.scale_factor());
-            pending |= context.has_new_frame() || size != last_size;
-            if !pending {
+            let Some(file) = mpv.shown_file() else {
                 continue;
-            }
-            match render_software_frame(&picture, context, &pool, wake) {
-                Ok(true) => {
-                    pending = false;
-                    last_size = size;
-                    error_shown = false;
+            };
+            if gl_fails {
+                mpv.turn_frames();
+            } else if mpv.needs_gl() {
+                if software.is_drawing() {
+                    mpv.keep_video_through(|| {
+                        software.stop();
+                        show_glarea(&mpv, &gl_area, &slot, &software);
+                    });
+                    gl_fails = software.is_drawing();
                 }
-                Ok(false) => {} // all buffers retained or not yet allocated
-                Err(message) => {
-                    pending = false;
-                    if !error_shown {
-                        big_media_runtime::app::show_start_problem(&notice, &message);
-                        error_shown = true;
-                    }
-                }
+                drawn_with_gl = file;
+            } else if !software.is_drawing() && file != drawn_with_gl {
+                mpv.keep_video_through(|| {
+                    drop(slot.take());
+                    gl_area.set_visible(false);
+                    software.start(&mpv);
+                });
             }
         }
     });
 }
 
-fn render_software_frame(
-    picture: &gtk::Picture,
-    context: &SoftwareRenderContext,
-    pool: &big_media_runtime::player::mpv_backend::software_frames::SoftwareFramePool,
-    wake: Arc<async_channel::Sender<()>>,
-) -> std::result::Result<bool, String> {
-    use big_media_runtime::player::mpv_backend::frame_layout::aligned_layout;
-    let scale = picture.scale_factor().max(1);
-    let width = picture.width().checked_mul(scale).unwrap_or(0);
-    let height = picture.height().checked_mul(scale).unwrap_or(0);
-    if width <= 0 || height <= 0 {
-        return Ok(false);
-    }
-    let message = || {
-        i18n(
-            "The video area is too large for compatibility mode. Reduce the window size or set Compatibility Mode to Automatic in Settings.",
-        )
-    };
-    let (stride, length) = aligned_layout(width, height).ok_or_else(message)?;
-    let Some(mut frame) = pool.acquire(length, wake).map_err(|_| message())? else {
-        return Ok(false);
-    };
-    if context.render_into(frame.pixels_mut(), width, height, stride) < 0 {
-        return Err(i18n(
-            "The video frame could not be displayed. Set Compatibility Mode to Automatic in Settings.",
-        ));
-    }
-    let bytes = glib::Bytes::from_owned(frame);
-    let texture =
-        gdk::MemoryTexture::new(width, height, gdk::MemoryFormat::B8g8r8x8, &bytes, stride);
-    picture.set_paintable(Some(&texture));
-    Ok(true)
+/// Show `gl_area`, hidden until then, drawing `mpv`.
+fn show_glarea(
+    mpv: &Arc<MpvBackend>,
+    gl_area: &gtk::GLArea,
+    fast_render_context_slot: &FastRenderContextSlot,
+    software: &Rc<SoftwareDrawing>,
+) {
+    gl_area.set_visible(true);
+    gl_area.realize();
+    ensure_glarea_context(mpv, gl_area, fast_render_context_slot, software);
 }
 
 /// Render one mpv frame into the GLArea's framebuffer (fallback path).

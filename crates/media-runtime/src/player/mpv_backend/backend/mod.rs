@@ -90,6 +90,9 @@ const PLAYBACK_PROPERTIES: u64 = 1;
 const TRACK_PROPERTIES: u64 = 2;
 /// `observe_property` group of what `MpvBackend::follow_changes` reports.
 const CHANGED_PROPERTIES: u64 = 3;
+/// `observe_property` group of what `MpvBackend::drawing_changes` tells of.
+#[cfg(feature = "video")]
+const DRAWING_PROPERTIES: u64 = 4;
 
 /// Reply id of a playlist entry of [`QueuedLoads`].
 pub(in crate::player::mpv_backend) const QUEUED_LOAD: u64 = u64::MAX;
@@ -101,12 +104,35 @@ pub(in crate::player::mpv_backend) struct KeepOpen {
     pub(in crate::player::mpv_backend) held: bool,
 }
 
+/// What the event loop tells the place that draws the picture.
+#[cfg(feature = "video")]
+#[derive(Default)]
+pub(in crate::player::mpv_backend) struct Drawing {
+    /// Given by [`MpvBackend::drawing_changes`].
+    changed: OnceLock<async_channel::Sender<()>>,
+    /// A picture of the open file has been on screen, so what mpv says of its
+    /// output is of this file.
+    pub(in crate::player::mpv_backend) is_shown: AtomicBool,
+}
+
+#[cfg(feature = "video")]
+impl Drawing {
+    fn tell(&self) {
+        if let Some(changed) = self.changed.get() {
+            // Full means that one is still to be read.
+            let _ = changed.try_send(());
+        }
+    }
+}
+
 pub struct MpvBackend {
     #[cfg(feature = "video")]
     pub(in crate::player::mpv_backend) hwdec_before_filters: Mutex<Option<String>>,
     /// What `auto-safe` means once the render context names the GPU that draws.
     #[cfg(feature = "video")]
     pub(in crate::player::mpv_backend) drawing_gpu_decoders: OnceLock<&'static str>,
+    #[cfg(feature = "video")]
+    pub(in crate::player::mpv_backend) drawing: Arc<Drawing>,
     /// Locked mpv client. Drop uses mpv_terminate_destroy instead of plain
     /// mpv_destroy so libmpv internal threads are joined before teardown.
     pub(in crate::player::mpv_backend) mpv: Arc<Mutex<MpvClient>>,
@@ -343,6 +369,8 @@ impl MpvBackend {
         let screenshots = Arc::new(super::screenshots::Screenshots::new());
         let song_mix = Arc::<SongMix>::default();
         let queued_loads = Arc::<QueuedLoads>::default();
+        #[cfg(feature = "video")]
+        let drawing = Arc::<Drawing>::default();
         let event_loop = EventLoop {
             mpv: mpv.clone(),
             running: running.clone(),
@@ -353,6 +381,8 @@ impl MpvBackend {
             screenshots: screenshots.clone(),
             song_mix: song_mix.clone(),
             queued_loads: queued_loads.clone(),
+            #[cfg(feature = "video")]
+            drawing: drawing.clone(),
             references,
             wake,
         };
@@ -382,6 +412,8 @@ impl MpvBackend {
             hwdec_before_filters: Mutex::new(None),
             #[cfg(feature = "video")]
             drawing_gpu_decoders: OnceLock::new(),
+            #[cfg(feature = "video")]
+            drawing,
             stream_volume,
             song_mix,
             queued_loads,
@@ -521,6 +553,8 @@ struct EventLoop {
     screenshots: Arc<super::screenshots::Screenshots>,
     song_mix: Arc<SongMix>,
     queued_loads: Arc<QueuedLoads>,
+    #[cfg(feature = "video")]
+    drawing: Arc<Drawing>,
     references: fn(&str) -> References,
     /// Signaled by mpv's wakeup callback and by `MpvBackend::wake_event_loop`.
     wake: Receiver<()>,
@@ -697,6 +731,8 @@ impl EventLoop {
                     poll.audio_reconfigured = true;
                     self.song_mix.output_changed(mpv);
                 }
+                #[cfg(feature = "video")]
+                MpvEvent::VideoReconfig => self.drawing.tell(),
                 MpvEvent::PropertyChange(VOLUME_PROPERTIES) => poll.volume_changed = true,
                 // Between two files the list is empty, and FileLoaded reports the
                 // next one. A list read later in the same pass replaces the one
@@ -711,9 +747,16 @@ impl EventLoop {
                     }
                 }
                 MpvEvent::PropertyChange(CHANGED_PROPERTIES) => poll.video_changed = true,
+                #[cfg(feature = "video")]
+                MpvEvent::PropertyChange(DRAWING_PROPERTIES) => self.drawing.tell(),
                 MpvEvent::PropertyChange(_) => poll.state_changed = true,
                 MpvEvent::Seek => poll.seek_pending = true,
                 MpvEvent::PlaybackRestart => {
+                    #[cfg(feature = "video")]
+                    {
+                        self.drawing.is_shown.store(true, Ordering::Relaxed);
+                        self.drawing.tell();
+                    }
                     self.song_mix.playback_started(mpv);
                     if std::mem::take(&mut poll.seek_pending)
                         && let Ok(position) = mpv.get_property::<f64>("time-pos")
@@ -735,6 +778,8 @@ impl EventLoop {
                     return Some(PlayerEvent::FileLoaded);
                 }
                 MpvEvent::EndFile(reason) => {
+                    #[cfg(feature = "video")]
+                    self.drawing.is_shown.store(false, Ordering::Relaxed);
                     poll.seek_pending = false;
                     poll.last_eof = true;
                     let next = self
@@ -901,6 +946,24 @@ impl MpvBackend {
                 }
             }
         });
+    }
+
+    /// Hears, once now, at each file's first picture and at each change, that
+    /// [`Self::needs_gl`] may answer otherwise. For the one place that draws
+    /// the picture: a second call hears nothing.
+    #[cfg(feature = "video")]
+    pub fn drawing_changes(&self) -> async_channel::Receiver<()> {
+        let (changed, changes) = async_channel::bounded(1);
+        if self.drawing.changed.set(changed).is_ok() {
+            self.with_mpv(|mpv| {
+                for property in super::properties_rendering::GL_ONLY {
+                    if let Err(error) = mpv.observe_property(property, DRAWING_PROPERTIES) {
+                        log::error!("Cannot observe {property}: {error}");
+                    }
+                }
+            });
+        }
+        changes
     }
 
     /// When resume is on, save the loaded file's position now and stop mpv

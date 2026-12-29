@@ -18,7 +18,7 @@ window of the audio converter with the file and the marked segments.
 |---|---|
 | (default) | GTK, libmpv and the modules both players need |
 | `audio` | SQLite music library and radio data |
-| `video` | mpv GL render pipeline (DMA-BUF offload, shaders) |
+| `video` | mpv render pipeline (DMA-BUF offload, OpenGL, in memory, shaders) |
 
 ## Resources and translations
 

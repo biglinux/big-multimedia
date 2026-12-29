@@ -434,6 +434,8 @@ impl MpvGetValue for f64 {
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum MpvEvent {
     AudioReconfig,
+    #[cfg(feature = "video")]
+    VideoReconfig,
     FileLoaded,
     EndFile(EndReason),
     Shutdown,
@@ -514,6 +516,8 @@ fn map_event(event: &mpv_sys::mpv_event) -> Option<Result<MpvEvent>> {
 
     Some(match event.event_id {
         mpv_sys::mpv_event_id_MPV_EVENT_AUDIO_RECONFIG => Ok(MpvEvent::AudioReconfig),
+        #[cfg(feature = "video")]
+        mpv_sys::mpv_event_id_MPV_EVENT_VIDEO_RECONFIG => Ok(MpvEvent::VideoReconfig),
         mpv_sys::mpv_event_id_MPV_EVENT_FILE_LOADED => Ok(MpvEvent::FileLoaded),
         mpv_sys::mpv_event_id_MPV_EVENT_SEEK => Ok(MpvEvent::Seek),
         mpv_sys::mpv_event_id_MPV_EVENT_PLAYBACK_RESTART => Ok(MpvEvent::PlaybackRestart),
