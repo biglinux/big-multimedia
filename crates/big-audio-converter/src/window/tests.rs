@@ -126,6 +126,24 @@ fn what_became_of_the_originals_is_told() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
+fn empty_folder_is_told_until_files_come() {
+    let folder = tempfile::tempdir().expect("folder");
+    let bare = folder.path().join("bare");
+    std::fs::create_dir(&bare).expect("bare folder");
+    let song = folder.path().join("song.wav");
+    tone(&song, 1);
+    let window = open_window();
+    window.emit(opened(&[gio::File::for_path(&bare)]));
+    let is_told = |window: &Window| window.widgets.notice.widget().is_revealed();
+    wait(&window, "the notice", is_told);
+    let title = window.model().widgets.notice.widget().title();
+    assert_eq!(title, "There is no audio or video in “bare”");
+    open(&window, &[&song], None);
+    assert!(!is_told(&window.model()));
+}
+
+#[test]
+#[ignore = "requires an isolated GTK session"]
 fn a_refused_file_leaves_nothing_to_join() {
     let folder = tempfile::tempdir().expect("folder");
     let song = folder.path().join("song.wav");

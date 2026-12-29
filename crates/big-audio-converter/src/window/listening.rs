@@ -160,7 +160,7 @@ impl Window {
         if let Err(error) = self.preview.set_effects(&effects)
             && self.preview.is_playing()
         {
-            self.toast(&error.to_string());
+            self.tell(&error.to_string());
         }
     }
 
@@ -175,7 +175,7 @@ impl Window {
 
     pub(super) fn play(&mut self) {
         if let Err(problem) = self.preview.play() {
-            self.toast(&problem);
+            self.tell(&problem);
         }
         self.show_playing();
     }
@@ -208,7 +208,7 @@ impl Window {
             }
             Some(preview::News::Failed(problem)) => {
                 self.show_playing();
-                self.toast(&problem);
+                self.tell(&problem);
             }
         }
     }

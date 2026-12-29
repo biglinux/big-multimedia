@@ -9,7 +9,7 @@ use big_converter_ui::{
 };
 use big_media_data::i18n::{gettext_noop, i18n};
 use big_media_runtime::app::about_dialog;
-use big_media_widgets::layout::media_window::plain_banner;
+use big_media_widgets::layout::media_window::{MediaNotice, plain_banner};
 use big_media_widgets::layout::menu::append_items;
 use big_relm4_components::input::dropdown;
 use big_relm4_components::input::switch::named_switch;
@@ -27,7 +27,8 @@ use crate::window::{EntryAct, Input, opened};
 
 /// The widgets that change.
 pub struct Widgets {
-    pub toasts: adw::ToastOverlay,
+    /// What went wrong, until the person closes it.
+    pub notice: MediaNotice,
     pub sidebar: Sidebar,
     pub sidebar_button: gtk::ToggleButton,
     pub adjustments: gtk::Label,
@@ -184,6 +185,8 @@ pub fn build(
         .width_request(320)
         .build();
     content.add_top_bar(&header.bar);
+    let notice = MediaNotice::new();
+    content.add_top_bar(notice.widget());
     content.add_top_bar(&banner);
     content.add_bottom_bar(&place.bar);
     split.set_content(Some(&content));
@@ -197,10 +200,7 @@ pub fn build(
         let input = input.clone();
         move |event| _ = input.send(Input::Bar(event))
     });
-    // Over the queue, where it covers no control of the player.
-    let toasts = adw::ToastOverlay::new();
-    toasts.set_child(Some(&split));
-    layer.set_child(Some(&panes(&toasts, &panel, choices.waveform_height)));
+    layer.set_child(Some(&panes(&split, &panel, choices.waveform_height)));
     take_drops(
         root,
         &layer,
@@ -217,7 +217,7 @@ pub fn build(
 
     add_breakpoints(root, &split, &header, &panel.layout);
     Widgets {
-        toasts,
+        notice,
         sidebar,
         sidebar_button: header.sidebar,
         adjustments: header.adjustments,
@@ -241,7 +241,7 @@ pub fn build(
 
 /// The queue over the panel, whose waveform is `height` pixels high when it
 /// first shows and then as high as the person makes it.
-fn panes(queue: &adw::ToastOverlay, panel: &PlayerPanel, height: i32) -> gtk::Paned {
+fn panes(queue: &adw::OverlaySplitView, panel: &PlayerPanel, height: i32) -> gtk::Paned {
     let panes = gtk::Paned::builder()
         .orientation(gtk::Orientation::Vertical)
         .start_child(queue)

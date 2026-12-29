@@ -279,7 +279,7 @@ impl Component for Window {
             file,
         };
         if model.file.was_unreadable {
-            model.toast(&i18n("Settings could not be read and were reset"));
+            model.tell(&i18n("Settings could not be read and were reset"));
         }
         model.show_choices();
         model.show_queue();
@@ -478,9 +478,9 @@ impl Window {
         }
     }
 
-    fn toast(&self, text: &str) {
-        let toast = adw::Toast::builder().title(text).use_markup(false).build();
-        self.widgets.toasts.add_toast(toast);
+    fn tell(&self, text: &str) {
+        self.widgets.notice.show(text);
+        self.announce(text);
     }
 
     /// Ask before `act`, named `verb`, is sent.
@@ -515,11 +515,12 @@ impl Window {
 
     fn add(&mut self, found: Gathered, marked: Option<(Vec<Cut>, bool)>) {
         if self.batch.is_some() {
-            self.toast(&i18n(
+            self.tell(&i18n(
                 "Wait for the conversion to finish before adding files",
             ));
             return;
         }
+        self.widgets.notice.widget().set_revealed(false);
         let named = if marked.is_some() {
             found.paths.clone()
         } else {
@@ -529,13 +530,13 @@ impl Window {
         if !has_room {
             let limit =
                 i18n("The queue limit is 10,000 files. Convert this batch before adding more.");
-            self.toast(&limit);
+            self.tell(&limit);
         } else if found.is_cut {
             let most = i18n("Only the first {count} files of the folder were looked at.");
-            self.toast(&most.replace("{count}", &SCAN_LIMIT.to_string()));
+            self.tell(&most.replace("{count}", &SCAN_LIMIT.to_string()));
         } else if let Some(folder) = found.empty.first() {
             let none = i18n("There is no audio or video in “{folder}”");
-            self.toast(&none.replace("{folder}", &file_name(folder)));
+            self.tell(&none.replace("{folder}", &file_name(folder)));
         }
         if !added.is_empty() {
             let count = added.len();
@@ -565,7 +566,7 @@ impl Window {
                 let text = i18n(
                     "“{name}” was already in the queue: the new segments replaced the ones it had",
                 );
-                self.toast(&text.replace("{name}", &file_name(path)));
+                self.tell(&text.replace("{name}", &file_name(path)));
             }
         }
         if is_marked {
