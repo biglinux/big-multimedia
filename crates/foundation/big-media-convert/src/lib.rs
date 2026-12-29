@@ -5,6 +5,21 @@
 //! It knows nothing of GTK. [`run`] blocks, so call it from a worker thread;
 //! [`Cancel`] stops it from any other. A window asks a [`Converter`] instead,
 //! which runs the job in a program of its own.
+//!
+//! - `job`, `news`, `error`: what is asked, what is told while it runs, and why it
+//!   failed.
+//! - `apart`: runs a job in `big-media-converter`, and that program's side of it.
+//! - `batch`: converts the files of a sound job, several at once.
+//! - `encoding`, `filters`, `render`: FFmpeg's arguments for a sound file, and the run
+//!   that writes it.
+//! - `video`: everything about video; its own folder lists the parts.
+//! - `video_cut`: saves segments of a video, encoding only around each cut.
+//! - `media`, `sequence`, `added`: what a source holds, sources read as one, sound mixed
+//!   in.
+//! - `pauses`, `peaks`: finds speech, and measures the levels a waveform shows.
+//! - `output`, `originals`, `copy`: names and publishes the new files, removes the
+//!   sources, copies to a drive.
+//! - `process`, `paths`: child processes, and paths that are not UTF-8.
 
 #![warn(missing_docs)]
 

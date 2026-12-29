@@ -1,6 +1,6 @@
 # cargo-fuzz targets over the parsers that read bytes from the network or from
 # files other programs write. Run with `cargo +nightly fuzz run TARGET`; see
-# CONTRIBUTING.md (Fuzzing).
+# docs/testing.md (Fuzzing).
 [package]
 name = "big-multimedia-fuzz"
 version = "0.0.0"

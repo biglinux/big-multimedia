@@ -43,7 +43,7 @@ converter of its kind, and
 without a window that converts for both. Build tools that
 understand one package per directory, such as `gitrepo`, list them and build
 the ones you choose. Inside a checkout, each recipe builds the working tree.
-Both players need `big-media-converter`, so it comes first:
+Each player asks for `big-media-converter`, so build and install it first:
 
 ```sh
 (cd big-media-converter && makepkg -si)
@@ -62,38 +62,13 @@ cargo run --locked -p big-video-player -- ~/Videos/movie.mkv
 cargo run --locked -p big-audio-player
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) lists the checks a change must pass and how
-to run the widget tests without a window reaching your desktop.
+### Change the code
 
-### Workspace
-
-| Directory | What it holds |
-|---|---|
-| [`crates/big-video-player`](crates/big-video-player/README.md), [`crates/big-audio-player`](crates/big-audio-player/README.md) | The two players |
-| [`crates/big-video-converter`](crates/big-video-converter/README.md), [`crates/big-audio-converter`](crates/big-audio-converter/README.md) | The windows of the converters, which the player of the same kind opens |
-| [`crates/big-media-converter`](crates/big-media-converter) | The program without a window that converts for both, and the `big-video-converter` command |
-| [`crates/media-runtime`](crates/media-runtime/README.md) | `big-media-runtime`: mpv playback, casting, probing, settings and the shared translation catalog |
-| `crates/foundation` | GTK-free building blocks: the conversion engine, the music library data, audio effects, render policy |
-| `crates/app` | Application plumbing: actions, MPRIS, dialogs, shortcuts |
-| `crates/ui` | Relm4 and libadwaita components, media chrome and the panels both players show |
-| `big-video-player/`, `big-audio-player/`, `big-media-converter/` | The package recipes |
-| `third_party/relm4` | Relm4 with a lifetime patch |
-
-[Workspace architecture](docs/architecture.md) explains how the crates depend
-on each other, how the players hand media to the converters and how to
-refresh the translation template.
-
-### Documentation
-
-- [docs/](docs/README.md): the index of the guides below.
-- [Settings and environment](docs/settings.md): `settings.conf`, every key and
-  the environment variables.
-- [Persistence and recovery](docs/persistence-and-recovery.md): how saves,
-  credentials and library scans behave when something fails.
-- [Native library limits](docs/native-library-limits.md): GTK and libadwaita
-  defects behind the `clippy.toml` bans.
-- [CONTRIBUTING.md](CONTRIBUTING.md): build, checks and the resource-lifetime
-  rules every widget must follow.
+- [Where things are](docs/architecture.md): from what you want to change to the
+  file and its test, and what each crate holds.
+- [CONTRIBUTING.md](CONTRIBUTING.md): the checks, the steps of the usual changes
+  and the words the code uses.
+- [docs/](docs/README.md): every other guide.
 
 Issues and pull requests are welcome on
 [GitHub](https://github.com/biglinux/big-multimedia/issues).

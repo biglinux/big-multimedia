@@ -11,8 +11,9 @@ forbids `unsafe` and has no GTK dependency.
   without their secrets for the log.
 - `radio_browser` (feature `radio-browser`): Radio-Browser API response parser.
 
-Playlist and subtitle file parsing lives with its users in `big-media-runtime`
-(`media::playlist_scan`, `media::iptv`).
+Playlist files and TV lists are read in `big-media-runtime` (`media::playlist_scan`,
+`media::iptv`). The conversion engine is
+[`big-media-convert`](../big-media-convert/README.md).
 
 ## Validate a change
 

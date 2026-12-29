@@ -28,7 +28,7 @@ cargo test --locked -p big-media-widgets
 ```
 
 The `#[ignore]`d widget tests need an isolated Wayland session;
-[CONTRIBUTING](../../../../CONTRIBUTING.md#build-and-check) shows how to run them.
+[Testing](../../../../docs/testing.md) shows how to run them.
 
 ## License
 

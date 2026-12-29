@@ -4,6 +4,19 @@
 //! [`VideoEntry::outlook`] tells what a conversion would leave behind before it
 //! runs, and an original never leaves for a file that lost something nobody
 //! accepted.
+//!
+//! - `source`, `streams`, `outlook`: what a video holds, which tracks go along, and
+//!   what would be lost.
+//! - `names`, `preset`: the formats and codecs by the names files use, and shared
+//!   choices.
+//! - `command`: the FFmpeg runs that write one video, and the check of the result.
+//! - `picture`, `borders`, `look`, `cover`, `overlay`: the filters of the picture.
+//! - `sound`, `subtitles`: the other tracks.
+//! - `kept`, `parts`, `film`, `packets`: cuts, and videos joined into one.
+//! - `card`, `options`: encoding on a video card, and FFmpeg options a person adds.
+//! - `limit`, `estimate`: keeping under a size, and guessing it before.
+//! - `queue`: the videos of a job in turn, and removing their originals.
+//! - `still`: one picture of the new video.
 
 mod borders;
 mod card;

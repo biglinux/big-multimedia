@@ -2,11 +2,10 @@
 //! The Buttons group of the Appearance preferences: the bar's layout, the names
 //! of its buttons, their size, and the shared
 //! `big_media_widgets::input::zone_layout_editor::BigZoneLayoutEditor`.
-//! The video player owns only the SPEC (its 14 controls + the
-//! top/bottom bars) and the SETTINGS mapping; the editor widget is shared.
+//! This file lists the player's 14 controls and the bars they can stand in.
 //!
-//! The runtime applier (`video_controls_bar::zones`) reads
-//! the same `ui-zone-*` / `ui-show-*` keys.
+//! `video_shell/osd_buttons.rs` reads the same `ui-zone-*` and `ui-show-*` keys
+//! and places the buttons.
 
 use std::rc::Rc;
 

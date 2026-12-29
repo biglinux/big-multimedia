@@ -17,7 +17,7 @@ use big_media_engines::media_files::{is_media_file, is_playlist_file};
 
 use super::channel::IptvChannel;
 
-/// Most entries kept from one playlist: a 64 MiB list of bare lines would
+/// Most entries kept from one playlist: a 64 MB list of bare lines would
 /// otherwise become tens of millions of entries and several gigabytes.
 pub const MAX_PLAYLIST_ENTRIES: usize = 100_000;
 

@@ -37,8 +37,8 @@ and a file it cannot read is set aside as `config.invalid.json`.
 cargo nextest run --locked -p big-audio-converter
 ```
 
-The tests of the window are ignored there; CONTRIBUTING.md says how to run them
-without a window reaching the desktop.
+The tests of the window are ignored there; [Testing](../../docs/testing.md) says how to
+run them without a window reaching the desktop.
 
 ## License
 

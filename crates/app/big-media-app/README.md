@@ -24,8 +24,8 @@ File pickers come from big-gtk-kit's `big_gtk_kit::file_dialog`.
 cargo test --locked -p big-media-app
 ```
 
-The `#[ignore]`d tray test needs a session bus of its own;
-[CONTRIBUTING](../../../CONTRIBUTING.md#build-and-check) gives the command.
+The `#[ignore]`d tray and media key tests need a session bus of their own;
+[Testing](../../../docs/testing.md#tray-and-media-keys) gives the command.
 
 ## License
 

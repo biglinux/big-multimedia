@@ -1,5 +1,27 @@
 //! What the windows of the audio and video converters share: their files, their
 //! actions, how a conversion goes, and what there is to tell of each file.
+//!
+//! - `actions`, `shortcuts`: the actions of a window, their keys and the list of keys.
+//! - `add_button`, `drops`, `refusals`: files coming in, and the message about those
+//!   refused.
+//! - `away`: keeps the computer awake, and tells when a conversion ended out of sight.
+//! - `band`: the progress area above the list: "Converting 2 of 5", the time left.
+//! - `batch`: a running conversion and its messages.
+//! - `deleting`, `originals`: removing files, and the sentence that tells what was
+//!   removed.
+//! - `details`, `log`, `file_information`: the dialogs about one file.
+//! - `inspection`: reads files on worker threads.
+//! - `kept`, `levels`, `waveform`: the sound of a file: its levels, kept once read, and
+//!   their drawing.
+//! - `only_window`: the one window of a converter inside the program it shares.
+//! - `options`: the options beside the list: rows, and the card each one opens.
+//! - `order`, `queue`, `queue_list`: the list of files and its order.
+//! - `output_folder`: choosing where the new files go.
+//! - `parts_marking`, `segment_editor`: marking segments with the pointer, and as
+//!   numbers.
+//! - `pauses`, `pause_card`: finding the pauses of a speech.
+//! - `settings_file`: reads and writes the choices of a converter.
+//! - `shot`: a picture fitted to a frame of another shape.
 
 #![warn(missing_docs)]
 

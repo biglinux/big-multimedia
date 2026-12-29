@@ -60,8 +60,8 @@ person to ask an AI assistant for one, and lists every key.
 cargo nextest run --locked -p big-video-converter
 ```
 
-The tests of the window are ignored there; CONTRIBUTING.md says how to run them
-without a window reaching the desktop.
+The tests of the window are ignored there; [Testing](../../docs/testing.md) says how to
+run them without a window reaching the desktop.
 
 ## License
 

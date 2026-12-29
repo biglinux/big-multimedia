@@ -139,7 +139,7 @@ mod tests {
     }
 
     /// `secret-tool` reaches whatever Secret Service the session bus offers:
-    /// run it only on a private bus with a throwaway keyring (CONTRIBUTING).
+    /// run it only on a private bus with a throwaway keyring (docs/testing.md).
     #[test]
     #[ignore = "needs a private D-Bus session with a throwaway Secret Service"]
     fn secret_service_round_trip() {

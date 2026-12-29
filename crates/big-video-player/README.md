@@ -34,7 +34,7 @@ Open a video from the file manager, or start the player with one:
 big-video-player ~/Videos/movie.mkv
 ```
 
-The video's folder fills the Files panel, which the folder button at the top
+The video's folder fills the Files panel, which **Videos** at the top
 left or F9 opens, and playback continues through that folder. Move the
 pointer over the video to show the controls.
 

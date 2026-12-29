@@ -1,5 +1,6 @@
-//! Audio filter chain for the mpv backend: builder, runtime control, effect
-//! definitions, and music-specific tuning.
+//! mpv's filters: `chain` builds the audio chain from the effects of `effects`,
+//! `music` tunes it for songs, and `control` reads and orders the filters of a
+//! running player, the picture's included.
 
 mod chain;
 #[cfg(feature = "video")]

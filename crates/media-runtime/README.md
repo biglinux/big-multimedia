@@ -4,9 +4,10 @@ GPL media engine shared by `big-audio-player` and `big-video-player`: libmpv
 playback and rendering, casting, media probing and the helpers both players use.
 
 It holds the libmpv backend and render paths, the client of the BigNetScreen
-cast daemon, media probing and playlist scanning, and the settings adapters.
-The GTK-free data services (SQLite library, settings store, radio/podcast
-clients) live in `crates/foundation/big-media-data` and are re-exported here as `config`, `db`, `error`, `i18n`, `library` and `settings`.
+TV daemon, media probing, playlist and TV list reading, closing a window with
+changes unsaved, and the translations of every program here. `src/lib.rs` lists
+its modules. The settings, the music library and the radio and podcast clients are
+in [`big-media-data`](../foundation/big-media-data/README.md).
 
 Conversion is not part of this crate: `converter_handoff` opens the
 window of the audio converter with the file and the marked segments.
@@ -15,7 +16,7 @@ window of the audio converter with the file and the marked segments.
 
 | Feature | Pulls in |
 |---|---|
-| (default) | GTK, libmpv, the `big-media-data` re-exports and the modules both players need |
+| (default) | GTK, libmpv and the modules both players need |
 | `audio` | SQLite music library and radio data |
 | `video` | mpv GL render pipeline (DMA-BUF offload, shaders) |
 
@@ -26,8 +27,8 @@ illustrations) into the GResource bundle exposed by `resources`. `po/` holds
 the single gettext catalog for the whole workspace; regenerate the template
 with `po/regen-pot.sh`.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the module map and the
-subprocess rules.
+[How it works](ARCHITECTURE.md): its threads, the programs it starts and its safety
+rules.
 
 ## Validate a change
 
@@ -36,4 +37,4 @@ cargo test --locked -p big-media-runtime --all-features
 ```
 
 Each `#[ignore]`d test names the isolated environment it needs;
-[CONTRIBUTING.md](../../CONTRIBUTING.md) builds them.
+[Testing](../../docs/testing.md) builds them.

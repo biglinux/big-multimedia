@@ -32,8 +32,8 @@ finalizes, and every GLib source it arms is removed.
 cargo test --locked -p big-player-ui --all-features
 ```
 
-The `#[ignore]`d lifetime tests need an isolated Wayland session; CONTRIBUTING
-shows how to run them.
+The `#[ignore]`d lifetime tests need an isolated Wayland session;
+[Testing](../../../../docs/testing.md) shows how to run them.
 
 ## License
 
