@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:34-0300\n"
+"POT-Creation-Date: 2026-12-29 11:51-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -54,9 +54,9 @@ msgstr "区間の編集"
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
@@ -87,7 +87,7 @@ msgid "Converted"
 msgstr "変換済み"
 
 #: crates/big-audio-converter/src/conversion_details.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancelled"
 msgstr "キャンセル済み"
@@ -144,8 +144,8 @@ msgstr "リストからすべて取り除く"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Main menu"
 msgstr "メインメニュー"
 
@@ -182,7 +182,7 @@ msgid "About"
 msgstr "このアプリについて"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "Save in the same folder as the original"
 msgstr "元のファイルと同じフォルダーに保存"
 
@@ -246,7 +246,7 @@ msgstr ""
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
@@ -265,8 +265,8 @@ msgstr "速度"
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise"
@@ -285,7 +285,7 @@ msgid "Reset Zoom"
 msgstr "ズームをリセット"
 
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "ズーム"
@@ -321,7 +321,7 @@ msgstr "調整あり・なしで聴く"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/response_curve.rs
@@ -362,7 +362,7 @@ msgstr "再生"
 #: crates/big-audio-converter/src/queue_view.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/media-runtime/src/cast/tv.rs
@@ -685,7 +685,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Standard Volume"
 msgstr "標準の音量"
 
@@ -842,7 +842,7 @@ msgid "Stop and Quit"
 msgstr "中止して終了"
 
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/showing.rs
 msgid "Keep Converting"
 msgstr "変換を続ける"
 
@@ -858,9 +858,9 @@ msgstr "変換を続ける"
 #: crates/big-video-converter/src/pages/presets.rs
 #: crates/big-video-converter/src/shut_down.rs
 #: crates/big-video-converter/src/to_drive.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-converter/src/window/showing.rs
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -923,57 +923,6 @@ msgid "All files"
 msgstr "すべてのファイル"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Converting audio"
-msgstr "オーディオを変換中"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/ui/media/big-converter-ui/src/pause_card.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-msgid "Try Again"
-msgstr "再試行"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid "{count} file was not converted"
-msgid_plural "{count} files were not converted"
-msgstr[0] "{count} 件のファイルを変換できませんでした"
-
-#: crates/big-audio-converter/src/window.rs
-msgid "Show Files"
-msgstr "ファイルを表示"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid "{count} file converted"
-msgid_plural "{count} files converted"
-msgstr[0] "{count} 件のファイルを変換しました"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/sidebar.rs
-#, rust-format
-msgid "{count} adjustment"
-msgid_plural "{count} adjustments"
-msgstr[0] "{count} 件の調整"
-
-#: crates/big-audio-converter/src/window.rs
-msgid ""
-"Originals are deleted permanently, without the Trash, only after every file "
-"converted from them is checked"
-msgstr ""
-"元のファイルは、そこから変換されたすべてのファイルが確認された後にのみ、ゴミ"
-"箱を経由せずに完全に削除されます"
-
-#: crates/big-audio-converter/src/window.rs
-msgid ""
-"Originals go to the Trash only after every file converted from them is "
-"checked"
-msgstr ""
-"元のファイルは、そこから変換されたすべてのファイルが確認された後にのみゴミ箱"
-"に移動されます"
-
-#: crates/big-audio-converter/src/window.rs
 msgid "Join %d file"
 msgid_plural "Join %d files"
 msgstr[0] "%d ファイルを結合"
@@ -990,26 +939,78 @@ msgid "{count} file"
 msgid_plural "{count} files"
 msgstr[0] "{count} ファイル"
 
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-converter/src/window/choices.rs
+#: crates/big-video-converter/src/sidebar.rs
+#, rust-format
+msgid "{count} adjustment"
+msgid_plural "{count} adjustments"
+msgstr[0] "{count} 件の調整"
+
+#: crates/big-audio-converter/src/window/choices.rs
+msgid ""
+"Originals are deleted permanently, without the Trash, only after every file "
+"converted from them is checked"
+msgstr ""
+"元のファイルは、そこから変換されたすべてのファイルが確認された後にのみ、ゴミ"
+"箱を経由せずに完全に削除されます"
+
+#: crates/big-audio-converter/src/window/choices.rs
+msgid ""
+"Originals go to the Trash only after every file converted from them is "
+"checked"
+msgstr ""
+"元のファイルは、そこから変換されたすべてのファイルが確認された後にのみゴミ箱"
+"に移動されます"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+msgid "Converting audio"
+msgstr "オーディオを変換中"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+msgid "Try Again"
+msgstr "再試行"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+#, rust-format
+msgid "{count} file was not converted"
+msgid_plural "{count} files were not converted"
+msgstr[0] "{count} 件のファイルを変換できませんでした"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+msgid "Show Files"
+msgstr "ファイルを表示"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+#, rust-format
+msgid "{count} file converted"
+msgid_plural "{count} files converted"
+msgstr[0] "{count} 件のファイルを変換しました"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+msgid "System default"
+msgstr "システムの既定"
+
+#: crates/big-audio-converter/src/window/listening.rs
 #, rust-format
 msgid "Delete segment {number}?"
 msgstr "区間 {number} を削除しますか？"
 
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-converter/src/window/listening.rs
 msgid "Delete Segment"
 msgstr "区間を削除"
 
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-converter/src/window/listening.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-video-converter/src/pages/presets.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
 msgid "Delete"
 msgstr "削除"
-
-#: crates/big-audio-converter/src/window.rs
-msgid "System default"
-msgstr "システムの既定"
 
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
@@ -1118,8 +1119,8 @@ msgstr "選択した曲を下に移動"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -1128,8 +1129,8 @@ msgid "Undo"
 msgstr "元に戻す"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Redo"
 msgstr "やり直し"
@@ -1161,7 +1162,7 @@ msgid "All Time"
 msgstr "すべての期間"
 
 #: crates/big-audio-player/src/audio/library_grouping/age_filter.rs
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "Today"
 msgstr "今日"
 
@@ -1345,7 +1346,7 @@ msgstr ""
 "ロスフェードされません"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/editor/cards.rs
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
 #: crates/ui/generic/big-media-widgets/src/time.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #, rust-format
@@ -1410,8 +1411,8 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
@@ -1443,8 +1444,8 @@ msgstr ""
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Music"
 msgstr "ミュージック"
 
@@ -2135,7 +2136,7 @@ msgstr "フォルダー"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-converter/src/save_dialog.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Open Folder"
@@ -2579,7 +2580,7 @@ msgid "Open Audio Files"
 msgstr "オーディオファイルを開く"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/editor/music.rs
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Audio Files"
 msgstr "オーディオファイル"
@@ -3072,7 +3073,7 @@ msgstr "ビデオを追加"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
@@ -3379,7 +3380,7 @@ msgid "How to Fit It"
 msgstr "サイズに収める方法"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 msgid "Remove Black Borders"
 msgstr "黒帯を取り除く"
 
@@ -3388,26 +3389,26 @@ msgid "A picture of the video"
 msgstr "ビデオの 1 場面"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Rotate"
 msgstr "回転"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Left"
 msgstr "左に回転"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Right"
 msgstr "右に回転"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Flip"
 msgstr "反転"
@@ -3479,12 +3480,12 @@ msgid "Its picture was already cropped"
 msgstr "映像はすでにトリミング済みです"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 msgid "This video has none"
 msgstr "このビデオにはありません"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 msgid "Looking for them…"
 msgstr "探しています…"
 
@@ -3660,7 +3661,7 @@ msgid "Silence Low Sounds"
 msgstr "小さな音を消す"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "強さ"
@@ -3699,8 +3700,8 @@ msgstr ""
 "ます。"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Even Volume"
 msgstr "音量を均一に"
@@ -3725,15 +3726,15 @@ msgstr ""
 "す。"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
 msgstr "強度"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
 msgstr "話し声がないときは消音"
@@ -3752,7 +3753,7 @@ msgstr ""
 "取り除くかを調整します。"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/foundation/big-media-convert/src/pauses.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
@@ -4590,7 +4591,7 @@ msgid "upload"
 msgstr "アップロード"
 
 #: crates/big-video-converter/src/queue.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 #, rust-format
 msgid "Its black borders could not be found: {problem}"
 msgstr "黒帯を検出できませんでした: {problem}"
@@ -4639,7 +4640,7 @@ msgid "Play Video"
 msgstr "ビデオを再生"
 
 #: crates/big-video-converter/src/queue_view.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
 msgid "Watch"
 msgstr "見る"
 
@@ -4681,12 +4682,12 @@ msgid "Save Somewhere Else…"
 msgstr "別の場所に保存…"
 
 #: crates/big-video-converter/src/queue_view.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/showing.rs
 msgid "Convert Anyway"
 msgstr "それでも変換"
 
 #: crates/big-video-converter/src/save_dialog.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
 msgstr "新しいビデオを保存"
@@ -4704,7 +4705,7 @@ msgid "Name"
 msgstr "名前"
 
 #: crates/big-video-converter/src/save_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 msgid "Your original files do not change."
 msgstr "元のファイルは変更されません。"
 
@@ -4868,8 +4869,8 @@ msgid "Keep inside the video"
 msgstr "ビデオの中に残す"
 
 #: crates/big-video-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-#: crates/big-video-player/src/video/ui/editor/music.rs
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Remove"
@@ -5011,26 +5012,6 @@ msgid "There are no videos in “{folder}”"
 msgstr "「{folder}」にビデオはありません"
 
 #: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "You changed “{name}” before"
-msgstr "「{name}」は以前に変更を加えたビデオです"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "You changed {count} of these videos before"
-msgid_plural "You changed {count} of these videos before"
-msgstr[0] "このうち {count} 本は以前に変更を加えたビデオです"
-
-#: crates/big-video-converter/src/window.rs
-msgid "It is here as it is in the file."
-msgid_plural "They are here as they are in the files."
-msgstr[0] "今は、変更前の元のファイルのまま追加されています。"
-
-#: crates/big-video-converter/src/window.rs
-msgid "Use My Changes"
-msgstr "以前の変更を使う"
-
-#: crates/big-video-converter/src/window.rs
 msgid "The video you edited is here again"
 msgid_plural "The videos you edited are here again"
 msgstr[0] "編集したビデオをリストに戻しました"
@@ -5061,7 +5042,7 @@ msgid "The conversion stopped before the end"
 msgstr "変換が途中で止まりました"
 
 #: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 msgid "Continue"
 msgstr "続行"
 
@@ -5076,117 +5057,56 @@ msgstr "ビデオを選択"
 msgid "Videos"
 msgstr "ビデオ"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 #, rust-format
 msgid "{drive}, {size} free"
 msgstr "{drive}、空き {size}"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 #, rust-format
 msgid "Save to {place}"
 msgstr "{place} に保存"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "In the same folder as the original"
 msgstr "元のファイルと同じフォルダー"
 
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#: crates/big-video-converter/src/window/choices.rs
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
 msgid "Other Folder…"
 msgstr "その他のフォルダー…"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "Without the Trash, only after checking each new video"
 msgstr "ゴミ箱を使わず、新しいビデオを 1 本ずつ確認してから"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "Only after checking each new video"
 msgstr "新しいビデオを 1 本ずつ確認してから"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
 msgid "Converting videos"
 msgstr "ビデオを変換しています"
 
-#: crates/big-video-converter/src/window.rs
-msgid "Keep Copying"
-msgstr "コピーを続ける"
-
-#: crates/big-video-converter/src/window.rs
-msgid "Extract Subtitles"
-msgstr "字幕を抽出"
-
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/editing.rs
 #, rust-format
-msgid "Copy {count} video"
-msgid_plural "Copy {count} videos"
-msgstr[0] "{count} 本のビデオをコピー"
+msgid "You changed “{name}” before"
+msgstr "「{name}」は以前に変更を加えたビデオです"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/editing.rs
 #, rust-format
-msgid "Convert {count} video"
-msgid_plural "Convert {count} videos"
-msgstr[0] "{count} 本のビデオを変換"
+msgid "You changed {count} of these videos before"
+msgid_plural "You changed {count} of these videos before"
+msgstr[0] "このうち {count} 本は以前に変更を加えたビデオです"
 
-#: crates/big-video-converter/src/window.rs
-msgid "Delete Originals…"
-msgstr "元のファイルを削除…"
+#: crates/big-video-converter/src/window/editing.rs
+msgid "It is here as it is in the file."
+msgid_plural "They are here as they are in the files."
+msgstr[0] "今は、変更前の元のファイルのまま追加されています。"
 
-#: crates/big-video-converter/src/window.rs
-msgid "Move Originals to the Trash…"
-msgstr "元のファイルをゴミ箱に移動…"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video without subtitles"
-msgid_plural "{count} videos without subtitles"
-msgstr[0] "字幕のないビデオ {count} 本"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video stays as it is"
-msgid_plural "{count} videos stay as they are"
-msgstr[0] "{count} 本のビデオはそのままです"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: from {before} to about {after}, {time}"
-msgid_plural "{count} videos: from {before} to about {after}, {time}"
-msgstr[0] "{count} 本のビデオ: {before} → 約 {after}、{time}"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: from {before} to about {after}"
-msgid_plural "{count} videos: from {before} to about {after}"
-msgstr[0] "{count} 本のビデオ: {before} → 約 {after}"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: {before}, working out the new size…"
-msgid_plural "{count} videos: {before}, working out the new size…"
-msgstr[0] "{count} 本のビデオ: {before}、変換後のサイズを計算しています…"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: {before}"
-msgid_plural "{count} videos: {before}"
-msgstr[0] "{count} 本のビデオ: {before}"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "About {size} more is needed on {drive}"
-msgstr "{drive} の空き容量があと約 {size} 必要です"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "About {size} more is needed on this computer"
-msgstr "このコンピューターの空き容量があと約 {size} 必要です"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "The list holds up to {count} videos. The others were left out."
-msgstr ""
-"リストに入れられるのは {count} 本までです。残りのビデオは追加されませんでし"
-"た。"
+#: crates/big-video-converter/src/window/editing.rs
+msgid "Use My Changes"
+msgstr "以前の変更を使う"
 
 #: crates/big-video-converter/src/window/saving.rs
 msgid "Copying a video"
@@ -5195,6 +5115,87 @@ msgstr "ビデオをコピーしています"
 #: crates/big-video-converter/src/window/saving.rs
 msgid "The video was not copied"
 msgstr "ビデオはコピーされませんでした"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Keep Copying"
+msgstr "コピーを続ける"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Extract Subtitles"
+msgstr "字幕を抽出"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "Copy {count} video"
+msgid_plural "Copy {count} videos"
+msgstr[0] "{count} 本のビデオをコピー"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "Convert {count} video"
+msgid_plural "Convert {count} videos"
+msgstr[0] "{count} 本のビデオを変換"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Delete Originals…"
+msgstr "元のファイルを削除…"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Move Originals to the Trash…"
+msgstr "元のファイルをゴミ箱に移動…"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video without subtitles"
+msgid_plural "{count} videos without subtitles"
+msgstr[0] "字幕のないビデオ {count} 本"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video stays as it is"
+msgid_plural "{count} videos stay as they are"
+msgstr[0] "{count} 本のビデオはそのままです"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: from {before} to about {after}, {time}"
+msgid_plural "{count} videos: from {before} to about {after}, {time}"
+msgstr[0] "{count} 本のビデオ: {before} → 約 {after}、{time}"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: from {before} to about {after}"
+msgid_plural "{count} videos: from {before} to about {after}"
+msgstr[0] "{count} 本のビデオ: {before} → 約 {after}"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: {before}, working out the new size…"
+msgid_plural "{count} videos: {before}, working out the new size…"
+msgstr[0] "{count} 本のビデオ: {before}、変換後のサイズを計算しています…"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: {before}"
+msgid_plural "{count} videos: {before}"
+msgstr[0] "{count} 本のビデオ: {before}"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "About {size} more is needed on {drive}"
+msgstr "{drive} の空き容量があと約 {size} 必要です"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "About {size} more is needed on this computer"
+msgstr "このコンピューターの空き容量があと約 {size} 必要です"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "The list holds up to {count} videos. The others were left out."
+msgstr ""
+"リストに入れられるのは {count} 本までです。残りのビデオは追加されませんでし"
+"た。"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -5258,7 +5259,7 @@ msgid "Toggle Fullscreen"
 msgstr "全画面表示を切り替え"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Video"
@@ -5358,7 +5359,7 @@ msgid "Paste and Play"
 msgstr "貼り付けて再生"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to Time"
@@ -5611,41 +5612,7 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "最小化、最大化、閉じるボタンのサイズも変更します"
 
 #: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/layout.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Add Photos and Videos"
-msgstr "写真とビデオを追加"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Mark From Here"
-msgstr "ここからマーク"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Up to Here"
-msgstr "ここまで"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Unmark the Chosen Segment"
-msgstr "選択した区間のマークを外す"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Remove the Photo or Video"
-msgstr "写真やビデオを取り除く"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Move the Photo or Video in the Row"
-msgstr "写真やビデオの順番を変える"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Leave the Tool"
-msgstr "ツールを終了"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Edit Video"
 msgstr "ビデオを編集"
@@ -5659,7 +5626,7 @@ msgid "Done again"
 msgstr "やり直しました"
 
 #: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 msgid "Reading the files added…"
 msgstr "追加したファイルを読み込んでいます…"
 
@@ -5671,305 +5638,184 @@ msgstr "変更を保存できませんでした"
 msgid "Changes saved"
 msgstr "変更を保存しました"
 
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Color File"
-msgstr "カラーファイル"
-
-#: crates/big-video-player/src/video/ui/editor/bottom.rs
-#, rust-format
-msgid "Segments of {name}"
-msgstr "{name} の区間"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-msgid "Photos and videos, in order"
-msgstr "写真とビデオ（順番どおり）"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-msgid "Nothing left"
-msgstr "何も残りません"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, photo, {length}"
-msgstr "{name}、写真、{length}"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, photo with a title, {length}"
-msgstr "{name}、タイトル付きの写真、{length}"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, video, {length}"
-msgstr "{name}、ビデオ、{length}"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, video with a title, {length}"
-msgstr "{name}、タイトル付きのビデオ、{length}"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Time on the screen"
-msgstr "表示時間"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Short, 3 s"
-msgstr "短い、3 秒"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Normal, 5 s"
-msgstr "標準、5 秒"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Long, 10 s"
-msgstr "長い、10 秒"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Use This Time for All Photos"
-msgstr "すべての写真をこの時間にする"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Whole, over a Blurred Copy"
-msgstr "全体を表示、背景はぼかし"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Nothing is cut"
-msgstr "どこも切れません"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Fill the Screen"
-msgstr "画面いっぱいに表示"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Cuts the edges"
-msgstr "端が切れます"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "How to fill the screen"
-msgstr "画面の埋め方"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Before"
-msgstr "前へ"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Move one place earlier"
-msgstr "1 つ前に移動"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "After"
-msgstr "後ろへ"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Move one place later"
-msgstr "1 つ後ろに移動"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Take it out of the video; the file stays"
-msgstr "ビデオから取り除きます。ファイルは残ります"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "Photo of {date}"
-msgstr "{date}の写真"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "Video of {date}"
-msgstr "{date}のビデオ"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
-msgid "Photo"
-msgstr "写真"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "Place {place} of {count}"
-msgstr "{count} 件中 {place} 番目"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "“{name}” left the video"
-msgstr "「{name}」をビデオから取り除きました"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-msgid "A video has only one song."
-msgstr "ビデオに付けられる音楽は 1 曲だけです。"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-msgid "Add a photo or a video first, and then the song."
-msgstr "先に写真かビデオを追加してから、音楽を追加してください。"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "{count} added"
-msgid_plural "{count} added"
-msgstr[0] "{count} 件追加しました"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Remove the Color File"
-msgstr "カラーファイルを取り除く"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "A LUT, in .cube or .3dl"
-msgstr "LUT（.cube または .3dl）"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-#, rust-format
-msgid "{file} is not there any more"
-msgstr "{file} が見つかりません"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-#, rust-format
-msgid "“{file}” cannot change the colors"
-msgstr "「{file}」では色を変更できません"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Choose the Color File"
-msgstr "カラーファイルを選択"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Color Files"
-msgstr "カラーファイル"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
-msgid "Cover or Blur"
-msgstr "隠す・ぼかす"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Drag the box over what you want to hide"
-msgstr "隠したい部分に枠をドラッグしてください"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Cover It"
-msgstr "塗りつぶす"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Blur It"
-msgstr "ぼかす"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "How to Hide It"
-msgstr "隠し方"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Cover passwords and addresses: what is blurred can sometimes be read."
-msgstr ""
-"パスワードや住所は塗りつぶしてください。ぼかしただけでは読めてしまうことがあ"
-"ります。"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Remove Cover"
-msgstr "目隠しを取り除く"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-#, rust-format
-msgid "The box passes through {count} place"
-msgid_plural "The box passes through {count} places"
-msgstr[0] "枠は {count} か所を通ります"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Previous Place"
-msgstr "前の位置"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Next Place"
-msgstr "次の位置"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Remove This Place"
-msgstr "この位置を取り除く"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "If What You Hide Moves"
-msgstr "隠したいものが動く場合"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid ""
-"Go to another moment and drag the box there too. It moves from one place to "
-"the next."
-msgstr ""
-"別の時点に移動して、そこでも枠をドラッグしてください。枠は次の位置へと動いて"
-"いきます。"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Proportions"
-msgstr "縦横比"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Free"
-msgstr "自由"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Top"
-msgstr "上"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Bottom"
-msgstr "下"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Left"
-msgstr "左"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Right"
-msgstr "右"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Whole Picture"
-msgstr "映像全体"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#, rust-format
-msgid "The new picture has {size} pixels"
-msgstr "新しい映像のサイズは {size} ピクセルです"
-
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "Yesterday"
 msgstr "昨日"
 
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "%B %-d"
 msgstr "%-m月%-d日"
 
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "%B %-d, %Y"
 msgstr "%Y年%-m月%-d日"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-msgid "Width"
-msgstr "幅"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Add Photos and Videos"
+msgstr "写真とビデオを追加"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Height"
-msgstr "高さ"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Choose a Photo or Video"
+msgstr "写真またはビデオを選択"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-msgid "Exact Place and Size"
-msgstr "位置とサイズを数値で指定"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+msgid "Folders"
+msgstr "フォルダー"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-msgid "In percent of the picture"
-msgstr "映像に対する割合（%）"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Other Folder"
+msgstr "その他のフォルダー"
 
-#: crates/big-video-player/src/video/ui/editor/laid.rs
-msgid "Blurred Part"
-msgstr "ぼかした部分"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Click the photo or video you want."
+msgstr "追加する写真またはビデオをクリックしてください。"
 
-#: crates/big-video-player/src/video/ui/editor/laid.rs
-msgid "Covered Part"
-msgstr "塗りつぶした部分"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Put on Top"
+msgstr "上に重ねる"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Click the photos and videos you want."
+msgstr "追加する写真とビデオをクリックしてください。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Add"
+msgstr "追加"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#, rust-format
+msgid "{count} chosen. Click it again to leave it out."
+msgid_plural "{count} chosen. Click one again to leave it out."
+msgstr[0] "{count} 件選択中。もう一度クリックすると選択を外せます。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#, rust-format
+msgid "Add {count}"
+msgstr "{count} 件を追加"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#, rust-format
+msgid "Camera ({drive})"
+msgstr "カメラ ({drive})"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Looking for Photos and Videos…"
+msgstr "写真とビデオを探しています…"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "No Photos or Videos Here"
+msgstr "ここには写真もビデオもありません"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Choose another folder."
+msgstr "別のフォルダーを選択してください。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Look for photos and videos in another folder"
+msgstr "別のフォルダーで写真とビデオを探す"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Make a Video of Your Photos and Recordings"
+msgstr "写真や録画からビデオを作成"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Show All"
+msgstr "すべて表示"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Start Another"
+msgstr "新しく始める"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Back to the List"
+msgstr "リストに戻る"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid ""
+"There is no room for more edits: starting another deletes the oldest, "
+"“{name}”. Your original files do not change."
+msgstr ""
+"これ以上プロジェクトを保存できません。新しく始めると、いちばん古い「{name}」"
+"が削除されます。元のファイルは変更されません。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Starting another keeps these. Your original files do not change."
+msgstr ""
+"新しく始めても、これまでのプロジェクトは残ります。元のファイルは変更されませ"
+"ん。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Delete This Edit…"
+msgstr "このプロジェクトを削除…"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "{name} is missing"
+msgstr "{name} が見つかりません"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "Changed today, {length}"
+msgstr "今日変更、{length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "Changed yesterday, {length}"
+msgstr "昨日変更、{length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "Changed on {date}, {length}"
+msgstr "{date}に変更、{length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid ""
+"Connect the drive or card it is on, or put it back where it was. If it was "
+"deleted, this edit has no more use."
+msgid_plural ""
+"Connect the drive or card they are on, or put them back where they were. If "
+"they were deleted, this edit has no more use."
+msgstr[0] ""
+"ファイルが入っているドライブやカードを接続するか、ファイルを元の場所に戻して"
+"ください。ファイルを削除してしまった場合、このプロジェクトはもう使えません。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "A File Is Missing"
+msgid_plural "Some Files Are Missing"
+msgstr[0] "見つからないファイルがあります"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "Delete the Edit"
+msgstr "プロジェクトを削除"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "Delete This Edit?"
+msgstr "このプロジェクトを削除しますか？"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "Your photos and videos stay where they are."
+msgstr "写真とビデオは元の場所に残ります。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+msgid "Photo"
+msgstr "写真"
+
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
+#, rust-format
+msgid "Video, {length}"
+msgstr "ビデオ、{length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
+#, rust-format
+msgid "Number {number} of those chosen"
+msgstr "選択した中の {number} 番目"
 
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 msgid "Your Edits"
@@ -5989,307 +5835,471 @@ msgstr "すべての変更を元に戻す"
 msgid "Undo the Changes of This Clip"
 msgstr "このクリップの変更を元に戻す"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Music Volume"
-msgstr "音楽の音量"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
+msgid "Cover or Blur"
+msgstr "隠す・ぼかす"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Lower When Someone Speaks"
-msgstr "話し声があるときは音量を下げる"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Drag the box over what you want to hide"
+msgstr "隠したい部分に枠をドラッグしてください"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Heard only in the new video"
-msgstr "新しいビデオでだけ聞こえます"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Cover It"
+msgstr "塗りつぶす"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Repeat Until the End"
-msgstr "最後まで繰り返す"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Blur It"
+msgstr "ぼかす"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "When it is shorter than the video"
-msgstr "音楽がビデオより短い場合"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "How to Hide It"
+msgstr "隠し方"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Starts"
-msgstr "開始"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Ends"
-msgstr "終了"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Change"
-msgstr "変更"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Choose another song"
-msgstr "別の曲を選択"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Leave the video without this song"
-msgstr "この曲をビデオから取り除く"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "Lasts {length}"
-msgstr "長さ {length}"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "through all of the video, lower when someone speaks"
-msgstr "ビデオの最初から最後まで、話し声があるときは小さく"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "through all of the video"
-msgstr "ビデオの最初から最後まで"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "once from the start, lower when someone speaks"
-msgstr "最初から 1 回、話し声があるときは小さく"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "once from the start"
-msgstr "最初から 1 回"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "from {start} to {end}, lower when someone speaks"
-msgstr "{start} から {end} まで、話し声があるときは小さく"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "from {start} to {end}"
-msgstr "{start} から {end} まで"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "“{file}” cannot be the music"
-msgstr "「{file}」は音楽として使えません"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Choose the Music"
-msgstr "音楽を選択"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "There is no sound in this file."
-msgstr "このファイルには音声がありません。"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "The music “{file}” cannot be read. Choose another, or remove it."
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Cover passwords and addresses: what is blurred can sometimes be read."
 msgstr ""
-"音楽「{file}」を読み込めません。別の曲を選択するか、取り除いてください。"
+"パスワードや住所は塗りつぶしてください。ぼかしただけでは読めてしまうことがあ"
+"ります。"
 
-#: crates/big-video-player/src/video/ui/editor/near.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
-msgid "Zoom Out"
-msgstr "縮小"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Remove Cover"
+msgstr "目隠しを取り除く"
 
-#: crates/big-video-player/src/video/ui/editor/near.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
-msgid "Zoom In"
-msgstr "拡大"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+#, rust-format
+msgid "The box passes through {count} place"
+msgid_plural "The box passes through {count} places"
+msgstr[0] "枠は {count} か所を通ります"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Previous Place"
+msgstr "前の位置"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Next Place"
+msgstr "次の位置"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Remove This Place"
+msgstr "この位置を取り除く"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "If What You Hide Moves"
+msgstr "隠したいものが動く場合"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid ""
+"Go to another moment and drag the box there too. It moves from one place to "
+"the next."
+msgstr ""
+"別の時点に移動して、そこでも枠をドラッグしてください。枠は次の位置へと動いて"
+"いきます。"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Left"
+msgstr "左"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Top"
+msgstr "上"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+msgid "Width"
+msgstr "幅"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Height"
+msgstr "高さ"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+msgid "Exact Place and Size"
+msgstr "位置とサイズを数値で指定"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+msgid "In percent of the picture"
+msgstr "映像に対する割合（%）"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "In a Corner"
 msgstr "隅"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Half"
 msgstr "半分"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Whole"
 msgstr "全体"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Size"
 msgstr "サイズ"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Arrow"
 msgstr "矢印"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Circle"
 msgstr "円"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Shape"
 msgstr "形"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Direction"
 msgstr "向き"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "色"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Start the Video At"
 msgstr "ビデオの開始位置"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Volume of This Video"
 msgstr "このビデオの音量"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Photo on Top"
 msgstr "重ねる写真"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Drag the photo on the picture"
 msgstr "映像の上で写真をドラッグしてください"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 #, rust-format
 msgid "This photo cannot be shown. {problem}"
 msgstr "この写真を表示できません。{problem}"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Remove Photo"
 msgstr "写真を取り除く"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Video on Top"
 msgstr "重ねるビデオ"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Drag the video on the picture"
 msgstr "映像の上でビデオをドラッグしてください"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 #, rust-format
 msgid "This video cannot be shown. {problem}"
 msgstr "このビデオを表示できません。{problem}"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Remove Video"
 msgstr "ビデオを取り除く"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Arrow or Circle"
 msgstr "矢印または円"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Drag it to what you want to point out"
 msgstr "目立たせたいところにドラッグしてください"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Remove Highlight"
 msgstr "目印を取り除く"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 #, rust-format
 msgid "{name} cannot be shown"
 msgstr "{name} を表示できません"
 
-#: crates/big-video-player/src/video/ui/editor/pauses.rs
-msgid "This video has no sound"
-msgstr "このビデオには音声がありません"
+#: crates/big-video-player/src/video/ui/editor/over_picture/overlay_selection.rs
+msgid "Blurred Part"
+msgstr "ぼかした部分"
 
-#: crates/big-video-player/src/video/ui/editor/pauses.rs
-msgid "To bring one back, choose it below and unmark it."
-msgstr "間を元に戻すには、下で選択してマークを外してください。"
+#: crates/big-video-player/src/video/ui/editor/over_picture/overlay_selection.rs
+msgid "Covered Part"
+msgstr "塗りつぶした部分"
 
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Choose a Photo or Video"
-msgstr "写真またはビデオを選択"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-msgid "Folders"
-msgstr "フォルダー"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Other Folder"
-msgstr "その他のフォルダー"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Click the photo or video you want."
-msgstr "追加する写真またはビデオをクリックしてください。"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Put on Top"
-msgstr "上に重ねる"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Click the photos and videos you want."
-msgstr "追加する写真とビデオをクリックしてください。"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Add"
-msgstr "追加"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#, rust-format
-msgid "{count} chosen. Click it again to leave it out."
-msgid_plural "{count} chosen. Click one again to leave it out."
-msgstr[0] "{count} 件選択中。もう一度クリックすると選択を外せます。"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#, rust-format
-msgid "Add {count}"
-msgstr "{count} 件を追加"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#, rust-format
-msgid "Camera ({drive})"
-msgstr "カメラ ({drive})"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Looking for Photos and Videos…"
-msgstr "写真とビデオを探しています…"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "No Photos or Videos Here"
-msgstr "ここには写真もビデオもありません"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Choose another folder."
-msgstr "別のフォルダーを選択してください。"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Look for photos and videos in another folder"
-msgstr "別のフォルダーで写真とビデオを探す"
-
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Put on the Picture"
 msgstr "映像に重ねる"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
 msgctxt "words over the picture"
 msgid "Title"
 msgstr "タイトル"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Words over the picture for a time"
 msgstr "映像の上に文字をしばらく表示します"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Photo or Video on Top"
 msgstr "写真やビデオを重ねる"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "In a corner, in half of the picture or all over it"
 msgstr "隅、半分、または全体に重ねます"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Points out a part of the picture"
 msgstr "映像の一部を目立たせます"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Hides a face, a plate or an address"
 msgstr "顔、ナンバープレート、住所などを隠します"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+msgid "Appears"
+msgstr "表示開始"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+msgid "Disappears"
+msgstr "表示終了"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+#, rust-format
+msgid "{name}: one second before"
+msgstr "{name}: 1 秒早く"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+#, rust-format
+msgid "{name}: one second after"
+msgstr "{name}: 1 秒遅く"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Drag the text on the picture"
+msgstr "映像の上で文字をドラッグしてください"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Text"
+msgstr "テキスト"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Small"
+msgstr "小"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgctxt "size of the words over the picture"
+msgid "Medium"
+msgstr "中"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Large"
+msgstr "大"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "At the Top"
+msgstr "上"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "In the Middle"
+msgstr "中央"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "At the Bottom"
+msgstr "下"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Place"
+msgstr "位置"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Band Behind the Text"
+msgstr "文字の背景に帯を付ける"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Font"
+msgstr "フォント"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Remove Title"
+msgstr "タイトルを取り除く"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Your Text"
+msgstr "ここに文字を入力"
+
+#: crates/big-video-player/src/video/ui/editor/row/bottom.rs
+#, rust-format
+msgid "Segments of {name}"
+msgstr "{name} の区間"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+msgid "Photos and videos, in order"
+msgstr "写真とビデオ（順番どおり）"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+msgid "Nothing left"
+msgstr "何も残りません"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, photo, {length}"
+msgstr "{name}、写真、{length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, photo with a title, {length}"
+msgstr "{name}、タイトル付きの写真、{length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, video, {length}"
+msgstr "{name}、ビデオ、{length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, video with a title, {length}"
+msgstr "{name}、タイトル付きのビデオ、{length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Time on the screen"
+msgstr "表示時間"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Short, 3 s"
+msgstr "短い、3 秒"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Normal, 5 s"
+msgstr "標準、5 秒"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Long, 10 s"
+msgstr "長い、10 秒"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Use This Time for All Photos"
+msgstr "すべての写真をこの時間にする"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Whole, over a Blurred Copy"
+msgstr "全体を表示、背景はぼかし"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Nothing is cut"
+msgstr "どこも切れません"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Fill the Screen"
+msgstr "画面いっぱいに表示"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Cuts the edges"
+msgstr "端が切れます"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "How to fill the screen"
+msgstr "画面の埋め方"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Before"
+msgstr "前へ"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Move one place earlier"
+msgstr "1 つ前に移動"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "After"
+msgstr "後ろへ"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Move one place later"
+msgstr "1 つ後ろに移動"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Take it out of the video; the file stays"
+msgstr "ビデオから取り除きます。ファイルは残ります"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "Photo of {date}"
+msgstr "{date}の写真"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "Video of {date}"
+msgstr "{date}のビデオ"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "Place {place} of {count}"
+msgstr "{count} 件中 {place} 番目"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "“{name}” left the video"
+msgstr "「{name}」をビデオから取り除きました"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+msgid "A video has only one song."
+msgstr "ビデオに付けられる音楽は 1 曲だけです。"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+msgid "Add a photo or a video first, and then the song."
+msgstr "先に写真かビデオを追加してから、音楽を追加してください。"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "{count} added"
+msgid_plural "{count} added"
+msgstr[0] "{count} 件追加しました"
+
+#: crates/big-video-player/src/video/ui/editor/row/timeline.rs
+msgid "Photos and videos along their time"
+msgstr "写真とビデオのタイムライン"
+
+#: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+msgid "Zoom Out"
+msgstr "縮小"
+
+#: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+msgid "Zoom In"
+msgstr "拡大"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "Mark From Here"
+msgstr "ここからマーク"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "Choose the segments that stay or that leave"
+msgstr "残す区間または取り除く区間を選択"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "Look Closer"
+msgstr "詳しく見る"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "See the photos and videos as wide as they last, with their sound"
+msgstr "写真とビデオを長さに応じた幅で、音声と一緒に表示します"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "Choose a song for all of the video"
+msgstr "ビデオ全体に流す曲を選択します"
 
 #: crates/big-video-player/src/video/ui/editor/saving.rs
 #, rust-format
@@ -6314,159 +6324,297 @@ msgstr "保存…"
 msgid "Saving: {percent}%"
 msgstr "保存中: {percent}%"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Color File"
+msgstr "カラーファイル"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Remove the Color File"
+msgstr "カラーファイルを取り除く"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "A LUT, in .cube or .3dl"
+msgstr "LUT（.cube または .3dl）"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+#, rust-format
+msgid "{file} is not there any more"
+msgstr "{file} が見つかりません"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+#, rust-format
+msgid "“{file}” cannot change the colors"
+msgstr "「{file}」では色を変更できません"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Choose the Color File"
+msgstr "カラーファイルを選択"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Color Files"
+msgstr "カラーファイル"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+msgid "Proportions"
+msgstr "縦横比"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+msgid "Free"
+msgstr "自由"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Bottom"
+msgstr "下"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Right"
+msgstr "右"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+msgid "Whole Picture"
+msgstr "映像全体"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#, rust-format
+msgid "The new picture has {size} pixels"
+msgstr "新しい映像のサイズは {size} ピクセルです"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Music Volume"
+msgstr "音楽の音量"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Lower When Someone Speaks"
+msgstr "話し声があるときは音量を下げる"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Heard only in the new video"
+msgstr "新しいビデオでだけ聞こえます"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Repeat Until the End"
+msgstr "最後まで繰り返す"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "When it is shorter than the video"
+msgstr "音楽がビデオより短い場合"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Starts"
+msgstr "開始"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Ends"
+msgstr "終了"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Change"
+msgstr "変更"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Choose another song"
+msgstr "別の曲を選択"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Leave the video without this song"
+msgstr "この曲をビデオから取り除く"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "Lasts {length}"
+msgstr "長さ {length}"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "through all of the video, lower when someone speaks"
+msgstr "ビデオの最初から最後まで、話し声があるときは小さく"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "through all of the video"
+msgstr "ビデオの最初から最後まで"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "once from the start, lower when someone speaks"
+msgstr "最初から 1 回、話し声があるときは小さく"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "once from the start"
+msgstr "最初から 1 回"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "from {start} to {end}, lower when someone speaks"
+msgstr "{start} から {end} まで、話し声があるときは小さく"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "from {start} to {end}"
+msgstr "{start} から {end} まで"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "“{file}” cannot be the music"
+msgstr "「{file}」は音楽として使えません"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Choose the Music"
+msgstr "音楽を選択"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "There is no sound in this file."
+msgstr "このファイルには音声がありません。"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "The music “{file}” cannot be read. Choose another, or remove it."
+msgstr ""
+"音楽「{file}」を読み込めません。別の曲を選択するか、取り除いてください。"
+
+#: crates/big-video-player/src/video/ui/editor/tools/pauses.rs
+msgid "This video has no sound"
+msgstr "このビデオには音声がありません"
+
+#: crates/big-video-player/src/video/ui/editor/tools/pauses.rs
+msgid "To bring one back, choose it below and unmark it."
+msgstr "間を元に戻すには、下で選択してマークを外してください。"
+
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 #, rust-format
 msgid "Shape of the video: {shape}"
 msgstr "ビデオの形: {shape}"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "As Recorded"
 msgstr "撮影時のまま"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Nothing changes"
 msgstr "何も変わりません"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Horizontal"
 msgstr "水平"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "TV and computer"
 msgstr "テレビとコンピューター"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Vertical"
 msgstr "垂直"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Phone held upright"
 msgstr "縦に持ったスマートフォン"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Square"
 msgstr "正方形"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Posts"
 msgstr "SNS の投稿"
 
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-msgid "Appears"
-msgstr "表示開始"
-
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-msgid "Disappears"
-msgstr "表示終了"
-
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-#, rust-format
-msgid "{name}: one second before"
-msgstr "{name}: 1 秒早く"
-
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-#, rust-format
-msgid "{name}: one second after"
-msgstr "{name}: 1 秒遅く"
-
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Crop the Picture"
 msgstr "映像をトリミング"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Colors"
 msgstr "色"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Effects"
 msgstr "エフェクト"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Sound"
 msgstr "サウンド"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Find Pauses"
 msgstr "間を探す"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
 msgstr "変更済み"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Shape of the Video"
 msgstr "ビデオの形"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Under the picture you mark the segments that stay or that leave."
 msgstr "映像の下で、残す区間または取り除く区間をマークします。"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #, rust-format
 msgid "From {start} to {end}"
 msgstr "{start} から {end} まで"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Used in All"
 msgstr "すべてに適用済み"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Use in All"
 msgstr "すべてに適用"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Video color"
 msgstr "ビデオの色"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Drag the corners on the picture"
 msgstr "映像の上で角をドラッグしてください"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Only in this video"
 msgstr "このビデオのみ"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "They leave the new video"
 msgstr "間は新しいビデオには入りません"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Hear It Without Effects"
 msgstr "エフェクトなしで聞く"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "See It Without Effects"
 msgstr "エフェクトなしで見る"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Change the other photos and videos like this one"
 msgstr "ほかの写真とビデオにもこの変更を適用します"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Previous Segment"
 msgstr "前の区間"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Next Segment"
 msgstr "次の区間"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Stabilize the Picture"
 msgstr "映像を安定化"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Shows only in the new video"
 msgstr "新しいビデオでだけ表示されます"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
@@ -6475,206 +6623,59 @@ msgstr "新しいビデオでだけ表示されます"
 msgid "Back"
 msgstr "戻る"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Improve the Sound"
 msgstr "音声を改善"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Track Heard"
 msgstr "再生するトラック"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Tracks That Stay"
 msgstr "残すトラック"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "The same volume in all videos"
 msgstr "すべてのビデオの音量をそろえます"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Cleans wind, fans and hiss"
 msgstr "風、扇風機、「サー」という雑音を取り除きます"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Quiet speech is easier to hear"
 msgstr "小さな話し声が聞き取りやすくなります"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Sound delay"
 msgstr "音声の遅延"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "In seconds; less than 0 makes it earlier"
 msgstr "秒単位。0 より小さくすると音が早まります"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Make a Video of Your Photos and Recordings"
-msgstr "写真や録画からビデオを作成"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "Up to Here"
+msgstr "ここまで"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Show All"
-msgstr "すべて表示"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Unmark the Chosen Segment"
+msgstr "選択した区間のマークを外す"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Start Another"
-msgstr "新しく始める"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Remove the Photo or Video"
+msgstr "写真やビデオを取り除く"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Back to the List"
-msgstr "リストに戻る"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Move the Photo or Video in the Row"
+msgstr "写真やビデオの順番を変える"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid ""
-"There is no room for more edits: starting another deletes the oldest, "
-"“{name}”. Your original files do not change."
-msgstr ""
-"これ以上プロジェクトを保存できません。新しく始めると、いちばん古い「{name}」"
-"が削除されます。元のファイルは変更されません。"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Starting another keeps these. Your original files do not change."
-msgstr ""
-"新しく始めても、これまでのプロジェクトは残ります。元のファイルは変更されませ"
-"ん。"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Delete This Edit…"
-msgstr "このプロジェクトを削除…"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "{name} is missing"
-msgstr "{name} が見つかりません"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "Changed today, {length}"
-msgstr "今日変更、{length}"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "Changed yesterday, {length}"
-msgstr "昨日変更、{length}"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "Changed on {date}, {length}"
-msgstr "{date}に変更、{length}"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid ""
-"Connect the drive or card it is on, or put it back where it was. If it was "
-"deleted, this edit has no more use."
-msgid_plural ""
-"Connect the drive or card they are on, or put them back where they were. If "
-"they were deleted, this edit has no more use."
-msgstr[0] ""
-"ファイルが入っているドライブやカードを接続するか、ファイルを元の場所に戻して"
-"ください。ファイルを削除してしまった場合、このプロジェクトはもう使えません。"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "A File Is Missing"
-msgid_plural "Some Files Are Missing"
-msgstr[0] "見つからないファイルがあります"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Delete the Edit"
-msgstr "プロジェクトを削除"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Delete This Edit?"
-msgstr "このプロジェクトを削除しますか？"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Your photos and videos stay where they are."
-msgstr "写真とビデオは元の場所に残ります。"
-
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
-#, rust-format
-msgid "Video, {length}"
-msgstr "ビデオ、{length}"
-
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
-#, rust-format
-msgid "Number {number} of those chosen"
-msgstr "選択した中の {number} 番目"
-
-#: crates/big-video-player/src/video/ui/editor/timeline.rs
-msgid "Photos and videos along their time"
-msgstr "写真とビデオのタイムライン"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Drag the text on the picture"
-msgstr "映像の上で文字をドラッグしてください"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Text"
-msgstr "テキスト"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Small"
-msgstr "小"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgctxt "size of the words over the picture"
-msgid "Medium"
-msgstr "中"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Large"
-msgstr "大"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "At the Top"
-msgstr "上"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "In the Middle"
-msgstr "中央"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "At the Bottom"
-msgstr "下"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Place"
-msgstr "位置"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Band Behind the Text"
-msgstr "文字の背景に帯を付ける"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Font"
-msgstr "フォント"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Remove Title"
-msgstr "タイトルを取り除く"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Your Text"
-msgstr "ここに文字を入力"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Choose the segments that stay or that leave"
-msgstr "残す区間または取り除く区間を選択"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Look Closer"
-msgstr "詳しく見る"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "See the photos and videos as wide as they last, with their sound"
-msgstr "写真とビデオを長さに応じた幅で、音声と一緒に表示します"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Choose a song for all of the video"
-msgstr "ビデオ全体に流す曲を選択します"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Leave the Tool"
+msgstr "ツールを終了"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs

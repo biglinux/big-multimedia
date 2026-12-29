@@ -3,26 +3,26 @@
 use adw::prelude::*;
 use big_gtk_kit::tooltip::{icon_button, icon_menu_button, icon_toggle_button, name_control};
 use big_media_components::surface::{MediaNotice, plain_banner};
+use big_media_data::i18n::i18n;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use big_relm4_components::layout::window_handle::header_bar;
 use gtk::gio;
 
 use super::Input;
-use super::bottom::Bottom;
-use super::box_layer::BoxLayer;
-use super::covers::CoverAct;
-use super::crop_frame::CropFrame;
-use super::files::add_dropped;
-use super::on_top::OnTopAct;
+use super::adding::files::add_dropped;
+use super::adding::start_page::StartPage;
+use super::over_picture::beside_picture::Sides;
+use super::over_picture::box_layer::BoxLayer;
+use super::over_picture::covers::CoverAct;
+use super::over_picture::on_top::OnTopAct;
+use super::over_picture::title_layer::TitleLayer;
+use super::over_picture::titles::TitleAct;
+use super::row::bottom::Bottom;
+use super::row::transport::Transport;
 use super::saving::Finish;
-use super::sides::Sides;
-use super::start_page::StartPage;
-use super::title_layer::TitleLayer;
-use super::titles::TitleAct;
-use super::transport::Transport;
+use super::tools::crop_frame::CropFrame;
 use crate::video::ui::video_shell::cutting::tray::face;
 use crate::video::ui::video_shell::render::Screen;
-use big_media_data::i18n::i18n;
 
 /// The side with the tools, whose rows of the player's own are made for it.
 const SIDE_WIDTH: f64 = 340.0;

@@ -11,10 +11,10 @@ use gtk::{gdk, gio};
 use relm4::{ComponentController, Controller};
 use serde_json::json;
 
-use super::box_layer::{Face, Handled, Shown};
-use super::laid::Grasp;
-use super::on_top::Size;
-use super::title_layer::Touched;
+use super::over_picture::box_layer::{Face, Handled, Shown};
+use super::over_picture::on_top::Size;
+use super::over_picture::overlay_selection::Grasp;
+use super::over_picture::title_layer::Touched;
 use super::*;
 
 thread_local! {

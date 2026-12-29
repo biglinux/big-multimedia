@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:34-0300\n"
+"POT-Creation-Date: 2026-12-29 11:51-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -54,9 +54,9 @@ msgstr "Bölümleri Düzenle"
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr "Klavye kısayolları"
@@ -87,7 +87,7 @@ msgid "Converted"
 msgstr "Dönüştürüldü"
 
 #: crates/big-audio-converter/src/conversion_details.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancelled"
 msgstr "İptal edildi"
@@ -144,8 +144,8 @@ msgstr "Tümünü listeden kaldır"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Main menu"
 msgstr "Ana menü"
 
@@ -182,7 +182,7 @@ msgid "About"
 msgstr "Hakkında"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "Save in the same folder as the original"
 msgstr "Özgün dosyayla aynı klasöre kaydet"
 
@@ -245,7 +245,7 @@ msgstr "%100'ün üzerinde ses bozulabilir. “Standart ses düzeyi” bunu önl
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
@@ -264,8 +264,8 @@ msgstr "Hız"
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise"
@@ -284,7 +284,7 @@ msgid "Reset Zoom"
 msgstr "Yakınlaştırmayı sıfırla"
 
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "Yakınlaştırma"
@@ -320,7 +320,7 @@ msgstr "Ayarlı veya ayarsız dinle"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/response_curve.rs
@@ -361,7 +361,7 @@ msgstr "Oynat"
 #: crates/big-audio-converter/src/queue_view.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/media-runtime/src/cast/tv.rs
@@ -681,7 +681,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Standard Volume"
 msgstr "Standart ses düzeyi"
 
@@ -840,7 +840,7 @@ msgid "Stop and Quit"
 msgstr "Durdur ve çık"
 
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/showing.rs
 msgid "Keep Converting"
 msgstr "Dönüştürmeye devam et"
 
@@ -856,9 +856,9 @@ msgstr "Dönüştürmeye devam et"
 #: crates/big-video-converter/src/pages/presets.rs
 #: crates/big-video-converter/src/shut_down.rs
 #: crates/big-video-converter/src/to_drive.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-converter/src/window/showing.rs
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -920,57 +920,6 @@ msgid "All files"
 msgstr "Tüm dosyalar"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Converting audio"
-msgstr "Ses dönüştürülüyor"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/ui/media/big-converter-ui/src/pause_card.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-msgid "Try Again"
-msgstr "Yeniden dene"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid "{count} file was not converted"
-msgid_plural "{count} files were not converted"
-msgstr[0] "{count} dosya dönüştürülmedi"
-
-#: crates/big-audio-converter/src/window.rs
-msgid "Show Files"
-msgstr "Dosyaları Göster"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid "{count} file converted"
-msgid_plural "{count} files converted"
-msgstr[0] "{count} dosya dönüştürüldü"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/sidebar.rs
-#, rust-format
-msgid "{count} adjustment"
-msgid_plural "{count} adjustments"
-msgstr[0] "{count} ayar"
-
-#: crates/big-audio-converter/src/window.rs
-msgid ""
-"Originals are deleted permanently, without the Trash, only after every file "
-"converted from them is checked"
-msgstr ""
-"Özgün dosyalar ancak onlardan dönüştürülen her dosya denetlendikten sonra, "
-"Çöp Kutusuna taşınmadan kalıcı olarak silinir"
-
-#: crates/big-audio-converter/src/window.rs
-msgid ""
-"Originals go to the Trash only after every file converted from them is "
-"checked"
-msgstr ""
-"Özgün dosyalar ancak onlardan dönüştürülen her dosya denetlendikten sonra "
-"Çöp Kutusuna taşınır"
-
-#: crates/big-audio-converter/src/window.rs
 msgid "Join %d file"
 msgid_plural "Join %d files"
 msgstr[0] "%d dosyayı birleştir"
@@ -987,26 +936,78 @@ msgid "{count} file"
 msgid_plural "{count} files"
 msgstr[0] "{count} dosya"
 
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-converter/src/window/choices.rs
+#: crates/big-video-converter/src/sidebar.rs
+#, rust-format
+msgid "{count} adjustment"
+msgid_plural "{count} adjustments"
+msgstr[0] "{count} ayar"
+
+#: crates/big-audio-converter/src/window/choices.rs
+msgid ""
+"Originals are deleted permanently, without the Trash, only after every file "
+"converted from them is checked"
+msgstr ""
+"Özgün dosyalar ancak onlardan dönüştürülen her dosya denetlendikten sonra, "
+"Çöp Kutusuna taşınmadan kalıcı olarak silinir"
+
+#: crates/big-audio-converter/src/window/choices.rs
+msgid ""
+"Originals go to the Trash only after every file converted from them is "
+"checked"
+msgstr ""
+"Özgün dosyalar ancak onlardan dönüştürülen her dosya denetlendikten sonra "
+"Çöp Kutusuna taşınır"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+msgid "Converting audio"
+msgstr "Ses dönüştürülüyor"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+msgid "Try Again"
+msgstr "Yeniden dene"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+#, rust-format
+msgid "{count} file was not converted"
+msgid_plural "{count} files were not converted"
+msgstr[0] "{count} dosya dönüştürülmedi"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+msgid "Show Files"
+msgstr "Dosyaları Göster"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+#, rust-format
+msgid "{count} file converted"
+msgid_plural "{count} files converted"
+msgstr[0] "{count} dosya dönüştürüldü"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+msgid "System default"
+msgstr "Sistem varsayılanı"
+
+#: crates/big-audio-converter/src/window/listening.rs
 #, rust-format
 msgid "Delete segment {number}?"
 msgstr "{number}. bölüm silinsin mi?"
 
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-converter/src/window/listening.rs
 msgid "Delete Segment"
 msgstr "Bölümü Sil"
 
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-converter/src/window/listening.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-video-converter/src/pages/presets.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
 msgid "Delete"
 msgstr "Sil"
-
-#: crates/big-audio-converter/src/window.rs
-msgid "System default"
-msgstr "Sistem varsayılanı"
 
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
@@ -1115,8 +1116,8 @@ msgstr "Seçili şarkıları aşağı taşı"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -1125,8 +1126,8 @@ msgid "Undo"
 msgstr "Geri al"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Redo"
 msgstr "Yinele"
@@ -1158,7 +1159,7 @@ msgid "All Time"
 msgstr "Tüm zamanlar"
 
 #: crates/big-audio-player/src/audio/library_grouping/age_filter.rs
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "Today"
 msgstr "Bugün"
 
@@ -1346,7 +1347,7 @@ msgstr ""
 "gelen şarkılar arasında çapraz geçiş yapılmaz"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/editor/cards.rs
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
 #: crates/ui/generic/big-media-widgets/src/time.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #, rust-format
@@ -1411,8 +1412,8 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
@@ -1444,8 +1445,8 @@ msgstr ""
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Music"
 msgstr "Müzik"
 
@@ -2125,7 +2126,7 @@ msgstr "Klasör"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-converter/src/save_dialog.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Open Folder"
@@ -2566,7 +2567,7 @@ msgid "Open Audio Files"
 msgstr "Ses dosyalarını aç"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/editor/music.rs
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Audio Files"
 msgstr "Ses dosyaları"
@@ -3057,7 +3058,7 @@ msgstr "Video ekle"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
@@ -3364,7 +3365,7 @@ msgid "How to Fit It"
 msgstr "Nasıl sığdırılsın"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 msgid "Remove Black Borders"
 msgstr "Siyah kenarları kaldır"
 
@@ -3373,26 +3374,26 @@ msgid "A picture of the video"
 msgstr "Videodan bir görüntü"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Rotate"
 msgstr "Döndür"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Left"
 msgstr "Sola döndür"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Right"
 msgstr "Sağa döndür"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Flip"
 msgstr "Çevir"
@@ -3464,12 +3465,12 @@ msgid "Its picture was already cropped"
 msgstr "Görüntüsü zaten kırpılmış"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 msgid "This video has none"
 msgstr "Bu videoda yok"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 msgid "Looking for them…"
 msgstr "Aranıyor…"
 
@@ -3642,7 +3643,7 @@ msgid "Silence Low Sounds"
 msgstr "Kısık sesleri sustur"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "Yoğunluk"
@@ -3683,8 +3684,8 @@ msgstr ""
 "olacak şekilde ayarlar."
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Even Volume"
 msgstr "Dengeli ses düzeyi"
@@ -3710,15 +3711,15 @@ msgstr ""
 "Podcast ya da De-esser gibi hazır ön ayarları uygulayın."
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
 msgstr "Güç"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
 msgstr "Kimse konuşmazken sesi kapat"
@@ -3737,7 +3738,7 @@ msgstr ""
 "kadar sert temizleneceğini belirler."
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/foundation/big-media-convert/src/pauses.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
@@ -4573,7 +4574,7 @@ msgid "upload"
 msgstr "yükleme"
 
 #: crates/big-video-converter/src/queue.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 #, rust-format
 msgid "Its black borders could not be found: {problem}"
 msgstr "Siyah kenarları bulunamadı: {problem}"
@@ -4622,7 +4623,7 @@ msgid "Play Video"
 msgstr "Videoyu oynat"
 
 #: crates/big-video-converter/src/queue_view.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
 msgid "Watch"
 msgstr "İzle"
 
@@ -4664,12 +4665,12 @@ msgid "Save Somewhere Else…"
 msgstr "Başka bir yere kaydet…"
 
 #: crates/big-video-converter/src/queue_view.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/showing.rs
 msgid "Convert Anyway"
 msgstr "Yine de dönüştür"
 
 #: crates/big-video-converter/src/save_dialog.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
 msgstr "Yeni videoyu kaydet"
@@ -4687,7 +4688,7 @@ msgid "Name"
 msgstr "Ad"
 
 #: crates/big-video-converter/src/save_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 msgid "Your original files do not change."
 msgstr "Özgün dosyalarınız değişmez."
 
@@ -4851,8 +4852,8 @@ msgid "Keep inside the video"
 msgstr "Videonun içinde tut"
 
 #: crates/big-video-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-#: crates/big-video-player/src/video/ui/editor/music.rs
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Remove"
@@ -4992,26 +4993,6 @@ msgid "There are no videos in “{folder}”"
 msgstr "“{folder}” klasöründe video yok"
 
 #: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "You changed “{name}” before"
-msgstr "“{name}” videosunu daha önce değiştirdiniz"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "You changed {count} of these videos before"
-msgid_plural "You changed {count} of these videos before"
-msgstr[0] "Bu videoların {count} tanesini daha önce değiştirdiniz"
-
-#: crates/big-video-converter/src/window.rs
-msgid "It is here as it is in the file."
-msgid_plural "They are here as they are in the files."
-msgstr[0] "Burada dosyadaki haliyle görünüyor."
-
-#: crates/big-video-converter/src/window.rs
-msgid "Use My Changes"
-msgstr "Değişikliklerimi kullan"
-
-#: crates/big-video-converter/src/window.rs
 msgid "The video you edited is here again"
 msgid_plural "The videos you edited are here again"
 msgstr[0] "Düzenledikleriniz yeniden burada"
@@ -5042,7 +5023,7 @@ msgid "The conversion stopped before the end"
 msgstr "Dönüştürme bitmeden durdu"
 
 #: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 msgid "Continue"
 msgstr "Devam"
 
@@ -5057,115 +5038,56 @@ msgstr "Videoları seç"
 msgid "Videos"
 msgstr "Videolar"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 #, rust-format
 msgid "{drive}, {size} free"
 msgstr "{drive}, {size} boş"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 #, rust-format
 msgid "Save to {place}"
 msgstr "Kayıt yeri: {place}"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "In the same folder as the original"
 msgstr "Özgün dosyayla aynı klasörde"
 
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#: crates/big-video-converter/src/window/choices.rs
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
 msgid "Other Folder…"
 msgstr "Başka klasör…"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "Without the Trash, only after checking each new video"
 msgstr "Çöp Kutusu kullanılmaz, ancak her yeni video denetlendikten sonra"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "Only after checking each new video"
 msgstr "Ancak her yeni video denetlendikten sonra"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
 msgid "Converting videos"
 msgstr "Videolar dönüştürülüyor"
 
-#: crates/big-video-converter/src/window.rs
-msgid "Keep Copying"
-msgstr "Kopyalamaya devam et"
-
-#: crates/big-video-converter/src/window.rs
-msgid "Extract Subtitles"
-msgstr "Altyazıları çıkar"
-
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/editing.rs
 #, rust-format
-msgid "Copy {count} video"
-msgid_plural "Copy {count} videos"
-msgstr[0] "{count} videoyu kopyala"
+msgid "You changed “{name}” before"
+msgstr "“{name}” videosunu daha önce değiştirdiniz"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/editing.rs
 #, rust-format
-msgid "Convert {count} video"
-msgid_plural "Convert {count} videos"
-msgstr[0] "{count} videoyu dönüştür"
+msgid "You changed {count} of these videos before"
+msgid_plural "You changed {count} of these videos before"
+msgstr[0] "Bu videoların {count} tanesini daha önce değiştirdiniz"
 
-#: crates/big-video-converter/src/window.rs
-msgid "Delete Originals…"
-msgstr "Özgün dosyaları sil…"
+#: crates/big-video-converter/src/window/editing.rs
+msgid "It is here as it is in the file."
+msgid_plural "They are here as they are in the files."
+msgstr[0] "Burada dosyadaki haliyle görünüyor."
 
-#: crates/big-video-converter/src/window.rs
-msgid "Move Originals to the Trash…"
-msgstr "Özgün dosyaları Çöp Kutusuna taşı…"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video without subtitles"
-msgid_plural "{count} videos without subtitles"
-msgstr[0] "{count} videoda altyazı yok"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video stays as it is"
-msgid_plural "{count} videos stay as they are"
-msgstr[0] "{count} video olduğu gibi kalır"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: from {before} to about {after}, {time}"
-msgid_plural "{count} videos: from {before} to about {after}, {time}"
-msgstr[0] "{count} video: {before} yerine yaklaşık {after}, {time}"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: from {before} to about {after}"
-msgid_plural "{count} videos: from {before} to about {after}"
-msgstr[0] "{count} video: {before} yerine yaklaşık {after}"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: {before}, working out the new size…"
-msgid_plural "{count} videos: {before}, working out the new size…"
-msgstr[0] "{count} video: {before}, yeni boyut hesaplanıyor…"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: {before}"
-msgid_plural "{count} videos: {before}"
-msgstr[0] "{count} video: {before}"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "About {size} more is needed on {drive}"
-msgstr "Yaklaşık {size} daha yer gerekiyor: {drive}"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "About {size} more is needed on this computer"
-msgstr "Bu bilgisayarda yaklaşık {size} daha yer gerekiyor"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "The list holds up to {count} videos. The others were left out."
-msgstr "Liste en fazla {count} video alır. Diğerleri dışarıda kaldı."
+#: crates/big-video-converter/src/window/editing.rs
+msgid "Use My Changes"
+msgstr "Değişikliklerimi kullan"
 
 #: crates/big-video-converter/src/window/saving.rs
 msgid "Copying a video"
@@ -5174,6 +5096,85 @@ msgstr "Video kopyalanıyor"
 #: crates/big-video-converter/src/window/saving.rs
 msgid "The video was not copied"
 msgstr "Video kopyalanmadı"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Keep Copying"
+msgstr "Kopyalamaya devam et"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Extract Subtitles"
+msgstr "Altyazıları çıkar"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "Copy {count} video"
+msgid_plural "Copy {count} videos"
+msgstr[0] "{count} videoyu kopyala"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "Convert {count} video"
+msgid_plural "Convert {count} videos"
+msgstr[0] "{count} videoyu dönüştür"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Delete Originals…"
+msgstr "Özgün dosyaları sil…"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Move Originals to the Trash…"
+msgstr "Özgün dosyaları Çöp Kutusuna taşı…"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video without subtitles"
+msgid_plural "{count} videos without subtitles"
+msgstr[0] "{count} videoda altyazı yok"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video stays as it is"
+msgid_plural "{count} videos stay as they are"
+msgstr[0] "{count} video olduğu gibi kalır"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: from {before} to about {after}, {time}"
+msgid_plural "{count} videos: from {before} to about {after}, {time}"
+msgstr[0] "{count} video: {before} yerine yaklaşık {after}, {time}"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: from {before} to about {after}"
+msgid_plural "{count} videos: from {before} to about {after}"
+msgstr[0] "{count} video: {before} yerine yaklaşık {after}"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: {before}, working out the new size…"
+msgid_plural "{count} videos: {before}, working out the new size…"
+msgstr[0] "{count} video: {before}, yeni boyut hesaplanıyor…"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: {before}"
+msgid_plural "{count} videos: {before}"
+msgstr[0] "{count} video: {before}"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "About {size} more is needed on {drive}"
+msgstr "Yaklaşık {size} daha yer gerekiyor: {drive}"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "About {size} more is needed on this computer"
+msgstr "Bu bilgisayarda yaklaşık {size} daha yer gerekiyor"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "The list holds up to {count} videos. The others were left out."
+msgstr "Liste en fazla {count} video alır. Diğerleri dışarıda kaldı."
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -5237,7 +5238,7 @@ msgid "Toggle Fullscreen"
 msgstr "Tam ekranı aç/kapat"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Video"
@@ -5337,7 +5338,7 @@ msgid "Paste and Play"
 msgstr "Yapıştır ve oynat"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to Time"
@@ -5591,41 +5592,7 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "Küçült, büyüt ve kapat düğmelerini de yeniden boyutlandırır"
 
 #: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/layout.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Add Photos and Videos"
-msgstr "Fotoğraf ve video ekle"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Mark From Here"
-msgstr "Buradan işaretle"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Up to Here"
-msgstr "Buraya kadar"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Unmark the Chosen Segment"
-msgstr "Seçili bölümün işaretini kaldır"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Remove the Photo or Video"
-msgstr "Fotoğrafı veya videoyu kaldır"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Move the Photo or Video in the Row"
-msgstr "Fotoğrafı veya videoyu sırada taşı"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Leave the Tool"
-msgstr "Araçtan çık"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Edit Video"
 msgstr "Videoyu düzenle"
@@ -5639,7 +5606,7 @@ msgid "Done again"
 msgstr "Yinelendi"
 
 #: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 msgid "Reading the files added…"
 msgstr "Eklenen dosyalar okunuyor…"
 
@@ -5651,305 +5618,182 @@ msgstr "Değişiklikler kaydedilemedi"
 msgid "Changes saved"
 msgstr "Değişiklikler kaydedildi"
 
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Color File"
-msgstr "Renk dosyası"
-
-#: crates/big-video-player/src/video/ui/editor/bottom.rs
-#, rust-format
-msgid "Segments of {name}"
-msgstr "Bölümler: {name}"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-msgid "Photos and videos, in order"
-msgstr "Sırasıyla fotoğraflar ve videolar"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-msgid "Nothing left"
-msgstr "Hiçbir şey kalmadı"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, photo, {length}"
-msgstr "{name}, fotoğraf, {length}"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, photo with a title, {length}"
-msgstr "{name}, başlıklı fotoğraf, {length}"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, video, {length}"
-msgstr "{name}, video, {length}"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, video with a title, {length}"
-msgstr "{name}, başlıklı video, {length}"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Time on the screen"
-msgstr "Ekranda kalma süresi"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Short, 3 s"
-msgstr "Kısa, 3 sn"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Normal, 5 s"
-msgstr "Normal, 5 sn"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Long, 10 s"
-msgstr "Uzun, 10 sn"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Use This Time for All Photos"
-msgstr "Bu süreyi tüm fotoğraflarda kullan"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Whole, over a Blurred Copy"
-msgstr "Tamamı, bulanık arka planla"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Nothing is cut"
-msgstr "Hiçbir yeri kesilmez"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Fill the Screen"
-msgstr "Ekranı doldur"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Cuts the edges"
-msgstr "Kenarları keser"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "How to fill the screen"
-msgstr "Ekran nasıl doldurulsun"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Before"
-msgstr "Önce"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Move one place earlier"
-msgstr "Bir sıra öne al"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "After"
-msgstr "Sonra"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Move one place later"
-msgstr "Bir sıra sonraya al"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Take it out of the video; the file stays"
-msgstr "Videodan çıkar; dosya yerinde kalır"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "Photo of {date}"
-msgstr "Fotoğraf, {date}"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "Video of {date}"
-msgstr "Video, {date}"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
-msgid "Photo"
-msgstr "Fotoğraf"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "Place {place} of {count}"
-msgstr "Sıra {place} / {count}"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "“{name}” left the video"
-msgstr "“{name}” videodan çıkarıldı"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-msgid "A video has only one song."
-msgstr "Bir videoda yalnızca bir şarkı olabilir."
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-msgid "Add a photo or a video first, and then the song."
-msgstr "Önce bir fotoğraf veya video, sonra şarkıyı ekleyin."
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "{count} added"
-msgid_plural "{count} added"
-msgstr[0] "{count} tane eklendi"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Remove the Color File"
-msgstr "Renk dosyasını kaldır"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "A LUT, in .cube or .3dl"
-msgstr ".cube veya .3dl biçiminde bir LUT"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-#, rust-format
-msgid "{file} is not there any more"
-msgstr "{file} artık orada değil"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-#, rust-format
-msgid "“{file}” cannot change the colors"
-msgstr "“{file}” renkleri değiştiremez"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Choose the Color File"
-msgstr "Renk dosyasını seç"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Color Files"
-msgstr "Renk dosyaları"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
-msgid "Cover or Blur"
-msgstr "Ört veya bulanıklaştır"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Drag the box over what you want to hide"
-msgstr "Kutuyu gizlemek istediğiniz yerin üzerine sürükleyin"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Cover It"
-msgstr "Ört"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Blur It"
-msgstr "Bulanıklaştır"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "How to Hide It"
-msgstr "Nasıl gizlensin"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Cover passwords and addresses: what is blurred can sometimes be read."
-msgstr ""
-"Parolaların ve adreslerin üzerini örtün: bulanıklaştırılan yazı bazen "
-"okunabilir."
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Remove Cover"
-msgstr "Örtüyü kaldır"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-#, rust-format
-msgid "The box passes through {count} place"
-msgid_plural "The box passes through {count} places"
-msgstr[0] "Kutu {count} yerden geçiyor"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Previous Place"
-msgstr "Önceki yer"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Next Place"
-msgstr "Sonraki yer"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Remove This Place"
-msgstr "Bu yeri kaldır"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "If What You Hide Moves"
-msgstr "Gizlediğiniz şey hareket ediyorsa"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid ""
-"Go to another moment and drag the box there too. It moves from one place to "
-"the next."
-msgstr ""
-"Başka bir ana gidin ve kutuyu orada da sürükleyin. Kutu bir yerden diğerine "
-"hareket eder."
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Proportions"
-msgstr "Oranlar"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Free"
-msgstr "Serbest"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Top"
-msgstr "Üst"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Bottom"
-msgstr "Alt"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Left"
-msgstr "Sol"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Right"
-msgstr "Sağ"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Whole Picture"
-msgstr "Görüntünün tamamı"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#, rust-format
-msgid "The new picture has {size} pixels"
-msgstr "Yeni görüntü {size} piksel"
-
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "Yesterday"
 msgstr "Dün"
 
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "%B %-d"
 msgstr "%-d %B"
 
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "%B %-d, %Y"
 msgstr "%-d %B %Y"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-msgid "Width"
-msgstr "Genişlik"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Add Photos and Videos"
+msgstr "Fotoğraf ve video ekle"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Height"
-msgstr "Yükseklik"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Choose a Photo or Video"
+msgstr "Fotoğraf veya video seç"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-msgid "Exact Place and Size"
-msgstr "Kesin yer ve boyut"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+msgid "Folders"
+msgstr "Klasörler"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-msgid "In percent of the picture"
-msgstr "Görüntünün yüzdesi olarak"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Other Folder"
+msgstr "Başka klasör"
 
-#: crates/big-video-player/src/video/ui/editor/laid.rs
-msgid "Blurred Part"
-msgstr "Bulanık kısım"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Click the photo or video you want."
+msgstr "İstediğiniz fotoğrafa veya videoya tıklayın."
 
-#: crates/big-video-player/src/video/ui/editor/laid.rs
-msgid "Covered Part"
-msgstr "Örtülü kısım"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Put on Top"
+msgstr "Üste koy"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Click the photos and videos you want."
+msgstr "İstediğiniz fotoğraflara ve videolara tıklayın."
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Add"
+msgstr "Ekle"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#, rust-format
+msgid "{count} chosen. Click it again to leave it out."
+msgid_plural "{count} chosen. Click one again to leave it out."
+msgstr[0] "{count} tane seçildi. Çıkarmak istediğinize yeniden tıklayın."
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#, rust-format
+msgid "Add {count}"
+msgstr "{count} tane ekle"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#, rust-format
+msgid "Camera ({drive})"
+msgstr "Kamera ({drive})"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Looking for Photos and Videos…"
+msgstr "Fotoğraflar ve videolar aranıyor…"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "No Photos or Videos Here"
+msgstr "Burada fotoğraf veya video yok"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Choose another folder."
+msgstr "Başka bir klasör seçin."
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Look for photos and videos in another folder"
+msgstr "Fotoğraf ve videoları başka bir klasörde ara"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Make a Video of Your Photos and Recordings"
+msgstr "Fotoğraflarınızdan ve çekimlerinizden video yapın"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Show All"
+msgstr "Tümünü göster"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Start Another"
+msgstr "Yeni bir proje başlat"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Back to the List"
+msgstr "Listeye dön"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid ""
+"There is no room for more edits: starting another deletes the oldest, "
+"“{name}”. Your original files do not change."
+msgstr ""
+"Daha fazla projeye yer yok: yenisini başlatırsanız en eskisi, “{name}”, "
+"silinir. Özgün dosyalarınız değişmez."
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Starting another keeps these. Your original files do not change."
+msgstr "Yenisini başlatmak bunları silmez. Özgün dosyalarınız değişmez."
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Delete This Edit…"
+msgstr "Bu projeyi sil…"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "{name} is missing"
+msgstr "{name} eksik"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "Changed today, {length}"
+msgstr "Bugün değiştirildi, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "Changed yesterday, {length}"
+msgstr "Dün değiştirildi, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "Changed on {date}, {length}"
+msgstr "Değiştirilme: {date}, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid ""
+"Connect the drive or card it is on, or put it back where it was. If it was "
+"deleted, this edit has no more use."
+msgid_plural ""
+"Connect the drive or card they are on, or put them back where they were. If "
+"they were deleted, this edit has no more use."
+msgstr[0] ""
+"Eksik olanın bulunduğu sürücüyü veya kartı bağlayın ya da eksik olanı eski "
+"yerine koyun. Silindiyse bu proje artık işe yaramaz."
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "A File Is Missing"
+msgid_plural "Some Files Are Missing"
+msgstr[0] "Eksik dosya var"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "Delete the Edit"
+msgstr "Projeyi sil"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "Delete This Edit?"
+msgstr "Bu proje silinsin mi?"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "Your photos and videos stay where they are."
+msgstr "Fotoğraflarınız ve videolarınız oldukları yerde kalır."
+
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+msgid "Photo"
+msgstr "Fotoğraf"
+
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
+#, rust-format
+msgid "Video, {length}"
+msgstr "Video, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
+#, rust-format
+msgid "Number {number} of those chosen"
+msgstr "Seçilenler arasında {number}. sırada"
 
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 msgid "Your Edits"
@@ -5969,306 +5813,472 @@ msgstr "Tüm değişiklikleri geri al"
 msgid "Undo the Changes of This Clip"
 msgstr "Bu öğedeki değişiklikleri geri al"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Music Volume"
-msgstr "Müziğin ses düzeyi"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
+msgid "Cover or Blur"
+msgstr "Ört veya bulanıklaştır"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Lower When Someone Speaks"
-msgstr "Biri konuşurken kıs"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Drag the box over what you want to hide"
+msgstr "Kutuyu gizlemek istediğiniz yerin üzerine sürükleyin"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Heard only in the new video"
-msgstr "Yalnızca yeni videoda duyulur"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Cover It"
+msgstr "Ört"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Repeat Until the End"
-msgstr "Sonuna kadar tekrarla"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Blur It"
+msgstr "Bulanıklaştır"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "When it is shorter than the video"
-msgstr "Videodan kısa olduğunda"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "How to Hide It"
+msgstr "Nasıl gizlensin"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Starts"
-msgstr "Başlangıç"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Cover passwords and addresses: what is blurred can sometimes be read."
+msgstr ""
+"Parolaların ve adreslerin üzerini örtün: bulanıklaştırılan yazı bazen "
+"okunabilir."
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Ends"
-msgstr "Bitiş"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Remove Cover"
+msgstr "Örtüyü kaldır"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Change"
-msgstr "Değiştir"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Choose another song"
-msgstr "Başka bir şarkı seç"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Leave the video without this song"
-msgstr "Videoyu bu şarkı olmadan bırak"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
 #, rust-format
-msgid "Lasts {length}"
-msgstr "Süresi {length}"
+msgid "The box passes through {count} place"
+msgid_plural "The box passes through {count} places"
+msgstr[0] "Kutu {count} yerden geçiyor"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "through all of the video, lower when someone speaks"
-msgstr "video boyunca, biri konuşurken daha kısık"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Previous Place"
+msgstr "Önceki yer"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "through all of the video"
-msgstr "video boyunca"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Next Place"
+msgstr "Sonraki yer"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "once from the start, lower when someone speaks"
-msgstr "başlangıçtan itibaren bir kez, biri konuşurken daha kısık"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Remove This Place"
+msgstr "Bu yeri kaldır"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "once from the start"
-msgstr "başlangıçtan itibaren bir kez"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "If What You Hide Moves"
+msgstr "Gizlediğiniz şey hareket ediyorsa"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "from {start} to {end}, lower when someone speaks"
-msgstr "{start} ile {end} arasında, biri konuşurken daha kısık"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid ""
+"Go to another moment and drag the box there too. It moves from one place to "
+"the next."
+msgstr ""
+"Başka bir ana gidin ve kutuyu orada da sürükleyin. Kutu bir yerden diğerine "
+"hareket eder."
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "from {start} to {end}"
-msgstr "{start} ile {end} arasında"
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Left"
+msgstr "Sol"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "“{file}” cannot be the music"
-msgstr "“{file}” müzik olarak kullanılamaz"
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Top"
+msgstr "Üst"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Choose the Music"
-msgstr "Müziği seç"
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+msgid "Width"
+msgstr "Genişlik"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "There is no sound in this file."
-msgstr "Bu dosyada ses yok."
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Height"
+msgstr "Yükseklik"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "The music “{file}” cannot be read. Choose another, or remove it."
-msgstr "“{file}” müziği okunamıyor. Başka bir müzik seçin veya bunu kaldırın."
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+msgid "Exact Place and Size"
+msgstr "Kesin yer ve boyut"
 
-#: crates/big-video-player/src/video/ui/editor/near.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
-msgid "Zoom Out"
-msgstr "Uzaklaştır"
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+msgid "In percent of the picture"
+msgstr "Görüntünün yüzdesi olarak"
 
-#: crates/big-video-player/src/video/ui/editor/near.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
-msgid "Zoom In"
-msgstr "Yakınlaştır"
-
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "In a Corner"
 msgstr "Köşede"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Half"
 msgstr "Yarısı"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Whole"
 msgstr "Tamamı"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Size"
 msgstr "Boyut"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Arrow"
 msgstr "Ok"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Circle"
 msgstr "Daire"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Shape"
 msgstr "Şekil"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Direction"
 msgstr "Yön"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "Renk"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Start the Video At"
 msgstr "Videonun başlayacağı an"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Volume of This Video"
 msgstr "Bu videonun ses düzeyi"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Photo on Top"
 msgstr "Üstteki fotoğraf"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Drag the photo on the picture"
 msgstr "Fotoğrafı görüntünün üzerinde sürükleyin"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 #, rust-format
 msgid "This photo cannot be shown. {problem}"
 msgstr "Bu fotoğraf gösterilemiyor. {problem}"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Remove Photo"
 msgstr "Fotoğrafı kaldır"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Video on Top"
 msgstr "Üstteki video"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Drag the video on the picture"
 msgstr "Videoyu görüntünün üzerinde sürükleyin"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 #, rust-format
 msgid "This video cannot be shown. {problem}"
 msgstr "Bu video gösterilemiyor. {problem}"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Remove Video"
 msgstr "Videoyu kaldır"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Arrow or Circle"
 msgstr "Ok veya daire"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Drag it to what you want to point out"
 msgstr "Göstermek istediğiniz yere sürükleyin"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Remove Highlight"
 msgstr "Vurguyu kaldır"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 #, rust-format
 msgid "{name} cannot be shown"
 msgstr "{name} gösterilemiyor"
 
-#: crates/big-video-player/src/video/ui/editor/pauses.rs
-msgid "This video has no sound"
-msgstr "Bu videoda ses yok"
+#: crates/big-video-player/src/video/ui/editor/over_picture/overlay_selection.rs
+msgid "Blurred Part"
+msgstr "Bulanık kısım"
 
-#: crates/big-video-player/src/video/ui/editor/pauses.rs
-msgid "To bring one back, choose it below and unmark it."
-msgstr "Birini geri getirmek için aşağıda seçip işaretini kaldırın."
+#: crates/big-video-player/src/video/ui/editor/over_picture/overlay_selection.rs
+msgid "Covered Part"
+msgstr "Örtülü kısım"
 
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Choose a Photo or Video"
-msgstr "Fotoğraf veya video seç"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-msgid "Folders"
-msgstr "Klasörler"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Other Folder"
-msgstr "Başka klasör"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Click the photo or video you want."
-msgstr "İstediğiniz fotoğrafa veya videoya tıklayın."
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Put on Top"
-msgstr "Üste koy"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Click the photos and videos you want."
-msgstr "İstediğiniz fotoğraflara ve videolara tıklayın."
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Add"
-msgstr "Ekle"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#, rust-format
-msgid "{count} chosen. Click it again to leave it out."
-msgid_plural "{count} chosen. Click one again to leave it out."
-msgstr[0] "{count} tane seçildi. Çıkarmak istediğinize yeniden tıklayın."
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#, rust-format
-msgid "Add {count}"
-msgstr "{count} tane ekle"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#, rust-format
-msgid "Camera ({drive})"
-msgstr "Kamera ({drive})"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Looking for Photos and Videos…"
-msgstr "Fotoğraflar ve videolar aranıyor…"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "No Photos or Videos Here"
-msgstr "Burada fotoğraf veya video yok"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Choose another folder."
-msgstr "Başka bir klasör seçin."
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Look for photos and videos in another folder"
-msgstr "Fotoğraf ve videoları başka bir klasörde ara"
-
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Put on the Picture"
 msgstr "Görüntünün üzerine koy"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
 msgctxt "words over the picture"
 msgid "Title"
 msgstr "Başlık"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Words over the picture for a time"
 msgstr "Görüntünün üzerinde bir süre görünen yazı"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Photo or Video on Top"
 msgstr "Üstte fotoğraf veya video"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "In a corner, in half of the picture or all over it"
 msgstr "Köşede, görüntünün yarısında veya tamamında"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Points out a part of the picture"
 msgstr "Görüntünün bir kısmına dikkat çeker"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Hides a face, a plate or an address"
 msgstr "Bir yüzü, plakayı veya adresi gizler"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+msgid "Appears"
+msgstr "Belirir"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+msgid "Disappears"
+msgstr "Kaybolur"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+#, rust-format
+msgid "{name}: one second before"
+msgstr "{name}: bir saniye daha erken"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+#, rust-format
+msgid "{name}: one second after"
+msgstr "{name}: bir saniye daha geç"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Drag the text on the picture"
+msgstr "Yazıyı görüntünün üzerinde sürükleyin"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Text"
+msgstr "Metin"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Small"
+msgstr "Küçük"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgctxt "size of the words over the picture"
+msgid "Medium"
+msgstr "Orta"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Large"
+msgstr "Büyük"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "At the Top"
+msgstr "Üstte"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "In the Middle"
+msgstr "Ortada"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "At the Bottom"
+msgstr "Altta"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Place"
+msgstr "Yer"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Band Behind the Text"
+msgstr "Yazının arkasında şerit"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Font"
+msgstr "Yazı tipi"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Remove Title"
+msgstr "Başlığı kaldır"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Your Text"
+msgstr "Yazınız"
+
+#: crates/big-video-player/src/video/ui/editor/row/bottom.rs
+#, rust-format
+msgid "Segments of {name}"
+msgstr "Bölümler: {name}"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+msgid "Photos and videos, in order"
+msgstr "Sırasıyla fotoğraflar ve videolar"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+msgid "Nothing left"
+msgstr "Hiçbir şey kalmadı"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, photo, {length}"
+msgstr "{name}, fotoğraf, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, photo with a title, {length}"
+msgstr "{name}, başlıklı fotoğraf, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, video, {length}"
+msgstr "{name}, video, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, video with a title, {length}"
+msgstr "{name}, başlıklı video, {length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Time on the screen"
+msgstr "Ekranda kalma süresi"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Short, 3 s"
+msgstr "Kısa, 3 sn"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Normal, 5 s"
+msgstr "Normal, 5 sn"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Long, 10 s"
+msgstr "Uzun, 10 sn"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Use This Time for All Photos"
+msgstr "Bu süreyi tüm fotoğraflarda kullan"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Whole, over a Blurred Copy"
+msgstr "Tamamı, bulanık arka planla"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Nothing is cut"
+msgstr "Hiçbir yeri kesilmez"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Fill the Screen"
+msgstr "Ekranı doldur"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Cuts the edges"
+msgstr "Kenarları keser"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "How to fill the screen"
+msgstr "Ekran nasıl doldurulsun"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Before"
+msgstr "Önce"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Move one place earlier"
+msgstr "Bir sıra öne al"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "After"
+msgstr "Sonra"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Move one place later"
+msgstr "Bir sıra sonraya al"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Take it out of the video; the file stays"
+msgstr "Videodan çıkar; dosya yerinde kalır"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "Photo of {date}"
+msgstr "Fotoğraf, {date}"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "Video of {date}"
+msgstr "Video, {date}"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "Place {place} of {count}"
+msgstr "Sıra {place} / {count}"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "“{name}” left the video"
+msgstr "“{name}” videodan çıkarıldı"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+msgid "A video has only one song."
+msgstr "Bir videoda yalnızca bir şarkı olabilir."
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+msgid "Add a photo or a video first, and then the song."
+msgstr "Önce bir fotoğraf veya video, sonra şarkıyı ekleyin."
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "{count} added"
+msgid_plural "{count} added"
+msgstr[0] "{count} tane eklendi"
+
+#: crates/big-video-player/src/video/ui/editor/row/timeline.rs
+msgid "Photos and videos along their time"
+msgstr "Zaman çizelgesinde fotoğraflar ve videolar"
+
+#: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+msgid "Zoom Out"
+msgstr "Uzaklaştır"
+
+#: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+msgid "Zoom In"
+msgstr "Yakınlaştır"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "Mark From Here"
+msgstr "Buradan işaretle"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "Choose the segments that stay or that leave"
+msgstr "Kalacak veya çıkacak bölümleri seçin"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "Look Closer"
+msgstr "Yakından bak"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "See the photos and videos as wide as they last, with their sound"
+msgstr ""
+"Fotoğrafları ve videoları, süreleri kadar geniş ve sesleriyle birlikte gör"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "Choose a song for all of the video"
+msgstr "Videonun tamamı için bir şarkı seç"
 
 #: crates/big-video-player/src/video/ui/editor/saving.rs
 #, rust-format
@@ -6292,159 +6302,296 @@ msgstr "Kaydet…"
 msgid "Saving: {percent}%"
 msgstr "Kaydediliyor: %{percent}"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Color File"
+msgstr "Renk dosyası"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Remove the Color File"
+msgstr "Renk dosyasını kaldır"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "A LUT, in .cube or .3dl"
+msgstr ".cube veya .3dl biçiminde bir LUT"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+#, rust-format
+msgid "{file} is not there any more"
+msgstr "{file} artık orada değil"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+#, rust-format
+msgid "“{file}” cannot change the colors"
+msgstr "“{file}” renkleri değiştiremez"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Choose the Color File"
+msgstr "Renk dosyasını seç"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Color Files"
+msgstr "Renk dosyaları"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+msgid "Proportions"
+msgstr "Oranlar"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+msgid "Free"
+msgstr "Serbest"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Bottom"
+msgstr "Alt"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Right"
+msgstr "Sağ"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+msgid "Whole Picture"
+msgstr "Görüntünün tamamı"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#, rust-format
+msgid "The new picture has {size} pixels"
+msgstr "Yeni görüntü {size} piksel"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Music Volume"
+msgstr "Müziğin ses düzeyi"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Lower When Someone Speaks"
+msgstr "Biri konuşurken kıs"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Heard only in the new video"
+msgstr "Yalnızca yeni videoda duyulur"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Repeat Until the End"
+msgstr "Sonuna kadar tekrarla"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "When it is shorter than the video"
+msgstr "Videodan kısa olduğunda"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Starts"
+msgstr "Başlangıç"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Ends"
+msgstr "Bitiş"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Change"
+msgstr "Değiştir"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Choose another song"
+msgstr "Başka bir şarkı seç"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Leave the video without this song"
+msgstr "Videoyu bu şarkı olmadan bırak"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "Lasts {length}"
+msgstr "Süresi {length}"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "through all of the video, lower when someone speaks"
+msgstr "video boyunca, biri konuşurken daha kısık"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "through all of the video"
+msgstr "video boyunca"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "once from the start, lower when someone speaks"
+msgstr "başlangıçtan itibaren bir kez, biri konuşurken daha kısık"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "once from the start"
+msgstr "başlangıçtan itibaren bir kez"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "from {start} to {end}, lower when someone speaks"
+msgstr "{start} ile {end} arasında, biri konuşurken daha kısık"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "from {start} to {end}"
+msgstr "{start} ile {end} arasında"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "“{file}” cannot be the music"
+msgstr "“{file}” müzik olarak kullanılamaz"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Choose the Music"
+msgstr "Müziği seç"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "There is no sound in this file."
+msgstr "Bu dosyada ses yok."
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "The music “{file}” cannot be read. Choose another, or remove it."
+msgstr "“{file}” müziği okunamıyor. Başka bir müzik seçin veya bunu kaldırın."
+
+#: crates/big-video-player/src/video/ui/editor/tools/pauses.rs
+msgid "This video has no sound"
+msgstr "Bu videoda ses yok"
+
+#: crates/big-video-player/src/video/ui/editor/tools/pauses.rs
+msgid "To bring one back, choose it below and unmark it."
+msgstr "Birini geri getirmek için aşağıda seçip işaretini kaldırın."
+
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 #, rust-format
 msgid "Shape of the video: {shape}"
 msgstr "Videonun şekli: {shape}"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "As Recorded"
 msgstr "Çekildiği gibi"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Nothing changes"
 msgstr "Hiçbir şey değişmez"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Horizontal"
 msgstr "Yatay"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "TV and computer"
 msgstr "TV ve bilgisayar"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Vertical"
 msgstr "Dikey"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Phone held upright"
 msgstr "Dik tutulan telefon"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Square"
 msgstr "Kare"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Posts"
 msgstr "Gönderiler"
 
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-msgid "Appears"
-msgstr "Belirir"
-
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-msgid "Disappears"
-msgstr "Kaybolur"
-
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-#, rust-format
-msgid "{name}: one second before"
-msgstr "{name}: bir saniye daha erken"
-
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-#, rust-format
-msgid "{name}: one second after"
-msgstr "{name}: bir saniye daha geç"
-
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Crop the Picture"
 msgstr "Görüntüyü kırp"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Colors"
 msgstr "Renkler"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Effects"
 msgstr "Efektler"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Sound"
 msgstr "Ses"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Find Pauses"
 msgstr "Duraklamaları bul"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
 msgstr "Değiştirildi"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Shape of the Video"
 msgstr "Videonun şekli"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Under the picture you mark the segments that stay or that leave."
 msgstr "Görüntünün altında, kalacak veya çıkacak bölümleri işaretlersiniz."
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #, rust-format
 msgid "From {start} to {end}"
 msgstr "{start} ile {end} arası"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Used in All"
 msgstr "Tümünde kullanılıyor"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Use in All"
 msgstr "Tümünde kullan"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Video color"
 msgstr "Video rengi"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Drag the corners on the picture"
 msgstr "Görüntünün üzerindeki köşeleri sürükleyin"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Only in this video"
 msgstr "Yalnızca bu videoda"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "They leave the new video"
 msgstr "Yeni videoda yer almazlar"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Hear It Without Effects"
 msgstr "Efektler olmadan dinle"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "See It Without Effects"
 msgstr "Efektler olmadan izle"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Change the other photos and videos like this one"
 msgstr "Diğer fotoğrafları ve videoları da bunun gibi değiştir"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Previous Segment"
 msgstr "Önceki bölüm"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Next Segment"
 msgstr "Sonraki bölüm"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Stabilize the Picture"
 msgstr "Görüntüyü sabitle"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Shows only in the new video"
 msgstr "Yalnızca yeni videoda görünür"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
@@ -6453,205 +6600,59 @@ msgstr "Yalnızca yeni videoda görünür"
 msgid "Back"
 msgstr "Geri"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Improve the Sound"
 msgstr "Sesi iyileştir"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Track Heard"
 msgstr "Duyulan ses izi"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Tracks That Stay"
 msgstr "Kalacak ses izleri"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "The same volume in all videos"
 msgstr "Tüm videolarda aynı ses düzeyi"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Cleans wind, fans and hiss"
 msgstr "Rüzgâr, fan ve hışırtı seslerini temizler"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Quiet speech is easier to hear"
 msgstr "Kısık konuşmalar daha kolay duyulur"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Sound delay"
 msgstr "Ses gecikmesi"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "In seconds; less than 0 makes it earlier"
 msgstr "Saniye olarak; 0'dan küçük değer sesi öne alır"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Make a Video of Your Photos and Recordings"
-msgstr "Fotoğraflarınızdan ve çekimlerinizden video yapın"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "Up to Here"
+msgstr "Buraya kadar"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Show All"
-msgstr "Tümünü göster"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Unmark the Chosen Segment"
+msgstr "Seçili bölümün işaretini kaldır"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Start Another"
-msgstr "Yeni bir proje başlat"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Remove the Photo or Video"
+msgstr "Fotoğrafı veya videoyu kaldır"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Back to the List"
-msgstr "Listeye dön"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Move the Photo or Video in the Row"
+msgstr "Fotoğrafı veya videoyu sırada taşı"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid ""
-"There is no room for more edits: starting another deletes the oldest, "
-"“{name}”. Your original files do not change."
-msgstr ""
-"Daha fazla projeye yer yok: yenisini başlatırsanız en eskisi, “{name}”, "
-"silinir. Özgün dosyalarınız değişmez."
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Starting another keeps these. Your original files do not change."
-msgstr "Yenisini başlatmak bunları silmez. Özgün dosyalarınız değişmez."
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Delete This Edit…"
-msgstr "Bu projeyi sil…"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "{name} is missing"
-msgstr "{name} eksik"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "Changed today, {length}"
-msgstr "Bugün değiştirildi, {length}"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "Changed yesterday, {length}"
-msgstr "Dün değiştirildi, {length}"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "Changed on {date}, {length}"
-msgstr "Değiştirilme: {date}, {length}"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid ""
-"Connect the drive or card it is on, or put it back where it was. If it was "
-"deleted, this edit has no more use."
-msgid_plural ""
-"Connect the drive or card they are on, or put them back where they were. If "
-"they were deleted, this edit has no more use."
-msgstr[0] ""
-"Eksik olanın bulunduğu sürücüyü veya kartı bağlayın ya da eksik olanı eski "
-"yerine koyun. Silindiyse bu proje artık işe yaramaz."
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "A File Is Missing"
-msgid_plural "Some Files Are Missing"
-msgstr[0] "Eksik dosya var"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Delete the Edit"
-msgstr "Projeyi sil"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Delete This Edit?"
-msgstr "Bu proje silinsin mi?"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Your photos and videos stay where they are."
-msgstr "Fotoğraflarınız ve videolarınız oldukları yerde kalır."
-
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
-#, rust-format
-msgid "Video, {length}"
-msgstr "Video, {length}"
-
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
-#, rust-format
-msgid "Number {number} of those chosen"
-msgstr "Seçilenler arasında {number}. sırada"
-
-#: crates/big-video-player/src/video/ui/editor/timeline.rs
-msgid "Photos and videos along their time"
-msgstr "Zaman çizelgesinde fotoğraflar ve videolar"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Drag the text on the picture"
-msgstr "Yazıyı görüntünün üzerinde sürükleyin"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Text"
-msgstr "Metin"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Small"
-msgstr "Küçük"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgctxt "size of the words over the picture"
-msgid "Medium"
-msgstr "Orta"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Large"
-msgstr "Büyük"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "At the Top"
-msgstr "Üstte"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "In the Middle"
-msgstr "Ortada"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "At the Bottom"
-msgstr "Altta"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Place"
-msgstr "Yer"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Band Behind the Text"
-msgstr "Yazının arkasında şerit"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Font"
-msgstr "Yazı tipi"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Remove Title"
-msgstr "Başlığı kaldır"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Your Text"
-msgstr "Yazınız"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Choose the segments that stay or that leave"
-msgstr "Kalacak veya çıkacak bölümleri seçin"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Look Closer"
-msgstr "Yakından bak"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "See the photos and videos as wide as they last, with their sound"
-msgstr ""
-"Fotoğrafları ve videoları, süreleri kadar geniş ve sesleriyle birlikte gör"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Choose a song for all of the video"
-msgstr "Videonun tamamı için bir şarkı seç"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Leave the Tool"
+msgstr "Araçtan çık"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs

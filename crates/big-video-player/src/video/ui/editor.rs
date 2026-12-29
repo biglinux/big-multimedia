@@ -1,55 +1,21 @@
 //! The editor: one video of the converter's list in a window of its own,
 //! changed while it plays. The list takes every change at once, so there is
-//! nothing to save. `film` knows the files it is made of and `clips` shows them
-//! as one, `crop` is where the picture is cut, `picture` makes mpv show the
-//! changes, and `side` has the tools beside it; marking the parts is the cutting
-//! screen's.
+//! nothing to save. `adding` brings files in, `row` holds and shows them under
+//! the picture, `over_picture` has what lies over it and `tools` the pages
+//! beside it. `picture` makes mpv show the changes, `playback` follows it, and
+//! marking the parts is shared with the cutting screen.
 
-mod bottom;
-mod box_layer;
-mod cards;
-mod clip_pane;
-mod clips;
-mod color_table;
-mod covers;
-mod crop;
-mod crop_frame;
-mod crop_pane;
-mod days;
-mod exact_place;
-mod files;
-mod film;
-mod found;
+mod adding;
 mod in_step;
-mod laid;
 mod layout;
-mod music;
-mod near;
-mod on_top;
-mod pauses;
-mod photo_clock;
-mod pick_dialog;
+mod over_picture;
 mod picture;
 mod playback;
-mod playing_on_top;
-mod put_on_menu;
+mod row;
 mod saving;
-mod shapes;
-mod shown_times;
-mod side;
-mod sides;
-mod sound_pane;
-mod sounds_read;
-mod start_page;
-mod starting;
-mod taken;
 #[cfg(test)]
 mod tests;
-mod tiles;
-mod timeline;
-mod title_layer;
-mod titles;
-mod transport;
+mod tools;
 mod window_keys;
 
 use std::ops::RangeFrom;
@@ -76,26 +42,26 @@ use big_video_converter::{
 use gtk::glib;
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use self::bottom::Bottom;
-use self::clips::{Adding, Start};
-use self::color_table::TableAct;
-use self::covers::CoverAct;
-use self::crop::Grip;
-use self::files::{FileRead, Files};
-use self::film::Film;
-use self::laid::{Laid, LaidAct};
+use self::adding::files::{FileRead, Files};
+use self::adding::start_page::StartPage;
 use self::layout::Parts;
-use self::music::Song;
-use self::on_top::{OnTopAct, Stills};
-use self::pauses::Finder;
-use self::photo_clock::PhotoClock;
+use self::over_picture::covers::CoverAct;
+use self::over_picture::on_top::{OnTopAct, Stills};
+use self::over_picture::overlay_selection::{Laid, LaidAct};
+use self::over_picture::playing_on_top::Playing;
+use self::over_picture::titles::TitleAct;
 use self::picture::Picture;
 use self::playback::bring_up;
-use self::playing_on_top::Playing;
-use self::side::{Shown, Side, Tool};
-use self::sound_pane::SoundAct;
-use self::start_page::StartPage;
-use self::titles::TitleAct;
+use self::row::bottom::Bottom;
+use self::row::clips::{Adding, Start};
+use self::row::film::Film;
+use self::row::photo_clock::PhotoClock;
+use self::tools::color_table::TableAct;
+use self::tools::crop::Grip;
+use self::tools::music::Song;
+use self::tools::pauses::Finder;
+use self::tools::side::{Shown, Side, Tool};
+use self::tools::sound_pane::SoundAct;
 use self::window_keys::{KEYS, add_actions, follow_keys, give_keys_back, leave_keys_to_video};
 use crate::video::ui::appearance::load_style;
 use crate::video::ui::video_shell::cutting::CutAction;
@@ -150,7 +116,7 @@ fn show(app: &gtk::Application, what: Input) {
 }
 
 #[derive(Debug)]
-enum Input {
+pub enum Input {
     Open(Box<EditRequest>),
     /// Offer the edits kept.
     Start(Box<StartRequest>),

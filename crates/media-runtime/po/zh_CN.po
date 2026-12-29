@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:34-0300\n"
+"POT-Creation-Date: 2026-12-29 11:51-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -55,9 +55,9 @@ msgstr "编辑片段"
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/layout.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
@@ -88,7 +88,7 @@ msgid "Converted"
 msgstr "已转换"
 
 #: crates/big-audio-converter/src/conversion_details.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancelled"
 msgstr "已取消"
@@ -143,8 +143,8 @@ msgstr "从列表中全部移除"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
 msgid "Main menu"
 msgstr "主菜单"
 
@@ -181,7 +181,7 @@ msgid "About"
 msgstr "关于"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "Save in the same folder as the original"
 msgstr "保存在原始文件所在的文件夹中"
 
@@ -244,7 +244,7 @@ msgstr "超过 100% 时声音可能失真。使用“标准音量”可以避免
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
@@ -263,8 +263,8 @@ msgstr "速度"
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise"
@@ -283,7 +283,7 @@ msgid "Reset Zoom"
 msgstr "重置缩放"
 
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-video-player/src/video/ui/editor/near.rs
+#: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "缩放"
@@ -319,7 +319,7 @@ msgstr "使用或不使用调整进行收听"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/response_curve.rs
@@ -360,7 +360,7 @@ msgstr "播放"
 #: crates/big-audio-converter/src/queue_view.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/media-runtime/src/cast/tv.rs
@@ -674,7 +674,7 @@ msgstr "除非设备或网站要求特定采样率，否则保持“原始”即
 
 #: crates/big-audio-converter/src/sidebar.rs
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Standard Volume"
 msgstr "标准音量"
 
@@ -823,7 +823,7 @@ msgid "Stop and Quit"
 msgstr "停止并退出"
 
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/showing.rs
 msgid "Keep Converting"
 msgstr "继续转换"
 
@@ -839,9 +839,9 @@ msgstr "继续转换"
 #: crates/big-video-converter/src/pages/presets.rs
 #: crates/big-video-converter/src/shut_down.rs
 #: crates/big-video-converter/src/to_drive.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-converter/src/window/showing.rs
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -901,54 +901,6 @@ msgid "All files"
 msgstr "所有文件"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Converting audio"
-msgstr "正在转换音频"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/big-video-converter/src/window.rs
-#: crates/ui/media/big-converter-ui/src/pause_card.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-msgid "Try Again"
-msgstr "重试"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid "{count} file was not converted"
-msgid_plural "{count} files were not converted"
-msgstr[0] "{count} 个文件未转换"
-
-#: crates/big-audio-converter/src/window.rs
-msgid "Show Files"
-msgstr "显示文件"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid "{count} file converted"
-msgid_plural "{count} files converted"
-msgstr[0] "{count} 个文件已转换"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/sidebar.rs
-#, rust-format
-msgid "{count} adjustment"
-msgid_plural "{count} adjustments"
-msgstr[0] "{count} 项调整"
-
-#: crates/big-audio-converter/src/window.rs
-msgid ""
-"Originals are deleted permanently, without the Trash, only after every file "
-"converted from them is checked"
-msgstr ""
-"只有在由其转换的每个文件都通过检查后，才会永久删除原始文件，不经过回收站"
-
-#: crates/big-audio-converter/src/window.rs
-msgid ""
-"Originals go to the Trash only after every file converted from them is "
-"checked"
-msgstr "只有在由其转换的每个文件都通过检查后，原始文件才会移至回收站"
-
-#: crates/big-audio-converter/src/window.rs
 msgid "Join %d file"
 msgid_plural "Join %d files"
 msgstr[0] "合并 %d 个文件"
@@ -965,26 +917,75 @@ msgid "{count} file"
 msgid_plural "{count} files"
 msgstr[0] "{count} 个文件"
 
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-converter/src/window/choices.rs
+#: crates/big-video-converter/src/sidebar.rs
+#, rust-format
+msgid "{count} adjustment"
+msgid_plural "{count} adjustments"
+msgstr[0] "{count} 项调整"
+
+#: crates/big-audio-converter/src/window/choices.rs
+msgid ""
+"Originals are deleted permanently, without the Trash, only after every file "
+"converted from them is checked"
+msgstr ""
+"只有在由其转换的每个文件都通过检查后，才会永久删除原始文件，不经过回收站"
+
+#: crates/big-audio-converter/src/window/choices.rs
+msgid ""
+"Originals go to the Trash only after every file converted from them is "
+"checked"
+msgstr "只有在由其转换的每个文件都通过检查后，原始文件才会移至回收站"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+msgid "Converting audio"
+msgstr "正在转换音频"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
+#: crates/ui/media/big-converter-ui/src/pause_card.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+msgid "Try Again"
+msgstr "重试"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+#, rust-format
+msgid "{count} file was not converted"
+msgid_plural "{count} files were not converted"
+msgstr[0] "{count} 个文件未转换"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+msgid "Show Files"
+msgstr "显示文件"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+#, rust-format
+msgid "{count} file converted"
+msgid_plural "{count} files converted"
+msgstr[0] "{count} 个文件已转换"
+
+#: crates/big-audio-converter/src/window/conversion.rs
+msgid "System default"
+msgstr "系统默认"
+
+#: crates/big-audio-converter/src/window/listening.rs
 #, rust-format
 msgid "Delete segment {number}?"
 msgstr "确定删除片段 {number} 吗？"
 
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-converter/src/window/listening.rs
 msgid "Delete Segment"
 msgstr "删除片段"
 
-#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-converter/src/window/listening.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-video-converter/src/pages/presets.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
 msgid "Delete"
 msgstr "删除"
-
-#: crates/big-audio-converter/src/window.rs
-msgid "System default"
-msgstr "系统默认"
 
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
@@ -1093,8 +1094,8 @@ msgstr "下移所选歌曲"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -1103,8 +1104,8 @@ msgid "Undo"
 msgstr "撤销"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Redo"
 msgstr "重做"
@@ -1136,7 +1137,7 @@ msgid "All Time"
 msgstr "所有时间"
 
 #: crates/big-audio-player/src/audio/library_grouping/age_filter.rs
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "Today"
 msgstr "今天"
 
@@ -1317,7 +1318,7 @@ msgstr ""
 "一首歌曲的结尾会与下一首的开头重叠播放。专辑中连续的歌曲不会交叉淡入淡出"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/editor/cards.rs
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
 #: crates/ui/generic/big-media-widgets/src/time.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #, rust-format
@@ -1379,8 +1380,8 @@ msgstr "重置时，播放器会关闭并重新打开，转换器也会随之关
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/starting.rs
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
@@ -1410,8 +1411,8 @@ msgstr "请选择要删除的内容。播放器会关闭并重新打开。您的
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Music"
 msgstr "音乐"
 
@@ -2068,7 +2069,7 @@ msgstr "文件夹"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-converter/src/save_dialog.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Open Folder"
@@ -2500,7 +2501,7 @@ msgid "Open Audio Files"
 msgstr "打开音频文件"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/editor/music.rs
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Audio Files"
 msgstr "音频文件"
@@ -2972,7 +2973,7 @@ msgstr "添加视频"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
@@ -3277,7 +3278,7 @@ msgid "How to Fit It"
 msgstr "如何满足大小上限"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 msgid "Remove Black Borders"
 msgstr "去除黑边"
 
@@ -3286,26 +3287,26 @@ msgid "A picture of the video"
 msgstr "视频中的一幅画面"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Rotate"
 msgstr "旋转"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Left"
 msgstr "向左旋转"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Right"
 msgstr "向右旋转"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Flip"
 msgstr "翻转"
@@ -3373,12 +3374,12 @@ msgid "Its picture was already cropped"
 msgstr "画面已裁剪过"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 msgid "This video has none"
 msgstr "此视频没有"
 
 #: crates/big-video-converter/src/one_video.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 msgid "Looking for them…"
 msgstr "正在查找…"
 
@@ -3544,7 +3545,7 @@ msgid "Silence Low Sounds"
 msgstr "静音低音量声音"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "强度"
@@ -3579,8 +3580,8 @@ msgid ""
 msgstr "调整音量，使整个视频听起来前后一致，符合电视和流媒体标准。"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Even Volume"
 msgstr "音量均匀"
@@ -3603,15 +3604,15 @@ msgstr ""
 "调整声音频谱：提高清晰度、减少低频噪音，或直接使用播客、去齿音等现成的预设。"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
 msgstr "强度"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
 msgstr "无人说话时静音"
@@ -3628,7 +3629,7 @@ msgid ""
 msgstr "使用神经网络将人声与噪音分离。强度决定去除噪音的力度。"
 
 #: crates/big-video-converter/src/pages/effects.rs
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/foundation/big-media-convert/src/pauses.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
@@ -4437,7 +4438,7 @@ msgid "upload"
 msgstr "上传"
 
 #: crates/big-video-converter/src/queue.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
 #, rust-format
 msgid "Its black borders could not be found: {problem}"
 msgstr "无法检测黑边：{problem}"
@@ -4486,7 +4487,7 @@ msgid "Play Video"
 msgstr "播放视频"
 
 #: crates/big-video-converter/src/queue_view.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
 msgid "Watch"
 msgstr "观看"
 
@@ -4528,12 +4529,12 @@ msgid "Save Somewhere Else…"
 msgstr "保存到其他位置…"
 
 #: crates/big-video-converter/src/queue_view.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/showing.rs
 msgid "Convert Anyway"
 msgstr "仍然转换"
 
 #: crates/big-video-converter/src/save_dialog.rs
-#: crates/big-video-player/src/video/ui/editor.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
 msgstr "保存新视频"
@@ -4551,7 +4552,7 @@ msgid "Name"
 msgstr "名称"
 
 #: crates/big-video-converter/src/save_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 msgid "Your original files do not change."
 msgstr "您的原始文件不会改变。"
 
@@ -4715,8 +4716,8 @@ msgid "Keep inside the video"
 msgstr "保留在视频内"
 
 #: crates/big-video-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-#: crates/big-video-player/src/video/ui/editor/music.rs
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Remove"
@@ -4850,26 +4851,6 @@ msgid "There are no videos in “{folder}”"
 msgstr "“{folder}”中没有视频"
 
 #: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "You changed “{name}” before"
-msgstr "您之前更改过“{name}”"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "You changed {count} of these videos before"
-msgid_plural "You changed {count} of these videos before"
-msgstr[0] "您之前更改过其中 {count} 个视频"
-
-#: crates/big-video-converter/src/window.rs
-msgid "It is here as it is in the file."
-msgid_plural "They are here as they are in the files."
-msgstr[0] "这里显示的是文件中的原样。"
-
-#: crates/big-video-converter/src/window.rs
-msgid "Use My Changes"
-msgstr "使用我的更改"
-
-#: crates/big-video-converter/src/window.rs
 msgid "The video you edited is here again"
 msgid_plural "The videos you edited are here again"
 msgstr[0] "您编辑过的视频已恢复到列表中"
@@ -4900,7 +4881,7 @@ msgid "The conversion stopped before the end"
 msgstr "转换在完成前停止了"
 
 #: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 msgid "Continue"
 msgstr "继续"
 
@@ -4915,115 +4896,56 @@ msgstr "选择视频"
 msgid "Videos"
 msgstr "视频"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 #, rust-format
 msgid "{drive}, {size} free"
 msgstr "{drive}，可用空间 {size}"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 #, rust-format
 msgid "Save to {place}"
 msgstr "保存到 {place}"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "In the same folder as the original"
 msgstr "保存在原始文件所在的文件夹中"
 
-#: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
+#: crates/big-video-converter/src/window/choices.rs
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
 msgid "Other Folder…"
 msgstr "其他文件夹…"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "Without the Trash, only after checking each new video"
 msgstr "不经过回收站，仅在检查每个新视频后删除"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/choices.rs
 msgid "Only after checking each new video"
 msgstr "仅在检查每个新视频后"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/conversion.rs
 msgid "Converting videos"
 msgstr "正在转换视频"
 
-#: crates/big-video-converter/src/window.rs
-msgid "Keep Copying"
-msgstr "继续复制"
-
-#: crates/big-video-converter/src/window.rs
-msgid "Extract Subtitles"
-msgstr "提取字幕"
-
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/editing.rs
 #, rust-format
-msgid "Copy {count} video"
-msgid_plural "Copy {count} videos"
-msgstr[0] "复制 {count} 个视频"
+msgid "You changed “{name}” before"
+msgstr "您之前更改过“{name}”"
 
-#: crates/big-video-converter/src/window.rs
+#: crates/big-video-converter/src/window/editing.rs
 #, rust-format
-msgid "Convert {count} video"
-msgid_plural "Convert {count} videos"
-msgstr[0] "转换 {count} 个视频"
+msgid "You changed {count} of these videos before"
+msgid_plural "You changed {count} of these videos before"
+msgstr[0] "您之前更改过其中 {count} 个视频"
 
-#: crates/big-video-converter/src/window.rs
-msgid "Delete Originals…"
-msgstr "删除原始文件…"
+#: crates/big-video-converter/src/window/editing.rs
+msgid "It is here as it is in the file."
+msgid_plural "They are here as they are in the files."
+msgstr[0] "这里显示的是文件中的原样。"
 
-#: crates/big-video-converter/src/window.rs
-msgid "Move Originals to the Trash…"
-msgstr "将原始文件移至回收站…"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video without subtitles"
-msgid_plural "{count} videos without subtitles"
-msgstr[0] "{count} 个视频没有字幕"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video stays as it is"
-msgid_plural "{count} videos stay as they are"
-msgstr[0] "{count} 个视频保持原样"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: from {before} to about {after}, {time}"
-msgid_plural "{count} videos: from {before} to about {after}, {time}"
-msgstr[0] "{count} 个视频：从 {before} 变为约 {after}，{time}"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: from {before} to about {after}"
-msgid_plural "{count} videos: from {before} to about {after}"
-msgstr[0] "{count} 个视频：从 {before} 变为约 {after}"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: {before}, working out the new size…"
-msgid_plural "{count} videos: {before}, working out the new size…"
-msgstr[0] "{count} 个视频：{before}，正在计算新的大小…"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "{count} video: {before}"
-msgid_plural "{count} videos: {before}"
-msgstr[0] "{count} 个视频：{before}"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "About {size} more is needed on {drive}"
-msgstr "{drive} 还需要约 {size} 的空间"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "About {size} more is needed on this computer"
-msgstr "此计算机还需要约 {size} 的空间"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "The list holds up to {count} videos. The others were left out."
-msgstr "列表最多容纳 {count} 个视频。其余视频未添加。"
+#: crates/big-video-converter/src/window/editing.rs
+msgid "Use My Changes"
+msgstr "使用我的更改"
 
 #: crates/big-video-converter/src/window/saving.rs
 msgid "Copying a video"
@@ -5032,6 +4954,85 @@ msgstr "正在复制视频"
 #: crates/big-video-converter/src/window/saving.rs
 msgid "The video was not copied"
 msgstr "视频未复制"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Keep Copying"
+msgstr "继续复制"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Extract Subtitles"
+msgstr "提取字幕"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "Copy {count} video"
+msgid_plural "Copy {count} videos"
+msgstr[0] "复制 {count} 个视频"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "Convert {count} video"
+msgid_plural "Convert {count} videos"
+msgstr[0] "转换 {count} 个视频"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Delete Originals…"
+msgstr "删除原始文件…"
+
+#: crates/big-video-converter/src/window/showing.rs
+msgid "Move Originals to the Trash…"
+msgstr "将原始文件移至回收站…"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video without subtitles"
+msgid_plural "{count} videos without subtitles"
+msgstr[0] "{count} 个视频没有字幕"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video stays as it is"
+msgid_plural "{count} videos stay as they are"
+msgstr[0] "{count} 个视频保持原样"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: from {before} to about {after}, {time}"
+msgid_plural "{count} videos: from {before} to about {after}, {time}"
+msgstr[0] "{count} 个视频：从 {before} 变为约 {after}，{time}"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: from {before} to about {after}"
+msgid_plural "{count} videos: from {before} to about {after}"
+msgstr[0] "{count} 个视频：从 {before} 变为约 {after}"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: {before}, working out the new size…"
+msgid_plural "{count} videos: {before}, working out the new size…"
+msgstr[0] "{count} 个视频：{before}，正在计算新的大小…"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "{count} video: {before}"
+msgid_plural "{count} videos: {before}"
+msgstr[0] "{count} 个视频：{before}"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "About {size} more is needed on {drive}"
+msgstr "{drive} 还需要约 {size} 的空间"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "About {size} more is needed on this computer"
+msgstr "此计算机还需要约 {size} 的空间"
+
+#: crates/big-video-converter/src/window/showing.rs
+#, rust-format
+msgid "The list holds up to {count} videos. The others were left out."
+msgstr "列表最多容纳 {count} 个视频。其余视频未添加。"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -5095,7 +5096,7 @@ msgid "Toggle Fullscreen"
 msgstr "切换全屏"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Video"
@@ -5195,7 +5196,7 @@ msgid "Paste and Play"
 msgstr "粘贴并播放"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to Time"
@@ -5447,41 +5448,7 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "同时调整最小化、最大化和关闭按钮的大小"
 
 #: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/layout.rs
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Add Photos and Videos"
-msgstr "添加照片和视频"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Mark From Here"
-msgstr "从此处标记"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Up to Here"
-msgstr "到此处为止"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Unmark the Chosen Segment"
-msgstr "取消标记所选片段"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Remove the Photo or Video"
-msgstr "移除照片或视频"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Move the Photo or Video in the Row"
-msgstr "调整照片或视频的顺序"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-msgid "Leave the Tool"
-msgstr "退出工具"
-
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Edit Video"
 msgstr "编辑视频"
@@ -5495,7 +5462,7 @@ msgid "Done again"
 msgstr "已重做"
 
 #: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 msgid "Reading the files added…"
 msgstr "正在读取添加的文件…"
 
@@ -5507,301 +5474,180 @@ msgstr "无法保存更改"
 msgid "Changes saved"
 msgstr "更改已保存"
 
-#: crates/big-video-player/src/video/ui/editor.rs
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Color File"
-msgstr "调色文件"
-
-#: crates/big-video-player/src/video/ui/editor/bottom.rs
-#, rust-format
-msgid "Segments of {name}"
-msgstr "{name} 的片段"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-msgid "Photos and videos, in order"
-msgstr "按顺序排列的照片和视频"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-msgid "Nothing left"
-msgstr "没有剩余内容"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, photo, {length}"
-msgstr "{name}，照片，{length}"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, photo with a title, {length}"
-msgstr "{name}，带标题的照片，{length}"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, video, {length}"
-msgstr "{name}，视频，{length}"
-
-#: crates/big-video-player/src/video/ui/editor/cards.rs
-#, rust-format
-msgid "{name}, video with a title, {length}"
-msgstr "{name}，带标题的视频，{length}"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Time on the screen"
-msgstr "显示时长"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Short, 3 s"
-msgstr "短，3 秒"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Normal, 5 s"
-msgstr "正常，5 秒"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Long, 10 s"
-msgstr "长，10 秒"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Use This Time for All Photos"
-msgstr "所有照片都使用此时长"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Whole, over a Blurred Copy"
-msgstr "完整显示，背景模糊"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Nothing is cut"
-msgstr "不会裁掉任何内容"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Fill the Screen"
-msgstr "填满屏幕"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Cuts the edges"
-msgstr "会裁掉边缘"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "How to fill the screen"
-msgstr "如何填满屏幕"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Before"
-msgstr "前移"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Move one place earlier"
-msgstr "向前移动一位"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "After"
-msgstr "后移"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Move one place later"
-msgstr "向后移动一位"
-
-#: crates/big-video-player/src/video/ui/editor/clip_pane.rs
-msgid "Take it out of the video; the file stays"
-msgstr "从视频中移除，文件仍会保留"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "Photo of {date}"
-msgstr "{date}的照片"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "Video of {date}"
-msgstr "{date}的视频"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
-msgid "Photo"
-msgstr "照片"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "Place {place} of {count}"
-msgstr "第 {place} 个，共 {count} 个"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "“{name}” left the video"
-msgstr "已从视频中移除“{name}”"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-msgid "A video has only one song."
-msgstr "一个视频只能有一首音乐。"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-msgid "Add a photo or a video first, and then the song."
-msgstr "请先添加照片或视频，再添加音乐。"
-
-#: crates/big-video-player/src/video/ui/editor/clips.rs
-#, rust-format
-msgid "{count} added"
-msgid_plural "{count} added"
-msgstr[0] "已添加 {count} 个"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Remove the Color File"
-msgstr "移除调色文件"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "A LUT, in .cube or .3dl"
-msgstr ".cube 或 .3dl 格式的 LUT"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-#, rust-format
-msgid "{file} is not there any more"
-msgstr "{file} 已不存在"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-#, rust-format
-msgid "“{file}” cannot change the colors"
-msgstr "“{file}”无法用于调整颜色"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Choose the Color File"
-msgstr "选择调色文件"
-
-#: crates/big-video-player/src/video/ui/editor/color_table.rs
-msgid "Color Files"
-msgstr "调色文件"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
-msgid "Cover or Blur"
-msgstr "遮盖或模糊"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Drag the box over what you want to hide"
-msgstr "将方框拖到要隐藏的内容上"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Cover It"
-msgstr "遮盖"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Blur It"
-msgstr "模糊"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "How to Hide It"
-msgstr "隐藏方式"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Cover passwords and addresses: what is blurred can sometimes be read."
-msgstr "密码和地址请使用遮盖：模糊后的内容有时仍能辨认。"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Remove Cover"
-msgstr "移除遮盖"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-#, rust-format
-msgid "The box passes through {count} place"
-msgid_plural "The box passes through {count} places"
-msgstr[0] "方框经过 {count} 个位置"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Previous Place"
-msgstr "上一个位置"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Next Place"
-msgstr "下一个位置"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "Remove This Place"
-msgstr "移除此位置"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid "If What You Hide Moves"
-msgstr "如果要隐藏的内容会移动"
-
-#: crates/big-video-player/src/video/ui/editor/covers.rs
-msgid ""
-"Go to another moment and drag the box there too. It moves from one place to "
-"the next."
-msgstr "转到另一个时间点，在那里也拖动方框。它会从一个位置移到下一个位置。"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Proportions"
-msgstr "比例"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Free"
-msgstr "自由"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Top"
-msgstr "上"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Bottom"
-msgstr "下"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Left"
-msgstr "左"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Right"
-msgstr "右"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-msgid "Whole Picture"
-msgstr "完整画面"
-
-#: crates/big-video-player/src/video/ui/editor/crop_pane.rs
-#, rust-format
-msgid "The new picture has {size} pixels"
-msgstr "新画面为 {size} 像素"
-
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "Yesterday"
 msgstr "昨天"
 
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "%B %-d"
 msgstr "%-m月%-d日"
 
-#: crates/big-video-player/src/video/ui/editor/days.rs
+#: crates/big-video-player/src/video/ui/editor/adding/day_names.rs
 msgid "%B %-d, %Y"
 msgstr "%Y年%-m月%-d日"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-msgid "Width"
-msgstr "宽度"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#: crates/big-video-player/src/video/ui/editor/layout.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Add Photos and Videos"
+msgstr "添加照片和视频"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Height"
-msgstr "高度"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Choose a Photo or Video"
+msgstr "选择照片或视频"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-msgid "Exact Place and Size"
-msgstr "精确位置和大小"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+msgid "Folders"
+msgstr "文件夹"
 
-#: crates/big-video-player/src/video/ui/editor/exact_place.rs
-msgid "In percent of the picture"
-msgstr "以画面的百分比表示"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Other Folder"
+msgstr "其他文件夹"
 
-#: crates/big-video-player/src/video/ui/editor/laid.rs
-msgid "Blurred Part"
-msgstr "模糊区域"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Click the photo or video you want."
+msgstr "点击所需的照片或视频。"
 
-#: crates/big-video-player/src/video/ui/editor/laid.rs
-msgid "Covered Part"
-msgstr "遮盖区域"
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Put on Top"
+msgstr "叠加到画面"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Click the photos and videos you want."
+msgstr "点击所需的照片和视频。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Add"
+msgstr "添加"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#, rust-format
+msgid "{count} chosen. Click it again to leave it out."
+msgid_plural "{count} chosen. Click one again to leave it out."
+msgstr[0] "已选择 {count} 个。再次点击即可取消选择。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#, rust-format
+msgid "Add {count}"
+msgstr "添加 {count} 个"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+#, rust-format
+msgid "Camera ({drive})"
+msgstr "相机（{drive}）"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Looking for Photos and Videos…"
+msgstr "正在查找照片和视频…"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "No Photos or Videos Here"
+msgstr "这里没有照片或视频"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Choose another folder."
+msgstr "请选择其他文件夹。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/pick_dialog.rs
+msgid "Look for photos and videos in another folder"
+msgstr "在其他文件夹中查找照片和视频"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Make a Video of Your Photos and Recordings"
+msgstr "用您的照片和录像制作视频"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Show All"
+msgstr "全部显示"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Start Another"
+msgstr "新建项目"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Back to the List"
+msgstr "返回列表"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid ""
+"There is no room for more edits: starting another deletes the oldest, "
+"“{name}”. Your original files do not change."
+msgstr "项目数量已达上限：新建项目会删除最早的“{name}”。您的原始文件不会改变。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Starting another keeps these. Your original files do not change."
+msgstr "新建项目不会影响现有项目。您的原始文件不会改变。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+msgid "Delete This Edit…"
+msgstr "删除此项目…"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "{name} is missing"
+msgstr "缺少 {name}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "Changed today, {length}"
+msgstr "今天更改，时长 {length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "Changed yesterday, {length}"
+msgstr "昨天更改，时长 {length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
+#, rust-format
+msgid "Changed on {date}, {length}"
+msgstr "{date}更改，时长 {length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid ""
+"Connect the drive or card it is on, or put it back where it was. If it was "
+"deleted, this edit has no more use."
+msgid_plural ""
+"Connect the drive or card they are on, or put them back where they were. If "
+"they were deleted, this edit has no more use."
+msgstr[0] ""
+"请连接文件所在的驱动器或存储卡，或将文件放回原处。如果文件已删除，此项目将无"
+"法再使用。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "A File Is Missing"
+msgid_plural "Some Files Are Missing"
+msgstr[0] "缺少文件"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "Delete the Edit"
+msgstr "删除项目"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "Delete This Edit?"
+msgstr "删除此项目？"
+
+#: crates/big-video-player/src/video/ui/editor/adding/starting.rs
+msgid "Your photos and videos stay where they are."
+msgstr "您的照片和视频会留在原处。"
+
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+msgid "Photo"
+msgstr "照片"
+
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
+#, rust-format
+msgid "Video, {length}"
+msgstr "视频，{length}"
+
+#: crates/big-video-player/src/video/ui/editor/adding/tiles.rs
+#, rust-format
+msgid "Number {number} of those chosen"
+msgstr "所选内容中的第 {number} 个"
 
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 msgid "Your Edits"
@@ -5821,306 +5667,467 @@ msgstr "撤销所有更改"
 msgid "Undo the Changes of This Clip"
 msgstr "撤销对此素材的更改"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Music Volume"
-msgstr "音乐音量"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
+msgid "Cover or Blur"
+msgstr "遮盖或模糊"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Lower When Someone Speaks"
-msgstr "有人说话时降低音量"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Drag the box over what you want to hide"
+msgstr "将方框拖到要隐藏的内容上"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Heard only in the new video"
-msgstr "仅在新视频中能听到"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Cover It"
+msgstr "遮盖"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Repeat Until the End"
-msgstr "重复播放到结束"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Blur It"
+msgstr "模糊"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "When it is shorter than the video"
-msgstr "当音乐比视频短时"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "How to Hide It"
+msgstr "隐藏方式"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Starts"
-msgstr "开始"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Cover passwords and addresses: what is blurred can sometimes be read."
+msgstr "密码和地址请使用遮盖：模糊后的内容有时仍能辨认。"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Ends"
-msgstr "结束"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Remove Cover"
+msgstr "移除遮盖"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Change"
-msgstr "更换"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Choose another song"
-msgstr "选择另一首音乐"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Leave the video without this song"
-msgstr "从视频中去掉这首音乐"
-
-#: crates/big-video-player/src/video/ui/editor/music.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
 #, rust-format
-msgid "Lasts {length}"
-msgstr "时长 {length}"
+msgid "The box passes through {count} place"
+msgid_plural "The box passes through {count} places"
+msgstr[0] "方框经过 {count} 个位置"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "through all of the video, lower when someone speaks"
-msgstr "贯穿整个视频，有人说话时音量降低"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Previous Place"
+msgstr "上一个位置"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "through all of the video"
-msgstr "贯穿整个视频"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Next Place"
+msgstr "下一个位置"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "once from the start, lower when someone speaks"
-msgstr "从头播放一次，有人说话时音量降低"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "Remove This Place"
+msgstr "移除此位置"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "once from the start"
-msgstr "从头播放一次"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid "If What You Hide Moves"
+msgstr "如果要隐藏的内容会移动"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "from {start} to {end}, lower when someone speaks"
-msgstr "从 {start} 到 {end}，有人说话时音量降低"
+#: crates/big-video-player/src/video/ui/editor/over_picture/covers.rs
+msgid ""
+"Go to another moment and drag the box there too. It moves from one place to "
+"the next."
+msgstr "转到另一个时间点，在那里也拖动方框。它会从一个位置移到下一个位置。"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "from {start} to {end}"
-msgstr "从 {start} 到 {end}"
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Left"
+msgstr "左"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "“{file}” cannot be the music"
-msgstr "“{file}”不能用作音乐"
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Top"
+msgstr "上"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "Choose the Music"
-msgstr "选择音乐"
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+msgid "Width"
+msgstr "宽度"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-msgid "There is no sound in this file."
-msgstr "此文件没有声音。"
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Height"
+msgstr "高度"
 
-#: crates/big-video-player/src/video/ui/editor/music.rs
-#, rust-format
-msgid "The music “{file}” cannot be read. Choose another, or remove it."
-msgstr "无法读取音乐“{file}”。请选择其他音乐，或将其移除。"
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+msgid "Exact Place and Size"
+msgstr "精确位置和大小"
 
-#: crates/big-video-player/src/video/ui/editor/near.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
-msgid "Zoom Out"
-msgstr "缩小"
+#: crates/big-video-player/src/video/ui/editor/over_picture/exact_place.rs
+msgid "In percent of the picture"
+msgstr "以画面的百分比表示"
 
-#: crates/big-video-player/src/video/ui/editor/near.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
-msgid "Zoom In"
-msgstr "放大"
-
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "In a Corner"
 msgstr "放在角落"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Half"
 msgstr "占一半"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Whole"
 msgstr "铺满画面"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Size"
 msgstr "大小"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Arrow"
 msgstr "箭头"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Circle"
 msgstr "圆圈"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Shape"
 msgstr "形状"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Direction"
 msgstr "方向"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "颜色"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Start the Video At"
 msgstr "视频开始位置"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Volume of This Video"
 msgstr "此视频的音量"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Photo on Top"
 msgstr "叠加照片"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Drag the photo on the picture"
 msgstr "在画面上拖动照片"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 #, rust-format
 msgid "This photo cannot be shown. {problem}"
 msgstr "无法显示此照片。{problem}"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Remove Photo"
 msgstr "移除照片"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Video on Top"
 msgstr "叠加视频"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Drag the video on the picture"
 msgstr "在画面上拖动视频"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 #, rust-format
 msgid "This video cannot be shown. {problem}"
 msgstr "无法显示此视频。{problem}"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Remove Video"
 msgstr "移除视频"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Arrow or Circle"
 msgstr "箭头或圆圈"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Drag it to what you want to point out"
 msgstr "拖到要指出的内容上"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 msgid "Remove Highlight"
 msgstr "移除标注"
 
-#: crates/big-video-player/src/video/ui/editor/on_top.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/on_top.rs
 #, rust-format
 msgid "{name} cannot be shown"
 msgstr "无法显示 {name}"
 
-#: crates/big-video-player/src/video/ui/editor/pauses.rs
-msgid "This video has no sound"
-msgstr "此视频没有声音"
+#: crates/big-video-player/src/video/ui/editor/over_picture/overlay_selection.rs
+msgid "Blurred Part"
+msgstr "模糊区域"
 
-#: crates/big-video-player/src/video/ui/editor/pauses.rs
-msgid "To bring one back, choose it below and unmark it."
-msgstr "要恢复某处停顿，请在下方选中它并取消标记。"
+#: crates/big-video-player/src/video/ui/editor/over_picture/overlay_selection.rs
+msgid "Covered Part"
+msgstr "遮盖区域"
 
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Choose a Photo or Video"
-msgstr "选择照片或视频"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-msgid "Folders"
-msgstr "文件夹"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Other Folder"
-msgstr "其他文件夹"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Click the photo or video you want."
-msgstr "点击所需的照片或视频。"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Put on Top"
-msgstr "叠加到画面"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Click the photos and videos you want."
-msgstr "点击所需的照片和视频。"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Add"
-msgstr "添加"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#, rust-format
-msgid "{count} chosen. Click it again to leave it out."
-msgid_plural "{count} chosen. Click one again to leave it out."
-msgstr[0] "已选择 {count} 个。再次点击即可取消选择。"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#, rust-format
-msgid "Add {count}"
-msgstr "添加 {count} 个"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-#, rust-format
-msgid "Camera ({drive})"
-msgstr "相机（{drive}）"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Looking for Photos and Videos…"
-msgstr "正在查找照片和视频…"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "No Photos or Videos Here"
-msgstr "这里没有照片或视频"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Choose another folder."
-msgstr "请选择其他文件夹。"
-
-#: crates/big-video-player/src/video/ui/editor/pick_dialog.rs
-msgid "Look for photos and videos in another folder"
-msgstr "在其他文件夹中查找照片和视频"
-
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Put on the Picture"
 msgstr "添加到画面"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
-#: crates/big-video-player/src/video/ui/editor/titles.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
 msgctxt "words over the picture"
 msgid "Title"
 msgstr "标题"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Words over the picture for a time"
 msgstr "在画面上显示一段时间的文字"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Photo or Video on Top"
 msgstr "叠加照片或视频"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "In a corner, in half of the picture or all over it"
 msgstr "放在角落、占画面的一半或铺满画面"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Points out a part of the picture"
 msgstr "指出画面中的某处"
 
-#: crates/big-video-player/src/video/ui/editor/put_on_menu.rs
+#: crates/big-video-player/src/video/ui/editor/over_picture/put_on_menu.rs
 msgid "Hides a face, a plate or an address"
 msgstr "隐藏人脸、车牌或地址"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+msgid "Appears"
+msgstr "出现"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+msgid "Disappears"
+msgstr "消失"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+#, rust-format
+msgid "{name}: one second before"
+msgstr "{name}：提前一秒"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/shown_times.rs
+#, rust-format
+msgid "{name}: one second after"
+msgstr "{name}：延后一秒"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Drag the text on the picture"
+msgstr "在画面上拖动文字"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Text"
+msgstr "文字"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Small"
+msgstr "小"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgctxt "size of the words over the picture"
+msgid "Medium"
+msgstr "中"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Large"
+msgstr "大"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "At the Top"
+msgstr "顶部"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "In the Middle"
+msgstr "中间"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "At the Bottom"
+msgstr "底部"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Place"
+msgstr "位置"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Band Behind the Text"
+msgstr "文字背景条"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Font"
+msgstr "字体"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Remove Title"
+msgstr "移除标题"
+
+#: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
+msgid "Your Text"
+msgstr "输入文字"
+
+#: crates/big-video-player/src/video/ui/editor/row/bottom.rs
+#, rust-format
+msgid "Segments of {name}"
+msgstr "{name} 的片段"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+msgid "Photos and videos, in order"
+msgstr "按顺序排列的照片和视频"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+msgid "Nothing left"
+msgstr "没有剩余内容"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, photo, {length}"
+msgstr "{name}，照片，{length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, photo with a title, {length}"
+msgstr "{name}，带标题的照片，{length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, video, {length}"
+msgstr "{name}，视频，{length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/cards.rs
+#, rust-format
+msgid "{name}, video with a title, {length}"
+msgstr "{name}，带标题的视频，{length}"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Time on the screen"
+msgstr "显示时长"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Short, 3 s"
+msgstr "短，3 秒"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Normal, 5 s"
+msgstr "正常，5 秒"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Long, 10 s"
+msgstr "长，10 秒"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Use This Time for All Photos"
+msgstr "所有照片都使用此时长"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Whole, over a Blurred Copy"
+msgstr "完整显示，背景模糊"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Nothing is cut"
+msgstr "不会裁掉任何内容"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Fill the Screen"
+msgstr "填满屏幕"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Cuts the edges"
+msgstr "会裁掉边缘"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "How to fill the screen"
+msgstr "如何填满屏幕"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Before"
+msgstr "前移"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Move one place earlier"
+msgstr "向前移动一位"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "After"
+msgstr "后移"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Move one place later"
+msgstr "向后移动一位"
+
+#: crates/big-video-player/src/video/ui/editor/row/clip_pane.rs
+msgid "Take it out of the video; the file stays"
+msgstr "从视频中移除，文件仍会保留"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "Photo of {date}"
+msgstr "{date}的照片"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "Video of {date}"
+msgstr "{date}的视频"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "Place {place} of {count}"
+msgstr "第 {place} 个，共 {count} 个"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "“{name}” left the video"
+msgstr "已从视频中移除“{name}”"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+msgid "A video has only one song."
+msgstr "一个视频只能有一首音乐。"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+msgid "Add a photo or a video first, and then the song."
+msgstr "请先添加照片或视频，再添加音乐。"
+
+#: crates/big-video-player/src/video/ui/editor/row/clips.rs
+#, rust-format
+msgid "{count} added"
+msgid_plural "{count} added"
+msgstr[0] "已添加 {count} 个"
+
+#: crates/big-video-player/src/video/ui/editor/row/timeline.rs
+msgid "Photos and videos along their time"
+msgstr "按时间排列的照片和视频"
+
+#: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+msgid "Zoom Out"
+msgstr "缩小"
+
+#: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+msgid "Zoom In"
+msgstr "放大"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "Mark From Here"
+msgstr "从此处标记"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "Choose the segments that stay or that leave"
+msgstr "选择要保留或去掉的片段"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "Look Closer"
+msgstr "放大查看"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "See the photos and videos as wide as they last, with their sound"
+msgstr "按时长显示照片和视频的宽度，并显示其声音"
+
+#: crates/big-video-player/src/video/ui/editor/row/transport.rs
+msgid "Choose a song for all of the video"
+msgstr "为整个视频选择一首音乐"
 
 #: crates/big-video-player/src/video/ui/editor/saving.rs
 #, rust-format
@@ -6144,159 +6151,296 @@ msgstr "保存…"
 msgid "Saving: {percent}%"
 msgstr "正在保存：{percent}%"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tests.rs
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Color File"
+msgstr "调色文件"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Remove the Color File"
+msgstr "移除调色文件"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "A LUT, in .cube or .3dl"
+msgstr ".cube 或 .3dl 格式的 LUT"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+#, rust-format
+msgid "{file} is not there any more"
+msgstr "{file} 已不存在"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+#, rust-format
+msgid "“{file}” cannot change the colors"
+msgstr "“{file}”无法用于调整颜色"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Choose the Color File"
+msgstr "选择调色文件"
+
+#: crates/big-video-player/src/video/ui/editor/tools/color_table.rs
+msgid "Color Files"
+msgstr "调色文件"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+msgid "Proportions"
+msgstr "比例"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+msgid "Free"
+msgstr "自由"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Bottom"
+msgstr "下"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Right"
+msgstr "右"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+msgid "Whole Picture"
+msgstr "完整画面"
+
+#: crates/big-video-player/src/video/ui/editor/tools/crop_pane.rs
+#, rust-format
+msgid "The new picture has {size} pixels"
+msgstr "新画面为 {size} 像素"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Music Volume"
+msgstr "音乐音量"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Lower When Someone Speaks"
+msgstr "有人说话时降低音量"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Heard only in the new video"
+msgstr "仅在新视频中能听到"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Repeat Until the End"
+msgstr "重复播放到结束"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "When it is shorter than the video"
+msgstr "当音乐比视频短时"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Starts"
+msgstr "开始"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Ends"
+msgstr "结束"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Change"
+msgstr "更换"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Choose another song"
+msgstr "选择另一首音乐"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Leave the video without this song"
+msgstr "从视频中去掉这首音乐"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "Lasts {length}"
+msgstr "时长 {length}"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "through all of the video, lower when someone speaks"
+msgstr "贯穿整个视频，有人说话时音量降低"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "through all of the video"
+msgstr "贯穿整个视频"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "once from the start, lower when someone speaks"
+msgstr "从头播放一次，有人说话时音量降低"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "once from the start"
+msgstr "从头播放一次"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "from {start} to {end}, lower when someone speaks"
+msgstr "从 {start} 到 {end}，有人说话时音量降低"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "from {start} to {end}"
+msgstr "从 {start} 到 {end}"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "“{file}” cannot be the music"
+msgstr "“{file}”不能用作音乐"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "Choose the Music"
+msgstr "选择音乐"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+msgid "There is no sound in this file."
+msgstr "此文件没有声音。"
+
+#: crates/big-video-player/src/video/ui/editor/tools/music.rs
+#, rust-format
+msgid "The music “{file}” cannot be read. Choose another, or remove it."
+msgstr "无法读取音乐“{file}”。请选择其他音乐，或将其移除。"
+
+#: crates/big-video-player/src/video/ui/editor/tools/pauses.rs
+msgid "This video has no sound"
+msgstr "此视频没有声音"
+
+#: crates/big-video-player/src/video/ui/editor/tools/pauses.rs
+msgid "To bring one back, choose it below and unmark it."
+msgstr "要恢复某处停顿，请在下方选中它并取消标记。"
+
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 #, rust-format
 msgid "Shape of the video: {shape}"
 msgstr "视频比例：{shape}"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "As Recorded"
 msgstr "与拍摄时相同"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Nothing changes"
 msgstr "不做任何更改"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Horizontal"
 msgstr "水平"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "TV and computer"
 msgstr "电视和电脑"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Vertical"
 msgstr "垂直"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Phone held upright"
 msgstr "竖着拿的手机"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Square"
 msgstr "方形"
 
-#: crates/big-video-player/src/video/ui/editor/shapes.rs
+#: crates/big-video-player/src/video/ui/editor/tools/shapes.rs
 msgid "Posts"
 msgstr "社交平台帖子"
 
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-msgid "Appears"
-msgstr "出现"
-
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-msgid "Disappears"
-msgstr "消失"
-
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-#, rust-format
-msgid "{name}: one second before"
-msgstr "{name}：提前一秒"
-
-#: crates/big-video-player/src/video/ui/editor/shown_times.rs
-#, rust-format
-msgid "{name}: one second after"
-msgstr "{name}：延后一秒"
-
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Crop the Picture"
 msgstr "裁剪画面"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Colors"
 msgstr "颜色"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Effects"
 msgstr "效果"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Sound"
 msgstr "声音"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 msgid "Find Pauses"
 msgstr "查找停顿"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
 msgstr "已更改"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Shape of the Video"
 msgstr "视频比例"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Under the picture you mark the segments that stay or that leave."
 msgstr "在画面下方标记要保留或去掉的片段。"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #, rust-format
 msgid "From {start} to {end}"
 msgstr "从 {start} 到 {end}"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Used in All"
 msgstr "已用于全部"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Use in All"
 msgstr "用于全部"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Video color"
 msgstr "视频颜色"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Drag the corners on the picture"
 msgstr "在画面上拖动四角"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Only in this video"
 msgstr "仅限此视频"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "They leave the new video"
 msgstr "新视频中不会包含这些停顿"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Hear It Without Effects"
 msgstr "不带效果试听"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "See It Without Effects"
 msgstr "不带效果观看"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Change the other photos and videos like this one"
 msgstr "将其他照片和视频也改成这样"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Previous Segment"
 msgstr "上一个片段"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Next Segment"
 msgstr "下一个片段"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Stabilize the Picture"
 msgstr "稳定画面"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 msgid "Shows only in the new video"
 msgstr "仅在新视频中显示"
 
-#: crates/big-video-player/src/video/ui/editor/side.rs
+#: crates/big-video-player/src/video/ui/editor/tools/side.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
@@ -6305,202 +6449,59 @@ msgstr "仅在新视频中显示"
 msgid "Back"
 msgstr "返回"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Improve the Sound"
 msgstr "改善声音"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Track Heard"
 msgstr "当前播放的音轨"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Tracks That Stay"
 msgstr "保留的音轨"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "The same volume in all videos"
 msgstr "所有视频使用相同音量"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Cleans wind, fans and hiss"
 msgstr "清除风声、风扇声和嘶嘶声"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "Quiet speech is easier to hear"
 msgstr "更容易听清轻声说话"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Sound delay"
 msgstr "声音延迟"
 
-#: crates/big-video-player/src/video/ui/editor/sound_pane.rs
+#: crates/big-video-player/src/video/ui/editor/tools/sound_pane.rs
 msgid "In seconds; less than 0 makes it earlier"
 msgstr "以秒为单位；小于 0 表示提前"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Make a Video of Your Photos and Recordings"
-msgstr "用您的照片和录像制作视频"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "Up to Here"
+msgstr "到此处为止"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Show All"
-msgstr "全部显示"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Unmark the Chosen Segment"
+msgstr "取消标记所选片段"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Start Another"
-msgstr "新建项目"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Remove the Photo or Video"
+msgstr "移除照片或视频"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Back to the List"
-msgstr "返回列表"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Move the Photo or Video in the Row"
+msgstr "调整照片或视频的顺序"
 
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid ""
-"There is no room for more edits: starting another deletes the oldest, "
-"“{name}”. Your original files do not change."
-msgstr "项目数量已达上限：新建项目会删除最早的“{name}”。您的原始文件不会改变。"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Starting another keeps these. Your original files do not change."
-msgstr "新建项目不会影响现有项目。您的原始文件不会改变。"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-msgid "Delete This Edit…"
-msgstr "删除此项目…"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "{name} is missing"
-msgstr "缺少 {name}"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "Changed today, {length}"
-msgstr "今天更改，时长 {length}"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "Changed yesterday, {length}"
-msgstr "昨天更改，时长 {length}"
-
-#: crates/big-video-player/src/video/ui/editor/start_page.rs
-#, rust-format
-msgid "Changed on {date}, {length}"
-msgstr "{date}更改，时长 {length}"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid ""
-"Connect the drive or card it is on, or put it back where it was. If it was "
-"deleted, this edit has no more use."
-msgid_plural ""
-"Connect the drive or card they are on, or put them back where they were. If "
-"they were deleted, this edit has no more use."
-msgstr[0] ""
-"请连接文件所在的驱动器或存储卡，或将文件放回原处。如果文件已删除，此项目将无"
-"法再使用。"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "A File Is Missing"
-msgid_plural "Some Files Are Missing"
-msgstr[0] "缺少文件"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Delete the Edit"
-msgstr "删除项目"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Delete This Edit?"
-msgstr "删除此项目？"
-
-#: crates/big-video-player/src/video/ui/editor/starting.rs
-msgid "Your photos and videos stay where they are."
-msgstr "您的照片和视频会留在原处。"
-
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
-#, rust-format
-msgid "Video, {length}"
-msgstr "视频，{length}"
-
-#: crates/big-video-player/src/video/ui/editor/tiles.rs
-#, rust-format
-msgid "Number {number} of those chosen"
-msgstr "所选内容中的第 {number} 个"
-
-#: crates/big-video-player/src/video/ui/editor/timeline.rs
-msgid "Photos and videos along their time"
-msgstr "按时间排列的照片和视频"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Drag the text on the picture"
-msgstr "在画面上拖动文字"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Text"
-msgstr "文字"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Small"
-msgstr "小"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgctxt "size of the words over the picture"
-msgid "Medium"
-msgstr "中"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Large"
-msgstr "大"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "At the Top"
-msgstr "顶部"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "In the Middle"
-msgstr "中间"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "At the Bottom"
-msgstr "底部"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Place"
-msgstr "位置"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Band Behind the Text"
-msgstr "文字背景条"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Font"
-msgstr "字体"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Remove Title"
-msgstr "移除标题"
-
-#: crates/big-video-player/src/video/ui/editor/titles.rs
-msgid "Your Text"
-msgstr "输入文字"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Choose the segments that stay or that leave"
-msgstr "选择要保留或去掉的片段"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Look Closer"
-msgstr "放大查看"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "See the photos and videos as wide as they last, with their sound"
-msgstr "按时长显示照片和视频的宽度，并显示其声音"
-
-#: crates/big-video-player/src/video/ui/editor/transport.rs
-msgid "Choose a song for all of the video"
-msgstr "为整个视频选择一首音乐"
+#: crates/big-video-player/src/video/ui/editor/window_keys.rs
+msgid "Leave the Tool"
+msgstr "退出工具"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs

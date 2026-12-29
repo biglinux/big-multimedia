@@ -11,7 +11,7 @@ use big_media_runtime::playback_shortcuts::ShortcutKeys;
 use gtk::{gdk, gio, glib};
 
 use super::Input;
-use super::timeline::Timeline;
+use super::row::timeline::Timeline;
 use crate::video::keybindings::{SHORTCUTS, build_single_key_map, resolve_accels};
 use crate::video::ui::video_shell::keyboard::{
     activate_on_space, arrow_direction, cutting_action, playback_action,

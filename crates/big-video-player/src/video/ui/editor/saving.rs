@@ -4,11 +4,11 @@
 use adw::prelude::*;
 use big_gtk_kit::tooltip::name_control;
 use big_media_components::player_chrome::percent_text;
+use big_media_data::i18n::i18n;
 use big_video_converter::Saving;
 use gtk::glib;
 
 use super::{Editor, Input};
-use big_media_data::i18n::i18n;
 
 /// The one button in blue. What it says is `short` where the window is narrow.
 pub(super) struct Finish {

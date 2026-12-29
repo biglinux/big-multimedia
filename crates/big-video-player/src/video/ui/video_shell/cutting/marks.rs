@@ -366,7 +366,7 @@ fn rest(mut parts: Vec<Cut>, duration: f64) -> Vec<Cut> {
 
 /// The new video as this one's pieces, one after the other.
 #[derive(Clone, Debug, PartialEq)]
-pub(in crate::video::ui) struct Outcome {
+pub struct Outcome {
     kept: Vec<(f64, f64)>,
 }
 
