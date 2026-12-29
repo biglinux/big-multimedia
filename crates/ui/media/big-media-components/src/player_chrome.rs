@@ -375,6 +375,7 @@ pub fn build_voice_popover(
     // The settings sit beside the slider, which keeps its own column.
     let details = gtk::Box::builder().spacing(16).margin_end(12).build();
     details.append(&gtk::Separator::new(gtk::Orientation::Vertical));
+    settings.set_valign(gtk::Align::Start);
     details.append(settings);
     options
         .bind_property("active", &details, "visible")
