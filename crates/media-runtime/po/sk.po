@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:09-0300\n"
+"POT-Creation-Date: 2026-12-29 11:16-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -12037,14 +12037,6 @@ msgstr ""
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr "Front, nastavenia konverzie a zvuková krivka s označenými úsekmi"
 
-#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Remove pauses from speech, keep segments per file across the queue, and "
-"remember the equalizer."
-msgstr ""
-"Odstraňuje pauzy z reči, uchováva úseky každého súboru vo fronte a pamätá si "
-"ekvalizér."
-
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
 "Big Audio Player is a libadwaita music and audio player built in Rust on top "
@@ -12185,6 +12177,13 @@ msgid ""
 msgstr ""
 "Prvé vydanie v jazyku Rust s rozhraním libadwaita, backendom mpv, "
 "hardvérovým dekódovaním a integráciou s pracovným prostredím BigLinuxu."
+
+#~ msgid ""
+#~ "Remove pauses from speech, keep segments per file across the queue, and "
+#~ "remember the equalizer."
+#~ msgstr ""
+#~ "Odstraňuje pauzy z reči, uchováva úseky každého súboru vo fronte a pamätá "
+#~ "si ekvalizér."
 
 #, rust-format
 #~ msgid "Start of segment {number}"

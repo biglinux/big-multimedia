@@ -35,11 +35,4 @@
     <control>pointing</control>
     <control>keyboard</control>
   </supports>
-  <releases>
-    <release version="26.10.05" date="2026-10-05">
-      <description>
-        <p>Remove pauses from speech, keep segments per file across the queue, and remember the equalizer.</p>
-      </description>
-    </release>
-  </releases>
 </component>

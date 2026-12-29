@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:09-0300\n"
+"POT-Creation-Date: 2026-12-29 11:16-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -11980,14 +11980,6 @@ msgstr ""
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr "Fila, opções da conversão e a forma de onda com trechos marcados"
 
-#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Remove pauses from speech, keep segments per file across the queue, and "
-"remember the equalizer."
-msgstr ""
-"Remove pausas da fala, mantém os trechos de cada arquivo da fila e lembra o "
-"equalizador."
-
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
 "Big Audio Player is a libadwaita music and audio player built in Rust on top "
@@ -12123,6 +12115,13 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "Remove pauses from speech, keep segments per file across the queue, and "
+#~ "remember the equalizer."
+#~ msgstr ""
+#~ "Remove pausas da fala, mantém os trechos de cada arquivo da fila e lembra "
+#~ "o equalizador."
 
 #, rust-format
 #~ msgid "Start of segment {number}"
