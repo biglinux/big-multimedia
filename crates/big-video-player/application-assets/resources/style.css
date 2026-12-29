@@ -29,7 +29,7 @@
   /* Play is taller than the others: their icons stand in line with its middle. */
   padding: calc((var(--play-disc) - var(--disc)) / 2) 0 0;
 }
-.osd-controls .osd-btn image {
+.osd-controls .osd-btn > buttonface > image {
   min-width: var(--disc);
   min-height: var(--disc);
   border-radius: var(--disc-radius);
@@ -39,7 +39,7 @@
 .osd-controls .osd-btn-play {
   padding: 0;
 }
-.osd-controls .osd-btn-play image {
+.osd-controls .osd-btn-play > buttonface > image {
   min-width: var(--play-disc);
   min-height: var(--play-disc);
   border-radius: 9999px;
@@ -461,7 +461,7 @@ progressbar.queue-watched > trough > progress {
 .osd-controls .osd-btn:focus-visible {
   outline: none;
 }
-.osd-controls .osd-btn:focus-visible image {
+.osd-controls .osd-btn:focus-visible > buttonface > image {
   outline: 2px solid @accent_color;
   outline-offset: 2px;
 }

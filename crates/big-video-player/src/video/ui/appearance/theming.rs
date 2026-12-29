@@ -160,52 +160,52 @@ button.osd-btn:active, button.osd-btn:checked {{
 .osd-controls button.osd-btn:checked {{
   background: none;
 }}
-.osd-controls .osd-btn image {{
+.osd-controls .osd-btn > buttonface > image {{
   background-color: alpha(currentColor, 0.14);
 }}
-.osd-controls .osd-btn-skip image {{
+.osd-controls .osd-btn-skip > buttonface > image {{
   background-color: transparent;
 }}
-.osd-controls .osd-btn:hover image {{
+.osd-controls .osd-btn:hover > buttonface > image {{
   background-color: alpha(currentColor, 0.24);
 }}
-.osd-controls .osd-btn:active image,
-.osd-controls .osd-btn:checked image {{
+.osd-controls .osd-btn:active > buttonface > image,
+.osd-controls .osd-btn:checked > buttonface > image {{
   background-color: alpha(currentColor, 0.34);
 }}
-.osd-controls:not(.classic-bar) .osd-btn-play image {{
+.osd-controls:not(.classic-bar) .osd-btn-play > buttonface > image {{
   background-color: @player_icon_color;
   color: @window_bg_color;
   -gtk-icon-shadow: none;
 }}
-.osd-controls:not(.classic-bar) .osd-btn-play:hover image {{
+.osd-controls:not(.classic-bar) .osd-btn-play:hover > buttonface > image {{
   background-color: mix(@player_icon_color, @window_bg_color, 0.12);
 }}
-.osd-controls:not(.classic-bar) .osd-btn-play:active image {{
+.osd-controls:not(.classic-bar) .osd-btn-play:active > buttonface > image {{
   background-color: mix(@player_icon_color, @window_bg_color, 0.24);
 }}
 /* The classic bar: plain icons of one size, shaded only under the pointer. */
-.classic-bar .osd-btn image {{
+.classic-bar .osd-btn > buttonface > image {{
   background-color: transparent;
 }}
-.classic-bar .osd-btn:hover image {{
+.classic-bar .osd-btn:hover > buttonface > image {{
   background-color: alpha(currentColor, 0.12);
 }}
-.classic-bar .osd-btn:active image,
-.classic-bar .osd-btn:checked image {{
+.classic-bar .osd-btn:active > buttonface > image,
+.classic-bar .osd-btn:checked > buttonface > image {{
   background-color: alpha(currentColor, 0.20);
 }}
 /* A speed or a voice other than the file's own colors the disc alone. */
-.changed > .osd-btn image,
-.voice-on > .osd-btn image,
-.osd-controls .changed > .osd-btn image,
-.osd-controls .voice-on > .osd-btn image {{
+.changed > .osd-btn > buttonface > image,
+.voice-on > .osd-btn > buttonface > image,
+.osd-controls .changed > .osd-btn > buttonface > image,
+.osd-controls .voice-on > .osd-btn > buttonface > image {{
   background-color: @accent_bg_color;
   color: @accent_fg_color;
   -gtk-icon-shadow: none;
 }}
 @media (prefers-contrast: more) {{
-  .osd-controls .osd-btn image {{
+  .osd-controls .osd-btn > buttonface > image {{
     box-shadow: inset 0 0 0 1px currentColor;
   }}
 }}
@@ -456,7 +456,7 @@ button.adjustment-reset {{
         // icon shadow goes through a texture of its own each time.
         if self.osd_shadow && (self.fade > 0 || self.bg_opacity < PLAIN_ICONS_OPACITY) {
             css += "\
-                 .osd-btn image,\n\
+                 .osd-btn > buttonface > image,\n\
                  .osd-header .big-media-window-control image {\n\
                    -gtk-icon-shadow:\n\
                      -1px -1px 0 @window_bg_color,  1px -1px 0 @window_bg_color,\n\
@@ -475,15 +475,15 @@ button.adjustment-reset {{
 /// Its text ("No sound") and the crossed-out speaker say it too, not color
 /// alone.
 const SOUND_OFF_CSS: &str = "
-.sound-off > .osd-btn image,
-.sound-off > .osd-btn:hover image {
+.sound-off > .osd-btn > buttonface > image,
+.sound-off > .osd-btn:hover > buttonface > image {
   background-color: @warning_bg_color;
   color: @warning_fg_color;
   -gtk-icon-shadow: none;
 }
-.osd-header .sound-off > .osd-btn image,
-.osd-header .voice-on > .osd-btn image,
-.osd-header .changed > .osd-btn image {
+.osd-header .sound-off > .osd-btn > buttonface > image,
+.osd-header .voice-on > .osd-btn > buttonface > image,
+.osd-header .changed > .osd-btn > buttonface > image {
   border-radius: 999px;
 }
 ";
