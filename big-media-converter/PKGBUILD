@@ -63,7 +63,7 @@ build() {
 check() {
     # The other tests convert generated media with the FFmpeg of the system.
     cd "${srcdir}/${_repo}" || return
-    cargo test --frozen --lib -p big-media-convert --config build.incremental=false
+    cargo test --frozen --lib --bins -p big-media-convert -p big-media-converter --config build.incremental=false
 }
 
 package() {
