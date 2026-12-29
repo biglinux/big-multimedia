@@ -439,7 +439,7 @@ impl Component for VideoShell {
         super::menus::wire_menu_dismissal(&root, &menu_popovers);
         let osd_areas: [gtk::Widget; 2] = [
             chrome.header_revealer().clone().upcast(),
-            controls.widget().clone().upcast(),
+            controls.model().bar().clone().upcast(),
         ];
         for area in &osd_areas {
             super::menus::keep_focus_off_clicks(area);
@@ -599,7 +599,7 @@ impl Component for VideoShell {
 
         // The OSD palette + layout CSS has display-wide rules (`popover > contents`,
         // `windowcontrols button`), so in a host it must leave with this player.
-        let appearance = Appearance::new(&root, chrome.header(), controls.widget());
+        let appearance = Appearance::new(&root, chrome.header(), controls.model().bar());
         appearance.apply(&settings);
 
         // Window aspect-ratio snap: resize the window to the video's aspect on

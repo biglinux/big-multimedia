@@ -96,19 +96,21 @@ impl OsdButtons {
 
         // The header has room for icons only.
         let names = NamePlace::of(settings);
-        for (zones, place) in [
+        for (zones, place, align) in [
             (
                 &[&self.header_start, &self.header_end][..],
                 NamePlace::Nowhere,
+                gtk::Align::Center,
             ),
-            (&[start, center, end][..], names),
+            // As tall as the row, so the icons and the names each share a line.
+            (&[start, center, end][..], names, gtk::Align::Fill),
         ] {
-            let align = if place == NamePlace::Nowhere {
-                gtk::Align::Center
-            } else {
-                gtk::Align::Fill
-            };
             for zone in zones {
+                if place == NamePlace::Beside {
+                    zone.add_css_class("names-beside");
+                } else {
+                    zone.remove_css_class("names-beside");
+                }
                 for control in big_gtk_kit::widget_tree::children(*zone) {
                     control.set_valign(align);
                 }
@@ -116,6 +118,10 @@ impl OsdButtons {
                     .filter_map(|widget| widget.downcast::<ButtonFace>().ok())
                 {
                     face.set_name_place(place);
+                    face.set_valign(align);
+                    if let Some(button) = face.parent() {
+                        button.set_valign(align);
+                    }
                 }
             }
         }

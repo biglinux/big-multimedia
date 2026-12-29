@@ -14,36 +14,54 @@
   transition: background 150ms ease-in-out, color 150ms ease-in-out;
 }
 
-/* Play button: larger than regular buttons */
-.osd-btn-play {
-  -gtk-icon-size: 24px;
-}
-
-/* The bar's buttons get their least width from the icon: a face tells by its
-   own width whether its name shows. */
+/* The bar's icons stand on discs, play on a larger one that leads. A face tells
+   by its own width whether its name shows, so the least width is the disc's. */
 .osd-controls {
-  --voice-control-radius: 12px;
+  --disc: 44px;
+  --disc-icon: 22px;
+  --disc-radius: 22px;
+  --play-disc: 60px;
+  --play-icon: 28px;
 }
 .osd-controls .osd-btn {
-  padding: 4px 8px;
+  min-width: 0;
+  min-height: 0;
+  /* Play is taller than the others: their icons stand in line with its middle. */
+  padding: calc((var(--play-disc) - var(--disc)) / 2) 0 0;
 }
 .osd-controls .osd-btn image {
-  min-width: 20px;
+  min-width: var(--disc);
+  min-height: var(--disc);
+  border-radius: var(--disc-radius);
+  -gtk-icon-size: var(--disc-icon);
+  transition: background 150ms ease-in-out;
 }
 .osd-controls .osd-btn-play {
-  min-height: 28px;
+  padding: 0;
 }
 .osd-controls .osd-btn-play image {
-  min-width: 32px;
+  min-width: var(--play-disc);
+  min-height: var(--play-disc);
+  border-radius: 9999px;
+  -gtk-icon-size: var(--play-icon);
 }
 .osd-controls .osd-value-label {
-  font-weight: normal;
+  font-weight: 500;
 }
 
 /* Structural: font settings: color comes from Appearance::apply() */
 .time-label {
   font-size: 0.95rem;
+  font-weight: normal;
   font-variant-numeric: tabular-nums;
+}
+.time-now {
+  font-weight: bold;
+}
+.time-label-clickable {
+  min-width: 0;
+  min-height: 24px;
+  padding: 0 4px;
 }
 
 /* The elapsed-time label doubles as the "Go to Time" trigger. */
@@ -463,6 +481,14 @@ progressbar.queue-watched > trough > progress {
   outline: 2px solid @accent_color;
   /* Inside: the bars end where their buttons do. */
   outline-offset: -2px;
+}
+/* Around the disc, clear of its own color. */
+.osd-controls .osd-btn:focus-visible {
+  outline: none;
+}
+.osd-controls .osd-btn:focus-visible image {
+  outline: 2px solid @accent_color;
+  outline-offset: 2px;
 }
 
 /* ── Subtitles and Audio menus ── */

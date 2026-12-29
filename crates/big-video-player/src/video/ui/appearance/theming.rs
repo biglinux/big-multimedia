@@ -159,6 +159,50 @@ button.osd-btn:active, button.osd-btn:checked {{
 .time-label, .osd-value-label {{
   color: @window_fg_color;
 }}
+.osd-controls button.osd-btn,
+.osd-controls button.osd-btn:hover,
+.osd-controls button.osd-btn:active,
+.osd-controls button.osd-btn:checked {{
+  background: none;
+}}
+.osd-controls .osd-btn image {{
+  background-color: alpha(currentColor, 0.14);
+}}
+.osd-controls .osd-btn-skip image {{
+  background-color: transparent;
+}}
+.osd-controls .osd-btn:hover image {{
+  background-color: alpha(currentColor, 0.24);
+}}
+.osd-controls .osd-btn:active image,
+.osd-controls .osd-btn:checked image {{
+  background-color: alpha(currentColor, 0.34);
+}}
+.osd-controls .osd-btn-play image {{
+  background-color: @player_icon_color;
+  color: @window_bg_color;
+  -gtk-icon-shadow: none;
+}}
+.osd-controls .osd-btn-play:hover image {{
+  background-color: mix(@player_icon_color, @window_bg_color, 0.12);
+}}
+.osd-controls .osd-btn-play:active image {{
+  background-color: mix(@player_icon_color, @window_bg_color, 0.24);
+}}
+/* A speed or a voice other than the file's own colors the disc alone. */
+.changed > .osd-btn image,
+.voice-on > .osd-btn image,
+.osd-controls .changed > .osd-btn image,
+.osd-controls .voice-on > .osd-btn image {{
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+  -gtk-icon-shadow: none;
+}}
+@media (prefers-contrast: more) {{
+  .osd-controls .osd-btn image {{
+    box-shadow: inset 0 0 0 1px currentColor;
+  }}
+}}
 .osd-header headerbar button.osd-btn {{
   min-width: 24px;
   min-height: 24px;
@@ -233,6 +277,9 @@ button.adjustment-reset {{
   padding-left: {pl}px;
   padding-right: {pr}px;
 }}
+.osd-controls buttonrow {{
+  margin-bottom: 6px;
+}}
 .osd-header {{
   background: alpha(@headerbar_bg_color, {bg_op:.2});
 }}
@@ -262,9 +309,6 @@ button.adjustment-reset {{
 }}
 .osd-controls {{
   margin: 0 {EDGE_PX}px {EDGE_PX}px {EDGE_PX}px;
-}}
-.osd-controls .osd-btn {{
-  border-radius: 16px;
 }}
 /* Round in an island, whatever radius the person gave the buttons. */
 .osd-header headerbar button {{
@@ -303,25 +347,19 @@ button.adjustment-reset {{
             let play_sz = (self.btn_size * 4 / 3).max(32);
             let play_isz = (play_sz / 2).max(16);
             css += &format!(
-                ".osd-btn {{\n\
-                   min-width: {bsz}px;\n\
-                   min-height: {bsz}px;\n\
-                   border-radius: {brad}px;\n\
-                   padding: 0;\n\
-                   -gtk-icon-size: {isz}px;\n\
-                 }}\n\
+                ".osd-btn {{ border-radius: {brad}px; }}\n\
                  .osd-header headerbar button.osd-btn {{\n\
                    min-width: {bsz}px;\n\
                    min-height: {bsz}px;\n\
                    padding: 0;\n\
                    -gtk-icon-size: {isz}px;\n\
                  }}\n\
-                 .osd-controls .osd-btn {{ min-width: 0; }}\n\
-                 .osd-controls .osd-btn image {{ min-width: {bsz}px; }}\n\
-                 .osd-controls .osd-btn-play image {{ min-width: {psz}px; }}\n\
-                 .osd-btn-play {{\n\
-                   min-height: {psz}px;\n\
-                   -gtk-icon-size: {pisz}px;\n\
+                 .osd-controls {{\n\
+                   --disc: {bsz}px;\n\
+                   --disc-icon: {isz}px;\n\
+                   --disc-radius: {brad}px;\n\
+                   --play-disc: {psz}px;\n\
+                   --play-icon: {pisz}px;\n\
                  }}\n",
                 bsz = self.btn_size,
                 brad = self.btn_radius,
@@ -331,15 +369,11 @@ button.adjustment-reset {{
             );
             if self.btn_size > NARROW_BUTTON_SIZE {
                 css += &format!(
-                    ".osd-controls .narrow-controls .osd-btn image {{ min-width: {size}px; }}\n\
-                     .osd-controls .narrow-controls .osd-btn-play image {{ min-width: {play}px; }}\n\
-                     .narrow-controls .osd-btn {{\n\
-                       min-height: {size}px;\n\
-                       -gtk-icon-size: {icon}px;\n\
-                     }}\n\
-                     .narrow-controls .osd-btn-play {{\n\
-                       min-height: {play}px;\n\
-                       -gtk-icon-size: {play_icon}px;\n\
+                    ".osd-controls .narrow-controls {{\n\
+                       --disc: {size}px;\n\
+                       --disc-icon: {icon}px;\n\
+                       --play-disc: {play}px;\n\
+                       --play-icon: {play_icon}px;\n\
                      }}\n",
                     size = NARROW_BUTTON_SIZE,
                     icon = NARROW_BUTTON_SIZE / 2,
@@ -347,6 +381,11 @@ button.adjustment-reset {{
                     play_icon = NARROW_BUTTON_SIZE * 2 / 3,
                 );
             }
+        }
+
+        if !self.btn_custom {
+            // Names beside the icons need the width.
+            css += ".osd-controls .names-beside { --disc: 36px; --disc-icon: 18px; }\n";
         }
 
         if self.win_radius_custom {
@@ -403,31 +442,21 @@ button.adjustment-reset {{
     }
 }
 
-/// The volume control while no sound plays (muted or at 0): a pill in the
-/// theme's warning colors, after every palette rule so no customization
-/// dims it. Its text ("No sound") and shape say it too, not color alone.
-/// Only the pill's own children take them: its hover popover is a child of
-/// the same box and keeps its dark colors.
+/// The volume control while no sound plays (muted or at 0): its icon on the
+/// theme's warning color, after every palette rule so no customization dims it.
+/// Its text ("No sound") and the crossed-out speaker say it too, not color
+/// alone.
 const SOUND_OFF_CSS: &str = "
-.sound-off {
-  background: @warning_bg_color;
-  border-radius: var(--voice-control-radius, 999px);
-}
-.sound-off > label,
-.sound-off > button.osd-btn,
-.sound-off > button.osd-btn:hover,
-.sound-off > button.osd-btn:active,
-.sound-off > button.osd-btn label {
+.sound-off > .osd-btn image,
+.sound-off > .osd-btn:hover image {
+  background-color: @warning_bg_color;
   color: @warning_fg_color;
-  text-shadow: none;
-}
-/* The TV/PC mark beside the level, dimmed elsewhere: dimmed on the
-   warning color it fell short of contrast. */
-.sound-off > label.dimmed {
-  opacity: 1;
-}
-.sound-off > .osd-btn image {
   -gtk-icon-shadow: none;
+}
+.osd-header .sound-off > .osd-btn image,
+.osd-header .voice-on > .osd-btn image,
+.osd-header .changed > .osd-btn image {
+  border-radius: 999px;
 }
 ";
 

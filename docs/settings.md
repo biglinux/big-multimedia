@@ -188,7 +188,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `ui-bar-names` | `under`, `beside`, `icons` | `under` | Where the bottom bar writes its buttons' names: under or beside the icon, or not at all. Where one does not fit, none shows. |
+| `ui-bar-names` | `under`, `beside`, `icons` | `under` | Where the bottom bar writes its buttons' names: under or beside the icon, or not at all. Where one does not fit, none shows; previous, play and next never have one. |
 | `ui-bg-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
 | `ui-bg-opacity` | number | `0.90` |  |
 | `ui-button-custom` | bool | `false` |  |

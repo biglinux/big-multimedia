@@ -394,7 +394,7 @@ pub fn speed_label_text(speed: f64) -> String {
 /// icon and word, in the theme's color for text on the accent, ringed in the
 /// warning color.
 const VOICE_ON_CSS: &str = "
-.voice-control { border-radius: var(--voice-control-radius, 999px); }
+.voice-control { border-radius: 999px; }
 .voice-control > label { margin-right: 8px; }
 .voice-control > label:dir(rtl) { margin-right: 0; margin-left: 8px; }
 .voice-control.voice-on {
@@ -408,10 +408,6 @@ const VOICE_ON_CSS: &str = "
   text-shadow: none;
 }
 .voice-control.voice-on > button:focus-visible { outline-color: @accent_fg_color; }
-/* The video player rings its bar's words and icons in the window's
-   background color to read over the picture; on the pill that ring
-   thickens them. */
-.voice-control.voice-on > button image { -gtk-icon-shadow: none; }
 ";
 
 /// The pill's fill, and for a screen reader the button's name, say whether the

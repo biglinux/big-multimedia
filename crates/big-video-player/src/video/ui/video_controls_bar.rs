@@ -1,11 +1,11 @@
 //! App-local OSD controls bar.
 //!
 //! Layout:
-//!   • seek row: position label · seek scale · duration label
+//!   • seek row: seek scale · position / duration
 //!   • button row, each button with its name or none:
 //!       START  = volume / voice / speed hover popovers (shared builders) ·
 //!                audio-track popover button
-//!       CENTER = previous · play/pause · next
+//!       CENTER = previous · play/pause · next, never named
 //!       END    = cut · TV · subtitle popover button · fullscreen
 //!
 //! Push-model Component: buttons/scrub emit typed `VideoControlsBarOutput`
@@ -21,7 +21,6 @@ use std::sync::Arc;
 use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use big_media_components::playback::audio_transport::time_label_chars;
 use big_media_components::seek_bar;
 
 use crate::i18n::{i18n, pi18n};
@@ -38,14 +37,17 @@ mod zones;
 use named_buttons::{ButtonFace, ButtonRow};
 use seek_preview::{SeekPreview, wire_neighbor_preview, wire_seek_hover};
 use signals::wire_signals;
-use zones::{CenterBoxWidgets, StartBoxWidgets, build_center_box, build_end_box, build_start_box};
+use zones::{
+    CenterBoxWidgets, StartBoxWidgets, build_center_box, build_end_box, build_start_box,
+    follow_fullscreen,
+};
 
-/// Characters each time label keeps at least, the width of "0:00:00".
+/// Characters each time label keeps while the duration is unknown, the width
+/// of "0:00:00".
 const TIME_CHARS: u32 = 7;
 
-/// The rows' distance from the window's sides: libadwaita's header bar
-/// padding, so the bar's first and last buttons line up with the header's.
-const SIDE_INSET: i32 = 6;
+/// The rows' distance from the bar's sides.
+const SIDE_INSET: i32 = 8;
 
 /// Shared, interior-mutable handle to the live mpv backend (set by the shell
 /// once the surface realizes; `None` before that). The popover callbacks read
@@ -67,7 +69,7 @@ pub struct VideoControlsBarInit {
 /// Display state pushed into the bar by the shell.
 #[derive(Debug)]
 pub enum VideoControlsBarInput {
-    /// A file is open (shows the seek row) or not (the welcome screen).
+    /// A file is open (shows the bar) or not (the welcome screen).
     SetHasMedia(bool),
     /// Reflect the paused state on the play button icon.
     SetPaused(bool),
@@ -172,11 +174,15 @@ pub struct VideoControlsBar {
     hover_popovers: Vec<gtk::Popover>,
     /// The zones and buttons the shell's `OsdButtons` places.
     bar_buttons: BarButtons,
-    /// Hidden without a file and on the cutting screen.
+    /// What the person sees as the bar, once a file is open. The component's
+    /// root is as wide as the window; this is as wide as its buttons while it
+    /// floats.
+    bar: gtk::Box,
+    /// Hidden on the cutting screen.
     seek_row: gtk::Box,
-    button_row: adw::BreakpointBin,
+    button_row: ButtonRow,
     has_media: bool,
-    is_cutting: bool,
+    is_cutting: Rc<Cell<bool>>,
     cut_button: gtk::Button,
     /// Media duration in seconds (hover-preview time + chapter-mark fractions).
     duration_secs: Rc<Cell<f64>>,
@@ -200,13 +206,14 @@ impl Component for VideoControlsBar {
     type Input = VideoControlsBarInput;
     type Output = VideoControlsBarOutput;
     type CommandOutput = ();
-    type Root = gtk::Box;
+    type Root = adw::BreakpointBin;
     type Widgets = ();
 
     fn init_root() -> Self::Root {
-        let root = gtk::Box::new(gtk::Orientation::Vertical, 4);
-        root.add_css_class("osd-controls");
-        root
+        adw::BreakpointBin::builder()
+            .width_request(320)
+            .height_request(36)
+            .build()
     }
 
     fn init(
@@ -214,6 +221,10 @@ impl Component for VideoControlsBar {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
+        let bar = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        bar.add_css_class("osd-controls");
+        root.set_child(Some(&bar));
+
         let suppress_seek = Rc::new(std::cell::Cell::new(false));
         let user_seek_at: Rc<Cell<Option<std::time::Instant>>> = Rc::default();
 
@@ -221,10 +232,10 @@ impl Component for VideoControlsBar {
         let chapters: Rc<RefCell<Vec<(f64, String)>>> = Rc::new(RefCell::new(Vec::new()));
         let current_file: Rc<RefCell<Option<String>>> = Rc::default();
 
-        // Seek row: position, scale, duration.
+        // Seek row: scale, position / duration.
         let seek_row = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
-            .spacing(8)
+            .spacing(4)
             .margin_start(SIDE_INSET)
             .margin_end(SIDE_INSET)
             .build();
@@ -236,7 +247,7 @@ impl Component for VideoControlsBar {
             .min_chars(TIME_CHARS)
             .nat_chars(TIME_CHARS)
             .xalign(1.0)
-            .css_classes(["time-label"])
+            .css_classes(["time-label", "time-now"])
             .build();
         let position_button = gtk::Button::builder()
             .child(&position_label)
@@ -252,8 +263,6 @@ impl Component for VideoControlsBar {
                 let _ = sender.output(VideoControlsBarOutput::GotoTimeClicked);
             });
         }
-        seek_row.append(&position_button);
-
         let seek_adj = gtk::Adjustment::new(0.0, 0.0, 1.0, 0.01, 0.1, 0.0);
         let seek_bar = big_gtk_kit::slider::build(
             gtk::Scale::builder()
@@ -268,13 +277,14 @@ impl Component for VideoControlsBar {
         seek_row.append(&seek_bar);
 
         let duration_label = gtk::Label::builder()
-            .label("0:00")
-            .width_chars(TIME_CHARS.cast_signed())
-            .xalign(0.0)
+            .label(of_duration("0:00"))
             .css_classes(["time-label"])
             .build();
-        seek_row.append(&duration_label);
-        root.append(&seek_row);
+        let times = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        times.append(&position_button);
+        times.append(&duration_label);
+        seek_row.append(&times);
+        bar.append(&seek_row);
 
         // Hover preview: thumbnail frame, time and chapter at the cursor.
         let preview = Rc::new(SeekPreview::new(seek_bar.upcast_ref(), false));
@@ -335,13 +345,14 @@ impl Component for VideoControlsBar {
             ],
         };
 
-        let responsive = adw::BreakpointBin::builder()
-            .width_request(320)
-            .height_request(36)
-            .margin_start(SIDE_INSET)
-            .margin_end(SIDE_INSET)
-            .child(&button_row)
-            .build();
+        follow_fullscreen(
+            &root,
+            &button_row,
+            &end_widgets.fullscreen_button,
+            &end_widgets.fullscreen_face,
+        );
+        button_row.set_margin_start(SIDE_INSET);
+        button_row.set_margin_end(SIDE_INSET);
         // The largest custom buttons do not fit below this width: the
         // stylesheet caps them under the class.
         let capped = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
@@ -354,9 +365,9 @@ impl Component for VideoControlsBar {
             "css-classes",
             Some(&["narrow-controls"].to_value()),
         );
-        big_gtk_kit::breakpoint::add(&responsive, capped);
-        root.append(&responsive);
-        root.append(&init.cut_content);
+        big_gtk_kit::breakpoint::add(&root, capped);
+        bar.append(&button_row);
+        bar.append(&init.cut_content);
 
         wire_signals(
             &sender,
@@ -370,10 +381,11 @@ impl Component for VideoControlsBar {
         );
 
         let model = Self {
+            bar,
             seek_row,
-            button_row: responsive,
+            button_row,
             has_media: false,
-            is_cutting: false,
+            is_cutting: Rc::default(),
             cut_button: end_widgets.cut_button,
             position_label,
             duration_label,
@@ -398,7 +410,16 @@ impl Component for VideoControlsBar {
             current_file,
             preview,
         };
-        model.seek_row.set_visible(false);
+        model.show_rows();
+        // The look gives and takes the bar's classes.
+        model.bar.connect_css_classes_notify({
+            let is_cutting = Rc::downgrade(&model.is_cutting);
+            move |bar| {
+                if let Some(is_cutting) = is_cutting.upgrade() {
+                    fit(bar, is_cutting.get());
+                }
+            }
+        });
 
         ComponentParts { model, widgets: () }
     }
@@ -410,8 +431,9 @@ impl Component for VideoControlsBar {
                 self.show_rows();
             }
             VideoControlsBarInput::SetCutting(on) => {
-                self.is_cutting = on;
+                self.is_cutting.set(on);
                 self.show_rows();
+                fit(&self.bar, on);
             }
             VideoControlsBarInput::SetPaused(paused) => {
                 let (icon, action) = if paused {
@@ -420,16 +442,20 @@ impl Component for VideoControlsBar {
                     ("media-playback-pause-symbolic", i18n("Pause"))
                 };
                 self.play_face.set_icon(icon);
-                self.play_face.set_name(&action);
                 big_gtk_kit::tooltip::name_control(&self.play_button, &action);
             }
             VideoControlsBarInput::SetPosition(text) => self.position_label.set_text(Some(&text)),
             VideoControlsBarInput::SetDuration(text) => {
-                let chars = time_label_chars(&text).max(TIME_CHARS);
+                // A live stream has no duration, and its position grows.
+                let is_known = text.contains(|digit| matches!(digit, '1'..='9'));
+                let chars = if is_known {
+                    u32::try_from(text.chars().count()).unwrap_or(TIME_CHARS)
+                } else {
+                    TIME_CHARS
+                };
                 self.position_label.set_min_chars(chars);
                 self.position_label.set_nat_chars(chars);
-                self.duration_label.set_width_chars(chars.cast_signed());
-                self.duration_label.set_label(&text);
+                self.duration_label.set_label(&of_duration(&text));
             }
             VideoControlsBarInput::SetSeekFraction(value) => {
                 // Skip moves under half a pixel: each one re-snapshots the bar.
@@ -513,7 +539,28 @@ impl Component for VideoControlsBar {
     }
 }
 
+/// The duration, written after the position.
+fn of_duration(duration: &str) -> String {
+    format!("/ {duration}")
+}
+
+/// Floating, the bar is as wide as its buttons and stands in the middle; across
+/// the window it fills it, as the cutting screen always does.
+fn fit(bar: &gtk::Box, is_cutting: bool) {
+    let floats = bar.has_css_class("big-float-dock");
+    bar.set_halign(if floats && !is_cutting {
+        gtk::Align::Center
+    } else {
+        gtk::Align::Fill
+    });
+}
+
 impl VideoControlsBar {
+    /// The bar itself, inside the component's root.
+    pub fn bar(&self) -> &gtk::Box {
+        &self.bar
+    }
+
     /// Every popover of the bar: the hover ones (volume, speed, voice) and
     /// [`Self::menu_popovers`]. Long-lived (built once), safe to clone.
     pub fn popovers(&self) -> Vec<gtk::Popover> {
@@ -536,9 +583,10 @@ impl VideoControlsBar {
     }
 
     fn show_rows(&self) {
-        self.seek_row
-            .set_visible(self.has_media && !self.is_cutting);
-        self.button_row.set_visible(!self.is_cutting);
+        let is_cutting = self.is_cutting.get();
+        self.bar.set_visible(self.has_media || is_cutting);
+        self.seek_row.set_visible(!is_cutting);
+        self.button_row.set_visible(!is_cutting);
     }
 
     /// The bar's zones and buttons, for the shell to place.
