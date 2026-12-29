@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:18-0300\n"
+"POT-Creation-Date: 2026-12-29 11:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -137,9 +137,10 @@ msgstr "Показать параметры"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Очистить очередь"
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr "Убрать всё из списка"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
@@ -197,8 +198,7 @@ msgid "Save to"
 msgstr "Сохранить в"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/output_folder.rs
 msgid "Choose Output Folder"
 msgstr "Выбрать выходную папку"
 
@@ -438,11 +438,10 @@ msgid "More Information..."
 msgstr "Подробнее…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Move to Trash"
 msgstr "Переместить в корзину"
 
@@ -456,9 +455,8 @@ msgid "Details: {status}"
 msgstr "Подробности: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Удалить навсегда"
 
@@ -881,6 +879,7 @@ msgstr "Продолжить преобразование"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -936,32 +935,6 @@ msgstr "Аудио- и видеофайлы"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr "Все файлы"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Delete File Permanently?"
-msgstr "Удалить файл безвозвратно?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"'{name}' will be deleted without going to the Trash and cannot be recovered. "
-"All of its tracks will be removed from the queue."
-msgstr ""
-"Файл «{name}» будет удалён, минуя корзину, и его нельзя будет восстановить. "
-"Все его дорожки будут убраны из очереди."
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Move File to Trash?"
-msgstr "Переместить файл в корзину?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"Move '{name}' to Trash? All of its tracks will be removed from the queue."
-msgstr ""
-"Переместить «{name}» в корзину? Все его дорожки будут убраны из очереди."
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Converting audio"
@@ -2615,6 +2588,10 @@ msgid "Remove Duplicates"
 msgstr "Удалить дубликаты"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Очистить очередь"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Manage Playlists"
 msgstr "Управление плейлистами"
@@ -3167,11 +3144,6 @@ msgstr "В очереди воспроизведения"
 #: crates/big-video-converter/src/layout.rs
 msgid "Add Videos"
 msgstr "Добавить видео"
-
-#: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/layout.rs
-msgid "Remove All from the List"
-msgstr "Убрать всё из списка"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
@@ -4770,13 +4742,13 @@ msgid "Copy the new file"
 msgstr "Скопировать новый файл"
 
 #: crates/big-video-converter/src/queue_view.rs
-msgid "Cancel This Video"
-msgstr "Отменить это видео"
-
-#: crates/big-video-converter/src/queue_view.rs
 #, rust-format
 msgid "Watch {name}"
 msgstr "Смотреть {name}"
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Cancel This Video"
+msgstr "Отменить это видео"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Play Video"
@@ -5234,18 +5206,6 @@ msgstr "Выбрать видео"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Видео"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid ""
-"“{name}” will be deleted without going to the Trash and cannot be recovered."
-msgstr ""
-"Файл «{name}» будет удалён, минуя корзину, и его нельзя будет восстановить."
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "“{name}” also leaves the list."
-msgstr "«{name}» исчезнет и из списка."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -10956,6 +10916,34 @@ msgstr "Преобразование {current} из {total}"
 msgid "{left}, ends at {time}"
 msgstr "{left}, закончится в {time}"
 
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Delete File Permanently?"
+msgstr "Удалить файл безвозвратно?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid ""
+"“{name}” will be deleted without going to the Trash and cannot be recovered."
+msgstr ""
+"Файл «{name}» будет удалён, минуя корзину, и его нельзя будет восстановить."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Move File to Trash?"
+msgstr "Переместить файл в корзину?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid "“{name}” also leaves the list."
+msgstr "«{name}» исчезнет и из списка."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "The file could not be deleted."
+msgstr "Не удалось удалить файл."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Could not move the file to Trash"
+msgstr "Не удалось переместить файл в корзину"
+
 #: crates/ui/media/big-converter-ui/src/details.rs
 #, rust-format
 msgid "Details of {name}"
@@ -11074,14 +11062,6 @@ msgid_plural "Some Files Could Not Be Added"
 msgstr[0] "Не удалось добавить файл"
 msgstr[1] "Не удалось добавить некоторые файлы"
 msgstr[2] "Не удалось добавить некоторые файлы"
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "The file could not be deleted."
-msgstr "Не удалось удалить файл."
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Could not move the file to Trash"
-msgstr "Не удалось переместить файл в корзину"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -12238,6 +12218,20 @@ msgid ""
 msgstr ""
 "Первый выпуск на Rust с интерфейсом libadwaita, бэкендом mpv, аппаратным "
 "декодированием и интеграцией с рабочим столом BigLinux."
+
+#, rust-format
+#~ msgid ""
+#~ "'{name}' will be deleted without going to the Trash and cannot be "
+#~ "recovered. All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "Файл «{name}» будет удалён, минуя корзину, и его нельзя будет "
+#~ "восстановить. Все его дорожки будут убраны из очереди."
+
+#, rust-format
+#~ msgid ""
+#~ "Move '{name}' to Trash? All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "Переместить «{name}» в корзину? Все его дорожки будут убраны из очереди."
 
 #~ msgid ""
 #~ "Remove pauses from speech, keep segments per file across the queue, and "

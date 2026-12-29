@@ -1,14 +1,11 @@
 //! How the conversion of a file of the queue goes, or went.
 
 use adw::prelude::*;
-use big_converter_ui::{Details, Told};
+use big_converter_ui::{Details, Told, end_of};
 use big_media_convert::{Error, Outcome};
 use big_media_data::i18n::i18n;
 
 use crate::queue::{EntryState, QueueEntry};
-
-/// Bytes of the technical words shown apart from the log, which has them all.
-const MOST_TECHNICAL: usize = 1024;
 
 /// Show over `parent` how the conversion of `entry` goes.
 pub fn show(parent: &impl IsA<gtk::Widget>, entry: &QueueEntry) -> Details {
@@ -67,11 +64,7 @@ pub fn went_well(outcome: &Outcome) -> bool {
 fn technical(state: &EntryState) -> Option<String> {
     let text = match state.outcome.as_ref()? {
         Ok(made) => made.notes.join("\n\n"),
-        // Its last lines say what ended it.
-        Err(Error::Failed { details, .. }) => {
-            let from = details.len().saturating_sub(MOST_TECHNICAL);
-            details[details.ceil_char_boundary(from)..].to_owned()
-        }
+        Err(Error::Failed { details, .. }) => end_of(details).to_owned(),
         Err(Error::Cancelled) => String::new(),
     };
     Some(text).filter(|text| !text.is_empty())

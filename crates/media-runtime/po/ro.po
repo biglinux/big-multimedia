@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:18-0300\n"
+"POT-Creation-Date: 2026-12-29 11:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -137,9 +137,10 @@ msgstr "Arată setările"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Golește coada"
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr "Elimină tot din listă"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
@@ -197,8 +198,7 @@ msgid "Save to"
 msgstr "Salvează în"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/output_folder.rs
 msgid "Choose Output Folder"
 msgstr "Alege dosarul de ieșire"
 
@@ -440,11 +440,10 @@ msgid "More Information..."
 msgstr "Mai multe informații…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Move to Trash"
 msgstr "Mută în coșul de gunoi"
 
@@ -458,9 +457,8 @@ msgid "Details: {status}"
 msgstr "Detalii: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Șterge definitiv"
 
@@ -888,6 +886,7 @@ msgstr "Continuă conversia"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -944,33 +943,6 @@ msgstr "Fișiere audio și video"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr "Toate fișierele"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Delete File Permanently?"
-msgstr "Ștergi definitiv fișierul?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"'{name}' will be deleted without going to the Trash and cannot be recovered. "
-"All of its tracks will be removed from the queue."
-msgstr ""
-"„{name}” va fi șters fără a trece prin coșul de gunoi și nu va putea fi "
-"recuperat. Toate pistele sale vor fi eliminate din coadă."
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Move File to Trash?"
-msgstr "Muți fișierul în coșul de gunoi?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"Move '{name}' to Trash? All of its tracks will be removed from the queue."
-msgstr ""
-"Muți „{name}” în coșul de gunoi? Toate pistele sale vor fi eliminate din "
-"coadă."
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Converting audio"
@@ -2625,6 +2597,10 @@ msgid "Remove Duplicates"
 msgstr "Elimină duplicatele"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Golește coada"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Manage Playlists"
 msgstr "Gestionează listele de redare"
@@ -3179,11 +3155,6 @@ msgstr "În coada de redare"
 #: crates/big-video-converter/src/layout.rs
 msgid "Add Videos"
 msgstr "Adaugă videoclipuri"
-
-#: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/layout.rs
-msgid "Remove All from the List"
-msgstr "Elimină tot din listă"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
@@ -4787,13 +4758,13 @@ msgid "Copy the new file"
 msgstr "Copiază fișierul nou"
 
 #: crates/big-video-converter/src/queue_view.rs
-msgid "Cancel This Video"
-msgstr "Anulează acest videoclip"
-
-#: crates/big-video-converter/src/queue_view.rs
 #, rust-format
 msgid "Watch {name}"
 msgstr "Vizionează {name}"
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Cancel This Video"
+msgstr "Anulează acest videoclip"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Play Video"
@@ -5255,19 +5226,6 @@ msgstr "Alege videoclipuri"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Videoclipuri"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid ""
-"“{name}” will be deleted without going to the Trash and cannot be recovered."
-msgstr ""
-"„{name}” va fi șters fără a trece prin coșul de gunoi și nu va putea fi "
-"recuperat."
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "“{name}” also leaves the list."
-msgstr "„{name}” dispare și din listă."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -11013,6 +10971,35 @@ msgstr "Se convertește {current} din {total}"
 msgid "{left}, ends at {time}"
 msgstr "{left}, se termină la {time}"
 
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Delete File Permanently?"
+msgstr "Ștergi definitiv fișierul?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid ""
+"“{name}” will be deleted without going to the Trash and cannot be recovered."
+msgstr ""
+"„{name}” va fi șters fără a trece prin coșul de gunoi și nu va putea fi "
+"recuperat."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Move File to Trash?"
+msgstr "Muți fișierul în coșul de gunoi?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid "“{name}” also leaves the list."
+msgstr "„{name}” dispare și din listă."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "The file could not be deleted."
+msgstr "Fișierul nu a putut fi șters."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Could not move the file to Trash"
+msgstr "Fișierul nu a putut fi mutat în coșul de gunoi"
+
 #: crates/ui/media/big-converter-ui/src/details.rs
 #, rust-format
 msgid "Details of {name}"
@@ -11133,14 +11120,6 @@ msgid_plural "Some Files Could Not Be Added"
 msgstr[0] "Un fișier nu a putut fi adăugat"
 msgstr[1] "Unele fișiere nu au putut fi adăugate"
 msgstr[2] "Unele fișiere nu au putut fi adăugate"
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "The file could not be deleted."
-msgstr "Fișierul nu a putut fi șters."
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Could not move the file to Trash"
-msgstr "Fișierul nu a putut fi mutat în coșul de gunoi"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -12301,6 +12280,21 @@ msgid ""
 msgstr ""
 "Prima versiune în Rust, cu interfață libadwaita, backend mpv, decodare "
 "hardware și integrare cu desktopul BigLinux."
+
+#, rust-format
+#~ msgid ""
+#~ "'{name}' will be deleted without going to the Trash and cannot be "
+#~ "recovered. All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "„{name}” va fi șters fără a trece prin coșul de gunoi și nu va putea fi "
+#~ "recuperat. Toate pistele sale vor fi eliminate din coadă."
+
+#, rust-format
+#~ msgid ""
+#~ "Move '{name}' to Trash? All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "Muți „{name}” în coșul de gunoi? Toate pistele sale vor fi eliminate din "
+#~ "coadă."
 
 #~ msgid ""
 #~ "Remove pauses from speech, keep segments per file across the queue, and "

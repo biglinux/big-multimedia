@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:18-0300\n"
+"POT-Creation-Date: 2026-12-29 11:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -136,9 +136,10 @@ msgstr "Einstellungen anzeigen"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Warteschlange leeren"
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr "Alle aus der Liste entfernen"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
@@ -196,8 +197,7 @@ msgid "Save to"
 msgstr "Speichern in"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/output_folder.rs
 msgid "Choose Output Folder"
 msgstr "Ausgabeordner wählen"
 
@@ -437,11 +437,10 @@ msgid "More Information..."
 msgstr "Weitere Informationen…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Move to Trash"
 msgstr "In den Papierkorb verschieben"
 
@@ -455,9 +454,8 @@ msgid "Details: {status}"
 msgstr "Details: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Endgültig löschen"
 
@@ -885,6 +883,7 @@ msgstr "Weiter konvertieren"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -942,33 +941,6 @@ msgstr "Audio- und Videodateien"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr "Alle Dateien"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Delete File Permanently?"
-msgstr "Datei endgültig löschen?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"'{name}' will be deleted without going to the Trash and cannot be recovered. "
-"All of its tracks will be removed from the queue."
-msgstr ""
-"„{name}“ wird ohne Papierkorb gelöscht und kann nicht wiederhergestellt "
-"werden. Alle zugehörigen Spuren werden aus der Warteschlange entfernt."
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Move File to Trash?"
-msgstr "Datei in den Papierkorb verschieben?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"Move '{name}' to Trash? All of its tracks will be removed from the queue."
-msgstr ""
-"„{name}“ in den Papierkorb verschieben? Alle zugehörigen Spuren werden aus "
-"der Warteschlange entfernt."
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Converting audio"
@@ -2635,6 +2607,10 @@ msgid "Remove Duplicates"
 msgstr "Duplikate entfernen"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Warteschlange leeren"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Manage Playlists"
 msgstr "Wiedergabelisten verwalten"
@@ -3188,11 +3164,6 @@ msgstr "In der Warteschlange"
 #: crates/big-video-converter/src/layout.rs
 msgid "Add Videos"
 msgstr "Videos hinzufügen"
-
-#: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/layout.rs
-msgid "Remove All from the List"
-msgstr "Alle aus der Liste entfernen"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
@@ -4781,13 +4752,13 @@ msgid "Copy the new file"
 msgstr "Neue Datei kopieren"
 
 #: crates/big-video-converter/src/queue_view.rs
-msgid "Cancel This Video"
-msgstr "Dieses Video abbrechen"
-
-#: crates/big-video-converter/src/queue_view.rs
 #, rust-format
 msgid "Watch {name}"
 msgstr "{name} ansehen"
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Cancel This Video"
+msgstr "Dieses Video abbrechen"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Play Video"
@@ -5245,19 +5216,6 @@ msgstr "Videos auswählen"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Videos"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid ""
-"“{name}” will be deleted without going to the Trash and cannot be recovered."
-msgstr ""
-"„{name}“ wird ohne Papierkorb gelöscht und kann nicht wiederhergestellt "
-"werden."
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "“{name}” also leaves the list."
-msgstr "„{name}“ wird auch aus der Liste entfernt."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -11056,6 +11014,35 @@ msgstr "{current} von {total} wird konvertiert"
 msgid "{left}, ends at {time}"
 msgstr "{left}, fertig um {time}"
 
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Delete File Permanently?"
+msgstr "Datei endgültig löschen?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid ""
+"“{name}” will be deleted without going to the Trash and cannot be recovered."
+msgstr ""
+"„{name}“ wird ohne Papierkorb gelöscht und kann nicht wiederhergestellt "
+"werden."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Move File to Trash?"
+msgstr "Datei in den Papierkorb verschieben?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid "“{name}” also leaves the list."
+msgstr "„{name}“ wird auch aus der Liste entfernt."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "The file could not be deleted."
+msgstr "Die Datei konnte nicht gelöscht werden."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Could not move the file to Trash"
+msgstr "Die Datei konnte nicht in den Papierkorb verschoben werden"
+
 #: crates/ui/media/big-converter-ui/src/details.rs
 #, rust-format
 msgid "Details of {name}"
@@ -11173,14 +11160,6 @@ msgid "One File Could Not Be Added"
 msgid_plural "Some Files Could Not Be Added"
 msgstr[0] "Eine Datei konnte nicht hinzugefügt werden"
 msgstr[1] "Einige Dateien konnten nicht hinzugefügt werden"
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "The file could not be deleted."
-msgstr "Die Datei konnte nicht gelöscht werden."
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Could not move the file to Trash"
-msgstr "Die Datei konnte nicht in den Papierkorb verschoben werden"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -12359,6 +12338,21 @@ msgid ""
 msgstr ""
 "Erste Rust-Version mit libadwaita-Oberfläche, mpv-Backend, Hardware-"
 "Dekodierung und BigLinux-Desktop-Integration."
+
+#, rust-format
+#~ msgid ""
+#~ "'{name}' will be deleted without going to the Trash and cannot be "
+#~ "recovered. All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "„{name}“ wird ohne Papierkorb gelöscht und kann nicht wiederhergestellt "
+#~ "werden. Alle zugehörigen Spuren werden aus der Warteschlange entfernt."
+
+#, rust-format
+#~ msgid ""
+#~ "Move '{name}' to Trash? All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "„{name}“ in den Papierkorb verschieben? Alle zugehörigen Spuren werden "
+#~ "aus der Warteschlange entfernt."
 
 #~ msgid ""
 #~ "Remove pauses from speech, keep segments per file across the queue, and "

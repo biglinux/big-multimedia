@@ -12,6 +12,8 @@ use big_relm4_components::feedback::announce::announce_from_window;
 use gtk::glib;
 use gtk::prelude::*;
 
+use crate::batch::Batch;
+
 /// Where a conversion is.
 #[derive(Debug, Clone, Copy)]
 pub struct Work {
@@ -155,6 +157,18 @@ impl WorkBand {
         if let Some(list) = list.filter(|_| holds_focus(going)) {
             list.grab_focus();
         }
+    }
+
+    /// Stop `batch`, and hand the keyboard on as [`Self::hand_focus`] does.
+    pub fn cancel<Made: Send + 'static>(
+        &self,
+        batch: &mut Batch<Made>,
+        convert: &gtk::Button,
+        queue: &impl IsA<gtk::Widget>,
+    ) {
+        batch.cancel();
+        self.show(Some(batch.work()));
+        self.hand_focus(false, convert, queue);
     }
 
     /// Show where the conversion is, or nothing once there is none.

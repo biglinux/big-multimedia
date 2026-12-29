@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:18-0300\n"
+"POT-Creation-Date: 2026-12-29 11:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -137,9 +137,10 @@ msgstr "Pokaż ustawienia"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Wyczyść kolejkę"
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr "Usuń wszystko z listy"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
@@ -197,8 +198,7 @@ msgid "Save to"
 msgstr "Zapisz w"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/output_folder.rs
 msgid "Choose Output Folder"
 msgstr "Wybierz folder wyjściowy"
 
@@ -438,11 +438,10 @@ msgid "More Information..."
 msgstr "Więcej informacji…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Move to Trash"
 msgstr "Przenieś do kosza"
 
@@ -456,9 +455,8 @@ msgid "Details: {status}"
 msgstr "Szczegóły: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Usuń trwale"
 
@@ -880,6 +878,7 @@ msgstr "Kontynuuj konwersję"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -935,33 +934,6 @@ msgstr "Pliki dźwiękowe i wideo"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr "Wszystkie pliki"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Delete File Permanently?"
-msgstr "Trwale usunąć plik?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"'{name}' will be deleted without going to the Trash and cannot be recovered. "
-"All of its tracks will be removed from the queue."
-msgstr ""
-"Plik „{name}” zostanie usunięty z pominięciem kosza i nie będzie można go "
-"odzyskać. Wszystkie jego ścieżki zostaną usunięte z kolejki."
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Move File to Trash?"
-msgstr "Przenieść plik do kosza?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"Move '{name}' to Trash? All of its tracks will be removed from the queue."
-msgstr ""
-"Przenieść „{name}” do kosza? Wszystkie jego ścieżki zostaną usunięte z "
-"kolejki."
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Converting audio"
@@ -2617,6 +2589,10 @@ msgid "Remove Duplicates"
 msgstr "Usuń duplikaty"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Wyczyść kolejkę"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Manage Playlists"
 msgstr "Zarządzaj listami odtwarzania"
@@ -3169,11 +3145,6 @@ msgstr "W kolejce odtwarzania"
 #: crates/big-video-converter/src/layout.rs
 msgid "Add Videos"
 msgstr "Dodaj filmy"
-
-#: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/layout.rs
-msgid "Remove All from the List"
-msgstr "Usuń wszystko z listy"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
@@ -4766,13 +4737,13 @@ msgid "Copy the new file"
 msgstr "Kopiuj nowy plik"
 
 #: crates/big-video-converter/src/queue_view.rs
-msgid "Cancel This Video"
-msgstr "Anuluj to wideo"
-
-#: crates/big-video-converter/src/queue_view.rs
 #, rust-format
 msgid "Watch {name}"
 msgstr "Obejrzyj {name}"
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Cancel This Video"
+msgstr "Anuluj to wideo"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Play Video"
@@ -5227,19 +5198,6 @@ msgstr "Wybierz filmy"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Wideo"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid ""
-"“{name}” will be deleted without going to the Trash and cannot be recovered."
-msgstr ""
-"Plik „{name}” zostanie usunięty z pominięciem kosza i nie będzie można go "
-"odzyskać."
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "“{name}” also leaves the list."
-msgstr "Plik „{name}” zniknie też z listy."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -10965,6 +10923,35 @@ msgstr "Konwertowanie {current} z {total}"
 msgid "{left}, ends at {time}"
 msgstr "{left}, koniec o {time}"
 
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Delete File Permanently?"
+msgstr "Trwale usunąć plik?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid ""
+"“{name}” will be deleted without going to the Trash and cannot be recovered."
+msgstr ""
+"Plik „{name}” zostanie usunięty z pominięciem kosza i nie będzie można go "
+"odzyskać."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Move File to Trash?"
+msgstr "Przenieść plik do kosza?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid "“{name}” also leaves the list."
+msgstr "Plik „{name}” zniknie też z listy."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "The file could not be deleted."
+msgstr "Nie udało się usunąć pliku."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Could not move the file to Trash"
+msgstr "Nie udało się przenieść pliku do kosza"
+
 #: crates/ui/media/big-converter-ui/src/details.rs
 #, rust-format
 msgid "Details of {name}"
@@ -11083,14 +11070,6 @@ msgid_plural "Some Files Could Not Be Added"
 msgstr[0] "Nie udało się dodać jednego pliku"
 msgstr[1] "Nie udało się dodać niektórych plików"
 msgstr[2] "Nie udało się dodać niektórych plików"
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "The file could not be deleted."
-msgstr "Nie udało się usunąć pliku."
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Could not move the file to Trash"
-msgstr "Nie udało się przenieść pliku do kosza"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -12245,6 +12224,21 @@ msgid ""
 msgstr ""
 "Pierwsze wydanie w Rust z interfejsem libadwaita, silnikiem mpv, "
 "dekodowaniem sprzętowym i integracją z pulpitem BigLinux."
+
+#, rust-format
+#~ msgid ""
+#~ "'{name}' will be deleted without going to the Trash and cannot be "
+#~ "recovered. All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "Plik „{name}” zostanie usunięty z pominięciem kosza i nie będzie można go "
+#~ "odzyskać. Wszystkie jego ścieżki zostaną usunięte z kolejki."
+
+#, rust-format
+#~ msgid ""
+#~ "Move '{name}' to Trash? All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "Przenieść „{name}” do kosza? Wszystkie jego ścieżki zostaną usunięte z "
+#~ "kolejki."
 
 #~ msgid ""
 #~ "Remove pauses from speech, keep segments per file across the queue, and "

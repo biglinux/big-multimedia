@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:18-0300\n"
+"POT-Creation-Date: 2026-12-29 11:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -136,9 +136,10 @@ msgstr "Zobrazit nastavení"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Vyprázdnit frontu"
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr "Odebrat ze seznamu vše"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
@@ -196,8 +197,7 @@ msgid "Save to"
 msgstr "Uložit do"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/output_folder.rs
 msgid "Choose Output Folder"
 msgstr "Vybrat výstupní složku"
 
@@ -435,11 +435,10 @@ msgid "More Information..."
 msgstr "Další informace…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Move to Trash"
 msgstr "Přesunout do koše"
 
@@ -453,9 +452,8 @@ msgid "Details: {status}"
 msgstr "Podrobnosti: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Trvale odstranit"
 
@@ -873,6 +871,7 @@ msgstr "Pokračovat v převodu"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -927,32 +926,6 @@ msgstr "Zvukové soubory a videa"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr "Všechny soubory"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Delete File Permanently?"
-msgstr "Trvale smazat soubor?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"'{name}' will be deleted without going to the Trash and cannot be recovered. "
-"All of its tracks will be removed from the queue."
-msgstr ""
-"Soubor „{name}“ bude smazán bez přesunutí do koše a nepůjde obnovit. Všechny "
-"jeho stopy budou odstraněny z fronty."
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Move File to Trash?"
-msgstr "Přesunout soubor do koše?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"Move '{name}' to Trash? All of its tracks will be removed from the queue."
-msgstr ""
-"Přesunout „{name}“ do koše? Všechny jeho stopy budou odstraněny z fronty."
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Converting audio"
@@ -2598,6 +2571,10 @@ msgid "Remove Duplicates"
 msgstr "Odstranit duplicity"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Vyprázdnit frontu"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Manage Playlists"
 msgstr "Spravovat seznamy skladeb"
@@ -3148,11 +3125,6 @@ msgstr "Ve frontě přehrávání"
 #: crates/big-video-converter/src/layout.rs
 msgid "Add Videos"
 msgstr "Přidat videa"
-
-#: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/layout.rs
-msgid "Remove All from the List"
-msgstr "Odebrat ze seznamu vše"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
@@ -4730,13 +4702,13 @@ msgid "Copy the new file"
 msgstr "Kopírovat nový soubor"
 
 #: crates/big-video-converter/src/queue_view.rs
-msgid "Cancel This Video"
-msgstr "Zrušit toto video"
-
-#: crates/big-video-converter/src/queue_view.rs
 #, rust-format
 msgid "Watch {name}"
 msgstr "Přehrát {name}"
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Cancel This Video"
+msgstr "Zrušit toto video"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Play Video"
@@ -5192,18 +5164,6 @@ msgstr "Vybrat videa"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Videa"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid ""
-"“{name}” will be deleted without going to the Trash and cannot be recovered."
-msgstr ""
-"Soubor „{name}“ bude smazán bez přesunutí do koše a nepůjde ho obnovit."
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "“{name}” also leaves the list."
-msgstr "Soubor „{name}“ zmizí i ze seznamu."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -10869,6 +10829,34 @@ msgstr "Převádí se {current} z {total}"
 msgid "{left}, ends at {time}"
 msgstr "{left}, skončí v {time}"
 
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Delete File Permanently?"
+msgstr "Trvale smazat soubor?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid ""
+"“{name}” will be deleted without going to the Trash and cannot be recovered."
+msgstr ""
+"Soubor „{name}“ bude smazán bez přesunutí do koše a nepůjde ho obnovit."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Move File to Trash?"
+msgstr "Přesunout soubor do koše?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid "“{name}” also leaves the list."
+msgstr "Soubor „{name}“ zmizí i ze seznamu."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "The file could not be deleted."
+msgstr "Soubor se nepodařilo smazat."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Could not move the file to Trash"
+msgstr "Soubor se nepodařilo přesunout do koše"
+
 #: crates/ui/media/big-converter-ui/src/details.rs
 #, rust-format
 msgid "Details of {name}"
@@ -10986,14 +10974,6 @@ msgid_plural "Some Files Could Not Be Added"
 msgstr[0] "Jeden soubor se nepodařilo přidat"
 msgstr[1] "Některé soubory se nepodařilo přidat"
 msgstr[2] "Některé soubory se nepodařilo přidat"
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "The file could not be deleted."
-msgstr "Soubor se nepodařilo smazat."
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Could not move the file to Trash"
-msgstr "Soubor se nepodařilo přesunout do koše"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -12139,6 +12119,20 @@ msgid ""
 msgstr ""
 "První vydání v Rustu s rozhraním libadwaita, backendem mpv, hardwarovým "
 "dekódováním a integrací s desktopem BigLinuxu."
+
+#, rust-format
+#~ msgid ""
+#~ "'{name}' will be deleted without going to the Trash and cannot be "
+#~ "recovered. All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "Soubor „{name}“ bude smazán bez přesunutí do koše a nepůjde obnovit. "
+#~ "Všechny jeho stopy budou odstraněny z fronty."
+
+#, rust-format
+#~ msgid ""
+#~ "Move '{name}' to Trash? All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "Přesunout „{name}“ do koše? Všechny jeho stopy budou odstraněny z fronty."
 
 #~ msgid ""
 #~ "Remove pauses from speech, keep segments per file across the queue, and "

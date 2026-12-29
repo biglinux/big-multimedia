@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:18-0300\n"
+"POT-Creation-Date: 2026-12-29 11:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -136,9 +136,10 @@ msgstr "Vis indstillinger"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Ryd kø"
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr "Fjern alle fra listen"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
@@ -196,8 +197,7 @@ msgid "Save to"
 msgstr "Gem i"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/output_folder.rs
 msgid "Choose Output Folder"
 msgstr "Vælg outputmappe"
 
@@ -434,11 +434,10 @@ msgid "More Information..."
 msgstr "Flere oplysninger…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Move to Trash"
 msgstr "Flyt til papirkurven"
 
@@ -452,9 +451,8 @@ msgid "Details: {status}"
 msgstr "Detaljer: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Slet permanent"
 
@@ -872,6 +870,7 @@ msgstr "Fortsæt konverteringen"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -926,31 +925,6 @@ msgstr "Lyd- og videofiler"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr "Alle filer"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Delete File Permanently?"
-msgstr "Slet filen permanent?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"'{name}' will be deleted without going to the Trash and cannot be recovered. "
-"All of its tracks will be removed from the queue."
-msgstr ""
-"»{name}« slettes uden om papirkurven og kan ikke gendannes. Alle dens spor "
-"fjernes fra køen."
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Move File to Trash?"
-msgstr "Flyt filen til papirkurven?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"Move '{name}' to Trash? All of its tracks will be removed from the queue."
-msgstr "Flyt »{name}« til papirkurven? Alle dens spor fjernes fra køen."
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Converting audio"
@@ -2580,6 +2554,10 @@ msgid "Remove Duplicates"
 msgstr "Fjern dubletter"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Ryd kø"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Manage Playlists"
 msgstr "Håndtér afspilningslister"
@@ -3122,11 +3100,6 @@ msgstr "I afspilningskøen"
 #: crates/big-video-converter/src/layout.rs
 msgid "Add Videos"
 msgstr "Tilføj videoer"
-
-#: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/layout.rs
-msgid "Remove All from the List"
-msgstr "Fjern alle fra listen"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
@@ -4697,13 +4670,13 @@ msgid "Copy the new file"
 msgstr "Kopiér den nye fil"
 
 #: crates/big-video-converter/src/queue_view.rs
-msgid "Cancel This Video"
-msgstr "Annullér denne video"
-
-#: crates/big-video-converter/src/queue_view.rs
 #, rust-format
 msgid "Watch {name}"
 msgstr "Se {name}"
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Cancel This Video"
+msgstr "Annullér denne video"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Play Video"
@@ -5155,17 +5128,6 @@ msgstr "Vælg videoer"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Videoer"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid ""
-"“{name}” will be deleted without going to the Trash and cannot be recovered."
-msgstr "“{name}” slettes uden om papirkurven og kan ikke gendannes."
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "“{name}” also leaves the list."
-msgstr "“{name}” fjernes også fra listen."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -10821,6 +10783,33 @@ msgstr "Konverterer {current} af {total}"
 msgid "{left}, ends at {time}"
 msgstr "{left}, færdig kl. {time}"
 
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Delete File Permanently?"
+msgstr "Slet filen permanent?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid ""
+"“{name}” will be deleted without going to the Trash and cannot be recovered."
+msgstr "“{name}” slettes uden om papirkurven og kan ikke gendannes."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Move File to Trash?"
+msgstr "Flyt filen til papirkurven?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid "“{name}” also leaves the list."
+msgstr "“{name}” fjernes også fra listen."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "The file could not be deleted."
+msgstr "Filen kunne ikke slettes."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Could not move the file to Trash"
+msgstr "Filen kunne ikke flyttes til papirkurven"
+
 #: crates/ui/media/big-converter-ui/src/details.rs
 #, rust-format
 msgid "Details of {name}"
@@ -10936,14 +10925,6 @@ msgid "One File Could Not Be Added"
 msgid_plural "Some Files Could Not Be Added"
 msgstr[0] "En fil kunne ikke tilføjes"
 msgstr[1] "Nogle filer kunne ikke tilføjes"
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "The file could not be deleted."
-msgstr "Filen kunne ikke slettes."
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Could not move the file to Trash"
-msgstr "Filen kunne ikke flyttes til papirkurven"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -12097,6 +12078,19 @@ msgid ""
 msgstr ""
 "Første udgivelse i Rust med libadwaita-brugerflade, mpv-backend, "
 "hardwareafkodning og integration med BigLinux-skrivebordet."
+
+#, rust-format
+#~ msgid ""
+#~ "'{name}' will be deleted without going to the Trash and cannot be "
+#~ "recovered. All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "»{name}« slettes uden om papirkurven og kan ikke gendannes. Alle dens "
+#~ "spor fjernes fra køen."
+
+#, rust-format
+#~ msgid ""
+#~ "Move '{name}' to Trash? All of its tracks will be removed from the queue."
+#~ msgstr "Flyt »{name}« til papirkurven? Alle dens spor fjernes fra køen."
 
 #~ msgid ""
 #~ "Remove pauses from speech, keep segments per file across the queue, and "

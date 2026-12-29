@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:18-0300\n"
+"POT-Creation-Date: 2026-12-29 11:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -136,9 +136,10 @@ msgstr "Näita sätteid"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Tühjenda järjekord"
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr "Eemalda kõik loendist"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
@@ -196,8 +197,7 @@ msgid "Save to"
 msgstr "Salvesta asukohta"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/output_folder.rs
 msgid "Choose Output Folder"
 msgstr "Vali väljundkaust"
 
@@ -432,11 +432,10 @@ msgid "More Information..."
 msgstr "Lisateave…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Move to Trash"
 msgstr "Teisalda prügikasti"
 
@@ -450,9 +449,8 @@ msgid "Details: {status}"
 msgstr "Üksikasjad: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Kustuta jäädavalt"
 
@@ -870,6 +868,7 @@ msgstr "Jätka teisendamist"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -923,33 +922,6 @@ msgstr "Heli- ja videofailid"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr "Kõik failid"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Delete File Permanently?"
-msgstr "Kas kustutada fail jäädavalt?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"'{name}' will be deleted without going to the Trash and cannot be recovered. "
-"All of its tracks will be removed from the queue."
-msgstr ""
-"„{name}“ kustutatakse prügikasti kasutamata ja seda ei saa taastada. Kõik "
-"selle rajad eemaldatakse järjekorrast."
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Move File to Trash?"
-msgstr "Kas teisaldada fail prügikasti?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"Move '{name}' to Trash? All of its tracks will be removed from the queue."
-msgstr ""
-"Kas teisaldada „{name}“ prügikasti? Kõik selle rajad eemaldatakse "
-"järjekorrast."
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Converting audio"
@@ -2575,6 +2547,10 @@ msgid "Remove Duplicates"
 msgstr "Eemalda duplikaadid"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Tühjenda järjekord"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Manage Playlists"
 msgstr "Halda esitusloendeid"
@@ -3116,11 +3092,6 @@ msgstr "Esitusjärjekorras"
 #: crates/big-video-converter/src/layout.rs
 msgid "Add Videos"
 msgstr "Lisa videoid"
-
-#: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/layout.rs
-msgid "Remove All from the List"
-msgstr "Eemalda kõik loendist"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
@@ -4692,13 +4663,13 @@ msgid "Copy the new file"
 msgstr "Kopeeri uus fail"
 
 #: crates/big-video-converter/src/queue_view.rs
-msgid "Cancel This Video"
-msgstr "Tühista selle video teisendamine"
-
-#: crates/big-video-converter/src/queue_view.rs
 #, rust-format
 msgid "Watch {name}"
 msgstr "Vaata: {name}"
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Cancel This Video"
+msgstr "Tühista selle video teisendamine"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Play Video"
@@ -5148,17 +5119,6 @@ msgstr "Vali videod"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Videod"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid ""
-"“{name}” will be deleted without going to the Trash and cannot be recovered."
-msgstr "„{name}“ kustutatakse prügikasti kasutamata ja seda ei saa taastada."
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "“{name}” also leaves the list."
-msgstr "„{name}“ eemaldatakse ka loendist."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -10797,6 +10757,33 @@ msgstr "Teisendamine: {current}/{total}"
 msgid "{left}, ends at {time}"
 msgstr "{left}, valmib kell {time}"
 
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Delete File Permanently?"
+msgstr "Kas kustutada fail jäädavalt?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid ""
+"“{name}” will be deleted without going to the Trash and cannot be recovered."
+msgstr "„{name}“ kustutatakse prügikasti kasutamata ja seda ei saa taastada."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Move File to Trash?"
+msgstr "Kas teisaldada fail prügikasti?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid "“{name}” also leaves the list."
+msgstr "„{name}“ eemaldatakse ka loendist."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "The file could not be deleted."
+msgstr "Faili ei saanud kustutada."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Could not move the file to Trash"
+msgstr "Faili ei õnnestunud prügikasti teisaldada"
+
 #: crates/ui/media/big-converter-ui/src/details.rs
 #, rust-format
 msgid "Details of {name}"
@@ -10911,14 +10898,6 @@ msgid "One File Could Not Be Added"
 msgid_plural "Some Files Could Not Be Added"
 msgstr[0] "Üht faili ei saanud lisada"
 msgstr[1] "Mõnda faili ei saanud lisada"
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "The file could not be deleted."
-msgstr "Faili ei saanud kustutada."
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Could not move the file to Trash"
-msgstr "Faili ei õnnestunud prügikasti teisaldada"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -12065,6 +12044,21 @@ msgid ""
 msgstr ""
 "Esimene Rusti väljalase libadwaita liidese, mpv taustaprogrammi, "
 "riistvaralise dekodeerimise ja BigLinuxi töölauaga integreerimisega."
+
+#, rust-format
+#~ msgid ""
+#~ "'{name}' will be deleted without going to the Trash and cannot be "
+#~ "recovered. All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "„{name}“ kustutatakse prügikasti kasutamata ja seda ei saa taastada. Kõik "
+#~ "selle rajad eemaldatakse järjekorrast."
+
+#, rust-format
+#~ msgid ""
+#~ "Move '{name}' to Trash? All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "Kas teisaldada „{name}“ prügikasti? Kõik selle rajad eemaldatakse "
+#~ "järjekorrast."
 
 #~ msgid ""
 #~ "Remove pauses from speech, keep segments per file across the queue, and "

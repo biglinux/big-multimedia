@@ -12,7 +12,8 @@ use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_converter_ui::settings_file::text;
 use big_converter_ui::{
     Batch, Details, Inspection, KeepAwake, Log, MOST_FILES, Ordering, Refusals, SettingsFile,
-    enable_action, least_window, not_deleted, notify_when_away, show_file_information, tell,
+    ask_to_delete, choose_output_folder, enable_action, least_window, not_deleted,
+    notify_when_away, show_file_information, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_gtk_kit::notice::{Kind, build as build_notice};
@@ -923,7 +924,14 @@ impl Window {
                 show_file_information(&self.root, state.path.clone(), seconds.unwrap_or(0.0));
             }
             EntryAct::ShowSource => reveal_in_file_manager(&entry.state().path),
-            EntryAct::Delete => self.ask_to_delete(&entry),
+            EntryAct::Delete => {
+                let path = entry.state().path.clone();
+                let input = self.input.clone();
+                let (name, permanently) = (title(&path, 0), self.choices.skips_trash);
+                ask_to_delete(&self.front(), &name, permanently, move || {
+                    let _ = input.send(Input::DeleteFile(path));
+                });
+            }
         }
     }
 
@@ -1175,27 +1183,6 @@ impl Window {
         sender.spawn_oneshot_command(move || Heard::Lacking(lacking(needed)));
     }
 
-    fn ask_to_delete(&self, entry: &QueueEntry) {
-        let path = entry.state().path.clone();
-        let (heading, body, verb) = if self.choices.skips_trash {
-            (
-                i18n("Delete File Permanently?"),
-                i18n(
-                    "“{name}” will be deleted without going to the Trash and cannot be recovered.",
-                ),
-                i18n("Delete Permanently"),
-            )
-        } else {
-            (
-                i18n("Move File to Trash?"),
-                i18n("“{name}” also leaves the list."),
-                i18n("Move to Trash"),
-            )
-        };
-        let body = body.replace("{name}", &title(&path, 0));
-        self.ask(&heading, &body, &verb, Input::DeleteFile(path));
-    }
-
     /// Take the originals of `entries` out. Unless that `is_confirmed`, one stays
     /// where its new video lacks something.
     fn remove_originals(
@@ -1322,17 +1309,17 @@ impl Window {
 
     /// Ask for a folder to save in, and act on it as `input` says.
     fn choose_folder(&self, act: impl FnOnce(PathBuf) -> Input + 'static) {
-        let mut request = FileRequest::select_folder().titled(i18n("Choose Output Folder"));
-        if let Some(folder) = &self.choices.folder {
-            request = request.starting_in(folder);
-        }
         let input = self.input.clone();
-        present(Some(&self.front()), request, move |answer| {
-            // Without an answer the files go where they went.
-            if let Some(folder) = local_path(answer) {
-                let _ = input.send(act(folder));
-            }
-        });
+        choose_output_folder(
+            &self.front(),
+            self.choices.folder.as_deref(),
+            move |chosen| {
+                // Without an answer the files go where they went.
+                if let Some(folder) = chosen {
+                    let _ = input.send(act(folder));
+                }
+            },
+        );
     }
 
     fn show_choices(&mut self) {
@@ -1496,15 +1483,13 @@ impl Window {
 
     fn cancel(&mut self) {
         if let Some(batch) = &mut self.batch {
-            batch.cancel();
             let Parts {
                 band,
                 convert,
                 pages,
                 ..
             } = &self.parts;
-            band.show(Some(batch.work()));
-            band.hand_focus(false, convert, pages);
+            band.cancel(batch, convert, pages);
             enable_action(&self.root, "cancel-conversion", false);
         }
     }
@@ -1807,12 +1792,8 @@ impl Window {
 
     /// Bring open details up to date.
     fn show_details(&mut self) {
-        let is_open = self.details.as_ref().is_some_and(|(entry, details)| {
-            details.tell(&conversion_details::text(&entry.state()))
-        });
-        if !is_open {
-            self.details = None;
-        }
+        self.details
+            .take_if(|(entry, details)| !details.tell(&conversion_details::text(&entry.state())));
     }
 
     fn show_queue(&self) {

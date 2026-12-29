@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:18-0300\n"
+"POT-Creation-Date: 2026-12-29 11:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -136,9 +136,10 @@ msgstr "Ayarları göster"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Kuyruğu temizle"
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr "Tümünü listeden kaldır"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
@@ -196,8 +197,7 @@ msgid "Save to"
 msgstr "Kayıt konumu"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/output_folder.rs
 msgid "Choose Output Folder"
 msgstr "Çıktı klasörünü seç"
 
@@ -429,11 +429,10 @@ msgid "More Information..."
 msgstr "Daha Fazla Bilgi…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Move to Trash"
 msgstr "Çöp kutusuna taşı"
 
@@ -447,9 +446,8 @@ msgid "Details: {status}"
 msgstr "Ayrıntılar: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Kalıcı olarak sil"
 
@@ -866,6 +864,7 @@ msgstr "Dönüştürmeye devam et"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -919,33 +918,6 @@ msgstr "Ses ve video dosyaları"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr "Tüm dosyalar"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Delete File Permanently?"
-msgstr "Dosya Kalıcı Olarak Silinsin mi?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"'{name}' will be deleted without going to the Trash and cannot be recovered. "
-"All of its tracks will be removed from the queue."
-msgstr ""
-"'{name}' çöp kutusuna taşınmadan silinecek ve kurtarılamayacak. Dosyanın tüm "
-"ses izleri kuyruktan kaldırılacak."
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Move File to Trash?"
-msgstr "Dosya Çöp Kutusuna Taşınsın mı?"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"Move '{name}' to Trash? All of its tracks will be removed from the queue."
-msgstr ""
-"'{name}' çöp kutusuna taşınsın mı? Dosyanın tüm ses izleri kuyruktan "
-"kaldırılacak."
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Converting audio"
@@ -2544,6 +2516,10 @@ msgid "Remove Duplicates"
 msgstr "Yinelenenleri kaldır"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Kuyruğu temizle"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Manage Playlists"
 msgstr "Çalma listelerini yönet"
@@ -3078,11 +3054,6 @@ msgstr "Oynatma kuyruğunda"
 #: crates/big-video-converter/src/layout.rs
 msgid "Add Videos"
 msgstr "Video ekle"
-
-#: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/layout.rs
-msgid "Remove All from the List"
-msgstr "Tümünü listeden kaldır"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
@@ -4638,13 +4609,13 @@ msgid "Copy the new file"
 msgstr "Yeni dosyayı kopyala"
 
 #: crates/big-video-converter/src/queue_view.rs
-msgid "Cancel This Video"
-msgstr "Bu videoyu iptal et"
-
-#: crates/big-video-converter/src/queue_view.rs
 #, rust-format
 msgid "Watch {name}"
 msgstr "İzle: {name}"
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Cancel This Video"
+msgstr "Bu videoyu iptal et"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Play Video"
@@ -5085,17 +5056,6 @@ msgstr "Videoları seç"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Videolar"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid ""
-"“{name}” will be deleted without going to the Trash and cannot be recovered."
-msgstr "“{name}” Çöp Kutusuna taşınmadan silinecek ve kurtarılamayacak."
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "“{name}” also leaves the list."
-msgstr "“{name}” listeden de çıkar."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -10720,6 +10680,33 @@ msgstr "Dönüştürülüyor: {current} / {total}"
 msgid "{left}, ends at {time}"
 msgstr "{left}, {time} saatinde biter"
 
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Delete File Permanently?"
+msgstr "Dosya Kalıcı Olarak Silinsin mi?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid ""
+"“{name}” will be deleted without going to the Trash and cannot be recovered."
+msgstr "“{name}” Çöp Kutusuna taşınmadan silinecek ve kurtarılamayacak."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Move File to Trash?"
+msgstr "Dosya Çöp Kutusuna Taşınsın mı?"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid "“{name}” also leaves the list."
+msgstr "“{name}” listeden de çıkar."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "The file could not be deleted."
+msgstr "Dosya silinemedi."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Could not move the file to Trash"
+msgstr "Dosya Çöp Kutusuna taşınamadı"
+
 #: crates/ui/media/big-converter-ui/src/details.rs
 #, rust-format
 msgid "Details of {name}"
@@ -10832,14 +10819,6 @@ msgstr[0] "{count} duraklama · {duration} daha kısa"
 msgid "One File Could Not Be Added"
 msgid_plural "Some Files Could Not Be Added"
 msgstr[0] "Eklenemeyen dosya var"
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "The file could not be deleted."
-msgstr "Dosya silinemedi."
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Could not move the file to Trash"
-msgstr "Dosya Çöp Kutusuna taşınamadı"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -11991,6 +11970,21 @@ msgid ""
 msgstr ""
 "libadwaita arayüzü, mpv arka ucu, donanımsal kod çözme ve BigLinux masaüstü "
 "bütünleşmesiyle ilk Rust sürümü."
+
+#, rust-format
+#~ msgid ""
+#~ "'{name}' will be deleted without going to the Trash and cannot be "
+#~ "recovered. All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "'{name}' çöp kutusuna taşınmadan silinecek ve kurtarılamayacak. Dosyanın "
+#~ "tüm ses izleri kuyruktan kaldırılacak."
+
+#, rust-format
+#~ msgid ""
+#~ "Move '{name}' to Trash? All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "'{name}' çöp kutusuna taşınsın mı? Dosyanın tüm ses izleri kuyruktan "
+#~ "kaldırılacak."
 
 #~ msgid ""
 #~ "Remove pauses from speech, keep segments per file across the queue, and "

@@ -59,36 +59,9 @@ pub fn not_added(count: usize) -> String {
     )
 }
 
-/// The heading and the text about a file that could not be deleted, for which
-/// `problem` is the reason; `permanently` is without the trash.
-#[must_use]
-pub fn not_deleted(permanently: bool, problem: &str) -> (String, String) {
-    let not_deleted = i18n("The file could not be deleted.");
-    if permanently {
-        (not_deleted, problem.to_owned())
-    } else {
-        let body = format!("{not_deleted}\n\n{problem}");
-        (i18n("Could not move the file to Trash"), body)
-    }
-}
-
 /// Say something over `parent` that only has to be read.
 pub fn tell(parent: &impl IsA<gtk::Widget>, heading: &str, body: &str) -> Alert {
     let alert = statement::tell(Some(parent), heading, body, &i18n("OK"));
     alert.present();
     alert
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn trash_is_named_only_when_used() {
-        let (heading, body) = not_deleted(false, "No space");
-        assert!(heading.contains("Trash") && body.ends_with("No space"));
-        let (heading, body) = not_deleted(true, "Read-only file system");
-        assert!(!heading.contains("Trash") && !body.contains("Trash"));
-        assert_eq!(body, "Read-only file system");
-    }
 }

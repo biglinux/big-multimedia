@@ -310,13 +310,15 @@ fn queue_header(
         .child(
             &adw::ButtonContent::builder()
                 .icon_name("edit-clear-all-symbolic")
-                .label(i18n("Clear Queue"))
+                .label(i18n("Remove All from the List"))
                 .build(),
         )
         .action_name("win.clear-queue")
         .css_classes(["flat"])
         .build();
-    clear.update_property(&[gtk::accessible::Property::Label(&i18n("Clear Queue"))]);
+    clear.update_property(&[gtk::accessible::Property::Label(&i18n(
+        "Remove All from the List",
+    ))]);
     let summary = gtk::Label::builder()
         .margin_start(4)
         .margin_end(8)
@@ -390,7 +392,7 @@ fn main_menu(outputs: &gio::Menu) -> gio::Menu {
             "converter-queue",
             vec![
                 (i18n("Add a Folder…"), "win.add-source-folder"),
-                (i18n("Clear Queue"), "win.clear-queue"),
+                (i18n("Remove All from the List"), "win.clear-queue"),
                 (i18n("Reset All Settings…"), "win.reset-settings"),
             ],
         ),

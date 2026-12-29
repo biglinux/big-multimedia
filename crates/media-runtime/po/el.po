@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:18-0300\n"
+"POT-Creation-Date: 2026-12-29 11:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -136,9 +136,10 @@ msgstr "Εμφάνιση ρυθμίσεων"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Εκκαθάριση ουράς"
+#: crates/big-video-converter/src/app.rs
+#: crates/big-video-converter/src/layout.rs
+msgid "Remove All from the List"
+msgstr "Αφαίρεση όλων από τη λίστα"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
@@ -196,8 +197,7 @@ msgid "Save to"
 msgstr "Αποθήκευση σε"
 
 #: crates/big-audio-converter/src/layout.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/output_folder.rs
 msgid "Choose Output Folder"
 msgstr "Επιλογή φακέλου εξόδου"
 
@@ -436,11 +436,10 @@ msgid "More Information..."
 msgstr "Περισσότερες πληροφορίες…"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Move to Trash"
 msgstr "Μετακίνηση στον κάδο απορριμμάτων"
 
@@ -454,9 +453,8 @@ msgid "Details: {status}"
 msgstr "Λεπτομέρειες: {status}"
 
 #: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-converter/src/window.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 msgid "Delete Permanently"
 msgstr "Οριστική διαγραφή"
 
@@ -883,6 +881,7 @@ msgstr "Συνέχεια μετατροπής"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-converter-ui/src/deleting.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -937,33 +936,6 @@ msgstr "Αρχεία ήχου και βίντεο"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
 msgstr "Όλα τα αρχεία"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Delete File Permanently?"
-msgstr "Οριστική διαγραφή αρχείου;"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"'{name}' will be deleted without going to the Trash and cannot be recovered. "
-"All of its tracks will be removed from the queue."
-msgstr ""
-"Το «{name}» θα διαγραφεί χωρίς να μετακινηθεί στα απορρίμματα και δεν θα "
-"μπορεί να ανακτηθεί. Όλα τα κομμάτια του θα αφαιρεθούν από την ουρά."
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-video-converter/src/window.rs
-msgid "Move File to Trash?"
-msgstr "Μετακίνηση αρχείου στα απορρίμματα;"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid ""
-"Move '{name}' to Trash? All of its tracks will be removed from the queue."
-msgstr ""
-"Να μετακινηθεί το «{name}» στα απορρίμματα; Όλα τα κομμάτια του θα "
-"αφαιρεθούν από την ουρά."
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Converting audio"
@@ -2612,6 +2584,10 @@ msgid "Remove Duplicates"
 msgstr "Αφαίρεση διπλοτύπων"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Εκκαθάριση ουράς"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Manage Playlists"
 msgstr "Διαχείριση λιστών αναπαραγωγής"
@@ -3165,11 +3141,6 @@ msgstr "Στην ουρά αναπαραγωγής"
 #: crates/big-video-converter/src/layout.rs
 msgid "Add Videos"
 msgstr "Προσθήκη βίντεο"
-
-#: crates/big-video-converter/src/app.rs
-#: crates/big-video-converter/src/layout.rs
-msgid "Remove All from the List"
-msgstr "Αφαίρεση όλων από τη λίστα"
 
 #: crates/big-video-converter/src/controls.rs
 #: crates/big-video-converter/src/sidebar.rs
@@ -4758,13 +4729,13 @@ msgid "Copy the new file"
 msgstr "Αντιγραφή του νέου αρχείου"
 
 #: crates/big-video-converter/src/queue_view.rs
-msgid "Cancel This Video"
-msgstr "Ακύρωση αυτού του βίντεο"
-
-#: crates/big-video-converter/src/queue_view.rs
 #, rust-format
 msgid "Watch {name}"
 msgstr "Προβολή: {name}"
+
+#: crates/big-video-converter/src/queue_view.rs
+msgid "Cancel This Video"
+msgstr "Ακύρωση αυτού του βίντεο"
 
 #: crates/big-video-converter/src/queue_view.rs
 msgid "Play Video"
@@ -5216,19 +5187,6 @@ msgstr "Επιλογή βίντεο"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
 msgstr "Βίντεο"
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid ""
-"“{name}” will be deleted without going to the Trash and cannot be recovered."
-msgstr ""
-"Το «{name}» θα διαγραφεί χωρίς να μετακινηθεί στα απορρίμματα και δεν θα "
-"μπορεί να ανακτηθεί."
-
-#: crates/big-video-converter/src/window.rs
-#, rust-format
-msgid "“{name}” also leaves the list."
-msgstr "Το «{name}» αφαιρείται και από τη λίστα."
 
 #: crates/big-video-converter/src/window.rs
 #, rust-format
@@ -11021,6 +10979,35 @@ msgstr "Μετατροπή {current} από {total}"
 msgid "{left}, ends at {time}"
 msgstr "{left}, τελειώνει στις {time}"
 
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Delete File Permanently?"
+msgstr "Οριστική διαγραφή αρχείου;"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid ""
+"“{name}” will be deleted without going to the Trash and cannot be recovered."
+msgstr ""
+"Το «{name}» θα διαγραφεί χωρίς να μετακινηθεί στα απορρίμματα και δεν θα "
+"μπορεί να ανακτηθεί."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Move File to Trash?"
+msgstr "Μετακίνηση αρχείου στα απορρίμματα;"
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+#, rust-format
+msgid "“{name}” also leaves the list."
+msgstr "Το «{name}» αφαιρείται και από τη λίστα."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "The file could not be deleted."
+msgstr "Δεν ήταν δυνατή η διαγραφή του αρχείου."
+
+#: crates/ui/media/big-converter-ui/src/deleting.rs
+msgid "Could not move the file to Trash"
+msgstr "Δεν ήταν δυνατή η μετακίνηση του αρχείου στα απορρίμματα"
+
 #: crates/ui/media/big-converter-ui/src/details.rs
 #, rust-format
 msgid "Details of {name}"
@@ -11135,14 +11122,6 @@ msgid "One File Could Not Be Added"
 msgid_plural "Some Files Could Not Be Added"
 msgstr[0] "Δεν ήταν δυνατή η προσθήκη ενός αρχείου"
 msgstr[1] "Δεν ήταν δυνατή η προσθήκη ορισμένων αρχείων"
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "The file could not be deleted."
-msgstr "Δεν ήταν δυνατή η διαγραφή του αρχείου."
-
-#: crates/ui/media/big-converter-ui/src/refusals.rs
-msgid "Could not move the file to Trash"
-msgstr "Δεν ήταν δυνατή η μετακίνηση του αρχείου στα απορρίμματα"
 
 #: crates/ui/media/big-converter-ui/src/refusals.rs
 msgid "OK"
@@ -12312,6 +12291,21 @@ msgid ""
 msgstr ""
 "Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποσύστημα mpv, "
 "αποκωδικοποίηση υλικού και ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
+
+#, rust-format
+#~ msgid ""
+#~ "'{name}' will be deleted without going to the Trash and cannot be "
+#~ "recovered. All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "Το «{name}» θα διαγραφεί χωρίς να μετακινηθεί στα απορρίμματα και δεν θα "
+#~ "μπορεί να ανακτηθεί. Όλα τα κομμάτια του θα αφαιρεθούν από την ουρά."
+
+#, rust-format
+#~ msgid ""
+#~ "Move '{name}' to Trash? All of its tracks will be removed from the queue."
+#~ msgstr ""
+#~ "Να μετακινηθεί το «{name}» στα απορρίμματα; Όλα τα κομμάτια του θα "
+#~ "αφαιρεθούν από την ουρά."
 
 #~ msgid ""
 #~ "Remove pauses from speech, keep segments per file across the queue, and "

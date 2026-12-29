@@ -234,10 +234,12 @@ crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
 crates/ui/generic/big-media-widgets/src/time.rs
 crates/ui/media/big-converter-ui/src/band.rs
+crates/ui/media/big-converter-ui/src/deleting.rs
 crates/ui/media/big-converter-ui/src/details.rs
 crates/ui/media/big-converter-ui/src/drops.rs
 crates/ui/media/big-converter-ui/src/levels.rs
 crates/ui/media/big-converter-ui/src/originals.rs
+crates/ui/media/big-converter-ui/src/output_folder.rs
 crates/ui/media/big-converter-ui/src/pause_card.rs
 crates/ui/media/big-converter-ui/src/pauses.rs
 crates/ui/media/big-converter-ui/src/refusals.rs

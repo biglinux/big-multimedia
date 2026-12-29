@@ -12,8 +12,8 @@ use big_converter_ui::segment_editor::{self, Edited};
 use big_converter_ui::waveform::{self, Asked};
 use big_converter_ui::{
     Batch, Details, Inspection, KeepAwake, LevelReader, Log, Ordering, PauseAct, Refusals, Search,
-    SearchNews, SettingsFile, enable_action, least_window, not_deleted, notify_when_away,
-    originals_told, show_file_information, tell,
+    SearchNews, SettingsFile, ask_to_delete, choose_output_folder, enable_action, least_window,
+    not_deleted, notify_when_away, originals_told, show_file_information, tell,
 };
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
@@ -327,9 +327,9 @@ impl Component for Window {
             }
             Input::Move(..) | Input::Equalizer(_) => {}
             Input::AskToClear if self.queue.has_cuts() => self.ask(
-                &i18n("Clear Queue"),
+                &i18n("Remove All from the List"),
                 &i18n("Remove the queue entries and their edits? Source files will not be deleted."),
-                &i18n("Clear Queue"),
+                &i18n("Remove All from the List"),
                 Input::Clear,
                 &sender,
             ),
@@ -609,15 +609,11 @@ impl Window {
     }
 
     fn choose_folder(&self, sender: &ComponentSender<Self>) {
-        let mut request = FileRequest::select_folder().titled(i18n("Choose Output Folder"));
-        if let Some(folder) = &self.choices.folder {
-            request = request.starting_in(folder);
-        }
         let input = sender.input_sender().clone();
         // Without an answer the files go where they went.
         let folder = self.choices.folder.clone();
-        present(Some(self.root.upcast_ref()), request, move |answer| {
-            let _ = input.send(Input::Folder(local_path(answer).or(folder)));
+        choose_output_folder(&self.root, self.choices.folder.as_deref(), move |chosen| {
+            let _ = input.send(Input::Folder(chosen.or(folder)));
         });
     }
 
@@ -652,29 +648,15 @@ impl Window {
                 let state = entry.state();
                 show_file_information(&self.root, state.path.clone(), state.seconds);
             }
-            EntryAct::Delete => self.ask_to_delete(&entry, sender),
+            EntryAct::Delete => {
+                let path = entry.state().path.clone();
+                let input = sender.input_sender().clone();
+                let (name, permanently) = (file_name(&path), self.choices.skips_trash);
+                ask_to_delete(&self.root, &name, permanently, move || {
+                    let _ = input.send(Input::DeleteFile(path));
+                });
+            }
         }
-    }
-
-    fn ask_to_delete(&self, entry: &QueueEntry, sender: &ComponentSender<Self>) {
-        let path = entry.state().path.clone();
-        let (heading, body, verb) = if self.choices.skips_trash {
-            (
-                i18n("Delete File Permanently?"),
-                i18n(
-                    "'{name}' will be deleted without going to the Trash and cannot be recovered. All of its tracks will be removed from the queue.",
-                ),
-                i18n("Delete Permanently"),
-            )
-        } else {
-            (
-                i18n("Move File to Trash?"),
-                i18n("Move '{name}' to Trash? All of its tracks will be removed from the queue."),
-                i18n("Move to Trash"),
-            )
-        };
-        let body = body.replace("{name}", &file_name(&path));
-        self.ask(&heading, &body, &verb, Input::DeleteFile(path), sender);
     }
 
     fn delete(&self, path: PathBuf, sender: &ComponentSender<Self>) {
@@ -682,11 +664,10 @@ impl Window {
             return;
         }
         let permanently = self.choices.skips_trash;
-        let heard = sender.command_sender().clone();
         // A drive may take long to answer.
-        std::thread::spawn(move || {
+        sender.spawn_oneshot_command(move || {
             let deleted = take_away(&path, permanently).map_err(|error| error.to_string());
-            let _ = heard.send(Heard::Deleted(path, deleted));
+            Heard::Deleted(path, deleted)
         });
     }
 
@@ -796,15 +777,13 @@ impl Window {
 
     fn cancel(&mut self) {
         if let Some(batch) = &mut self.batch {
-            batch.cancel();
             let Parts {
                 band,
                 convert,
                 pages,
                 ..
             } = &self.parts;
-            band.show(Some(batch.work()));
-            band.hand_focus(false, convert, pages);
+            band.cancel(batch, convert, pages);
             enable_action(&self.root, "cancel-conversion", false);
         }
     }
@@ -1094,12 +1073,8 @@ impl Window {
 
     /// Bring open details up to date.
     fn show_details(&mut self) {
-        let is_open = self.details.as_ref().is_some_and(|(entry, details)| {
-            details.tell(&conversion_details::text(&entry.state()))
-        });
-        if !is_open {
-            self.details = None;
-        }
+        self.details
+            .take_if(|(entry, details)| !details.tell(&conversion_details::text(&entry.state())));
     }
 
     fn show_queue(&self) {

@@ -18,6 +18,9 @@ use crate::log::Log;
 /// Room for the unfolded log and what is around it.
 const HEIGHT_WITH_LOG: i32 = 560;
 
+/// Bytes of the technical words shown apart from the log, which has them all.
+const MOST_TECHNICAL: usize = 1024;
+
 /// A line of the details: "Converting with", "Radeon RX 6600".
 #[derive(Debug, Clone)]
 pub struct Told {
@@ -89,6 +92,13 @@ impl Details {
         }
         row.is_some()
     }
+}
+
+/// The last of the technical words of a failure, which say what ended it.
+#[must_use]
+pub fn end_of(words: &str) -> &str {
+    let from = words.len().saturating_sub(MOST_TECHNICAL);
+    &words[words.ceil_char_boundary(from)..]
 }
 
 fn boxed_list() -> gtk::ListBox {

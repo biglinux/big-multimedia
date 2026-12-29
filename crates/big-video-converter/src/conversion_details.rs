@@ -3,16 +3,13 @@
 use std::iter::once;
 
 use adw::prelude::*;
-use big_converter_ui::{Details, Told};
+use big_converter_ui::{Details, Told, end_of};
 use big_media_components::player_chrome::percent_text;
 use big_media_convert::{EncodedBy, Error, Loss};
 use big_media_data::i18n::i18n;
 use big_media_widgets::time::{duration_hm, time_left};
 
 use crate::queue::{EntryState, QueueEntry, Work};
-
-/// Bytes of the technical words shown apart from the log, which has them all.
-const MOST_TECHNICAL: usize = 1024;
 
 /// Show over `parent` how the conversion of `entry` goes.
 pub fn show(parent: &impl IsA<gtk::Widget>, entry: &QueueEntry) -> Details {
@@ -46,7 +43,6 @@ pub fn show(parent: &impl IsA<gtk::Widget>, entry: &QueueEntry) -> Details {
             }
         }
         Some(Err(Error::Failed { details, .. })) => {
-            // Its last lines say what ended it.
             tell(i18n("Technical Details"), end_of(details).to_owned());
         }
         // Nobody is told of a conversion they cancelled.
@@ -97,9 +93,4 @@ fn encoder(by: &EncodedBy) -> String {
         EncodedBy::Processor => i18n("The processor"),
         EncodedBy::ProcessorInstead(_) => i18n("The processor, because the video card failed"),
     }
-}
-
-fn end_of(details: &str) -> &str {
-    let from = details.len().saturating_sub(MOST_TECHNICAL);
-    &details[details.ceil_char_boundary(from)..]
 }
