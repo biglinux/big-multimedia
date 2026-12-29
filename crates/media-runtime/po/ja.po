@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 07:07-0300\n"
+"POT-Creation-Date: 2026-12-29 09:41-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -35,7 +35,7 @@ msgid "Convert"
 msgstr "変換"
 
 #: crates/big-audio-converter/src/app.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
@@ -245,7 +245,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -256,7 +256,7 @@ msgstr "音量"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Speed"
@@ -1793,14 +1793,14 @@ msgid "Segment timeline"
 msgstr "区間のタイムライン"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Previous"
 msgstr "前へ"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Next"
@@ -1834,7 +1834,7 @@ msgid "PC"
 msgstr "PC"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Voice"
 msgstr "声"
@@ -2536,7 +2536,7 @@ msgid_plural "{count} tracks · {duration}"
 msgstr[0] "{count} トラック · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
@@ -3455,7 +3455,7 @@ msgstr "別の言語のセリフのみ"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Subtitles"
@@ -5069,7 +5069,7 @@ msgid "Select Videos"
 msgstr "ビデオを選択"
 
 #: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
@@ -5415,87 +5415,136 @@ msgstr "静止画のキャプチャ"
 msgid "Shuffle and repeat"
 msgstr "シャッフルとリピート"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Keep Above"
 msgstr "常に手前に表示"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open"
 msgstr "開く"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "オーディオトラック"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
 msgstr "テレビで見る"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Fullscreen"
 msgstr "全画面表示"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Top Bar"
 msgstr "上部バー"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Video Title"
 msgstr "ビデオのタイトル"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Bottom Bar"
 msgstr "下部バー"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Cut Video"
 msgstr "ビデオをカット"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Button Names"
-msgstr "ボタンの名前"
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Buttons"
+msgstr "ボタン"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Where the window is too narrow for every name, only the icons show"
-msgstr "ウィンドウが狭くて名前がすべて入らないときは、アイコンだけを表示します"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Under the Icon"
-msgstr "アイコンの下"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Beside the Icon"
-msgstr "アイコンの横"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Icons Only"
-msgstr "アイコンのみ"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Button Layout"
 msgstr "ボタンのレイアウト"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Classic puts the buttons at the ends of the bar, as in earlier versions"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Modern"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Classic"
+msgstr "クラシック"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Names"
+msgstr "ボタンの名前"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Where the window is too narrow for every name, only the icons show"
+msgstr "ウィンドウが狭くて名前がすべて入らないときは、アイコンだけを表示します"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Under the Icon"
+msgstr "アイコンの下"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Beside the Icon"
+msgstr "アイコンの横"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Only Volume, Speed and Voice"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Icons Only"
+msgstr "アイコンのみ"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#, fuzzy
+#| msgid "Bar Buttons"
+msgid "Arrange Buttons"
+msgstr "バーのボタン"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Move, hide or show each button"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid ""
 "Drag buttons between zones, or move the focused one with Alt+Left and "
 "Alt+Right. Click a button to show or hide it."
 msgstr ""
 "ボタンをゾーン間でドラッグするか、フォーカスのあるボタンを Alt+← と Alt+→ で"
 "移動します。ボタンをクリックすると表示/非表示を切り替えます。"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#, fuzzy
+#| msgid "Restore"
+msgid "Restore Places"
+msgstr "元に戻す"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Custom Button Size"
+msgstr "ボタンサイズをカスタマイズ"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Size"
+msgstr "ボタンサイズ"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Border Radius"
+msgstr "ボタンの角の丸み"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
@@ -5552,22 +5601,6 @@ msgstr "バーの形状をカスタマイズ"
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Corner radius, margins and padding"
 msgstr "角の丸み、マージン、パディング"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Buttons"
-msgstr "ボタン"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Custom Button Size"
-msgstr "ボタンサイズをカスタマイズ"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Button Size"
-msgstr "ボタンサイズ"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Button Border Radius"
-msgstr "ボタンの角の丸み"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Window"
@@ -7763,10 +7796,6 @@ msgid "Screenshot Folder"
 msgstr "スクリーンショットのフォルダー"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-msgid "Bar Buttons"
-msgstr "バーのボタン"
-
-#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Advanced"
 msgstr "詳細設定"
@@ -8167,10 +8196,6 @@ msgstr "輪郭線"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Background"
 msgstr "背景"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-msgid "Classic"
-msgstr "クラシック"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Dark Background"

@@ -94,7 +94,7 @@ pub struct VideoShell {
     /// Guard shared with the header toggle and the panel's tabs to avoid
     /// re-entrant state changes.
     sidebar_toggle_updating: Rc<Cell<bool>>,
-    /// The header buttons the Buttons page places, re-placed when it changes.
+    /// The buttons the Buttons preferences place, re-placed when it changes.
     osd_buttons: OsdButtons,
     /// IPTV browser (providers / channels / favorites). Presented in a dialog
     /// from the header button; emits play intents routed to mpv.

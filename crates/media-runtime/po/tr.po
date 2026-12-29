@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 07:07-0300\n"
+"POT-Creation-Date: 2026-12-29 09:41-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -35,7 +35,7 @@ msgid "Convert"
 msgstr "Dönüştür"
 
 #: crates/big-audio-converter/src/app.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
@@ -244,7 +244,7 @@ msgstr "%100'ün üzerinde ses bozulabilir. “Standart ses düzeyi” bunu önl
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -255,7 +255,7 @@ msgstr "Ses"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Speed"
@@ -1789,14 +1789,14 @@ msgid "Segment timeline"
 msgstr "Bölüm zaman çizelgesi"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Previous"
 msgstr "Önceki"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Next"
@@ -1830,7 +1830,7 @@ msgid "PC"
 msgstr "PC"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Voice"
 msgstr "Konuşma"
@@ -2524,7 +2524,7 @@ msgid_plural "{count} tracks · {duration}"
 msgstr[0] "{count} parça · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
@@ -3441,7 +3441,7 @@ msgstr "Yalnızca başka bir dilde söylenenler için"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Subtitles"
@@ -5051,7 +5051,7 @@ msgid "Select Videos"
 msgstr "Videoları seç"
 
 #: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
@@ -5395,81 +5395,112 @@ msgstr "Sabit kareleri yakala"
 msgid "Shuffle and repeat"
 msgstr "Karıştırma ve tekrarlama"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Keep Above"
 msgstr "Üstte tut"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open"
 msgstr "Aç"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Ses izi"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
 msgstr "TV'de izle"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Fullscreen"
 msgstr "Tam ekran"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Top Bar"
 msgstr "Üst çubuk"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Video Title"
 msgstr "Video başlığı"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Bottom Bar"
 msgstr "Alt çubuk"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Cut Video"
 msgstr "Videoyu kes"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Button Names"
-msgstr "Düğme adları"
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Buttons"
+msgstr "Düğmeler"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Where the window is too narrow for every name, only the icons show"
-msgstr "Pencere tüm adlar için fazla darsa yalnızca simgeler görünür"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Under the Icon"
-msgstr "Simgenin altında"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Beside the Icon"
-msgstr "Simgenin yanında"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Icons Only"
-msgstr "Yalnızca simgeler"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Button Layout"
 msgstr "Düğme düzeni"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Classic puts the buttons at the ends of the bar, as in earlier versions"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Modern"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Classic"
+msgstr "Klasik"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Names"
+msgstr "Düğme adları"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Where the window is too narrow for every name, only the icons show"
+msgstr "Pencere tüm adlar için fazla darsa yalnızca simgeler görünür"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Under the Icon"
+msgstr "Simgenin altında"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Beside the Icon"
+msgstr "Simgenin yanında"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Only Volume, Speed and Voice"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Icons Only"
+msgstr "Yalnızca simgeler"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#, fuzzy
+#| msgid "Bar Buttons"
+msgid "Arrange Buttons"
+msgstr "Çubuk düğmeleri"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Move, hide or show each button"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid ""
 "Drag buttons between zones, or move the focused one with Alt+Left and "
 "Alt+Right. Click a button to show or hide it."
@@ -5477,6 +5508,24 @@ msgstr ""
 "Düğmeleri bölgeler arasında sürükleyin veya odaktaki düğmeyi Alt+Sol ve "
 "Alt+Sağ ile taşıyın. Bir düğmeyi göstermek veya gizlemek için üzerine "
 "tıklayın."
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#, fuzzy
+#| msgid "Restore"
+msgid "Restore Places"
+msgstr "Geri yükle"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Custom Button Size"
+msgstr "Özel düğme boyutu"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Size"
+msgstr "Düğme boyutu"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Border Radius"
+msgstr "Düğme kenarlık yarıçapı"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
@@ -5533,22 +5582,6 @@ msgstr "Çubuk biçimini özelleştir"
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Corner radius, margins and padding"
 msgstr "Köşe yarıçapı, kenar boşlukları ve iç boşluk"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Buttons"
-msgstr "Düğmeler"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Custom Button Size"
-msgstr "Özel düğme boyutu"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Button Size"
-msgstr "Düğme boyutu"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Button Border Radius"
-msgstr "Düğme kenarlık yarıçapı"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Window"
@@ -7733,10 +7766,6 @@ msgid "Screenshot Folder"
 msgstr "Ekran görüntüsü klasörü"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-msgid "Bar Buttons"
-msgstr "Çubuk düğmeleri"
-
-#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Advanced"
 msgstr "Gelişmiş"
@@ -8136,10 +8165,6 @@ msgstr "Dış çizgi"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Background"
 msgstr "Arka plan"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-msgid "Classic"
-msgstr "Klasik"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Dark Background"

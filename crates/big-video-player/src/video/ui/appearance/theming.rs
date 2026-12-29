@@ -178,16 +178,27 @@ button.osd-btn:active, button.osd-btn:checked {{
 .osd-controls .osd-btn:checked image {{
   background-color: alpha(currentColor, 0.34);
 }}
-.osd-controls .osd-btn-play image {{
+.osd-controls:not(.classic-bar) .osd-btn-play image {{
   background-color: @player_icon_color;
   color: @window_bg_color;
   -gtk-icon-shadow: none;
 }}
-.osd-controls .osd-btn-play:hover image {{
+.osd-controls:not(.classic-bar) .osd-btn-play:hover image {{
   background-color: mix(@player_icon_color, @window_bg_color, 0.12);
 }}
-.osd-controls .osd-btn-play:active image {{
+.osd-controls:not(.classic-bar) .osd-btn-play:active image {{
   background-color: mix(@player_icon_color, @window_bg_color, 0.24);
+}}
+/* The classic bar: plain icons of one size, shaded only under the pointer. */
+.classic-bar .osd-btn image {{
+  background-color: transparent;
+}}
+.classic-bar .osd-btn:hover image {{
+  background-color: alpha(currentColor, 0.12);
+}}
+.classic-bar .osd-btn:active image,
+.classic-bar .osd-btn:checked image {{
+  background-color: alpha(currentColor, 0.20);
 }}
 /* A speed or a voice other than the file's own colors the disc alone. */
 .changed > .osd-btn image,
@@ -401,7 +412,13 @@ button.adjustment-reset {{
 
         if !self.btn_custom {
             // Names beside the icons need the width.
-            css += ".osd-controls .names-beside { --disc: 36px; --disc-icon: 18px; }\n";
+            css += ".osd-controls .names-beside { --disc: 36px; --disc-icon: 18px; }\n\
+                 .osd-controls.classic-bar {\n\
+                   --disc: 36px;\n\
+                   --disc-icon: 16px;\n\
+                   --play-disc: 36px;\n\
+                   --play-icon: 20px;\n\
+                 }\n";
         }
 
         if self.win_radius_custom {

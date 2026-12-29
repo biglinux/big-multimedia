@@ -4,7 +4,7 @@
 //! where one would not fit, only the icon's to all of them. The widths come from
 //! GTK's own measuring, so language, font and theme count.
 
-use std::cell::{Cell, OnceCell};
+use std::cell::{Cell, OnceCell, RefCell};
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
@@ -29,7 +29,7 @@ const ZONE_GAP: i32 = 16;
 /// monitor the pointer would travel too far.
 const FULLSCREEN_WIDTH: i32 = 1088;
 
-/// Where the bar writes its buttons' names.
+/// Where a face writes its button's name.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum NamePlace {
     Under,
@@ -38,15 +38,36 @@ pub(crate) enum NamePlace {
     Nowhere,
 }
 
-impl NamePlace {
+/// Which names the bar writes, and where (`ui-bar-names`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum BarNames {
+    Under,
+    Beside,
+    /// Volume and speed as their levels, and Voice, beside their icons.
+    Levels,
+    Nowhere,
+}
+
+impl BarNames {
     /// The values of `ui-bar-names`, in the order Preferences lists them.
-    pub(crate) const VALUES: &[&str] = &["under", "beside", "icons"];
+    pub(crate) const VALUES: &[&str] = &["under", "beside", "levels", "icons"];
 
     pub(crate) fn of(settings: &Settings) -> Self {
         match settings.get_string(keys::UI_BAR_NAMES).as_str() {
             "beside" => Self::Beside,
+            "levels" => Self::Levels,
             "icons" => Self::Nowhere,
             _ => Self::Under,
+        }
+    }
+
+    /// Where the control `id` has its name.
+    pub(crate) fn place_of(self, id: &str) -> NamePlace {
+        match self {
+            Self::Under => NamePlace::Under,
+            Self::Beside => NamePlace::Beside,
+            Self::Levels if matches!(id, "volume" | "speed" | "voice") => NamePlace::Beside,
+            Self::Levels | Self::Nowhere => NamePlace::Nowhere,
         }
     }
 }
@@ -59,6 +80,13 @@ mod imp {
         pub(super) icon: gtk::Image,
         pub(super) name: gtk::Label,
         pub(super) place: Cell<NamePlace>,
+        pub(super) plain_name: RefCell<String>,
+        /// What the control is set to, where it has a level, and whether that
+        /// is the normal one.
+        pub(super) level: RefCell<Option<(String, bool)>>,
+        pub(super) always_level: Cell<bool>,
+        /// The widest levels, which the name keeps room for.
+        pub(super) levels: Cell<Option<fn() -> Vec<String>>>,
     }
 
     #[glib::object_subclass]
@@ -95,13 +123,28 @@ mod imp {
         /// always the wider, so a face knows from its width alone which it got.
         fn widths(&self) -> (i32, i32) {
             let icon = self.icon.measure(Orientation::Horizontal, -1).1;
-            let name = self.name.measure(Orientation::Horizontal, -1).1;
+            let name = self.name_width();
             let named = match self.place() {
                 NamePlace::Under => name.max(icon) + NAME_ROOM,
                 NamePlace::Beside => icon + BESIDE_GAP + name + NAME_ROOM,
                 NamePlace::Nowhere => icon,
             };
             (icon, named)
+        }
+
+        fn name_width(&self) -> i32 {
+            let written = self.name.measure(Orientation::Horizontal, -1).1;
+            let Some(levels) = self.levels.get() else {
+                return written;
+            };
+            let mut texts = levels();
+            if !self.always_level.get() {
+                texts.push(self.plain_name.borrow().clone());
+            }
+            texts
+                .iter()
+                .map(|text| self.name.create_pango_layout(Some(text)).pixel_size().0)
+                .fold(written, i32::max)
         }
 
         /// Where the name goes; nowhere for a face without one.
@@ -317,6 +360,7 @@ mod imp {
     pub struct ButtonRow {
         pub(super) zones: OnceCell<[gtk::Box; 3]>,
         pub(super) is_fullscreen: Cell<bool>,
+        pub(super) is_spread: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -422,12 +466,19 @@ mod imp {
             // The bar may keep the names' height while none shows.
             let row_height = self.height_of(&widths).min(height);
             let y = (height - row_height) / 2;
-            // In the middle, unless a side needs the room; the sides beside it.
+            // In the middle, unless a side needs the room; the sides beside it,
+            // or at the ends of a spread row.
             let center_x = ((width - center_width) / 2)
                 .min(width - end_width - ZONE_GAP - center_width)
                 .max(start_width + ZONE_GAP);
-            let start_x = center_x - ZONE_GAP - start_width;
-            let end_x = center_x + center_width + ZONE_GAP;
+            let (start_x, end_x) = if self.is_spread.get() {
+                (0, width - end_width)
+            } else {
+                (
+                    center_x - ZONE_GAP - start_width,
+                    center_x + center_width + ZONE_GAP,
+                )
+            };
             let mirrored = self.obj().direction() == gtk::TextDirection::Rtl;
             for (zone, x, zone_width) in [
                 (start, start_x, start_width),
@@ -465,7 +516,43 @@ impl ButtonFace {
     }
 
     pub(crate) fn set_name(&self, name: &str) {
-        self.imp().name.set_label(name);
+        self.imp().plain_name.replace(name.to_owned());
+        self.write();
+    }
+
+    /// Write `level` in the name's place, unless `is_normal` and the bar names
+    /// its buttons.
+    pub(crate) fn set_level(&self, level: &str, is_normal: bool) {
+        self.imp()
+            .level
+            .replace(Some((level.to_owned(), is_normal)));
+        self.write();
+    }
+
+    /// Write the normal level too.
+    pub(crate) fn set_always_level(&self, on: bool) {
+        if self.imp().always_level.replace(on) == on {
+            return;
+        }
+        self.write();
+        self.queue_resize();
+    }
+
+    fn write(&self) {
+        let imp = self.imp();
+        match &*imp.level.borrow() {
+            Some((level, is_normal)) if !is_normal || imp.always_level.get() => {
+                imp.name.set_label(level);
+            }
+            _ => imp.name.set_label(&imp.plain_name.borrow()),
+        }
+    }
+
+    /// Hold the name at the width of the widest of `levels`, and of the name
+    /// itself where the bar writes it, so a new level moves no button.
+    pub(crate) fn hold_width(&self, levels: fn() -> Vec<String>) {
+        self.imp().levels.set(Some(levels));
+        self.queue_resize();
     }
 
     /// The label the name is written in.
@@ -512,6 +599,12 @@ impl ButtonRow {
         }
         let _ = row.imp().zones.set(zones);
         row
+    }
+
+    /// Put the side zones at the row's ends instead of beside the center.
+    pub(crate) fn set_spread(&self, on: bool) {
+        self.imp().is_spread.set(on);
+        self.queue_allocate();
     }
 
     pub(crate) fn set_fullscreen(&self, on: bool) {
@@ -606,6 +699,20 @@ mod tests {
             assert!(bounds(start.upcast_ref()).x() > bounds(end.upcast_ref()).x());
             let buttons: Vec<_> = big_gtk_kit::widget_tree::children(&start).collect();
             assert!(bounds(&buttons[0]).x() > bounds(&buttons[1]).x());
+
+            row.set_direction(gtk::TextDirection::Ltr);
+            row.set_spread(true);
+            assert_eq!(shown(natural + 300), 4);
+            assert_eq!(bounds(start.upcast_ref()).x(), 0.0);
+            let last = bounds(end.upcast_ref());
+            assert_eq!(last.x() + last.width(), (natural + 300) as f32);
+
+            all[0].set_level("80%", false);
+            assert_eq!(all[0].name_label().label(), "80%");
+            all[0].set_level("100%", true);
+            assert_eq!(all[0].name_label().label(), "A name that needs more room");
+            all[0].set_always_level(true);
+            assert_eq!(all[0].name_label().label(), "100%");
 
             row.set_fullscreen(true);
             let wide = row.measure(Orientation::Horizontal, -1).1;

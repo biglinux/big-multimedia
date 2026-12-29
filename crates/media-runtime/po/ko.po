@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 07:07-0300\n"
+"POT-Creation-Date: 2026-12-29 09:41-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -35,7 +35,7 @@ msgid "Convert"
 msgstr "변환"
 
 #: crates/big-audio-converter/src/app.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
@@ -246,7 +246,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -257,7 +257,7 @@ msgstr "볼륨"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Speed"
@@ -1779,14 +1779,14 @@ msgid "Segment timeline"
 msgstr "구간 타임라인"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Previous"
 msgstr "이전"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Next"
@@ -1820,7 +1820,7 @@ msgid "PC"
 msgstr "PC"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Voice"
 msgstr "목소리"
@@ -2507,7 +2507,7 @@ msgid_plural "{count} tracks · {duration}"
 msgstr[0] "트랙 {count}개 · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
@@ -3417,7 +3417,7 @@ msgstr "다른 언어로 말하는 부분만"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Subtitles"
@@ -5009,7 +5009,7 @@ msgid "Select Videos"
 msgstr "비디오 선택"
 
 #: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
@@ -5355,87 +5355,136 @@ msgstr "정지 프레임 캡처"
 msgid "Shuffle and repeat"
 msgstr "셔플 및 반복"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Keep Above"
 msgstr "항상 위에 표시"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open"
 msgstr "열기"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "오디오 트랙"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
 msgstr "TV로 보기"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Fullscreen"
 msgstr "전체 화면"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Top Bar"
 msgstr "상단 표시줄"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Video Title"
 msgstr "비디오 제목"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Bottom Bar"
 msgstr "하단 표시줄"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Cut Video"
 msgstr "비디오 자르기"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Button Names"
-msgstr "버튼 이름"
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Buttons"
+msgstr "버튼"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Where the window is too narrow for every name, only the icons show"
-msgstr "창이 좁아 이름을 모두 표시할 수 없으면 아이콘만 표시합니다"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Under the Icon"
-msgstr "아이콘 아래"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Beside the Icon"
-msgstr "아이콘 옆"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Icons Only"
-msgstr "아이콘만"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Button Layout"
 msgstr "버튼 배치"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Classic puts the buttons at the ends of the bar, as in earlier versions"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Modern"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Classic"
+msgstr "클래식"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Names"
+msgstr "버튼 이름"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Where the window is too narrow for every name, only the icons show"
+msgstr "창이 좁아 이름을 모두 표시할 수 없으면 아이콘만 표시합니다"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Under the Icon"
+msgstr "아이콘 아래"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Beside the Icon"
+msgstr "아이콘 옆"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Only Volume, Speed and Voice"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Icons Only"
+msgstr "아이콘만"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#, fuzzy
+#| msgid "Bar Buttons"
+msgid "Arrange Buttons"
+msgstr "컨트롤 바 버튼"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Move, hide or show each button"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid ""
 "Drag buttons between zones, or move the focused one with Alt+Left and "
 "Alt+Right. Click a button to show or hide it."
 msgstr ""
 "버튼을 영역 사이로 끌어다 놓거나, 포커스된 버튼을 Alt+왼쪽 화살표와 Alt+오른"
 "쪽 화살표로 옮기세요. 버튼을 클릭하면 표시하거나 숨깁니다."
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#, fuzzy
+#| msgid "Restore"
+msgid "Restore Places"
+msgstr "복원"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Custom Button Size"
+msgstr "사용자 지정 버튼 크기"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Size"
+msgstr "버튼 크기"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Border Radius"
+msgstr "버튼 모서리 둥글기"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
@@ -5492,22 +5541,6 @@ msgstr "컨트롤 바 모양 사용자 지정"
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Corner radius, margins and padding"
 msgstr "모서리 둥글기, 바깥 여백 및 안쪽 여백"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Buttons"
-msgstr "버튼"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Custom Button Size"
-msgstr "사용자 지정 버튼 크기"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Button Size"
-msgstr "버튼 크기"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Button Border Radius"
-msgstr "버튼 모서리 둥글기"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Window"
@@ -7679,10 +7712,6 @@ msgid "Screenshot Folder"
 msgstr "스크린샷 폴더"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-msgid "Bar Buttons"
-msgstr "컨트롤 바 버튼"
-
-#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Advanced"
 msgstr "고급"
@@ -8078,10 +8107,6 @@ msgstr "윤곽선"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Background"
 msgstr "배경"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-msgid "Classic"
-msgstr "클래식"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Dark Background"

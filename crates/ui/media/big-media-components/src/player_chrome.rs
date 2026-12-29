@@ -511,7 +511,7 @@ pub fn hold_volume_readout_width(label: &gtk::Label) {
 
 /// Hold `label` at the width of the widest of `texts`, the ones it changes
 /// between, measured in its own font each time it is shown.
-pub fn hold_label_width(label: &gtk::Label, texts: impl Fn() -> Vec<String> + 'static) {
+fn hold_label_width(label: &gtk::Label, texts: impl Fn() -> Vec<String> + 'static) {
     label.connect_map(move |label| {
         let width = texts()
             .iter()

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 07:07-0300\n"
+"POT-Creation-Date: 2026-12-29 09:41-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,7 +36,7 @@ msgid "Convert"
 msgstr "Pretvori"
 
 #: crates/big-audio-converter/src/app.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
@@ -251,7 +251,7 @@ msgstr "Iznad 100 % zvuk se može izobličiti. Standardna glasnoća to sprječav
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -262,7 +262,7 @@ msgstr "Glasnoća"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Speed"
@@ -1830,14 +1830,14 @@ msgid "Segment timeline"
 msgstr "Vremenska crta odsječaka"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Previous"
 msgstr "Prethodno"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Next"
@@ -1871,7 +1871,7 @@ msgid "PC"
 msgstr "Računalo"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Voice"
 msgstr "Glas"
@@ -2593,7 +2593,7 @@ msgstr[1] "{count} pjesme · {duration}"
 msgstr[2] "{count} pjesama · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
@@ -3542,7 +3542,7 @@ msgstr "Samo za ono što se govori na drugom jeziku"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Subtitles"
@@ -5184,7 +5184,7 @@ msgid "Select Videos"
 msgstr "Odaberi videozapise"
 
 #: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
@@ -5546,87 +5546,136 @@ msgstr "Snimanje statičnih kadrova"
 msgid "Shuffle and repeat"
 msgstr "Nasumična reprodukcija i ponavljanje"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Keep Above"
 msgstr "Zadrži iznad"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open"
 msgstr "Otvori"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Zvučni zapis"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
 msgstr "Gledaj na TV-u"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Fullscreen"
 msgstr "Cijeli zaslon"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Top Bar"
 msgstr "Gornja traka"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Video Title"
 msgstr "Naslov videa"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Bottom Bar"
 msgstr "Donja traka"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Cut Video"
 msgstr "Izreži video"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Button Names"
-msgstr "Nazivi gumba"
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Buttons"
+msgstr "Gumbi"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Where the window is too narrow for every name, only the icons show"
-msgstr "Ako je prozor preuzak za sve nazive, prikazuju se samo ikone"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Under the Icon"
-msgstr "Ispod ikone"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Beside the Icon"
-msgstr "Pokraj ikone"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Icons Only"
-msgstr "Samo ikone"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Button Layout"
 msgstr "Raspored gumba"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Classic puts the buttons at the ends of the bar, as in earlier versions"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Modern"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Classic"
+msgstr "Klasično"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Names"
+msgstr "Nazivi gumba"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Where the window is too narrow for every name, only the icons show"
+msgstr "Ako je prozor preuzak za sve nazive, prikazuju se samo ikone"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Under the Icon"
+msgstr "Ispod ikone"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Beside the Icon"
+msgstr "Pokraj ikone"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Only Volume, Speed and Voice"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Icons Only"
+msgstr "Samo ikone"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#, fuzzy
+#| msgid "Bar Buttons"
+msgid "Arrange Buttons"
+msgstr "Gumbi trake"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Move, hide or show each button"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid ""
 "Drag buttons between zones, or move the focused one with Alt+Left and "
 "Alt+Right. Click a button to show or hide it."
 msgstr ""
 "Povlačite gumbe između zona ili premjestite fokusirani gumb pomoću "
 "Alt+Lijevo i Alt+Desno. Kliknite gumb da biste ga prikazali ili sakrili."
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#, fuzzy
+#| msgid "Restore"
+msgid "Restore Places"
+msgstr "Vrati"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Custom Button Size"
+msgstr "Prilagođena veličina gumba"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Size"
+msgstr "Veličina gumba"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Border Radius"
+msgstr "Polumjer kutova gumba"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
@@ -5683,22 +5732,6 @@ msgstr "Prilagodi oblik trake"
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Corner radius, margins and padding"
 msgstr "Polumjer kutova, vanjski i unutarnji razmaci"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Buttons"
-msgstr "Gumbi"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Custom Button Size"
-msgstr "Prilagođena veličina gumba"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Button Size"
-msgstr "Veličina gumba"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Button Border Radius"
-msgstr "Polumjer kutova gumba"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Window"
@@ -7907,10 +7940,6 @@ msgid "Screenshot Folder"
 msgstr "Mapa za snimke zaslona"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-msgid "Bar Buttons"
-msgstr "Gumbi trake"
-
-#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Advanced"
 msgstr "Napredno"
@@ -8311,10 +8340,6 @@ msgstr "Obrub"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Background"
 msgstr "Pozadina"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-msgid "Classic"
-msgstr "Klasično"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Dark Background"

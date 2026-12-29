@@ -98,7 +98,7 @@ crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.
 crates/big-video-player/src/lib.rs
 crates/big-video-player/src/video/app.rs
 crates/big-video-player/src/video/keybindings.rs
-crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 crates/big-video-player/src/video/ui/editor.rs
 crates/big-video-player/src/video/ui/editor/bottom.rs

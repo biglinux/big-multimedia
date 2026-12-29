@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 07:07-0300\n"
+"POT-Creation-Date: 2026-12-29 09:41-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,7 +36,7 @@ msgid "Convert"
 msgstr "Konwertuj"
 
 #: crates/big-audio-converter/src/app.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
@@ -253,7 +253,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/sound_pane.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -264,7 +264,7 @@ msgstr "Głośność"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Speed"
@@ -1830,14 +1830,14 @@ msgid "Segment timeline"
 msgstr "Oś czasu fragmentów"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Previous"
 msgstr "Poprzedni"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Next"
@@ -1871,7 +1871,7 @@ msgid "PC"
 msgstr "PC"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Voice"
 msgstr "Głos"
@@ -2597,7 +2597,7 @@ msgstr[1] "{count} utwory · {duration}"
 msgstr[2] "{count} utworów · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
@@ -3544,7 +3544,7 @@ msgstr "Tylko do kwestii w innym języku"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/sidebar.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Subtitles"
@@ -5191,7 +5191,7 @@ msgid "Select Videos"
 msgstr "Wybierz filmy"
 
 #: crates/big-video-converter/src/window.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Videos"
@@ -5553,81 +5553,112 @@ msgstr "Przechwytywanie nieruchomych klatek"
 msgid "Shuffle and repeat"
 msgstr "Odtwarzanie losowe i powtarzanie"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Keep Above"
 msgstr "Zawsze na wierzchu"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open"
 msgstr "Otwórz"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Ścieżka dźwiękowa"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
 msgstr "Oglądaj na TV"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Fullscreen"
 msgstr "Pełny ekran"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Top Bar"
 msgstr "Górny pasek"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Video Title"
 msgstr "Tytuł wideo"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Bottom Bar"
 msgstr "Dolny pasek"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Cut Video"
 msgstr "Przytnij wideo"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Button Names"
-msgstr "Nazwy przycisków"
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Buttons"
+msgstr "Przyciski"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Where the window is too narrow for every name, only the icons show"
-msgstr "Gdy okno jest za wąskie na wszystkie nazwy, widać tylko ikony"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Under the Icon"
-msgstr "Pod ikoną"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Beside the Icon"
-msgstr "Obok ikony"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Icons Only"
-msgstr "Tylko ikony"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Button Layout"
 msgstr "Układ przycisków"
 
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Classic puts the buttons at the ends of the bar, as in earlier versions"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Modern"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Classic"
+msgstr "Klasyczny"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Names"
+msgstr "Nazwy przycisków"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Where the window is too narrow for every name, only the icons show"
+msgstr "Gdy okno jest za wąskie na wszystkie nazwy, widać tylko ikony"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Under the Icon"
+msgstr "Pod ikoną"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Beside the Icon"
+msgstr "Obok ikony"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Only Volume, Speed and Voice"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Icons Only"
+msgstr "Tylko ikony"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#, fuzzy
+#| msgid "Bar Buttons"
+msgid "Arrange Buttons"
+msgstr "Przyciski paska"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Move, hide or show each button"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid ""
 "Drag buttons between zones, or move the focused one with Alt+Left and "
 "Alt+Right. Click a button to show or hide it."
@@ -5635,6 +5666,24 @@ msgstr ""
 "Przeciągaj przyciski między strefami lub przesuwaj aktywny przycisk za "
 "pomocą Alt+Strzałka w lewo i Alt+Strzałka w prawo. Kliknij przycisk, aby go "
 "pokazać lub ukryć."
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+#, fuzzy
+#| msgid "Restore"
+msgid "Restore Places"
+msgstr "Przywróć"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Custom Button Size"
+msgstr "Własny rozmiar przycisków"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Size"
+msgstr "Rozmiar przycisków"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgid "Button Border Radius"
+msgstr "Promień obramowania przycisków"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
@@ -5691,22 +5740,6 @@ msgstr "Dostosuj kształt paska"
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Corner radius, margins and padding"
 msgstr "Promień narożników, marginesy i dopełnienie"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Buttons"
-msgstr "Przyciski"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Custom Button Size"
-msgstr "Własny rozmiar przycisków"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Button Size"
-msgstr "Rozmiar przycisków"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Button Border Radius"
-msgstr "Promień obramowania przycisków"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Window"
@@ -7914,10 +7947,6 @@ msgid "Screenshot Folder"
 msgstr "Folder zrzutów ekranu"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-msgid "Bar Buttons"
-msgstr "Przyciski paska"
-
-#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Advanced"
 msgstr "Zaawansowane"
@@ -8321,10 +8350,6 @@ msgstr "Kontur"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Background"
 msgstr "Tło"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-msgid "Classic"
-msgstr "Klasyczny"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Dark Background"

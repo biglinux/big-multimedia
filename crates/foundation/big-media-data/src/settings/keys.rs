@@ -201,8 +201,10 @@ catalog! {
     UI_CONTROLS_PADDING_BOTTOM: IntKey("ui-controls-padding-bottom") = "0";
     UI_CONTROLS_PADDING_LEFT: IntKey("ui-controls-padding-left") = "0";
     UI_CONTROLS_PADDING_RIGHT: IntKey("ui-controls-padding-right") = "0";
+    /// How the bottom bar draws and spreads its buttons.
+    UI_BAR_LAYOUT: StringKey("ui-bar-layout") = "modern", one of ["modern", "classic"];
     /// Where the bottom bar writes its buttons' names.
-    UI_BAR_NAMES: StringKey("ui-bar-names") = "under", one of ["under", "beside", "icons"];
+    UI_BAR_NAMES: StringKey("ui-bar-names") = "under", one of ["under", "beside", "levels", "icons"];
     UI_BUTTON_CUSTOM: BoolKey("ui-button-custom") = "false";
     UI_BUTTON_SIZE: IntKey("ui-button-size") = "36";
     UI_BUTTON_RADIUS: IntKey("ui-button-radius") = "18";

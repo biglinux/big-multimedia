@@ -2,7 +2,7 @@ use super::*;
 use crate::video::ui::appearance::OSD_BUTTON;
 use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::{
-    build_speed_popover, build_voice_popover, build_volume_popover, hold_label_width, percent_text,
+    build_speed_popover, build_voice_popover, build_volume_popover, percent_text,
     setup_exclusive_hover_popover_group, speed_label_text, volume_icon_name, volume_readout,
 };
 use big_media_widgets::layout::action_popover::attach_popover_to_button;
@@ -48,12 +48,10 @@ impl SoundIndicator {
         self.muted.set(muted);
         self.face.set_icon(volume_icon_name(volume, muted));
         let silent = muted || volume <= 0.0;
-        self.face
-            .set_name(&if !silent && volume.round() == NORMAL_VOLUME {
-                i18n("Volume")
-            } else {
-                volume_readout(volume, muted)
-            });
+        self.face.set_level(
+            &volume_readout(volume, muted),
+            !silent && volume.round() == NORMAL_VOLUME,
+        );
         let action = if muted { i18n("Unmute") } else { i18n("Mute") };
         // A name and no tooltip: the hover popover names the control.
         self.button
@@ -142,9 +140,7 @@ pub(super) fn build_start_box(
         &i18n("Speed"),
         &i18n("Speed"),
     );
-    hold_label_width(speed_face.name_label(), || {
-        vec![i18n("Speed"), speed_label_text(1.25)]
-    });
+    speed_face.hold_width(|| vec![speed_label_text(1.25)]);
     speed_box.append(&speed_button);
 
     // Reduce background noise.
@@ -173,6 +169,7 @@ pub(super) fn build_start_box(
         });
 
     // The name at the normal speed, and the speed at any other.
+    speed_face.set_level(&speed_label_text(1.0), true);
     speed_scale.connect_value_changed({
         let speed_box = speed_box.downgrade();
         let face = speed_face.downgrade();
@@ -180,9 +177,11 @@ pub(super) fn build_start_box(
             let (Some(speed_box), Some(face)) = (speed_box.upgrade(), face.upgrade()) else {
                 return;
             };
-            if speed_label_text(scale.value()) == speed_label_text(1.0) {
+            let level = speed_label_text(scale.value());
+            let is_normal = level == speed_label_text(1.0);
+            face.set_level(&level, is_normal);
+            if is_normal {
                 speed_box.remove_css_class("changed");
-                face.set_name(&i18n("Speed"));
             } else {
                 speed_box.add_css_class("changed");
             }
@@ -302,13 +301,7 @@ fn build_volume_control(
         .build();
     let (volume_button, volume_face) =
         hover_button("audio-volume-high-symbolic", &i18n("Mute"), &i18n("Volume"));
-    hold_label_width(volume_face.name_label(), || {
-        vec![
-            i18n("Volume"),
-            i18n("No sound"),
-            percent_text(NORMAL_VOLUME),
-        ]
-    });
+    volume_face.hold_width(|| vec![i18n("No sound"), percent_text(NORMAL_VOLUME)]);
     volume_box.append(&mark);
     volume_box.append(&volume_button);
 

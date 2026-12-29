@@ -1,4 +1,4 @@
-//! The buttons the Buttons page places over the video: which show, and in
+//! The buttons the Buttons preferences place over the video: which show, and in
 //! which zone of the header or the bottom bar and in which order, from the
 //! `ui-zone-*` / `ui-show-*` settings.
 
@@ -11,9 +11,9 @@ use big_media_widgets::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key}
 use big_media_widgets::layout::zone_applier::apply_zone_layout;
 
 use crate::settings::Settings;
-use crate::video::ui::appearance::layout::{CONTROLS, ZONE_KEYS};
-use crate::video::ui::video_controls_bar::named_buttons::{ButtonFace, NamePlace};
-use crate::video::ui::video_controls_bar::{BarButtons, CUT};
+use crate::video::ui::appearance::layout::{BarLayout, CONTROLS, ZONE_KEYS};
+use crate::video::ui::video_controls_bar::named_buttons::{BarNames, ButtonFace, NamePlace};
+use crate::video::ui::video_controls_bar::{BarButtons, BarRows, CUT};
 
 /// What the header names beside the icon: neither the glyphs alone nor the
 /// platform say what these do.
@@ -26,6 +26,7 @@ pub(super) struct OsdButtons {
     pub(super) header_start: gtk::Box,
     pub(super) header_end: gtk::Box,
     bottom_zones: [gtk::Box; 3],
+    rows: BarRows,
     controls: HashMap<String, gtk::Widget>,
     /// Whether the window was asked to stay above the others, which the pin
     /// shows, and undoes, whatever the layout says. `None` in a session that
@@ -60,6 +61,7 @@ impl OsdButtons {
             header_start: zone(),
             header_end: zone(),
             bottom_zones: bottom.zones,
+            rows: bottom.rows,
             controls,
             pinned: Rc::default(),
             has_media: Rc::default(),
@@ -99,40 +101,50 @@ impl OsdButtons {
             &self.visibility(settings),
         );
 
-        let names = NamePlace::of(settings);
-        for (zones, in_header, place, align) in [
-            (
-                &[&self.header_start, &self.header_end][..],
-                true,
-                NamePlace::Nowhere,
-                gtk::Align::Center,
-            ),
-            // As tall as the row, so the icons and the names each share a line.
-            (&[start, center, end][..], false, names, gtk::Align::Fill),
-        ] {
-            for zone in zones {
-                if place == NamePlace::Beside {
-                    zone.add_css_class("names-beside");
-                } else {
-                    zone.remove_css_class("names-beside");
+        self.rows.set_layout(BarLayout::of(settings));
+        self.write_names(BarNames::of(settings));
+    }
+
+    /// Put each button's name where `names` says, for the bar it stands in.
+    fn write_names(&self, names: BarNames) {
+        let is_named = |id: &str| match names {
+            BarNames::Under | BarNames::Beside => NAMED_IN_HEADER.contains(&id),
+            BarNames::Levels | BarNames::Nowhere => false,
+        };
+        let header = [&self.header_start, &self.header_end].map(|zone| (zone, true));
+        let bottom = self.bottom_zones.each_ref().map(|zone| (zone, false));
+        for (zone, in_header) in header.into_iter().chain(bottom) {
+            if !in_header && names == BarNames::Beside {
+                zone.add_css_class("names-beside");
+            } else {
+                zone.remove_css_class("names-beside");
+            }
+            // In the bottom bar as tall as the row, so the icons and the names
+            // each share a line.
+            let align = if in_header {
+                gtk::Align::Center
+            } else {
+                gtk::Align::Fill
+            };
+            for (id, control) in &self.controls {
+                if control.parent().as_ref() != Some(zone.upcast_ref()) {
+                    continue;
                 }
-                for control in big_gtk_kit::widget_tree::children(*zone) {
-                    control.set_valign(align);
-                }
-                for face in big_gtk_kit::widget_tree::descendants(*zone)
+                control.set_valign(align);
+                let place = match (in_header, is_named(id)) {
+                    (true, true) => NamePlace::Beside,
+                    (true, false) => NamePlace::Nowhere,
+                    (false, _) => names.place_of(id),
+                };
+                for face in big_gtk_kit::widget_tree::subtree(control)
                     .filter_map(|widget| widget.downcast::<ButtonFace>().ok())
                 {
-                    let named = in_header
-                        && names != NamePlace::Nowhere
-                        && NAMED_IN_HEADER
-                            .iter()
-                            .filter_map(|id| self.controls.get(*id))
-                            .any(|control| face.is_ancestor(control));
-                    face.set_name_place(if named { NamePlace::Beside } else { place });
+                    face.set_always_level(names == BarNames::Levels);
+                    face.set_name_place(place);
                     face.set_valign(align);
                     if let Some(button) = face.parent() {
                         button.set_valign(align);
-                        if named {
+                        if in_header && place == NamePlace::Beside {
                             button.add_css_class("named");
                         } else {
                             button.remove_css_class("named");
@@ -182,7 +194,7 @@ impl OsdButtons {
 }
 
 /// The `ui-zone-*` lists, each into its slot, with the Cut button, which the
-/// Buttons page shows but does not move, leading the bottom bar's end. Unknown
+/// Buttons preferences show but do not move, leading the bottom bar's end. Unknown
 /// and repeated ids are left to [`apply_zone_layout`], which places a button
 /// once, in the first zone that names it.
 fn read_zones(settings: &Settings) -> ZoneLayout {
@@ -201,12 +213,22 @@ fn read_zones(settings: &Settings) -> ZoneLayout {
 mod tests {
     use super::*;
     use crate::settings::keys;
+    use crate::video::ui::video_controls_bar::named_buttons::ButtonRow;
 
     /// Both bars with a plain button for each control.
     fn buttons() -> OsdButtons {
         let [pin, open, switch, menu] = [(); 4].map(|()| gtk::Button::new());
+        let row = || gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        let zones = [(); 3].map(|()| row());
         let bottom = BarButtons {
-            zones: [(); 3].map(|()| gtk::Box::new(gtk::Orientation::Horizontal, 0)),
+            rows: BarRows::new(
+                &row(),
+                &row(),
+                &ButtonRow::new(zones.clone()),
+                &gtk::Button::new(),
+                &gtk::Label::new(None),
+            ),
+            zones,
             controls: [
                 "volume",
                 "voice",
@@ -313,6 +335,10 @@ mod tests {
         buttons.apply_settings(&settings);
         assert_eq!(named("tv"), NamePlace::Beside);
         assert!(buttons.shows("pin") && buttons.shows("play") && buttons.shows(CUT));
+        settings.set_string(keys::UI_BAR_NAMES.0, "levels");
+        buttons.apply_settings(&settings);
+        assert_eq!(named("speed"), NamePlace::Beside);
+        assert_eq!(named("tv"), NamePlace::Nowhere);
 
         settings.reset_to_defaults();
         buttons.apply_settings(&settings);

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Button-layout editor page on the shared
+//! The Buttons group of the Appearance preferences: the bar's layout, the names
+//! of its buttons, their size, and the shared
 //! `big_media_widgets::input::zone_layout_editor::BigZoneLayoutEditor`.
 //! The video player owns only the SPEC (its 14 controls + the
 //! top/bottom bars) and the SETTINGS mapping; the editor widget is shared.
@@ -16,14 +17,17 @@ use big_media_widgets::input::zone_layout::{
     slot_key,
 };
 use big_media_widgets::input::zone_layout_editor::BigZoneLayoutEditor;
-use big_player_ui::preference_rows::add_combo_row;
+use big_player_ui::preference_rows::{add_combo_row, add_spin_int_row, add_switch_row};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use crate::i18n::{gettext_noop, i18n};
 use crate::settings::{Settings, keys};
-use crate::video::ui::video_controls_bar::named_buttons::NamePlace;
+use crate::video::ui::video_controls_bar::named_buttons::BarNames;
 
-/// One control the Buttons page places, and where it goes when no
+use super::bar_layout::BarLayout;
+use super::layout_page::notify;
+
+/// One control the Buttons group places, and where it goes when no
 /// `ui-zone-*` setting names it.
 pub(crate) struct OsdControl {
     pub(crate) id: &'static str,
@@ -227,24 +231,33 @@ fn write_layout(settings: &Settings, layout: &ZoneLayout) {
     }
 }
 
-/// Build the "Buttons" appearance page hosting the shared zone-layout editor.
-pub(in crate::video) fn create_buttons_page(
+/// Everything about the buttons of both bars, in one group.
+pub(super) fn build_buttons_group(
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
-) -> adw::PreferencesPage {
-    let page = adw::PreferencesPage::new();
-
-    let names = BigPreferencesGroupSpec::new(i18n("Bottom Bar")).build();
-    add_combo_row(
-        &names,
+) -> adw::PreferencesGroup {
+    let group = BigPreferencesGroupSpec::new(i18n("Buttons")).build();
+    let layout = add_combo_row(
+        &group,
+        &i18n("Button Layout"),
+        &i18n("Classic puts the buttons at the ends of the bar, as in earlier versions"),
+        &[&i18n("Modern"), &i18n("Classic")],
+        BarLayout::VALUES,
+        keys::UI_BAR_LAYOUT,
+        settings,
+        |_| {},
+    );
+    let names = add_combo_row(
+        &group,
         &i18n("Button Names"),
         &i18n("Where the window is too narrow for every name, only the icons show"),
         &[
             &i18n("Under the Icon"),
             &i18n("Beside the Icon"),
+            &i18n("Only Volume, Speed and Voice"),
             &i18n("Icons Only"),
         ],
-        NamePlace::VALUES,
+        BarNames::VALUES,
         keys::UI_BAR_NAMES,
         settings,
         {
@@ -252,30 +265,151 @@ pub(in crate::video) fn create_buttons_page(
             move |_| on_changed()
         },
     );
-    page.add(&names);
+    let (arrange, show_places) = build_arrange_row(settings, on_changed);
+    group.add(&arrange);
+    add_size_rows(&group, settings, on_changed);
 
-    let group = BigPreferencesGroupSpec::new(i18n("Button Layout"))
-        .description(i18n(
-            "Drag buttons between zones, or move the focused one with Alt+Left and Alt+Right. Click a button to show or hide it.",
-        ))
+    let settings = settings.clone();
+    let on_changed = on_changed.clone();
+    let names = names.downgrade();
+    // After the row's own handler, which saves the choice.
+    layout.connect_selected_notify(move |_| {
+        BarLayout::of(&settings).replace_other(&settings);
+        let chosen = settings.get_string(keys::UI_BAR_NAMES);
+        let at = BarNames::VALUES.iter().position(|value| *value == chosen);
+        if let (Some(names), Some(at)) = (names.upgrade(), at.and_then(|at| u32::try_from(at).ok()))
+        {
+            names.set_selected(at);
+        }
+        show_places();
+        on_changed();
+    });
+    group
+}
+
+/// The row that opens on the drawing of both bars, and what redraws it from the
+/// settings.
+fn build_arrange_row(
+    settings: &Settings,
+    on_changed: &Rc<dyn Fn()>,
+) -> (adw::ExpanderRow, Rc<dyn Fn()>) {
+    let row = adw::ExpanderRow::builder()
+        .title(i18n("Arrange Buttons"))
+        .subtitle(i18n("Move, hide or show each button"))
         .build();
+    let content = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(12)
+        .margin_top(12)
+        .margin_bottom(12)
+        .margin_start(12)
+        .margin_end(12)
+        .build();
+    content.append(
+        &gtk::Label::builder()
+            .label(i18n(
+                "Drag buttons between zones, or move the focused one with Alt+Left and Alt+Right. Click a button to show or hide it.",
+            ))
+            .css_classes(["dimmed"])
+            .wrap(true)
+            .xalign(0.0)
+            .build(),
+    );
+    let drawing = adw::Bin::new();
+    content.append(&drawing);
+    let restore = gtk::Button::builder()
+        .label(i18n("Restore Places"))
+        .halign(gtk::Align::Start)
+        .build();
+    content.append(&restore);
+    row.add_row(
+        &gtk::ListBoxRow::builder()
+            .activatable(false)
+            .focusable(false)
+            .child(&content)
+            .build(),
+    );
 
-    let spec = build_spec();
-    let editor = BigZoneLayoutEditor::new(&spec, &read_layout(settings, &spec));
-    {
+    let show_places: Rc<dyn Fn()> = Rc::new({
         let settings = settings.clone();
         let on_changed = on_changed.clone();
-        editor.connect_changed(move |layout| {
-            write_layout(&settings, layout);
+        let drawing = drawing.downgrade();
+        let restore = restore.downgrade();
+        move || {
+            let (Some(drawing), Some(button)) = (drawing.upgrade(), restore.upgrade()) else {
+                return;
+            };
+            let spec = build_spec();
+            let editor = BigZoneLayoutEditor::new(&spec, &read_layout(&settings, &spec));
+            editor.connect_changed({
+                let settings = settings.clone();
+                let on_changed = on_changed.clone();
+                let restore = restore.clone();
+                move |layout| {
+                    write_layout(&settings, layout);
+                    if let Some(button) = restore.upgrade() {
+                        button.set_sensitive(!BarLayout::of(&settings).is_untouched(&settings));
+                    }
+                    on_changed();
+                }
+            });
+            // The editor's gestures keep its state alive.
+            drawing.set_child(Some(editor.root()));
+            button.set_sensitive(!BarLayout::of(&settings).is_untouched(&settings));
+        }
+    });
+    show_places();
+    restore.connect_clicked({
+        let settings = settings.clone();
+        let on_changed = on_changed.clone();
+        let show_places = show_places.clone();
+        move |_| {
+            BarLayout::of(&settings).restore(&settings);
+            show_places();
             on_changed();
-        });
+        }
+    });
+    (row, show_places)
+}
+
+fn add_size_rows(group: &adw::PreferencesGroup, settings: &Settings, on_changed: &Rc<dyn Fn()>) {
+    let custom_size = add_switch_row(
+        group,
+        &i18n("Custom Button Size"),
+        "",
+        keys::UI_BUTTON_CUSTOM,
+        settings,
+        notify(on_changed),
+    );
+    let button_size_row = add_spin_int_row(
+        group,
+        &i18n("Button Size"),
+        "",
+        keys::UI_BUTTON_SIZE,
+        24.0,
+        64.0,
+        2.0,
+        settings,
+        notify(on_changed),
+    );
+    let button_radius_row = add_spin_int_row(
+        group,
+        &i18n("Button Border Radius"),
+        "",
+        keys::UI_BUTTON_RADIUS,
+        0.0,
+        32.0,
+        1.0,
+        settings,
+        notify(on_changed),
+    );
+    // The size rows apply only to a custom size.
+    for row in [&button_size_row, &button_radius_row] {
+        custom_size
+            .bind_property("active", row, "visible")
+            .sync_create()
+            .build();
     }
-    group.add(editor.root());
-    page.add(&group);
-    // The editor struct can drop here: its widgets live in the page and the
-    // gesture closures keep its state alive (they hold the change sink), so
-    // edits keep persisting after this function returns.
-    page
 }
 
 #[cfg(test)]

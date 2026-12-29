@@ -26,6 +26,7 @@ use big_media_components::seek_bar;
 use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata};
 use crate::settings::Settings;
+use crate::video::ui::appearance::layout::BarLayout;
 use crate::video::ui::video_shell::cutting::pictures::Changed;
 pub(crate) mod named_buttons;
 pub(in crate::video::ui) mod seek_preview;
@@ -141,6 +142,72 @@ pub(crate) const CUT: &str = "cut";
 pub(crate) struct BarButtons {
     pub(crate) zones: [gtk::Box; 3],
     pub(crate) controls: [(&'static str, gtk::Widget); 11],
+    pub(crate) rows: BarRows,
+}
+
+/// What the bar's two layouts draw differently, beside the buttons' places.
+#[derive(Clone)]
+pub(crate) struct BarRows {
+    bar: gtk::Box,
+    buttons: ButtonRow,
+    seek_row: gtk::Box,
+    /// The position and the duration at the seek row's end.
+    times: gtk::Box,
+    position: gtk::Button,
+    /// Between the position and the duration.
+    slash: gtk::Label,
+}
+
+impl BarRows {
+    /// Put the times at the end of `seek_row`.
+    pub(crate) fn new(
+        bar: &gtk::Box,
+        seek_row: &gtk::Box,
+        buttons: &ButtonRow,
+        position: &gtk::Button,
+        duration: &gtk::Label,
+    ) -> Self {
+        let slash = gtk::Label::builder()
+            .label("/")
+            .margin_end(4)
+            .css_classes(["time-label"])
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build();
+        let times = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        times.append(position);
+        times.append(&slash);
+        times.append(duration);
+        seek_row.append(&times);
+        Self {
+            bar: bar.clone(),
+            buttons: buttons.clone(),
+            seek_row: seek_row.clone(),
+            times,
+            position: position.clone(),
+            slash,
+        }
+    }
+
+    pub(crate) fn set_layout(&self, layout: BarLayout) {
+        let is_classic = layout == BarLayout::Classic;
+        self.buttons.set_spread(is_classic);
+        self.slash.set_visible(!is_classic);
+        // The classic seek bar runs between the two times.
+        let (from, to) = if is_classic {
+            (&self.times, &self.seek_row)
+        } else {
+            (&self.seek_row, &self.times)
+        };
+        if self.position.parent().as_ref() == Some(from.upcast_ref()) {
+            from.remove(&self.position);
+            to.prepend(&self.position);
+        }
+        if is_classic {
+            self.bar.add_css_class("classic-bar");
+        } else {
+            self.bar.remove_css_class("classic-bar");
+        }
+    }
 }
 
 /// App-local OSD controls bar.
@@ -277,13 +344,9 @@ impl Component for VideoControlsBar {
         seek_row.append(&seek_bar);
 
         let duration_label = gtk::Label::builder()
-            .label(of_duration("0:00"))
+            .label("0:00")
             .css_classes(["time-label"])
             .build();
-        let times = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        times.append(&position_button);
-        times.append(&duration_label);
-        seek_row.append(&times);
         bar.append(&seek_row);
 
         // Hover preview: thumbnail frame, time and chapter at the cursor.
@@ -343,6 +406,13 @@ impl Component for VideoControlsBar {
                 ("tv", end_widgets.tv_button.clone().upcast()),
                 ("fullscreen", end_widgets.fullscreen_button.clone().upcast()),
             ],
+            rows: BarRows::new(
+                &bar,
+                &seek_row,
+                &button_row,
+                &position_button,
+                &duration_label,
+            ),
         };
 
         follow_fullscreen(
@@ -455,7 +525,7 @@ impl Component for VideoControlsBar {
                 };
                 self.position_label.set_min_chars(chars);
                 self.position_label.set_nat_chars(chars);
-                self.duration_label.set_label(&of_duration(&text));
+                self.duration_label.set_label(&text);
             }
             VideoControlsBarInput::SetSeekFraction(value) => {
                 // Skip moves under half a pixel: each one re-snapshots the bar.
@@ -539,15 +609,11 @@ impl Component for VideoControlsBar {
     }
 }
 
-/// The duration, written after the position.
-fn of_duration(duration: &str) -> String {
-    format!("/ {duration}")
-}
-
 /// Floating, the bar is as wide as its buttons and stands in the middle; across
-/// the window it fills it, as the cutting screen always does.
+/// the window it fills it, as the cutting screen and the classic layout, whose
+/// buttons stand at its ends, always do.
 fn fit(bar: &gtk::Box, is_cutting: bool) {
-    let floats = bar.has_css_class("big-float-dock");
+    let floats = bar.has_css_class("big-float-dock") && !bar.has_css_class("classic-bar");
     bar.set_halign(if floats && !is_cutting {
         gtk::Align::Center
     } else {
