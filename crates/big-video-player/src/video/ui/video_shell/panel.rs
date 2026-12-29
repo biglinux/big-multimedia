@@ -19,6 +19,7 @@ use big_relm4_components::feedback::announce::announce_from_window;
 
 mod recent;
 use recent::recent_page;
+pub(super) use recent::{CardDetail, offer_removal, recent_card};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PanelPage {
@@ -491,7 +492,7 @@ impl VideoShell {
             (PanelPage::Home, mpv) => self.home_page(mpv.map(AsRef::as_ref), sender),
             (PanelPage::SleepTimer, _) => self.sleep_timer_page(sender),
             (PanelPage::Tv, _) => self.tv_page(),
-            (PanelPage::Recent, _) => recent_page(sender),
+            (PanelPage::Recent, _) => recent_page(&self.settings, sender),
             (PanelPage::Hdr, Some(mpv)) => {
                 media_adjust::build_hdr_section(mpv, &self.video_transform)
             }

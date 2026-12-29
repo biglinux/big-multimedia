@@ -164,7 +164,6 @@ crates/big-video-player/src/video/ui/video_controls_bar.rs
 crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-crates/big-video-player/src/video/ui/video_shell/actions.rs
 crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 crates/big-video-player/src/video/ui/video_shell/component.rs
 crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
@@ -183,6 +182,7 @@ crates/big-video-player/src/video/ui/video_shell/playback.rs
 crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 crates/big-video-player/src/video/ui/video_shell/render.rs
+crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 crates/big-video-player/src/video/ui/video_shell/tv.rs
 crates/foundation/big-media-convert/src/apart.rs
 crates/foundation/big-media-convert/src/batch.rs

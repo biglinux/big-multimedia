@@ -6,5 +6,6 @@
 pub mod app;
 pub mod keybindings;
 pub mod redaction;
+mod resume;
 /// App-local Relm4 glue for the video player (the live UI).
 pub mod ui;

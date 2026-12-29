@@ -5,13 +5,20 @@ use big_media_components::text::search_text;
 use big_media_widgets::feedback::context_popover::{
     BigContextPopover, open_context_menu_on_pointer,
 };
+use big_media_widgets::time::duration_hm;
 use big_relm4_components::task::spawn_blocking_result;
+
+use crate::video::resume::resume_seconds;
 
 /// The last videos opened, as cards: picture, name and length. A click
 /// opens one. Pictures and lengths come off the main loop. The search above
 /// them filters as it is typed, over every file the store keeps (50); with
 /// nothing typed the most recent twelve show.
-pub(super) fn recent_page(sender: &ComponentSender<VideoShell>) -> gtk::Widget {
+pub(super) fn recent_page(
+    settings: &Settings,
+    sender: &ComponentSender<VideoShell>,
+) -> gtk::Widget {
+    let resumes = settings.get_bool(keys::RESUME_PLAYBACK);
     let page = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(10)
@@ -28,7 +35,7 @@ pub(super) fn recent_page(sender: &ComponentSender<VideoShell>) -> gtk::Widget {
         },
         move |entries| {
             if let Some(page) = weak_page.upgrade() {
-                fill_recent_page(&page, entries, &sender);
+                fill_recent_page(&page, entries, resumes, &sender);
             }
         },
     );
@@ -38,7 +45,12 @@ pub(super) fn recent_page(sender: &ComponentSender<VideoShell>) -> gtk::Widget {
 /// Enough to find the recent one without a list to scroll through.
 const SHOWN: usize = 12;
 
-fn fill_recent_page(page: &gtk::Box, paths: Vec<String>, sender: &ComponentSender<VideoShell>) {
+fn fill_recent_page(
+    page: &gtk::Box,
+    paths: Vec<String>,
+    resumes: bool,
+    sender: &ComponentSender<VideoShell>,
+) {
     if paths.is_empty() {
         show_no_recent(page);
         return;
@@ -54,8 +66,32 @@ fn fill_recent_page(page: &gtk::Box, paths: Vec<String>, sender: &ComponentSende
     let shown = Rc::new(ShownCards::new(&paths));
     let (search, empty) = recent_search(&grid, &shown, sender);
     for (index, path) in paths.into_iter().enumerate() {
-        let card = recent_card(path.clone(), sender);
-        offer_removal(&card, path, index, &grid, &shown, &search, sender);
+        let card = recent_card(
+            path.clone(),
+            CardDetail::Folder,
+            resumes,
+            sender.input_sender(),
+        );
+        offer_removal(&card, path, sender.input_sender(), {
+            let (grid, shown) = (grid.downgrade(), Rc::downgrade(&shown));
+            let (card, search) = (card.downgrade(), search.downgrade());
+            move || {
+                let (Some(shown), Some(search)) = (shown.upgrade(), search.upgrade()) else {
+                    return;
+                };
+                let focused = card.upgrade().is_some_and(|card| card.is_focus());
+                let place = shown.places.borrow()[index];
+                shown.names.borrow_mut()[index] = None;
+                search.emit_by_name::<()>("search-changed", &[]);
+                if focused {
+                    let next = grid.upgrade().zip(place);
+                    match next.and_then(|(grid, place)| shown.card_at(&grid, place)) {
+                        Some(card) => card.grab_focus(),
+                        None => search.grab_focus(),
+                    };
+                }
+            }
+        });
         // Tab moves between the cards, not the flow box's own cells.
         let cell = gtk::FlowBoxChild::builder()
             .name(index.to_string())
@@ -80,48 +116,31 @@ fn show_no_recent(page: &gtk::Box) {
     );
 }
 
-/// "Remove From Recent" on `card`, the one at `index`: its context menu, by
-/// pointer or keys, and Delete.
-fn offer_removal(
+/// "Remove From Recent" on `card`: its context menu, by pointer or keys, and
+/// Delete. `removed` runs once the file is off the list.
+pub(in super::super) fn offer_removal(
     card: &gtk::Button,
     path: String,
-    index: usize,
-    grid: &gtk::FlowBox,
-    shown: &Rc<ShownCards>,
-    search: &gtk::SearchEntry,
-    sender: &ComponentSender<VideoShell>,
+    sender: &relm4::Sender<VideoShellInput>,
+    removed: impl Fn() + 'static,
 ) {
-    let (shown, search) = (Rc::downgrade(shown), search.downgrade());
-    let (weak_card, grid) = (card.downgrade(), grid.downgrade());
+    let removed = Rc::new(removed);
     let sender = sender.clone();
     let remove: Rc<dyn Fn()> = Rc::new(move || {
-        let (shown, search, sender) = (shown.clone(), search.clone(), sender.clone());
-        let (card, grid) = (weak_card.clone(), grid.clone());
+        let (sender, removed) = (sender.clone(), Rc::clone(&removed));
         let path = path.clone();
         spawn_blocking_result(
             move || crate::recent::remove_recent_for("video", &path),
-            move |removed| {
-                if let Err(error) = removed {
+            move |result| {
+                if let Err(error) = result {
                     log::warn!("recent: could not remove a file: {error}");
-                    let _ = sender.input_sender().send(VideoShellInput::Notify(i18n(
+                    let _ = sender.send(VideoShellInput::Notify(i18n(
                         "Could not remove the file from the recent ones. Try again.",
                     )));
                     return;
                 }
-                let (Some(shown), Some(search)) = (shown.upgrade(), search.upgrade()) else {
-                    return;
-                };
-                let focused = card.upgrade().is_some_and(|card| card.is_focus());
-                let place = shown.places.borrow()[index];
-                shown.names.borrow_mut()[index] = None;
-                search.emit_by_name::<()>("search-changed", &[]);
-                if focused {
-                    let next = grid.upgrade().zip(place);
-                    match next.and_then(|(grid, place)| shown.card_at(&grid, place)) {
-                        Some(card) => card.grab_focus(),
-                        None => search.grab_focus(),
-                    };
-                }
+                removed();
+                let _ = sender.send(VideoShellInput::RecentRemoved);
             },
         );
     });
@@ -158,12 +177,27 @@ fn offer_removal(
     card.add_controller(keys);
 }
 
-/// One recent file as a card that opens it; its picture and length load off
+/// What a card says under the video's name.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in super::super) enum CardDetail {
+    /// Its folder; the length goes on the picture.
+    Folder,
+    /// What is left to watch, or the length of one not started.
+    TimeLeft,
+}
+
+/// One recent file as a card that opens it; its picture, its length and, when
+/// videos go on where they stopped (`resumes`), how far it was watched load off
 /// the main loop, except for streams.
-fn recent_card(path: String, sender: &ComponentSender<VideoShell>) -> gtk::Button {
+pub(in super::super) fn recent_card(
+    path: String,
+    detail: CardDetail,
+    resumes: bool,
+    sender: &relm4::Sender<VideoShellInput>,
+) -> gtk::Button {
     // Without the extension, as the Files and Playlist lists name videos.
     let name = crate::media::playlist::display_name(&path);
-    let (frame, picture, placeholder, length) = card_frame(&path);
+    let frame = CardFrame::new(&path, detail);
     let label = gtk::Label::builder()
         .label(&name)
         .xalign(0.0)
@@ -174,23 +208,25 @@ fn recent_card(path: String, sender: &ComponentSender<VideoShell>) -> gtk::Butto
         .orientation(gtk::Orientation::Vertical)
         .spacing(6)
         .build();
-    content.append(&frame);
+    content.append(&frame.root);
     // Two videos of one name differ in their folder.
     let place = big_media_engines::url::media_path(&path)
         .parent()
         .map_or_default(|folder| folder.to_string_lossy().into_owned());
-    let place_label = gtk::Label::builder()
-        .label(&place)
+    let detail_label = gtk::Label::builder()
         .xalign(0.0)
         .ellipsize(gtk::pango::EllipsizeMode::Start)
         .max_width_chars(1)
         .css_classes(["caption", "dimmed"])
         .build();
+    if detail == CardDetail::Folder {
+        detail_label.set_label(&place);
+    }
     let texts = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .build();
     texts.append(&label);
-    texts.append(&place_label);
+    texts.append(&detail_label);
     content.append(&texts);
     let card = gtk::Button::builder()
         .child(&content)
@@ -205,19 +241,20 @@ fn recent_card(path: String, sender: &ComponentSender<VideoShell>) -> gtk::Butto
         let sender = sender.clone();
         let path = path.clone();
         card.connect_clicked(move |_| {
-            let _ = sender
-                .input_sender()
-                .send(VideoShellInput::OpenFiles(vec![path.clone()]));
-            let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
+            let _ = sender.send(VideoShellInput::OpenFiles(vec![path.clone()]));
+            let _ = sender.send(VideoShellInput::ClosePanel);
         });
     }
     if !playback::is_remote_uri(&path) {
         let answered = CardMedia {
             card: card.downgrade(),
-            place: place_label.downgrade(),
-            picture: picture.downgrade(),
-            placeholder: placeholder.downgrade(),
-            length: length.downgrade(),
+            detail,
+            detail_label: detail_label.downgrade(),
+            picture: frame.picture.downgrade(),
+            placeholder: frame.placeholder.downgrade(),
+            watched: frame.watched.downgrade(),
+            length: frame.length.downgrade(),
+            resumes,
         };
         answered.load(path);
     }
@@ -225,52 +262,87 @@ fn recent_card(path: String, sender: &ComponentSender<VideoShell>) -> gtk::Butto
 }
 
 /// The card's picture area: a placeholder icon for the kind of file, the
-/// picture once decoded, and the length in a corner.
-fn card_frame(path: &str) -> (gtk::Overlay, gtk::Picture, gtk::Image, gtk::Label) {
-    let picture = gtk::Picture::builder()
-        .content_fit(gtk::ContentFit::Cover)
-        .css_classes(["recent-thumb"])
-        .build();
-    let length = gtk::Label::builder()
-        .halign(gtk::Align::End)
-        .valign(gtk::Align::End)
-        .margin_end(6)
-        .margin_bottom(6)
-        .visible(false)
-        .css_classes(["recent-length"])
-        .build();
-    // Until a picture comes, and for what has none (music opened here,
-    // streams): what kind of file it is.
-    let audio = gtk::gio::content_type_guess(Some(path), None)
-        .0
-        .starts_with("audio/");
-    let placeholder = gtk::Image::builder()
-        .icon_name(if audio {
-            "audio-x-generic-symbolic"
-        } else {
-            "video-x-generic-symbolic"
-        })
-        .pixel_size(32)
-        .css_classes(["dimmed"])
-        .build();
-    // The box sets the height; the picture, not measured, fills it (a
-    // picture's own size would make video cards taller than music ones).
-    let size = gtk::Box::builder().height_request(90).build();
-    let frame = gtk::Overlay::builder().child(&size).build();
-    frame.add_overlay(&picture);
-    frame.set_measure_overlay(&picture, false);
-    frame.add_overlay(&placeholder);
-    frame.add_overlay(&length);
-    (frame, picture, placeholder, length)
+/// picture once decoded, how far it was watched along its bottom, and the
+/// length in a corner.
+struct CardFrame {
+    root: gtk::Overlay,
+    picture: gtk::Picture,
+    placeholder: gtk::Image,
+    watched: gtk::ProgressBar,
+    length: gtk::Label,
+}
+
+impl CardFrame {
+    fn new(path: &str, detail: CardDetail) -> Self {
+        let picture = gtk::Picture::builder()
+            .content_fit(gtk::ContentFit::Cover)
+            .css_classes(["recent-thumb"])
+            .build();
+        let length = gtk::Label::builder()
+            .halign(gtk::Align::End)
+            .valign(gtk::Align::End)
+            .margin_end(6)
+            .margin_bottom(6)
+            .visible(false)
+            .css_classes(["recent-length"])
+            .build();
+        // Until a picture comes, and for what has none (music opened here,
+        // streams): what kind of file it is.
+        let audio = gtk::gio::content_type_guess(Some(path), None)
+            .0
+            .starts_with("audio/");
+        let placeholder = gtk::Image::builder()
+            .icon_name(if audio {
+                "audio-x-generic-symbolic"
+            } else {
+                "video-x-generic-symbolic"
+            })
+            .pixel_size(32)
+            .css_classes(["dimmed"])
+            .build();
+        // The box sets the height; the picture, not measured, fills it (a
+        // picture's own size would make video cards taller than music ones).
+        let height = match detail {
+            CardDetail::Folder => 90,
+            CardDetail::TimeLeft => 114,
+        };
+        let size = gtk::Box::builder().height_request(height).build();
+        let watched = gtk::ProgressBar::builder()
+            .valign(gtk::Align::End)
+            .visible(false)
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .css_classes(["queue-watched"])
+            .build();
+        let frame = gtk::Overlay::builder()
+            .child(&size)
+            .overflow(gtk::Overflow::Hidden)
+            .css_classes(["recent-frame"])
+            .build();
+        frame.add_overlay(&picture);
+        frame.set_measure_overlay(&picture, false);
+        frame.add_overlay(&placeholder);
+        frame.add_overlay(&watched);
+        frame.add_overlay(&length);
+        Self {
+            root: frame,
+            picture,
+            placeholder,
+            watched,
+            length,
+        }
+    }
 }
 
 /// What a card shows once its file answers.
 struct CardMedia {
     card: glib::WeakRef<gtk::Button>,
-    place: glib::WeakRef<gtk::Label>,
+    detail: CardDetail,
+    detail_label: glib::WeakRef<gtk::Label>,
     picture: glib::WeakRef<gtk::Picture>,
     placeholder: glib::WeakRef<gtk::Image>,
+    watched: glib::WeakRef<gtk::ProgressBar>,
     length: glib::WeakRef<gtk::Label>,
+    resumes: bool,
 }
 
 impl CardMedia {
@@ -285,7 +357,7 @@ impl CardMedia {
             .await
             .unwrap_or(false);
             if missing {
-                self.show_missing();
+                self.show_detail(&i18n("File not found"));
                 return;
             }
             let texture = crate::media::thumbnail::load_texture(path.clone()).await;
@@ -295,28 +367,47 @@ impl CardMedia {
                     placeholder.set_visible(false);
                 }
             }
-            let seconds = gtk::gio::spawn_blocking(move || {
-                crate::media::playlist::probe_metadata_cached(&path)
-                    .and_then(|meta| meta.duration_secs)
+            let resumes = self.resumes;
+            let (seconds, stopped_at) = gtk::gio::spawn_blocking(move || {
+                (
+                    crate::media::playlist::probe_metadata_cached(&path)
+                        .and_then(|meta| meta.duration_secs),
+                    resumes.then(|| resume_seconds(&path)).flatten(),
+                )
             })
             .await
-            .ok()
-            .flatten()
-            .filter(|seconds| *seconds > 0.0);
-            if let (Some(seconds), Some(length)) = (seconds, self.length.upgrade()) {
-                length.set_label(&big_media_components::time::duration_hms(seconds));
-                length.set_visible(true);
+            .unwrap_or_default();
+            if let Some(seconds) = seconds.filter(|seconds| *seconds > 0.0) {
+                self.show_length(seconds, stopped_at.filter(|at| *at < seconds));
             }
         });
     }
 
-    fn show_missing(&self) {
-        let (Some(card), Some(place)) = (self.card.upgrade(), self.place.upgrade()) else {
+    fn show_length(&self, seconds: f64, stopped_at: Option<f64>) {
+        if let (Some(at), Some(watched)) = (stopped_at, self.watched.upgrade()) {
+            watched.set_fraction(at / seconds);
+            watched.set_visible(true);
+        }
+        let length = big_media_components::time::duration_hms(seconds);
+        match self.detail {
+            CardDetail::Folder => {
+                if let Some(label) = self.length.upgrade() {
+                    label.set_label(&length);
+                    label.set_visible(true);
+                }
+            }
+            CardDetail::TimeLeft => self.show_detail(&stopped_at.map_or(length, |at| {
+                i18n("{time} left").replace("{time}", &duration_hm(seconds - at))
+            })),
+        }
+    }
+
+    fn show_detail(&self, text: &str) {
+        let (Some(card), Some(label)) = (self.card.upgrade(), self.detail_label.upgrade()) else {
             return;
         };
-        let text = i18n("File not found");
-        place.set_label(&text);
-        card.update_property(&[gtk::accessible::Property::Description(&text)]);
+        label.set_label(text);
+        card.update_property(&[gtk::accessible::Property::Description(text)]);
     }
 }
 

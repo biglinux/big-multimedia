@@ -67,6 +67,7 @@ pub(super) mod playback;
 pub(crate) use playback::is_remote_uri;
 mod playlist_panel;
 pub(super) mod render;
+mod start_screen;
 mod state_access;
 mod stored_urls;
 mod tv;
@@ -75,6 +76,7 @@ pub use input::{VideoShellInput, mark_opening_files, send_to_shell};
 
 use osd::{AspectSnap, IdleBackground, OsdState, SubtitleLift};
 use osd_buttons::OsdButtons;
+use start_screen::StartScreen;
 
 pub struct VideoShell {
     /// OSD controls bar (seek row + volume/speed/voice + transport + tracks).
@@ -100,7 +102,7 @@ pub struct VideoShell {
     /// Main video overlay; owns the welcome screen child.
     main_overlay: gtk::Overlay,
     /// Centered welcome screen, shown while nothing plays.
-    welcome_overlay: gtk::Box,
+    start_screen: Rc<StartScreen>,
     /// Paths of the mpv playlist, in load order. Kept to detect when a sidebar
     /// `PlayFromList` reuses the already-loaded list (jump in place) versus a new
     /// folder (reload), and to resolve a `RemoveEntry` path to its mpv index.

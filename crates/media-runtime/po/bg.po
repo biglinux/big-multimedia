@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 06:52-0300\n"
+"POT-Creation-Date: 2026-12-29 07:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2204,7 +2204,7 @@ msgstr "Отваряне на папка"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open File"
 msgstr "Отваряне на файл"
 
@@ -5434,7 +5434,6 @@ msgid "Other"
 msgstr "Други"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open URL"
 msgstr "Отваряне на URL"
@@ -8639,15 +8638,6 @@ msgstr "Изрязване"
 msgid "Play on a TV"
 msgstr "Изпълнение на телевизор"
 
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Drop a file or open one to start"
-msgstr "Пуснете файл или отворете такъв, за да започнете"
-
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-msgid "Open Recent"
-msgstr "Отваряне на скорошен"
-
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Background noise reduced"
 msgstr "Фоновият шум е намален"
@@ -8785,15 +8775,22 @@ msgid "Open File…"
 msgstr "Отваряне на файл…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+msgid "Open Recent"
+msgstr "Отваряне на скорошен"
+
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open URL…"
 msgstr "Отваряне на URL…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open Disc…"
 msgstr "Отваряне на диск…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "TV Channels (IPTV)…"
 msgstr "ТВ канали (IPTV)…"
 
@@ -9295,6 +9292,7 @@ msgid "Stop After…"
 msgstr "Спиране след…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Recent Files"
 msgstr "Скорошни файлове"
 
@@ -9355,6 +9353,12 @@ msgstr "Премахване от скорошните"
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "File not found"
 msgstr "Файлът не е намерен"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+#, fuzzy, rust-format
+#| msgid "About {time} left"
+msgid "{time} left"
+msgstr "Остават около {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -9455,6 +9459,21 @@ msgid ""
 msgstr ""
 "Кадърът от видеото не можа да се покаже. Задайте „Автоматично“ за „Режим за "
 "съвместимост“ в „Настройки“."
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+msgid "Drop a file or open one to start"
+msgstr "Пуснете файл или отворете такъв, за да започнете"
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+#, fuzzy
+#| msgid "Select All"
+msgctxt "recent files"
+msgid "See All"
+msgstr "Избиране на всичко"
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+msgid "Link, Disc or TV"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs

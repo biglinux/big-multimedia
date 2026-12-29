@@ -155,7 +155,8 @@ impl OsdButtons {
                 let usable = match control.id {
                     "pin" => pinned.is_some(),
                     "voice" => big_media_runtime::audio_effects::has_noise_reduction_backend(),
-                    "prev" | "play" | "next" | "subtitle" | "audio-track" | "tv" => media,
+                    // The start screen has its own.
+                    "open" | "prev" | "play" | "next" | "subtitle" | "audio-track" | "tv" => media,
                     _ => true,
                 };
                 let shown = (settings.get_bool(control.show) && usable)
@@ -276,7 +277,7 @@ mod tests {
             !buttons.shows("pin"),
             "hidden until the session can keep it above"
         );
-        assert!(!buttons.shows("play") && !buttons.shows(CUT));
+        assert!(["play", "open", CUT].iter().all(|id| !buttons.shows(id)));
         assert!(buttons.shows("volume") && buttons.shows("menu"));
 
         // A repeat keeps its first place; a button named nowhere goes to its

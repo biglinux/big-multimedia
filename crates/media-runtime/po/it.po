@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 06:52-0300\n"
+"POT-Creation-Date: 2026-12-29 07:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2205,7 +2205,7 @@ msgstr "Apri cartella"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open File"
 msgstr "Apri file"
 
@@ -5454,7 +5454,6 @@ msgid "Other"
 msgstr "Altro"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open URL"
 msgstr "Apri URL"
@@ -8662,15 +8661,6 @@ msgstr "Taglia"
 msgid "Play on a TV"
 msgstr "Riproduci su una TV"
 
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Drop a file or open one to start"
-msgstr "Rilascia un file o aprine uno per iniziare"
-
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-msgid "Open Recent"
-msgstr "Apri recente"
-
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Background noise reduced"
 msgstr "Rumore di fondo ridotto"
@@ -8806,15 +8796,22 @@ msgid "Open File…"
 msgstr "Apri file…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+msgid "Open Recent"
+msgstr "Apri recente"
+
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open URL…"
 msgstr "Apri URL…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open Disc…"
 msgstr "Apri disco…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "TV Channels (IPTV)…"
 msgstr "Canali TV (IPTV)…"
 
@@ -9316,6 +9313,7 @@ msgid "Stop After…"
 msgstr "Interrompi dopo…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Recent Files"
 msgstr "File recenti"
 
@@ -9376,6 +9374,12 @@ msgstr "Rimuovi dai recenti"
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "File not found"
 msgstr "File non trovato"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+#, fuzzy, rust-format
+#| msgid "About {time} left"
+msgid "{time} left"
+msgstr "Tempo rimanente: circa {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -9476,6 +9480,21 @@ msgid ""
 msgstr ""
 "Impossibile mostrare l’immagine del video. Imposta Modalità compatibilità su "
 "Automatico in Impostazioni."
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+msgid "Drop a file or open one to start"
+msgstr "Rilascia un file o aprine uno per iniziare"
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+#, fuzzy
+#| msgid "Select All"
+msgctxt "recent files"
+msgid "See All"
+msgstr "Seleziona tutto"
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+msgid "Link, Disc or TV"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs

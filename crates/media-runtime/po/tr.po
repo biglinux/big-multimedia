@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 06:52-0300\n"
+"POT-Creation-Date: 2026-12-29 07:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2161,7 +2161,7 @@ msgstr "Klasörü aç"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open File"
 msgstr "Dosya aç"
 
@@ -5339,7 +5339,6 @@ msgid "Other"
 msgstr "Diğer"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open URL"
 msgstr "URL aç"
@@ -8513,15 +8512,6 @@ msgstr "Kırp"
 msgid "Play on a TV"
 msgstr "TV'de oynat"
 
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Drop a file or open one to start"
-msgstr "Başlamak için bir dosya bırakın veya açın"
-
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-msgid "Open Recent"
-msgstr "Son kullanılanları aç"
-
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Background noise reduced"
 msgstr "Arka plan gürültüsü azaltıldı"
@@ -8657,15 +8647,22 @@ msgid "Open File…"
 msgstr "Dosya aç…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+msgid "Open Recent"
+msgstr "Son kullanılanları aç"
+
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open URL…"
 msgstr "URL aç…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open Disc…"
 msgstr "Disk aç…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "TV Channels (IPTV)…"
 msgstr "TV kanalları (IPTV)…"
 
@@ -9166,6 +9163,7 @@ msgid "Stop After…"
 msgstr "Şu süre sonra dur…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Recent Files"
 msgstr "Son dosyalar"
 
@@ -9226,6 +9224,12 @@ msgstr "Son kullanılanlardan kaldır"
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "File not found"
 msgstr "Dosya bulunamadı"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+#, fuzzy, rust-format
+#| msgid "About {time} left"
+msgid "{time} left"
+msgstr "Yaklaşık {time} kaldı"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -9320,6 +9324,21 @@ msgid ""
 msgstr ""
 "Video karesi gösterilemedi. Ayarlar'da Uyumluluk kipi seçeneğini Otomatik "
 "yapın."
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+msgid "Drop a file or open one to start"
+msgstr "Başlamak için bir dosya bırakın veya açın"
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+#, fuzzy
+#| msgid "Select All"
+msgctxt "recent files"
+msgid "See All"
+msgstr "Tümünü seç"
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+msgid "Link, Disc or TV"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs

@@ -1,9 +1,10 @@
-use super::actions::{build_welcome_screen, install_keep_above, install_window_actions};
+use super::actions::{install_keep_above, install_window_actions};
 use super::input::SHELL_INPUT;
 use super::input_gestures::{
     wire_osd_autohide, wire_osd_focus_out, wire_osd_in_use, wire_video_input,
 };
 use super::render::{Screen, ScreenOptions, wire_close};
+use super::start_screen::StartScreen;
 use super::*;
 use crate::video::ui::appearance::{Appearance, OSD_BUTTON};
 use crate::video::ui::video_controls_bar::named_buttons::ButtonFace;
@@ -285,9 +286,9 @@ impl Component for VideoShell {
         // `FileLoaded`). A launch that opens files starts without it, on the
         // plain video area; it appears only if nothing could be opened.
         let opening_files = super::input::take_opening_files();
-        let welcome = build_welcome_screen(&sender);
-        welcome.set_visible(!opening_files);
-        add_media_layer(&main_overlay, &welcome, false);
+        let start_screen = StartScreen::new(&settings, sender.input_sender());
+        start_screen.root.set_visible(!opening_files);
+        add_media_layer(&main_overlay, &start_screen.root, false);
 
         let waiting_overlay = gtk::Box::builder()
             .halign(gtk::Align::Center)
@@ -320,7 +321,7 @@ impl Component for VideoShell {
             &toggles_updating,
             &sender,
         );
-        playlist_panel.keep_clear(&main_overlay, &welcome);
+        playlist_panel.keep_clear(&main_overlay, &start_screen.root);
         // Videos dropped on the panel join the list; dropped on the video
         // they replace it (the window's own drop target, above).
         {
@@ -622,7 +623,7 @@ impl Component for VideoShell {
                 osd_buttons,
                 iptv,
                 main_overlay,
-                welcome_overlay: welcome,
+                start_screen,
                 playlist_paths: Vec::new(),
                 stored_urls: super::stored_urls::StoredUrls::default(),
                 shuffle_on_load: None,
@@ -826,6 +827,11 @@ impl Component for VideoShell {
                 self.sleep_timer.cancel(mpv.as_deref());
                 self.refresh_adjustments();
                 self.refresh_panel_home(&sender);
+            }
+            VideoShellInput::RecentRemoved => {
+                if self.start_screen.root.is_visible() {
+                    self.start_screen.reload();
+                }
             }
             VideoShellInput::RefreshAdjustments => self.refresh_adjustments(),
             VideoShellInput::SpeedChanged => {

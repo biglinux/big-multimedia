@@ -39,6 +39,8 @@ pub enum VideoShellInput {
     PanelEscape,
     /// Close the settings panel.
     ClosePanel,
+    /// A file left the recent ones.
+    RecentRemoved,
     /// Open the subtitle options at a page (the Subtitles menu, a chip).
     ShowSubtitleOptions(crate::video::ui::track_options::SubtitlePage),
     /// "Subtitle Style…" in Preferences, which closed to show the style

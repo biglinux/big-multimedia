@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 06:52-0300\n"
+"POT-Creation-Date: 2026-12-29 07:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2191,7 +2191,7 @@ msgstr "Åbn mappe"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open File"
 msgstr "Åbn fil"
 
@@ -5418,7 +5418,6 @@ msgid "Other"
 msgstr "Andet"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open URL"
 msgstr "Åbn URL"
@@ -8602,15 +8601,6 @@ msgstr "Beskær"
 msgid "Play on a TV"
 msgstr "Afspil på et tv"
 
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Drop a file or open one to start"
-msgstr "Slip en fil, eller åbn en for at starte"
-
-#: crates/big-video-player/src/video/ui/video_shell/actions.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-msgid "Open Recent"
-msgstr "Åbn seneste"
-
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Background noise reduced"
 msgstr "Baggrundsstøj reduceret"
@@ -8746,15 +8736,22 @@ msgid "Open File…"
 msgstr "Åbn fil…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+msgid "Open Recent"
+msgstr "Åbn seneste"
+
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open URL…"
 msgstr "Åbn URL…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Open Disc…"
 msgstr "Åbn disk…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "TV Channels (IPTV)…"
 msgstr "Tv-kanaler (IPTV)…"
 
@@ -9251,6 +9248,7 @@ msgid "Stop After…"
 msgstr "Stop efter…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
 msgid "Recent Files"
 msgstr "Seneste filer"
 
@@ -9311,6 +9309,12 @@ msgstr "Fjern fra seneste"
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "File not found"
 msgstr "Filen blev ikke fundet"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+#, fuzzy, rust-format
+#| msgid "About {time} left"
+msgid "{time} left"
+msgstr "Ca. {time} tilbage"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -9409,6 +9413,21 @@ msgid ""
 msgstr ""
 "Videobilledet kunne ikke vises. Sæt Kompatibilitetstilstand til Automatisk i "
 "Indstillinger."
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+msgid "Drop a file or open one to start"
+msgstr "Slip en fil, eller åbn en for at starte"
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+#, fuzzy
+#| msgid "Select All"
+msgctxt "recent files"
+msgid "See All"
+msgstr "Markér alle"
+
+#: crates/big-video-player/src/video/ui/video_shell/start_screen.rs
+msgid "Link, Disc or TV"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs

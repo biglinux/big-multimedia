@@ -435,36 +435,6 @@ progressbar.queue-watched > trough > progress {
   border-radius: 6px;
 }
 
-/* ── Welcome screen: minimal design ── */
-.welcome-container {
-  padding: 48px 40px;
-}
-
-.welcome-subtitle {
-  font-size: 1.1rem;
-  color: rgba(255,255,255,0.85);
-  margin-bottom: 4px;
-}
-
-.welcome-btn {
-  min-height: 36px;
-  padding: 0 24px;
-  font-size: 0.95rem;
-  font-weight: 500;
-  border-radius: 12px;
-}
-
-.welcome-btn-primary {
-  background: rgba(255,255,255,0.13);
-  color: rgba(255,255,255,0.95);
-  border: 1px solid rgba(255,255,255,0.18);
-}
-.welcome-btn-primary:hover {
-  background: rgba(255,255,255,0.22);
-  color: #ffffff;
-  border: 1px solid rgba(255,255,255,0.30);
-}
-
 /* ── Idle / Music-mode decorative background ── */
 .idle-bg {
   background-color: #0e0e18;

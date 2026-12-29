@@ -558,7 +558,7 @@ impl VideoShell {
     /// Hide the welcome screen while a file plays; it comes back when mpv has
     /// nothing left to play.
     fn hide_welcome_screen(&self) {
-        self.welcome_overlay.set_visible(false);
+        self.start_screen.root.set_visible(false);
     }
 
     /// Show the welcome screen when no file plays: after a launch with files
@@ -566,10 +566,10 @@ impl VideoShell {
     /// screen". A black window with nothing to do would be left otherwise.
     fn reveal_pending_welcome(&self) {
         // A list that fails to open while a video plays leaves that video on.
-        if self.welcome_overlay.is_visible() || self.current_file().is_some() {
+        if self.start_screen.root.is_visible() || self.current_file().is_some() {
             return;
         }
-        self.welcome_overlay.set_visible(true);
+        self.start_screen.root.set_visible(true);
         self.idle_bg.show();
         self.controls
             .emit(VideoControlsBarInput::SetHasMedia(false));

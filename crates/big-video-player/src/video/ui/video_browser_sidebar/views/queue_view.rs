@@ -11,6 +11,7 @@ use super::rows::{
 use crate::i18n::i18n;
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 use crate::media::thumbnail;
+use crate::video::resume::resume_seconds;
 use big_media_components::time::duration_hms as format_duration_hms;
 
 /// The playlist (queue) view: a compact ordered list, each row with its place,
@@ -335,21 +336,6 @@ impl QueueRow {
             detail: detail.downcast().ok()?,
         })
     }
-}
-
-/// Where mpv would resume `path` (seconds), from its watch-later file: the
-/// MD5 of the path, under the player's own directory.
-fn resume_seconds(path: &str) -> Option<f64> {
-    let name =
-        glib::compute_checksum_for_string(glib::ChecksumType::Md5, path)?.to_ascii_uppercase();
-    let file = big_os_kit::settings::data_home_checked()?
-        .join(crate::config::video::WATCH_LATER_RELATIVE)
-        .join(name);
-    std::fs::read_to_string(file)
-        .ok()?
-        .lines()
-        .find_map(|line| line.strip_prefix("start=")?.trim().parse::<f64>().ok())
-        .filter(|seconds| *seconds > 0.0)
 }
 
 /// Load a queue row's picture, length and resume point off-thread, guarded

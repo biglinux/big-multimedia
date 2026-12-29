@@ -1,5 +1,3 @@
-use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
-
 use super::panel::PanelPage;
 use super::*;
 use crate::video::ui::track_options::{AudioPage, SubtitlePage};
@@ -130,73 +128,6 @@ pub(super) fn set_action_enabled(actions: &gio::SimpleActionGroup, name: &str, e
     {
         action.set_enabled(enabled);
     }
-}
-
-/// Build the centered welcome screen (a line + Open File / Open Recent /
-/// Open URL; the name is on the title bar already); buttons
-/// fire the `win.*` actions installed by [`install_window_actions`].
-pub(super) fn build_welcome_screen(sender: &ComponentSender<VideoShell>) -> gtk::Box {
-    let container = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .halign(gtk::Align::Center)
-        .valign(gtk::Align::Center)
-        .spacing(4)
-        .css_classes(["welcome-container"])
-        .build();
-
-    let subtitle = gtk::Label::builder()
-        .label(i18n("Drop a file or open one to start"))
-        .halign(gtk::Align::Center)
-        .wrap(true)
-        .justify(gtk::Justification::Center)
-        .css_classes(["welcome-subtitle"])
-        .build();
-    container.append(&subtitle);
-
-    let welcome_button_row = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .halign(gtk::Align::Center)
-        .spacing(10)
-        .margin_top(24)
-        .build();
-    let open_file = welcome_button("folder-open-symbolic", &i18n("Open File"), sender, || {
-        VideoShellInput::ShowOpenFile
-    });
-    welcome_button_row.append(&open_file);
-    welcome_button_row.append(&welcome_button(
-        "document-open-recent-symbolic",
-        &i18n("Open Recent"),
-        sender,
-        || VideoShellInput::ShowPanel(super::panel::PanelPage::Recent),
-    ));
-    welcome_button_row.append(&welcome_button(
-        "web-browser-symbolic",
-        &i18n("Open URL"),
-        sender,
-        || VideoShellInput::ShowOpenUrl,
-    ));
-    container.append(&welcome_button_row);
-
-    container
-}
-
-/// A welcome-screen action button (icon + label) that fires `message()`.
-fn welcome_button(
-    icon_name: &str,
-    label: &str,
-    sender: &ComponentSender<VideoShell>,
-    message: fn() -> VideoShellInput,
-) -> gtk::Button {
-    let button = build_button(
-        &BigButtonContentSpec::new(icon_name, label)
-            .css_classes(["welcome-btn", "welcome-btn-primary"]),
-    );
-    button.set_halign(gtk::Align::Center);
-    let sender = sender.clone();
-    button.connect_clicked(move |_| {
-        let _ = sender.input_sender().send(message());
-    });
-    button
 }
 
 /// How this session keeps the active window above the others.

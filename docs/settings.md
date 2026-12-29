@@ -212,7 +212,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-show-fullscreen` | bool | `true` |  |
 | `ui-show-menu` | bool | `true` | Shows the Settings button in the video header. |
 | `ui-show-next` | bool | `true` |  |
-| `ui-show-open` | bool | `true` | Shows the Open button in the video header; its actions keep their shortcuts. |
+| `ui-show-open` | bool | `true` | Shows the Open button in the video header while a video is open; its actions keep their shortcuts. |
 | `ui-show-pin` | bool | `false` | Keeps the Keep Above button in the video header. Off, it shows only while the window stays above the others; the menu and the right click turn it on. |
 | `ui-show-play` | bool | `true` |  |
 | `ui-show-playlist` | bool | `true` | Shows the Videos button in the video header, which opens the panel of the playlist and the files; its shortcuts still do. |

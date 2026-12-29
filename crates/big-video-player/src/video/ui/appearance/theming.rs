@@ -562,6 +562,36 @@ const PANEL_CSS: &str = "
 }
 ";
 
+/// The start screen, over the idle background, which is dark in every theme.
+const START_SCREEN_CSS: &str = "
+.start-screen { color: white; }
+.start-screen button.start-button,
+.start-screen .start-button > button {
+  background-color: @window_bg_color;
+  background-image: none;
+  color: @window_fg_color;
+}
+.start-screen button.start-button:hover,
+.start-screen .start-button > button:hover,
+.start-screen .start-button > button:checked {
+  background-image: linear-gradient(alpha(@window_fg_color, 0.12), alpha(@window_fg_color, 0.12));
+}
+.start-screen button.recent-card {
+  background: none;
+  box-shadow: none;
+  color: white;
+  font-weight: normal;
+  padding: 0;
+  border-radius: 12px;
+}
+.start-screen .recent-frame {
+  border-radius: 12px;
+  background-color: alpha(black, 0.45);
+}
+.start-screen button.recent-card:hover .recent-frame { box-shadow: 0 0 0 2px white; }
+.start-screen button.recent-card:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+";
+
 /// Secondary text (descriptions, subtitles, captions) at 75% instead of
 /// Adwaita's 55%: 55% reads at about 3.2:1 even on the plain window color,
 /// under WCAG's 4.5:1; 75% gives 5.6:1 there, and over the see-through
@@ -583,6 +613,7 @@ fn build_osd_css(settings: &Settings, osd_css_config: &OsdCssConfig) -> String {
     css += &osd_css_config.css_customizations();
     css += SOUND_OFF_CSS;
     css += PANEL_CSS;
+    css += START_SCREEN_CSS;
     css += DIM_TEXT_CSS;
     css
 }
