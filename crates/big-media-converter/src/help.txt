@@ -37,8 +37,8 @@ Hardware
   force_decoder=software    the same as gpu_partial=1
 
 Audio
-  audio_handling=MODE       copy (default), reencode, none; a cut, a delay or an
-                            effect below encodes a copied sound too
+  audio_handling=MODE       copy (default), reencode, none; a cut or an effect
+                            below encodes a copied sound too
   audio_codec=NAME          aac (default), opus, ac3; like the bitrate and the
                             channels, only for a sound that is encoded
   audio_bitrate=RATE        e.g. 192k (default for each channel: 64k in AAC, 48k in Opus,
