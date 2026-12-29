@@ -6,6 +6,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_media_widgets::input::slider_keys::page_step;
 use gtk::glib;
 
 use crate::i18n::i18n;
@@ -39,7 +40,7 @@ impl LevelRow {
             min,
             max,
             step,
-            step * 10.0,
+            page_step(min, max, step),
             0.0,
         );
         let (line, value, undo) = heading_line(&spec);

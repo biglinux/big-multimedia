@@ -7,6 +7,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_gtk_kit::switch::set_active;
 use big_media_data::i18n::i18n;
+use big_media_widgets::input::slider_keys::page_step;
 use big_media_widgets::theme::set_class;
 use big_relm4_components::input::dropdown::named_drop_down;
 use big_relm4_components::input::switch::named_switch;
@@ -279,6 +280,8 @@ impl Controls {
             *range.end(),
             step,
         );
+        let page = page_step(*range.start(), *range.end(), step);
+        scale.adjustment().set_page_increment(page);
         scale.set_draw_value(false);
         scale.set_hexpand(true);
         scale.update_property(&[gtk::accessible::Property::Label(&name)]);
