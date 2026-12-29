@@ -196,10 +196,7 @@ pub(super) fn wire_neighbor_preview(button: &gtk::Button, mpv: &MpvSlot, step: i
         .css_classes(["seek-preview"])
         .build();
     popover.set_parent(button);
-    big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown(
-        button.upcast_ref(),
-        &popover,
-    );
+    big_gtk_kit::popover::unparent_on_parent_teardown(button, &popover);
     let thumb = gtk::Picture::builder()
         .width_request(THUMB_WIDTH)
         .height_request(THUMB_HEIGHT)

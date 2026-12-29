@@ -39,10 +39,7 @@ pub fn build_vertical_popover_shell(
 ) -> (gtk::Popover, gtk::Box) {
     let popover = gtk::Popover::new();
     popover.set_parent(parent);
-    big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown(
-        parent.upcast_ref(),
-        &popover,
-    );
+    big_gtk_kit::popover::unparent_on_parent_teardown(parent, &popover);
     popover.set_position(gtk::PositionType::Top);
     popover.set_autohide(false);
     // GTK counts a shown popover's expanding content as the parent's own, so

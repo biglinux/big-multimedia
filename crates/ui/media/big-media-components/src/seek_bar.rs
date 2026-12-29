@@ -37,10 +37,7 @@ pub fn show_time_under_pointer(seek_bar: &gtk::Scale, duration: &Rc<Cell<f64>>) 
         .child(&time)
         .build();
     popover.set_parent(seek_bar);
-    big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown(
-        seek_bar.upcast_ref(),
-        &popover,
-    );
+    big_gtk_kit::popover::unparent_on_parent_teardown(seek_bar, &popover);
     let motion = gtk::EventControllerMotion::new();
     let follow = {
         // Weak: the controller lives on the scale.

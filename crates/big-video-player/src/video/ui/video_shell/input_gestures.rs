@@ -260,10 +260,7 @@ pub(super) fn wire_video_input(
         big_relm4_components::layout::hamburger_menu::popover_menu(Some(context_menu.upcast_ref()));
     popover.set_parent(main_overlay);
     popover.set_has_arrow(false);
-    big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown(
-        main_overlay.upcast_ref(),
-        &popover,
-    );
+    big_gtk_kit::popover::unparent_on_parent_teardown(main_overlay, &popover);
     big_media_widgets::feedback::context_popover::open_context_menu_on_pointer(
         main_overlay,
         move |overlay, x, y| {

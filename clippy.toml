@@ -35,6 +35,9 @@ disallowed-methods = [
     { path = "gtk4::DirectoryList::builder", reason = "a list it builds is watched, and crashes reading freed memory when it goes while a change in its folder is looked up (GTK 4.22 to 4.24); use `big_gtk_kit::directory::unwatched`, and make the list again when the folder changes" },
     { path = "gtk4::WindowHandle::new", reason = "a double-click on an insensitive button inside it maximizes the window; pass `gtk::WindowHandle::builder()` to `big_gtk_kit::window_handle::build`" },
     { path = "gtk4::builders::WindowHandleBuilder::build", reason = "a double-click on an insensitive button inside it maximizes the window; pass the builder to `big_gtk_kit::window_handle::build`" },
+    { path = "libadwaita::NavigationSplitView::set_show_content", reason = "ends in an idle that holds no reference, which writes into freed memory when the window closes first (libadwaita up to 1.10); use `big_gtk_kit::split_view::set_show_content`" },
+    { path = "libadwaita::Toggle::set_child", reason = "the toggle never releases its child (libadwaita up to 1.10); use `big_gtk_kit::toggle::set_child`" },
+    { path = "libadwaita::builders::ToggleBuilder::child", reason = "the toggle never releases its child (libadwaita up to 1.10); use `big_gtk_kit::toggle::set_child`" },
     # <<< big-gtk-kit bans
     { path = "libadwaita::Window::builder", reason = "a secondary window closes on Escape like a dialog; build it with `big_media_widgets::layout::secondary_window::secondary_window` (crates/ui/generic/big-media-widgets/src/layout/secondary_window.rs)" },
     { path = "libadwaita::Window::new", reason = "a secondary window closes on Escape like a dialog; build it with `big_media_widgets::layout::secondary_window::secondary_window` (crates/ui/generic/big-media-widgets/src/layout/secondary_window.rs)" },

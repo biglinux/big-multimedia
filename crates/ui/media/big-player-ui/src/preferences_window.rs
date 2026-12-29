@@ -76,7 +76,7 @@ pub fn show_preferences_window(
     if let Some(row) = list.row_at_index(i32::try_from(start_index).unwrap_or(0)) {
         list.select_row(Some(&row));
     }
-    layout.root().set_show_content(true);
+    big_gtk_kit::split_view::set_show_content(layout.root(), true);
 
     window.present();
     window
@@ -135,7 +135,7 @@ fn install_categories(
             return;
         };
         let folded = split.is_collapsed();
-        split.set_show_content(true);
+        big_gtk_kit::split_view::set_show_content(&split, true);
         // Folded, the page replaces the list: the focus goes along with it.
         if folded {
             let stack_ref = stack_ref.clone();

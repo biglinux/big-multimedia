@@ -146,10 +146,7 @@ pub fn attach_popover_to_button_with_parent(
             .as_ref()
             .set_data(ACTION_POPOVER_QDATA_KEY, popover.clone());
     }
-    big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown(
-        popover_parent.as_ref(),
-        popover,
-    );
+    big_gtk_kit::popover::unparent_on_parent_teardown(popover_parent, popover);
     {
         let popover = popover.clone();
         button.connect_clicked(move |_| {

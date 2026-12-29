@@ -15,12 +15,12 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_gtk_kit::popover::unparent_on_parent_teardown;
 use big_media_app::actions::install_action;
 use big_media_widgets::feedback::context_popover::{
     open_context_menu_on_keys, open_context_menu_on_pointer,
 };
 use big_relm4_components::feedback::announce::announce_from_window;
-use big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
@@ -370,7 +370,7 @@ fn install_library_menu(
     let popover = popover_menu(Some(context_menu.upcast_ref()));
     popover.set_parent(list_view);
     popover.set_has_arrow(false);
-    unparent_popover_on_parent_teardown(list_view.upcast_ref(), &popover);
+    unparent_on_parent_teardown(list_view, &popover);
 
     let action_group = gio::SimpleActionGroup::new();
     let listing = listing.clone();

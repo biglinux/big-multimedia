@@ -184,7 +184,7 @@ impl Component for PlaylistLibraryDialog {
         ));
         narrow.add_setter(layout.root(), "collapsed", Some(&true.to_value()));
         big_gtk_kit::breakpoint::add(&root, narrow);
-        layout.root().set_show_content(true);
+        big_gtk_kit::split_view::set_show_content(layout.root(), true);
         let names = PlaylistNames::default();
 
         // Sidebar: save action sits in the (flat, title-less) header; the
@@ -258,7 +258,7 @@ impl Component for PlaylistLibraryDialog {
             }
             PlaylistLibraryDialogInput::SetNotice(Some(message)) => {
                 self.notice.show(&message);
-                self.layout.root().set_show_content(true);
+                big_gtk_kit::split_view::set_show_content(self.layout.root(), true);
             }
             PlaylistLibraryDialogInput::SetNotice(None) => {
                 self.notice.widget().set_revealed(false);
@@ -299,7 +299,7 @@ impl PlaylistLibraryDialog {
             let split = self.layout.root();
             let notice = self.notice.widget();
             if !notice.is_revealed() {
-                split.set_show_content(false);
+                big_gtk_kit::split_view::set_show_content(split, false);
             }
             let held = gtk::prelude::RootExt::focus(root).is_some_and(|focus| {
                 let actions = split.sidebar();
@@ -313,7 +313,7 @@ impl PlaylistLibraryDialog {
             return;
         }
 
-        self.layout.root().set_show_content(true);
+        big_gtk_kit::split_view::set_show_content(self.layout.root(), true);
         // The page header carries the count; the list itself is untitled.
         self.layout
             .set_content_title(&format!("{} ({})", i18n("Your Playlists"), entries.len()));
