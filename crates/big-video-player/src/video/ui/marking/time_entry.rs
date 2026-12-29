@@ -7,17 +7,17 @@ use big_media_components::text::precise_time;
 use big_media_components::time::parse_playback_time;
 use gtk::prelude::*;
 
-use super::super::keyboard::undo_from_entry;
-use super::CutAction;
+use crate::video::ui::video_shell::cutting::CutAction;
+use crate::video::ui::video_shell::keyboard::undo_from_entry;
 
 /// Room for "0:00:00.00", so the time does not move its row.
-pub(super) const TIME_CHARS: i32 = 10;
+pub const TIME_CHARS: i32 = 10;
 
 /// Enter, or leaving the field, takes the time typed; a text that is no time
 /// stays marked for the person to correct.
 #[derive(Clone)]
-pub(in crate::video::ui) struct TimeEntry {
-    pub(in crate::video::ui) entry: gtk::Entry,
+pub struct TimeEntry {
+    pub entry: gtk::Entry,
     /// The time as last written, rounded: any other text was typed.
     shown: Rc<RefCell<String>>,
 }
@@ -25,7 +25,7 @@ pub(in crate::video::ui) struct TimeEntry {
 impl TimeEntry {
     /// `typed` takes the seconds, and `act` undo and redo while nothing typed
     /// waits in the field called `name`.
-    pub(in crate::video::ui) fn new(
+    pub fn new(
         name: &str,
         act: impl Fn(CutAction) + 'static,
         typed: impl Fn(f64) + 'static,
@@ -63,7 +63,7 @@ impl TimeEntry {
         field
     }
 
-    pub(in crate::video::ui) fn show(&self, time: f64) {
+    pub fn show(&self, time: f64) {
         let text = precise_time(time);
         if self.entry.text() != text {
             self.entry.set_text(&text);
@@ -73,7 +73,7 @@ impl TimeEntry {
     }
 
     /// Show a time that goes on by itself, unless another one is being typed.
-    pub(in crate::video::ui) fn follow(&self, time: f64) {
+    pub fn follow(&self, time: f64) {
         let is_held = self.entry.focus_child().is_some();
         if is_held && *self.shown.borrow() != self.entry.text().as_str() {
             return;
@@ -87,7 +87,7 @@ impl TimeEntry {
     }
 
     /// The seconds in the field, shown or typed.
-    pub(in crate::video::ui) fn second(&self) -> Option<f64> {
+    pub fn second(&self) -> Option<f64> {
         parse_playback_time(&self.entry.text())
     }
 }

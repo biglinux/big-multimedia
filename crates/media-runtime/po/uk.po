@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:51-0300\n"
+"POT-Creation-Date: 2026-12-29 11:52-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -45,7 +45,7 @@ msgstr "Відтворити / Призупинити"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "Редагування фрагментів"
@@ -307,7 +307,7 @@ msgid "Preview only the marked segments."
 msgstr "Прослухати лише позначені фрагменти."
 
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
 msgstr "Задати точний час кожного фрагмента. Клавіатурне скорочення: Ctrl+E."
 
@@ -357,10 +357,10 @@ msgstr "Прослухати наступний файл."
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Play"
@@ -371,8 +371,8 @@ msgstr "Відтворити"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/editor/row/transport.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Pause"
 msgstr "Пауза"
@@ -606,12 +606,12 @@ msgid "On"
 msgstr "Увімк."
 
 #: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Keep them"
 msgstr "Залишити їх"
 
 #: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Remove them"
 msgstr "Видалити їх"
 
@@ -725,7 +725,7 @@ msgid ""
 msgstr "Знаходить тишу між реченнями й вилучає її зі збереженого файлу."
 
 #: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Marked Segments"
 msgstr "Позначені фрагменти"
 
@@ -1144,7 +1144,7 @@ msgstr "Перемістити вибрані пісні вниз"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
@@ -1154,7 +1154,7 @@ msgstr "Скасувати"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Redo"
 msgstr "Повторити"
 
@@ -6415,18 +6415,18 @@ msgid "Photos and videos along their time"
 msgstr "Фото й відео на шкалі часу"
 
 #: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+#: crates/big-video-player/src/video/ui/marking/graph.rs
 msgid "Zoom Out"
 msgstr "Віддалити"
 
 #: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+#: crates/big-video-player/src/video/ui/marking/graph.rs
 msgid "Zoom In"
 msgstr "Наблизити"
 
 #: crates/big-video-player/src/video/ui/editor/row/transport.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Mark From Here"
 msgstr "Позначити звідси"
 
@@ -6802,7 +6802,7 @@ msgid "In seconds; less than 0 makes it earlier"
 msgstr "У секундах; якщо менше 0, звук почнеться раніше"
 
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Up to Here"
 msgstr "До цього місця"
 
@@ -7319,6 +7319,121 @@ msgid ""
 msgstr ""
 "Ця програма не може зберігати ім’я користувача й пароль, записані в адресі "
 "сервера. Приберіть їх з адреси та збережіть."
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Marking from {time}"
+msgstr "Позначається з {time}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Too short for a segment: go further ahead, then use Up to Here"
+msgstr ""
+"Закоротко для фрагмента: перейдіть далі, а потім натисніть «До цього місця»"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Watch, or click further ahead, then use Up to Here"
+msgstr ""
+"Дивіться далі або клацніть попереду, а потім натисніть «До цього місця»"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Go to where the segment that stays begins"
+msgstr "Перейдіть туди, де починається фрагмент, який залишиться"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Go to where the segment that leaves begins"
+msgstr "Перейдіть туди, де починається фрагмент, який треба прибрати"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Then use Mark From Here"
+msgstr "Потім натисніть «Позначити звідси»"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Nothing would be left"
+msgstr "Нічого б не залишилося"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "The marked segments take the whole video"
+msgstr "Позначені фрагменти займають усе відео"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "{length} of this video will stay"
+msgstr "Від цього відео залишиться {length}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "The new video will have {length}"
+msgstr "Тривалість нового відео: {length}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "The whole video"
+msgstr "Усе відео"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Only the marked segment"
+msgstr "Лише позначений фрагмент"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Only the {count} segment, one after the other"
+msgid_plural "Only the {count} segments, one after the other"
+msgstr[0] "Лише {count} фрагмент, один за одним"
+msgstr[1] "Лише {count} фрагменти, один за одним"
+msgstr[2] "Лише {count} фрагментів, один за одним"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Everything but the marked segment"
+msgstr "Усе, крім позначеного фрагмента"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Everything but the {count} segment"
+msgid_plural "Everything but the {count} segments"
+msgstr[0] "Усе, крім {count} фрагмента"
+msgstr[1] "Усе, крім {count} фрагментів"
+msgstr[2] "Усе, крім {count} фрагментів"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "{time} of {length}"
+msgstr "{time} з {length}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Joint {number} of {count} in {seconds} s"
+msgstr "Стик {number} з {count} через {seconds} с"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "No more joints ahead"
+msgstr "Далі стиків немає"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Watch the Result"
+msgstr "Переглянути результат"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "One Frame Back"
+msgstr "На кадр назад"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "One Frame Ahead"
+msgstr "На кадр уперед"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Showing the Result"
+msgstr "Показ результату"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Stop"
+msgstr "Зупинити"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Previous Joint"
+msgstr "Попередній стик"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Next Joint"
+msgstr "Наступний стик"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -9104,121 +9219,6 @@ msgstr "Відео змінилося до збереження; нічого н
 #, rust-format
 msgid "New video ready: {name}"
 msgstr "Нове відео готове: {name}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Marking from {time}"
-msgstr "Позначається з {time}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Too short for a segment: go further ahead, then use Up to Here"
-msgstr ""
-"Закоротко для фрагмента: перейдіть далі, а потім натисніть «До цього місця»"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Watch, or click further ahead, then use Up to Here"
-msgstr ""
-"Дивіться далі або клацніть попереду, а потім натисніть «До цього місця»"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Go to where the segment that stays begins"
-msgstr "Перейдіть туди, де починається фрагмент, який залишиться"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Go to where the segment that leaves begins"
-msgstr "Перейдіть туди, де починається фрагмент, який треба прибрати"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Then use Mark From Here"
-msgstr "Потім натисніть «Позначити звідси»"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Nothing would be left"
-msgstr "Нічого б не залишилося"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked segments take the whole video"
-msgstr "Позначені фрагменти займають усе відео"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "{length} of this video will stay"
-msgstr "Від цього відео залишиться {length}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "The new video will have {length}"
-msgstr "Тривалість нового відео: {length}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The whole video"
-msgstr "Усе відео"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Only the marked segment"
-msgstr "Лише позначений фрагмент"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Only the {count} segment, one after the other"
-msgid_plural "Only the {count} segments, one after the other"
-msgstr[0] "Лише {count} фрагмент, один за одним"
-msgstr[1] "Лише {count} фрагменти, один за одним"
-msgstr[2] "Лише {count} фрагментів, один за одним"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Everything but the marked segment"
-msgstr "Усе, крім позначеного фрагмента"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Everything but the {count} segment"
-msgid_plural "Everything but the {count} segments"
-msgstr[0] "Усе, крім {count} фрагмента"
-msgstr[1] "Усе, крім {count} фрагментів"
-msgstr[2] "Усе, крім {count} фрагментів"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "{time} of {length}"
-msgstr "{time} з {length}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Joint {number} of {count} in {seconds} s"
-msgstr "Стик {number} з {count} через {seconds} с"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "No more joints ahead"
-msgstr "Далі стиків немає"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Watch the Result"
-msgstr "Переглянути результат"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Frame Back"
-msgstr "На кадр назад"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Frame Ahead"
-msgstr "На кадр уперед"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Showing the Result"
-msgstr "Показ результату"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Stop"
-msgstr "Зупинити"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Previous Joint"
-msgstr "Попередній стик"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Next Joint"
-msgstr "Наступний стик"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"

@@ -21,7 +21,7 @@ use gtk::{gio, glib};
 use super::day_names::{date_in_words, days_since};
 use super::files::add_dropped;
 use crate::video::ui::editor::Input;
-use crate::video::ui::video_shell::cutting::clock::length_text;
+use crate::video::ui::marking::clock::length_text;
 
 /// The picture of an edit, in pixels.
 const PICTURE: (i32, i32) = (256, 144);

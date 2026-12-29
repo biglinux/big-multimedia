@@ -12,6 +12,7 @@ use big_gtk_kit::dialog::Dialog;
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_media_app::files;
 use big_media_convert::{Cancel, Cut, Ends, Obstacle, Turn, VideoCut, plan_video_cut};
+use big_media_data::i18n::i18n;
 use big_media_widgets::input::entry_refusal::show_refusal;
 use big_media_widgets::theme::set_class;
 use big_relm4_components::feedback::announce::announce_from_window;
@@ -21,13 +22,12 @@ use big_relm4_components::task::spawn_blocking_result;
 use super::super::adjustments::Adjustment;
 use super::super::edits::turn_by;
 use super::CutAction;
-use super::parts::PartsMode;
 use super::saving::{
     Change, Saving, copying_words, file_name, folder_for, left_out_name, obstacle_words,
     offered_name, shifts,
 };
-use super::tray::outcome_title;
-use big_media_data::i18n::i18n;
+use crate::video::ui::marking::parts::PartsMode;
+use crate::video::ui::marking::tray::outcome_title;
 
 const WIDTH: i32 = 560;
 /// What of the window stays on each side of the dialog.

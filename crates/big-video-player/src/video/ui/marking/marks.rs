@@ -29,7 +29,7 @@ impl Marked {
 
 /// The marks of one video with the steps that led to them.
 #[derive(Debug)]
-pub(in crate::video::ui) struct Marks {
+pub struct Marks {
     now: Marked,
     before: Vec<Marked>,
     undone: Vec<Marked>,
@@ -59,7 +59,7 @@ impl Marks {
     /// The marks that make `edits` of a video of `duration` seconds, with no
     /// step to go back. Parts that stay are told by what leaves between them
     /// when that takes fewer marks.
-    pub(in crate::video::ui) fn of(mut edits: Edits, duration: f64) -> Self {
+    pub fn of(mut edits: Edits, duration: f64) -> Self {
         let kept: Vec<(f64, f64)> = std::mem::take(&mut edits.cuts)
             .iter()
             .map(|part| (part.start, part.stop))
@@ -81,7 +81,7 @@ impl Marks {
     }
 
     /// The changes, with the parts to keep.
-    pub(in crate::video::ui) fn edits(&self) -> Edits {
+    pub fn edits(&self) -> Edits {
         let kept = self.kept().into_iter();
         Edits {
             cuts: kept.map(|(start, stop)| Cut { start, stop }).collect(),
@@ -90,17 +90,13 @@ impl Marks {
     }
 
     /// The changes that are no marks.
-    pub(in crate::video::ui) fn changes(&self) -> &Edits {
+    pub fn changes(&self) -> &Edits {
         &self.now.edits
     }
 
     /// Change what is no mark. `level` names the one thing moved, so that
     /// moving it on stays one step.
-    pub(in crate::video::ui) fn edit(
-        &mut self,
-        level: Option<&'static str>,
-        change: impl FnOnce(&mut Edits),
-    ) {
+    pub fn edit(&mut self, level: Option<&'static str>, change: impl FnOnce(&mut Edits)) {
         if level.is_some() && self.moving == level {
             change(&mut self.now.edits);
         } else {
@@ -110,7 +106,7 @@ impl Marks {
     }
 
     /// Back to the video as it came, as one step.
-    pub(in crate::video::ui) fn clear(&mut self) {
+    pub fn clear(&mut self) {
         self.step(|now| {
             now.parts.replace_all(&[]);
             now.parts.give_up();
@@ -120,58 +116,58 @@ impl Marks {
     }
 
     /// Whether the marks leave no video.
-    pub(in crate::video::ui) fn leave_nothing(&self) -> bool {
+    pub fn leave_nothing(&self) -> bool {
         !self.now.parts.list().is_empty() && self.outcome().is_none()
     }
 
     /// The video's length in seconds; marks stay inside it.
-    pub(in crate::video::ui) fn set_duration(&mut self, duration: f64) {
+    pub fn set_duration(&mut self, duration: f64) {
         self.now.parts.set_duration(duration);
     }
 
-    pub(in crate::video::ui) fn duration(&self) -> f64 {
+    pub fn duration(&self) -> f64 {
         self.now.parts.duration()
     }
 
-    pub(super) fn parts(&self) -> &Parts {
+    pub fn parts(&self) -> &Parts {
         &self.now.parts
     }
 
-    pub(super) fn mode(&self) -> PartsMode {
+    pub fn mode(&self) -> PartsMode {
         self.now.mode
     }
 
     /// Nothing was done here that is worth keeping for this video.
-    pub(super) fn is_untouched(&self) -> bool {
+    pub fn is_untouched(&self) -> bool {
         self.before.is_empty() && self.undone.is_empty()
     }
 
-    pub(in crate::video::ui) fn can_undo(&self) -> bool {
+    pub fn can_undo(&self) -> bool {
         !self.before.is_empty()
     }
 
-    pub(in crate::video::ui) fn can_redo(&self) -> bool {
+    pub fn can_redo(&self) -> bool {
         !self.undone.is_empty()
     }
 
     /// How many steps there are to go back.
-    pub(in crate::video::ui) fn steps(&self) -> usize {
+    pub fn steps(&self) -> usize {
         self.before.len()
     }
 
     /// Have what is moved next be a step of its own.
-    pub(in crate::video::ui) fn end_step(&mut self) {
+    pub fn end_step(&mut self) {
         self.moving = None;
     }
 
-    pub(in crate::video::ui) fn undo(&mut self) {
+    pub fn undo(&mut self) {
         if let Some(earlier) = self.before.pop() {
             let left = self.replace(earlier);
             self.undone.push(left);
         }
     }
 
-    pub(in crate::video::ui) fn redo(&mut self) {
+    pub fn redo(&mut self) {
         if let Some(later) = self.undone.pop() {
             let left = self.replace(later);
             self.before.push(left);
@@ -198,13 +194,13 @@ impl Marks {
         }
     }
 
-    pub(super) fn set_mode(&mut self, mode: PartsMode) {
+    pub fn set_mode(&mut self, mode: PartsMode) {
         self.step(|now| now.mode = mode);
     }
 
     /// Have `leave` leave the video, and `stay` stay in it again, as one step.
     /// Returns what of `leave` was staying.
-    pub(in crate::video::ui) fn take_out(&mut self, leave: &[Cut], stay: &[Cut]) -> Vec<Cut> {
+    pub fn take_out(&mut self, leave: &[Cut], stay: &[Cut]) -> Vec<Cut> {
         if leave.is_empty() && stay.is_empty() {
             return Vec::new();
         }
@@ -238,17 +234,17 @@ impl Marks {
         taken
     }
 
-    pub(super) fn begin(&mut self, time: f64) {
+    pub fn begin(&mut self, time: f64) {
         self.step(|now| now.parts.begin(time));
     }
 
-    pub(super) fn finish(&mut self, time: f64) {
+    pub fn finish(&mut self, time: f64) {
         self.step(|now| now.parts.finish(time));
         self.is_too_short = self.now.parts.pending().is_some();
     }
 
     /// Whether a part was too short to end, until `time` is far enough to end it.
-    pub(super) fn was_too_short(&mut self, time: f64) -> bool {
+    pub fn was_too_short(&mut self, time: f64) -> bool {
         let far = |start: f64| (time - start).abs() >= MIN_PART;
         self.is_too_short && {
             self.is_too_short = !self.parts().pending().is_some_and(far);
@@ -256,12 +252,12 @@ impl Marks {
         }
     }
 
-    pub(super) fn is_too_short(&self) -> bool {
+    pub fn is_too_short(&self) -> bool {
         self.is_too_short
     }
 
     /// Have these parts instead, and choose the one that is new or changed.
-    pub(super) fn place(&mut self, cuts: &[Cut]) {
+    pub fn place(&mut self, cuts: &[Cut]) {
         let before = self.now.parts.ranges();
         let chosen = self.parts().selected().map(|part| (part.start, part.end));
         let ranges: Vec<_> = cuts.iter().map(|cut| (cut.start, cut.stop)).collect();
@@ -278,20 +274,20 @@ impl Marks {
         }
     }
 
-    pub(super) fn give_up(&mut self) {
+    pub fn give_up(&mut self) {
         self.step(|now| now.parts.give_up());
     }
 
-    pub(super) fn unmark(&mut self, id: u64) {
+    pub fn unmark(&mut self, id: u64) {
         self.step(|now| now.parts.remove(id));
     }
 
-    pub(super) fn choose(&mut self, id: u64) {
+    pub fn choose(&mut self, id: u64) {
         self.now.parts.select(id);
     }
 
     /// Choose the part at `time`, if there is one.
-    pub(super) fn choose_at(&mut self, time: f64) {
+    pub fn choose_at(&mut self, time: f64) {
         let mut parts = self.parts().list().iter();
         let part = parts.find(|part| (part.start..=part.end).contains(&time));
         if let Some(id) = part.map(|part| part.id) {
@@ -301,7 +297,7 @@ impl Marks {
 
     /// Choose the part that begins after `position`, or before, or the neighbor
     /// of the chosen part there. Returns where it begins.
-    pub(super) fn choose_beside(&mut self, position: f64, forward: bool) -> Option<f64> {
+    pub fn choose_beside(&mut self, position: f64, forward: bool) -> Option<f64> {
         // A seek to a part may land a frame before it.
         let is_here =
             |part: &Part| (part.start - MIN_PART..=part.end + MIN_PART).contains(&position);
@@ -319,7 +315,7 @@ impl Marks {
     }
 
     /// What the new video takes, in the order of this one.
-    pub(super) fn kept(&self) -> Vec<(f64, f64)> {
+    pub fn kept(&self) -> Vec<(f64, f64)> {
         if self.now.parts.list().is_empty() {
             return Vec::new();
         }
@@ -331,7 +327,7 @@ impl Marks {
     }
 
     /// What the new video is without, in the order of this one.
-    pub(in crate::video::ui) fn leaving(&self) -> Vec<(f64, f64)> {
+    pub fn leaving(&self) -> Vec<(f64, f64)> {
         let parts = self.now.parts.ranges();
         match self.now.mode {
             PartsMode::Remove => parts,
@@ -341,13 +337,13 @@ impl Marks {
     }
 
     /// The new video, when marking left one.
-    pub(in crate::video::ui) fn outcome(&self) -> Option<Outcome> {
+    pub fn outcome(&self) -> Option<Outcome> {
         Outcome::of(self.kept())
     }
 
     /// What is left of this video, all of it without marks; `None` where that
     /// is nothing or the length is not known.
-    pub(in crate::video::ui) fn left(&self) -> Option<Outcome> {
+    pub fn left(&self) -> Option<Outcome> {
         let duration = self.duration();
         let is_whole = self.now.parts.list().is_empty() && duration > 0.0;
         if is_whole {
@@ -378,25 +374,25 @@ const BEFORE_JOINT: f64 = 3.0;
 
 impl Outcome {
     /// The pieces between these seconds, in this order; `None` without one.
-    pub(in crate::video::ui) fn of(kept: Vec<(f64, f64)>) -> Option<Self> {
+    pub fn of(kept: Vec<(f64, f64)>) -> Option<Self> {
         (!kept.is_empty()).then_some(Self { kept })
     }
 
     /// Where its pieces start and end in this video, in their order.
-    pub(in crate::video::ui) fn pieces(&self) -> &[(f64, f64)] {
+    pub fn pieces(&self) -> &[(f64, f64)] {
         &self.kept
     }
 
-    pub(in crate::video::ui) fn seconds(&self) -> f64 {
+    pub fn seconds(&self) -> f64 {
         self.kept.iter().map(|(start, end)| end - start).sum()
     }
 
-    pub(super) fn joints(&self) -> usize {
+    pub fn joints(&self) -> usize {
         self.kept.len() - 1
     }
 
     /// How much of the new video is over when this one is at `position`.
-    pub(in crate::video::ui) fn elapsed(&self, position: f64) -> f64 {
+    pub fn elapsed(&self, position: f64) -> f64 {
         self.kept
             .iter()
             .map(|(start, end)| (position.min(*end) - start).max(0.0))
@@ -404,7 +400,7 @@ impl Outcome {
     }
 
     /// Where this video shows the second `elapsed` of the new one.
-    pub(in crate::video::ui) fn position(&self, mut elapsed: f64) -> f64 {
+    pub fn position(&self, mut elapsed: f64) -> f64 {
         for &(start, end) in &self.kept {
             if elapsed < end - start {
                 return start + elapsed;
@@ -426,7 +422,7 @@ impl Outcome {
 
     /// The number of the joint coming up at `position`, from 1, and in how
     /// many seconds.
-    pub(super) fn next_joint(&self, position: f64) -> Option<(usize, f64)> {
+    pub fn next_joint(&self, position: f64) -> Option<(usize, f64)> {
         let elapsed = self.elapsed(position);
         self.joint_times()
             .enumerate()
@@ -436,7 +432,7 @@ impl Outcome {
 
     /// Where to go from `position` to see the next joint, or the one before.
     /// The joint already about to come counts as seen.
-    pub(super) fn beside_joint(&self, position: f64, forward: bool) -> Option<f64> {
+    pub fn beside_joint(&self, position: f64, forward: bool) -> Option<f64> {
         let (coming, seconds) = self
             .next_joint(position)
             .unwrap_or((self.joints() + 1, f64::INFINITY));
@@ -450,7 +446,7 @@ impl Outcome {
     }
 
     /// What playing the new video does at `position` of this one.
-    pub(in crate::video::ui) fn go_on(&self, position: f64) -> GoOn {
+    pub fn go_on(&self, position: f64) -> GoOn {
         for &(start, end) in &self.kept {
             if position < start - AT_END {
                 return GoOn::Skip(start);
@@ -463,19 +459,19 @@ impl Outcome {
     }
 
     /// Where the piece playing at `position` ends.
-    pub(in crate::video::ui) fn piece_end(&self, position: f64) -> Option<f64> {
+    pub fn piece_end(&self, position: f64) -> Option<f64> {
         let ends = self.kept.iter().map(|(_, end)| *end);
         ends.into_iter().find(|end| position < *end)
     }
 
-    pub(super) fn start(&self) -> f64 {
+    pub fn start(&self) -> f64 {
         self.position(0.0)
     }
 }
 
 /// The next move while the new video is shown from this one.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(in crate::video::ui) enum GoOn {
+pub enum GoOn {
     Play,
     /// Go to this second: what lies between leaves.
     Skip(f64),

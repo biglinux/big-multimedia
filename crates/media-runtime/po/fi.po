@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:51-0300\n"
+"POT-Creation-Date: 2026-12-29 11:52-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -44,7 +44,7 @@ msgstr "Toista / Tauko"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "Muokkaa leikkeitä"
@@ -301,7 +301,7 @@ msgid "Preview only the marked segments."
 msgstr "Kuuntele vain merkityt leikkeet."
 
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
 msgstr "Aseta kunkin leikkeen tarkat ajat. Pikanäppäin: Ctrl+E."
 
@@ -351,10 +351,10 @@ msgstr "Kuuntele seuraava tiedosto."
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Play"
@@ -365,8 +365,8 @@ msgstr "Toista"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/editor/row/transport.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Pause"
 msgstr "Tauko"
@@ -600,12 +600,12 @@ msgid "On"
 msgstr "Päällä"
 
 #: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Keep them"
 msgstr "Säilytä ne"
 
 #: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Remove them"
 msgstr "Poista ne"
 
@@ -723,7 +723,7 @@ msgstr ""
 "tiedostosta."
 
 #: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Marked Segments"
 msgstr "Merkityt leikkeet"
 
@@ -1137,7 +1137,7 @@ msgstr "Siirrä valittuja kappaleita alaspäin"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
@@ -1147,7 +1147,7 @@ msgstr "Kumoa"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Redo"
 msgstr "Tee uudelleen"
 
@@ -6330,18 +6330,18 @@ msgid "Photos and videos along their time"
 msgstr "Valokuvat ja videot aikajanalla"
 
 #: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+#: crates/big-video-player/src/video/ui/marking/graph.rs
 msgid "Zoom Out"
 msgstr "Loitonna"
 
 #: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+#: crates/big-video-player/src/video/ui/marking/graph.rs
 msgid "Zoom In"
 msgstr "Lähennä"
 
 #: crates/big-video-player/src/video/ui/editor/row/transport.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Mark From Here"
 msgstr "Merkitse tästä"
 
@@ -6715,7 +6715,7 @@ msgid "In seconds; less than 0 makes it earlier"
 msgstr "Sekunteina; alle 0 aikaistaa ääntä"
 
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Up to Here"
 msgstr "Tähän asti"
 
@@ -7237,6 +7237,119 @@ msgid ""
 msgstr ""
 "Tämä ohjelma ei voi säilyttää palvelimen osoitteeseen kirjoitettua "
 "käyttäjätunnusta ja salasanaa. Poista ne osoitteesta ja tallenna sitten."
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Marking from {time}"
+msgstr "Merkitään kohdasta {time}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Too short for a segment: go further ahead, then use Up to Here"
+msgstr ""
+"Liian lyhyt leikkeeksi: siirry pidemmälle ja käytä sitten painiketta Tähän "
+"asti"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Watch, or click further ahead, then use Up to Here"
+msgstr "Katso tai napsauta kauempaa ja käytä sitten painiketta Tähän asti"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Go to where the segment that stays begins"
+msgstr "Siirry kohtaan, josta säilyvä leike alkaa"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Go to where the segment that leaves begins"
+msgstr "Siirry kohtaan, josta pois jäävä leike alkaa"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Then use Mark From Here"
+msgstr "Käytä sitten painiketta Merkitse tästä"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Nothing would be left"
+msgstr "Mitään ei jäisi jäljelle"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "The marked segments take the whole video"
+msgstr "Merkityt leikkeet kattavat koko videon"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "{length} of this video will stay"
+msgstr "Tästä videosta säilyy {length}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "The new video will have {length}"
+msgstr "Uuden videon kesto on {length}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "The whole video"
+msgstr "Koko video"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Only the marked segment"
+msgstr "Vain merkitty leike"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Only the {count} segment, one after the other"
+msgid_plural "Only the {count} segments, one after the other"
+msgstr[0] "Vain {count} leike"
+msgstr[1] "Vain {count} leikettä peräkkäin"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Everything but the marked segment"
+msgstr "Kaikki paitsi merkitty leike"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Everything but the {count} segment"
+msgid_plural "Everything but the {count} segments"
+msgstr[0] "Kaikki paitsi {count} leike"
+msgstr[1] "Kaikki paitsi {count} leikettä"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "{time} of {length}"
+msgstr "{time}/{length}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Joint {number} of {count} in {seconds} s"
+msgstr "Liitoskohta {number}/{count}, {seconds} s kuluttua"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "No more joints ahead"
+msgstr "Edessä ei ole enää liitoskohtia"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Watch the Result"
+msgstr "Katso tulos"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "One Frame Back"
+msgstr "Yksi ruutu taaksepäin"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "One Frame Ahead"
+msgstr "Yksi ruutu eteenpäin"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Showing the Result"
+msgstr "Näytetään tulos"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Stop"
+msgstr "Pysäytä"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Previous Joint"
+msgstr "Edellinen liitoskohta"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Next Joint"
+msgstr "Seuraava liitoskohta"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -9018,119 +9131,6 @@ msgstr "Video muuttui ennen tallennusta; mitään ei lähetetty"
 #, rust-format
 msgid "New video ready: {name}"
 msgstr "Uusi video on valmis: {name}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Marking from {time}"
-msgstr "Merkitään kohdasta {time}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Too short for a segment: go further ahead, then use Up to Here"
-msgstr ""
-"Liian lyhyt leikkeeksi: siirry pidemmälle ja käytä sitten painiketta Tähän "
-"asti"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Watch, or click further ahead, then use Up to Here"
-msgstr "Katso tai napsauta kauempaa ja käytä sitten painiketta Tähän asti"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Go to where the segment that stays begins"
-msgstr "Siirry kohtaan, josta säilyvä leike alkaa"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Go to where the segment that leaves begins"
-msgstr "Siirry kohtaan, josta pois jäävä leike alkaa"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Then use Mark From Here"
-msgstr "Käytä sitten painiketta Merkitse tästä"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Nothing would be left"
-msgstr "Mitään ei jäisi jäljelle"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked segments take the whole video"
-msgstr "Merkityt leikkeet kattavat koko videon"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "{length} of this video will stay"
-msgstr "Tästä videosta säilyy {length}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "The new video will have {length}"
-msgstr "Uuden videon kesto on {length}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The whole video"
-msgstr "Koko video"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Only the marked segment"
-msgstr "Vain merkitty leike"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Only the {count} segment, one after the other"
-msgid_plural "Only the {count} segments, one after the other"
-msgstr[0] "Vain {count} leike"
-msgstr[1] "Vain {count} leikettä peräkkäin"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Everything but the marked segment"
-msgstr "Kaikki paitsi merkitty leike"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Everything but the {count} segment"
-msgid_plural "Everything but the {count} segments"
-msgstr[0] "Kaikki paitsi {count} leike"
-msgstr[1] "Kaikki paitsi {count} leikettä"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "{time} of {length}"
-msgstr "{time}/{length}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Joint {number} of {count} in {seconds} s"
-msgstr "Liitoskohta {number}/{count}, {seconds} s kuluttua"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "No more joints ahead"
-msgstr "Edessä ei ole enää liitoskohtia"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Watch the Result"
-msgstr "Katso tulos"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Frame Back"
-msgstr "Yksi ruutu taaksepäin"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Frame Ahead"
-msgstr "Yksi ruutu eteenpäin"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Showing the Result"
-msgstr "Näytetään tulos"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Stop"
-msgstr "Pysäytä"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Previous Joint"
-msgstr "Edellinen liitoskohta"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Next Joint"
-msgstr "Seuraava liitoskohta"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"

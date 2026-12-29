@@ -108,7 +108,8 @@ big-video-player [--new-window] [--maximized] [FILE|URI...]
   file-open broker).
 - `src/video/ui/video_shell/`: the root Relm4 component that owns the mpv
   backend, the render surface, MPRIS and the cutting screen (`cutting/`).
-- `src/video/ui/`: the editor (`editor/`), controls bar, browser sidebar,
+- `src/video/ui/`: the editor (`editor/`), what it shares with the cutting screen
+  to mark parts of a video (`marking/`), controls bar, browser sidebar,
   preferences, appearance, filters and IPTV components.
 - `application-assets/resources/`: GResource CSS.
 - `resources/`: desktop file, AppStream metadata and icon.

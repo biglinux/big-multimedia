@@ -31,7 +31,7 @@ pub struct Changed {
 }
 
 impl Changed {
-    pub(in crate::video::ui) fn by(edits: &Edits, size: (u32, u32)) -> Self {
+    pub fn by(edits: &Edits, size: (u32, u32)) -> Self {
         Self {
             size,
             crop: edits.crop,
@@ -40,33 +40,29 @@ impl Changed {
     }
 
     /// Whether they differ from the file's.
-    pub(in crate::video::ui) fn is_any(&self) -> bool {
+    pub fn is_any(&self) -> bool {
         self.crop.is_some() || self.turn != (Turn::None, false)
     }
 
     /// The width of what is shown over the height.
-    pub(in crate::video::ui) fn aspect(&self) -> f64 {
+    pub fn aspect(&self) -> f64 {
         let (width, height) = changed_size(self.size, self.crop, self.turn.0);
         f64::from(width) / f64::from(height.max(1))
     }
 
-    pub(in crate::video::ui) fn picture(&self, texture: &gdk::Texture) -> Option<gdk::Paintable> {
+    pub fn picture(&self, texture: &gdk::Texture) -> Option<gdk::Paintable> {
         still(texture, self.size, self.crop, self.turn)
     }
 }
 
 /// The pictures of one file by their time.
 #[derive(Default)]
-pub(in crate::video::ui) struct Shelf(BTreeMap<i64, Picture>);
+pub struct Shelf(BTreeMap<i64, Picture>);
 
 impl Shelf {
     /// Those of `times` that it lacks, or has only near their time where they
     /// have to be `exact`.
-    pub(in crate::video::ui) fn missing(
-        &self,
-        times: impl Iterator<Item = f64>,
-        exact: bool,
-    ) -> Vec<f64> {
+    pub fn missing(&self, times: impl Iterator<Item = f64>, exact: bool) -> Vec<f64> {
         times
             .filter(|time| {
                 let picture = self.0.get(&key(*time));
@@ -77,7 +73,7 @@ impl Shelf {
 
     /// Keep `frame`, in place of the one farthest from `center` where there are
     /// too many. Returns its width over its height.
-    pub(in crate::video::ui) fn keep(&mut self, frame: StripFrame, center: f64) -> f64 {
+    pub fn keep(&mut self, frame: StripFrame, center: f64) -> f64 {
         let (at, is_exact) = (key(frame.time), frame.exact);
         let texture = frame.into_texture();
         let aspect = f64::from(texture.width()) / f64::from(texture.height());
@@ -99,7 +95,7 @@ impl Shelf {
     }
 
     /// The picture of `time`, or the nearest one.
-    pub(in crate::video::ui) fn nearest(&self, time: f64) -> Option<&gdk::Texture> {
+    pub fn nearest(&self, time: f64) -> Option<&gdk::Texture> {
         let at = key(time);
         let before = self.0.range(..=at).next_back();
         let after = self.0.range(at..).next();
@@ -111,32 +107,27 @@ impl Shelf {
 
 /// The time from `start` to `end` of a video, drawn `width` by `height`.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(in crate::video::ui) struct Stretch {
-    pub(in crate::video::ui) start: f64,
-    pub(in crate::video::ui) end: f64,
-    pub(in crate::video::ui) width: f64,
-    pub(in crate::video::ui) height: f64,
+pub struct Stretch {
+    pub start: f64,
+    pub end: f64,
+    pub width: f64,
+    pub height: f64,
     /// The video's length: no picture lies outside it.
-    pub(in crate::video::ui) duration: f64,
+    pub duration: f64,
 }
 
 /// One picture's place in a [`Stretch`], and the time it is of.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(in crate::video::ui) struct Place {
+pub struct Place {
     x: f64,
     /// All of a picture, which the video's end may cut short.
     width: f64,
-    pub(in crate::video::ui) time: f64,
+    pub time: f64,
 }
 
 impl Place {
     /// Draw `picture` there, all of it: the video's end may cut its place short.
-    pub(in crate::video::ui) fn draw(
-        &self,
-        snapshot: &gtk::Snapshot,
-        picture: &gdk::Paintable,
-        height: f64,
-    ) {
+    pub fn draw(&self, snapshot: &gtk::Snapshot, picture: &gdk::Paintable, height: f64) {
         snapshot.save();
         snapshot.translate(&graphene::Point::new(self.x as f32, 0.0));
         // A little over the next one: no line between them.
@@ -146,7 +137,7 @@ impl Place {
 }
 
 impl Stretch {
-    pub(in crate::video::ui) fn x_of(self, time: f64) -> f64 {
+    pub fn x_of(self, time: f64) -> f64 {
         if self.end <= self.start {
             return 0.0;
         }
@@ -154,7 +145,7 @@ impl Stretch {
     }
 
     /// Where pictures go that are `aspect` times as wide as high.
-    pub(in crate::video::ui) fn places(self, aspect: f64) -> impl Iterator<Item = Place> {
+    pub fn places(self, aspect: f64) -> impl Iterator<Item = Place> {
         let shown = self.end - self.start;
         let is_empty = shown <= 0.0 || self.width < 1.0 || self.height < 1.0;
         let across = (self.width / (self.height.max(1.0) * aspect))

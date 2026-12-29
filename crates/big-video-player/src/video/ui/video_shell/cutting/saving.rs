@@ -5,15 +5,15 @@ use std::sync::Arc;
 
 use big_media_components::text::decimal_text;
 use big_media_convert::{Cancel, Cut, LeftOut, Obstacle, PictureEffect, VideoCut};
+use big_media_data::i18n::i18n;
 use big_os_kit::settings::{UserDir, home_dir, user_dir};
 use big_video_converter::Edits;
 use gio::prelude::*;
 
 use super::super::adjustments::Adjustment;
 use super::super::edits::{Frame, edits_of};
-use super::parts::PartsMode;
 use crate::video::ui::filters::{ShaderEffects, picture_effect};
-use big_media_data::i18n::i18n;
+use crate::video::ui::marking::parts::PartsMode;
 
 /// A saving under way or just over.
 #[derive(Clone, Debug)]

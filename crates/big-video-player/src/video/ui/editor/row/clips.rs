@@ -21,9 +21,9 @@ use super::photo_clock::PhotoClock;
 use crate::video::ui::editor::adding::files::FileRead;
 use crate::video::ui::editor::adding::pick_dialog::{Wanted, pick};
 use crate::video::ui::editor::{Editor, Input, NO_NEWS};
+use crate::video::ui::marking::marks::{GoOn, Marks};
+use crate::video::ui::marking::pictures::Changed;
 use crate::video::ui::video_shell::cutting::CutAction;
-use crate::video::ui::video_shell::cutting::marks::{GoOn, Marks};
-use crate::video::ui::video_shell::cutting::pictures::Changed;
 use crate::video::ui::video_shell::dialogs::video_still;
 use crate::video::ui::video_shell::playback::toggle_play;
 

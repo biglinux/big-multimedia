@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:51-0300\n"
+"POT-Creation-Date: 2026-12-29 11:52-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -44,7 +44,7 @@ msgstr "Spila / Hlé"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "Breyta bútum"
@@ -302,7 +302,7 @@ msgid "Preview only the marked segments."
 msgstr "Hlustaðu aðeins á merkta búta."
 
 #: crates/big-audio-converter/src/player_bar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
 msgstr "Stilltu nákvæmar tímasetningar hvers búts. Flýtilykill: Ctrl+E."
 
@@ -352,10 +352,10 @@ msgstr "Hlustaðu á næstu skrá."
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Play"
@@ -366,8 +366,8 @@ msgstr "Spila"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/editor/row/transport.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Pause"
 msgstr "Hlé"
@@ -601,12 +601,12 @@ msgid "On"
 msgstr "Kveikt"
 
 #: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Keep them"
 msgstr "Halda þeim"
 
 #: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Remove them"
 msgstr "Fjarlægja þá"
 
@@ -720,7 +720,7 @@ msgid ""
 msgstr "Finnur þagnirnar milli setninga og sleppir þeim úr vistuðu skránni."
 
 #: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Marked Segments"
 msgstr "Merktir bútar"
 
@@ -1134,7 +1134,7 @@ msgstr "Færa valin lög niður"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #: crates/ui/media/big-converter-ui/src/pause_card.rs
@@ -1144,7 +1144,7 @@ msgstr "Afturkalla"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Redo"
 msgstr "Endurgera"
 
@@ -6342,18 +6342,18 @@ msgid "Photos and videos along their time"
 msgstr "Ljósmyndir og myndskeið á tímalínunni"
 
 #: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+#: crates/big-video-player/src/video/ui/marking/graph.rs
 msgid "Zoom Out"
 msgstr "Minnka aðdrátt"
 
 #: crates/big-video-player/src/video/ui/editor/row/timeline_zoom.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/graph.rs
+#: crates/big-video-player/src/video/ui/marking/graph.rs
 msgid "Zoom In"
 msgstr "Auka aðdrátt"
 
 #: crates/big-video-player/src/video/ui/editor/row/transport.rs
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Mark From Here"
 msgstr "Merkja héðan"
 
@@ -6731,7 +6731,7 @@ msgid "In seconds; less than 0 makes it earlier"
 msgstr "Í sekúndum; minna en 0 færir hljóðið framar"
 
 #: crates/big-video-player/src/video/ui/editor/window_keys.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+#: crates/big-video-player/src/video/ui/marking/tray.rs
 msgid "Up to Here"
 msgstr "Hingað"
 
@@ -7251,6 +7251,117 @@ msgid ""
 msgstr ""
 "Þetta forrit getur ekki geymt notandanafn og lykilorð sem eru skrifuð í "
 "vistfang þjónsins. Taktu þau út og vistaðu svo."
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Marking from {time}"
+msgstr "Verið er að merkja frá {time}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Too short for a segment: go further ahead, then use Up to Here"
+msgstr "Of stutt fyrir bút: farðu lengra fram og notaðu svo „Hingað“"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Watch, or click further ahead, then use Up to Here"
+msgstr "Horfðu, eða smelltu lengra fram, og notaðu svo Hingað"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Go to where the segment that stays begins"
+msgstr "Farðu þangað sem búturinn sem verður eftir byrjar"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Go to where the segment that leaves begins"
+msgstr "Farðu þangað sem búturinn sem fer út byrjar"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Then use Mark From Here"
+msgstr "Notaðu svo Merkja héðan"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Nothing would be left"
+msgstr "Ekkert yrði eftir"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "The marked segments take the whole video"
+msgstr "Merktu bútarnir ná yfir allt myndskeiðið"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "{length} of this video will stay"
+msgstr "{length} af þessu myndskeiði verða eftir"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "The new video will have {length}"
+msgstr "Nýja myndskeiðið verður {length}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "The whole video"
+msgstr "Allt myndskeiðið"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Only the marked segment"
+msgstr "Aðeins merkti búturinn"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Only the {count} segment, one after the other"
+msgid_plural "Only the {count} segments, one after the other"
+msgstr[0] "Aðeins {count} bútur, hver á eftir öðrum"
+msgstr[1] "Aðeins bútarnir {count}, hver á eftir öðrum"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Everything but the marked segment"
+msgstr "Allt nema merkti búturinn"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Everything but the {count} segment"
+msgid_plural "Everything but the {count} segments"
+msgstr[0] "Allt nema {count} bútur"
+msgstr[1] "Allt nema bútarnir {count}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "{time} of {length}"
+msgstr "{time} af {length}"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+#, rust-format
+msgid "Joint {number} of {count} in {seconds} s"
+msgstr "Samskeyti {number} af {count} eftir {seconds} s"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "No more joints ahead"
+msgstr "Engin fleiri samskeyti fram undan"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Watch the Result"
+msgstr "Horfa á útkomuna"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "One Frame Back"
+msgstr "Einn ramma til baka"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "One Frame Ahead"
+msgstr "Einn ramma áfram"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Showing the Result"
+msgstr "Sýni útkomuna"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Stop"
+msgstr "Stöðva"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Previous Joint"
+msgstr "Fyrri samskeyti"
+
+#: crates/big-video-player/src/video/ui/marking/tray.rs
+msgid "Next Joint"
+msgstr "Næstu samskeyti"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -9027,117 +9138,6 @@ msgstr "Myndskeiðið breyttist áður en það var vistað; ekkert var sent"
 #, rust-format
 msgid "New video ready: {name}"
 msgstr "Nýtt myndskeið tilbúið: {name}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Marking from {time}"
-msgstr "Verið er að merkja frá {time}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Too short for a segment: go further ahead, then use Up to Here"
-msgstr "Of stutt fyrir bút: farðu lengra fram og notaðu svo „Hingað“"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Watch, or click further ahead, then use Up to Here"
-msgstr "Horfðu, eða smelltu lengra fram, og notaðu svo Hingað"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Go to where the segment that stays begins"
-msgstr "Farðu þangað sem búturinn sem verður eftir byrjar"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Go to where the segment that leaves begins"
-msgstr "Farðu þangað sem búturinn sem fer út byrjar"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Then use Mark From Here"
-msgstr "Notaðu svo Merkja héðan"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Nothing would be left"
-msgstr "Ekkert yrði eftir"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The marked segments take the whole video"
-msgstr "Merktu bútarnir ná yfir allt myndskeiðið"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "{length} of this video will stay"
-msgstr "{length} af þessu myndskeiði verða eftir"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "The new video will have {length}"
-msgstr "Nýja myndskeiðið verður {length}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "The whole video"
-msgstr "Allt myndskeiðið"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Only the marked segment"
-msgstr "Aðeins merkti búturinn"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Only the {count} segment, one after the other"
-msgid_plural "Only the {count} segments, one after the other"
-msgstr[0] "Aðeins {count} bútur, hver á eftir öðrum"
-msgstr[1] "Aðeins bútarnir {count}, hver á eftir öðrum"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Everything but the marked segment"
-msgstr "Allt nema merkti búturinn"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Everything but the {count} segment"
-msgid_plural "Everything but the {count} segments"
-msgstr[0] "Allt nema {count} bútur"
-msgstr[1] "Allt nema bútarnir {count}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "{time} of {length}"
-msgstr "{time} af {length}"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-#, rust-format
-msgid "Joint {number} of {count} in {seconds} s"
-msgstr "Samskeyti {number} af {count} eftir {seconds} s"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "No more joints ahead"
-msgstr "Engin fleiri samskeyti fram undan"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Watch the Result"
-msgstr "Horfa á útkomuna"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Frame Back"
-msgstr "Einn ramma til baka"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "One Frame Ahead"
-msgstr "Einn ramma áfram"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Showing the Result"
-msgstr "Sýni útkomuna"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Stop"
-msgstr "Stöðva"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Previous Joint"
-msgstr "Fyrri samskeyti"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
-msgid "Next Joint"
-msgstr "Næstu samskeyti"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"

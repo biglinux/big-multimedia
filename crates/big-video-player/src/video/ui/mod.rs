@@ -13,6 +13,8 @@ pub mod video_shell;
 
 pub mod editor;
 
+mod marking;
+
 /// OSD controls bar (Relm4, app-local).
 pub mod video_controls_bar;
 

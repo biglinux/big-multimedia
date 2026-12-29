@@ -14,7 +14,7 @@ use gtk::{gdk, glib};
 
 use crate::video::ui::editor::Input;
 use crate::video::ui::editor::tools::shapes::drawn_size;
-use crate::video::ui::video_shell::cutting::clock::length_text;
+use crate::video::ui::marking::clock::length_text;
 
 /// How high the picture of a card is.
 const HEIGHT: u32 = 97;

@@ -8,7 +8,7 @@ use big_player_ui::cut_list::{Cut, CutList, MIN_CUT_MILLISECONDS};
 
 /// The shortest part, in seconds. A part marked up to its neighbor stops
 /// this short of it, as touching parts merge into one.
-pub(in super::super) const MIN_PART: f64 = MIN_CUT_MILLISECONDS / 1000.0;
+pub const MIN_PART: f64 = MIN_CUT_MILLISECONDS / 1000.0;
 
 /// A piece left between removed parts shorter than this is the gap a part
 /// marked up to its neighbor leaves, or a slip of the mark, not video to keep.
@@ -23,7 +23,7 @@ pub enum PartsMode {
 
 /// The marked parts of the open video and the selected one.
 #[derive(Clone, Debug, Default)]
-pub(in super::super) struct Parts {
+pub struct Parts {
     cuts: CutList,
     duration: f64,
     selected: Option<u64>,
@@ -31,30 +31,30 @@ pub(in super::super) struct Parts {
 
 impl Parts {
     /// The video's length in seconds; marks stay inside it.
-    pub(in super::super) fn set_duration(&mut self, duration: f64) {
+    pub fn set_duration(&mut self, duration: f64) {
         self.duration = duration.max(0.0);
         self.cuts.set_duration(self.duration);
     }
 
-    pub(in super::super) fn duration(&self) -> f64 {
+    pub fn duration(&self) -> f64 {
         self.duration
     }
 
-    pub(in super::super) fn list(&self) -> &[Cut] {
+    pub fn list(&self) -> &[Cut] {
         self.cuts.cuts()
     }
 
     /// The marked parts as `(start, end)`, sorted and disjoint.
-    pub(in super::super) fn ranges(&self) -> Vec<(f64, f64)> {
+    pub fn ranges(&self) -> Vec<(f64, f64)> {
         self.cuts.ranges()
     }
 
-    pub(in super::super) fn selected(&self) -> Option<Cut> {
+    pub fn selected(&self) -> Option<Cut> {
         let id = self.selected?;
         self.list().iter().copied().find(|cut| cut.id == id)
     }
 
-    pub(in super::super) fn select(&mut self, id: u64) {
+    pub fn select(&mut self, id: u64) {
         if self.list().iter().any(|cut| cut.id == id) {
             self.selected = Some(id);
         }
@@ -66,12 +66,12 @@ impl Parts {
     }
 
     /// Where the cut being marked starts, while its end is not marked yet.
-    pub(in super::super) fn pending(&self) -> Option<f64> {
+    pub fn pending(&self) -> Option<f64> {
         self.cuts.pending()
     }
 
     /// New Cut: a cut starts at `time`, replacing a start not ended yet.
-    pub(in super::super) fn begin(&mut self, time: f64) {
+    pub fn begin(&mut self, time: f64) {
         self.cuts.cancel_pending();
         self.cuts.mark(self.clamp(time));
         self.selected = None;
@@ -80,7 +80,7 @@ impl Parts {
     /// End the cut begun with [`Self::begin`] at `time`, before or after its
     /// start, and select it. Closer than the shortest part to the start, the
     /// start keeps waiting.
-    pub(in super::super) fn finish(&mut self, time: f64) {
+    pub fn finish(&mut self, time: f64) {
         let Some(start) = self.pending() else {
             return;
         };
@@ -91,12 +91,12 @@ impl Parts {
     }
 
     /// Give up the cut begun and not ended.
-    pub(in super::super) fn give_up(&mut self) {
+    pub fn give_up(&mut self) {
         self.cuts.cancel_pending();
     }
 
     /// Replace every part with `ranges`, none of them chosen.
-    pub(in super::super) fn replace_all(&mut self, ranges: &[(f64, f64)]) {
+    pub fn replace_all(&mut self, ranges: &[(f64, f64)]) {
         self.clear();
         for &(start, end) in ranges {
             self.add(start, end);
@@ -106,7 +106,7 @@ impl Parts {
 
     /// Delete part `id`; when it was the selected one, its neighbor before,
     /// else after, is selected next.
-    pub(in super::super) fn remove(&mut self, id: u64) {
+    pub fn remove(&mut self, id: u64) {
         let index = self.list().iter().position(|cut| cut.id == id);
         if !self.cuts.delete(id) || self.selected != Some(id) {
             return;
@@ -140,7 +140,7 @@ impl Parts {
 }
 
 /// `part` as the converter and the graph take it.
-pub(super) fn as_cut(part: &Cut) -> Stretch {
+pub fn as_cut(part: &Cut) -> Stretch {
     Stretch {
         start: part.start,
         stop: part.end,
@@ -150,11 +150,7 @@ pub(super) fn as_cut(part: &Cut) -> Stretch {
 /// What the converter keeps of a video of `duration` seconds: the parts in
 /// keep mode, what lies between them in remove mode, without the pieces
 /// shorter than [`MIN_KEPT_PIECE`].
-pub(in super::super) fn kept_ranges(
-    mode: PartsMode,
-    parts: &[(f64, f64)],
-    duration: f64,
-) -> Vec<(f64, f64)> {
+pub fn kept_ranges(mode: PartsMode, parts: &[(f64, f64)], duration: f64) -> Vec<(f64, f64)> {
     match mode {
         PartsMode::Keep => parts.to_vec(),
         PartsMode::Remove => {

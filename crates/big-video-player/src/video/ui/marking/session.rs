@@ -6,32 +6,32 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
+use big_media_runtime::player::mpv_backend::MpvBackend;
 use gtk::glib;
 use gtk::prelude::*;
 
-use super::CutAction;
 use super::clock::step_frames;
 use super::marks::{GoOn, Marks};
 use super::sound::SoundSource;
 use super::tray::{Doing, Tray};
-use big_media_runtime::player::mpv_backend::MpvBackend;
+use crate::video::ui::video_shell::cutting::CutAction;
 
 /// The end of a piece this near, in seconds, gets a timer of its own: mpv's
 /// position is told only ten times a second.
 const NEAR: f64 = 0.15;
 
-pub(in crate::video::ui) struct Marking {
+pub struct Marking {
     act: Rc<dyn Fn(CutAction)>,
-    pub(in crate::video::ui) marks: Marks,
-    pub(in crate::video::ui) doing: Doing,
-    pub(in crate::video::ui) tray: Tray,
+    pub marks: Marks,
+    pub doing: Doing,
+    pub tray: Tray,
     /// Where playback was sent and is not yet: until then the position told is
     /// the one it leaves.
     seeking_to: Option<f64>,
 }
 
 impl Marking {
-    pub(in crate::video::ui) fn new(act: &Rc<dyn Fn(CutAction)>) -> Self {
+    pub fn new(act: &Rc<dyn Fn(CutAction)>) -> Self {
         Self {
             act: Rc::clone(act),
             marks: Marks::default(),
@@ -42,7 +42,7 @@ impl Marking {
     }
 
     /// Show the tray for the video at `path`, which `mpv` plays.
-    pub(in crate::video::ui) fn open(&mut self, path: &Path, mpv: Option<&MpvBackend>) {
+    pub fn open(&mut self, path: &Path, mpv: Option<&MpvBackend>) {
         self.rest();
         self.tray.root.set_visible(true);
         self.tray.graph.open(path);
@@ -50,7 +50,7 @@ impl Marking {
     }
 
     /// Draw the sound that `mpv` plays of the video at `path`.
-    pub(in crate::video::ui) fn hear(&self, path: &Path, mpv: Option<&MpvBackend>) {
+    pub fn hear(&self, path: &Path, mpv: Option<&MpvBackend>) {
         let tracks = mpv.map_or_default(MpvBackend::get_track_list);
         self.tray
             .graph
@@ -58,22 +58,22 @@ impl Marking {
     }
 
     /// Whether the tray shows a video.
-    pub(in crate::video::ui) fn is_open(&self) -> bool {
+    pub fn is_open(&self) -> bool {
         self.tray.root.get_visible()
     }
 
     /// Whether playback is on its way to another place.
-    pub(in crate::video::ui) fn is_seeking(&self) -> bool {
+    pub fn is_seeking(&self) -> bool {
         self.seeking_to.is_some()
     }
 
     /// Where playback is on its way to, or `position`, where it is.
-    pub(in crate::video::ui) fn heading_to(&self, position: f64) -> f64 {
+    pub fn heading_to(&self, position: f64) -> f64 {
         self.seeking_to.unwrap_or(position)
     }
 
     /// Hide the tray and free its graph.
-    pub(in crate::video::ui) fn close(&mut self) {
+    pub fn close(&mut self) {
         self.rest();
         self.tray.root.set_visible(false);
         self.tray.graph.close();
@@ -86,14 +86,14 @@ impl Marking {
     }
 
     /// Show the marks and what is being done with them, playback at `position`.
-    pub(in crate::video::ui) fn show(&mut self, position: f64) {
+    pub fn show(&mut self, position: f64) {
         self.marks.was_too_short(position);
         self.tray.show(&self.marks, self.doing, position);
     }
 
     /// End a part that was only begun where the playhead is, as the tray shows
     /// it; too short a one is given up. Returns the playhead if there was one.
-    pub(in crate::video::ui) fn end_begun(&mut self, mpv: Option<&MpvBackend>) -> Option<f64> {
+    pub fn end_begun(&mut self, mpv: Option<&MpvBackend>) -> Option<f64> {
         self.marks.parts().pending()?;
         let position = self.heading_to(mpv.map_or(0.0, MpvBackend::get_position));
         self.marks.finish(self.end_at(position, mpv));
@@ -106,11 +106,7 @@ impl Marking {
     /// Change the marks or what is being done with them. Returns where the
     /// playhead is, or is on its way to; nothing when Escape finds no step to
     /// go back from.
-    pub(in crate::video::ui) fn change(
-        &mut self,
-        action: CutAction,
-        mpv: Option<&MpvBackend>,
-    ) -> Option<f64> {
+    pub fn change(&mut self, action: CutAction, mpv: Option<&MpvBackend>) -> Option<f64> {
         let position = self.heading_to(mpv.map_or(0.0, MpvBackend::get_position));
         match action {
             CutAction::Escape => match self.doing {
@@ -239,7 +235,7 @@ impl Marking {
         self.back_to_marking();
     }
 
-    pub(in crate::video::ui) fn seek(&mut self, time: f64, mpv: Option<&MpvBackend>) {
+    pub fn seek(&mut self, time: f64, mpv: Option<&MpvBackend>) {
         if let Some(mpv) = mpv {
             self.seeking_to = Some(time);
             mpv.seek_absolute(time);
@@ -266,18 +262,13 @@ impl Marking {
     }
 
     /// A seek ended: from here on the position told is of the place asked for.
-    pub(in crate::video::ui) fn seek_landed(&mut self) {
+    pub fn seek_landed(&mut self) {
         self.seeking_to = None;
     }
 
     /// Follow playback: the playhead, the end of a part being played, and
     /// what the new video leaves out while it is shown.
-    pub(in crate::video::ui) fn follow(
-        &mut self,
-        position: f64,
-        is_playing: bool,
-        mpv: Option<&MpvBackend>,
-    ) {
+    pub fn follow(&mut self, position: f64, is_playing: bool, mpv: Option<&MpvBackend>) {
         if self.seeking_to.is_some() {
             return;
         }
@@ -305,7 +296,7 @@ impl Marking {
 
     /// Look again when playback should be at the end of a piece, `seconds`
     /// from here, if that comes before mpv tells its position.
-    pub(in crate::video::ui) fn wait_for_piece_end(&self, seconds: f64) {
+    pub fn wait_for_piece_end(&self, seconds: f64) {
         if (0.0..NEAR).contains(&seconds) {
             let act = Rc::clone(&self.act);
             glib::timeout_add_local_once(Duration::from_secs_f64(seconds), move || {
@@ -315,7 +306,7 @@ impl Marking {
     }
 
     /// The new video, or this one, played to its end, which is at `position`.
-    pub(in crate::video::ui) fn end_playback(&mut self, position: f64, mpv: Option<&MpvBackend>) {
+    pub fn end_playback(&mut self, position: f64, mpv: Option<&MpvBackend>) {
         self.seeking_to = None;
         if self.doing == Doing::Watching {
             self.stop_watching(mpv);

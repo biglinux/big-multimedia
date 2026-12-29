@@ -25,8 +25,8 @@ use crate::video::ui::editor::tools::side::{
     BackHead, boxed_list, choice, chosen, color_button, column, heading, page, quietly,
 };
 use crate::video::ui::editor::{Editor, Input};
+use crate::video::ui::marking::time_entry::TimeEntry;
 use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec, level_list};
-use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
 
 /// The longer side of a photo on the screen, in pixels.
 const LONGEST: u16 = 1600;

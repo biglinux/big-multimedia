@@ -6,8 +6,8 @@ use gtk::prelude::*;
 use super::overlay_selection::{Grasp, LaidAct};
 use crate::video::ui::editor::Input;
 use crate::video::ui::editor::tools::side::column;
+use crate::video::ui::marking::time_entry::TimeEntry;
 use crate::video::ui::video_shell::cutting::CutAction;
-use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
 
 /// Both ends of that time, in the seconds that a person is told.
 pub struct ShownTimes {

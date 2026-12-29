@@ -10,10 +10,10 @@ use big_video_converter::Shape;
 use crate::video::ui::editor::Input;
 use crate::video::ui::editor::over_picture::put_on_menu;
 use crate::video::ui::editor::tools::shapes::ShapeButton;
+use crate::video::ui::marking::clock::{keep_left_to_right, length_text};
+use crate::video::ui::marking::time_entry::TimeEntry;
+use crate::video::ui::marking::tray::face;
 use crate::video::ui::video_shell::cutting::CutAction;
-use crate::video::ui::video_shell::cutting::clock::{keep_left_to_right, length_text};
-use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
-use crate::video::ui::video_shell::cutting::tray::face;
 
 pub struct Transport {
     pub root: gtk::CenterBox,

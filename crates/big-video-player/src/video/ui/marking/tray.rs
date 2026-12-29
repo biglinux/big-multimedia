@@ -13,16 +13,16 @@ use big_media_components::key_answer::KeyAnswer;
 use big_media_components::playback::set_play_pause;
 use big_media_components::text::precise_time;
 use big_media_components::time::playback_time;
+use big_media_data::i18n::{i18n, ni18n};
 
-use super::super::menus::keep_focus_off_clicks;
-use super::CutAction;
 use super::clock::{keep_left_to_right, length_text};
 use super::graph::Graph;
 use super::marks::{Marks, Outcome};
 use super::parts::{PartsMode, as_cut};
 use super::pictures::Changed;
 use super::time_entry::TIME_CHARS;
-use big_media_data::i18n::{i18n, ni18n};
+use crate::video::ui::video_shell::cutting::CutAction;
+use crate::video::ui::video_shell::menus::keep_focus_off_clicks;
 
 const ROW_SPACING: i32 = 8;
 /// The least width the tray takes with its names hidden.
@@ -35,7 +35,7 @@ const MARK_BUTTON: [&str; 2] = ["mark-button", "flat"];
 
 /// What the person is doing with the marks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(in crate::video::ui) enum Doing {
+pub enum Doing {
     #[default]
     Marking,
     /// Watching the new video.
@@ -46,10 +46,10 @@ pub(in crate::video::ui) enum Doing {
 #[derive(Default)]
 struct Names(Vec<gtk::Label>);
 
-pub(in crate::video::ui) struct Tray {
-    pub(in crate::video::ui) root: adw::BreakpointBin,
+pub struct Tray {
+    pub root: adw::BreakpointBin,
     rows: gtk::Box,
-    pub(in crate::video::ui) graph: Graph,
+    pub graph: Graph,
     top: gtk::Stack,
     bottom: gtk::Stack,
     marking: MarkingRow,
@@ -92,7 +92,7 @@ struct WatchingRow {
 type Act = Rc<dyn Fn(CutAction)>;
 
 impl Tray {
-    pub(super) fn new(act: &Act) -> Self {
+    pub fn new(act: &Act) -> Self {
         let mut names = Names::default();
         let is_syncing = Rc::new(Cell::new(false));
         let graph = Graph::new(act);
@@ -154,19 +154,19 @@ impl Tray {
     }
 
     /// Leave undoing and redoing to other buttons of the window.
-    pub(in crate::video::ui) fn hide_steps_back(&self) {
+    pub fn hide_steps_back(&self) {
         for button in [&self.marking.undo, &self.marking.redo] {
             button.set_visible(false);
         }
     }
 
     /// Tell what stays of this video, one of several the new one is made of.
-    pub(in crate::video::ui) fn set_one_of_several(&self, is_one: bool) {
+    pub fn set_one_of_several(&self, is_one: bool) {
         self.is_one_of_several.set(is_one);
     }
 
     /// Hide `widget` too where the names have no room.
-    pub(super) fn hide_with_names(&self, widget: &adw::WindowTitle) {
+    pub fn hide_with_names(&self, widget: &adw::WindowTitle) {
         for narrow in &self.narrow {
             narrow.add_setter(widget, "visible", Some(&false.to_value()));
         }
@@ -175,7 +175,7 @@ impl Tray {
     /// Hide the names beside icons under the width all of them need, in this
     /// language and at this text size, and the steps of a frame, which are keys
     /// too, under what is needed then.
-    pub(in crate::video::ui) fn measure_names(&self) {
+    pub fn measure_names(&self) {
         if !self.names.0.iter().all(gtk::Label::get_visible) {
             return;
         }
@@ -204,7 +204,7 @@ impl Tray {
     }
 
     /// Show the marks of this video and what is being done with them.
-    pub(super) fn show(&self, marks: &Marks, doing: Doing, position: f64) {
+    pub fn show(&self, marks: &Marks, doing: Doing, position: f64) {
         self.is_syncing.set(true);
         let outcome = marks.outcome();
         let page = match doing {
@@ -231,7 +231,7 @@ impl Tray {
     }
 
     /// Follow playback, `watched` while the new video is shown.
-    pub(super) fn set_position(&self, position: f64, watched: Option<&Outcome>) {
+    pub fn set_position(&self, position: f64, watched: Option<&Outcome>) {
         self.graph.set_position(position);
         let hundredths = (position * 100.0).round() as i64;
         if self.shown_hundredths.replace(hundredths) == hundredths {
@@ -244,20 +244,20 @@ impl Tray {
     }
 
     /// Tell a screen reader what the marks come to.
-    pub(super) fn tell_outcome(&self) {
+    pub fn tell_outcome(&self) {
         self.key_answer
             .say_rested(&self.marking.title, |title| Some(title.label().into()));
     }
 
     /// Tell a screen reader where a step took the playhead.
-    pub(super) fn tell_time(&self) {
+    pub fn tell_time(&self) {
         if self.root.is_mapped() {
             self.key_answer
                 .say_rested(&self.marking.time, |time| Some(time.label().into()));
         }
     }
 
-    pub(in crate::video::ui) fn set_paused(&self, paused: bool) {
+    pub fn set_paused(&self, paused: bool) {
         self.graph.set_playing(!paused);
         for play in [&self.marking.play, &self.watching.play] {
             set_play_pause(play, paused, &i18n("Play"), &i18n("Pause"));
@@ -267,18 +267,18 @@ impl Tray {
     }
 
     /// Show the pictures of the video as it was changed.
-    pub(in crate::video::ui) fn show_changed(&self, changed: Option<Changed>) {
+    pub fn show_changed(&self, changed: Option<Changed>) {
         self.graph.show_changed(changed);
     }
 
     /// The button of the next step.
-    pub(in crate::video::ui) fn focus_step(&self) {
+    pub fn focus_step(&self) {
         self.marking.step.grab_focus();
     }
 
     /// Show the exact times of the parts in a dialog, with playback at
     /// `position`.
-    pub(super) fn edit_parts(&self, marks: &Marks, position: f64, act: &Act) {
+    pub fn edit_parts(&self, marks: &Marks, position: f64, act: &Act) {
         let cuts: Vec<_> = marks.parts().list().iter().map(as_cut).collect();
         let edited = Edited {
             name: &self.graph.file_name(),
@@ -296,7 +296,7 @@ impl Tray {
         );
     }
 
-    pub(in crate::video::ui) fn has_focus(&self) -> bool {
+    pub fn has_focus(&self) -> bool {
         holds_focus(&self.root)
     }
 }
@@ -370,12 +370,12 @@ fn words(marks: &Marks, outcome: Option<&Outcome>, is_one_of_several: bool) -> (
 }
 
 /// Tells that the new video will have these many `seconds`.
-pub(super) fn outcome_title(seconds: f64) -> String {
+pub fn outcome_title(seconds: f64) -> String {
     i18n("The new video will have {length}").replace("{length}", &length_text(seconds))
 }
 
 /// What the new video is made of, with `count` parts marked, or none.
-pub(super) fn outcome_words(mode: PartsMode, count: usize) -> String {
+pub fn outcome_words(mode: PartsMode, count: usize) -> String {
     let text = match (mode, count) {
         (_, 0) => i18n("The whole video"),
         (PartsMode::Keep, 1) => i18n("Only the marked segment"),
@@ -482,7 +482,7 @@ fn icon(
 }
 
 /// What a button says, and the word of it.
-pub(in crate::video::ui) fn face(icon: &gtk::Image, name: &str) -> (gtk::Box, gtk::Label) {
+pub fn face(icon: &gtk::Image, name: &str) -> (gtk::Box, gtk::Label) {
     let word = gtk::Label::new(Some(name));
     let face = gtk::Box::builder()
         .spacing(6)

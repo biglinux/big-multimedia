@@ -10,17 +10,17 @@ use big_converter_ui::LevelReader;
 use big_converter_ui::waveform::{Asked, Levels, Waveform};
 use big_gtk_kit::tooltip::icon_button;
 use big_media_app::files::file_name;
+use big_media_data::i18n::i18n;
 use big_media_widgets::time::view::MOST_ZOOM;
 use gtk::glib;
 use gtk::prelude::*;
 
-use super::CutAction;
 use super::marks::Marks;
 use super::parts::{PartsMode, as_cut};
 use super::pictures::Changed;
 use super::sound::SoundSource;
 use crate::video::ui::video_controls_bar::seek_preview::SeekPreview;
-use big_media_data::i18n::i18n;
+use crate::video::ui::video_shell::cutting::CutAction;
 
 /// The graph's share of the window's height, and its bounds in pixels.
 const HEIGHT_SHARE: f64 = 0.16;
@@ -29,11 +29,11 @@ const MOST_HEIGHT: i32 = 160;
 /// How much closer a press on a zoom button shows.
 const ZOOM_STEP: f64 = 2.0;
 
-pub(in crate::video::ui) struct Graph {
-    pub(super) root: gtk::Overlay,
+pub struct Graph {
+    pub root: gtk::Overlay,
     /// Farther and nearer.
-    pub(super) zoom: [gtk::Button; 2],
-    pub(super) waveform: Waveform,
+    pub zoom: [gtk::Button; 2],
+    pub waveform: Waveform,
     preview: Rc<SeekPreview>,
     file: Rc<RefCell<Option<String>>>,
     reader: RefCell<LevelReader>,
@@ -42,7 +42,7 @@ pub(in crate::video::ui) struct Graph {
 }
 
 impl Graph {
-    pub(super) fn new(act: &Rc<dyn Fn(CutAction)>) -> Self {
+    pub fn new(act: &Rc<dyn Fn(CutAction)>) -> Self {
         let farther = icon_button("zoom-out-symbolic", &i18n("Zoom Out"), &["circular"]);
         let nearer = icon_button("zoom-in-symbolic", &i18n("Zoom In"), &["circular"]);
         let act = Rc::clone(act);
@@ -102,21 +102,21 @@ impl Graph {
     }
 
     /// Show the video at `path`, its sound still to come.
-    pub(super) fn open(&self, path: &Path) {
+    pub fn open(&self, path: &Path) {
         self.close();
         let file = big_media_engines::url::path_text(path).into_owned();
         self.file.replace(Some(file));
     }
 
     /// What the video's file is called.
-    pub(super) fn file_name(&self) -> String {
+    pub fn file_name(&self) -> String {
         let file = self.file.borrow();
         file.as_ref()
             .map_or_default(|file| file_name(Path::new(file)))
     }
 
     /// Stop reading, and forget the video.
-    pub(super) fn close(&self) {
+    pub fn close(&self) {
         self.preview.forget();
         self.file.take();
         self.sound.take();
@@ -126,7 +126,7 @@ impl Graph {
     }
 
     /// Draw this sound, read as it shows; none for a video without one.
-    pub(super) fn set_sound(&self, sound: Option<SoundSource>) {
+    pub fn set_sound(&self, sound: Option<SoundSource>) {
         if *self.sound.borrow() == sound {
             return;
         }
@@ -166,7 +166,7 @@ impl Graph {
         });
     }
 
-    pub(super) fn show(&self, marks: &Marks) {
+    pub fn show(&self, marks: &Marks) {
         let parts = marks.parts();
         let cuts: Vec<_> = parts.list().iter().map(as_cut).collect();
         let chosen = parts.selected().map(|chosen| chosen.id);
@@ -178,21 +178,21 @@ impl Graph {
         waveform.set_removes(marks.mode() == PartsMode::Remove);
     }
 
-    pub(super) fn set_position(&self, position: f64) {
+    pub fn set_position(&self, position: f64) {
         self.waveform.set_position(position, self.is_playing.get());
     }
 
-    pub(super) fn set_playing(&self, is_playing: bool) {
+    pub fn set_playing(&self, is_playing: bool) {
         self.is_playing.set(is_playing);
     }
 
     /// Show the pictures of the video as it was changed.
-    pub(super) fn show_changed(&self, changed: Option<Changed>) {
+    pub fn show_changed(&self, changed: Option<Changed>) {
         self.preview.show_changed(changed);
     }
 
     /// Take a share of a window `height` pixels tall.
-    pub(in crate::video::ui) fn fit(&self, height: i32) {
+    pub fn fit(&self, height: i32) {
         let share = (f64::from(height) * HEIGHT_SHARE) as i32;
         self.root
             .set_size_request(-1, share.clamp(LEAST_HEIGHT, MOST_HEIGHT));

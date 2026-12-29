@@ -21,7 +21,7 @@ use super::row::bottom::Bottom;
 use super::row::transport::Transport;
 use super::saving::Finish;
 use super::tools::crop_frame::CropFrame;
-use crate::video::ui::video_shell::cutting::tray::face;
+use crate::video::ui::marking::tray::face;
 use crate::video::ui::video_shell::render::Screen;
 
 /// The side with the tools, whose rows of the player's own are made for it.

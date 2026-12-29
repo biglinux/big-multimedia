@@ -8,6 +8,8 @@ use std::sync::atomic::AtomicI64;
 use adw::prelude::*;
 use big_media_app::files::file_name;
 use big_media_convert::{Cancel, Error, VideoCut};
+use big_media_data::i18n::i18n;
+use big_media_data::settings::keys;
 use big_relm4_components::task::spawn_blocking_result;
 use big_video_converter::Edits;
 use relm4::{ComponentController, ComponentSender};
@@ -16,15 +18,13 @@ use super::super::VideoShell;
 use super::super::adjustments::{self, Adjustment};
 use super::super::edits::edits_of;
 use super::super::osd::controls_bar_height;
-use super::pictures::Changed;
 use super::save_dialog::{SaveDialog, SaveRequest};
 use super::saving::{Change, Saving, edits_for, left_out, takeable, turned};
-use super::tray::outcome_words;
 use super::{CutAction, ProgressSteps};
 use crate::video::ui::filters::{ShaderEffects, shader_effects};
+use crate::video::ui::marking::pictures::Changed;
+use crate::video::ui::marking::tray::outcome_words;
 use crate::video::ui::video_controls_bar::{VideoControlsBarInput, VideoControlsBarOutput};
-use big_media_data::i18n::i18n;
-use big_media_data::settings::keys;
 
 impl VideoShell {
     /// Act on what the person did on the cutting screen.

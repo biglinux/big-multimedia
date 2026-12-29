@@ -9,7 +9,7 @@ use big_media_app::files::file_name;
 use big_media_convert::{AudioTrack, Cut, Fill, Music, VideoSource};
 use big_video_converter::{Edited, Edits, Joined, JoinedClip, Shape, changed_size};
 
-use crate::video::ui::video_shell::cutting::marks::{Marks, Outcome};
+use crate::video::ui::marking::marks::{Marks, Outcome};
 
 /// How long a photo, a title or something over the picture shows before a person says so,
 /// in seconds.

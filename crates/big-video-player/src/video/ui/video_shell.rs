@@ -13,6 +13,17 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_media_components::time::playback_time;
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_data::settings::{Settings, keys};
+use big_media_engines::media_files::{PLAYLIST_EXTENSIONS, VIDEO_EXTENSIONS};
+use big_media_runtime::converter_handoff;
+use big_media_runtime::player::mpv_backend::fast_render::{
+    FastRenderContext, SwRenderContext as SoftwareRenderContext,
+};
+use big_media_runtime::player::mpv_backend::offload_renderer::VideoBackend;
+use big_media_runtime::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent, video_surface};
+use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 use gtk::glib;
 use log::error;
 use relm4::{Component, ComponentController, ComponentParts, ComponentSender, Controller};
@@ -27,17 +38,6 @@ use crate::video::ui::video_browser_sidebar::{
 use crate::video::ui::video_controls_bar::{
     VideoControlsBar, VideoControlsBarInit, VideoControlsBarInput, VideoControlsBarOutput,
 };
-use big_media_components::time::playback_time;
-use big_media_data::i18n::{i18n, ni18n};
-use big_media_data::settings::{Settings, keys};
-use big_media_engines::media_files::{PLAYLIST_EXTENSIONS, VIDEO_EXTENSIONS};
-use big_media_runtime::converter_handoff;
-use big_media_runtime::player::mpv_backend::fast_render::{
-    FastRenderContext, SwRenderContext as SoftwareRenderContext,
-};
-use big_media_runtime::player::mpv_backend::offload_renderer::VideoBackend;
-use big_media_runtime::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent, video_surface};
-use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 
 /// OSD auto-hide delay after the last pointer activity.
 const OSD_HIDE_DELAY_MS: u64 = 2500;
@@ -57,7 +57,7 @@ mod idle_wallpaper;
 mod input;
 mod input_gestures;
 pub(super) mod keyboard;
-mod menus;
+pub mod menus;
 mod mpris;
 mod osd;
 mod osd_buttons;

@@ -5,7 +5,7 @@ use big_media_convert::{Cut, between};
 use big_media_data::i18n::i18n;
 
 use crate::video::ui::editor::{Editor, Heard};
-use crate::video::ui::video_shell::cutting::sound::SoundSource;
+use crate::video::ui::marking::sound::SoundSource;
 
 pub struct Finder {
     pub search: PauseSearch,

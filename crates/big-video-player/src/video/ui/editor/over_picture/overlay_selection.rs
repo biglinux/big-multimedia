@@ -11,7 +11,7 @@ use crate::video::ui::editor::row::clip_pane::LONGEST_PHOTO;
 use crate::video::ui::editor::row::clips::Start;
 use crate::video::ui::editor::row::film::USUAL_SECONDS;
 use crate::video::ui::editor::tools::side::LaidRow;
-use crate::video::ui::video_shell::cutting::marks::Outcome;
+use crate::video::ui::marking::marks::Outcome;
 
 /// The least it shows, in seconds.
 pub const LEAST_SECONDS: f64 = 0.5;

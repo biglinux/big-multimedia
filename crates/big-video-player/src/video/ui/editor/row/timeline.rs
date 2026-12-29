@@ -19,9 +19,9 @@ use gtk::{gdk, glib, graphene, gsk};
 use crate::video::ui::editor::Input;
 use crate::video::ui::editor::over_picture::overlay_selection::{Grasp, Laid, LaidAct};
 use crate::video::ui::editor::tools::sounds_read::SoundsRead;
+use crate::video::ui::marking::marks::Outcome;
+use crate::video::ui::marking::pictures::{Changed, Shelf, Stretch};
 use crate::video::ui::video_shell::cutting::CutAction;
-use crate::video::ui::video_shell::cutting::marks::Outcome;
-use crate::video::ui::video_shell::cutting::pictures::{Changed, Shelf, Stretch};
 
 const PICTURE_HEIGHT: f32 = 56.0;
 const SOUND_HEIGHT: f32 = 36.0;

@@ -1,7 +1,7 @@
 //! The cutting screen: mark parts of the video while watching it, say whether
-//! they stay or leave, and save what is left as a new video. The marks live in
-//! [`marks`], the widgets that take the controls' place in [`tray`], and
-//! [`shell`] is the shell side: entering, leaving, playing and saving.
+//! they stay or leave, and save what is left as a new video. The marks and the
+//! tray that shows them are [`marking`](crate::video::ui::marking)'s, which the
+//! editor uses too; [`shell`] enters, leaves, plays and saves.
 
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -12,23 +12,15 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use big_media_convert::{Cut, VideoCut};
 use gtk::prelude::*;
 
-pub(in crate::video::ui) mod clock;
-mod graph;
 mod header;
-pub(in crate::video::ui) mod marking;
-pub(in crate::video::ui) mod marks;
-pub(super) mod parts;
-pub(in crate::video::ui) mod pictures;
 mod save_dialog;
 mod saving;
 mod shell;
-pub(in crate::video::ui) mod sound;
-pub(in crate::video::ui) mod time_entry;
-pub(in crate::video::ui) mod tray;
 
-use marking::Marking;
-use marks::{Marks, Outcome};
-use parts::PartsMode;
+use crate::video::ui::marking::marks::Marks;
+use crate::video::ui::marking::marks::Outcome;
+use crate::video::ui::marking::parts::PartsMode;
+use crate::video::ui::marking::session::Marking;
 use save_dialog::{SaveDialog, SaveRequest};
 use saving::{Change, Saving};
 

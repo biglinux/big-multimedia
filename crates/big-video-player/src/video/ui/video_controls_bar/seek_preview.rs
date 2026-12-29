@@ -1,11 +1,12 @@
-use super::*;
-use crate::video::ui::video_shell::cutting::pictures::Changed;
 use big_media_components::time::playback_time;
 use big_media_data::settings::keys;
 use big_media_runtime::player::thumbnail::{
     THUMB_HEIGHT, THUMB_WIDTH, ThumbnailGenerator, ThumbnailResult,
 };
 use gtk::{gdk, glib};
+
+use super::*;
+use crate::video::ui::marking::pictures::Changed;
 
 /// The picture of a moment of the video, shown over a strip where the pointer
 /// is. It never takes the pointer or the keyboard.

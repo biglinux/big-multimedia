@@ -10,8 +10,8 @@ use gtk::glib;
 
 use super::layout::Parts;
 use super::{Editor, Input, SETTLED};
+use crate::video::ui::marking::sound::SoundSource;
 use crate::video::ui::preferences::{apply_picture_preferences, mpv_options};
-use crate::video::ui::video_shell::cutting::sound::SoundSource;
 use crate::video::ui::video_shell::playback::unplayable_text;
 use crate::video::ui::video_shell::render::{Screen, ScreenOptions};
 

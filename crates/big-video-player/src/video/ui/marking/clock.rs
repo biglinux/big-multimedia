@@ -11,7 +11,7 @@ const UNKNOWN_FPS: f64 = 25.0;
 
 /// Time runs to the right in every language, so what stands along it, as the
 /// ends of a timeline and the steps back and ahead, is never mirrored.
-pub(in crate::video::ui) fn keep_left_to_right(row: &impl IsA<gtk::Widget>) {
+pub fn keep_left_to_right(row: &impl IsA<gtk::Widget>) {
     let row = row.upcast_ref::<gtk::Widget>();
     for widget in descendants(row).chain([row.clone()]) {
         widget.set_direction(gtk::TextDirection::Ltr);
@@ -20,7 +20,7 @@ pub(in crate::video::ui) fn keep_left_to_right(row: &impl IsA<gtk::Widget>) {
 
 /// `seconds` of video in whole ones, those that a sum of parts misses by a hair
 /// included, or in hundredths where that would be none.
-pub(in crate::video::ui) fn length_text(seconds: f64) -> String {
+pub fn length_text(seconds: f64) -> String {
     if seconds > 0.0 && seconds < 1.0 {
         precise_time(seconds)
     } else {
@@ -30,7 +30,7 @@ pub(in crate::video::ui) fn length_text(seconds: f64) -> String {
 
 /// `time` moved by `frames` whole frames of `fps` video, on the frame grid
 /// and inside `0..=duration`.
-pub(in super::super) fn step_frames(time: f64, frames: i64, fps: f64, duration: f64) -> f64 {
+pub fn step_frames(time: f64, frames: i64, fps: f64, duration: f64) -> f64 {
     let fps = if fps.is_finite() && fps > 0.0 {
         fps
     } else {
