@@ -410,6 +410,12 @@ impl Component for VideoShell {
             bars_pinned.clone(),
         );
         super::menus::wire_menu_dismissal(&root, &menu_popovers);
+        controls.model().tv_popover().connect_show({
+            let sender = sender.clone();
+            move |_| {
+                let _ = sender.input_sender().send(VideoShellInput::FillTvCard);
+            }
+        });
         let osd_areas: [gtk::Widget; 2] = [
             chrome.header_revealer().clone().upcast(),
             controls.model().bar().clone().upcast(),
@@ -723,6 +729,7 @@ impl Component for VideoShell {
             VideoShellInput::PanelBack => self.panel_back(false, &sender),
             VideoShellInput::PanelEscape => self.panel_back(true, &sender),
             VideoShellInput::ClosePanel => self.close_panel(),
+            VideoShellInput::FillTvCard => self.fill_tv_card(),
             VideoShellInput::HidePlaylistPanel => self.playlist_panel.hide(),
             VideoShellInput::EnqueueFiles(paths) => self.enqueue_files(&paths),
             VideoShellInput::ShowSubtitleOptions(page) => {

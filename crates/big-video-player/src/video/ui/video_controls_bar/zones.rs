@@ -452,6 +452,7 @@ pub(super) struct EndBoxWidgets {
     pub(super) audio_track_menu_button: gtk::Button,
     pub(super) audio_track_menu_popover: gtk::Popover,
     pub(super) tv_button: gtk::Button,
+    pub(super) tv_popover: gtk::Popover,
     pub(super) fullscreen_button: gtk::Button,
     pub(super) fullscreen_face: ButtonFace,
 }
@@ -486,7 +487,15 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
     // Here rather than in the menu, where many never look: the corner is
     // where a person finds it's there.
     let tv_button = named_button("tv-symbolic", &i18n("Watch on TV"));
-    tv_button.set_action_name(Some("win.cast"));
+    let tv_popover = gtk::Popover::builder()
+        .accessible_role(gtk::AccessibleRole::Group)
+        .width_request(TV_CARD_WIDTH)
+        .build();
+    tv_popover.update_property(&[gtk::accessible::Property::Label(&i18n("Watch on TV"))]);
+    // Closed, it keeps neither its page nor the player the page sends from.
+    let scroller = menu_scroller(&tv_popover);
+    tv_popover.connect_hide(move |_| scroller.set_child(None::<&gtk::Widget>));
+    setup_end_menu_popover(&tv_button, &tv_popover);
 
     let fullscreen = i18n("Fullscreen");
     let (fullscreen_button, fullscreen_face) =
@@ -504,6 +513,7 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
         audio_track_menu_button,
         audio_track_menu_popover,
         tv_button,
+        tv_popover,
         fullscreen_button,
         fullscreen_face,
     }
@@ -611,6 +621,37 @@ fn setup_end_menu_popover(button: &gtk::Button, popover: &gtk::Popover) {
     });
 }
 
+/// The scroller a bar menu shows its content in, never taller than the room the
+/// window leaves above the controls.
+pub(super) fn menu_scroller(popover: &gtk::Popover) -> gtk::ScrolledWindow {
+    popover.child().and_downcast().unwrap_or_else(|| {
+        let scroller = gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .propagate_natural_height(true)
+            .build();
+        popover.set_child(Some(&scroller));
+        popover.connect_show({
+            let scroller = scroller.downgrade();
+            move |popover| {
+                let window = popover.parent().and_then(|anchor| anchor.root());
+                if let (Some(window), Some(scroller)) = (window, scroller.upgrade()) {
+                    scroller.set_max_content_height(menu_height(window.height()));
+                }
+            }
+        });
+        scroller
+    })
+}
+
+/// The most a menu over the controls takes of a window `window` pixels tall:
+/// what is left above them, and a few rows in the shortest one.
+fn menu_height(window: i32) -> i32 {
+    (window - 160).max(200)
+}
+
+/// Wide enough for the name of a TV beside its kind.
+const TV_CARD_WIDTH: i32 = 400;
+
 /// How far a bar menu keeps from the window's sides, in pixels.
 const MENU_EDGE_MARGIN: f64 = 8.0;
 
@@ -643,3 +684,31 @@ const NORMAL_VOLUME: f64 = 100.0;
 
 /// Level restored by unmuting a control left at 0.
 const UNMUTE_MINIMUM_VOLUME: f64 = 20.0;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn end_menus_open_at_their_buttons() {
+        gtk::init().unwrap();
+        let end = build_end_box();
+        end.end_box.append(&end.audio_track_menu_button);
+        let window = gtk::Window::builder().child(&end.end_box).build();
+        window.present();
+        for (button, popover) in [
+            (&end.subtitle_menu_button, &end.subtitle_menu_popover),
+            (&end.audio_track_menu_button, &end.audio_track_menu_popover),
+            (&end.tv_button, &end.tv_popover),
+        ] {
+            assert_eq!(popover.parent().as_ref(), Some(button.upcast_ref()));
+            assert!(popover.has_arrow());
+            button.emit_clicked();
+            assert!(popover.is_visible());
+            button.emit_clicked();
+            assert!(!popover.is_visible());
+        }
+        window.destroy();
+    }
+}

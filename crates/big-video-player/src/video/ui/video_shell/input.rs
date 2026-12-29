@@ -41,6 +41,8 @@ pub enum VideoShellInput {
     PanelEscape,
     /// Close the settings panel.
     ClosePanel,
+    /// The TV card opened: give it its page.
+    FillTvCard,
     /// A file left the recent ones.
     RecentRemoved,
     /// Open the subtitle options at a page (the Subtitles menu, a chip).

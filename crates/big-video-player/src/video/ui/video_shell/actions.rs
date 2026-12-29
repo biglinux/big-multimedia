@@ -35,7 +35,6 @@ pub(super) fn install_window_actions(
             VideoShellInput::ShowPanel(PanelPage::Picture)
         }),
         ("show-hdr", || VideoShellInput::ShowPanel(PanelPage::Hdr)),
-        ("cast", || VideoShellInput::ShowPanel(PanelPage::Tv)),
         ("show-framing", || {
             VideoShellInput::ShowPanel(PanelPage::Framing)
         }),

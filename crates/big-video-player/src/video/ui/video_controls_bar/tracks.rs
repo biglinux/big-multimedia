@@ -5,6 +5,7 @@ use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_components::track_labels::{TrackFacts, TrackLabelText, name_tracks};
 
 use super::*;
+use crate::video::ui::video_shell::keyboard::arrow_direction;
 
 /// A track row of a menu: the id it selects and its check mark.
 type TrackMark = (i64, gtk::Button, gtk::Image);
@@ -253,22 +254,6 @@ fn set_menu(
             return glib::Propagation::Proceed;
         };
         match key {
-            Key::Up | Key::KP_Up => {
-                content.child_focus(gtk::DirectionType::Up);
-            }
-            Key::Down | Key::KP_Down => {
-                content.child_focus(gtk::DirectionType::Down);
-            }
-            Key::Tab | Key::ISO_Left_Tab => {
-                let backward = key == Key::ISO_Left_Tab
-                    || modifiers.contains(gtk::gdk::ModifierType::SHIFT_MASK);
-                let direction = if backward {
-                    gtk::DirectionType::TabBackward
-                } else {
-                    gtk::DirectionType::TabForward
-                };
-                content.child_focus(direction);
-            }
             // Right opens the list a row leads to, Left goes back from one.
             Key::Right | Key::KP_Right => {
                 if let Some(row) = focused_row(&content)
@@ -284,33 +269,18 @@ fn set_menu(
                     back.activate();
                 }
             }
-            _ => return glib::Propagation::Proceed,
+            _ => match focus_direction(key, modifiers) {
+                Some(direction) => {
+                    content.child_focus(direction);
+                }
+                None => return glib::Propagation::Proceed,
+            },
         }
         glib::Propagation::Stop
     });
     content.add_controller(keys);
     // A film can have more tracks than the window has room for.
-    let scroller = popover
-        .child()
-        .and_downcast::<gtk::ScrolledWindow>()
-        .unwrap_or_else(|| {
-            let scroller = gtk::ScrolledWindow::builder()
-                .hscrollbar_policy(gtk::PolicyType::Never)
-                .propagate_natural_height(true)
-                .build();
-            popover.set_child(Some(&scroller));
-            popover.connect_show({
-                let scroller = scroller.downgrade();
-                move |popover| {
-                    let window = popover.parent().and_then(|anchor| anchor.root());
-                    if let (Some(window), Some(scroller)) = (window, scroller.upgrade()) {
-                        scroller.set_max_content_height(menu_height(window.height()));
-                    }
-                }
-            });
-            scroller
-        });
-    scroller.set_child(Some(content));
+    zones::menu_scroller(popover).set_child(Some(content));
     on_open();
     content.connect_map(move |_| {
         if let Some(row) = on_open() {
@@ -319,10 +289,35 @@ fn set_menu(
     });
 }
 
-/// The most a menu over the controls takes of a window `window` pixels tall:
-/// what is left above them, and a few rows in the shortest one.
-fn menu_height(window: i32) -> i32 {
-    (window - 160).max(200)
+/// Show the TV card's `page` in `popover`, with the keyboard kept in it as in
+/// the track menus.
+pub(super) fn set_tv_page(popover: &gtk::Popover, page: &gtk::Widget) {
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed(|keys, key, _, modifiers| {
+        let (Some(page), Some(direction)) = (keys.widget(), focus_direction(key, modifiers)) else {
+            return glib::Propagation::Proceed;
+        };
+        page.child_focus(direction);
+        glib::Propagation::Stop
+    });
+    page.add_controller(keys);
+    zones::menu_scroller(popover).set_child(Some(page));
+}
+
+/// Where Tab or an arrow moves the focus.
+fn focus_direction(
+    key: gtk::gdk::Key,
+    modifiers: gtk::gdk::ModifierType,
+) -> Option<gtk::DirectionType> {
+    use gtk::gdk::{Key, ModifierType};
+    match key {
+        Key::ISO_Left_Tab => Some(gtk::DirectionType::TabBackward),
+        Key::Tab if modifiers.contains(ModifierType::SHIFT_MASK) => {
+            Some(gtk::DirectionType::TabBackward)
+        }
+        Key::Tab => Some(gtk::DirectionType::TabForward),
+        _ => arrow_direction(key),
+    }
 }
 
 /// The row of `content` holding the keyboard focus.

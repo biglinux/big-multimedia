@@ -35,7 +35,6 @@ pub enum PanelPage {
     Effects,
     Chapters,
     SleepTimer,
-    Tv,
     Recent,
 }
 
@@ -49,7 +48,6 @@ impl PanelPage {
             Self::Effects => i18n("Effects and Filters"),
             Self::Chapters => i18n("Chapters"),
             Self::SleepTimer => i18n("Stop After…"),
-            Self::Tv => i18n("Watch on TV"),
             Self::Recent => i18n("Recent Files"),
         }
     }
@@ -58,7 +56,6 @@ impl PanelPage {
     /// Recent opens from the start screen.
     fn button(self) -> Option<&'static str> {
         match self {
-            Self::Tv => Some("tv"),
             Self::Recent => None,
             _ => Some("menu"),
         }
@@ -67,7 +64,6 @@ impl PanelPage {
     /// The card's (horizontal, vertical) corner while its button is not shown.
     fn corner(self) -> (gtk::Align, gtk::Align) {
         match self {
-            Self::Tv => (gtk::Align::End, gtk::Align::End),
             Self::Recent => (gtk::Align::Start, gtk::Align::Start),
             _ => (gtk::Align::End, gtk::Align::Start),
         }
@@ -78,16 +74,16 @@ impl PanelPage {
     fn is_of_video(self) -> bool {
         match self {
             Self::Hdr | Self::Picture | Self::Framing | Self::Effects | Self::Chapters => true,
-            Self::Home | Self::SleepTimer | Self::Tv | Self::Recent => false,
+            Self::Home | Self::SleepTimer | Self::Recent => false,
         }
     }
 
     /// Where "Back" leads.
     fn parent(self) -> Option<Self> {
         match self {
-            // Recent and the TV open on their own (the welcome screen, the
-            // TV button): Back would lead into settings nobody asked for.
-            Self::Home | Self::Recent | Self::Tv => None,
+            // Recent opens on its own, from the welcome screen: Back would
+            // lead into settings nobody asked for.
+            Self::Home | Self::Recent => None,
             _ => Some(Self::Home),
         }
     }
@@ -108,7 +104,7 @@ struct PanelLayout {
 
 /// The card's inner margins around its head row and around a page.
 const HEAD_INSET: i32 = 8;
-const PAGE_INSET: i32 = 12;
+pub(super) const PAGE_INSET: i32 = 12;
 /// Between the card and the window's edge.
 const EDGE_GAP: i32 = 8;
 /// The height the home page needs with its blocks in full size.
@@ -463,8 +459,7 @@ impl VideoShell {
             return;
         }
         let panel = self.panel.clone();
-        // Asked again for the page it shows (the TV button, a shortcut): it
-        // closes, as a toggle does.
+        // Asked again for the page it shows: it closes, as a toggle does.
         if direct && panel.is_open() && panel.page.get() == page {
             self.close_panel();
             return;
@@ -516,7 +511,6 @@ impl VideoShell {
         let content = match (page, mpv.as_ref()) {
             (PanelPage::Home, mpv) => self.home_page(mpv.map(AsRef::as_ref), sender),
             (PanelPage::SleepTimer, _) => self.sleep_timer_page(sender),
-            (PanelPage::Tv, _) => self.tv_page(),
             (PanelPage::Recent, _) => recent_page(&self.settings, sender),
             (PanelPage::Hdr, Some(mpv)) => {
                 media_adjust::build_hdr_section(mpv, &self.video_transform)
@@ -575,10 +569,9 @@ impl VideoShell {
     }
 
     /// Tell assistive technology whether the main menu button's panel is
-    /// open; the TV and Recent pages open from their own buttons.
+    /// open; the Recent page opens from its own button.
     fn show_menu_expanded(&self) {
-        let open = self.panel.is_open()
-            && !matches!(self.panel.page.get(), PanelPage::Tv | PanelPage::Recent);
+        let open = self.panel.is_open() && self.panel.page.get() != PanelPage::Recent;
         if let Some(menu) = self.osd_buttons.menu() {
             menu.update_state(&[gtk::accessible::State::Expanded(Some(open))]);
         }
@@ -594,7 +587,7 @@ impl VideoShell {
         self.last_reset = None;
         self.refresh_adjustments();
         // The keyboard goes back to the main menu button, or, for a section
-        // opened on its own (a shortcut, the TV button), where it was.
+        // opened on its own (a shortcut), where it was.
         let menu = self
             .osd_buttons
             .menu()

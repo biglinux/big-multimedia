@@ -216,6 +216,7 @@ pub struct VideoControlsBar {
     subtitle_menu_popover: gtk::Popover,
     audio_track_menu_button: gtk::Button,
     audio_track_menu_popover: gtk::Popover,
+    tv_popover: gtk::Popover,
     /// Volume slider + button (bottom-left) and the guard that mirrors external
     /// mixer changes onto them without echoing back to the sound server.
     volume: zones::VolumeControl,
@@ -461,6 +462,7 @@ impl Component for VideoControlsBar {
             subtitle_menu_popover: end_widgets.subtitle_menu_popover,
             audio_track_menu_button: end_widgets.audio_track_menu_button,
             audio_track_menu_popover: end_widgets.audio_track_menu_popover,
+            tv_popover: end_widgets.tv_popover,
             volume,
             pc_volume,
             speed_scale,
@@ -636,11 +638,22 @@ impl VideoControlsBar {
     }
 
     /// The menus a click opens.
-    pub fn menu_popovers(&self) -> [gtk::Popover; 2] {
+    pub fn menu_popovers(&self) -> [gtk::Popover; 3] {
         [
             self.subtitle_menu_popover.clone(),
             self.audio_track_menu_popover.clone(),
+            self.tv_popover.clone(),
         ]
+    }
+
+    /// The card "Watch on TV" opens, empty until the shell gives it a page.
+    pub(crate) fn tv_popover(&self) -> &gtk::Popover {
+        &self.tv_popover
+    }
+
+    /// Show `page` in the open TV card.
+    pub(crate) fn set_tv_page(&self, page: &gtk::Widget) {
+        tracks::set_tv_page(&self.tv_popover, page);
     }
 
     fn show_rows(&self) {

@@ -27,10 +27,19 @@ impl VideoShell {
         }
     }
 
-    /// "Watch on TV", the settings panel's page: hand the loaded video,
+    /// Fill the card "Watch on TV" opened, for the video open now.
+    pub(super) fn fill_tv_card(&self) {
+        let page = super::panel::page_box();
+        page.set_margin_top(super::panel::PAGE_INSET);
+        page.append(&self.tv_page());
+        self.controls.model().set_tv_page(page.upcast_ref());
+        super::panel::focus_first(page.upcast_ref());
+    }
+
+    /// What the card shows: hand the loaded video,
     /// at its current position, to a Chromecast or DLNA TV, pausing it here once the
     /// TV plays.
-    pub(super) fn tv_page(&self) -> gtk::Widget {
+    fn tv_page(&self) -> gtk::Widget {
         use big_media_runtime::cast::daemon::{PlaybackStart, TvTracks};
         use big_media_runtime::cast::tv::{TvMedia, tv_page};
         let mpv = self.mpv.borrow().clone();
@@ -55,13 +64,16 @@ impl VideoShell {
                 subtitle_style: big_media_runtime::cast::daemon::tv_subtitle_style(&settings),
             })
         };
+        let card = self.controls.model().tv_popover().downgrade();
         tv_page(&self.tv, &self.settings, true, media, move || {
             if let Some(mpv) = &mpv {
                 mpv.pause();
             }
-            // The card over the video says it from here; the panel repeating
-            // it beside the card only doubled it.
-            super::send_to_shell(VideoShellInput::ClosePanel);
+            // The card over the video says it from here; this one repeating it
+            // only doubled it.
+            if let Some(card) = card.upgrade() {
+                card.popdown();
+            }
         })
     }
 
