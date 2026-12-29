@@ -59,7 +59,11 @@ jobs:
   programs:
     name: Clippy, tests and documentation
     runs-on: ubuntu-24.04
-    container: archlinux@sha256:0324bd70c1c4b19f8fbaf4e3e288445ca85fda2b511567e8696e6c395e6c6917
+    container:
+      image: archlinux@sha256:0324bd70c1c4b19f8fbaf4e3e288445ca85fda2b511567e8696e6c395e6c6917
+      # GTK reads each picture in a sandbox of its own, which a plain
+      # container may not open.
+      options: --privileged
     timeout-minutes: 90
     steps:
       - name: Install the build dependencies
@@ -78,9 +82,12 @@ jobs:
           cargo clippy -p big-audio-player --all-targets --locked -- -D warnings
       # The tests that open windows or play sound are ignored here:
       # docs/testing.md says how to run them.
+      # The image comes without a machine id, and root's right to read any
+      # file hides the refusals some tests expect.
       - name: Tests
         run: |
-          cargo nextest run --workspace --locked
+          systemd-machine-id-setup
+          setpriv --bounding-set=-dac_override,-dac_read_search cargo nextest run --workspace --locked
           cargo test --workspace --doc --locked
       - name: Documentation
         env:
