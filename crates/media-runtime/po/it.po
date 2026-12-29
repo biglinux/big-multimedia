@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:14-0300\n"
+"POT-Creation-Date: 2026-12-29 06:38-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -368,7 +368,6 @@ msgstr "Riproduci"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/editor/transport.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Pause"
@@ -4686,6 +4685,7 @@ msgstr "Modifica"
 #: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Options"
 msgstr "Opzioni"
 
@@ -5372,6 +5372,7 @@ msgid "Toggle Fullscreen (F11)"
 msgstr "Attiva/disattiva schermo intero (F11)"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Exit Fullscreen"
 msgstr "Esci dallo schermo intero"
 
@@ -8649,6 +8650,11 @@ msgid "Mute"
 msgstr "Disattiva audio"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Nessun audio"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "Volume level"
 msgstr "Livello del volume"
@@ -11165,6 +11171,12 @@ msgid "Playback speed"
 msgstr "Velocità di riproduzione"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
+#, fuzzy
+#| msgid "The video was not copied"
+msgid "Turns down what is not voice"
+msgstr "Il video non è stato copiato"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise: On"
 msgstr "Riduci il rumore di fondo: attivato"
 
@@ -11176,10 +11188,6 @@ msgstr "Riduci il rumore di fondo: disattivato"
 #, rust-format
 msgid "{percent}%"
 msgstr "{percent}%"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "No sound"
-msgstr "Nessun audio"
 
 #: crates/ui/media/big-media-components/src/text.rs
 msgctxt "decimal separator"

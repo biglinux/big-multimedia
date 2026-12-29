@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:14-0300\n"
+"POT-Creation-Date: 2026-12-29 06:38-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -365,7 +365,6 @@ msgstr "재생"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/editor/transport.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Pause"
@@ -4559,6 +4558,7 @@ msgstr "편집"
 #: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Options"
 msgstr "옵션"
 
@@ -5217,6 +5217,7 @@ msgid "Toggle Fullscreen (F11)"
 msgstr "전체 화면 전환 (F11)"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Exit Fullscreen"
 msgstr "전체 화면 종료"
 
@@ -8443,6 +8444,11 @@ msgid "Mute"
 msgstr "음소거"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "소리 없음"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "Volume level"
 msgstr "볼륨 수준"
@@ -10867,6 +10873,12 @@ msgid "Playback speed"
 msgstr "재생 속도"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
+#, fuzzy
+#| msgid "The video was not copied"
+msgid "Turns down what is not voice"
+msgstr "비디오가 복사되지 않았습니다"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise: On"
 msgstr "배경 잡음 줄이기: 켬"
 
@@ -10878,10 +10890,6 @@ msgstr "배경 잡음 줄이기: 끔"
 #, rust-format
 msgid "{percent}%"
 msgstr "{percent}%"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "No sound"
-msgstr "소리 없음"
 
 #: crates/ui/media/big-media-components/src/text.rs
 msgctxt "decimal separator"

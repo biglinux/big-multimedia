@@ -286,8 +286,9 @@ pub fn build_speed_popover(
     (popover, scale)
 }
 
-/// Layout: title → vertical slider → value label → `settings`. The trough and
-/// the value label follow the slider; `parent`, the box of `voice_button` and
+/// Layout: title → what it does → vertical slider → value label → Options, which
+/// shows `settings` beside them until the popover closes. The trough and the
+/// value label follow the slider; `parent`, the box of `voice_button` and
 /// its word, stands out in the accent color while the voice is on.
 /// `on_value_changed` gets the 0–100 pct, also for a value set on the slider
 /// returned.
@@ -302,6 +303,12 @@ pub fn build_voice_popover(
         parent,
         &i18n("Reduce Background Noise"),
         VOICE_SHELL_SPACING,
+    );
+    column.append(
+        &gtk::Label::builder()
+            .label(i18n("Turns down what is not voice"))
+            .css_classes(["caption", "dimmed"])
+            .build(),
     );
 
     let scale = big_gtk_kit::slider::with_range(
@@ -358,12 +365,25 @@ pub fn build_voice_popover(
         });
     }
 
+    let options = gtk::ToggleButton::builder()
+        .label(i18n("Options"))
+        .halign(gtk::Align::Center)
+        .margin_top(6)
+        .build();
+    column.append(&options);
     // The settings sit beside the slider, which keeps its own column.
-    let row = gtk::Box::builder().spacing(16).margin_end(12).build();
+    let details = gtk::Box::builder().spacing(16).margin_end(12).build();
+    details.append(&gtk::Separator::new(gtk::Orientation::Vertical));
+    details.append(settings);
+    options
+        .bind_property("active", &details, "visible")
+        .sync_create()
+        .build();
+    let row = gtk::Box::builder().spacing(16).build();
     popover.set_child(Some(&row));
     row.append(&column);
-    row.append(&gtk::Separator::new(gtk::Orientation::Vertical));
-    row.append(settings);
+    row.append(&details);
+    popover.connect_unmap(move |_| options.set_active(false));
 
     open_then(voice_button, &popover, &scale, {
         let scale = scale.clone();
@@ -576,6 +596,30 @@ mod tests {
             button.emit_clicked();
             assert_eq!(scale.value(), speed);
         }
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn voice_options_hide_again_on_close() {
+        gtk::init().expect("isolated GTK session");
+        let place = gtk::Box::default();
+        let button = gtk::Button::new();
+        place.append(&button);
+        let window = gtk::Window::builder().child(&place).build();
+        window.present();
+        let settings = gtk::Label::new(Some("Quality"));
+        let (popover, _) = build_voice_popover(&place, &button, 0.0, |_| {}, &settings);
+        popover.popup();
+        assert!(!settings.is_mapped());
+        let options = big_gtk_kit::widget_tree::descendants(&popover)
+            .find_map(|widget| widget.downcast::<gtk::ToggleButton>().ok())
+            .expect("the Options button");
+        options.emit_clicked();
+        assert!(settings.is_mapped());
+        popover.popdown();
+        popover.popup();
+        assert!(!settings.is_mapped());
+        window.destroy();
     }
 
     #[test]

@@ -9,6 +9,10 @@ use relm4::gtk::glib;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
+/// How long the pointer rests on a button before the first popover opens, so
+/// that crossing the bar opens none.
+const OPEN_AFTER: std::time::Duration = std::time::Duration::from_millis(300);
+
 /// How long a popover stays once the pointer left it and its button.
 const DEFAULT_HOVER_CLOSE_DELAY_MS: u64 = 800;
 
@@ -17,12 +21,13 @@ thread_local! {
 }
 
 #[derive(Default)]
-struct CloseState {
-    timer: big_gtk_kit::timer::OnceTimer,
+struct HoverState {
+    closing: big_gtk_kit::timer::OnceTimer,
+    opening: big_gtk_kit::timer::OnceTimer,
     keyboard_focus: Cell<bool>,
 }
 
-type PendingClose = Rc<CloseState>;
+type SharedHoverState = Rc<HoverState>;
 
 /// Build a non-autohiding popover with a vertical content box and a
 /// title label. Returns both the popover and the inner box so the
@@ -68,7 +73,7 @@ pub fn setup_hover_controller_exclusive(
 ) {
     register_popover(popover);
 
-    let close_id: PendingClose = Rc::new(CloseState::default());
+    let state: SharedHoverState = Rc::new(HoverState::default());
     // Weak: the group members' controllers cross-reference every popover;
     // strong `others` lists form a ring that pins all of them (plus the
     // widgets their scale handlers capture) after window close.
@@ -82,7 +87,7 @@ pub fn setup_hover_controller_exclusive(
     {
         let popover = popover.clone();
         let others = others.clone();
-        let close_id = close_id.clone();
+        let state = state.clone();
         motion.connect_enter(move |motion, _, _| {
             // The first tap of a finger enters too, and no leave follows it.
             if !motion
@@ -91,38 +96,49 @@ pub fn setup_hover_controller_exclusive(
             {
                 return;
             }
-            cancel_pending_close(&close_id);
-            popdown_all_others(&popover, &others);
-            if !popover.is_visible() {
-                popover.popup();
+            cancel_pending(&state);
+            if popover.is_visible() {
+                return;
             }
+            if any_popover_open() {
+                open_alone(&popover, &others);
+                return;
+            }
+            let (popover, others) = (popover.downgrade(), others.clone());
+            state.opening.arm(OPEN_AFTER, move || {
+                if let Some(popover) = popover.upgrade()
+                    && popover.parent().is_some_and(|anchor| anchor.is_mapped())
+                {
+                    open_alone(&popover, &others);
+                }
+            });
         });
     }
     {
-        let close_id = close_id.clone();
+        let state = state.clone();
         let popover = popover.clone();
         motion.connect_leave(move |_| {
-            schedule_popover_close(&popover, &close_id);
+            schedule_popover_close(&popover, &state);
         });
     }
     hover_box.add_controller(motion);
 
     let popover_motion = gtk::EventControllerMotion::new();
     {
-        let close_id = close_id.clone();
+        let state = state.clone();
         popover_motion.connect_enter(move |_, _, _| {
-            cancel_pending_close(&close_id);
+            cancel_pending(&state);
         });
     }
     {
-        let close_id = close_id.clone();
+        let state = state.clone();
         // Weak: this controller lives on the popover, so a strong clone here
         // is a popover⇄controller self-cycle that leaks the popover (and
         // everything its child closures capture) on window close.
         let popover = popover.downgrade();
         popover_motion.connect_leave(move |_| {
             if let Some(popover) = popover.upgrade() {
-                schedule_popover_close(&popover, &close_id);
+                schedule_popover_close(&popover, &state);
             }
         });
     }
@@ -132,13 +148,10 @@ pub fn setup_hover_controller_exclusive(
     {
         let popover = popover.clone();
         let others = others.clone();
-        let close_id = close_id.clone();
+        let state = state.clone();
         click.connect_released(move |_, _, _, _| {
-            cancel_pending_close(&close_id);
-            popdown_all_others(&popover, &others);
-            if !popover.is_visible() {
-                popover.popup();
-            }
+            cancel_pending(&state);
+            open_alone(&popover, &others);
         });
     }
     hover_box.add_controller(click);
@@ -149,18 +162,18 @@ pub fn setup_hover_controller_exclusive(
     // after the pointer left for the video.
     let focus = gtk::EventControllerFocus::new();
     {
-        let state = close_id.clone();
+        let state = state.clone();
         let pointer = popover_motion.downgrade();
         focus.connect_enter(move |_| {
             let by_pointer = pointer
                 .upgrade()
                 .is_some_and(|pointer| pointer.contains_pointer());
             state.keyboard_focus.set(!by_pointer);
-            cancel_pending_close(&state);
+            cancel_pending(&state);
         });
     }
     {
-        let state = close_id.clone();
+        let state = state.clone();
         let popover = popover.downgrade();
         focus.connect_leave(move |_| {
             state.keyboard_focus.set(false);
@@ -171,14 +184,31 @@ pub fn setup_hover_controller_exclusive(
     }
     popover.add_controller(focus);
     {
-        let state = close_id.clone();
+        let state = state.clone();
         popover.connect_unmap(move |_| {
             state.keyboard_focus.set(false);
-            cancel_pending_close(&state);
+            cancel_pending(&state);
         });
     }
-    install_keyboard_access(hover_box, popover, &others, &close_id);
+    install_keyboard_access(hover_box, popover, &others, &state);
     install_touch_access(hover_box, popover, others);
+}
+
+/// Open `popover`, if it is not yet, and close every other one.
+fn open_alone(popover: &gtk::Popover, others: &[glib::WeakRef<gtk::Popover>]) {
+    popdown_all_others(popover, others);
+    if !popover.is_visible() {
+        popover.popup();
+    }
+}
+
+fn any_popover_open() -> bool {
+    POPOVER_REGISTRY.with_borrow(|registry| {
+        registry
+            .iter()
+            .filter_map(glib::WeakRef::upgrade)
+            .any(|popover| popover.is_visible())
+    })
 }
 
 /// Whether the mouse or touchpad pointer is on `widget`. GTK does not say which
@@ -223,8 +253,7 @@ fn install_touch_access(
         if popover.is_visible() {
             popover.popdown();
         } else {
-            popdown_all_others(&popover, &others);
-            popover.popup();
+            open_alone(&popover, &others);
         }
     });
     anchor.add_controller(tap);
@@ -352,23 +381,24 @@ fn popdown_all_others(current: &gtk::Popover, explicit_others: &[glib::WeakRef<g
     });
 }
 
-fn cancel_pending_close(close_id: &PendingClose) {
-    close_id.timer.cancel();
+fn cancel_pending(state: &SharedHoverState) {
+    state.closing.cancel();
+    state.opening.cancel();
 }
 
-fn schedule_popover_close(popover: &gtk::Popover, close_id: &PendingClose) {
-    cancel_pending_close(close_id);
-    if close_id.keyboard_focus.get() {
+fn schedule_popover_close(popover: &gtk::Popover, state: &SharedHoverState) {
+    cancel_pending(state);
+    if state.keyboard_focus.get() {
         return;
     }
     let popover = popover.downgrade();
-    let state = close_id.clone();
+    let hover = state.clone();
     // The timer forgets its source before this runs, so the unmap and focus
     // signals of popdown may arm or cancel it again.
-    close_id.timer.arm(
+    state.closing.arm(
         std::time::Duration::from_millis(DEFAULT_HOVER_CLOSE_DELAY_MS),
         move || {
-            if !state.keyboard_focus.get()
+            if !hover.keyboard_focus.get()
                 && let Some(popover) = popover.upgrade()
             {
                 popover.popdown();
@@ -381,7 +411,7 @@ fn install_keyboard_access(
     anchor: &gtk::Box,
     popover: &gtk::Popover,
     others: &[glib::WeakRef<gtk::Popover>],
-    state: &PendingClose,
+    state: &SharedHoverState,
 ) {
     // The control is the anchor's first focusable child: a label may come first.
     let control = big_gtk_kit::widget_tree::children(anchor).find(gtk::Widget::is_focusable);
@@ -406,7 +436,7 @@ fn install_keyboard_access(
                 return glib::Propagation::Proceed;
             };
             if key == gtk::gdk::Key::Escape && popover.is_visible() {
-                cancel_pending_close(&state);
+                cancel_pending(&state);
                 popover.popdown();
                 if let Some(control) = control.as_ref().and_then(glib::WeakRef::upgrade) {
                     control.grab_focus();
@@ -414,9 +444,8 @@ fn install_keyboard_access(
                 return glib::Propagation::Stop;
             }
             if key == gtk::gdk::Key::Down && modifiers.contains(gtk::gdk::ModifierType::ALT_MASK) {
-                cancel_pending_close(&state);
-                popdown_all_others(&popover, &others);
-                popover.popup();
+                cancel_pending(&state);
+                open_alone(&popover, &others);
                 if !focus_slider(popover.upcast_ref()) {
                     big_relm4_components::layout::widget_container::focus_first_control(&popover);
                 }
