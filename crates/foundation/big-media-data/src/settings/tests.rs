@@ -382,34 +382,26 @@ fn schema_types_tray_icon_and_render_mode() {
 }
 
 #[test]
-fn only_untouched_bar_places_follow_the_new_defaults() {
-    let left = "ui-zone-bottom-left=volume,speed,voice\n";
-    let right = "ui-zone-bottom-right=subtitle,audio-track,tv,fullscreen\n";
-    let places = |file: String| {
+fn former_bars_keep_their_look_and_layout() {
+    let kept = |file: &str| {
         let parsed = store::parse(file.as_bytes()).unwrap();
-        ["ui-zone-bottom-left", "ui-zone-bottom-right"].map(|key| parsed.contains_key(key))
-    };
-    assert_eq!(places(format!("{left}{right}")), [false, false]);
-    let moved = "ui-zone-bottom-right=tv,subtitle,audio-track,fullscreen\n";
-    assert_eq!(places(format!("{left}{moved}")), [true, true]);
-    // Chosen since: the file already knows the names.
-    assert_eq!(
-        places(format!("{left}{right}ui-bar-names=under\n")),
-        [true, true]
-    );
-}
-
-#[test]
-fn who_had_the_bars_keeps_them() {
-    let look = |file: &str| {
-        let parsed = store::parse(file.as_bytes()).unwrap();
-        parsed.get("ui-look").cloned()
+        ["ui-look", "ui-bar-layout", "ui-bar-names"].map(|key| parsed.get(key).cloned())
     };
     assert_eq!(Settings::defaults()["ui-look"], "floating");
-    assert_eq!(look(""), None);
-    assert_eq!(look("ui-color-source=custom\n").as_deref(), Some("bars"));
-    let chosen = "ui-color-source=gradient\nui-look=floating\n";
-    assert_eq!(look(chosen).as_deref(), Some("floating"));
+    assert_eq!(Settings::defaults()["ui-bar-layout"], "modern");
+    assert_eq!(kept(""), [None, None, None]);
+    let former = ["bars", "classic", "levels"].map(|value| Some(value.to_owned()));
+    assert_eq!(kept("ui-color-source=custom\n"), former);
+    // Chosen since: the file already knows the look.
+    let look = Some("floating".to_owned());
+    assert_eq!(
+        kept("ui-color-source=gradient\nui-look=floating\n"),
+        [look, None, None]
+    );
+
+    let left = "ui-zone-bottom-left=volume,speed,voice";
+    let parsed = store::parse(format!("ui-color-source=gradient\n{left}\n").as_bytes()).unwrap();
+    assert_eq!(parsed["ui-zone-bottom-left"], "volume,speed,voice");
 }
 
 #[test]

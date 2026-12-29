@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 09:41-0300\n"
+"POT-Creation-Date: 2026-12-29 10:09-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5573,16 +5573,17 @@ msgstr "פריסת הכפתורים"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Classic puts the buttons at the ends of the bar, as in earlier versions"
-msgstr ""
+msgstr "בפריסה הקלאסית הכפתורים נמצאים בקצות הסרגל, כמו בגרסאות קודמות"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgctxt "button layout"
 msgid "Modern"
-msgstr ""
+msgstr "מודרנית"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgctxt "button layout"
 msgid "Classic"
-msgstr "קלאסי"
+msgstr "קלאסית"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Button Names"
@@ -5602,21 +5603,19 @@ msgstr "לצד הסמל"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Only Volume, Speed and Voice"
-msgstr ""
+msgstr "עוצמת קול, מהירות וקול בלבד"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Icons Only"
 msgstr "סמלים בלבד"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#, fuzzy
-#| msgid "Bar Buttons"
 msgid "Arrange Buttons"
-msgstr "כפתורי סרגל הפקדים"
+msgstr "סידור הכפתורים"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Move, hide or show each button"
-msgstr ""
+msgstr "הזזה, הסתרה או הצגה של כל כפתור"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid ""
@@ -5627,10 +5626,8 @@ msgstr ""
 "ו-Alt+ימינה. לחצו על כפתור כדי להציג או להסתיר אותו."
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#, fuzzy
-#| msgid "Restore"
 msgid "Restore Places"
-msgstr "שחזור"
+msgstr "שחזור המיקומים"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Custom Button Size"
@@ -8278,6 +8275,10 @@ msgstr "קו מתאר"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Background"
 msgstr "רקע"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Classic"
+msgstr "קלאסי"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Dark Background"

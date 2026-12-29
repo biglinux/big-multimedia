@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 09:41-0300\n"
+"POT-Creation-Date: 2026-12-29 10:09-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5583,15 +5583,18 @@ msgstr "Disposición de los botones"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Classic puts the buttons at the ends of the bar, as in earlier versions"
 msgstr ""
+"La clásica pone los botones en los extremos de la barra, como en versiones "
+"anteriores"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgctxt "button layout"
 msgid "Modern"
-msgstr ""
+msgstr "Moderna"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgctxt "button layout"
 msgid "Classic"
-msgstr "Clásico"
+msgstr "Clásica"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Button Names"
@@ -5613,21 +5616,19 @@ msgstr "Junto al icono"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Only Volume, Speed and Voice"
-msgstr ""
+msgstr "Solo volumen, velocidad y voz"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Icons Only"
 msgstr "Solo iconos"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#, fuzzy
-#| msgid "Bar Buttons"
 msgid "Arrange Buttons"
-msgstr "Botones de la barra"
+msgstr "Organizar los botones"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Move, hide or show each button"
-msgstr ""
+msgstr "Mueve, oculta o muestra cada botón"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid ""
@@ -5638,10 +5639,8 @@ msgstr ""
 "Alt+Izquierda y Alt+Derecha. Pulsa un botón para mostrarlo u ocultarlo."
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#, fuzzy
-#| msgid "Restore"
 msgid "Restore Places"
-msgstr "Restaurar"
+msgstr "Restaurar posiciones"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Custom Button Size"
@@ -8322,6 +8321,10 @@ msgstr "Contorno"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Background"
 msgstr "Fondo"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Classic"
+msgstr "Clásico"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Dark Background"

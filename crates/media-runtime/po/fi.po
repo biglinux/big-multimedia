@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 09:41-0300\n"
+"POT-Creation-Date: 2026-12-29 10:09-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5531,15 +5531,17 @@ msgstr "Painikkeiden asettelu"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Classic puts the buttons at the ends of the bar, as in earlier versions"
 msgstr ""
+"Klassinen sijoittaa painikkeet palkin päihin kuten aiemmissa versioissa"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgctxt "button layout"
 msgid "Modern"
-msgstr ""
+msgstr "Moderni"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgctxt "button layout"
 msgid "Classic"
-msgstr "Perinteinen"
+msgstr "Klassinen"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Button Names"
@@ -5559,21 +5561,19 @@ msgstr "Kuvakkeen vieressä"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Only Volume, Speed and Voice"
-msgstr ""
+msgstr "Vain äänenvoimakkuus, nopeus ja puhe"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Icons Only"
 msgstr "Vain kuvakkeet"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#, fuzzy
-#| msgid "Bar Buttons"
 msgid "Arrange Buttons"
-msgstr "Palkin painikkeet"
+msgstr "Järjestä painikkeet"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Move, hide or show each button"
-msgstr ""
+msgstr "Siirrä, piilota tai näytä kukin painike"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid ""
@@ -5585,10 +5585,8 @@ msgstr ""
 "piilottaaksesi sen."
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#, fuzzy
-#| msgid "Restore"
 msgid "Restore Places"
-msgstr "Palauta"
+msgstr "Palauta paikat"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Custom Button Size"
@@ -8257,6 +8255,10 @@ msgstr "Ääriviiva"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Background"
 msgstr "Tausta"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Classic"
+msgstr "Perinteinen"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Dark Background"

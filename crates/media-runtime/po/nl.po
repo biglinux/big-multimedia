@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 09:41-0300\n"
+"POT-Creation-Date: 2026-12-29 10:09-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5572,13 +5572,16 @@ msgstr "Knoppenindeling"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Classic puts the buttons at the ends of the bar, as in earlier versions"
 msgstr ""
+"Klassiek zet de knoppen aan de uiteinden van de balk, zoals in eerdere "
+"versies"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
+msgctxt "button layout"
 msgid "Modern"
-msgstr ""
+msgstr "Modern"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgctxt "button layout"
 msgid "Classic"
 msgstr "Klassiek"
 
@@ -5602,21 +5605,19 @@ msgstr "Naast het pictogram"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Only Volume, Speed and Voice"
-msgstr ""
+msgstr "Alleen volume, snelheid en stem"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Icons Only"
 msgstr "Alleen pictogrammen"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#, fuzzy
-#| msgid "Bar Buttons"
 msgid "Arrange Buttons"
-msgstr "Knoppen in de balk"
+msgstr "Knoppen schikken"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Move, hide or show each button"
-msgstr ""
+msgstr "Verplaats, verberg of toon elke knop"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid ""
@@ -5627,10 +5628,8 @@ msgstr ""
 "Alt+Links en Alt+Rechts. Klik op een knop om deze te tonen of te verbergen."
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#, fuzzy
-#| msgid "Restore"
 msgid "Restore Places"
-msgstr "Herstellen"
+msgstr "Plaatsen herstellen"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 msgid "Custom Button Size"
@@ -8306,6 +8305,10 @@ msgstr "Omtrek"
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Background"
 msgstr "Achtergrond"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Classic"
+msgstr "Klassiek"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Dark Background"

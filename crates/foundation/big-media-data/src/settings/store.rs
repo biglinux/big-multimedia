@@ -50,39 +50,22 @@ pub(super) fn parse(content: &[u8]) -> io::Result<HashMap<String, String>> {
             return Err(refused("invalid or duplicate setting"));
         }
     }
-    follow_default_zones(&mut values);
     keep_former_look(&mut values);
     Ok(values)
 }
 
-/// A file holds every default, so one from before `ui-bar-names` that has the
-/// bottom bar's former places never had them chosen: it follows the current ones.
-fn follow_default_zones(values: &mut HashMap<String, String>) {
-    let former = [
-        (keys::UI_ZONE_BOTTOM_LEFT.0, "volume,speed,voice"),
-        (
-            keys::UI_ZONE_BOTTOM_RIGHT.0,
-            "subtitle,audio-track,tv,fullscreen",
-        ),
-    ];
-    if !values.contains_key(keys::UI_BAR_NAMES.0)
-        && former
-            .iter()
-            .all(|(key, places)| values.get(*key).is_some_and(|saved| saved == places))
-    {
-        for (key, _) in former {
-            values.remove(key);
-        }
-    }
-}
-
 /// A file holds every default, so one with colors and no look is from when the
-/// bars were the only one.
+/// full bars and the classic layout were the only ones: it keeps both.
 fn keep_former_look(values: &mut HashMap<String, String>) {
-    if values.contains_key(keys::UI_COLOR_SOURCE.0) {
-        values
-            .entry(keys::UI_LOOK.0.into())
-            .or_insert_with(|| "bars".into());
+    if !values.contains_key(keys::UI_COLOR_SOURCE.0) || values.contains_key(keys::UI_LOOK.0) {
+        return;
+    }
+    for (key, former) in [
+        (keys::UI_LOOK, "bars"),
+        (keys::UI_BAR_LAYOUT, "classic"),
+        (keys::UI_BAR_NAMES, "levels"),
+    ] {
+        values.entry(key.0.into()).or_insert_with(|| former.into());
     }
 }
 
