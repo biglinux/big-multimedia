@@ -1,35 +1,40 @@
 # Big Multimedia
 
-The video and music players of [BigLinux](https://www.biglinux.com.br), built
-with GTK 4, libadwaita and mpv.
+The video and music players and converters of
+[BigLinux](https://www.biglinux.com.br), built with GTK 4, libadwaita, mpv and FFmpeg.
 
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 ![Big Video Player playing the Sintel trailer, with its header and control bar showing](docs/screenshots/video-player-main.png)
 
-## Players
+## Programs
 
-| Player | Package | What it is for |
+| Program | Package | What it is for |
 |---|---|---|
 | [Big Video Player](crates/big-video-player/README.md) | `big-video-player` | Movies, series, streams and TV channels, with hardware decoding |
 | [Big Audio Player](crates/big-audio-player/README.md) | `big-audio-player` | A music library, playlists, internet radio and podcasts |
+| [Big Video Converter](crates/big-video-converter/README.md) | `big-video-player` | Converting and editing videos, one or a whole list |
+| [Big Audio Converter](crates/big-audio-converter/README.md) | `big-audio-player` | Converting audio, and cutting and cleaning recordings |
 
-![Big Audio Player with the music library on the left and an album playing in the queue](docs/screenshots/audio-player-main.png)
+![Big Audio Player with the music library on the left and its songs in the queue](docs/screenshots/audio-player-main.png)
 
-Both players share one playback engine and one set of interface components,
-so they look, sound and behave alike. Each player's README lists its features
-and command-line options.
+![Big Video Converter with a list of videos and the options at the left](docs/screenshots/video-converter-main.png)
+
+The programs share one playback engine, one conversion engine and one set of
+interface components, so they look, sound and behave alike. Each one's README lists
+its features and command-line options.
 
 ## Install
 
-On BigLinux the players come from the official repositories:
+On BigLinux they come from the official repositories, each player with the converter
+of its kind:
 
 ```sh
 sudo pacman -S big-video-player big-audio-player
 ```
 
-Then open Big Video Player or Big Audio Player from the applications menu,
-or open a video or a song with it from the file manager.
+Then open any of the four from the applications menu, or open a video or a song from
+the file manager.
 
 ## For developers
 
@@ -75,9 +80,10 @@ Issues and pull requests are welcome on
 
 ## License
 
-The component crates are MIT. The repository as a whole is distributed under
-the [GNU General Public License v3.0 or later](LICENSE), because the players
-link the GPL playback engine.
+Each crate names its license in its `Cargo.toml`. The converters and the shared
+components are [MIT](LICENSE-MIT). The playback engine and the players are
+[GNU General Public License v3.0 or later](LICENSE), and so are the programs that
+hold the windows, because they link that engine.
 
 ## Credits
 
@@ -86,7 +92,7 @@ shoulders of [mpv](https://mpv.io), [GTK](https://gtk.org),
 [libadwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/) and
 [Relm4](https://relm4.org).
 
-The video screenshot shows the trailer of
+The videos in the pictures come from the trailer of
 [*Sintel*](https://durian.blender.org), © Blender Foundation, licensed under
-[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The music in the
-audio screenshot is a generated demo library.
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The songs are
+a demo library made for them.

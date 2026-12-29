@@ -1,9 +1,8 @@
 # big-media-widgets
 
-Relm4/libadwaita widgets shared by `big-audio-player` and `big-video-player`
-beyond big-gtk-kit's `big-relm4-components`, which holds the shared tooltip
-buttons, dialog pages, preference groups, entry and spin rows, popover menus
-and detail rows these build on.
+Relm4 and libadwaita widgets that `big-audio-player` and `big-video-player`
+share. They build on `big-relm4-components` of big-gtk-kit, which holds the
+simpler ones: tooltip buttons, dialog pages, preference groups, rows and menus.
 
 The crate wraps libadwaita through Relm4/gtk-rs. It does not copy or vendor
 libadwaita implementation code, CSS, screenshots, icons, or demo assets.

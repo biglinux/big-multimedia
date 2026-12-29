@@ -3,7 +3,7 @@
 Music and audio player for BigLinux: a music library, playlists, internet
 radio, podcasts and lyrics.
 
-![Big Audio Player with its library grouped by album and an album playing in the queue](../../docs/screenshots/audio-player-albums.png)
+![Big Audio Player with its library grouped by album and the songs in the queue](../../docs/screenshots/audio-player-albums.png)
 
 It plays through libmpv and takes media keys through MPRIS. A member of the
 big-multimedia workspace; see the root [README](../../README.md).

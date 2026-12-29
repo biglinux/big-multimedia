@@ -22,7 +22,7 @@ url="https://github.com/biglinux/big-multimedia"
 license=('GPL-3.0-or-later' 'MIT' 'LGPL-3.0-or-later')
 # ffmpeg renders the seek-bar preview thumbnails; libsecret's secret-tool keeps
 # IPTV passwords in the keyring.
-depends=('gtk4>=4.24' 'libadwaita>=1.10' 'mpv>=0.42.0' 'ffmpeg' 'libsecret' 'big-media-converter')
+depends=('gtk4>=4.24' 'libadwaita>=1.10' 'mpv>=0.42.0' 'ffmpeg' 'libsecret' 'big-media-converter>=26.12.29')
 makedepends=('git' 'cargo' 'pkgconf' 'gettext' 'appstream')
 checkdepends=('desktop-file-utils')
 optdepends=('deepfilternet3-native: light voice noise reduction (DeepFilterNet3)'

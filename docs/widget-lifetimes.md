@@ -23,7 +23,7 @@ the widget, neither ever goes.
   `big_media_widgets::layout::name_prompt::prompt_name`:
   `closed_prompts_finalize_their_entry_and_buttons`.
 - **Filters** hold their slider or list weakly, since that control holds the
-  closure that applies it: `filter_controls_release_the_backend`.
+  closure that applies it: `filter_controls_release_backend`.
 - **The sleep timer** must not clone `BigSleepTimerSetupPage`, which owns the
   button the closure is connected to: `wired_sleep_timer_pages_finalize`.
 - **The video sidebar** keeps its filter in the state the filter reads, so the
@@ -34,7 +34,7 @@ the widget, neither ever goes.
 ## Timers and late answers
 
 - Closing the audio player removes its sleep timer even while it counts:
-  `closing_audio_releases_the_sleep_timer`.
+  `closing_audio_releases_sleep_timer`.
 - Closing the downloads removes their progress timer; hiding the panel does not:
   `dropping_download_panel_removes_progress_source`.
 - A radio search may answer after the panel closed. Send answers with the fallible

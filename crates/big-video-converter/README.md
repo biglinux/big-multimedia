@@ -1,13 +1,36 @@
 # Big Video Converter
 
-The window of the BigLinux video converter: a list of videos, the options of
-the new files, and what became of each one. A row says what will happen to its
-video before anything is converted: a video already in the chosen codec is
-copied without loss, and what the new file cannot hold is told there. Each video
-can also differ from the others in its preset, size, turn, black borders and tracks.
-The conversion itself is [`big-media-convert`](../foundation/big-media-convert/README.md),
-run by [`big-media-converter`](../big-media-converter) apart from the window: it
-goes on when the window closes, and what FFmpeg says is in the details of each video.
+Convert videos, make them smaller, or edit them before converting.
+
+![Big Video Converter with a list of videos, what will happen to each one and the options at the left](../../docs/screenshots/video-converter-main.png)
+
+- Says what will happen to each video before anything is converted: a video already
+  in the chosen codec is copied without loss.
+- Makes videos fit a size, or splits them into parts that do.
+- Uses NVIDIA, Intel and AMD cards, or the processor alone.
+- Opens a [video editor](../big-video-player/README.md) to cut, join and crop, and to
+  add titles, music, shapes and colors.
+- Goes on converting when the window closes, and keeps what FFmpeg said in the details
+  of each video.
+
+## Install
+
+On BigLinux it comes with Big Video Player:
+
+```sh
+sudo pacman -S big-video-player
+```
+
+## Use
+
+Open Big Video Converter from the applications menu, or choose Convert Video in the
+menu of a video in the file manager. Add the videos, choose a preset or the options,
+and select Convert. Each video can also have a preset, a size and tracks of its own.
+
+## How it is made
+
+The conversion is [`big-media-convert`](../foundation/big-media-convert/README.md),
+run by [`big-media-converter`](../big-media-converter) apart from the window.
 
 The window is a library: [`big-video-player`](../big-video-player/README.md)
 opens it, from its own menus or when it is started as `big-video-converter-gui`,

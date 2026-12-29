@@ -3,7 +3,7 @@
 Hardware-accelerated video player for BigLinux: local files and folders, IPTV
 and online video, with subtitles.
 
-![Big Video Player playing a demo clip with the Files panel open on its folder](../../docs/screenshots/video-player-files.png)
+![Big Video Player showing a video, with the Files panel open on its folder](../../docs/screenshots/video-player-files.png)
 
 It is built on libmpv with a GL render path, and plays on a TV through the
 BigNetScreen daemon. A member of the big-multimedia workspace; see the root

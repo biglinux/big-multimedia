@@ -69,4 +69,5 @@ check() {
 package() {
     local tree="${srcdir}/${_repo}"
     install -Dm755 "${tree}/target/release/big-media-converter" "${pkgdir}/usr/bin/big-media-converter"
+    install -Dm644 -t "${pkgdir}/usr/share/licenses/big-media-converter" "${tree}/LICENSE-MIT"
 }

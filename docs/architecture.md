@@ -12,17 +12,18 @@ change: `cargo nextest run NAME`.
 
 | What | Open | Checked by |
 |---|---|---|
-| Which button stands where in the bar, and which show | `VIDEO/appearance/layout/bar_layout.rs` (the two layouts), `VIDEO/appearance/layout/buttons_group.rs` (the page in Settings) | `default_places_match_the_zone_defaults` |
-| What a button of the bar does | `VIDEO/video_controls_bar/zones.rs` names its action, `VIDEO/video_shell/actions.rs` runs it | `every_listed_shortcut_has_a_target` |
-| A card that opens over the video (Voice, Speed, Image…) | `VIDEO/video_shell/panel.rs`; its first page is `VIDEO/video_shell/panel/home.rs` | |
-| The start screen | `VIDEO/video_shell/start_screen.rs` | `latest_videos_open_from_the_start` |
+| Which button stands where in the bar, and which show | `VIDEO/appearance/layout/bar_layout.rs` (the two layouts), `VIDEO/appearance/layout/buttons_group.rs` (the page in Settings) | `default_places_match_zone_defaults` |
+| What a button of the bar does | `VIDEO/video_controls_bar/zones.rs` builds the button; the action it names runs in `VIDEO/video_shell/actions.rs` | `every_listed_shortcut_has_target` |
+| The card a bar button opens | `crates/ui/media/big-media-components/src/player_chrome.rs` (Volume, Speed, Voice), `VIDEO/video_controls_bar/tracks.rs` (Audio, Subtitles) | |
+| The main menu's card (Picture, Effects, Chapters, TV…) | `VIDEO/video_shell/panel.rs`; its first page is `VIDEO/video_shell/panel/home.rs` | |
+| The start screen | `VIDEO/video_shell/start_screen.rs` | `latest_videos_open_from_start` |
 | What happens when a file, a folder or an address is opened | `VIDEO/video_shell/opening.rs`, `VIDEO/video_shell/opened_list.rs` | `local_file_queues_its_folder` |
-| Sharpness, colors and the other picture filters | `VIDEO/filters/filter_specs.rs` | `active_filters_read_back_from_mpv` |
+| Sharpness, colors and the other picture filters, in the player and in the editor | `VIDEO/filters/filter_specs.rs` | `active_filters_read_back_from_mpv` |
 | How subtitles look | `VIDEO/track_options/subtitle_style.rs` | `stored_default_is_classic` |
 | Marking and cutting a video | `VIDEO/marking/session.rs` (marks, undo), `VIDEO/video_shell/cutting.rs` (the screen) | `begin_then_finish_makes_cut` |
 | How a cut video is written | `crates/foundation/big-media-convert/src/video_cut.rs` | `exact_parts_of_h264` |
 | The video editor | `VIDEO/editor.rs`, then the folder of what you change: `VIDEO/editor/row/` (the videos in a row), `VIDEO/editor/tools/` (the panel at the side), `VIDEO/editor/over_picture/` (titles, photos and covers), `VIDEO/editor/adding/` (choosing files) | the tests of `VIDEO/editor/tests.rs` |
-| TV channels (IPTV) | `VIDEO/iptv/mod.rs` (the screen), `crates/media-runtime/src/media/iptv/m3u.rs` (reading a list), `crates/media-runtime/src/media/iptv/provider.rs` (saved providers) | `credentialed_m3u_url_moves_to_keyring` |
+| TV channels (IPTV) | `VIDEO/iptv/mod.rs` (the screen), `VIDEO/iptv/fetcher.rs` (downloading a list), `crates/media-runtime/src/media/iptv/m3u.rs` (reading a list), `crates/media-runtime/src/media/iptv/provider.rs` (saved providers) | `credentialed_m3u_url_moves_to_keyring` |
 
 ### In the audio player
 
@@ -30,7 +31,7 @@ change: `cargo nextest run NAME`.
 |---|---|---|
 | The queue | `AUDIO/ui/queue_panel.rs` (the list), `AUDIO/ui/audio_shell/queue_state.rs` (what it holds) | `new_files_append_once_play_first` |
 | Reading music folders | `crates/foundation/big-media-data/src/library/scanner.rs` (walks them), `AUDIO/library_scan_engine.rs` (runs it and tells the progress) | `scan_skips_deleted_songs` |
-| The mix between songs (crossfade) | `AUDIO/song_mix.rs` (when and how long), `crates/media-runtime/src/player/mpv_backend/song_mix.rs` (the sound) | `a_mix_takes_at_most_a_third_of_a_song` |
+| The mix between songs (crossfade) | `AUDIO/song_mix.rs` (when and how long), `crates/media-runtime/src/player/mpv_backend/song_mix.rs` (the sound) | `mix_takes_at_most_third_of_song` |
 | Where lyrics come from | `crates/foundation/big-media-data/src/library/lrclib.rs`, `AUDIO/lyrics_fetch_engine.rs` | `parse_lyrics_prefers_synced` |
 | Radio and podcasts | `crates/ui/media/big-player-ui/src/radio_panel.rs`, `crates/ui/media/big-player-ui/src/podcast_panel.rs` | `parse_feed_minimal` |
 
@@ -44,16 +45,16 @@ change: `cargo nextest run NAME`.
 | The ready-made profiles (WhatsApp, YouTube…) | `crates/big-video-converter/presets/`, `crates/big-video-converter/src/presets.rs` | `bundled_presets_are_valid_and_translated` |
 | The FFmpeg command of a video | `crates/foundation/big-media-convert/src/video/command.rs` | the tests of `crates/foundation/big-media-convert/tests/video.rs` |
 | The progress area above the list, and its log | `crates/ui/media/big-converter-ui/src/band.rs`, `crates/ui/media/big-converter-ui/src/log.rs` | |
-| The waveform where segments are marked | `crates/ui/media/big-converter-ui/src/waveform.rs` | `a_click_marks_above_and_only_seeks_below` |
+| The waveform where segments are marked | `crates/ui/media/big-converter-ui/src/waveform.rs` | `click_marks_above_and_only_seeks_below` |
 
 ### In every program
 
 | What | Open | Checked by |
 |---|---|---|
-| A preference of the players | [Add a preference](../CONTRIBUTING.md#add-a-preference) | `settings_doc_lists_the_catalog` |
-| A keyboard shortcut | [Add an action and its shortcut](../CONTRIBUTING.md#add-an-action-and-its-shortcut) | `every_listed_shortcut_has_a_target` |
+| A preference of the players | [Add a preference](../CONTRIBUTING.md#add-a-preference) | `settings_doc_lists_catalog` |
+| A keyboard shortcut | [Add an action and its shortcut](../CONTRIBUTING.md#add-an-action-and-its-shortcut) | `every_listed_shortcut_has_target` |
 | How far the arrow keys jump | `crates/ui/media/big-media-components/src/seek_bar.rs`; the labels are in `crates/media-runtime/src/playback_shortcuts.rs` | `seek_shortcuts_tell_their_seconds` |
-| Playing on a TV | `crates/media-runtime/src/cast/tv.rs` (the page), `crates/media-runtime/src/cast/daemon.rs` (the service that finds the TVs) | `commands_reach_the_tv` |
+| Playing on a TV | `crates/media-runtime/src/cast/tv.rs` (the page), `crates/media-runtime/src/cast/daemon.rs` (talks to BigNetScreen, another program, which finds the TVs) | `commands_reach_tv` |
 | Recent files | `crates/app/big-media-app/src/recent_files.rs` | `damaged_history_set_aside` |
 | A text on the screen or its translation | [Change a text](../CONTRIBUTING.md#change-a-text) | |
 | A file kept on disk | [What is kept on disk](persistence-and-recovery.md#what-is-kept-on-disk) | |

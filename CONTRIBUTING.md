@@ -48,10 +48,13 @@ tab of the repository on GitHub, which only the maintainers read.
    `crates/big-audio-player/src/audio/preferences.rs`. `add_switch_row` and the
    others in `big_player_ui::preference_rows` show the saved value and save the new
    one.
-4. Apply it, when the row changes and when the player starts.
+4. Apply it when the row changes, and when the player starts: in
+   `apply_saved_preferences`
+   (`crates/big-video-player/src/video/ui/preferences/mod.rs`) or in
+   `crates/big-audio-player/src/audio/ui/audio_shell/engine.rs`.
 
-`cargo nextest run -p big-media-data settings` fails while the page and the key
-disagree.
+`cargo nextest run -p big-media-data settings` fails while `docs/settings.md` and
+the key disagree.
 
 ### Add an audio format
 
@@ -74,10 +77,13 @@ disagree.
    `crates/big-video-player/src/video/ui/video_shell/keyboard.rs`, or in `dispatch`
    of `crates/big-audio-player/src/audio/ui/audio_shell/keyboard.rs`.
 
-The shortcuts dialog lists it by itself. `every_listed_shortcut_has_a_target` fails
+The shortcuts dialog lists it by itself. `every_listed_shortcut_has_target` fails
 while step 2 is missing.
 
 ### Change a text
+
+For a wrong translation, correct its `msgstr` in `crates/media-runtime/po/` and run
+the `msgfmt` line below. For the English text:
 
 1. Change the English text in the code, inside `i18n("…")`.
 2. Run `crates/media-runtime/po/regen-pot.sh`.
