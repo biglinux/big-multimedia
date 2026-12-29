@@ -19,8 +19,8 @@ const STARTS: [(&str, &str); 8] = [
 ];
 
 fn files(folder: &Path, suffix: &str, found: &mut Vec<PathBuf>) {
-    for entry in std::fs::read_dir(folder).unwrap() {
-        let path = entry.unwrap().path();
+    for entry in std::fs::read_dir(folder).expect("folder of the repository") {
+        let path = entry.expect("entry of the folder").path();
         if path.is_dir() {
             files(&path, suffix, found);
         } else if path.to_string_lossy().ends_with(suffix) {
@@ -42,7 +42,7 @@ fn documents() -> Vec<PathBuf> {
 
 /// The text of a document without its fenced blocks.
 fn prose(document: &Path) -> String {
-    let text = std::fs::read_to_string(document).unwrap();
+    let text = std::fs::read_to_string(document).expect("document as text");
     let outside = text.split("```").step_by(2);
     outside.collect()
 }
@@ -112,7 +112,8 @@ fn named_files_and_tests_exist() {
         let text = prose(&workspace.join(name));
         for span in spans(&text) {
             let is_path = span.contains('/')
-                && (span.ends_with(".rs") || (span.starts_with("crates/") && span.ends_with('/')));
+                && (span.rsplit('.').next() == Some("rs")
+                    || (span.starts_with("crates/") && span.ends_with('/')));
             let is_test = span.matches('_').count() > 2
                 && span
                     .chars()

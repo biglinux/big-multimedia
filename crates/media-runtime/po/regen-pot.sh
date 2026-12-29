@@ -11,6 +11,8 @@
 #
 # Usage: ./po/regen-pot.sh   (run from anywhere; paths resolve to the workspace)
 set -euo pipefail
+# The C collation keeps the file order, and so the POT, the same on every machine.
+export LC_ALL=C
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -39,10 +41,9 @@ for dir in "${SOURCES[@]}"; do
 	fi
 done
 
-# The C collation keeps the file order, and so the POT, the same on every machine.
 candidates="$(mktemp)"
 trap 'rm -f "$candidates"' EXIT
-find "${SOURCES[@]}" -name '*.rs' -not -path '*/target/*' | LC_ALL=C sort >"$candidates"
+find "${SOURCES[@]}" -name '*.rs' -not -path '*/target/*' | sort >"$candidates"
 
 # File names without lines: a line reference moves on every edit of its file
 # and rewrites all the catalogs.
@@ -117,7 +118,7 @@ xgettext \
 	crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 
 awk '/^#: / { for (i = 2; i <= NF; i++) print $i }' \
-	"$HERE/big-media-runtime.pot" | LC_ALL=C sort -u >"$HERE/POTFILES.in"
+	"$HERE/big-media-runtime.pot" | sort -u >"$HERE/POTFILES.in"
 
 echo "POT regenerated: $HERE/big-media-runtime.pot"
 echo "Files: $(wc -l <"$HERE/POTFILES.in")  Unique msgids: $(grep -c '^msgid ' "$HERE/big-media-runtime.pot")"

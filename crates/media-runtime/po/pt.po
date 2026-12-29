@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 13:40-0300\n"
+"POT-Creation-Date: 2026-12-29 14:11-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -11870,17 +11870,17 @@ msgstr "Converta áudio, remova pausas e junte gravações"
 msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 msgstr "áudio;audio;som;vídeo;video;conversor;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 
-#: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
-#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
-#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
-msgid "Convert or Edit Audio"
-msgstr "Converter ou editar áudio"
-
 #: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter-video.desktop
 #: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-video.nemo_action
 #: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
 msgid "Extract Audio"
 msgstr "Extrair áudio"
+
+#: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Convert or Edit Audio"
+msgstr "Converter ou editar áudio"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Music Player"
