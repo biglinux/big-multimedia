@@ -56,18 +56,6 @@ pub fn file_name(path: &Path) -> String {
         .into_owned()
 }
 
-/// Return the basename of `path` for use as a folder label; falls back
-/// to the raw input for roots like `"/"`.
-#[must_use]
-pub fn folder_display_name(path: &str) -> String {
-    big_media_engines::url::media_path(path)
-        .file_name()
-        .map_or_else(
-            || path.to_string(),
-            |name| name.to_string_lossy().to_string(),
-        )
-}
-
 /// Rewrite a path inside the home folder to a `~`-abbreviated display form.
 #[must_use]
 pub fn abbreviate_home(path: &str) -> String {
@@ -184,12 +172,5 @@ mod tests {
         assert_eq!(file_stem_display_name("/home/user/video.mp4"), "video");
         assert_eq!(file_stem_display_name("video.mp4"), "video");
         assert_eq!(file_stem_display_name("/home/user/folder"), "folder");
-    }
-
-    #[test]
-    fn folder_name_falls_back_to_path() {
-        assert_eq!(folder_display_name("/home/user/Videos"), "Videos");
-        assert_eq!(folder_display_name("/"), "/");
-        assert_eq!(folder_display_name("myfolder"), "myfolder");
     }
 }

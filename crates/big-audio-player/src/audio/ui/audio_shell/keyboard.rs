@@ -266,6 +266,20 @@ mod tests {
     use big_media_app::keybindings::lookup_shortcut;
 
     #[test]
+    fn seek_shortcuts_tell_their_seconds() {
+        for (action, seconds) in [
+            ("seek-forward", SEEK_SHORT_SECS),
+            ("seek-backward", SEEK_SHORT_SECS),
+            ("seek-forward-long", SEEK_LONG_SECS),
+            ("seek-backward-long", SEEK_LONG_SECS),
+        ] {
+            let shortcut = SHORTCUTS.iter().find(|shortcut| shortcut.action == action);
+            let name = shortcut.expect(action).display_name;
+            assert!(name.ends_with(&format!(" {seconds} s")), "{name}");
+        }
+    }
+
+    #[test]
     fn every_listed_shortcut_has_a_target() {
         for shortcut in SHORTCUTS {
             // Search focuses a field; quit is the application's.

@@ -222,7 +222,8 @@ impl Sidebar {
     }
 
     fn offer_fixed_choices(&self) {
-        let formats = [
+        // As FORMATS lists them.
+        let formats: [String; FORMATS.len()] = [
             i18n("MP3 — plays everywhere"),
             i18n("M4A — good quality in small files"),
             i18n("Opus — smallest files, great for voice"),

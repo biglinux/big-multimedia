@@ -327,14 +327,9 @@ impl StripFrames {
         self.request_of_several(of_one(file, times), false);
     }
 
-    /// As [`Self::request`], then each of `times` again at its own frame,
-    /// which takes decoding every frame since the key frame.
-    pub fn request_exact(&self, file: &str, times: Vec<f64>) {
-        self.request_of_several(of_one(file, times), true);
-    }
-
-    /// As [`Self::request`], or as [`Self::request_exact`] where `exact`, of
-    /// files named one by one with the time.
+    /// As [`Self::request`], of files named one by one with the time. Where
+    /// `exact`, then each time again at its own frame, which takes decoding
+    /// every frame since the key frame.
     pub fn request_of_several(&self, wanted: Vec<(String, f64)>, exact: bool) {
         let _ = self.sender.force_send(StripRequest { wanted, exact });
     }
@@ -654,7 +649,7 @@ mod tests {
         let clip = red_then_blue(dir.path());
         let (tx, rx) = async_channel::bounded(4);
         let frames = StripFrames::new(tx);
-        frames.request_exact(&clip, vec![1.5]);
+        frames.request_of_several(vec![(clip, 1.5)], true);
         let deadline = std::time::Instant::now() + Duration::from_secs(10);
         let mut seen = Vec::new();
         while seen.len() < 2 {
