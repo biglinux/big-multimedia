@@ -7,7 +7,7 @@ use gtk::glib;
 
 use super::Input;
 use super::side::{boxed_list, choice, chosen, column, foot_box, heading, quietly};
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 /// How long a photo may be shown, by the name the choice has.
 const SECONDS: [(&str, f64); 3] = [("short", 3.0), ("usual", 5.0), ("long", LONGEST_PHOTO)];

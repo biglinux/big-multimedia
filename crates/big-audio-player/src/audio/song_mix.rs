@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use crate::db::models::Track;
-use crate::player::mpv_backend::{LEAST_MIX_SECONDS, SONG_SECONDS};
+use big_media_data::db::models::Track;
+use big_media_runtime::player::mpv_backend::{LEAST_MIX_SECONDS, SONG_SECONDS};
 
 /// The longest mix the preference offers.
 pub const LONGEST_SECONDS: f64 = 12.0;

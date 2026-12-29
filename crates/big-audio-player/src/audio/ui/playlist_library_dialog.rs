@@ -35,7 +35,7 @@ use big_relm4_components::layout::{
 use gtk::glib;
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 use super::track_count_duration_text;
 

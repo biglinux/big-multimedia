@@ -24,9 +24,9 @@ use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, pres
 use crate::audio::ui::{
     playlist_chrome, playlist_interactions, track_count_duration_text, track_count_text,
 };
-use crate::db::models::Track;
-use crate::i18n::{i18n, ni18n};
 use big_media_components::time::duration_hm;
+use big_media_data::db::models::Track;
+use big_media_data::i18n::{i18n, ni18n};
 
 /// Style class of the queue's list, by which its shortcuts tell it focused too.
 pub(super) const QUEUE_LIST_CLASS: &str = "playlist-view";
@@ -893,7 +893,7 @@ mod tests {
     use super::playlist_track_objects;
     use super::{look_ahead, moved_order, playlist_header_label, shared_ends};
     #[cfg(not(miri))]
-    use crate::db::models::Track;
+    use big_media_data::db::models::Track;
     #[cfg(not(miri))]
     use gtk::glib;
     #[cfg(not(miri))]
@@ -1103,7 +1103,7 @@ mod tests {
     #[cfg(not(miri))]
     #[test]
     fn shared_ends_isolate_changed_rows() {
-        let named = |names: &[&str]| -> Vec<crate::db::models::Track> {
+        let named = |names: &[&str]| -> Vec<big_media_data::db::models::Track> {
             names.iter().map(|name| track(name, name, 1.0)).collect()
         };
         let ends = |old: &[&str], new: &[&str]| {

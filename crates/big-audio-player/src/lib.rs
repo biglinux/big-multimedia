@@ -13,7 +13,9 @@
 // Linked for the C allocation functions it defines; nothing calls it by name.
 use big_media_allocator as _;
 
-pub use big_media_runtime::{cast, config, db, i18n, library, media, player, recent, settings};
+/// The application's name on D-Bus and Wayland, which a host program shows its
+/// window with.
+pub use big_media_data::config::audio::APP_ID;
 
 pub mod audio;
 mod resources;
@@ -34,7 +36,7 @@ fn build_player_window(
     let window = big_media_runtime::app::player_window(
         app,
         content,
-        &i18n::i18n("Big Audio Player"),
+        &big_media_data::i18n::i18n("Big Audio Player"),
         (1200, 720),
         "big-audio-player",
     );
@@ -42,7 +44,7 @@ fn build_player_window(
     // the icon brings it back, and its Quit (or Ctrl+Q) ends the player.
     // Connected here, before any other close handler, so it decides first.
     window.connect_close_request(|window| {
-        if audio::ui::audio_shell::close_hides_window(crate::settings::saving::quitting(
+        if audio::ui::audio_shell::close_hides_window(big_media_runtime::saving::quitting(
             window.upcast_ref(),
         )) {
             window.set_visible(false);

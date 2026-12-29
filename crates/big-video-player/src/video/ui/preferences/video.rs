@@ -4,9 +4,9 @@
 use adw::prelude::*;
 use std::sync::Arc;
 
-use crate::i18n::{i18n, pi18n};
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
+use big_media_data::i18n::{i18n, pi18n};
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
 
 use super::{add_combo_row, add_switch_row, live};
 

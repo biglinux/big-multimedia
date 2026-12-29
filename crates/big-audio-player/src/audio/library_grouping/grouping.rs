@@ -1,7 +1,7 @@
 //! `LibraryGrouping`: ordered triple of [`GroupBy`] levels driving the 3-level
 //! Clementine-style browser tree, its presets and its saved text form.
 
-use crate::i18n::{gettext_noop, i18n};
+use big_media_data::i18n::{gettext_noop, i18n};
 
 use super::group_by::GroupBy;
 

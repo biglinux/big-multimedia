@@ -3,7 +3,7 @@
 
 use crate::audio_effects;
 use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
+use big_media_data::settings::{Settings, keys};
 use gtk::glib;
 use gtk::prelude::*;
 use std::cell::{Cell, RefCell};

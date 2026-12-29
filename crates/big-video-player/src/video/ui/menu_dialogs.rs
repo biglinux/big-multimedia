@@ -8,10 +8,10 @@ use gtk::glib;
 use relm4::ComponentSender;
 
 use super::video_shell::{VideoShell, VideoShellInput, send_to_shell};
-use crate::i18n::i18n;
-use crate::player::mpv_backend::ScreenshotRequestError;
-use crate::settings::keys;
 use big_media_components::time::{parse_playback_time, playback_time};
+use big_media_data::i18n::i18n;
+use big_media_data::settings::keys;
+use big_media_runtime::player::mpv_backend::ScreenshotRequestError;
 use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
 
 /// mpv took the request but did not save the picture; `error` says why.

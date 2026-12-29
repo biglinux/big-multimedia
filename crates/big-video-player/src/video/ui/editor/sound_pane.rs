@@ -19,9 +19,9 @@ use gtk::glib;
 
 use super::Input;
 use super::side::{boxed_list, column, heading, undo_from_number};
-use crate::i18n::i18n;
 use crate::video::ui::filters::{align_with_expanders, filter_expander};
 use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec, level_list};
+use big_media_data::i18n::i18n;
 
 /// The middle one of the voice detector's five.
 const VOICE_SENSITIVITY: u8 = 3;

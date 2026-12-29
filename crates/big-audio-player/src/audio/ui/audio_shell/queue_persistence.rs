@@ -1,7 +1,7 @@
 //! One acknowledged writer and one newest queue snapshot. Failed saves retain
 //! the user's current queue for retry; normal window close can query that state.
 use super::*;
-use crate::db::queries_advanced::{
+use big_media_data::db::queries_advanced::{
     QueueSession, load_queue_session, save_queue_positions, save_queue_session,
 };
 use big_media_data::deferred::{Phase, Status};
@@ -277,7 +277,7 @@ pub struct RestoredQueue {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db::queries_advanced::SavedQueue;
+    use big_media_data::db::queries_advanced::SavedQueue;
 
     fn wait_for_result(owner: &QueuePersistence) {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);

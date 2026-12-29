@@ -13,11 +13,11 @@ use big_media_components::text::search_text;
 use big_player_ui::media_list::{ImageFetcher, MediaListView, MediaRow, RowImage};
 use relm4::ComponentSender;
 
-use crate::i18n::{i18n, ni18n};
-use crate::media::iptv::IptvChannel;
 use crate::video::ui::iptv::favorites::IptvFavorites;
 use crate::video::ui::iptv::logos;
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserInput};
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_runtime::media::iptv::IptvChannel;
 
 /// Logo pixel size in the channel list.
 const LOGO_PX: i32 = 40;
@@ -106,7 +106,7 @@ impl ChannelListView {
         let view = MediaListView::new(on_activate, build_suffix);
         let status_store = favorites.clone();
         let retry_store = favorites.clone();
-        let status = crate::settings::saving::document_status(
+        let status = big_media_runtime::saving::document_status(
             move || status_store.borrow().save_status(),
             move || retry_store.borrow().retry_save(),
         );

@@ -5,8 +5,8 @@ use big_gtk_kit::file_dialog::FileRequest;
 use big_relm4_components::feedback::statement::tell;
 use gtk::glib;
 
-use crate::i18n::i18n;
 use crate::media::playlist_scan::M3U_EXTENSIONS;
+use big_media_data::i18n::i18n;
 
 /// The save question titled `title` for one playlist, offered as
 /// `playlist.m3u8` and filtered to M3U files.

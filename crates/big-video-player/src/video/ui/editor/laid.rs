@@ -10,8 +10,8 @@ use super::clips::Start;
 use super::film::USUAL_SECONDS;
 use super::on_top;
 use super::side::LaidRow;
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::marks::Outcome;
+use big_media_data::i18n::i18n;
 
 /// The least it shows, in seconds.
 pub(super) const LEAST_SECONDS: f64 = 0.5;

@@ -9,11 +9,11 @@ use big_video_converter::Shape;
 use super::Input;
 use super::put_on_menu;
 use super::shapes::ShapeButton;
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::clock::{keep_left_to_right, length_text};
 use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
 use crate::video::ui::video_shell::cutting::tray::face;
+use big_media_data::i18n::i18n;
 
 pub(super) struct Transport {
     pub(super) root: gtk::CenterBox,

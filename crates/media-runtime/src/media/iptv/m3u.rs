@@ -46,7 +46,7 @@ impl<T> Default for PlaylistEntries<T> {
 /// named entries the player does not open.
 #[must_use]
 pub fn left_out_notice(truncated: bool, skipped: usize) -> Option<String> {
-    use crate::i18n::{i18n, ni18n};
+    use big_media_data::i18n::{i18n, ni18n};
     let mut notice = Vec::new();
     if truncated {
         notice.push(

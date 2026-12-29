@@ -14,7 +14,7 @@ struct UpdateCallback(Box<dyn Fn() + Send + Sync>);
 /// Makes the creation GL context current around every render/teardown call.
 type ContextScope = Box<dyn Fn(&mut dyn FnMut())>;
 
-use crate::error::{Error, Result};
+use big_media_data::error::{Error, Result};
 
 const END_OF_PARAMS: mpv_sys::mpv_render_param = mpv_sys::mpv_render_param {
     type_: 0,

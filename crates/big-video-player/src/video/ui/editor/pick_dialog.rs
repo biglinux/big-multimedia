@@ -22,7 +22,7 @@ use super::Input;
 use super::found::{Found, find_in, sort};
 use super::on_top::OnTopAct;
 use super::tiles::{Chosen, Tiles};
-use crate::i18n::{i18n, ni18n};
+use big_media_data::i18n::{i18n, ni18n};
 
 /// Width under which the places go over the files.
 const LEAST_BESIDE: f64 = 640.0;

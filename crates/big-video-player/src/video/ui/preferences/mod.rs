@@ -1,6 +1,6 @@
 //! Video player preferences: one window with a sidebar of General, Video,
 //! Audio, Subtitles, Appearance and Advanced. Rows persist to
-//! `crate::settings` and, when a player is running, apply to mpv at once.
+//! `big_media_data::settings` and, when a player is running, apply to mpv at once.
 //! Technical options live on the Advanced page instead of behind a mode switch.
 
 use adw::prelude::*;
@@ -12,10 +12,10 @@ use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_wi
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
 use crate::video::ui::appearance::layout::add_layout_groups;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_player_ui::preference_rows::{
     add_combo_row, add_entry_row, add_index_combo_row, add_spin_double_row, add_spin_int_row,
     add_switch_row,
@@ -92,7 +92,7 @@ pub fn show_preferences(
         ),
     ]
     .map(|(title, icon_name, page)| {
-        crate::settings::attach_save_status_banner(&page, settings);
+        big_media_runtime::saving::attach_save_status_banner(&page, settings);
         PreferencesCategory {
             title,
             icon_name,

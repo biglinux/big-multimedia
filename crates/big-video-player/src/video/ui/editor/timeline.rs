@@ -18,10 +18,10 @@ use gtk::{gdk, glib, graphene, gsk};
 use super::Input;
 use super::laid::{Grasp, Laid, LaidAct};
 use super::sounds_read::SoundsRead;
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::marks::Outcome;
 use crate::video::ui::video_shell::cutting::pictures::{Changed, Shelf, Stretch};
+use big_media_data::i18n::i18n;
 
 const PICTURE_HEIGHT: f32 = 56.0;
 const SOUND_HEIGHT: f32 = 36.0;

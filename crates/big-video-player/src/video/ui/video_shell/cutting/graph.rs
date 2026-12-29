@@ -19,8 +19,8 @@ use super::marks::Marks;
 use super::parts::{PartsMode, as_cut};
 use super::pictures::Changed;
 use super::sound::SoundSource;
-use crate::i18n::i18n;
 use crate::video::ui::video_controls_bar::seek_preview::SeekPreview;
+use big_media_data::i18n::i18n;
 
 /// The graph's share of the window's height, and its bounds in pixels.
 const HEIGHT_SHARE: f64 = 0.16;

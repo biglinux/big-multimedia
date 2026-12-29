@@ -21,10 +21,10 @@ use super::save_dialog::{SaveDialog, SaveRequest};
 use super::saving::{Change, Saving, edits_for, left_out, takeable, turned};
 use super::tray::outcome_words;
 use super::{CutAction, ProgressSteps};
-use crate::i18n::i18n;
-use crate::settings::keys;
 use crate::video::ui::filters::{ShaderEffects, shader_effects};
 use crate::video::ui::video_controls_bar::{VideoControlsBarInput, VideoControlsBarOutput};
+use big_media_data::i18n::i18n;
+use big_media_data::settings::keys;
 
 impl VideoShell {
     /// Act on what the person did on the cutting screen.

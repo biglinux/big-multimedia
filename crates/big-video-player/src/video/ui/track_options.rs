@@ -15,10 +15,10 @@ use std::time::Duration;
 use adw::prelude::*;
 use gtk::{gdk, glib};
 
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
 use big_media_components::text::decimal_text;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use sync_ruler::{RulerScale, SyncRuler};
 

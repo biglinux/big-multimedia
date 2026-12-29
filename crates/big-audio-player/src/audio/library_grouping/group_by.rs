@@ -1,7 +1,7 @@
 //! `GroupBy` enum: column key used by the library browser to fan tracks into nodes.
 //! Knows its DB column, display name, and the [`BrowserNodeKind`] it maps to.
 
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 use crate::audio::browser_node::BrowserNodeKind;
 

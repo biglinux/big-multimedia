@@ -7,8 +7,8 @@
 
 use super::playback::seek_fraction;
 use super::*;
-use crate::cast::daemon::{State, TvTracks};
 use crate::video::ui::iptv::fetcher::ChannelUrls;
+use big_media_runtime::cast::daemon::{State, TvTracks};
 use big_media_runtime::cast::tv::{TvCardAction, TvChange, keep_in_step};
 
 impl VideoShell {

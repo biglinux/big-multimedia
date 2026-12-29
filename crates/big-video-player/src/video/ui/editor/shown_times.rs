@@ -5,9 +5,9 @@ use gtk::prelude::*;
 use super::Input;
 use super::laid::{Grasp, LaidAct};
 use super::side::column;
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::time_entry::TimeEntry;
+use big_media_data::i18n::i18n;
 
 /// Both ends of that time, in the seconds that a person is told.
 pub(super) struct ShownTimes {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2012,7 +2012,7 @@ msgstr ""
 "재생 대기열을 저장할 수 없습니다. 이전에 저장한 대기열은 그대로 두었습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "다시 저장"
 
@@ -3018,6 +3018,34 @@ msgstr "선택"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "원격 또는 지원되지 않는 위치라서 여기서는 제거할 수 없습니다"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr "찾을 수 없음 — 이 라이브러리 레코드를 삭제하려는 경우에만 선택하세요"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"이 곡의 음악 폴더가 연결되어 있지 않습니다. 드라이브를 다시 연결하거나, 곡 기"
+"록을 지우려면 ‘음악 폴더’에서 폴더를 제거한 후 다시 검토하세요"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr "접근 권한을 확인할 수 없습니다 — 검토하기 전에 권한을 확인하세요"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "이 위치는 일반 미디어 파일이 아닙니다"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "원격 항목은 로컬 파일로 확인되지 않습니다"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "다시 사용 가능"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10396,35 +10424,7 @@ msgstr "컴퓨터를 절전 모드로 전환할 수 없습니다: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "컴퓨터를 종료할 수 없습니다: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"이 곡의 음악 폴더가 연결되어 있지 않습니다. 드라이브를 다시 연결하거나, 곡 기"
-"록을 지우려면 ‘음악 폴더’에서 폴더를 제거한 후 다시 검토하세요"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr "접근 권한을 확인할 수 없습니다 — 검토하기 전에 권한을 확인하세요"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "다시 사용 가능"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr "찾을 수 없음 — 이 라이브러리 레코드를 삭제하려는 경우에만 선택하세요"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "원격 항목은 로컬 파일로 확인되지 않습니다"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "이 위치는 일반 미디어 파일이 아닙니다"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10432,7 +10432,7 @@ msgstr ""
 "변경 사항은 지금은 적용되지만 저장하지 못했습니다. 디스크 여유 공간을 확인한 "
 "뒤 다시 시도하세요."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10442,7 +10442,7 @@ msgstr ""
 "설정 파일 {path}을(를) 읽을 수 없어 플레이어가 기본 설정을 사용하며 변경 사항"
 "을 저장하지 않습니다. 파일을 고치거나 제거한 다음 플레이어를 다시 여세요."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10450,7 +10450,7 @@ msgstr ""
 "에피소드를 아직 다운로드하는 중이며 플레이어가 끝나기를 기다리고 있습니다. 취"
 "소하면 완료되지 않은 파일이 삭제됩니다."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10458,19 +10458,19 @@ msgstr ""
 "저장과 내보내기가 아직 끝나지 않았습니다. 끝난 후 창이 닫힙니다. 열어 두어도 "
 "해당 작업은 취소되지 않습니다."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "대기 중인 작업을 마무리하는 중"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "다운로드 취소"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "열어 두기"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10479,11 +10479,11 @@ msgstr ""
 "저장되지 않은 세션 변경 사항이 사라질 수 있으며, 저장된 것으로 표시되지는 않"
 "습니다."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "저장이 확인되지 않은 변경 사항이 있습니다"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "저장되지 않은 변경 사항 없이 계속"
 

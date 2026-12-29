@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2066,7 +2066,7 @@ msgstr ""
 "megmaradt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "Mentés újrapróbálása"
 
@@ -3109,6 +3109,39 @@ msgstr "Kijelölés"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Távoli vagy nem támogatott hely — itt nem távolítható el"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr ""
+"Nem található — csak akkor jelölje ki, ha el akarja felejteni ezt a "
+"könyvtárbejegyzést"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"A zenemappája nincs csatlakoztatva; csatlakoztassa újra a meghajtót, vagy "
+"távolítsa el a mappát a Zenemappák ablakban, és végezze el újra az "
+"áttekintést a dalai elfelejtéséhez"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr ""
+"A hozzáférést nem sikerült ellenőrizni — az áttekintés előtt ellenőrizze az "
+"engedélyeket"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "Ez a hely nem szabályos médiafájl"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "A távoli elemek nincsenek helyi fájlként ellenőrizve"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "Ismét elérhető"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10672,40 +10705,7 @@ msgstr "A számítógépet nem sikerült felfüggeszteni: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "A számítógépet nem sikerült kikapcsolni: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"A zenemappája nincs csatlakoztatva; csatlakoztassa újra a meghajtót, vagy "
-"távolítsa el a mappát a Zenemappák ablakban, és végezze el újra az "
-"áttekintést a dalai elfelejtéséhez"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr ""
-"A hozzáférést nem sikerült ellenőrizni — az áttekintés előtt ellenőrizze az "
-"engedélyeket"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "Ismét elérhető"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr ""
-"Nem található — csak akkor jelölje ki, ha el akarja felejteni ezt a "
-"könyvtárbejegyzést"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "A távoli elemek nincsenek helyi fájlként ellenőrizve"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "Ez a hely nem szabályos médiafájl"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10713,7 +10713,7 @@ msgstr ""
 "A módosítások egyelőre működnek, de nem sikerült menteni őket. Ellenőrizze a "
 "szabad lemezterületet, majd próbálja újra."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10724,7 +10724,7 @@ msgstr ""
 "alapértelmezett beállításokat használja, és nem menti a módosításokat. "
 "Javítsa ki vagy távolítsa el a fájlt, majd nyissa meg újra a lejátszót."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10732,7 +10732,7 @@ msgstr ""
 "Még folyik epizódok letöltése, és a lejátszó megvárja a végét. "
 "Megszakításkor a befejezetlen fájlok törlődnek."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10740,19 +10740,19 @@ msgstr ""
 "A mentések és exportálások még befejeződnek. Az ablak ezután bezárul. Nyitva "
 "tartása nem szakítja meg ezeket a műveleteket."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Függőben lévő munka befejezése"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "Letöltések megszakítása"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "Nyitva hagyás"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10761,11 +10761,11 @@ msgstr ""
 "újrapróbáláshoz. A folytatás elvetheti a nem mentett munkamenet-"
 "módosításokat; nem jelöli őket mentettnek."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Egyes módosítások mentése nincs megerősítve"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Folytatás mentett módosítások nélkül"
 

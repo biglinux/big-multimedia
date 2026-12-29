@@ -11,7 +11,7 @@ use gtk::{glib, pango};
 use relm4::ComponentSender;
 
 use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
 use super::pick_music_folder;

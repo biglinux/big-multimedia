@@ -5,9 +5,9 @@ use adw::prelude::*;
 use big_gtk_kit::file_dialog::FileRequest;
 use std::sync::Arc;
 
-use crate::i18n::i18n;
-use crate::player::mpv_backend::{LEAST_TARGET_PEAK, MpvBackend};
-use crate::settings::{Settings, keys};
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::{LEAST_TARGET_PEAK, MpvBackend};
 
 use super::{
     PathRowSpec, add_combo_row, add_entry_row, add_index_combo_row, add_spin_double_row,

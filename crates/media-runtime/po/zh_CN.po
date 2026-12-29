@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1966,7 +1966,7 @@ msgid ""
 msgstr "无法保存播放队列。之前保存的队列已保留。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "重试保存"
 
@@ -2954,6 +2954,34 @@ msgstr "选择"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "远程或不受支持的位置——此处不可移除"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr "未找到——仅当您想忘记此资料库记录时才选择"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"其音乐文件夹未连接；请重新连接驱动器，或在“音乐文件夹”中移除该文件夹并再次检"
+"查，以清除其歌曲记录"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr "无法验证访问权限——检查前请先确认权限"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "此位置不是常规媒体文件"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "远程项目不会作为本地文件检查"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "再次可用"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10171,41 +10199,13 @@ msgstr "无法挂起计算机：{error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "无法关闭计算机：{error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"其音乐文件夹未连接；请重新连接驱动器，或在“音乐文件夹”中移除该文件夹并再次检"
-"查，以清除其歌曲记录"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr "无法验证访问权限——检查前请先确认权限"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "再次可用"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr "未找到——仅当您想忘记此资料库记录时才选择"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "远程项目不会作为本地文件检查"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "此位置不是常规媒体文件"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
 msgstr "您的更改暂时有效，但无法保存。请检查可用磁盘空间，然后重试。"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10215,31 +10215,31 @@ msgstr ""
 "无法读取设置文件 {path}，因此播放器使用默认设置，且不会保存更改。请更正或删除"
 "该文件，然后重新打开播放器。"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
 msgstr "单集仍在下载，播放器正在等待下载完成。取消会删除未完成的文件。"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
 msgstr "保存和导出仍在完成中。完成后窗口将关闭。保持窗口打开不会取消这些操作。"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "正在完成待处理的工作"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "取消下载"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "保持打开"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10247,11 +10247,11 @@ msgstr ""
 "保持播放器打开以查看保存错误并重试。继续可能会丢弃未保存的会话更改；这些更改"
 "不会被标记为已保存。"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "部分更改未确认已保存"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "不保存更改并继续"
 

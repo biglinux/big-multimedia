@@ -13,7 +13,7 @@ use super::laid::{Laid, LaidAct};
 use super::shown_times::ShownTimes;
 use super::side::{BackHead, choice, chosen, column, heading, page, quietly};
 use super::{Editor, Input};
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 /// Where a new one is: in the middle of the picture.
 const FIRST: Part = [0.35, 0.4, 0.3, 0.2];

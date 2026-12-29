@@ -47,7 +47,7 @@ pub(super) fn build_mpris_service(
     });
     Mpris::new(
         "org.mpris.MediaPlayer2.BigVideoPlayer",
-        crate::config::video::APP_ID,
+        big_media_data::config::video::APP_ID,
         command_cb,
         state_cb,
         false,
@@ -222,7 +222,7 @@ impl VideoShell {
             }
             MprisCommand::Quit => {
                 if let Some(window) = window {
-                    crate::settings::saving::quit_window(window);
+                    big_media_runtime::saving::quit_window(window);
                 }
             }
             MprisCommand::OpenUri(target) => {

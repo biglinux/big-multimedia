@@ -11,10 +11,10 @@ use big_player_ui::audio_preferences::create_music_audio_page;
 use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
 
 use crate::audio::reset::{self, RESET_ACTION, ResetChoice, ResetPart};
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
 use big_media_components::player_chrome::spawn_blocking_result;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_player_ui::preference_rows::{
     add_combo_row, add_spin_double_row, add_spin_int_row, add_switch_row,
 };
@@ -398,7 +398,7 @@ pub fn show_preferences(
         ),
     ]
     .map(|(title, icon_name, page)| {
-        crate::settings::attach_save_status_banner(&page, settings);
+        big_media_runtime::saving::attach_save_status_banner(&page, settings);
         PreferencesCategory {
             title,
             icon_name,

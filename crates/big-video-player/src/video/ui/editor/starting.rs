@@ -10,7 +10,7 @@ use gtk::{gio, glib};
 
 use super::start_page::missing;
 use super::{Editor, Input, music};
-use crate::i18n::{i18n, ni18n};
+use big_media_data::i18n::{i18n, ni18n};
 
 impl Editor {
     pub(super) fn leave_or_begin(&mut self, message: Input) {

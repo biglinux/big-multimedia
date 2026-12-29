@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 /// Returns `(display_name, full_path)` per ancestor up to `~` or `/`; up to
 /// `/` when no absolute home folder is known.

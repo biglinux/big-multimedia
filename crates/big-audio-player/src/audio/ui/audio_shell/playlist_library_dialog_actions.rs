@@ -19,7 +19,7 @@ impl AudioShell {
                         let (count, dur) = queries::get_playlist_stats(conn, playlist.id)?;
                         Ok((playlist.id, playlist.name, count, dur))
                     })
-                    .collect::<big_media_runtime::Result<Vec<_>>>()
+                    .collect::<big_media_data::Result<Vec<_>>>()
             },
             move |result| {
                 let message = match result {
@@ -41,9 +41,7 @@ impl AudioShell {
     fn queue_tracks_from(
         &self,
         sender: &ComponentSender<Self>,
-        query: impl FnOnce(&rusqlite::Connection) -> big_media_runtime::Result<Vec<Track>>
-        + Send
-        + 'static,
+        query: impl FnOnce(&rusqlite::Connection) -> big_media_data::Result<Vec<Track>> + Send + 'static,
     ) {
         let Some(db) = self.reader() else {
             return;
@@ -74,7 +72,7 @@ impl AudioShell {
         &self,
         failure: String,
         sender: &ComponentSender<Self>,
-        change: impl FnOnce(&rusqlite::Connection) -> big_media_runtime::Result<Option<String>>
+        change: impl FnOnce(&rusqlite::Connection) -> big_media_data::Result<Option<String>>
         + Send
         + 'static,
     ) {
@@ -191,7 +189,7 @@ impl AudioShell {
             return;
         };
         let input = sender.input_sender().clone();
-        crate::settings::acknowledged_task(
+        big_media_runtime::saving::acknowledged_task(
             false,
             move || {
                 let mut paths = Vec::new();
@@ -206,7 +204,8 @@ impl AudioShell {
                         )));
                     }
                     let path = entry.map_err(unread)?.path();
-                    if crate::media::playlist::is_playlist_file(&path.to_string_lossy()) {
+                    if big_media_runtime::media::playlist::is_playlist_file(&path.to_string_lossy())
+                    {
                         paths.push(path);
                         if paths.len() > 100 {
                             return Err(std::io::Error::other(i18n(
@@ -250,7 +249,7 @@ impl AudioShell {
                 let Some(folder) = file_dialog::local_path(answer) else {
                     return;
                 };
-                crate::settings::acknowledged_task(
+                big_media_runtime::saving::acknowledged_task(
                     false,
                     move || export_playlists(&db, &folder),
                     move |result| {
@@ -284,11 +283,11 @@ impl AudioShell {
             let Some(path) = file_dialog::local_path(answer) else {
                 return;
             };
-            crate::settings::acknowledged_task(
+            big_media_runtime::saving::acknowledged_task(
                 false,
                 move || {
                     let items = playlist_items(&db, id)?;
-                    crate::media::playlist_scan::write_m3u(&path, &items)
+                    big_media_runtime::media::playlist_scan::write_m3u(&path, &items)
                         .map_err(std::io::Error::other)
                 },
                 move |result| {
@@ -331,7 +330,7 @@ impl AudioShell {
             return;
         };
         let input = sender.input_sender().clone();
-        crate::settings::acknowledged_task(
+        big_media_runtime::saving::acknowledged_task(
             false,
             move || {
                 let mut imported = ImportedPlaylists::default();
@@ -413,7 +412,7 @@ pub(super) struct ListedSongs {
 pub(super) fn listed_songs(
     conn: &rusqlite::Connection,
     paths: Vec<String>,
-) -> big_media_runtime::Result<ListedSongs> {
+) -> big_media_data::Result<ListedSongs> {
     let mut songs = ListedSongs::default();
     let mut seen = std::collections::HashSet::new();
     for path in paths {
@@ -472,7 +471,7 @@ fn save_listed_songs(
     conn: &rusqlite::Connection,
     name: &str,
     paths: Vec<String>,
-) -> big_media_runtime::Result<String> {
+) -> big_media_data::Result<String> {
     let songs = listed_songs(conn, paths)?;
     if songs.ids.is_empty() {
         return Ok(songs.nothing_to_list_text());
@@ -544,11 +543,11 @@ fn import_one_playlist(
     name: &str,
     imported: &mut ImportedPlaylists,
 ) -> std::io::Result<()> {
-    let unavailable = |error: big_media_runtime::Error| {
+    let unavailable = |error: big_media_data::Error| {
         log::warn!("{} could not be imported: {error}", path.display());
         std::io::Error::other(i18n("Library unavailable"))
     };
-    let list = crate::media::playlist::parse_playlist_file(path).map_err(|error| {
+    let list = big_media_runtime::media::playlist::parse_playlist_file(path).map_err(|error| {
         log::warn!("{} could not be read: {error}", path.display());
         std::io::Error::other(i18n(
             "The playlist could not be read safely. Check its format and permissions.",
@@ -578,7 +577,7 @@ fn import_one_playlist(
 /// The library connection for playlist import and export. A short wait: a busy
 /// library gives a retryable error instead of holding up every later save.
 fn lock_library(db: &DbHandle) -> std::io::Result<std::sync::MutexGuard<'_, rusqlite::Connection>> {
-    crate::db::lock_within(
+    big_media_data::db::lock_within(
         db,
         std::time::Duration::from_secs(2),
         &std::sync::atomic::AtomicBool::new(false),
@@ -619,7 +618,8 @@ fn export_playlists(db: &DbHandle, folder: &Path) -> std::io::Result<usize> {
         // The id keeps equal or equally sanitized names from colliding.
         let target = folder.join(format!("{name}-{id}.m3u8"));
         let written = playlist_items(db, id).and_then(|items| {
-            crate::media::playlist_scan::write_m3u(&target, &items).map_err(std::io::Error::other)
+            big_media_runtime::media::playlist_scan::write_m3u(&target, &items)
+                .map_err(std::io::Error::other)
         });
         if written.is_err() {
             return Err(std::io::Error::other(format!(
@@ -671,7 +671,7 @@ mod tests {
         let root = tempfile::tempdir().expect("scratch folder");
         let folder = root.path();
         let conn = rusqlite::Connection::open_in_memory().expect("in-memory library");
-        crate::db::schema::run_migrations(&conn).expect("schema");
+        big_media_data::db::schema::run_migrations(&conn).expect("schema");
         let db: DbHandle = Arc::new(Mutex::new(conn));
         let song = folder.join("in.flac");
         for file in ["in.flac", "out.flac"] {
@@ -712,7 +712,7 @@ mod tests {
     #[test]
     fn songs_are_listed_by_their_file() {
         let conn = rusqlite::Connection::open_in_memory().expect("in-memory library");
-        crate::db::schema::run_migrations(&conn).expect("schema");
+        big_media_data::db::schema::run_migrations(&conn).expect("schema");
         let library_song = |path: &str| {
             queries::insert_track(&conn, &Track::new_external_path(path)).expect("track")
         };

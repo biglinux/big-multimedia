@@ -15,7 +15,7 @@ use std::ffi::c_void;
 use super::MpvBackend;
 use super::fast_render::FastRenderContext;
 use super::offload_renderer::{CurrentContext, VideoBackend};
-use crate::error::{Error, Result};
+use big_media_data::error::{Error, Result};
 
 pub(super) fn wayland_display_ptr(display: &gdk::Display) -> Option<*mut c_void> {
     if !gdk::prelude::DisplayExtManual::backend(display).is_wayland() {

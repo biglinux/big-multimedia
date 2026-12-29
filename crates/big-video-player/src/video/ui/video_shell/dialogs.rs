@@ -124,7 +124,7 @@ impl VideoShell {
     /// at its current position, to a Chromecast or DLNA TV, pausing it here once the
     /// TV plays.
     pub(super) fn tv_page(&self) -> gtk::Widget {
-        use crate::cast::daemon::{PlaybackStart, TvTracks};
+        use big_media_runtime::cast::daemon::{PlaybackStart, TvTracks};
         use big_media_runtime::cast::tv::{TvMedia, tv_page};
         let mpv = self.mpv.borrow().clone();
         let current = mpv.clone();
@@ -145,7 +145,7 @@ impl VideoShell {
                 format: mpv.get_file_format(),
                 start: PlaybackStart::from_player(mpv),
                 tracks: TvTracks::of(mpv),
-                subtitle_style: crate::cast::daemon::tv_subtitle_style(&settings),
+                subtitle_style: big_media_runtime::cast::daemon::tv_subtitle_style(&settings),
             })
         };
         tv_page(&self.tv, &self.settings, true, media, move || {

@@ -18,8 +18,8 @@ use relm4::ComponentSender;
 use big_media_widgets::feedback::context_popover::BigContextPopover;
 
 use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
-use crate::db::models::Track;
-use crate::i18n::i18n;
+use big_media_data::db::models::Track;
+use big_media_data::i18n::i18n;
 
 use super::super::library_panel::{LibraryPanel, LibraryPanelInput, LibraryPanelOutput};
 use super::super::track_count_text;
@@ -83,7 +83,7 @@ impl TreePresenter {
             );
             big_media_components::player_chrome::spawn_blocking_result(
                 move || {
-                    let art = crate::library::metadata::extract_album_art(&wanted)?;
+                    let art = big_media_data::library::metadata::extract_album_art(&wanted)?;
                     big_media_components::media::images::bytes_to_thumbnail(&art, 2 * PICTURE_PX)
                 },
                 move |texture| {

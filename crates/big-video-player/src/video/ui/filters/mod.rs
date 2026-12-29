@@ -23,8 +23,8 @@ use std::sync::Arc;
 
 use adw::prelude::*;
 
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::Settings;
+use big_media_data::settings::Settings;
+use big_media_runtime::player::mpv_backend::MpvBackend;
 
 /// The effects a new video can have too, read from what `mpv` shows and changing
 /// it: what improves the picture, its color and the artistic ones.

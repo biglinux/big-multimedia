@@ -28,14 +28,14 @@ use super::put_on_menu;
 use super::shapes::ShapeButton;
 use super::sound_pane::{self, equalizer_text};
 use super::titles::TitlePane;
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
 use crate::video::ui::filters::convertible_groups;
 use crate::video::ui::media_adjust::{
     VideoTransformState, build_hdr_section, build_picture_section,
 };
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::keyboard::undo_from_entry;
+use big_media_data::i18n::i18n;
+use big_media_runtime::player::mpv_backend::MpvBackend;
 
 const LIST: &str = "list";
 const TOOL: &str = "tool";

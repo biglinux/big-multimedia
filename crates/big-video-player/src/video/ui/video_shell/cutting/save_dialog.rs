@@ -27,7 +27,7 @@ use super::saving::{
     offered_name, shifts,
 };
 use super::tray::outcome_title;
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 const WIDTH: i32 = 560;
 /// What of the window stays on each side of the dialog.

@@ -9,8 +9,8 @@ use super::crop::{Grip, Seen};
 use super::side::{
     boxed_list, choice, chosen, column, heading, quietly, size_text, undo_from_number,
 };
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::edits::Rectangle;
+use big_media_data::i18n::i18n;
 
 /// The shapes, by the name the choice has and how much wider than tall they
 /// are. The first is any.

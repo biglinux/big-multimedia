@@ -41,9 +41,9 @@ mod scan_progress;
 
 use std::path::PathBuf;
 
-use crate::i18n::ni18n;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_components::time::duration_hm;
+use big_media_data::i18n::ni18n;
 
 /// Ask for a folder and hand its path on; a canceled dialog does nothing.
 fn pick_music_folder(

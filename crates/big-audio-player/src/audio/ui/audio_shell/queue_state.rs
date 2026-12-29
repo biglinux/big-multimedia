@@ -1,6 +1,6 @@
 use super::*;
 use crate::audio::queue_undo::append_new;
-use crate::db::queries_advanced::QueueSession;
+use big_media_data::db::queries_advanced::QueueSession;
 use std::collections::HashSet;
 
 impl AudioShell {
@@ -472,7 +472,7 @@ impl AudioShell {
                 let mut truncated = false;
                 let mut skipped = 0;
                 for path in paths {
-                    use crate::media::playlist;
+                    use big_media_runtime::media::playlist;
                     let remote = playlist::is_playlist_address(&path);
                     let list = if remote {
                         playlist::fetch_playlist(&path)

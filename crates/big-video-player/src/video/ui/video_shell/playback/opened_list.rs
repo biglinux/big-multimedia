@@ -1,15 +1,15 @@
 //! What an open request resolves to: a playlist file read, a single file's
 //! folder scanned, streams and IPTV channels with their played URLs.
 
-use crate::media::iptv::keyring::SecretService;
 use big_media_engines::url::ListOrigin;
+use big_media_runtime::media::iptv::keyring::SecretService;
 use big_media_runtime::media::playlist::PlaylistItem;
 use big_media_runtime::player::mpv_backend::TargetSource;
 
-use crate::i18n::i18n;
-use crate::media::iptv::IptvProvider;
 use crate::video::ui::iptv::fetch_error_text;
 use crate::video::ui::iptv::fetcher::{FetchError, played_channels};
+use big_media_data::i18n::i18n;
+use big_media_runtime::media::iptv::IptvProvider;
 
 /// What an open request resolved to.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -53,7 +53,7 @@ impl OpenedList {
             );
         }
         self.entries.is_empty().then(|| {
-            crate::media::iptv::left_out_notice(self.truncated, self.skipped)
+            big_media_runtime::media::iptv::left_out_notice(self.truncated, self.skipped)
                 .unwrap_or_else(|| i18n("Nothing to play was found in what you opened"))
         })
     }

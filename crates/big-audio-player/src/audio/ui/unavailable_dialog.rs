@@ -1,11 +1,11 @@
 //! Bounded review of unavailable files. No file deletion, no implicit selection,
 //! no destructive result inferred from an offline disk or a failed SQL read.
-use crate::db::{
+use adw::prelude::*;
+use big_media_data::db::{
     DbHandle,
     unavailable::{self, Availability, ReviewItem},
 };
-use crate::i18n::{i18n, ni18n};
-use adw::prelude::*;
+use big_media_data::i18n::{i18n, ni18n};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use gtk::{glib, pango};
 use std::cell::{Cell, RefCell};
@@ -192,7 +192,7 @@ impl View {
         let cancel = self.cancel.clone();
         let upper = self.state.borrow().upper;
         let view = self.clone();
-        crate::settings::acknowledged_task(
+        big_media_runtime::saving::acknowledged_task(
             true,
             move || unavailable::page(&db, cursor, upper, &cancel).map_err(std::io::Error::other),
             move |result| {
@@ -335,7 +335,7 @@ impl View {
             let selected = selected.clone();
             let ids = selected.iter().map(|item| item.track.id).collect();
             let view = view.clone();
-            crate::settings::acknowledged_task(
+            big_media_runtime::saving::acknowledged_task(
                 false,
                 move || {
                     unavailable::remove_reviewed(&db, &selected, &cancel)
@@ -404,18 +404,20 @@ fn review_row(list: &gtk::ListBox, item: &ReviewItem) -> gtk::CheckButton {
     path.set_ellipsize(pango::EllipsizeMode::Middle);
     path.add_css_class("dimmed");
     text.append(&path);
-    let reason = i18n(match item.availability {
-        Availability::Missing => "Not found; select only if you want to forget this library record",
-        Availability::FolderMissing => {
-            "Its music folder is not connected; reconnect the drive, or remove the folder in Music Folders and review again to forget its songs"
+    let reason = match item.availability {
+        Availability::Missing => {
+            i18n("Not found; select only if you want to forget this library record")
         }
+        Availability::FolderMissing => i18n(
+            "Its music folder is not connected; reconnect the drive, or remove the folder in Music Folders and review again to forget its songs",
+        ),
         Availability::NoAccess => {
-            "Access could not be verified; check permissions before reviewing"
+            i18n("Access could not be verified; check permissions before reviewing")
         }
-        Availability::NotRegular => "This location is not a regular media file",
-        Availability::NotLocal => "Remote items are not checked as local files",
-        Availability::Present => "Available again",
-    });
+        Availability::NotRegular => i18n("This location is not a regular media file"),
+        Availability::NotLocal => i18n("Remote items are not checked as local files"),
+        Availability::Present => i18n("Available again"),
+    };
     let mut facts = format!(
         "{reason} · {}: {} · {}: {}",
         i18n("Rating"),
@@ -447,7 +449,7 @@ fn review_row(list: &gtk::ListBox, item: &ReviewItem) -> gtk::CheckButton {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db::{models::Track, queries, schema};
+    use big_media_data::db::{models::Track, queries, schema};
     use std::sync::Mutex;
 
     fn find(root: &gtk::Widget, wanted: impl Fn(&gtk::Widget) -> bool) -> Option<gtk::Widget> {

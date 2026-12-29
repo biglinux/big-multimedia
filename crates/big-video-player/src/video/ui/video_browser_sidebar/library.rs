@@ -30,10 +30,10 @@ use gtk::{gio, glib};
 
 use super::views::Names;
 use super::{BrowserState, VideoBrowserSidebarOutput};
-use crate::i18n::{i18n, ni18n};
-use crate::media::{playlist, thumbnail};
-use crate::settings::keys;
 use crate::video::ui::video_shell::focus_first;
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_data::settings::keys;
+use big_media_runtime::media::{playlist, thumbnail};
 
 /// Search results listed; a search that wants more is better narrowed.
 const SHOWN: usize = 40;
@@ -56,7 +56,7 @@ pub(super) type Scans = HashMap<String, (Instant, Vec<String>)>;
 
 /// The folders the library shows and searches: the chosen ones, else Videos,
 /// Downloads and the home folder (those that exist).
-pub(super) fn folders(settings: &crate::settings::Settings) -> Vec<String> {
+pub(super) fn folders(settings: &big_media_data::settings::Settings) -> Vec<String> {
     // A JSON list: the settings file keeps one line per key.
     serde_json::from_str::<Vec<String>>(&settings.get_string(keys::VIDEO_LIBRARY_FOLDERS))
         .ok()
@@ -117,7 +117,7 @@ fn with_drives(mut chosen: Vec<String>) -> Vec<String> {
 }
 
 /// Whether `dir` is one of the places: a library folder or a drive.
-pub(super) fn is_place(settings: &crate::settings::Settings, dir: &str) -> bool {
+pub(super) fn is_place(settings: &big_media_data::settings::Settings, dir: &str) -> bool {
     with_drives(folders(settings))
         .iter()
         .any(|place| place == dir)

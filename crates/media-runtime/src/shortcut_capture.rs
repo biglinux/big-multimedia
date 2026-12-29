@@ -1,6 +1,6 @@
 //! Binds shortcut capture labels to app i18n.
 
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 /// Tells the Keyboard Shortcuts window from a player's other windows.
 const SHORTCUTS_WINDOW_NAME: &str = "keyboard-shortcuts";
@@ -23,7 +23,7 @@ fn shortcut_capture_labels() -> big_media_widgets::input::shortcut_capture::BigS
 /// own copy of the rebinds and saves all of them.
 pub fn present_shortcuts_dialog(
     parent: &impl gtk::prelude::IsA<gtk::Window>,
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
     shortcuts: &[big_media_app::keybindings::ShortcutDef],
     categories: &[&str],
     describe: fn(&str) -> String,
@@ -35,7 +35,7 @@ pub fn present_shortcuts_dialog(
     };
     use gtk::prelude::{GtkWindowExt, WidgetExt};
 
-    use crate::settings::keys;
+    use big_media_data::settings::keys;
 
     if big_media_widgets::layout::secondary_window::present_open(parent, SHORTCUTS_WINDOW_NAME) {
         return;
@@ -108,7 +108,7 @@ mod tests {
         adw::init().expect("libadwaita");
         let parent = gtk::Window::new();
         parent.present();
-        let settings = crate::settings::Settings::memory_only();
+        let settings = big_media_data::settings::Settings::memory_only();
         let shortcuts = &[crate::playback_shortcuts::PLAY_PAUSE];
         let present = || {
             present_shortcuts_dialog(

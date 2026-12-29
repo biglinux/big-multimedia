@@ -6,7 +6,8 @@ const MAX_ENTRIES: usize = 50;
 
 /// `None` without a state directory: no recent files are kept.
 fn store() -> Option<big_media_app::recent_files::RecentStore> {
-    let dir = big_os_kit::settings::state_home_checked()?.join(crate::config::runtime::CONFIG_DIR);
+    let dir = big_os_kit::settings::state_home_checked()?
+        .join(big_media_data::config::runtime::CONFIG_DIR);
     Some(big_media_app::recent_files::RecentStore::new(
         dir,
         MAX_ENTRIES,
@@ -44,7 +45,7 @@ pub fn add_recent_async(kind: &'static str, path: String) {
     let timestamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    crate::settings::saving::acknowledged_task(
+    crate::saving::acknowledged_task(
         false,
         move || {
             store

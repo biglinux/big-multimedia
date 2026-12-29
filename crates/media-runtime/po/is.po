@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2054,7 +2054,7 @@ msgstr ""
 "Ekki var hægt að vista biðröðina. Biðröðinni sem þú vistaðir áður var haldið."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "Reyna að vista aftur"
 
@@ -3085,6 +3085,35 @@ msgstr "Velja"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Fjarlæg eða óstudd staðsetning — ekki hægt að fjarlægja hér"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr "Fannst ekki — veldu aðeins ef þú vilt gleyma þessari færslu í safninu"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"Tónlistarmappan er ekki tengd; tengdu drifið aftur, eða fjarlægðu möppuna í "
+"Tónlistarmöppur og yfirfarðu aftur til að gleyma lögunum í henni"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr ""
+"Ekki var hægt að sannreyna aðgang — athugaðu heimildir áður en yfirferð hefst"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "Þessi staðsetning er ekki venjuleg miðlaskrá"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "Fjarlæg atriði eru ekki athuguð sem staðbundnar skrár"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "Aðgengilegt aftur"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10613,36 +10642,7 @@ msgstr "Ekki var hægt að setja tölvuna í biðstöðu: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "Ekki var hægt að slökkva á tölvunni: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"Tónlistarmappan er ekki tengd; tengdu drifið aftur, eða fjarlægðu möppuna í "
-"Tónlistarmöppur og yfirfarðu aftur til að gleyma lögunum í henni"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr ""
-"Ekki var hægt að sannreyna aðgang — athugaðu heimildir áður en yfirferð hefst"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "Aðgengilegt aftur"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr "Fannst ekki — veldu aðeins ef þú vilt gleyma þessari færslu í safninu"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "Fjarlæg atriði eru ekki athuguð sem staðbundnar skrár"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "Þessi staðsetning er ekki venjuleg miðlaskrá"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10650,7 +10650,7 @@ msgstr ""
 "Breytingarnar þínar virka í bili en ekki var hægt að vista þær. Athugaðu "
 "laust diskpláss og reyndu aftur."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10661,7 +10661,7 @@ msgstr ""
 "sjálfgefnar stillingar og vistar engar breytingar. Lagaðu eða fjarlægðu "
 "skrána og opnaðu svo spilarann aftur."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10669,7 +10669,7 @@ msgstr ""
 "Enn er verið að sækja þætti og spilarinn bíður eftir að því ljúki. Ef þú "
 "hættir við er ókláruðu skránum eytt."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10677,19 +10677,19 @@ msgstr ""
 "Vistun og útflutningi er enn að ljúka. Glugganum verður lokað á eftir. Ef þú "
 "heldur honum opnum er ekki hætt við þessar aðgerðir."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Lýk biðandi verkum"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "Hætta við niðurhal"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "Halda opnu"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10698,11 +10698,11 @@ msgstr ""
 "er áfram gætu óvistaðar lotubreytingar glatast; þær eru ekki merktar sem "
 "vistaðar."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Sumar breytingar eru ekki staðfestar sem vistaðar"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Halda áfram án vistaðra breytinga"
 

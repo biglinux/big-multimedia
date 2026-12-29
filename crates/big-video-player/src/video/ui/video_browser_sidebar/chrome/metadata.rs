@@ -5,8 +5,8 @@ use adw::prelude::*;
 use gtk::glib;
 
 use super::super::{BrowserState, FilterKind, schedule_search};
-use crate::i18n::i18n;
-use crate::media::playlist;
+use big_media_data::i18n::i18n;
+use big_media_runtime::media::playlist;
 
 /// Kind chips: All / Folders / Videos (session-local; not persisted).
 pub(crate) fn build_chips(state: &Rc<BrowserState>) {

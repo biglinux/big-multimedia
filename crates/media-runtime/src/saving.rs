@@ -1,11 +1,14 @@
 //! Save status and normal-close draining. The data store owns generations and
 //! persistence; this module only presents acknowledged state on the GTK thread.
-use super::{SavePhase, Settings};
-use crate::i18n::i18n;
 use adw::prelude::*;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{SavePhase, Settings};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
+
+/// How long the players' volume stays put before it is saved.
+pub const VOLUME_SAVE_DELAY: Duration = Duration::from_millis(500);
 
 /// Work that ends within this time closes the window without a dialog.
 const SHORT_WAIT: Duration = Duration::from_millis(250);

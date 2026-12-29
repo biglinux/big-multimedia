@@ -17,8 +17,8 @@ use big_media_widgets::input::debounce::connect_debounced_adjustment;
 use big_media_widgets::input::spin_button::{BigSpinRange, accessible_spin_button};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
+use big_media_data::i18n::i18n;
+use big_media_runtime::player::mpv_backend::MpvBackend;
 
 pub(crate) mod level_row;
 mod picture;

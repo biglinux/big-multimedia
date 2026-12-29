@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Pure tag editor specs for metadata rows, field collection, and MusicBrainz fill rules.
 
-use crate::db::models::Track;
-use crate::i18n::i18n;
-use crate::library::musicbrainz::MbMetadata;
-use crate::library::tags::TagField;
+use big_media_data::db::models::Track;
+use big_media_data::i18n::i18n;
+use big_media_data::library::musicbrainz::MbMetadata;
+use big_media_data::library::tags::TagField;
 
-use big_media_runtime::i18n::gettext_noop;
+use big_media_data::i18n::gettext_noop;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct ReadOnlyMetadataRow {

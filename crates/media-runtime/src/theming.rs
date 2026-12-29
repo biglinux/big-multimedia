@@ -48,9 +48,9 @@ const SCHEME_PALETTE_CSS: &str = "\
 /// Force the scheme `color_source` names; custom colors take the scheme their
 /// background (`bg_key`) reads as, so what they do not color follows it.
 pub fn apply_color_scheme(
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
     color_source: &str,
-    bg_key: crate::settings::keys::StringKey,
+    bg_key: big_media_data::settings::keys::StringKey,
 ) {
     big_media_widgets::theme::apply_color_scheme(color_source, saved_color(settings, bg_key));
 }
@@ -59,12 +59,12 @@ pub fn apply_color_scheme(
 /// palette for `"custom"`, the theme's own for a forced light or dark scheme,
 /// `None` to follow the system.
 pub fn build_palette_css(
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
     color_source: &str,
-    bg_key: crate::settings::keys::StringKey,
-    fg_key: crate::settings::keys::StringKey,
-    icon_key: crate::settings::keys::StringKey,
-    dialog_key: crate::settings::keys::StringKey,
+    bg_key: big_media_data::settings::keys::StringKey,
+    fg_key: big_media_data::settings::keys::StringKey,
+    icon_key: big_media_data::settings::keys::StringKey,
+    dialog_key: big_media_data::settings::keys::StringKey,
 ) -> Option<String> {
     use big_media_widgets::theme::{
         COLOR_SOURCE_CUSTOM, COLOR_SOURCE_DARK, COLOR_SOURCE_GRADIENT, COLOR_SOURCE_LIGHT,
@@ -92,14 +92,14 @@ mod tests {
 
     #[test]
     fn system_colors_bring_no_palette() {
-        let settings = crate::settings::Settings::memory_only();
+        let settings = big_media_data::settings::Settings::memory_only();
         let result = build_palette_css(
             &settings,
             "gtk-default",
-            crate::settings::keys::AUDIO_UI_BG_COLOR,
-            crate::settings::keys::AUDIO_UI_FONT_COLOR,
-            crate::settings::keys::AUDIO_UI_ICON_COLOR,
-            crate::settings::keys::AUDIO_UI_DIALOG_COLOR,
+            big_media_data::settings::keys::AUDIO_UI_BG_COLOR,
+            big_media_data::settings::keys::AUDIO_UI_FONT_COLOR,
+            big_media_data::settings::keys::AUDIO_UI_ICON_COLOR,
+            big_media_data::settings::keys::AUDIO_UI_DIALOG_COLOR,
         );
         assert!(result.is_none());
     }

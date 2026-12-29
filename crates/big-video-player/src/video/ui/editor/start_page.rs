@@ -20,8 +20,8 @@ use gtk::{gio, glib};
 use super::Input;
 use super::days::{date_in_words, days_since};
 use super::files::add_dropped;
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::clock::length_text;
+use big_media_data::i18n::i18n;
 
 /// The picture of an edit, in pixels.
 const PICTURE: (i32, i32) = (256, 144);

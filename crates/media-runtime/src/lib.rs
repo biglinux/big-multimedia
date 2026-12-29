@@ -14,31 +14,14 @@
 //! - `power`: suspending and shutting down after a countdown.
 //! - `recent`: recently played files.
 //! - `resources`: compiled GTK resources and the illustrations built from them.
-//! - `settings`: persistent key/value settings store.
+//! - `saving`: the failed-save banner, and closing a window with changes unsaved.
 //! - `shortcut_capture`: shortcut capture dialog.
 //! - `sleep_timer`: sleep timer labels, actions, persistence and countdown.
 //! - `theming`: color parsing and Adwaita CSS overrides for custom themes.
 
-pub mod cast;
-/// Compile-time configuration constants (paths, domain names), from the
-/// GTK-free `big-media-data` crate.
-pub use big_media_data::config;
-/// SQLite database layer for the music library (in `big-media-data`).
-#[cfg(feature = "audio")]
-pub use big_media_data::db;
-/// Unified `Error` enum + crate-wide `Result<T>` alias (in `big-media-data`).
-pub use big_media_data::error;
-/// Internationalization helper (`gettext` wrapper, in `big-media-data`).
-pub use big_media_data::i18n;
-/// Music library scanning, metadata, web clients (in `big-media-data`).
-#[cfg(feature = "audio")]
-pub use big_media_data::library;
-/// ffprobe reports and the protocols ffmpeg may open (in `big-media-data`).
-pub use big_media_data::media_probe;
-// Root paths for consumers: `big_media_runtime::Error` / `Result<T>`.
-pub use big_media_data::{Error, Result};
 pub mod app;
 pub mod audio_effects;
+pub mod cast;
 pub mod converter_handoff;
 #[cfg(feature = "audio")]
 pub mod db_query;
@@ -48,7 +31,7 @@ pub mod player;
 pub mod power;
 pub mod recent;
 pub mod resources;
-pub mod settings;
+pub mod saving;
 pub mod shortcut_capture;
 pub mod sleep_timer;
 pub mod theming;

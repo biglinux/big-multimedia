@@ -17,13 +17,6 @@ use gtk::glib;
 use log::error;
 use relm4::{Component, ComponentController, ComponentParts, ComponentSender, Controller};
 
-use crate::i18n::{i18n, ni18n};
-use crate::player::mpv_backend::fast_render::{
-    FastRenderContext, SwRenderContext as SoftwareRenderContext,
-};
-use crate::player::mpv_backend::offload_renderer::VideoBackend;
-use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent, video_surface};
-use crate::settings::{Settings, keys};
 use crate::video::ui::gl_framebuffer::{GL_FRAMEBUFFER_BINDING, get_gl_get_integerv};
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserOutput};
 use crate::video::ui::media_adjust;
@@ -35,8 +28,15 @@ use crate::video::ui::video_controls_bar::{
     VideoControlsBar, VideoControlsBarInit, VideoControlsBarInput, VideoControlsBarOutput,
 };
 use big_media_components::time::playback_time;
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_data::settings::{Settings, keys};
 use big_media_engines::media_files::{PLAYLIST_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_runtime::converter_handoff;
+use big_media_runtime::player::mpv_backend::fast_render::{
+    FastRenderContext, SwRenderContext as SoftwareRenderContext,
+};
+use big_media_runtime::player::mpv_backend::offload_renderer::VideoBackend;
+use big_media_runtime::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent, video_surface};
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 
 /// OSD auto-hide delay after the last pointer activity.

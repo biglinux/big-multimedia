@@ -4,7 +4,7 @@ pub use big_media_app::keybindings::{
     ShortcutDef, build_accel_map, display_accel, key_to_accel_string, resolve_accels,
 };
 
-use big_media_runtime::i18n::gettext_noop;
+use big_media_data::i18n::gettext_noop;
 use big_media_runtime::playback_shortcuts;
 
 /// `single_key: true` everywhere: the `EventControllerKey` of
@@ -311,7 +311,7 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
 /// The Keyboard Shortcuts dialog over `parent`.
 pub fn present_shortcuts(
     parent: &impl gtk::prelude::IsA<gtk::Window>,
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
 ) {
     big_media_runtime::shortcut_capture::present_shortcuts_dialog(
         parent,
@@ -327,14 +327,14 @@ pub fn present_shortcuts(
 /// The line under a category of the Keyboard Shortcuts dialog.
 fn category_description(category: &str) -> String {
     match category {
-        "Playback" => crate::i18n::i18n("Play, pause, seek and navigate"),
-        "Navigation" => crate::i18n::i18n("Go to the next or previous chapter"),
-        "Video" => crate::i18n::i18n("Fullscreen, crop and how the picture is decoded"),
-        "Audio" => crate::i18n::i18n("Volume, mute and audio passthrough"),
-        "Subtitles" => crate::i18n::i18n("Choose the subtitles and closed captions"),
-        "Screenshots" => crate::i18n::i18n("Capture still frames"),
-        "Music" => crate::i18n::i18n("Shuffle and repeat"),
-        _ => crate::i18n::i18n("Miscellaneous shortcuts"),
+        "Playback" => big_media_data::i18n::i18n("Play, pause, seek and navigate"),
+        "Navigation" => big_media_data::i18n::i18n("Go to the next or previous chapter"),
+        "Video" => big_media_data::i18n::i18n("Fullscreen, crop and how the picture is decoded"),
+        "Audio" => big_media_data::i18n::i18n("Volume, mute and audio passthrough"),
+        "Subtitles" => big_media_data::i18n::i18n("Choose the subtitles and closed captions"),
+        "Screenshots" => big_media_data::i18n::i18n("Capture still frames"),
+        "Music" => big_media_data::i18n::i18n("Shuffle and repeat"),
+        _ => big_media_data::i18n::i18n("Miscellaneous shortcuts"),
     }
 }
 

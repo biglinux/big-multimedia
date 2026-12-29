@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2088,7 +2088,7 @@ msgstr ""
 "păstrată."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "Reîncearcă salvarea"
 
@@ -3138,6 +3138,38 @@ msgstr "Selectează"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Locație la distanță sau neacceptată — nu poate fi eliminată aici"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr ""
+"Negăsit — selectați doar dacă doriți să uitați această înregistrare din "
+"bibliotecă"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"Dosarul ei de muzică nu este conectat; reconectați unitatea sau eliminați "
+"dosarul din Dosare de muzică și verificați din nou pentru a-i uita melodiile"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr ""
+"Accesul nu a putut fi verificat — verificați permisiunile înainte de "
+"examinare"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "Această locație nu este un fișier media obișnuit"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "Elementele la distanță nu sunt verificate ca fișiere locale"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "Din nou disponibil"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10773,39 +10805,7 @@ msgstr "Calculatorul nu a putut fi suspendat: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "Calculatorul nu a putut fi oprit: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"Dosarul ei de muzică nu este conectat; reconectați unitatea sau eliminați "
-"dosarul din Dosare de muzică și verificați din nou pentru a-i uita melodiile"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr ""
-"Accesul nu a putut fi verificat — verificați permisiunile înainte de "
-"examinare"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "Din nou disponibil"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr ""
-"Negăsit — selectați doar dacă doriți să uitați această înregistrare din "
-"bibliotecă"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "Elementele la distanță nu sunt verificate ca fișiere locale"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "Această locație nu este un fișier media obișnuit"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10813,7 +10813,7 @@ msgstr ""
 "Modificările dvs. sunt aplicate deocamdată, dar nu au putut fi salvate. "
 "Verificați spațiul liber pe disc, apoi reîncercați."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10824,7 +10824,7 @@ msgstr ""
 "setările implicite și nu salvează modificări. Corectați sau ștergeți "
 "fișierul, apoi redeschideți playerul."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10832,7 +10832,7 @@ msgstr ""
 "Încă se descarcă episoade, iar playerul așteaptă să se termine. Anularea "
 "șterge fișierele neterminate."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10840,19 +10840,19 @@ msgstr ""
 "Salvările și exporturile se mai încheie. Fereastra se va închide după aceea. "
 "Menținerea ei deschisă nu anulează aceste operații."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Se finalizează operațiile în curs"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "Anulează descărcările"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "Păstrează deschis"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10861,11 +10861,11 @@ msgstr ""
 "reîncerca. Continuarea poate renunța la modificările nesalvate ale sesiunii; "
 "nu le marchează ca salvate."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Unele modificări nu sunt confirmate ca salvate"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Continuă fără modificările salvate"
 

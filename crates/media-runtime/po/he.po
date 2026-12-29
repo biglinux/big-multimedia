@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2055,7 +2055,7 @@ msgid ""
 msgstr "לא ניתן היה לשמור את תור הניגון. התור הקודם ששמרתם לא נמחק."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "ניסיון נוסף לשמירה"
 
@@ -3089,6 +3089,34 @@ msgstr "בחירה"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "מיקום מרוחק או לא נתמך — אינו כשיר להסרה כאן"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr "לא נמצא — בחרו רק אם ברצונכם לשכוח רשומת ספרייה זו"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"תיקיית המוזיקה שלו אינה מחוברת; חברו מחדש את הכונן, או הסירו את התיקייה "
+"ב“תיקיות מוזיקה” וסקרו שוב כדי לשכוח את השירים שלה"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr "לא ניתן היה לאמת גישה — בדקו הרשאות לפני הסקירה"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "מיקום זה אינו קובץ מדיה רגיל"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "פריטים מרוחקים אינם נבדקים כקבצים מקומיים"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "זמין שוב"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10579,35 +10607,7 @@ msgstr "לא ניתן היה להשהות את המחשב: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "לא ניתן היה לכבות את המחשב: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"תיקיית המוזיקה שלו אינה מחוברת; חברו מחדש את הכונן, או הסירו את התיקייה "
-"ב“תיקיות מוזיקה” וסקרו שוב כדי לשכוח את השירים שלה"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr "לא ניתן היה לאמת גישה — בדקו הרשאות לפני הסקירה"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "זמין שוב"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr "לא נמצא — בחרו רק אם ברצונכם לשכוח רשומת ספרייה זו"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "פריטים מרוחקים אינם נבדקים כקבצים מקומיים"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "מיקום זה אינו קובץ מדיה רגיל"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10615,7 +10615,7 @@ msgstr ""
 "השינויים שלכם תקפים לעת עתה אך לא ניתן היה לשמור אותם. בדקו שטח פנוי בדיסק "
 "ונסו שוב."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10625,14 +10625,14 @@ msgstr ""
 "לא ניתן היה לקרוא את קובץ ההגדרות {path}, ולכן הנגן משתמש בהגדרות ברירת "
 "המחדל ואינו שומר שינויים. תקנו או הסירו את הקובץ, ואז פתחו שוב את הנגן."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
 msgstr ""
 "יש פרקים שעדיין מורדים, והנגן ממתין לסיומם. ביטול ימחק את הקבצים שלא הושלמו."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10640,19 +10640,19 @@ msgstr ""
 "פעולות שמירה וייצוא עדיין מסתיימות. החלון ייסגר לאחר מכן. השארתו פתוח אינה "
 "מבטלת פעולות אלה."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "משלים עבודות ממתינות"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "ביטול ההורדות"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "השארה פתוח"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10660,11 +10660,11 @@ msgstr ""
 "השאירו את הנגן פתוח כדי לסקור שגיאות שמירה ולנסות שוב. המשך עלול להשליך "
 "שינויי הפעלה שלא נשמרו; הוא אינו מסמן אותם כשמורים."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "לא אומת ששמירת חלק מהשינויים הצליחה"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "המשך ללא שינויים שמורים"
 

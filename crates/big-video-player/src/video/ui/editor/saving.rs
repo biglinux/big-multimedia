@@ -8,7 +8,7 @@ use big_video_converter::Saving;
 use gtk::glib;
 
 use super::{Editor, Input};
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 /// The one button in blue. What it says is `short` where the window is narrow.
 pub(super) struct Finish {

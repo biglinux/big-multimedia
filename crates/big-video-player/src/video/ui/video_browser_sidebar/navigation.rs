@@ -8,7 +8,7 @@ use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
 
 use super::{BrowserState, SidebarMode, chrome};
-use crate::settings::keys;
+use big_media_data::settings::keys;
 
 impl BrowserState {
     /// Back to the library's places, leaving the open folder.
@@ -79,7 +79,7 @@ impl BrowserState {
             // off-thread pass as the file scan, so the view builder reads them
             // from the cache instead of doing a blocking `read_dir` on the loop.
             let (scan, subfolders, unreadable) = gio::spawn_blocking(move || {
-                use crate::media::playlist;
+                use big_media_runtime::media::playlist;
                 let path = &*big_media_engines::url::media_path(&folder_clone);
                 let mut scan = if recursive {
                     playlist::scan_folder_recursive(path)
@@ -135,9 +135,9 @@ impl BrowserState {
         let state = self.clone();
         glib::spawn_future_local(async move {
             let subfolders = gio::spawn_blocking(move || {
-                crate::media::playlist::list_subfolders(&big_media_engines::url::media_path(
-                    &folder,
-                ))
+                big_media_runtime::media::playlist::list_subfolders(
+                    &big_media_engines::url::media_path(&folder),
+                )
             })
             .await
             .unwrap_or_default();
@@ -173,7 +173,7 @@ impl BrowserState {
         );
         spinner_box.append(
             &gtk::Label::builder()
-                .label(crate::i18n::i18n("Scanning…"))
+                .label(big_media_data::i18n::i18n("Scanning…"))
                 .css_classes(["dimmed"])
                 .halign(gtk::Align::Center)
                 .build(),

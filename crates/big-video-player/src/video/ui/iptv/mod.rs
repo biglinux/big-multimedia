@@ -25,11 +25,11 @@ use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::task::spawn_blocking_result;
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use crate::i18n::i18n;
-use crate::media::iptv::keyring::{SecretService, Vault};
+use big_media_data::i18n::i18n;
 use big_media_engines::url::ListOrigin;
+use big_media_runtime::media::iptv::keyring::{SecretService, Vault};
 
-use crate::media::iptv::{
+use big_media_runtime::media::iptv::{
     IptvChannel, IptvProvider, IptvProviderStore, left_out_notice, parse_channel_list,
 };
 
@@ -433,7 +433,7 @@ impl VideoIptvBrowser {
         }
         self.protecting = true;
         let sender = sender.clone();
-        crate::settings::saving::acknowledged_task(
+        big_media_runtime::saving::acknowledged_task(
             true,
             move || {
                 let mut protected = Vec::new();
@@ -769,7 +769,7 @@ pub(crate) fn fetch_error_text(error: &FetchError) -> String {
         }
         FetchError::TooLarge => i18n("The channel list is larger than {} MB.").replace(
             "{}",
-            &(crate::media::iptv::MAX_PLAYLIST_BYTES / 1_000_000).to_string(),
+            &(big_media_runtime::media::iptv::MAX_PLAYLIST_BYTES / 1_000_000).to_string(),
         ),
         FetchError::Empty => i18n("The provider sent no channels."),
         FetchError::LoginRejected => i18n("The provider rejected the user name or password."),

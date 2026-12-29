@@ -16,9 +16,9 @@ use crate::audio::ui::library_tree::{
 use crate::audio::ui::{
     library_dialogs, library_grouping_ui, library_io, library_tag_editor, pick_music_folder,
 };
-use crate::db::models::{Track, WatchFolder};
-use crate::i18n::i18n;
-use crate::library::tags::TagField;
+use big_media_data::db::models::{Track, WatchFolder};
+use big_media_data::i18n::i18n;
+use big_media_data::library::tags::TagField;
 
 /// Messages the shell pushes into the library panel.
 #[derive(Debug)]
@@ -40,7 +40,7 @@ pub enum LibraryPanelInput {
         /// Track DB id the lookup was requested for.
         track_id: i64,
         /// The fields found, `None` without a confident match.
-        found: big_media_runtime::Result<Option<crate::library::musicbrainz::MbMetadata>>,
+        found: big_media_data::Result<Option<big_media_data::library::musicbrainz::MbMetadata>>,
     },
     /// Open the add-to-playlist picker (shell resolved the playlist list).
     ShowAddToPlaylistPicker {
@@ -494,7 +494,7 @@ mod tests {
         let answer = |track_id, genre: &str| {
             panel.emit(LibraryPanelInput::MusicBrainzLookupResolved {
                 track_id,
-                found: Ok(Some(crate::library::musicbrainz::MbMetadata {
+                found: Ok(Some(big_media_data::library::musicbrainz::MbMetadata {
                     genre: Some(genre.into()),
                     ..Default::default()
                 })),

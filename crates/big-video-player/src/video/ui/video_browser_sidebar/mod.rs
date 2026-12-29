@@ -36,10 +36,10 @@ use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use crate::i18n::{i18n, ni18n};
-use crate::media::playlist::{EntryKind, PlaylistEntry};
-use crate::settings::{Settings, keys};
 use crate::video::ui::video_shell::focus_first;
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::media::playlist::{EntryKind, PlaylistEntry};
 
 /// "N video" or "N videos", in the person's language.
 fn video_count_text(count: usize) -> String {
@@ -318,9 +318,10 @@ impl BrowserState {
                 missing
                     .into_iter()
                     .map(|path| {
-                        let length = crate::media::playlist::probe_metadata_cached(&path)
-                            .and_then(|meta| meta.duration_secs)
-                            .unwrap_or(0.0);
+                        let length =
+                            big_media_runtime::media::playlist::probe_metadata_cached(&path)
+                                .and_then(|meta| meta.duration_secs)
+                                .unwrap_or(0.0);
                         (path, length)
                     })
                     .collect::<Vec<_>>()

@@ -8,8 +8,8 @@ use gtk::gdk::prelude::GdkCairoContextExt;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 
-use crate::i18n::i18n;
 use big_media_components::mpv_color::{mpv_to_rgba, rgba_to_mpv};
+use big_media_data::i18n::i18n;
 use big_media_widgets::input::radio_group::make_radio_group;
 
 /// A swatch: its color in mpv's form and its name (a msgid).

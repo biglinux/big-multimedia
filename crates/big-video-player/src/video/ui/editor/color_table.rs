@@ -14,7 +14,7 @@ use big_os_kit::settings::{UserDir, user_dir};
 use big_relm4_components::task::spawn_blocking_result;
 
 use super::{Editor, Input};
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 const SUFFIXES: [&str; 2] = ["cube", "3dl"];
 

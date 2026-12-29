@@ -96,9 +96,6 @@ use self::sound_pane::SoundAct;
 use self::start_page::StartPage;
 use self::timeline::Timeline;
 use self::titles::TitleAct;
-use crate::i18n::i18n;
-use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
-use crate::settings::{Settings, keys};
 use crate::video::keybindings::{SHORTCUTS, build_single_key_map, resolve_accels};
 use crate::video::ui::appearance::load_style;
 use crate::video::ui::preferences::{apply_picture_preferences, mpv_options};
@@ -112,6 +109,9 @@ use crate::video::ui::video_shell::keyboard::{
 };
 use crate::video::ui::video_shell::playback::{toggle_play, unplayable_text};
 use crate::video::ui::video_shell::render::{Screen, ScreenOptions};
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
 
 /// The row of buttons above and the tray under the picture need it.
 const LEAST_WIDTH: f64 = 480.0;

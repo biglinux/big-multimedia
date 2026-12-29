@@ -140,7 +140,7 @@ impl MpvBackend {
     pub(super) unsafe fn create_fast_render_context_with_wayland_display(
         self: &std::sync::Arc<Self>,
         wl_display: Option<*mut std::ffi::c_void>,
-    ) -> crate::error::Result<super::fast_render::FastRenderContext> {
+    ) -> big_media_data::error::Result<super::fast_render::FastRenderContext> {
         // SAFETY: the caller has the creation GL context current.
         let driver = unsafe { super::fast_render::current_gl_driver() };
         let (interop, decoders) = decoding_on(&driver.vendor, &driver.renderer);
@@ -179,7 +179,7 @@ impl MpvBackend {
     /// mpv cannot create the software render context.
     pub fn create_sw_render_context(
         self: &std::sync::Arc<Self>,
-    ) -> crate::error::Result<super::fast_render::SwRenderContext> {
+    ) -> big_media_data::error::Result<super::fast_render::SwRenderContext> {
         // SAFETY: the returned context owns a strong backend reference.
         unsafe { super::fast_render::SwRenderContext::new(self.raw_mpv_handle) }
             .map(|context| context.with_owner(std::sync::Arc::clone(self)))

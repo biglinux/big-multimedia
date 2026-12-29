@@ -9,11 +9,11 @@ use std::path::Path;
 use crate::audio::browser_node::BrowserNodeKind;
 use crate::audio::library_grouping::{GroupBy, LibraryGrouping};
 use crate::audio::ui::library_tree::{LibraryTreeNode, LibraryTreeSelection, LibraryTreeSnapshot};
-use crate::db::models::Track;
-use crate::db::queries;
-use crate::db::queries_advanced::ANY_ARTIST;
-use crate::i18n::i18n;
 use big_media_components::playlist_order::natural_cmp;
+use big_media_data::db::models::Track;
+use big_media_data::db::queries;
+use big_media_data::db::queries_advanced::ANY_ARTIST;
+use big_media_data::i18n::i18n;
 
 /// Resolve the chosen library nodes into their tracks, in order. A song under
 /// several of them, such as an album chosen with its artist, comes once.
@@ -23,7 +23,7 @@ pub(crate) fn query_tracks_for_nodes(
     filter_text: &str,
     age_secs: Option<i64>,
     grouping: &LibraryGrouping,
-) -> big_media_runtime::Result<Vec<Track>> {
+) -> big_media_data::Result<Vec<Track>> {
     let mut seen = HashSet::new();
     let mut tracks = Vec::new();
     for node in nodes {
@@ -50,7 +50,7 @@ fn query_tracks_for_node(
     filter_text: &str,
     age_secs: Option<i64>,
     grouping: &LibraryGrouping,
-) -> big_media_runtime::Result<Vec<Track>> {
+) -> big_media_data::Result<Vec<Track>> {
     match node_kind {
         BrowserNodeKind::All => queries::get_library_tracks(conn, &[], filter_text, age_secs),
         BrowserNodeKind::VariousArtists => {
@@ -348,9 +348,9 @@ fn build_library_tree_snapshot(
 #[cfg(not(miri))]
 mod tests {
     use super::*;
-    use crate::db::queries::insert_track;
-    use crate::db::schema;
-    use big_media_runtime::Result as MediaResult;
+    use big_media_data::Result as MediaResult;
+    use big_media_data::db::queries::insert_track;
+    use big_media_data::db::schema;
     use rusqlite::Connection;
 
     fn setup_db() -> MediaResult<Connection> {

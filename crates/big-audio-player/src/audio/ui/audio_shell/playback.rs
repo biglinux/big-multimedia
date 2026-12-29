@@ -151,7 +151,7 @@ impl AudioShell {
                 lyrics_fetch_engine::fetch_lyrics_blocking(
                     &track,
                     online,
-                    crate::library::lrclib::fetch_lyrics_with_fallback,
+                    big_media_data::library::lrclib::fetch_lyrics_with_fallback,
                 )
             },
             move |text| {

@@ -10,7 +10,7 @@ use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, folder_row_name, is_bound,
     video_row_name,
 };
-use crate::media::playlist::{self, EntryKind, PlaylistEntry};
+use big_media_runtime::media::playlist::{self, EntryKind, PlaylistEntry};
 
 /// ListView factory: icon + name + a metadata caption line per row.
 pub(crate) fn build_list_view(

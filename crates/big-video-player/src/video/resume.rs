@@ -8,7 +8,7 @@ pub(crate) fn resume_seconds(path: &str) -> Option<f64> {
     let name =
         glib::compute_checksum_for_string(glib::ChecksumType::Md5, path)?.to_ascii_uppercase();
     let file = big_os_kit::settings::data_home_checked()?
-        .join(crate::config::video::WATCH_LATER_RELATIVE)
+        .join(big_media_data::config::video::WATCH_LATER_RELATIVE)
         .join(name);
     std::fs::read_to_string(file)
         .ok()?

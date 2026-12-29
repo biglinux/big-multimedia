@@ -112,7 +112,7 @@ impl Component for AudioShell {
         let files = FileBrowser::builder()
             .launch(FileBrowserConfig {
                 is_media_file: big_media_engines::media_files::is_audio_file,
-                settings: crate::settings::Settings::for_audio(),
+                settings: big_media_data::settings::Settings::for_audio(),
                 fallback_dir: super::sources::music_dir().unwrap_or_default(),
                 add_current_label: i18n("Add Current Folder to Music Library"),
                 add_selected_label: i18n("Add This Folder to Music Library"),
@@ -356,7 +356,7 @@ impl Component for AudioShell {
         let provider = big_gtk_kit::css::provider();
         provider.load_from_resource(&format!(
             "{}/style.css",
-            crate::config::audio::RESOURCE_PREFIX
+            big_media_data::config::audio::RESOURCE_PREFIX
         ));
         big_gtk_kit::css::add_provider_for_widget_lifetime(
             &root,
@@ -365,7 +365,7 @@ impl Component for AudioShell {
         );
         // Icons the resources ship (the radio's); once per display.
         let icons = gtk::IconTheme::for_display(&root.display());
-        let icon_path = format!("{}/icons", crate::config::audio::RESOURCE_PREFIX);
+        let icon_path = format!("{}/icons", big_media_data::config::audio::RESOURCE_PREFIX);
         if !icons.resource_path().iter().any(|path| *path == icon_path) {
             icons.add_resource_path(&icon_path);
         }
@@ -442,7 +442,7 @@ impl Component for AudioShell {
         // built once here and its event loop forwards PlayerEvents.
         let (queue_persistence, queue_updates) = queue_persistence::QueuePersistence::new();
         let close_store = queue_persistence.clone();
-        crate::settings::saving::bind_write_drain_with_unsaved(&root, move || {
+        big_media_runtime::saving::bind_write_drain_with_unsaved(&root, move || {
             close_store.unsaved()
         });
         queue_persistence.bind_failure_banner(&queue_save_banner, queue_updates);
@@ -454,7 +454,7 @@ impl Component for AudioShell {
                 (None, Some(message))
             }
         };
-        if let Some(problem) = crate::settings::saving::refused_settings_message(&settings) {
+        if let Some(problem) = big_media_runtime::saving::refused_settings_message(&settings) {
             big_media_runtime::app::show_start_problem(&notice, &problem);
         }
         if crate::audio::reset::incomplete() {
@@ -631,7 +631,7 @@ impl Component for AudioShell {
 
 /// Save the volume when the window closes, before the close checks for unsaved
 /// settings, so a change still inside
-/// [`big_media_runtime::settings::VOLUME_SAVE_DELAY`] is kept. Connected
+/// [`big_media_runtime::saving::VOLUME_SAVE_DELAY`] is kept. Connected
 /// on the content's first realize, which precedes the map that binds that check.
 fn save_volume_on_close(root: &gtk::Box, mpv: Option<&Arc<MpvBackend>>, settings: &Settings) {
     let Some(mpv) = mpv.map(Arc::downgrade) else {

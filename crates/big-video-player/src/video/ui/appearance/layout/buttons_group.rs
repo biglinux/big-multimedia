@@ -20,9 +20,9 @@ use big_media_widgets::input::zone_layout_editor::BigZoneLayoutEditor;
 use big_player_ui::preference_rows::{add_combo_row, add_spin_int_row, add_switch_row};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
-use crate::i18n::{gettext_noop, i18n, pi18n};
-use crate::settings::{Settings, keys};
 use crate::video::ui::video_controls_bar::named_buttons::BarNames;
+use big_media_data::i18n::{gettext_noop, i18n, pi18n};
+use big_media_data::settings::{Settings, keys};
 
 use super::bar_layout::BarLayout;
 use super::layout_page::notify;

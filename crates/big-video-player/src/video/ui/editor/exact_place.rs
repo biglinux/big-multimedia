@@ -7,7 +7,7 @@ use gtk::glib;
 use super::Input;
 use super::box_layer::Part;
 use super::side::{boxed_list, quietly, undo_from_number};
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 pub(super) struct ExactPlace {
     pub(super) root: gtk::ListBox,

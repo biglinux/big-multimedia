@@ -4,9 +4,9 @@
 //! (no network); LRCLIB + lyrics.ovh as a fallback. The shell wraps it in
 //! `gio::spawn_blocking` and pushes the plain-text result into the panel.
 
-use crate::db::models::Track;
-use crate::library::lrclib::Song;
-use crate::library::metadata;
+use big_media_data::db::models::Track;
+use big_media_data::library::lrclib::Song;
+use big_media_data::library::metadata;
 
 /// Resolve plain-text lyrics for `track`: those of its file first, then a
 /// `lookup` of the song when `online`. LRC `[mm:ss.xx]`
@@ -103,7 +103,7 @@ mod tests {
     use super::fetch_lyrics_blocking;
     use super::strip_lrc_timestamps;
     #[cfg(not(miri))]
-    use crate::db::models::Track;
+    use big_media_data::db::models::Track;
     #[cfg(not(miri))]
     use std::fs;
 

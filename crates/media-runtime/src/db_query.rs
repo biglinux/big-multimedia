@@ -3,7 +3,7 @@
 
 use big_media_components::player_chrome::spawn_blocking_result;
 
-use crate::db::DbHandle;
+use big_media_data::db::DbHandle;
 
 /// Run a DB query off-thread and deliver the result on the main loop.
 /// Shorthand for `spawn_future_local → spawn_blocking → db.lock()`.

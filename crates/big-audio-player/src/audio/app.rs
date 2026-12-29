@@ -6,8 +6,8 @@ use adw::subclass::prelude::*;
 use gtk::{gio, glib};
 
 use crate::audio::ui::audio_shell::{AudioShellInput, send_to_shell, shortcut_message};
-use crate::config;
-use crate::i18n::{gettext_noop, i18n};
+use big_media_data::config;
+use big_media_data::i18n::{gettext_noop, i18n};
 
 const AUDIO_ABOUT_COMMENTS: &str = gettext_noop(
     "Lyrics: LRCLIB · lyrics.ovh\n\
@@ -220,7 +220,7 @@ mod imp {
                     };
                     // The restart replaces this process: queued saves finish
                     // first, and a quit the person cancels resets nothing.
-                    big_media_runtime::settings::saving::after_writes(move || {
+                    big_media_runtime::saving::after_writes(move || {
                         app.imp().reset_choice.replace(Some(choice));
                         app.quit();
                     });
@@ -287,7 +287,7 @@ impl Application {
 /// Standalone startup calls this through [`Application`]; `big-host` modules
 /// call it during embed boot because they reuse the host `gtk::Application`.
 pub(crate) fn install_audio_accels(app: &gtk::Application) {
-    use crate::settings::{Settings, keys};
+    use big_media_data::settings::{Settings, keys};
 
     let custom_str = Settings::for_audio().get_string(keys::CUSTOM_KEYBINDINGS);
 
@@ -304,7 +304,7 @@ mod tests {
 
     #[test]
     fn about_icon_matches_installed_icon() {
-        let icon = crate::config::audio::ICON_NAME;
+        let icon = big_media_data::config::audio::ICON_NAME;
         let desktop =
             include_str!("../../resources/applications/br.com.biglinux.AudioPlayer.desktop");
         assert!(desktop.lines().any(|line| line == format!("Icon={icon}")));
@@ -375,8 +375,8 @@ mod tests {
     fn about_dialog_names_app_and_credits() {
         let config = audio_about_dialog_config();
 
-        assert_eq!(config.app_name, crate::config::audio::APP_NAME);
-        assert_eq!(config.app_icon, crate::config::audio::ICON_NAME);
+        assert_eq!(config.app_name, big_media_data::config::audio::APP_NAME);
+        assert_eq!(config.app_icon, big_media_data::config::audio::ICON_NAME);
         assert!(config.comments.contains("MusicBrainz"));
         assert_eq!(AUDIO_ABOUT_CREDIT_SECTION_HEADING, "Data Sources");
         assert!(

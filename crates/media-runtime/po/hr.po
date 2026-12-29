@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2082,7 +2082,7 @@ msgstr ""
 "Red čekanja nije bilo moguće spremiti. Prethodno spremljeni red zadržan je."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "Pokušaj ponovno spremiti"
 
@@ -3127,6 +3127,37 @@ msgstr "Odaberi"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Udaljena ili nepodržana lokacija — ovdje nije moguće ukloniti"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr ""
+"Nije pronađeno — odaberite samo ako želite zaboraviti ovaj zapis biblioteke"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"Mapa glazbe ove pjesme nije povezana; ponovno priključite disk ili uklonite "
+"mapu u odjeljku „Mape glazbe” i ponovite pregled da bi se njezine pjesme "
+"uklonile iz biblioteke"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr ""
+"Pristup nije bilo moguće provjeriti — provjerite dozvole prije pregleda"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "Ova lokacija nije obična medijska datoteka"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "Udaljene stavke ne provjeravaju se kao lokalne datoteke"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "Ponovno dostupno"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10690,38 +10721,7 @@ msgstr "Računalo nije bilo moguće staviti u stanje mirovanja: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "Računalo nije bilo moguće isključiti: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"Mapa glazbe ove pjesme nije povezana; ponovno priključite disk ili uklonite "
-"mapu u odjeljku „Mape glazbe” i ponovite pregled da bi se njezine pjesme "
-"uklonile iz biblioteke"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr ""
-"Pristup nije bilo moguće provjeriti — provjerite dozvole prije pregleda"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "Ponovno dostupno"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr ""
-"Nije pronađeno — odaberite samo ako želite zaboraviti ovaj zapis biblioteke"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "Udaljene stavke ne provjeravaju se kao lokalne datoteke"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "Ova lokacija nije obična medijska datoteka"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10729,7 +10729,7 @@ msgstr ""
 "Vaše promjene za sada rade, ali ih nije bilo moguće spremiti. Provjerite "
 "slobodan prostor na disku pa pokušajte ponovno."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10740,7 +10740,7 @@ msgstr ""
 "postavke i ne sprema promjene. Ispravite ili uklonite datoteku, a zatim "
 "ponovno otvorite player."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10748,7 +10748,7 @@ msgstr ""
 "Epizode se još preuzimaju i player čeka da završe. Ako ih otkažete, "
 "nedovršene će se datoteke izbrisati."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10756,19 +10756,19 @@ msgstr ""
 "Spremanja i izvozi još se dovršavaju. Prozor će se nakon toga zatvoriti. "
 "Ostavljanje prozora otvorenim ne otkazuje te radnje."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Dovršavanje započetog posla"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "Otkaži preuzimanja"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "Ostavi otvoreno"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10777,11 +10777,11 @@ msgstr ""
 "ponovno. Nastavak može odbaciti nespremljene promjene sesije; one se ne "
 "označavaju kao spremljene."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Neke promjene nisu potvrđene kao spremljene"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Nastavi bez spremljenih promjena"
 

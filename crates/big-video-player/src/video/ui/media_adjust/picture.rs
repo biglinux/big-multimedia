@@ -9,9 +9,9 @@ use gtk::{gdk, glib};
 
 use super::SLIDER_DEBOUNCE;
 use super::level_row::{LevelRow, LevelSpec, level_list, whole_number};
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
-use big_media_runtime::i18n::gettext_noop;
+use big_media_data::i18n::gettext_noop;
+use big_media_data::i18n::i18n;
+use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_media_widgets::input::debounce::connect_debounced_adjustment;
 use big_media_widgets::input::radio_group::{choice_tile, make_radio_group};
 

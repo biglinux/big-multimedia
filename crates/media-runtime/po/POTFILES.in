@@ -225,8 +225,7 @@ crates/media-runtime/src/playback_shortcuts.rs
 crates/media-runtime/src/player/mpv_backend/backend/mod.rs
 crates/media-runtime/src/player/mpv_backend/types.rs
 crates/media-runtime/src/power.rs
-crates/media-runtime/src/settings/messages.rs
-crates/media-runtime/src/settings/saving.rs
+crates/media-runtime/src/saving.rs
 crates/media-runtime/src/shortcut_capture.rs
 crates/media-runtime/src/sleep_timer.rs
 crates/ui/generic/big-media-widgets/src/feedback/hover_popover.rs

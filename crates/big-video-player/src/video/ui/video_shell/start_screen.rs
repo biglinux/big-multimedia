@@ -7,7 +7,7 @@ use big_relm4_components::task::spawn_blocking_result;
 
 use super::panel::{CardDetail, offer_removal, recent_card};
 use super::*;
-use crate::i18n::pi18n;
+use big_media_data::i18n::pi18n;
 
 /// The recent videos shown, which "See All" goes past.
 const SHOWN: usize = 4;
@@ -144,7 +144,7 @@ impl StartScreen {
     pub(super) fn reload(self: &Rc<Self>) {
         let screen = Rc::downgrade(self);
         spawn_blocking_result(
-            || crate::recent::load_recent_for("video"),
+            || big_media_runtime::recent::load_recent_for("video"),
             move |entries| {
                 if let Some(screen) = screen.upgrade() {
                     screen.show(entries.into_iter().map(|entry| entry.path).collect());

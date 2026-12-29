@@ -20,10 +20,10 @@ use super::picture::decibels;
 use super::shown_times::ShownTimes;
 use super::side::{BackHead, boxed_list, page, quietly};
 use super::{Editor, Input};
-use crate::i18n::i18n;
-use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
-use crate::settings::{Settings, keys};
 use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec, level_list};
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
 
 /// How loud a song is at first, under what is said.
 const USUAL_VOLUME: f64 = 0.6;

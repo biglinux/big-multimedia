@@ -12,8 +12,8 @@ use gio::prelude::*;
 use super::super::adjustments::Adjustment;
 use super::super::edits::{Frame, edits_of};
 use super::parts::PartsMode;
-use crate::i18n::i18n;
 use crate::video::ui::filters::{ShaderEffects, picture_effect};
+use big_media_data::i18n::i18n;
 
 /// A saving under way or just over.
 #[derive(Clone, Debug)]

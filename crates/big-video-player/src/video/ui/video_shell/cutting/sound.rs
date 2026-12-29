@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::player::mpv_backend::{TrackMetadata, TrackStream};
+use big_media_runtime::player::mpv_backend::{TrackMetadata, TrackStream};
 
 /// A sound track: a file and the track's place among its sounds.
 #[derive(Clone, Debug, PartialEq)]

@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 
 use gtk::glib;
 
-use crate::config::audio::{CONFIG_DIR, WATCH_LATER_RELATIVE};
-use crate::db::forget::LibraryParts;
-use crate::i18n::i18n;
+use big_media_data::config::audio::{CONFIG_DIR, WATCH_LATER_RELATIVE};
+use big_media_data::db::forget::LibraryParts;
+use big_media_data::i18n::i18n;
 
 /// Application action that closes the player to reset what its string
 /// parameter names. Only the standalone player has it: inside a host
@@ -143,8 +143,9 @@ impl ResetChoice {
 /// Blocking: reads the library and the podcast and recent lists.
 pub(crate) fn stored_parts() -> Vec<ResetPart> {
     let library = stored_library_parts();
-    let settings = crate::settings::Settings::file_path(CONFIG_DIR).is_some_and(|p| p.exists());
-    let podcasts = match crate::library::podcast::load_subscriptions() {
+    let settings =
+        big_media_data::settings::Settings::file_path(CONFIG_DIR).is_some_and(|p| p.exists());
+    let podcasts = match big_media_data::library::podcast::load_subscriptions() {
         Ok(subscriptions) => !subscriptions.urls.is_empty(),
         Err(error) => {
             log::warn!("reset: podcast subscriptions unreadable, offered anyway: {error}");
@@ -153,8 +154,9 @@ pub(crate) fn stored_parts() -> Vec<ResetPart> {
     };
     let positions = big_os_kit::settings::data_home_checked()
         .is_some_and(|data| has_entries(&data.join(WATCH_LATER_RELATIVE)));
-    let history =
-        library.play_history || positions || !crate::recent::load_recent_for("audio").is_empty();
+    let history = library.play_history
+        || positions
+        || !big_media_runtime::recent::load_recent_for("audio").is_empty();
     ResetPart::ALL
         .into_iter()
         .filter(|part| match part {
@@ -179,17 +181,17 @@ fn stored_library_parts() -> LibraryParts {
         queue: true,
         play_history: true,
     };
-    let Ok(path) = crate::db::db_path() else {
+    let Ok(path) = big_media_data::db::db_path() else {
         return LibraryParts::default();
     };
     if !path.exists() {
         return LibraryParts::default();
     }
-    let contents = crate::db::open_read_connection().and_then(|db| {
+    let contents = big_media_data::db::open_read_connection().and_then(|db| {
         let conn = db
             .lock()
             .map_err(|_| std::io::Error::other("library lock poisoned"))?;
-        crate::db::forget::library_contents(&conn)
+        big_media_data::db::forget::library_contents(&conn)
     });
     contents.unwrap_or_else(|error| {
         log::warn!("reset: library unreadable, offered whole: {error}");
@@ -239,11 +241,11 @@ fn forget(choice: &ResetChoice) -> bool {
         play_history: parts.contains(&ResetPart::History),
     };
     if library != LibraryParts::default() {
-        let forgotten = crate::db::open_database().and_then(|db| {
+        let forgotten = big_media_data::db::open_database().and_then(|db| {
             let mut conn = db
                 .lock()
                 .map_err(|_| std::io::Error::other("library lock poisoned"))?;
-            crate::db::forget::delete_parts(&mut conn, library)
+            big_media_data::db::forget::delete_parts(&mut conn, library)
         });
         if let Err(error) = forgotten {
             log::error!("reset: library not reset: {error}");
@@ -251,12 +253,12 @@ fn forget(choice: &ResetChoice) -> bool {
         }
     }
     if parts.contains(&ResetPart::Settings)
-        && let Some(path) = crate::settings::Settings::file_path(CONFIG_DIR)
+        && let Some(path) = big_media_data::settings::Settings::file_path(CONFIG_DIR)
     {
         complete &= delete_file(&path);
     }
     if parts.contains(&ResetPart::Podcasts)
-        && let Err(error) = crate::library::podcast::forget_subscriptions()
+        && let Err(error) = big_media_data::library::podcast::forget_subscriptions()
     {
         log::error!("reset: podcast subscriptions not deleted: {error}");
         complete = false;
@@ -283,7 +285,7 @@ fn forget_everything() -> bool {
     let folders_gone = delete_folders(folders);
     // The environment can move the library beside another program's files:
     // only the database itself goes there.
-    let library_gone = crate::db::db_path().map_or(true, |library| {
+    let library_gone = big_media_data::db::db_path().map_or(true, |library| {
         let mut gone = true;
         for suffix in ["", "-wal", "-shm"] {
             let mut file = library.clone().into_os_string();
@@ -296,7 +298,7 @@ fn forget_everything() -> bool {
 }
 
 fn forget_recent_files() -> bool {
-    let cleared = crate::recent::clear_recent_for("audio");
+    let cleared = big_media_runtime::recent::clear_recent_for("audio");
     if let Err(error) = &cleared {
         log::error!("reset: recent files not cleared: {error}");
     }
@@ -387,7 +389,7 @@ mod tests {
     /// Guards: recovery: what nobody chose stays, and a step that failed says so.
     #[test]
     fn partial_reset_keeps_the_rest() {
-        use crate::db::queries;
+        use big_media_data::db::queries;
         let Some(home) = std::env::var_os(SCRATCH) else {
             // `forget` deletes where the environment points, so it never runs
             // in the environment of whoever runs the tests.
@@ -411,14 +413,15 @@ mod tests {
             assert!(test.status().expect("test run").success());
             return;
         };
-        let settings = crate::settings::Settings::file_path(CONFIG_DIR).expect("settings path");
+        let settings =
+            big_media_data::settings::Settings::file_path(CONFIG_DIR).expect("settings path");
         assert!(settings.starts_with(&home));
         assert!(
-            crate::db::db_path()
+            big_media_data::db::db_path()
                 .expect("library path")
                 .starts_with(&home)
         );
-        let library = crate::db::open_database().expect("library");
+        let library = big_media_data::db::open_database().expect("library");
         let stored = || {
             let conn = library.lock().expect("library lock");
             let songs = queries::get_library_track_count(&conn, "", None).expect("songs");
@@ -427,7 +430,7 @@ mod tests {
         };
         {
             let conn = library.lock().expect("library lock");
-            let song = crate::db::models::Track::new_external_path("/music/song.flac");
+            let song = big_media_data::db::models::Track::new_external_path("/music/song.flac");
             queries::insert_track(&conn, &song).expect("song");
             queries::create_playlist_with_tracks(&conn, "Mix", &[]).expect("playlist");
         }

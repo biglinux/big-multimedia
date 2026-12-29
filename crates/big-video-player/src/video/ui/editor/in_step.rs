@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use crate::player::mpv_backend::{MpvBackend, TargetSource};
+use big_media_runtime::player::mpv_backend::{MpvBackend, TargetSource};
 
 /// Seconds that one may be away from where it belongs while it plays.
 const APART: f64 = 0.25;

@@ -9,9 +9,9 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::i18n::{gettext_noop, i18n};
 use crate::player::mpv_backend::MpvBackend;
-use crate::settings::keys;
+use big_media_data::i18n::{gettext_noop, i18n};
+use big_media_data::settings::keys;
 
 use super::response_curve::ResponseCurve;
 use super::{parse_eq_bands, rebuild_filters};
@@ -98,7 +98,7 @@ const EQUALIZER_WINDOW_NAME: &str = "equalizer";
 /// The equalizer in a window over `parent`; one already open comes forward.
 pub fn present_equalizer_dialog(
     parent: &impl IsA<gtk::Window>,
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
     mpv: Option<Arc<MpvBackend>>,
 ) {
     if !present_open(parent, EQUALIZER_WINDOW_NAME) {
@@ -147,7 +147,7 @@ fn present_equalizer_window(parent: &impl IsA<gtk::Window>, main_box: &gtk::Box)
 /// The equalizer itself (preset pills over the response curve), to show in a
 /// dialog or straight inside another view.
 pub fn create_equalizer_content(
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
     mpv: Option<Arc<MpvBackend>>,
     on_change: Option<Rc<dyn Fn()>>,
 ) -> gtk::Box {
@@ -345,7 +345,7 @@ impl Bands {
 
 /// Store the "Normal" preset, the equalizer's Reset and the video player's
 /// "Back to Normal" alike. Applying it to the player is the caller's.
-pub fn store_normal_equalizer(settings: &crate::settings::Settings) {
+pub fn store_normal_equalizer(settings: &big_media_data::settings::Settings) {
     let normal = &PRESETS[0];
     let _ = settings.put_string(keys::EQ_PRESET, normal.id);
     let _ = settings.put_string(keys::EQ_BANDS, &bands_text(&normal.gains));

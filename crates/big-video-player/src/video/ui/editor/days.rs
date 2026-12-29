@@ -2,7 +2,7 @@
 
 use gtk::glib;
 
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 /// The day of `at`: "Today", "Yesterday" or its date.
 pub(super) fn day_in_words(at: &glib::DateTime) -> String {

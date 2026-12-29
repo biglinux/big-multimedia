@@ -20,9 +20,9 @@ fn play_pause_item(playing: bool) -> TrayMenuItem {
 
 fn tray_spec(playing: bool) -> TraySpec {
     TraySpec {
-        id: crate::config::audio::CONFIG_DIR.to_owned(),
-        title: crate::config::audio::APP_NAME.to_owned(),
-        icon_name: crate::config::audio::TRAY_ICON_NAME.to_owned(),
+        id: big_media_data::config::audio::CONFIG_DIR.to_owned(),
+        title: big_media_data::config::audio::APP_NAME.to_owned(),
+        icon_name: big_media_data::config::audio::TRAY_ICON_NAME.to_owned(),
         items: vec![
             TrayMenuItem::action(SHOW, i18n("Show Big Audio Player")),
             TrayMenuItem::Separator,
@@ -171,7 +171,7 @@ mod tests {
 
     #[test]
     fn tray_icon_installs_as_symbolic() {
-        let icon = crate::config::audio::TRAY_ICON_NAME;
+        let icon = big_media_data::config::audio::TRAY_ICON_NAME;
         assert!(
             icon.ends_with("-symbolic"),
             "the panel recolors only symbolic icons"
@@ -180,7 +180,7 @@ mod tests {
         // panels that prefer symbolic icons (XFCE's dock).
         assert_ne!(
             icon,
-            format!("{}-symbolic", crate::config::audio::ICON_NAME),
+            format!("{}-symbolic", big_media_data::config::audio::ICON_NAME),
             "the tray icon must not be the app icon's symbolic variant"
         );
         let svg = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))

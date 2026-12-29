@@ -31,9 +31,9 @@ use big_relm4_components::layout::{
     dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 
-use crate::db::models::Track;
-use crate::i18n::i18n;
-use crate::library::tags::TagField;
+use big_media_data::db::models::Track;
+use big_media_data::i18n::i18n;
+use big_media_data::library::tags::TagField;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
 use spec::{
@@ -58,7 +58,7 @@ impl TagEditorHandle {
 
     pub(super) fn apply_musicbrainz_result(
         &self,
-        found: big_media_runtime::Result<Option<crate::library::musicbrainz::MbMetadata>>,
+        found: big_media_data::Result<Option<big_media_data::library::musicbrainz::MbMetadata>>,
     ) -> bool {
         let (Some(button), Some(genre_row), Some(year_row), Some(track_row)) = (
             self.lookup_button.upgrade(),
@@ -241,7 +241,7 @@ fn build_art_box(file_path: &str) -> gtk::Box {
     let path = file_path.to_string();
     let filled = art_box.downgrade();
     spawn_blocking_result(
-        move || crate::library::metadata::extract_album_art(&path),
+        move || big_media_data::library::metadata::extract_album_art(&path),
         move |bytes| {
             let (Some(data), Some(art_box)) = (bytes, filled.upgrade()) else {
                 return;
@@ -348,7 +348,7 @@ fn load_file_tags(
     let rows = rows.clone();
     let (group, content) = (group.downgrade(), content.downgrade());
     spawn_blocking_result(
-        move || crate::library::tags::read_tags(&path),
+        move || big_media_data::library::tags::read_tags(&path),
         move |tags| {
             let (Some(group), Some(content)) = (group.upgrade(), content.upgrade()) else {
                 return;
@@ -516,7 +516,7 @@ fn apply_musicbrainz_result(
     genre_row: &adw::EntryRow,
     year_row: &adw::EntryRow,
     track_row: &adw::EntryRow,
-    found: big_media_runtime::Result<Option<crate::library::musicbrainz::MbMetadata>>,
+    found: big_media_data::Result<Option<big_media_data::library::musicbrainz::MbMetadata>>,
 ) {
     let meta = match found {
         Ok(meta) => meta,

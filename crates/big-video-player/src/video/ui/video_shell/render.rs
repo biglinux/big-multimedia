@@ -383,7 +383,8 @@ fn wire_software_fallback(
     let weak_wake = Arc::downgrade(&wake);
     let slot = Rc::downgrade(software_render_context_slot);
     let picture = software_picture.downgrade();
-    let pool = crate::player::mpv_backend::software_frames::SoftwareFramePool::default();
+    let pool =
+        big_media_runtime::player::mpv_backend::software_frames::SoftwareFramePool::default();
     let notice = notice.clone();
     glib::spawn_future_local(async move {
         let mut pending = true;
@@ -426,10 +427,10 @@ fn wire_software_fallback(
 fn render_software_frame(
     picture: &gtk::Picture,
     context: &SoftwareRenderContext,
-    pool: &crate::player::mpv_backend::software_frames::SoftwareFramePool,
+    pool: &big_media_runtime::player::mpv_backend::software_frames::SoftwareFramePool,
     wake: Arc<async_channel::Sender<()>>,
 ) -> std::result::Result<bool, String> {
-    use crate::player::mpv_backend::frame_layout::aligned_layout;
+    use big_media_runtime::player::mpv_backend::frame_layout::aligned_layout;
     let scale = picture.scale_factor().max(1);
     let width = picture.width().checked_mul(scale).unwrap_or(0);
     let height = picture.height().checked_mul(scale).unwrap_or(0);
@@ -483,7 +484,7 @@ fn render_glarea_frame(fast_render_context_slot: &FastRenderContextSlot, gl_area
 }
 
 /// Connected before the close check that may keep the window open, so a change
-/// still inside [`big_media_runtime::settings::VOLUME_SAVE_DELAY`] is part of it.
+/// still inside [`big_media_runtime::saving::VOLUME_SAVE_DELAY`] is part of it.
 /// Only a window that closes is unrealized, a host's own reference to it or not.
 pub(super) fn wire_close(
     window: &gtk::Window,
@@ -504,6 +505,6 @@ pub(super) fn wire_close(
             mpv.save_resume_position();
             mpv.shutdown_audio();
         }
-        crate::media::playlist::save_metadata_cache();
+        big_media_runtime::media::playlist::save_metadata_cache();
     });
 }

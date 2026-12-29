@@ -12,8 +12,8 @@ use big_relm4_components::layout::{
     dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 
-use crate::db::models::Track;
-use crate::i18n::i18n;
+use big_media_data::db::models::Track;
+use big_media_data::i18n::i18n;
 
 use super::playlist_panel::{PlaylistPanel, PlaylistPanelOutput};
 use super::track_count_text;

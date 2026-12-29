@@ -8,10 +8,10 @@ use gtk::{gio, glib};
 
 use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput};
 use super::menu_actions::install_menu_actions;
-use crate::i18n::i18n;
-use crate::media::playlist;
-use crate::settings::keys;
 use crate::video::ui::preferences::general::{LOOP_MODE_VALUES, loop_mode_labels};
+use big_media_data::i18n::i18n;
+use big_media_data::settings::keys;
+use big_media_runtime::media::playlist;
 
 /// The buttons of the active tab, for the end of its search's row: in Files,
 /// "load folder", selecting, the view and the folder's options (subfolders,

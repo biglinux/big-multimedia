@@ -11,7 +11,7 @@ use super::music::SongBar;
 use super::near::Near;
 use super::side::back_button;
 use super::transport::Transport;
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 pub(super) struct Bottom {
     pub(super) root: gtk::Box,

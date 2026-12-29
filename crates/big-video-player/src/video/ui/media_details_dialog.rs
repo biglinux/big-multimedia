@@ -18,8 +18,8 @@ use big_relm4_components::list::copyable_detail_row::{
 };
 use big_relm4_components::text::file_size;
 
-use crate::i18n::{gettext_noop, i18n};
-use crate::player::mpv_backend::{MpvBackend, TrackMetadata, VideoParams};
+use big_media_data::i18n::{gettext_noop, i18n};
+use big_media_runtime::player::mpv_backend::{MpvBackend, TrackMetadata, VideoParams};
 
 /// Build one copyable detail row and register it for "Copy All".
 fn media_detail_row(title: &str, value: &str, lines: &BigDetailLines) -> adw::ActionRow {

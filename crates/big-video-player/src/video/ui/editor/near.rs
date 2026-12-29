@@ -13,9 +13,9 @@ use big_media_widgets::time::view::{place_of_zoom, zoom_at};
 use super::laid::all_laid;
 use super::timeline::{ClipSpan, LaidSpan, Timeline, VideoSpan};
 use super::{Editor, Input};
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::clock::keep_left_to_right;
 use crate::video::ui::video_shell::cutting::pictures::Changed;
+use big_media_data::i18n::i18n;
 
 /// Under so many seconds in sight, whole seconds do not tell its ends apart
 /// from what is a little beside them.

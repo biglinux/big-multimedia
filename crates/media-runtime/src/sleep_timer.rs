@@ -10,10 +10,10 @@ use gtk::prelude::*;
 use std::rc::Rc;
 use std::time::Duration;
 
-use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::power::{COUNTDOWN_SECS, ask_system, countdown_text};
-use crate::settings::{Settings, keys};
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
 
 /// The sound fades out over the last seconds of the countdown.
 const FADE_SECS: u32 = 10;
@@ -284,7 +284,7 @@ fn close_or_stay_paused(action: &str) -> String {
     }
     glib::timeout_add_local_once(CLOSE_GRACE, || {
         if let Some(app) = gio::Application::default().and_downcast::<gtk::Application>() {
-            crate::settings::saving::quit(&app);
+            crate::saving::quit(&app);
         }
     });
     i18n("Sleep timer: closing player")

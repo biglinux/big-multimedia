@@ -28,7 +28,7 @@ use serde::de::{
 use serde_json::Value;
 
 use super::fetcher::{FetchError, fetch_text};
-use crate::media::iptv::{MAX_PLAYLIST_BYTES, MAX_PLAYLIST_ENTRIES, parse_m3u_content};
+use big_media_runtime::media::iptv::{MAX_PLAYLIST_BYTES, MAX_PLAYLIST_ENTRIES, parse_m3u_content};
 
 /// Largest account answer parsed into a JSON tree; a real one is a few
 /// kilobytes.

@@ -22,7 +22,7 @@ use super::marks::{Marks, Outcome};
 use super::parts::{PartsMode, as_cut};
 use super::pictures::Changed;
 use super::time_entry::TIME_CHARS;
-use crate::i18n::{i18n, ni18n};
+use big_media_data::i18n::{i18n, ni18n};
 
 const ROW_SPACING: i32 = 8;
 /// The least width the tray takes with its names hidden.

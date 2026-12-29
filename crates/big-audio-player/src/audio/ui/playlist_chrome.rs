@@ -11,7 +11,7 @@ use big_relm4_components::layout::window_handle;
 use gtk::{gio, glib};
 use relm4::ComponentSender;
 
-use crate::i18n::{i18n, ni18n};
+use big_media_data::i18n::{i18n, ni18n};
 
 use super::pick_music_folder;
 use super::playlist_panel::{FoundMusic, PlaylistPanel, PlaylistPanelOutput};
@@ -379,7 +379,7 @@ fn build_welcome(
     child.append(&listen_now);
 
     adw::StatusPage::builder()
-        .icon_name(crate::config::audio::ICON_NAME)
+        .icon_name(big_media_data::config::audio::ICON_NAME)
         .title(title)
         .description(description)
         .child(&child)

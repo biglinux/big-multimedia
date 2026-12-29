@@ -8,9 +8,9 @@ use big_audio_effects::noise_reduction::{MODELS, NoiseModel, any_model_available
 use big_media_components::audio::voice_detection::voice_detection_controls;
 use big_player_ui::audio_preferences::PlayerAudioPreferenceActions;
 
-use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::MpvBackend;
-use crate::settings::keys;
+use big_media_data::i18n::{i18n, pi18n};
+use big_media_data::settings::keys;
 
 mod equalizer;
 mod response_curve;
@@ -38,11 +38,15 @@ pub fn has_noise_reduction_backend() -> bool {
 
 /// The noise model saved, or the one installed when that is missing: each
 /// comes in an optional package of its own.
-fn noise_model(settings: &crate::settings::Settings) -> NoiseModel {
+fn noise_model(settings: &big_media_data::settings::Settings) -> NoiseModel {
     NoiseModel::from_i32_or_default(settings.get_int(keys::NOISE_MODEL)).or_installed()
 }
 
-fn rebuild_filters(settings: &crate::settings::Settings, eq_gains: &[f64; 10], mpv: &MpvBackend) {
+fn rebuild_filters(
+    settings: &big_media_data::settings::Settings,
+    eq_gains: &[f64; 10],
+    mpv: &MpvBackend,
+) {
     let nr_strength = settings.noise_strength();
 
     mpv.apply_audio_effects(&crate::player::mpv_backend::AudioEffects {
@@ -55,14 +59,14 @@ fn rebuild_filters(settings: &crate::settings::Settings, eq_gains: &[f64; 10], m
     });
 }
 
-pub fn apply_voice_change(settings: &crate::settings::Settings, mpv: &MpvBackend) {
+pub fn apply_voice_change(settings: &big_media_data::settings::Settings, mpv: &MpvBackend) {
     let eq_str = settings.get_string(keys::EQ_BANDS);
     let gains = parse_eq_bands(&eq_str);
     rebuild_filters(settings, &gains, mpv);
 }
 
 /// Apply the saved settings of the audio preferences page both players share.
-pub fn apply_audio_preferences(settings: &crate::settings::Settings, mpv: &MpvBackend) {
+pub fn apply_audio_preferences(settings: &big_media_data::settings::Settings, mpv: &MpvBackend) {
     mpv.set_volume_max(i64::from(settings.volume_max_percent()));
     mpv.set_audio_pitch_correction(settings.get_bool(keys::AUDIO_PITCH_CORRECTION));
     mpv.set_audio_channels(&settings.get_string(keys::AUDIO_CHANNELS));
@@ -74,7 +78,7 @@ pub fn apply_audio_preferences(settings: &crate::settings::Settings, mpv: &MpvBa
 /// changes; `None` without a player. `volume_max_changed` runs after mpv takes
 /// a new volume ceiling.
 pub fn audio_preference_actions(
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
     mpv: Option<&Arc<MpvBackend>>,
     volume_max_changed: impl Fn() + 'static,
 ) -> Option<PlayerAudioPreferenceActions> {
@@ -109,7 +113,7 @@ pub fn audio_preference_actions(
 /// while `voice` is on, or what the filter does while it is off. Each
 /// change is saved, then `on_change` runs to rebuild the playing chain.
 pub fn nr_settings_panel(
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
     voice: &VoiceStrength,
     on_change: impl Fn() + 'static,
 ) -> gtk::Box {

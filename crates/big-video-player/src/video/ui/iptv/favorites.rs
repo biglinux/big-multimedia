@@ -9,7 +9,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use crate::config;
+use big_media_data::config;
 
 /// Room for every channel of a large provider, far below the 1 MiB file limit.
 const MAX_FAVORITES: usize = 4096;

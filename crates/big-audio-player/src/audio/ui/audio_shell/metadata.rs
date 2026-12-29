@@ -10,7 +10,8 @@ impl AudioShell {
                 let mut batch = Vec::new();
                 for (index, path) in resolved.into_iter().enumerate() {
                     if big_media_engines::url::media_path(&path).is_file()
-                        && let Ok(track) = crate::library::metadata::read_track_metadata(&path)
+                        && let Ok(track) =
+                            big_media_data::library::metadata::read_track_metadata(&path)
                     {
                         batch.push(track);
                     }
@@ -114,17 +115,18 @@ impl AudioShell {
         let card_size = self.np_art.pixel_size() * self.np_art.scale_factor();
         spawn_blocking_result(
             move || {
-                let bytes = crate::library::metadata::extract_album_art(&path).or_else(|| {
-                    if !online {
-                        return None;
-                    }
-                    let a = art_artist.as_deref()?;
-                    let b = art_album.as_deref()?;
-                    if a.is_empty() || b.is_empty() {
-                        return None;
-                    }
-                    crate::library::coverart::fetch_cover_art(a, b)
-                })?;
+                let bytes =
+                    big_media_data::library::metadata::extract_album_art(&path).or_else(|| {
+                        if !online {
+                            return None;
+                        }
+                        let a = art_artist.as_deref()?;
+                        let b = art_album.as_deref()?;
+                        if a.is_empty() || b.is_empty() {
+                            return None;
+                        }
+                        big_media_data::library::coverart::fetch_cover_art(a, b)
+                    })?;
                 // Decoded and written here so the main loop never sees the
                 // original, which can be a 3000² JPEG.
                 Some(ResolvedArt {

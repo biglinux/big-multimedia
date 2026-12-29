@@ -3,8 +3,8 @@
 use big_converter_ui::{PauseSearch, PauseStage, Pauses};
 use big_media_convert::{Cut, between};
 
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::sound::SoundSource;
+use big_media_data::i18n::i18n;
 
 pub(super) struct Finder {
     pub(super) search: PauseSearch,

@@ -11,8 +11,8 @@ use big_media_widgets::theme::set_class;
 use gtk::glib;
 
 use super::super::{BrowserState, chrome};
-use crate::i18n::i18n;
-use crate::media::playlist::{EntryKind, PlaylistEntry};
+use big_media_data::i18n::i18n;
+use big_media_runtime::media::playlist::{EntryKind, PlaylistEntry};
 
 /// Open the per-row context menu on a right-click or a touch long-press.
 pub(super) fn attach_context_menu(state: &Rc<BrowserState>, row: &gtk::Box) {

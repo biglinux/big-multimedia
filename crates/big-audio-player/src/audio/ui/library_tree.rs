@@ -40,8 +40,8 @@ mod tests {
     use super::presentation::file_leaf_presentation;
     use super::*;
     use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
-    use crate::db::models::Track;
-    use crate::i18n::i18n;
+    use big_media_data::db::models::Track;
+    use big_media_data::i18n::i18n;
 
     fn library_tree_node(
         kind: BrowserNodeKind,

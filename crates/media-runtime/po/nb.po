@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2044,7 +2044,7 @@ msgstr ""
 "beholdt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "Prøv å lagre på nytt"
 
@@ -3075,6 +3075,34 @@ msgstr "Velg"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Ekstern eller ustøttet plassering – kan ikke fjernes her"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr "Ikke funnet – velg bare hvis du vil glemme denne bibliotekoppføringen"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"Musikkmappen er ikke tilkoblet; koble til disken igjen, eller fjern mappen i "
+"Musikkmapper og se gjennom på nytt for å glemme sangene i den"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr "Tilgang kunne ikke verifiseres – sjekk tillatelser før du går gjennom"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "Denne plasseringen er ikke en vanlig mediefil"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "Eksterne elementer sjekkes ikke som lokale filer"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "Tilgjengelig igjen"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10577,35 +10605,7 @@ msgstr "Kunne ikke sette datamaskinen i hvilemodus: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "Kunne ikke slå av datamaskinen: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"Musikkmappen er ikke tilkoblet; koble til disken igjen, eller fjern mappen i "
-"Musikkmapper og se gjennom på nytt for å glemme sangene i den"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr "Tilgang kunne ikke verifiseres – sjekk tillatelser før du går gjennom"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "Tilgjengelig igjen"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr "Ikke funnet – velg bare hvis du vil glemme denne bibliotekoppføringen"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "Eksterne elementer sjekkes ikke som lokale filer"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "Denne plasseringen er ikke en vanlig mediefil"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10613,7 +10613,7 @@ msgstr ""
 "Endringene dine fungerer for øyeblikket, men kunne ikke lagres. Sjekk ledig "
 "diskplass, og prøv igjen."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10624,7 +10624,7 @@ msgstr ""
 "standardinnstillingene og lagrer ingen endringer. Rett opp eller fjern "
 "filen, og åpne avspilleren på nytt."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10632,7 +10632,7 @@ msgstr ""
 "Episoder lastes fortsatt ned, og avspilleren venter til de er ferdige. Hvis "
 "du avbryter, slettes de uferdige filene."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10640,19 +10640,19 @@ msgstr ""
 "Lagringer og eksporter fullføres fortsatt. Vinduet lukkes etterpå. Hvis du "
 "holder det åpent, avbrytes ikke disse operasjonene."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Fullfører ventende arbeid"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "Avbryt nedlastinger"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "Hold åpen"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10660,11 +10660,11 @@ msgstr ""
 "Hold avspilleren åpen for å se lagringsfeil og prøve igjen. Hvis du "
 "fortsetter, kan ulagrede øktendringer gå tapt; de merkes ikke som lagret."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Noen endringer er ikke bekreftet som lagret"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Fortsett uten lagrede endringer"
 

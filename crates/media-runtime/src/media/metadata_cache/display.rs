@@ -18,14 +18,14 @@ pub fn meta_summary(meta: &VideoMeta) -> String {
     if meta.audio_tracks > 0 {
         let count = u64::from(meta.audio_tracks);
         parts.push(
-            crate::i18n::ni18n("{} audio track", "{} audio tracks", count)
+            big_media_data::i18n::ni18n("{} audio track", "{} audio tracks", count)
                 .replace("{}", &count.to_string()),
         );
     }
     if meta.subtitle_tracks > 0 {
         let count = u64::from(meta.subtitle_tracks);
         parts.push(
-            crate::i18n::ni18n("{} subtitle", "{} subtitles", count)
+            big_media_data::i18n::ni18n("{} subtitle", "{} subtitles", count)
                 .replace("{}", &count.to_string()),
         );
     }

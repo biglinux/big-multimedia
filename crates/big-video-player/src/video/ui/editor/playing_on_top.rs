@@ -12,10 +12,10 @@ use super::in_step::InStep;
 use super::on_top::OnTopAct;
 use super::picture::decibels;
 use super::{Editor, Input};
-use crate::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
-use crate::settings::{Settings, keys};
 use crate::video::ui::preferences::mpv_options;
 use crate::video::ui::video_shell::render::{Screen, ScreenOptions};
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::{EndReason, MpvBackend, PlayerEvent};
 
 /// One is made ready so many seconds before it shows, and leaves as many after:
 /// each takes the memory of a player.

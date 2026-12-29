@@ -11,7 +11,7 @@ use gtk::{gdk, glib, graphene, gsk};
 use big_media_components::text::decimal_text;
 
 use super::EQ_LABELS;
-use crate::i18n::{gettext_noop, i18n};
+use big_media_data::i18n::{gettext_noop, i18n};
 
 const BANDS: usize = EQ_LABELS.len();
 const MAX_GAIN: f64 = 12.0;

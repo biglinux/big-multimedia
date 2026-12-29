@@ -2,9 +2,9 @@
 //! a song the library holds again only when its size or time changed.
 //! One batch has at most 64 records; filesystem metadata is read outside the
 //! DB mutex and transaction. Earlier committed batches survive later failures.
-use crate::db::models::Track;
-use crate::db::{DbHandle, queries, unavailable};
-use crate::library::{metadata, scanner};
+use big_media_data::db::models::Track;
+use big_media_data::db::{DbHandle, queries, unavailable};
+use big_media_data::library::{metadata, scanner};
 use std::path::Path;
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -117,14 +117,15 @@ fn lock_db<'a>(
     db: &'a DbHandle,
     cancelled: &AtomicBool,
 ) -> Result<MutexGuard<'a, rusqlite::Connection>, String> {
-    crate::db::lock_within(db, crate::db::BACKGROUND_LOCK_WAIT, cancelled).map_err(|error| {
-        match error {
-            big_media_runtime::Error::Cancelled => "Scan cancelled",
-            big_media_runtime::Error::Io(_) => "Library busy",
-            _ => "Library connection failed",
-        }
-        .to_owned()
-    })
+    big_media_data::db::lock_within(db, big_media_data::db::BACKGROUND_LOCK_WAIT, cancelled)
+        .map_err(|error| {
+            match error {
+                big_media_data::Error::Cancelled => "Scan cancelled",
+                big_media_data::Error::Io(_) => "Library busy",
+                _ => "Library connection failed",
+            }
+            .to_owned()
+        })
 }
 /// Import the songs of those of `folders` still watched. A folder that cannot
 /// be read is left out and the others still scanned.
@@ -167,7 +168,7 @@ pub(crate) fn scan_folders(
                 }
                 walked_whole.push(big_media_engines::url::media_path(folder));
             }
-            Err(big_media_runtime::Error::Cancelled) => return Err("Scan cancelled".into()),
+            Err(big_media_data::Error::Cancelled) => return Err("Scan cancelled".into()),
             Err(_) => control.leave_out(folder, LeftOut::FolderIncomplete),
         }
     }
@@ -207,7 +208,7 @@ fn import_new_and_changed(
     db: &DbHandle,
     files: Vec<String>,
     control: &ScanControl,
-) -> big_media_runtime::Result<()> {
+) -> big_media_data::Result<()> {
     let mut pending: Vec<ScannedFile> = Vec::with_capacity(BATCH);
     let mut files = files.into_iter();
     loop {
@@ -254,7 +255,7 @@ fn import_scan_batch(
     db: &DbHandle,
     files: &[ScannedFile],
     control: &ScanControl,
-) -> big_media_runtime::Result<()> {
+) -> big_media_data::Result<()> {
     if files.is_empty() {
         return Ok(());
     }
@@ -292,8 +293,8 @@ fn import_scan_batch(
                 }
                 batch.push(track);
             }
-            Err(big_media_runtime::Error::Cancelled) => {
-                return Err(big_media_runtime::Error::Cancelled);
+            Err(big_media_data::Error::Cancelled) => {
+                return Err(big_media_data::Error::Cancelled);
             }
             Err(_) => control.leave_out(&file.path, LeftOut::Unreadable),
         }
@@ -380,9 +381,9 @@ pub(crate) fn watch_folder_paths_cancellable(
 #[cfg(not(miri))]
 mod tests {
     use super::*;
-    use crate::db::models::Track;
-    use crate::db::{DbHandle, schema};
-    use big_media_runtime::Result as MediaResult;
+    use big_media_data::Result as MediaResult;
+    use big_media_data::db::models::Track;
+    use big_media_data::db::{DbHandle, schema};
     use rusqlite::Connection;
     use std::fs;
 

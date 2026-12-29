@@ -20,9 +20,9 @@ use super::start_page::StartPage;
 use super::title_layer::TitleLayer;
 use super::titles::TitleAct;
 use super::transport::Transport;
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::tray::face;
 use crate::video::ui::video_shell::render::Screen;
+use big_media_data::i18n::i18n;
 
 /// The side with the tools, whose rows of the player's own are made for it.
 const SIDE_WIDTH: f64 = 340.0;

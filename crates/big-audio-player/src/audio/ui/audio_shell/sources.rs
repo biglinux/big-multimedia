@@ -543,7 +543,7 @@ impl AudioShell {
                 let podcasts = self.podcast.sender().clone();
                 let feed_url = url.clone();
                 spawn_blocking_result(
-                    move || crate::library::podcast::load_feed(&feed_url),
+                    move || big_media_data::library::podcast::load_feed(&feed_url),
                     move |feed| {
                         if let Ok(feed) = &feed {
                             podcasts.emit(PodcastPanelInput::FeedLoaded {
@@ -731,7 +731,7 @@ fn feed_error_text(error: FeedError) -> String {
         }
         FeedError::TooLarge => i18n("The podcast is larger than {} MB.").replace(
             "{}",
-            &(crate::library::podcast::MAX_FEED_BYTES / 1_000_000).to_string(),
+            &(big_media_data::library::podcast::MAX_FEED_BYTES / 1_000_000).to_string(),
         ),
         FeedError::Unreadable => i18n("This podcast is in a format the player cannot read."),
     }
@@ -892,7 +892,7 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
 
 /// A failed station write keeps the shown list and says so; a successful one rereads it.
 fn after_station_write<T>(
-    written: big_media_runtime::Result<T>,
+    written: big_media_data::Result<T>,
     failure: impl FnOnce() -> String,
 ) -> AudioShellInput {
     match written {
@@ -904,9 +904,7 @@ fn after_station_write<T>(
     }
 }
 
-fn loaded_stations_message(
-    stations: big_media_runtime::Result<Vec<RadioStation>>,
-) -> AudioShellInput {
+fn loaded_stations_message(stations: big_media_data::Result<Vec<RadioStation>>) -> AudioShellInput {
     match stations {
         Ok(stations) => AudioShellInput::RadioStationsResolved(stations),
         Err(error) => {
@@ -1075,7 +1073,7 @@ mod tests {
         use super::{
             AudioShellInput, RadioPanelOutput, after_station_write, loaded_stations_message,
         };
-        use crate::db::{queries, schema};
+        use big_media_data::db::{queries, schema};
 
         let conn = rusqlite::Connection::open_in_memory().unwrap();
         schema::run_migrations(&conn).unwrap();

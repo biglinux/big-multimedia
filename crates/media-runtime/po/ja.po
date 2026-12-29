@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2030,7 +2030,7 @@ msgstr ""
 "す。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "保存を再試行"
 
@@ -3054,6 +3054,36 @@ msgstr "選択"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "リモートまたは非対応の場所のため、ここでは削除できません"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr ""
+"見つかりません — このライブラリのレコードを破棄する場合にのみ選択してください"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"この曲のミュージックフォルダーが接続されていません。ドライブを接続し直すか、"
+"曲の記録を消す場合は「ミュージックフォルダー」でフォルダーを取り除いてからも"
+"う一度確認してください"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr "アクセスを確認できませんでした — 確認する前に権限を調べてください"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "この場所は通常のメディアファイルではありません"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "リモート項目はローカルファイルとして確認されません"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "再び利用可能"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10537,37 +10567,7 @@ msgstr "コンピューターをサスペンドできませんでした: {error}
 msgid "Could not shut down the computer: {error}"
 msgstr "コンピューターの電源を切れませんでした: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"この曲のミュージックフォルダーが接続されていません。ドライブを接続し直すか、"
-"曲の記録を消す場合は「ミュージックフォルダー」でフォルダーを取り除いてからも"
-"う一度確認してください"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr "アクセスを確認できませんでした — 確認する前に権限を調べてください"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "再び利用可能"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr ""
-"見つかりません — このライブラリのレコードを破棄する場合にのみ選択してください"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "リモート項目はローカルファイルとして確認されません"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "この場所は通常のメディアファイルではありません"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10575,7 +10575,7 @@ msgstr ""
 "変更は現在有効ですが、保存できませんでした。ディスクの空き容量を確認してか"
 "ら、再試行してください。"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10586,7 +10586,7 @@ msgstr ""
 "を保存しません。ファイルを修正または削除してから、プレーヤーを開き直してくだ"
 "さい。"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10594,7 +10594,7 @@ msgstr ""
 "エピソードをまだダウンロードしているため、プレーヤーは終わるまで待っていま"
 "す。キャンセルすると、途中のファイルは削除されます。"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10602,19 +10602,19 @@ msgstr ""
 "保存と書き出しがまだ完了していません。完了後にウィンドウが閉じます。開いたま"
 "まにしても、これらの操作はキャンセルされません。"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "保留中の処理を完了しています"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "ダウンロードをキャンセル"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "開いたままにする"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10623,11 +10623,11 @@ msgstr ""
 "と、保存されていないセッションの変更が破棄される場合があります。保存済みとし"
 "てマークされることはありません。"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "保存を確認できていない変更があります"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "保存されていない変更を無視して続行"
 

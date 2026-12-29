@@ -190,7 +190,7 @@ fn evict_least_used(cache: &mut HashMap<String, CacheEntry>, count: usize) {
 fn meta_cache_path() -> Option<PathBuf> {
     Some(
         big_os_kit::settings::cache_home_checked()?
-            .join(crate::config::video::CONFIG_DIR)
+            .join(big_media_data::config::video::CONFIG_DIR)
             .join("metadata_cache.json"),
     )
 }

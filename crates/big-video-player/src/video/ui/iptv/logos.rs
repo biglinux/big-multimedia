@@ -4,7 +4,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use crate::config;
+use big_media_data::config;
 use big_os_kit::http_client::RequestHeaders;
 use big_player_ui::favicon_cache::cached_image;
 

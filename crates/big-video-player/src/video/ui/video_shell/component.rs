@@ -39,7 +39,7 @@ impl Component for VideoShell {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        crate::settings::bind_write_drain(&root);
+        big_media_runtime::saving::bind_write_drain(&root);
         let settings = Settings::for_video();
 
         // App stylesheet, plus a scoped CSS class for black bg + rounded corners.
@@ -334,7 +334,7 @@ impl Component for VideoShell {
             });
         }
         let notice = MediaNotice::new();
-        if let Some(problem) = crate::settings::saving::refused_settings_message(&settings) {
+        if let Some(problem) = big_media_runtime::saving::refused_settings_message(&settings) {
             // Shown once the window has placed its focus: the banner's text
             // would take it, and the keys with it.
             let notice = notice.clone();

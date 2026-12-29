@@ -250,8 +250,9 @@ impl AudioShell {
         spawn_blocking_result(
             move || {
                 let _pending = pending;
-                crate::library::tags::write_tags(&file_path, &edits)?;
-                let track = match crate::library::metadata::read_track_metadata(&file_path) {
+                big_media_data::library::tags::write_tags(&file_path, &edits)?;
+                let track = match big_media_data::library::metadata::read_track_metadata(&file_path)
+                {
                     Ok(track) => track,
                     Err(error) => {
                         log::warn!("written tags of track {track_id} not read back: {error}");
@@ -445,7 +446,7 @@ impl AudioShell {
         let track_id = track.id;
         let input = sender.input_sender().clone();
         spawn_blocking_result(
-            move || crate::library::musicbrainz::lookup_metadata(&artist, &title),
+            move || big_media_data::library::musicbrainz::lookup_metadata(&artist, &title),
             move |found| {
                 let _ = input.send(AudioShellInput::MusicBrainzLookupResolved { track_id, found });
             },
@@ -461,7 +462,7 @@ fn delete_files(files: Vec<(i64, String)>, permanent: bool) -> (Vec<(i64, String
     for (id, path) in files {
         let file = big_media_engines::url::media_path(&path);
         let removed = if permanent {
-            std::fs::remove_file(&file).map_err(big_media_runtime::Error::from)
+            std::fs::remove_file(&file).map_err(big_media_data::Error::from)
         } else {
             big_media_runtime::media::playlist::trash_file(&file)
         };
@@ -567,8 +568,8 @@ fn tags_not_saved_text(error: Option<&big_media_data::Error>) -> String {
 #[cfg(test)]
 mod tests {
     use super::{delete_files, episode_destinations, kept_files_text, remove_deleted_files};
-    use crate::db::models::Track;
-    use crate::player::queue::PlayQueue;
+    use big_media_data::db::models::Track;
+    use big_media_runtime::player::queue::PlayQueue;
 
     fn library_track(id: i64, path: &str) -> Track {
         let mut track = Track::new_external_path(path);

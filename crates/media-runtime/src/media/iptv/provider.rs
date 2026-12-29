@@ -237,7 +237,7 @@ impl IptvProviderStore {
     /// Location only: no directories are created on the GUI thread.
     pub fn config_path() -> PathBuf {
         big_os_kit::settings::config_home_checked().map_or_default(|p| {
-            p.join(crate::config::video::CONFIG_DIR)
+            p.join(big_media_data::config::video::CONFIG_DIR)
                 .join("iptv-providers.toml")
         })
     }

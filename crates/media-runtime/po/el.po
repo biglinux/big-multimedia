@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2074,7 +2074,7 @@ msgstr ""
 "προηγούμενη αποθηκευμένη ουρά."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "Επανάληψη αποθήκευσης"
 
@@ -3123,6 +3123,39 @@ msgid "Remote or unsupported location: not eligible for removal here"
 msgstr ""
 "Απομακρυσμένη ή μη υποστηριζόμενη τοποθεσία — δεν είναι επιλέξιμη για "
 "αφαίρεση εδώ"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr ""
+"Δεν βρέθηκε — επιλέξτε μόνο αν θέλετε να ξεχάσετε αυτήν την εγγραφή "
+"βιβλιοθήκης"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"Ο φάκελος μουσικής του δεν είναι συνδεδεμένος· συνδέστε ξανά τον δίσκο ή "
+"αφαιρέστε τον φάκελο από την ενότητα «Φάκελοι μουσικής» και κάντε ξανά "
+"έλεγχο για να ξεχαστούν τα τραγούδια του"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr ""
+"Η πρόσβαση δεν ήταν δυνατό να επαληθευτεί — ελέγξτε τα δικαιώματα πριν από "
+"τον έλεγχο"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "Αυτή η τοποθεσία δεν είναι κανονικό αρχείο πολυμέσων"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "Τα απομακρυσμένα στοιχεία δεν ελέγχονται ως τοπικά αρχεία"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "Ξανά διαθέσιμο"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10780,40 +10813,7 @@ msgstr "Δεν ήταν δυνατή η αναστολή του υπολογισ
 msgid "Could not shut down the computer: {error}"
 msgstr "Δεν ήταν δυνατός ο τερματισμός του υπολογιστή: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"Ο φάκελος μουσικής του δεν είναι συνδεδεμένος· συνδέστε ξανά τον δίσκο ή "
-"αφαιρέστε τον φάκελο από την ενότητα «Φάκελοι μουσικής» και κάντε ξανά "
-"έλεγχο για να ξεχαστούν τα τραγούδια του"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr ""
-"Η πρόσβαση δεν ήταν δυνατό να επαληθευτεί — ελέγξτε τα δικαιώματα πριν από "
-"τον έλεγχο"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "Ξανά διαθέσιμο"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr ""
-"Δεν βρέθηκε — επιλέξτε μόνο αν θέλετε να ξεχάσετε αυτήν την εγγραφή "
-"βιβλιοθήκης"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "Τα απομακρυσμένα στοιχεία δεν ελέγχονται ως τοπικά αρχεία"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "Αυτή η τοποθεσία δεν είναι κανονικό αρχείο πολυμέσων"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10821,7 +10821,7 @@ msgstr ""
 "Οι αλλαγές σας ισχύουν προς το παρόν αλλά δεν ήταν δυνατό να αποθηκευτούν. "
 "Ελέγξτε τον ελεύθερο χώρο στον δίσκο και δοκιμάστε ξανά."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10832,7 +10832,7 @@ msgstr ""
 "χρησιμοποιεί τις προεπιλογές και δεν αποθηκεύει αλλαγές. Διορθώστε ή "
 "αφαιρέστε το αρχείο και, στη συνέχεια, ανοίξτε ξανά την εφαρμογή."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10840,7 +10840,7 @@ msgstr ""
 "Γίνεται ακόμα λήψη επεισοδίων και η εφαρμογή περιμένει να ολοκληρωθεί. Η "
 "ακύρωση διαγράφει τα ημιτελή αρχεία."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10848,19 +10848,19 @@ msgstr ""
 "Οι αποθηκεύσεις και οι εξαγωγές ολοκληρώνονται ακόμη. Το παράθυρο θα κλείσει "
 "μετά. Αν το αφήσετε ανοιχτό, δεν ακυρώνονται αυτές οι λειτουργίες."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Ολοκλήρωση εκκρεμών εργασιών"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "Ακύρωση λήψεων"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "Να παραμείνει ανοιχτή"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10869,11 +10869,11 @@ msgstr ""
 "δοκιμάσετε ξανά. Η συνέχεια μπορεί να απορρίψει μη αποθηκευμένες αλλαγές της "
 "συνεδρίας· δεν τις σημειώνει ως αποθηκευμένες."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Ορισμένες αλλαγές δεν έχουν επιβεβαιωθεί ως αποθηκευμένες"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Συνέχεια χωρίς τις αποθηκευμένες αλλαγές"
 

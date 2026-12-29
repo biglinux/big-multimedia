@@ -136,7 +136,7 @@ impl VideoShell {
                 }
                 let preview_path = current_file.and_then(file_on_disk);
                 if let Some(path) = &preview_path {
-                    crate::recent::add_recent_async("video", path.clone());
+                    big_media_runtime::recent::add_recent_async("video", path.clone());
                 }
                 self.controls
                     .emit(VideoControlsBarInput::SetCurrentFile(preview_path));
@@ -177,7 +177,7 @@ impl VideoShell {
                 self.controls.emit(VideoControlsBarInput::SetVolume(volume));
                 let settings = self.settings.clone();
                 self.volume_save
-                    .arm(big_media_runtime::settings::VOLUME_SAVE_DELAY, move || {
+                    .arm(big_media_runtime::saving::VOLUME_SAVE_DELAY, move || {
                         settings.put_video_volume_percent(volume);
                     });
             }
@@ -186,7 +186,7 @@ impl VideoShell {
             }
             PlayerEvent::MetadataChanged(_) => self.refresh_now_playing(root),
             PlayerEvent::ScreenshotFinished(result) => match result {
-                crate::player::mpv_backend::ScreenshotResult::Saved {
+                big_media_runtime::player::mpv_backend::ScreenshotResult::Saved {
                     path,
                     durability_confirmed,
                 } => {
@@ -196,12 +196,12 @@ impl VideoShell {
                         durability_confirmed,
                     );
                 }
-                crate::player::mpv_backend::ScreenshotResult::Failed(error) => {
+                big_media_runtime::player::mpv_backend::ScreenshotResult::Failed(error) => {
                     self.notify(
                         &crate::video::ui::menu_dialogs::screenshot_not_saved_message(&error),
                     );
                 }
-                crate::player::mpv_backend::ScreenshotResult::Cancelled => {}
+                big_media_runtime::player::mpv_backend::ScreenshotResult::Cancelled => {}
             },
             PlayerEvent::ScreenshotTimedOut => {
                 self.notify(&i18n("The screenshot took too long and was not saved"));
@@ -394,7 +394,9 @@ impl VideoShell {
             self.reveal_pending_welcome();
             return;
         }
-        if let Some(notice) = crate::media::iptv::left_out_notice(list.truncated, list.skipped) {
+        if let Some(notice) =
+            big_media_runtime::media::iptv::left_out_notice(list.truncated, list.skipped)
+        {
             self.notify(&notice);
         }
         if self.report_missing_engine() {
@@ -833,7 +835,7 @@ impl VideoShell {
     pub(super) fn enqueue_files(&mut self, paths: &[String]) {
         let media: Vec<String> = paths
             .iter()
-            .filter(|path| crate::media::playlist::is_media_file(path))
+            .filter(|path| big_media_runtime::media::playlist::is_media_file(path))
             .cloned()
             .collect();
         self.enqueue_paths(&media);

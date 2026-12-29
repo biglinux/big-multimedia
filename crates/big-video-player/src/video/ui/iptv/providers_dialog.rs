@@ -12,13 +12,13 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::media::iptv::keyring::{SecretService, Vault};
-use crate::media::playlist_scan::M3U_EXTENSIONS;
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_gtk_kit::tooltip;
 use big_media_app::files::file_stem_display_name;
 use big_media_engines::url::path_text;
+use big_media_runtime::media::iptv::keyring::{SecretService, Vault};
+use big_media_runtime::media::playlist_scan::M3U_EXTENSIONS;
 use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
@@ -31,10 +31,10 @@ use big_relm4_components::layout::{
 use gtk::glib;
 use relm4::ComponentSender;
 
-use crate::i18n::i18n;
-use crate::media::iptv::{IptvKind, IptvProvider, IptvProviderStore};
 use crate::video::ui::iptv::fetcher::provider_identifier;
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserInput};
+use big_media_data::i18n::i18n;
+use big_media_runtime::media::iptv::{IptvKind, IptvProvider, IptvProviderStore};
 
 /// Present the providers-management dialog over `parent`, notifying the browser
 /// component (via `sender`) when it closes so the dropdown can refresh.
@@ -57,7 +57,7 @@ pub(super) fn present_providers_dialog(
     let status_store = store.clone();
     let retry_store = store.clone();
     page.content()
-        .append(&crate::settings::saving::document_status(
+        .append(&big_media_runtime::saving::document_status(
             move || status_store.borrow().save_status(),
             move || retry_store.borrow().retry_save(),
         ));
@@ -354,7 +354,7 @@ fn forget_secret(
 }
 
 fn clear_secret(secret_id: String, note: glib::WeakRef<gtk::Label>) {
-    crate::settings::saving::acknowledged_task(
+    big_media_runtime::saving::acknowledged_task(
         true,
         move || SecretService.clear(&secret_id),
         move |result| {
@@ -443,7 +443,7 @@ where
         let status = status_weak.clone();
         let form = form_weak.clone();
         let on_save = on_save.clone();
-        crate::settings::saving::acknowledged_task(
+        big_media_runtime::saving::acknowledged_task(
             true,
             move || {
                 provider

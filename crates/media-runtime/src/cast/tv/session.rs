@@ -7,7 +7,7 @@ use std::rc::Rc;
 use super::{TvLink, TvMedia, saved_height};
 use crate::cast::daemon::{PlaybackStart, State, TvTracks};
 use crate::player::mpv_backend::MpvBackend;
-use crate::settings::Settings;
+use big_media_data::settings::Settings;
 
 /// What the player shows after its [`TvLink`] reported a change.
 #[derive(Debug)]

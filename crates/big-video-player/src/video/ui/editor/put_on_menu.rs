@@ -8,7 +8,7 @@ use super::covers::CoverAct;
 use super::on_top::OnTopAct;
 use super::side::boxed_list;
 use super::titles::TitleAct;
-use crate::i18n::{i18n, pi18n};
+use big_media_data::i18n::{i18n, pi18n};
 
 pub(super) fn name() -> String {
     i18n("Put on the Picture")

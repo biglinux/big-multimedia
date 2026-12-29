@@ -14,7 +14,7 @@ use super::clock::step_frames;
 use super::marks::{GoOn, Marks};
 use super::sound::SoundSource;
 use super::tray::{Doing, Tray};
-use crate::player::mpv_backend::MpvBackend;
+use big_media_runtime::player::mpv_backend::MpvBackend;
 
 /// The end of a piece this near, in seconds, gets a timer of its own: mpv's
 /// position is told only ten times a second.

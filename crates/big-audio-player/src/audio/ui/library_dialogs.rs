@@ -15,7 +15,7 @@ use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRow
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use relm4::ComponentSender;
 
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
 use super::playlist_library_dialog::prompt_playlist_name;

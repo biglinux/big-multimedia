@@ -13,11 +13,11 @@ use super::subtitle_preview::SubtitlePreview;
 use super::subtitle_style::{
     Backdrop, Look, NORMAL_MARGIN, NORMAL_SIZE, SubtitleStyle, matching_look, named_looks,
 };
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
 use big_media_components::text::decimal_text;
-use big_media_runtime::i18n::gettext_noop;
+use big_media_data::i18n::gettext_noop;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_media_widgets::input::radio_group::{choice_tile, make_radio_group};
 use big_media_widgets::input::slider_keys::page_step;
 use big_player_ui::preference_rows::add_switch_row;

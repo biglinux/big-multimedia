@@ -3,8 +3,8 @@
 //! parsing of mpv's `vf` property back into entries. Keeping it here lets the
 //! page stay a thin widget layer, tested without a running mpv backend.
 
-use crate::player::mpv_backend::MpvBackend;
-use crate::player::mpv_backend::filters::vf_entries;
+use big_media_runtime::player::mpv_backend::MpvBackend;
+use big_media_runtime::player::mpv_backend::filters::vf_entries;
 
 /// Kelvin per step of the picture page's temperature slider, whose 0 is
 /// 6500 K (daylight, no change) and whose ends are 3000 K and 10000 K.

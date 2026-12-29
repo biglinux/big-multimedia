@@ -2,7 +2,7 @@
 //! and what goes with choosing one.
 
 use super::{CONTROLS, ZONE_KEYS};
-use crate::settings::{Settings, keys};
+use big_media_data::settings::{Settings, keys};
 
 /// How the bottom bar draws its buttons (`ui-bar-layout`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

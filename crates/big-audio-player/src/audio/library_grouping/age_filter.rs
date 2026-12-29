@@ -2,7 +2,7 @@
 //! Independent of [`super::GroupBy`]; lives next to it because both feed the same
 //! query builder.
 
-use crate::i18n::{gettext_noop, i18n};
+use big_media_data::i18n::{gettext_noop, i18n};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AgeFilter {

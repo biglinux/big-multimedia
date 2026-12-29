@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2084,7 +2084,7 @@ msgstr ""
 "została zachowana."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "Spróbuj zapisać ponownie"
 
@@ -3129,6 +3129,37 @@ msgstr "Zaznacz"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Lokalizacja zdalna lub nieobsługiwana — nie można tu usunąć"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr ""
+"Nie znaleziono — zaznacz tylko wtedy, gdy chcesz zapomnieć ten rekord "
+"biblioteki"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"Folder muzyki tego utworu nie jest podłączony; podłącz ponownie dysk albo "
+"usuń folder w sekcji Foldery muzyki i przejrzyj jeszcze raz, aby usunąć jego "
+"utwory z biblioteki"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr "Nie można zweryfikować dostępu — sprawdź uprawnienia przed przeglądem"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "To miejsce nie jest zwykłym plikiem multimedialnym"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "Elementy zdalne nie są sprawdzane jak pliki lokalne"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "Znów dostępne"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10726,38 +10757,7 @@ msgstr "Nie udało się uśpić komputera: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "Nie udało się wyłączyć komputera: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"Folder muzyki tego utworu nie jest podłączony; podłącz ponownie dysk albo "
-"usuń folder w sekcji Foldery muzyki i przejrzyj jeszcze raz, aby usunąć jego "
-"utwory z biblioteki"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr "Nie można zweryfikować dostępu — sprawdź uprawnienia przed przeglądem"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "Znów dostępne"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr ""
-"Nie znaleziono — zaznacz tylko wtedy, gdy chcesz zapomnieć ten rekord "
-"biblioteki"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "Elementy zdalne nie są sprawdzane jak pliki lokalne"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "To miejsce nie jest zwykłym plikiem multimedialnym"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10765,7 +10765,7 @@ msgstr ""
 "Twoje zmiany na razie działają, ale nie udało się ich zapisać. Sprawdź wolne "
 "miejsce na dysku, a następnie spróbuj ponownie."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10776,7 +10776,7 @@ msgstr ""
 "domyślnych i nie zapisuje zmian. Popraw lub usuń ten plik, a potem otwórz "
 "ponownie odtwarzacz."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10784,7 +10784,7 @@ msgstr ""
 "Odcinki są nadal pobierane i odtwarzacz czeka na ich zakończenie. Anulowanie "
 "usunie nieukończone pliki."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10792,19 +10792,19 @@ msgstr ""
 "Zapisy i eksporty nadal się kończą. Okno zostanie zamknięte po ich "
 "zakończeniu. Pozostawienie go otwartego nie anuluje tych operacji."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Kończenie oczekujących operacji"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "Anuluj pobieranie"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "Pozostaw otwarte"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10813,11 +10813,11 @@ msgstr ""
 "ponownie. Kontynuowanie może odrzucić niezapisane zmiany sesji; nie oznacza "
 "ich jako zapisanych."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Niektóre zmiany nie są potwierdzone jako zapisane"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Kontynuuj bez zapisanych zmian"
 

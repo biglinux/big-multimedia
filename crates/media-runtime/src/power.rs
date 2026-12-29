@@ -3,7 +3,7 @@
 use big_media_app::desktop::BigSystemPowerAction;
 use big_media_components::player_chrome::spawn_blocking_result;
 
-use crate::i18n::{i18n, ni18n};
+use big_media_data::i18n::{i18n, ni18n};
 
 /// Time to cancel before the computer suspends or shuts down.
 pub const COUNTDOWN_SECS: u32 = 30;
@@ -37,7 +37,7 @@ pub fn ask_system(
         reason = "the owner of power actions, run after settings writes"
     )]
     let ask = move || power.run();
-    crate::settings::saving::after_writes(move || {
+    crate::saving::after_writes(move || {
         spawn_blocking_result(ask, move |answer| {
             answered(answer.map_err(|error| {
                 log::warn!("{power:?} was refused: {error}");

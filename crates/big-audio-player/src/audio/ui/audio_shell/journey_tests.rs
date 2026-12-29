@@ -75,7 +75,7 @@ fn podcast(url: &str) -> AudioShellInput {
             title: "Feed".into(),
             description: String::new(),
             image_url: None,
-            episodes: vec![crate::library::podcast::PodcastEpisode {
+            episodes: vec![big_media_data::library::podcast::PodcastEpisode {
                 title: "Episode".into(),
                 description: String::new(),
                 audio_url: url.to_owned(),
@@ -377,7 +377,7 @@ fn what_failed_is_not_said_of_what_plays_next() {
     let notice_shown = || journey.shell(|shell| shell.notice.widget().is_revealed());
     journey.send(AudioShellInput::PodcastFeedResolved {
         request: 0,
-        feed: Err(crate::library::podcast::FeedError::Unreachable),
+        feed: Err(big_media_data::library::podcast::FeedError::Unreachable),
     });
     assert!(notice_shown());
     journey.send(podcast(&episode));
@@ -816,17 +816,17 @@ fn closed_scan_window_opens_again() {
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn retried_library_keeps_the_saved_queue() {
-    use crate::db::queries_advanced::load_queue_session;
+    use big_media_data::db::queries_advanced::load_queue_session;
     let dir = tempfile::tempdir().unwrap();
     let [kept, opened] = ["kept.wav", "opened.wav"].map(|name| song(dir.path(), name, 30));
-    let library = crate::db::db_path().unwrap();
+    let library = big_media_data::db::db_path().unwrap();
     {
-        let conn = crate::db::open_database().unwrap();
+        let conn = big_media_data::db::open_database().unwrap();
         let conn = conn.lock().unwrap();
         let mut session = load_queue_session(&conn).unwrap();
         session.music.tracks = vec![Track::new_external_path(&kept)];
         session.music.current = Some(0);
-        crate::db::queries_advanced::save_queue_session(&conn, &session).unwrap();
+        big_media_data::db::queries_advanced::save_queue_session(&conn, &session).unwrap();
         conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE)")
             .unwrap();
     }
@@ -1072,11 +1072,11 @@ fn scanned_song_is_the_queued_one() {
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn unreadable_queue_is_replaced_once_agreed() {
-    use crate::db::queries_advanced::load_queue_session;
+    use big_media_data::db::queries_advanced::load_queue_session;
     let dir = tempfile::tempdir().unwrap();
     let path = song(dir.path(), "a.wav", 30);
     {
-        let conn = crate::db::open_database().unwrap();
+        let conn = big_media_data::db::open_database().unwrap();
         conn.lock()
             .unwrap()
             .execute(
@@ -1169,7 +1169,7 @@ fn tags_that_are_not_saved_stay_typed() {
 
     save.emit_clicked();
     wait_dialog(&journey, "tag editor closed", false);
-    let saved = crate::library::tags::read_tags(&path).unwrap();
+    let saved = big_media_data::library::tags::read_tags(&path).unwrap();
     assert_eq!(saved[TagField::Title as usize], "Typed");
 }
 
@@ -1236,7 +1236,9 @@ fn removed_station_and_podcast_come_back() {
 
     let url = "http://127.0.0.1:9/feed.xml".to_owned();
     let subscribed = || {
-        let urls = crate::library::podcast::load_subscriptions().unwrap().urls;
+        let urls = big_media_data::library::podcast::load_subscriptions()
+            .unwrap()
+            .urls;
         urls.contains(&url)
     };
     let panel = journey.shell(|shell| shell.podcast.sender().clone());

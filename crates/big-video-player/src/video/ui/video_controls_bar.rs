@@ -23,11 +23,11 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use big_media_components::seek_bar;
 
-use crate::i18n::{i18n, pi18n};
-use crate::player::mpv_backend::{MpvBackend, TrackMetadata};
-use crate::settings::Settings;
 use crate::video::ui::appearance::layout::BarLayout;
 use crate::video::ui::video_shell::cutting::pictures::Changed;
+use big_media_data::i18n::{i18n, pi18n};
+use big_media_data::settings::Settings;
+use big_media_runtime::player::mpv_backend::{MpvBackend, TrackMetadata};
 pub(crate) mod named_buttons;
 pub(in crate::video::ui) mod seek_preview;
 mod signals;

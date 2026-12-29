@@ -7,9 +7,9 @@ use big_media_engines::media_files::PLAYLIST_EXTENSIONS;
 use gtk::{gio, glib};
 
 use super::super::{BrowserState, VideoBrowserSidebarOutput};
-use crate::i18n::i18n;
-use crate::media::playlist;
-use crate::settings::keys;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::keys;
+use big_media_runtime::media::playlist;
 use big_media_runtime::media::playlist_export::{
     playlist_export_message, playlist_save_request, show_playlist_export_result,
 };
@@ -184,7 +184,7 @@ fn save_playlist(state: &Rc<BrowserState>) {
             .map(playlist::PlaylistItem::new)
             .collect();
         let parent = state.window().map(|w| w.downgrade());
-        crate::settings::saving::acknowledged_task(
+        big_media_runtime::saving::acknowledged_task(
             false,
             move || playlist::write_m3u(&path, &items).map_err(std::io::Error::other),
             move |result| {

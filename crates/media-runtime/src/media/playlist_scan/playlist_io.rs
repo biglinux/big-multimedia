@@ -10,11 +10,11 @@ use big_media_engines::url::{ListOrigin, accepts_list_entry, is_http_url, is_str
 use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 use big_os_kit::uri_path::local_path;
 
-use crate::error::Result;
 use crate::media::iptv::{
     MAX_PLAYLIST_ENTRIES, PlaylistEntries, decode_playlist, extract_display_name,
 };
 use crate::media::playlist::display_name;
+use big_media_data::error::Result;
 
 /// One entry of a playlist file.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -328,13 +328,13 @@ pub const M3U_EXTENSIONS: &[&str] = &["m3u8", "m3u"];
 /// or the file cannot be written or published.
 pub fn write_m3u(path: &Path, items: &[PlaylistItem]) -> Result<()> {
     if items.len() > MAX_PLAYLIST_ENTRIES {
-        return Err(crate::Error::internal("Too many playlist entries"));
+        return Err(big_media_data::Error::internal("Too many playlist entries"));
     }
     let mut content = String::from("#EXTM3U\n");
     for item in items {
         let address = &item.address;
         if address.bytes().any(|b| matches!(b, 0 | b'\r' | b'\n')) {
-            return Err(crate::Error::internal(
+            return Err(big_media_data::Error::internal(
                 "A playlist path contains a line break",
             ));
         }
@@ -345,7 +345,9 @@ pub fn write_m3u(path: &Path, items: &[PlaylistItem]) -> Result<()> {
         // A length no list has stands for one not known.
         let seconds = item.seconds.map_or(-1, |seconds| seconds.round() as i64);
         if (content.len() + address.len() + name.len() + 32) as u64 > MAX_PLAYLIST_FILE_BYTES {
-            return Err(crate::Error::internal("Playlist export exceeds its limit"));
+            return Err(big_media_data::Error::internal(
+                "Playlist export exceeds its limit",
+            ));
         }
         content.push_str(&format!("#EXTINF:{seconds},{name}\n{address}\n"));
     }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2065,7 +2065,7 @@ msgstr ""
 "bewaard."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "Opnieuw opslaan"
 
@@ -3107,6 +3107,38 @@ msgstr "Selecteren"
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr ""
 "Externe of niet-ondersteunde locatie – hier niet geschikt voor verwijdering"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr ""
+"Niet gevonden – selecteer alleen als je dit bibliotheekrecord wilt vergeten"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"De muziekmap ervan is niet verbonden; sluit het station weer aan, of "
+"verwijder de map bij Muziekmappen en bekijk dit opnieuw om de nummers te "
+"vergeten"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr ""
+"Toegang kon niet worden geverifieerd – controleer de rechten voordat je gaat "
+"controleren"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "Deze locatie is geen gewoon mediabestand"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "Externe items worden niet als lokale bestanden gecontroleerd"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "Weer beschikbaar"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10694,39 +10726,7 @@ msgstr "Kon de computer niet in slaapstand zetten: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "Kon de computer niet uitschakelen: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"De muziekmap ervan is niet verbonden; sluit het station weer aan, of "
-"verwijder de map bij Muziekmappen en bekijk dit opnieuw om de nummers te "
-"vergeten"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr ""
-"Toegang kon niet worden geverifieerd – controleer de rechten voordat je gaat "
-"controleren"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "Weer beschikbaar"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr ""
-"Niet gevonden – selecteer alleen als je dit bibliotheekrecord wilt vergeten"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "Externe items worden niet als lokale bestanden gecontroleerd"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "Deze locatie is geen gewoon mediabestand"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10734,7 +10734,7 @@ msgstr ""
 "Je wijzigingen werken voorlopig, maar konden niet worden opgeslagen. "
 "Controleer de vrije schijfruimte en probeer het opnieuw."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10745,7 +10745,7 @@ msgstr ""
 "gebruikt de standaardinstellingen en slaat geen wijzigingen op. Herstel of "
 "verwijder het bestand en open de speler opnieuw."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10753,7 +10753,7 @@ msgstr ""
 "Er worden nog afleveringen gedownload en de speler wacht tot ze klaar zijn. "
 "Bij annuleren worden de onvoltooide bestanden verwijderd."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10761,19 +10761,19 @@ msgstr ""
 "Opslaan en exporteren worden nog afgerond. Het venster wordt daarna "
 "gesloten. Het geopend houden annuleert deze bewerkingen niet."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Openstaand werk afronden"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "Downloads annuleren"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "Open houden"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10782,11 +10782,11 @@ msgstr ""
 "Doorgaan kan niet-opgeslagen sessiewijzigingen weggooien; ze worden niet als "
 "opgeslagen gemarkeerd."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Sommige wijzigingen zijn niet als opgeslagen bevestigd"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Doorgaan zonder opgeslagen wijzigingen"
 

@@ -9,7 +9,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 
 use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
-use crate::db::models::Track;
+use big_media_data::db::models::Track;
 
 /// Threshold above which a group level gets A/B/C… letter dividers.
 pub(super) const DIVIDER_THRESHOLD: usize = 10;

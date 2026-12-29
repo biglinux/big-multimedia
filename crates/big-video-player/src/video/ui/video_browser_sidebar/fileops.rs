@@ -17,8 +17,8 @@ use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with
 use big_os_kit::file_io::rename_no_replace;
 
 use super::{BrowserState, Refocus, SidebarMode, VideoBrowserSidebarOutput};
-use crate::i18n::{i18n, ni18n};
-use crate::media::playlist;
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_runtime::media::playlist;
 
 /// "{n} selected" label text for the batch bar.
 pub(super) fn selection_count_text(n: usize) -> String {

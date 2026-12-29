@@ -20,7 +20,7 @@ use gtk::{gdk, gio, glib, pango};
 
 use super::days::day_in_words;
 use super::found::Found;
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 /// The picture of a file, in pixels, and the room around it.
 const PICTURE: (i32, i32) = (168, 126);

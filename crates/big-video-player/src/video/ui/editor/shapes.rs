@@ -6,7 +6,7 @@ use big_media_widgets::theme::set_class;
 use big_video_converter::Shape;
 
 use super::Input;
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 /// How high a shape is drawn, in pixels.
 const DRAWN: u32 = 48;

@@ -5,7 +5,7 @@
 
 use big_media_widgets::theme::{COLOR_SOURCE_CUSTOM, CssSlot, HIGH_CONTRAST_CSS};
 
-use crate::settings::{Settings, keys};
+use big_media_data::settings::{Settings, keys};
 
 /// Apply the saved color source, custom palette, and high-contrast override.
 pub(crate) fn apply_appearance(settings: &Settings, theme_slot: &CssSlot, hc_slot: &CssSlot) {

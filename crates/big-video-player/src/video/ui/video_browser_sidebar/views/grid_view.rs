@@ -9,9 +9,9 @@ use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, centered_icon, folder_row_name,
     is_bound, video_row_name,
 };
-use crate::media::playlist::{self, EntryKind, PlaylistEntry};
-use crate::media::thumbnail;
 use big_media_components::time::duration_hms as format_duration_hms;
+use big_media_runtime::media::playlist::{self, EntryKind, PlaylistEntry};
+use big_media_runtime::media::thumbnail;
 
 /// GridView factory: thumbnail cards with duration badge + play overlay.
 pub(crate) fn build_grid_view(

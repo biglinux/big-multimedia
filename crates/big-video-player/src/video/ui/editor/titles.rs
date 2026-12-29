@@ -14,8 +14,8 @@ use super::side::{
 };
 use super::title_layer::Touched;
 use super::{Editor, Input};
-use crate::i18n::{i18n, pi18n};
 use crate::video::ui::video_shell::keyboard::undo_from_entry;
+use big_media_data::i18n::{i18n, pi18n};
 
 /// Letters one title may have.
 const MOST_LETTERS: i32 = 300;

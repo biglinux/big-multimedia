@@ -1,8 +1,10 @@
 use super::*;
-use crate::player::thumbnail::{THUMB_HEIGHT, THUMB_WIDTH, ThumbnailGenerator, ThumbnailResult};
-use crate::settings::keys;
 use crate::video::ui::video_shell::cutting::pictures::Changed;
 use big_media_components::time::playback_time;
+use big_media_data::settings::keys;
+use big_media_runtime::player::thumbnail::{
+    THUMB_HEIGHT, THUMB_WIDTH, ThumbnailGenerator, ThumbnailResult,
+};
 use gtk::{gdk, glib};
 
 /// The picture of a moment of the video, shown over a strip where the pointer
@@ -244,7 +246,7 @@ pub(super) fn wire_neighbor_preview(button: &gtk::Button, mpv: &MpvSlot, step: i
             };
             // The preview says "Next" and where: a tooltip over it would too.
             button.set_has_tooltip(false);
-            name.set_label(&crate::media::playlist::display_name(&path));
+            name.set_label(&big_media_runtime::media::playlist::display_name(&path));
             if shown.borrow().as_deref() != Some(path.as_str()) {
                 shown.replace(Some(path.clone()));
                 thumb.set_paintable(gdk::Paintable::NONE);
@@ -254,7 +256,8 @@ pub(super) fn wire_neighbor_preview(button: &gtk::Button, mpv: &MpvSlot, step: i
                     let thumb = thumb.downgrade();
                     let shown = shown.clone();
                     glib::spawn_future_local(async move {
-                        let texture = crate::media::thumbnail::load_texture(path.clone()).await;
+                        let texture =
+                            big_media_runtime::media::thumbnail::load_texture(path.clone()).await;
                         let (Some(texture), Some(thumb)) = (texture, thumb.upgrade()) else {
                             return;
                         };

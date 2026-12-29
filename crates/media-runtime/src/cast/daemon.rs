@@ -227,8 +227,8 @@ fn tv_reads_subtitle_file(path: &str) -> bool {
 
 /// The player's subtitle look, for a TV to draw subtitles as the player
 /// does: BigNetScreen's `subtitle_style`, keyed as its `sub-*` settings.
-pub fn tv_subtitle_style(settings: &crate::settings::Settings) -> glib::Variant {
-    use crate::settings::keys;
+pub fn tv_subtitle_style(settings: &big_media_data::settings::Settings) -> glib::Variant {
+    use big_media_data::settings::keys;
     let style = glib::VariantDict::new(None);
     style.insert("font", settings.get_string(keys::SUB_FONT));
     style.insert("size", settings.get_int(keys::SUBTITLE_FONT_SIZE));
@@ -316,7 +316,7 @@ pub(super) struct Client {
 fn invalid_reply() -> glib::Error {
     glib::Error::new(
         gio::IOErrorEnum::InvalidData,
-        &crate::i18n::i18n("BigNetScreen returned an incompatible reply"),
+        &big_media_data::i18n::i18n("BigNetScreen returned an incompatible reply"),
     )
 }
 
@@ -373,7 +373,7 @@ impl Client {
             _ => {
                 return Err(glib::Error::new(
                     gio::IOErrorEnum::NotSupported,
-                    &crate::i18n::i18n("Update BigNetScreen to use player controls"),
+                    &big_media_data::i18n::i18n("Update BigNetScreen to use player controls"),
                 ));
             }
         };
@@ -382,7 +382,7 @@ impl Client {
             .ok_or_else(|| {
                 glib::Error::new(
                     gio::IOErrorEnum::NotConnected,
-                    &crate::i18n::i18n("BigNetScreen is unavailable"),
+                    &big_media_data::i18n::i18n("BigNetScreen is unavailable"),
                 )
             })?
             .to_string();
@@ -427,7 +427,7 @@ impl Client {
         if !self.alive() {
             return Err(glib::Error::new(
                 gio::IOErrorEnum::NotConnected,
-                &crate::i18n::i18n("BigNetScreen disconnected"),
+                &big_media_data::i18n::i18n("BigNetScreen disconnected"),
             ));
         }
         let property = |name| self.proxy.cached_property(name).ok_or_else(invalid_reply);
@@ -554,7 +554,7 @@ impl Client {
         if paths.is_empty() || paths.len() > 1000 {
             return Err(glib::Error::new(
                 gio::IOErrorEnum::InvalidArgument,
-                &crate::i18n::i18n("Select between 1 and 1000 files"),
+                &big_media_data::i18n::i18n("Select between 1 and 1000 files"),
             ));
         }
         let method = if self.sends_tracks {
@@ -710,7 +710,7 @@ mod tests {
     fn tracks_only_to_track_daemons() {
         let paths = ["/films/film.mkv".to_string()];
         let tracks = TvTracks::default();
-        let style = tv_subtitle_style(&crate::settings::Settings::memory_only());
+        let style = tv_subtitle_style(&big_media_data::settings::Settings::memory_only());
         let with = start_player_args(
             "tv",
             &paths,
@@ -727,7 +727,7 @@ mod tests {
     #[test]
     fn subtitle_style_keys_match_the_daemon() {
         let style = glib::VariantDict::new(Some(&tv_subtitle_style(
-            &crate::settings::Settings::memory_only(),
+            &big_media_data::settings::Settings::memory_only(),
         )));
         let read = |key: &str| style.lookup_value(key, None).unwrap().to_string();
         assert_eq!(read("size"), "36");

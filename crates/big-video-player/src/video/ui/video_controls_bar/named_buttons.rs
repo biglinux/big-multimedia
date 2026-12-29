@@ -10,7 +10,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{Orientation, glib};
 
-use crate::settings::{Settings, keys};
+use big_media_data::settings::{Settings, keys};
 
 /// Between the icon and its name.
 const UNDER_GAP: i32 = 4;

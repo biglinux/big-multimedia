@@ -121,7 +121,7 @@ impl AudioShell {
         };
         let input = sender.input_sender().clone();
         let read = move |conn: &rusqlite::Connection| {
-            Ok::<_, big_media_runtime::Error>((
+            Ok::<_, big_media_data::Error>((
                 listed_songs(conn, paths)?,
                 queries::get_all_playlists(conn)?,
             ))
@@ -216,7 +216,7 @@ impl AudioShell {
 fn tracks_for(
     conn: &rusqlite::Connection,
     files: Vec<String>,
-) -> big_media_runtime::Result<Vec<Track>> {
+) -> big_media_data::Result<Vec<Track>> {
     let mut tracks = Vec::with_capacity(files.len());
     for path in files {
         let track = queries::get_track_by_path(conn, &path)?;
@@ -227,7 +227,7 @@ fn tracks_for(
 
 fn insert_resolved(
     insert_pos: usize,
-    tracks: big_media_runtime::Result<Vec<Track>>,
+    tracks: big_media_data::Result<Vec<Track>>,
     notice: Option<String>,
     sender: &ComponentSender<AudioShell>,
 ) {
@@ -324,7 +324,7 @@ impl AudioShell {
                     return None;
                 }
                 let mut songs = 0_u64;
-                let walked = crate::library::scanner::visit_audio_files_cancellable(
+                let walked = big_media_data::library::scanner::visit_audio_files_cancellable(
                     &big_media_engines::url::path_text(&folder),
                     &AtomicBool::new(false),
                     |_| {
@@ -350,10 +350,10 @@ impl AudioShell {
 fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
     let mut expanded = ExpandedPaths::default();
     for path in paths {
-        if crate::media::playlist::is_playlist_file(&path) {
-            match crate::media::playlist::parse_playlist_file(&big_media_engines::url::media_path(
-                &path,
-            )) {
+        if big_media_runtime::media::playlist::is_playlist_file(&path) {
+            match big_media_runtime::media::playlist::parse_playlist_file(
+                &big_media_engines::url::media_path(&path),
+            ) {
                 Ok(list) => {
                     expanded.truncated |= list.truncated;
                     expanded.skipped += list.skipped;
@@ -376,7 +376,7 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
         }
         let files = &mut expanded.files;
         let start = files.len();
-        let walked = crate::library::scanner::visit_audio_files_cancellable(
+        let walked = big_media_data::library::scanner::visit_audio_files_cancellable(
             &path,
             &AtomicBool::new(false),
             |file| {

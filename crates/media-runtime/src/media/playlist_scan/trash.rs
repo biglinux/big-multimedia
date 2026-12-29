@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use gio::prelude::*;
 use glib::translate::ToGlibPtr;
 
-use crate::error::{Error, Result};
+use big_media_data::error::{Error, Result};
 
 const ORIGINAL_PATH: &CStr = c"trash::orig-path";
 

@@ -1,6 +1,6 @@
 //! Where the enlargement shaders of the package are.
 
-use crate::config::SHADERS_DIR;
+use big_media_data::config::SHADERS_DIR;
 use std::path::{Path, PathBuf};
 
 /// Anime4K v4.0 mode A, best for 1080p to 4K, in the order mpv runs it.

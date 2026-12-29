@@ -12,7 +12,7 @@ use big_gtk_kit::floating::{self, EDGE_PX};
 use big_media_widgets::theme::CssSlot;
 use gtk::glib;
 
-use crate::settings::{Settings, keys};
+use big_media_data::settings::{Settings, keys};
 
 /// The style classes of a button in the bars. `flat` keeps a desktop theme's
 /// relief off it.
@@ -23,7 +23,7 @@ pub(in crate::video) fn load_style(root: &impl IsA<gtk::Widget>) {
     let provider = big_gtk_kit::css::provider();
     provider.load_from_resource(&format!(
         "{}/style.css",
-        crate::config::video::RESOURCE_PREFIX
+        big_media_data::config::video::RESOURCE_PREFIX
     ));
     big_gtk_kit::css::add_provider_for_widget_lifetime(
         root,

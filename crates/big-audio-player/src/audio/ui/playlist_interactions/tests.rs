@@ -5,7 +5,7 @@ use super::{
     downloadable_episode_items, is_queue_delete_key, press_star, rating_stars,
     remove_from_queue_label,
 };
-use crate::db::models::Track;
+use big_media_data::db::models::Track;
 use gtk::gdk;
 
 fn track(path: &str, title: &str) -> Track {

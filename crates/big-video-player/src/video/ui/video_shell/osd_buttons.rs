@@ -10,10 +10,10 @@ use adw::prelude::*;
 use big_media_widgets::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
 use big_media_widgets::layout::zone_applier::apply_zone_layout;
 
-use crate::settings::Settings;
 use crate::video::ui::appearance::layout::{BarLayout, CONTROLS, ZONE_KEYS};
 use crate::video::ui::video_controls_bar::named_buttons::{BarNames, ButtonFace, NamePlace};
 use crate::video::ui::video_controls_bar::{BarButtons, BarRows, CUT};
+use big_media_data::settings::Settings;
 
 /// What the header names beside the icon: neither the glyphs alone nor the
 /// platform say what these do.
@@ -212,8 +212,8 @@ fn read_zones(settings: &Settings) -> ZoneLayout {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::settings::keys;
     use crate::video::ui::video_controls_bar::named_buttons::ButtonRow;
+    use big_media_data::settings::keys;
 
     /// Both bars with a plain button for each control.
     fn buttons() -> OsdButtons {

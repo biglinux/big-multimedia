@@ -19,13 +19,13 @@ use super::film::{Clip, Film};
 use super::photo_clock::PhotoClock;
 use super::pick_dialog::{Wanted, pick};
 use super::{Editor, Input, NO_NEWS};
-use crate::i18n::{i18n, ni18n};
-use crate::player::mpv_backend::{MpvBackend, TargetSource};
 use crate::video::ui::video_shell::cutting::CutAction;
 use crate::video::ui::video_shell::cutting::marks::{GoOn, Marks};
 use crate::video::ui::video_shell::cutting::pictures::Changed;
 use crate::video::ui::video_shell::dialogs::video_still;
 use crate::video::ui::video_shell::playback::toggle_play;
+use big_media_data::i18n::{i18n, ni18n};
+use big_media_runtime::player::mpv_backend::{MpvBackend, TargetSource};
 
 /// How often a photo's time is told: as often as mpv tells that of a video.
 const TOLD: Duration = Duration::from_millis(100);

@@ -9,7 +9,7 @@ use std::thread::LocalKey;
 use gtk::gio;
 use gtk::glib;
 
-use crate::config;
+use big_media_data::config;
 
 /// Set an environment variable only when it is currently unset.
 fn set_default_env(name: &str, value: &str) {
@@ -257,7 +257,7 @@ pub fn init_process_locale() {
 /// strings through it, and register the player's GResource bundles.
 pub fn boot_player(resource_bundles: &[&'static [u8]]) {
     bind_text_domain();
-    big_media_components::install_media_components_translator(crate::i18n::i18n);
+    big_media_components::install_media_components_translator(big_media_data::i18n::i18n);
     for bundle in resource_bundles {
         register_resource_bytes(bundle);
     }
@@ -292,7 +292,7 @@ pub fn close_after_writes(window: &impl glib::object::IsA<gtk::Window>) {
             .all(|other| *other == window || other.transient_for().is_some())
     });
     if is_last {
-        crate::settings::saving::after_writes(move || window.destroy());
+        crate::saving::after_writes(move || window.destroy());
     } else {
         window.destroy();
     }
@@ -525,7 +525,7 @@ pub fn install_app_actions(
         })
         .build();
     let quit = gio::ActionEntry::builder("quit")
-        .activate(|app: &gtk::Application, _, _| crate::settings::saving::quit(app))
+        .activate(|app: &gtk::Application, _, _| crate::saving::quit(app))
         .build();
     app.add_action_entries([about, quit]);
 }
@@ -537,16 +537,16 @@ pub fn about_dialog(about: &AboutDialogConfig) -> adw::AboutDialog {
         .application_name(about.app_name)
         .application_icon(about.app_icon)
         .developer_name("BigLinux")
-        .version(crate::config::APP_VERSION)
+        .version(big_media_data::config::APP_VERSION)
         .website("https://biglinux.com.br")
         .license_type(gtk::License::Gpl30);
 
     if !about.comments.is_empty() {
-        builder = builder.comments(crate::i18n::i18n(about.comments));
+        builder = builder.comments(big_media_data::i18n::i18n(about.comments));
     }
     let dialog = builder.build();
     if let Some((heading, lines)) = about.credits {
-        dialog.add_credit_section(Some(&crate::i18n::i18n(heading)), lines);
+        dialog.add_credit_section(Some(&big_media_data::i18n::i18n(heading)), lines);
     }
     dialog
 }

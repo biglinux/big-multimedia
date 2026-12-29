@@ -26,7 +26,7 @@ impl AudioShell {
                 // A quit asked for ends the player; a plain close only hides
                 // it to the tray.
                 if let Some(window) = self.window() {
-                    crate::settings::saving::quit_window(&window);
+                    big_media_runtime::saving::quit_window(&window);
                 }
             }
             MprisCommand::Next | MprisCommand::Previous => {
@@ -280,7 +280,7 @@ pub(super) fn build_mpris_service(
     });
     Mpris::new(
         "org.mpris.MediaPlayer2.BigAudioPlayer",
-        crate::config::audio::APP_ID,
+        big_media_data::config::audio::APP_ID,
         command_cb,
         state_cb,
         settings.get_bool(keys::TASKBAR_PROGRESS),

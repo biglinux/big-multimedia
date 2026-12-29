@@ -183,7 +183,7 @@ impl MpvBackend {
             apply_playback_options(init)?;
             apply_watch_later(
                 init,
-                crate::config::video::WATCH_LATER_RELATIVE,
+                big_media_data::config::video::WATCH_LATER_RELATIVE,
                 VIDEO_WATCH_LATER_OPTIONS,
             )?;
             apply_custom_options(init, &custom_opts);
@@ -213,7 +213,7 @@ impl MpvBackend {
             apply_audio_output(init, audio_output);
             apply_watch_later(
                 init,
-                crate::config::audio::WATCH_LATER_RELATIVE,
+                big_media_data::config::audio::WATCH_LATER_RELATIVE,
                 AUDIO_WATCH_LATER_OPTIONS,
             )?;
             Ok(())
@@ -463,7 +463,7 @@ impl MpvBackend {
 
     fn get_chapters_locked(mpv: &MpvClient) -> Result<Vec<(f64, String)>, MpvError> {
         let count = mpv.get_property::<i64>("chapter-list/count")?;
-        let prefix = crate::i18n::i18n("Chapter");
+        let prefix = big_media_data::i18n::i18n("Chapter");
         let mut chapters = Vec::new();
         for i in 0..count {
             let time = mpv

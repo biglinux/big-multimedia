@@ -12,7 +12,9 @@
 // Linked for the C allocation functions it defines; nothing calls it by name.
 use big_media_allocator as _;
 
-pub use big_media_runtime::{cast, config, i18n, media, player, recent, settings};
+/// The application's name on D-Bus and Wayland, which a host program shows its
+/// window with.
+pub use big_media_data::config::video::APP_ID;
 
 mod resources;
 pub mod video;
@@ -33,7 +35,7 @@ fn build_player_window(
     let window = big_media_runtime::app::player_window(
         app,
         content,
-        &i18n::i18n("Big Video Player"),
+        &big_media_data::i18n::i18n("Big Video Player"),
         (1100, 680),
         "big-video-player",
     );
@@ -164,8 +166,8 @@ mod lifetime_tests {
     /// in an isolated home.
     fn open_player(id: &str) -> (relm4::RelmApp<()>, super::VideoEmbed) {
         let relm = host(id);
-        big_media_runtime::settings::Settings::for_video()
-            .put_string(big_media_runtime::settings::keys::AUDIO_OUTPUT, "null");
+        big_media_data::settings::Settings::for_video()
+            .put_string(big_media_data::settings::keys::AUDIO_OUTPUT, "null");
         let player = super::open_in_application();
         iterate_until(|| player.controller.model().mpv_handle().borrow().is_some());
         (relm, player)
@@ -255,7 +257,7 @@ mod lifetime_tests {
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
     fn slow_failing_save_is_asked_about() {
-        use big_media_runtime::settings::{Settings, keys};
+        use big_media_data::settings::{Settings, keys};
 
         let (_relm, player) = open_player("br.com.biglinux.VideoSlowSaveTest");
         let saved = || big_media_data::background::pending() == 0;

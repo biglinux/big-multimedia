@@ -12,9 +12,9 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{gio, glib};
 
-use crate::config;
-use crate::i18n::i18n;
 use crate::video::ui::editor::EDITOR;
+use big_media_data::config;
+use big_media_data::i18n::i18n;
 
 /// Show the player with `files`, or as it is without any.
 fn open_in_player(app: &gtk::Application, files: &[gio::File]) {
@@ -200,7 +200,7 @@ mod tests {
 
     #[test]
     fn about_icon_matches_installed_icon() {
-        let icon = crate::config::video::ICON_NAME;
+        let icon = big_media_data::config::video::ICON_NAME;
         let desktop =
             include_str!("../../resources/applications/br.com.biglinux.VideoPlayer.desktop");
         assert!(desktop.lines().any(|line| line == format!("Icon={icon}")));

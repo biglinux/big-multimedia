@@ -6,7 +6,7 @@ use gtk::prelude::*;
 
 use super::receiver_line;
 use crate::cast::daemon::State;
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 /// What plays and where, for the card: the player may show something else.
 fn card_line(state: &State) -> String {

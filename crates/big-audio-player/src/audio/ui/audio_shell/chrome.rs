@@ -148,7 +148,7 @@ impl AudioShell {
     /// "Play on a TV": hand the current track, at its current position, to a
     /// Chromecast or DLNA TV, pausing it here once the TV plays.
     pub(super) fn show_tv_dialog(&self) {
-        use crate::cast::daemon::{PlaybackStart, TvTracks};
+        use big_media_runtime::cast::daemon::{PlaybackStart, TvTracks};
         use big_media_runtime::cast::tv::{TvMedia, present_tv_dialog};
         let Some(win) = self.window() else {
             return;

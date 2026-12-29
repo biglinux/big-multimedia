@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 use gdk::prelude::*;
 
-use crate::i18n::i18n;
+use big_media_data::i18n::i18n;
 
 /// Audio converter GUI; it also takes video files and keeps only their audio.
 pub const AUDIO_CONVERTER: &str = "big-audio-converter-gui";

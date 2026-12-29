@@ -13,12 +13,12 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use big_media_runtime::media_probe::LOCAL_INPUT_PROTOCOLS;
+use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use big_relm4_components::task::spawn_blocking_result;
 
 use super::osd::IdleBackground;
-use crate::media::thumbnail::publish_converted;
+use big_media_runtime::media::thumbnail::publish_converted;
 
 /// System wallpaper pool BigShell scans (mirrors `big_shell_core::paths`).
 const SYSTEM_WALLPAPER_DIR: &str = "/usr/share/wallpapers";
@@ -250,7 +250,8 @@ fn is_image_path(path: &Path) -> bool {
 
 /// Where `name` is cached, the other files starting with `prefix` removed.
 fn cache_file(prefix: &str, name: &str) -> Option<PathBuf> {
-    let dir = big_os_kit::settings::cache_home_checked()?.join(crate::config::video::CONFIG_DIR);
+    let dir =
+        big_os_kit::settings::cache_home_checked()?.join(big_media_data::config::video::CONFIG_DIR);
     std::fs::create_dir_all(&dir).ok()?;
     for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
         if entry.file_name().to_string_lossy().starts_with(prefix) && entry.file_name() != name {

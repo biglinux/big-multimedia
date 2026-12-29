@@ -5,12 +5,12 @@
 //! a worker thread and so the pure `provider_identifier` mapping is unit
 //! testable.
 
-use crate::media::iptv::keyring::{SecretService, Vault};
-use crate::media::iptv::{
+use crate::video::ui::iptv::{cache, xtream};
+use big_media_runtime::media::iptv::keyring::{SecretService, Vault};
+use big_media_runtime::media::iptv::{
     IptvChannel, IptvKind, IptvProvider, MAX_PLAYLIST_BYTES, PlaylistEntries, decode_playlist,
     parse_channel_list, read_playlist_text,
 };
-use crate::video::ui::iptv::{cache, xtream};
 use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
@@ -415,9 +415,9 @@ mod tests {
         let listed: Vec<_> = urls
             .stored
             .into_iter()
-            .map(crate::media::playlist::PlaylistItem::new)
+            .map(big_media_runtime::media::playlist::PlaylistItem::new)
             .collect();
-        crate::media::playlist::write_m3u(&path, &listed).unwrap();
+        big_media_runtime::media::playlist::write_m3u(&path, &listed).unwrap();
         let saved = std::fs::read_to_string(&path).unwrap();
         assert!(
             saved.contains("http://srv/live/{credentials}/7.ts"),

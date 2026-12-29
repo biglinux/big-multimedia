@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2023,7 +2023,7 @@ msgid ""
 msgstr "Oynatma kuyruğu kaydedilemedi. Önceki kayıtlı kuyruğunuz korundu."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "Kaydetmeyi yeniden dene"
 
@@ -3040,6 +3040,35 @@ msgstr "Seç"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Uzak veya desteklenmeyen konum — burada kaldırmaya uygun değil"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr "Bulunamadı — yalnızca bu kütüphane kaydını unutmak istiyorsanız seçin"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"Müzik klasörü bağlı değil; sürücüyü yeniden bağlayın veya şarkılarını "
+"unutmak için klasörü Müzik klasörleri bölümünden kaldırıp yeniden gözden "
+"geçirin"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr "Erişim doğrulanamadı — gözden geçirmeden önce izinleri denetleyin"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "Bu konum normal bir ortam dosyası değil"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "Uzak öğeler yerel dosya olarak denetlenmez"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "Yeniden kullanılabilir"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10483,36 +10512,7 @@ msgstr "Bilgisayar askıya alınamadı: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "Bilgisayar kapatılamadı: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"Müzik klasörü bağlı değil; sürücüyü yeniden bağlayın veya şarkılarını "
-"unutmak için klasörü Müzik klasörleri bölümünden kaldırıp yeniden gözden "
-"geçirin"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr "Erişim doğrulanamadı — gözden geçirmeden önce izinleri denetleyin"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "Yeniden kullanılabilir"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr "Bulunamadı — yalnızca bu kütüphane kaydını unutmak istiyorsanız seçin"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "Uzak öğeler yerel dosya olarak denetlenmez"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "Bu konum normal bir ortam dosyası değil"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10520,7 +10520,7 @@ msgstr ""
 "Değişiklikleriniz şimdilik geçerli ancak kaydedilemedi. Boş disk alanını "
 "denetleyin, sonra yeniden deneyin."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10531,7 +10531,7 @@ msgstr ""
 "kullanıyor ve değişiklikleri kaydetmiyor. Dosyayı düzeltin veya kaldırın, "
 "ardından oynatıcıyı yeniden açın."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10539,7 +10539,7 @@ msgstr ""
 "Bölümler hâlâ indiriliyor ve oynatıcı bitmelerini bekliyor. İptal etmek, "
 "tamamlanmamış dosyaları siler."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10547,19 +10547,19 @@ msgstr ""
 "Kaydetme ve dışa aktarma işlemleri hâlâ tamamlanıyor. Pencere sonrasında "
 "kapanacak. Açık tutmak bu işlemleri iptal etmez."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Bekleyen işler tamamlanıyor"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "İndirmeleri iptal et"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "Açık tut"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10568,11 +10568,11 @@ msgstr ""
 "tutun. Devam etmek kaydedilmemiş oturum değişikliklerini atabilir; onları "
 "kaydedilmiş olarak işaretlemez."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Bazı değişikliklerin kaydedildiği doğrulanmadı"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Kaydedilmiş değişiklikler olmadan devam et"
 

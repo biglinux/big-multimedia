@@ -171,7 +171,7 @@ impl AudioShell {
                 self.mpris_state.volume = vol;
                 let settings = self.settings.clone();
                 self.volume_save
-                    .arm(big_media_runtime::settings::VOLUME_SAVE_DELAY, move || {
+                    .arm(big_media_runtime::saving::VOLUME_SAVE_DELAY, move || {
                         settings.put_audio_volume_percent(vol);
                     });
                 let muted = self.mpv.as_ref().is_some_and(|mpv| mpv.get_mute());

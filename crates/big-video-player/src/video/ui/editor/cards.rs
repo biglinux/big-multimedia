@@ -13,8 +13,8 @@ use gtk::{gdk, glib};
 
 use super::Input;
 use super::shapes::drawn_size;
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::cutting::clock::length_text;
+use big_media_data::i18n::i18n;
 
 /// How high the picture of a card is.
 const HEIGHT: u32 = 97;

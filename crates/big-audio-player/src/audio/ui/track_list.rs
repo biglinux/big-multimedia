@@ -17,8 +17,8 @@ use big_media_app::mpris::PlaybackStatus;
 use big_media_components::playlist_order::natural_cmp;
 use gtk::{gdk, gio, glib};
 
-use crate::db::models::Track;
-use crate::i18n::i18n;
+use big_media_data::db::models::Track;
+use big_media_data::i18n::i18n;
 
 /// A column the queue can show. The order is each column's id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

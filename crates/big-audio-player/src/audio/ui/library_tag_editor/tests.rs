@@ -3,9 +3,9 @@
 #[cfg(not(miri))]
 use gtk::glib;
 
-use crate::db::models::Track;
-use crate::library::musicbrainz::MbMetadata;
-use crate::library::tags::TagField;
+use big_media_data::db::models::Track;
+use big_media_data::library::musicbrainz::MbMetadata;
+use big_media_data::library::tags::TagField;
 
 #[cfg(not(miri))]
 use super::TagEditorHandle;

@@ -4,9 +4,9 @@
 //! filling in says it; one that runs longer shows its progress and closes on
 //! a clean end; a skip, a failure or a cancellation stays on screen.
 use crate::audio::library_scan_engine::{LeftOut, ScanControl, ScanProblems};
-use crate::i18n::{i18n, ni18n};
 use adw::prelude::*;
 use big_media_app::files::abbreviate_home;
+use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use gtk::glib;

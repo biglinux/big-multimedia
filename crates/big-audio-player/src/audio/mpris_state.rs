@@ -64,7 +64,7 @@ impl MprisState {
 /// `None` without a cache folder of the person's own. Blocks on the disk.
 pub(crate) fn save_mpris_art(data: &[u8]) -> Option<String> {
     let cache_dir = big_os_kit::settings::cache_home_checked()?
-        .join(crate::config::audio::CONFIG_DIR)
+        .join(big_media_data::config::audio::CONFIG_DIR)
         .join("mpris-art-cache");
     write_cached_art(&cache_dir, data)
 }

@@ -28,7 +28,7 @@ pub(super) fn recent_page(
     // The history file may sit on a slow or stale home mount.
     spawn_blocking_result(
         || {
-            crate::recent::load_recent_for("video")
+            big_media_runtime::recent::load_recent_for("video")
                 .into_iter()
                 .map(|entry| entry.path)
                 .collect()
@@ -130,7 +130,7 @@ pub(in super::super) fn offer_removal(
         let (sender, removed) = (sender.clone(), Rc::clone(&removed));
         let path = path.clone();
         spawn_blocking_result(
-            move || crate::recent::remove_recent_for("video", &path),
+            move || big_media_runtime::recent::remove_recent_for("video", &path),
             move |result| {
                 if let Err(error) = result {
                     log::warn!("recent: could not remove a file: {error}");
@@ -196,7 +196,7 @@ pub(in super::super) fn recent_card(
     sender: &relm4::Sender<VideoShellInput>,
 ) -> gtk::Button {
     // Without the extension, as the Files and Playlist lists name videos.
-    let name = crate::media::playlist::display_name(&path);
+    let name = big_media_runtime::media::playlist::display_name(&path);
     let frame = CardFrame::new(&path, detail);
     let label = gtk::Label::builder()
         .label(&name)
@@ -360,7 +360,7 @@ impl CardMedia {
                 self.show_detail(&i18n("File not found"));
                 return;
             }
-            let texture = crate::media::thumbnail::load_texture(path.clone()).await;
+            let texture = big_media_runtime::media::thumbnail::load_texture(path.clone()).await;
             if let (Some(texture), Some(picture)) = (texture, self.picture.upgrade()) {
                 picture.set_paintable(Some(&texture));
                 if let Some(placeholder) = self.placeholder.upgrade() {
@@ -370,7 +370,7 @@ impl CardMedia {
             let resumes = self.resumes;
             let (seconds, stopped_at) = gtk::gio::spawn_blocking(move || {
                 (
-                    crate::media::playlist::probe_metadata_cached(&path)
+                    big_media_runtime::media::playlist::probe_metadata_cached(&path)
                         .and_then(|meta| meta.duration_secs),
                     resumes.then(|| resume_seconds(&path)).flatten(),
                 )
@@ -470,7 +470,11 @@ impl ShownCards {
     fn new(paths: &[String]) -> Self {
         let names: Vec<Option<String>> = paths
             .iter()
-            .map(|path| Some(search_text(&crate::media::playlist::display_name(path))))
+            .map(|path| {
+                Some(search_text(
+                    &big_media_runtime::media::playlist::display_name(path),
+                ))
+            })
             .collect();
         Self {
             places: RefCell::new(card_places(&names, "")),
@@ -564,7 +568,7 @@ fn match_rank(query: &str, name: &str) -> Option<usize> {
     } else if name.contains(query) {
         Some(1)
     } else {
-        crate::media::playlist::fuzzy_match(query, name).map(|_| 2)
+        big_media_runtime::media::playlist::fuzzy_match(query, name).map(|_| 2)
     }
 }
 

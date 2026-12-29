@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:16-0300\n"
+"POT-Creation-Date: 2026-12-29 11:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2048,7 +2048,7 @@ msgstr ""
 "jäeti alles."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Retry Saving"
 msgstr "Proovi salvestada uuesti"
 
@@ -3078,6 +3078,35 @@ msgstr "Vali"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Kaug- või toetamata asukoht – siin eemaldamiseks sobimatu"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Not found; select only if you want to forget this library record"
+msgstr "Ei leitud – valige ainult siis, kui soovite selle kogu kirje unustada"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
+"Selle muusikakaust pole ühendatud; ühendage ketas uuesti või eemaldage kaust "
+"jaotises „Muusikakaustad“ ja vaadake uuesti üle, et selle lood unustada"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Access could not be verified; check permissions before reviewing"
+msgstr ""
+"Juurdepääsu ei saanud kontrollida – kontrollige enne ülevaatamist õigusi"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "This location is not a regular media file"
+msgstr "See asukoht ei ole tavaline meediafail"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remote items are not checked as local files"
+msgstr "Kaugkirjeid ei kontrollita kohalike failidena"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Available again"
+msgstr "Jälle saadaval"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "In the playback queue"
@@ -10561,36 +10590,7 @@ msgstr "Arvutit ei saanud ooteolekusse seada: {error}"
 msgid "Could not shut down the computer: {error}"
 msgstr "Arvutit ei saanud välja lülitada: {error}"
 
-#: crates/media-runtime/src/settings/messages.rs
-msgid ""
-"Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders and review again to forget its songs"
-msgstr ""
-"Selle muusikakaust pole ühendatud; ühendage ketas uuesti või eemaldage kaust "
-"jaotises „Muusikakaustad“ ja vaadake uuesti üle, et selle lood unustada"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Access could not be verified; check permissions before reviewing"
-msgstr ""
-"Juurdepääsu ei saanud kontrollida – kontrollige enne ülevaatamist õigusi"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Available again"
-msgstr "Jälle saadaval"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Not found; select only if you want to forget this library record"
-msgstr "Ei leitud – valige ainult siis, kui soovite selle kogu kirje unustada"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "Remote items are not checked as local files"
-msgstr "Kaugkirjeid ei kontrollita kohalike failidena"
-
-#: crates/media-runtime/src/settings/messages.rs
-msgid "This location is not a regular media file"
-msgstr "See asukoht ei ole tavaline meediafail"
-
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
@@ -10598,7 +10598,7 @@ msgstr ""
 "Teie muudatused toimivad praegu, kuid neid ei saanud salvestada. Kontrollige "
 "vaba kettaruumi ja proovige uuesti."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 #, rust-format
 msgid ""
 "The settings file {path} could not be read, so the player uses the default "
@@ -10608,7 +10608,7 @@ msgstr ""
 "Seadete faili {path} ei saanud lugeda, seega kasutab mängija vaikeseadeid "
 "ega salvesta muudatusi. Parandage või eemaldage fail ja avage mängija uuesti."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
@@ -10616,7 +10616,7 @@ msgstr ""
 "Episoode laaditakse veel alla ja mängija ootab, kuni need valmis saavad. "
 "Tühistamisel kustutatakse poolikud failid."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -10624,19 +10624,19 @@ msgstr ""
 "Salvestamised ja ekspordid alles lõpevad. Aken suletakse pärast seda. Selle "
 "avatuna hoidmine ei tühista neid toiminguid."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Pooleliolevate tööde lõpetamine"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Cancel Downloads"
 msgstr "Tühista allalaadimised"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Keep Open"
 msgstr "Hoia avatuna"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -10645,11 +10645,11 @@ msgstr ""
 "Jätkamine võib salvestamata seansimuudatused kõrvale heita; neid ei märgita "
 "salvestatuks."
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Mõne muudatuse salvestamist ei ole kinnitatud"
 
-#: crates/media-runtime/src/settings/saving.rs
+#: crates/media-runtime/src/saving.rs
 msgid "Continue Without Saved Changes"
 msgstr "Jätka ilma salvestatud muudatusteta"
 

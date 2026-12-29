@@ -20,8 +20,8 @@ use gtk::glib;
 use big_media_widgets::time::playback_time;
 
 use crate::cast::daemon::{Client, PlaybackStart, Receiver, State, TvTracks};
-use crate::i18n::i18n;
-use crate::settings::{Settings, keys};
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
 
 mod card;
 mod media_controls;

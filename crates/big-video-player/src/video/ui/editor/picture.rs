@@ -16,12 +16,12 @@ use big_relm4_components::task::spawn_blocking_result;
 use big_video_converter::Edits;
 
 use super::crop::Seen;
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
 use crate::video::ui::filters::shader_effects;
 use crate::video::ui::media_adjust::VideoTransformState;
 use crate::video::ui::video_shell::adjustments::{Adjustment, detect};
 use crate::video::ui::video_shell::edits::{Frame, changes_of, edits_of, turned};
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
 
 /// The least that mpv adds to a volume, in dB.
 const SILENT: f64 = -96.0;
