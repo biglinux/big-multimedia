@@ -1,10 +1,11 @@
 //! The pauses in the speech of the open video, which leave it as marked parts.
 
-use big_converter_ui::{PauseSearch, PauseStage, Pauses};
+use big_converter_ui::{PauseAct, PauseSearch, PauseStage, Pauses};
 use big_media_convert::{Cut, between};
-
-use crate::video::ui::video_shell::cutting::sound::SoundSource;
 use big_media_data::i18n::i18n;
+
+use super::{Editor, Heard};
+use crate::video::ui::video_shell::cutting::sound::SoundSource;
 
 pub(super) struct Finder {
     pub(super) search: PauseSearch,
@@ -98,6 +99,66 @@ fn lengthen(pauses: &mut Vec<Cut>, sound: f64, duration: f64, least: f64) {
             stop: duration,
         }),
         _ => {}
+    }
+}
+
+impl Editor {
+    pub(super) fn act_on_pauses(&mut self, act: PauseAct) {
+        match act {
+            PauseAct::Find => self.find_pauses(),
+            PauseAct::Cancel => self.pauses.search.stop(),
+            PauseAct::Undo => {
+                let taken = std::mem::take(&mut self.pauses.taken);
+                self.marking.marks.take_out(&[], &taken);
+                self.show_marks();
+            }
+            PauseAct::Length(least) => {
+                self.pauses.least = least;
+                self.take_pauses_out();
+            }
+            PauseAct::Sensitivity(level) => {
+                let is_asked_for =
+                    self.pauses.search.is_searching() || self.pauses.search.speech().is_some();
+                self.pauses.sensitivity = level;
+                if is_asked_for {
+                    self.find_pauses();
+                }
+            }
+        }
+        self.show_pauses();
+    }
+
+    fn find_pauses(&mut self) {
+        let Some(sound) = &self.pauses.sound else {
+            return;
+        };
+        let seconds = Some(self.marking.marks.duration());
+        let heard = self.heard.clone();
+        self.pauses.search.find(
+            sound.path.clone(),
+            format!("a:{}", sound.track),
+            seconds.filter(|seconds| *seconds > 0.0),
+            self.pauses.sensitivity,
+            move |search, news| _ = heard.send(Heard::Search(search, news)),
+        );
+    }
+
+    /// Have the pauses found leave the video, in place of those that left it
+    /// before.
+    pub(super) fn take_pauses_out(&mut self) {
+        let before = std::mem::take(&mut self.pauses.taken);
+        let duration = self.marking.marks.duration();
+        let pauses = self.pauses.leaving(duration).to_vec();
+        let taken = self.marking.marks.take_out(&pauses, &before);
+        // Left out when the video was edited before, they are its pauses all
+        // the same.
+        self.pauses.taken = if taken.is_empty() { pauses } else { taken };
+        self.show_marks();
+    }
+
+    pub(super) fn show_pauses(&self) {
+        self.side
+            .show_pauses(&self.pauses, &self.marking.marks.leaving());
     }
 }
 

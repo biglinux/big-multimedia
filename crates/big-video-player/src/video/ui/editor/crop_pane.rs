@@ -1,16 +1,20 @@
 //! The crop in numbers and shapes, beside its frame over the picture.
 
+use std::sync::Arc;
+
 use adw::prelude::*;
+use big_media_convert::{Cancel, Crop, Error, VideoSource};
+use big_media_data::i18n::i18n;
 use big_relm4_components::input::spin_row;
+use big_relm4_components::task::spawn_blocking_result;
 use gtk::glib;
 
-use super::Input;
 use super::crop::{Grip, Seen};
 use super::side::{
     boxed_list, choice, chosen, column, heading, quietly, size_text, undo_from_number,
 };
+use super::{Editor, Input};
 use crate::video::ui::video_shell::edits::Rectangle;
-use big_media_data::i18n::i18n;
 
 /// The shapes, by the name the choice has and how much wider than tall they
 /// are. The first is any.
@@ -146,4 +150,89 @@ fn line() -> gtk::Label {
         .wrap(true)
         .css_classes(["dimmed", "numeric"])
         .build()
+}
+
+impl Editor {
+    pub(super) fn crop(&mut self, message: Input) {
+        let edits = self.marking.marks.edits();
+        let Some(seen) = self.picture.seen(&edits) else {
+            return;
+        };
+        let inside = seen.shown(edits.crop);
+        match message {
+            Input::Shape(ratio) => {
+                self.ratio = ratio;
+                let shaped =
+                    ratio.map_or(inside, |ratio| seen.shaped(ratio, inside, self.borderless));
+                self.crop_to(None, seen.crop(shaped));
+            }
+            Input::Crop(dragged, false) => {
+                if let Some(pane) = self.side.crop_pane() {
+                    pane.show(seen, dragged, self.ratio);
+                }
+            }
+            Input::Crop(dragged, true) => self.crop_to(None, seen.crop(dragged)),
+            Input::CropSide(grip, taken) => {
+                self.ratio = None;
+                let by = seen.pull_to_leave_out(inside, grip, taken);
+                let dragged = seen.dragged(inside, grip, by, None);
+                self.crop_to(grip.level(), seen.crop(dragged));
+            }
+            Input::UncropPicture => {
+                self.ratio = None;
+                self.crop_to(None, None);
+            }
+            Input::FindBorders => self.find_borders(),
+            Input::Borders(asked, found) => self.borders_found(&asked, found),
+            _ => {}
+        }
+    }
+
+    fn crop_to(&mut self, level: Option<&'static str>, crop: Option<Crop>) {
+        self.marking.marks.edit(level, |edits| edits.crop = crop);
+        self.show_edits();
+    }
+
+    fn find_borders(&mut self) {
+        let Some(pane) = self.side.crop_pane() else {
+            return;
+        };
+        pane.tell_borders(&i18n("Looking for them…"), true);
+        let path = self.film.open().path.clone();
+        let cancel = Arc::new(Cancel::default());
+        self.looking = Some(Arc::clone(&cancel));
+        let (input, asked) = (self.input.clone(), Arc::clone(&cancel));
+        spawn_blocking_result(
+            move || VideoSource::open(&path, &cancel)?.without_borders(&cancel),
+            move |found| _ = input.send(Input::Borders(asked, found)),
+        );
+    }
+
+    fn borders_found(&mut self, asked: &Arc<Cancel>, found: Result<Option<Crop>, Error>) {
+        // The person left the tool, or the video, and may have asked again.
+        let is_awaited = |looking: &mut Arc<Cancel>| Arc::ptr_eq(looking, asked);
+        if self.looking.take_if(is_awaited).is_none() {
+            return;
+        }
+        let told = match found {
+            Ok(Some(inside)) => {
+                self.ratio = None;
+                self.borderless = Some(inside);
+                self.crop_to(None, Some(inside));
+                String::new()
+            }
+            Ok(None) => i18n("This video has none"),
+            Err(error) => i18n("Its black borders could not be found: {problem}")
+                .replace("{problem}", &error.to_string()),
+        };
+        if let Some(pane) = self.side.crop_pane() {
+            pane.tell_borders(&told, false);
+        }
+    }
+
+    pub(super) fn stop_looking(&mut self) {
+        if let Some(cancel) = self.looking.take() {
+            cancel.cancel();
+        }
+    }
 }
