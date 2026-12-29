@@ -113,7 +113,7 @@ mod tests {
     }
 
     #[test]
-    fn a_stopped_copy_leaves_nothing() {
+    fn stopped_copy_leaves_nothing() {
         let [from, drive] = [(); 2].map(|()| tempfile::tempdir().expect("a folder"));
         let files = ["one.mp4", "two.mp4"].map(|name| from.path().join(name));
         for file in &files {
@@ -129,7 +129,7 @@ mod tests {
     }
 
     #[test]
-    fn an_old_format_takes_no_large_file() {
+    fn old_format_takes_no_large_file() {
         let limit = u64::from(u32::MAX);
         assert!(may_hold("vfat", limit));
         assert!(!may_hold("vfat", limit + 1));

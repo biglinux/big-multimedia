@@ -167,14 +167,11 @@ impl BigShortcutDialog {
     }
 }
 
-/// Wire every shortcut row to the shared shortcut-capture dialog.
+/// Let each row of the shortcuts window take new keys.
 ///
-/// `big-media-app` owns the pure accelerator serialization contract, while this
-/// component owns the rendered row activation and capture dialog lifecycle.
-/// After each reset or rebind, `on_serialized_changed` receives the full
-/// serialized custom-override string so apps can persist it in their settings.
-/// Keys that already reach another row's action are refused, naming it.
-/// The capture prompt is modal over the shortcuts window, so one opens at a time.
+/// `on_serialized_changed` gets all the changed shortcuts as text after each
+/// change, for the settings. Keys another row already has are refused, and its
+/// action is named. One capture opens at a time.
 pub fn connect_shortcut_dialog_rebinds<FK, FF, FS>(
     dialog: &BigShortcutDialog,
     custom_value: &str,

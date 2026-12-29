@@ -1,6 +1,5 @@
-//! Generic HTTP download manager backend: streamed transfer worker with
-//! cancel/progress, filename derivation, and per-task UI state. Shared by the
-//! reusable [`crate::download_panel`] and any media app.
+//! Downloads files: `transfer` receives one, and `types` has what is known of
+//! each while it runs. [`crate::download_panel`] shows them.
 
 pub(crate) mod transfer;
 mod types;

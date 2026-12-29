@@ -240,7 +240,7 @@ mod tests {
 
         // Oracle: the playlist rendered from the channels in the documented
         // `#EXTINF` shape lists them back, with a `tvg-id` the model drops. An
-        // address as a name is not kept: `unnamed_channels_hide_the_login`.
+        // address as a name is not kept: `unnamed_channels_hide_login`.
         #[test]
         fn rendered_channels_parse_back(
             channels in proptest::collection::vec(
@@ -270,7 +270,7 @@ mod tests {
     }
 
     #[test]
-    fn stray_quote_keeps_the_name_and_hides_the_login() {
+    fn stray_quote_keeps_name_and_hides_login() {
         let list = "#EXTINF:-1 tvg-name=\"TV 24\"\" group-title=\"News\",Canal 24\nhttp://srv/live/ana/pw/24.ts\n\
                     http://ana:pw@srv/live/ana/pw/25.ts?token=pw\nhttp://ana:pw@srv\n/films/a.mkv\n";
         let names: Vec<String> = parse_m3u_content(list)
@@ -282,7 +282,7 @@ mod tests {
     }
 
     #[test]
-    fn unnamed_channels_hide_the_login() {
+    fn unnamed_channels_hide_login() {
         for (list, name) in [
             ("http://srv/live/ana/pw/", "srv"),
             ("http://srv/live/ana/pw", "srv"),
@@ -549,7 +549,7 @@ http://nogroup.example.com
     }
 
     #[test]
-    fn entries_past_the_cap_are_dropped() {
+    fn entries_past_cap_are_dropped() {
         let at_cap = "http://a/\n".repeat(100_000);
         let parsed = parse_m3u_content(&at_cap);
         assert_eq!((parsed.entries.len(), parsed.truncated), (100_000, false));

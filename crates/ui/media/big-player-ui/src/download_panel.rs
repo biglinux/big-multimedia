@@ -1,11 +1,8 @@
-//! Relm4 download-queue panel: a slide-up revealer with a per-download
-//! progress row, driven by a 500 ms tick.
+//! The panel of the downloads, which slides up under the window: a row with the
+//! progress of each, updated twice a second while one runs.
 //!
-//! Self-contained Component: it owns the task list, the threads the downloads
-//! run on (shared `transfer` worker), and the tick timer. The shell only sends
-//! `DownloadQueueInput::Enqueue` (after picking a destination); everything
-//! else (progress, cancel, clear, hide) is internal. Manual `impl Component`
-//! idiom.
+//! The window asks for the folder and sends `DownloadQueueInput::Enqueue`; the
+//! panel does the rest, on threads of its own (`download`).
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -127,7 +124,7 @@ impl Component for DownloadQueuePanel {
 
         let clear_button = tooltip::icon_button(
             "edit-clear-all-symbolic",
-            &i18n("Clear completed downloads"),
+            &i18n("Clear Completed Downloads"),
             &[],
         );
         clear_button.set_has_frame(false);
@@ -139,7 +136,7 @@ impl Component for DownloadQueuePanel {
 
         let close_button = tooltip::icon_button(
             "window-close-symbolic",
-            &i18n("Hide downloads panel"),
+            &i18n("Hide Downloads Panel"),
             &["circular"],
         );
         close_button.set_has_frame(false);
@@ -227,7 +224,7 @@ fn download_task(title: &str, progress: &Arc<DownloadProgress>) -> DownloadTask 
         .build();
     let cancel_button = tooltip::icon_button(
         "process-stop-symbolic",
-        &i18n("Cancel download"),
+        &i18n("Cancel Download"),
         &["circular"],
     );
     header.append(&title_label);

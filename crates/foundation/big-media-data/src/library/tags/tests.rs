@@ -105,7 +105,7 @@ fn for_each_format(check: impl Fn(&str, &Path) + Sync) {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn one_edit_leaves_the_rest_alone() {
+fn one_edit_leaves_rest_alone() {
     for_each_format(|name, path| {
         let (mut expected, sound) = (all_tags(path), packets(path));
         edit(path, TagField::Title, "Novo título").unwrap_or_else(|e| panic!("{name}: {e}"));
@@ -161,7 +161,7 @@ fn every_field_sets_and_clears() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn cover_stays_with_the_song() {
+fn cover_stays_with_song() {
     let dir = tempfile::tempdir().unwrap();
     let cover = dir.path().join("cover.png");
     ffmpeg(
@@ -190,7 +190,7 @@ fn cover_stays_with_the_song() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn untagged_song_takes_a_tag() {
+fn untagged_song_takes_tag() {
     let dir = tempfile::tempdir().unwrap();
     for name in ["a.mp3", "a.flac", "a.m4a", "a.aac", "a.wav", "a.aiff"] {
         let path = dir.path().join(name);
@@ -240,7 +240,7 @@ fn audiobook_keeps_chapters() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn refused_edit_leaves_the_file() {
+fn refused_edit_leaves_file() {
     let dir = tempfile::tempdir().unwrap();
     let not_a_song = dir.path().join("a.flac");
     fs::write(&not_a_song, b"no song").unwrap();
@@ -339,7 +339,7 @@ fn unedited_id3_frames_stay_as_they_are() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn id3v23_moves_on_only_for_a_newer_frame() {
+fn id3v23_moves_on_only_for_newer_frame() {
     let dir = tempfile::tempdir().unwrap();
     let sorted = id3(3, &[("TIT2", b"\0Old"), ("TSOP", b"\0Ana, B")]);
     let path = mp3_with(dir.path(), "a.mp3", &sorted);
@@ -386,7 +386,7 @@ fn old_id3_tags_are_edited() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn comment_with_a_language_is_edited() {
+fn comment_with_language_is_edited() {
     let dir = tempfile::tempdir().unwrap();
     let comments: [(&str, &[u8]); 2] = [("COMM", b"\0eng\0mine"), ("COMM", b"\0engiTunNORM\0 000")];
     let path = mp3_with(dir.path(), "a.mp3", &id3(4, &comments));
@@ -466,7 +466,7 @@ fn vorbis_names_of_other_programs_stay() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn song_under_a_wrong_name_keeps_its_format() {
+fn song_under_wrong_name_keeps_its_format() {
     let dir = tempfile::tempdir().unwrap();
     for (made, name) in [("a.mp3", "b.mka"), ("a.flac", "b.wma"), ("a.aac", "b.m4a")] {
         let path = dir.path().join(name);
@@ -485,7 +485,7 @@ fn song_under_a_wrong_name_keeps_its_format() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn song_that_would_lose_something_is_refused() {
+fn lossy_tag_edit_is_refused() {
     let dir = tempfile::tempdir().unwrap();
     // Every later fragment of this kind points at its sound from the start of
     // the file, which a longer tag moves.
@@ -529,7 +529,7 @@ fn song_that_would_lose_something_is_refused() {
 /// ID3v2.3 text.
 #[test]
 #[cfg_attr(miri, ignore)]
-fn text_that_reads_back_otherwise_is_refused() {
+fn text_read_back_changed_is_refused() {
     let dir = tempfile::tempdir().unwrap();
     let path = song(dir.path(), "old.mp3", &["-id3v2_version", "3"]);
     let before = fs::read(&path).unwrap();
@@ -707,7 +707,7 @@ fn flac_with(dir: &Path, name: &str, items: &[&str]) -> PathBuf {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn flac_that_names_only_its_encoder_takes_a_tag() {
+fn flac_that_names_only_its_encoder_takes_tag() {
     let dir = tempfile::tempdir().unwrap();
     let path = flac_with(dir.path(), "a.flac", &[]);
     edit(&path, TagField::Title, "Novo").unwrap();
@@ -744,7 +744,7 @@ fn atoms_of_one_byte_keep_their_size() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn id3_frames_that_would_go_unseen_are_refused() {
+fn hidden_id3_frames_are_refused() {
     let dir = tempfile::tempdir().unwrap();
     let refused: [(&str, u8, Frames); 6] = [
         ("links", 3, &[("WOAR", b"http://a"), ("WOAR", b"http://b")]),
@@ -817,7 +817,7 @@ fn id3_tag_inside_another_container_is_counted() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn id3_tag_kept_from_looking_like_sound_is_edited() {
+fn unsynchronized_id3_tag_is_edited() {
     let dir = tempfile::tempdir().unwrap();
     for version in [3, 4] {
         // A zero follows each byte of all ones.
@@ -839,7 +839,7 @@ fn id3_tag_kept_from_looking_like_sound_is_edited() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn date_in_the_frames_of_an_older_id3_is_edited() {
+fn date_in_frames_of_older_id3_is_edited() {
     let dir = tempfile::tempdir().unwrap();
     let frames: [(&str, &[u8]); 2] = [("TYER", b"\x002004"), ("TDAT", b"\x000105")];
     let path = mp3_with(dir.path(), "a.mp3", &id3(4, &frames));
@@ -852,7 +852,7 @@ fn date_in_the_frames_of_an_older_id3_is_edited() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn id3v1_with_an_accent_is_edited() {
+fn id3v1_with_accent_is_edited() {
     let dir = tempfile::tempdir().unwrap();
     let mut tag = b"TAGCan\xe7\xe3o".to_vec();
     tag.resize(93, 0);
@@ -910,7 +910,7 @@ fn ape(items: &[(&str, &str)]) -> Vec<u8> {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn mp3_with_an_ape_tag_is_edited_where_players_read() {
+fn mp3_with_ape_tag_is_edited_where_players_read() {
     let dir = tempfile::tempdir().unwrap();
     let gain = ("REPLAYGAIN_TRACK_GAIN", "-3 dB");
     let mut v1 = b"TAGOld".to_vec();
@@ -939,7 +939,7 @@ fn mp3_with_an_ape_tag_is_edited_where_players_read() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn clearing_the_date_clears_the_release_and_the_recording() {
+fn clearing_date_clears_release_and_recording() {
     let dir = tempfile::tempdir().unwrap();
     let dates: [(&str, &[u8]); 2] = [("TDRL", b"\x002004"), ("TDRC", b"\x001999")];
     let path = mp3_with(dir.path(), "a.mp3", &id3(4, &dates));
@@ -994,7 +994,7 @@ fn matroska_tags_ffmpeg_would_drop_are_refused() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn odd_dates_stop_no_edit_and_none_is_lost() {
+fn odd_dates_survive_an_edit() {
     let dir = tempfile::tempdir().unwrap();
     let with = |tags: &[&[u8]]| {
         let path = mp3_with(dir.path(), "a.mp3", &[]);
@@ -1056,7 +1056,7 @@ fn id3v1_padding_and_empty_year_are_not_copied() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn fields_an_id3v2_tag_lacks_come_from_the_others() {
+fn fields_id3v2_tag_lacks_come_from_others() {
     let dir = tempfile::tempdir().unwrap();
     let path = mp3_with(dir.path(), "a.mp3", &id3(4, &[("TSSE", b"\0Lavf")]));
     let sound = fs::read(&path).unwrap();

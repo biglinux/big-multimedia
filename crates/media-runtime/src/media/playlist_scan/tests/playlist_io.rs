@@ -44,7 +44,7 @@ fn m3u_keeps_stream_urls() {
 }
 
 #[test]
-fn local_entries_resolve_against_the_list() {
+fn local_entries_resolve_against_list() {
     let dir = tempfile::tempdir().unwrap();
     for name in ["song.mp3", " spaced.ogg ", "a b.flac"] {
         std::fs::write(dir.path().join(name), b"").unwrap();
@@ -76,7 +76,7 @@ fn local_entries_resolve_against_the_list() {
 
 /// The library is searched by path text, which has no `.` or `..`.
 #[test]
-fn dotted_entries_name_the_plain_path() {
+fn dotted_entries_name_plain_path() {
     let dir = tempfile::tempdir().unwrap();
     let folder = dir.path().to_str().unwrap();
     for name in ["Lists", "Music", "Music/deep", "Elsewhere"] {
@@ -173,7 +173,7 @@ fn oversize_file_is_refused() {
 }
 
 #[test]
-fn entry_caps_keep_the_first_entries() {
+fn entry_caps_keep_first_entries() {
     let at_cap = "http://a/\n".repeat(100_000);
     let list = entries("list.m3u", &at_cap);
     assert_eq!((list.entries.len(), list.truncated), (100_000, false));
@@ -278,7 +278,7 @@ fn only_web_lists_are_playlist_addresses() {
 }
 
 #[test]
-fn network_entries_resolve_against_the_address() {
+fn network_entries_resolve_against_address() {
     let list = network_entries(
         "http://radio.example/lists/day.m3u?key=1",
         b"#EXTM3U\n#EXTINF:0,One\none.mp3\n../two songs.mp3\n/three.mp3\nhttps://other.example/four.mp3\n".to_vec(),

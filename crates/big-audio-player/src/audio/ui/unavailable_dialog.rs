@@ -1,5 +1,7 @@
-//! Bounded review of unavailable files. No file deletion, no implicit selection,
-//! no destructive result inferred from an offline disk or a failed SQL read.
+//! The Review Unavailable Files dialog: songs of the library whose files are
+//! gone, a page at a time. It removes records and never files, chooses none by
+//! itself, and does not take a disk that is off for a missing file.
+
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -189,7 +191,7 @@ impl View {
         let cancel = self.cancel.clone();
         let upper = self.state.borrow().upper;
         let view = self.clone();
-        big_media_runtime::saving::acknowledged_task(
+        big_media_runtime::saving::write_in_background(
             true,
             move || unavailable::page(&db, cursor, upper, &cancel).map_err(std::io::Error::other),
             move |result| {
@@ -332,7 +334,7 @@ impl View {
             let selected = selected.clone();
             let ids = selected.iter().map(|item| item.track.id).collect();
             let view = view.clone();
-            big_media_runtime::saving::acknowledged_task(
+            big_media_runtime::saving::write_in_background(
                 false,
                 move || {
                     unavailable::remove_reviewed(&db, &selected, &cancel)
@@ -360,7 +362,7 @@ impl View {
         };
         big_relm4_components::feedback::confirm::confirm_destructive(
             Some(&parent),
-            &i18n("Remove selected library records?"),
+            &i18n("Remove Selected Library Records?"),
             &body,
             &i18n("Remove Records"),
             &i18n("Cancel"),

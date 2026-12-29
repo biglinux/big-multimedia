@@ -1033,7 +1033,7 @@ mod tests {
     }
 
     #[test]
-    fn options_that_may_lose_something_are_known() {
+    fn lossy_options_are_known() {
         for (text, may) in [
             ("-crf 20 -vf 'yadif, hflip' -af loudnorm", false),
             ("-vf scale=16:16", true),
@@ -1084,7 +1084,7 @@ mod tests {
     }
 
     #[test]
-    fn options_come_back_as_they_were_written() {
+    fn options_survive_saving() {
         for text in [
             "",
             "-ss 1 -t 2 -threads 1",
@@ -1142,7 +1142,7 @@ mod tests {
     }
 
     #[test]
-    fn what_the_program_chooses_says_so() {
+    fn what_program_chooses_says_so() {
         for text in [
             "-c copy",
             "-c:v copy",
@@ -1159,7 +1159,7 @@ mod tests {
     }
 
     #[test]
-    fn a_stretch_is_what_ffmpeg_would_take() {
+    fn stretch_is_what_ffmpeg_would_take() {
         let stretch = |text: &str| {
             let cut = parsed(text).stretch(Some(100.0)).unwrap();
             cut.map(|cut| (cut.start, cut.stop))

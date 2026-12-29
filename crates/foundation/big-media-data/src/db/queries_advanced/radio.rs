@@ -1,3 +1,5 @@
+//! The radio stations a person saved.
+
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::db::models::RadioStation;

@@ -1,4 +1,4 @@
-//! Video-player color preferences page.
+//! The colors of the video player's Appearance page.
 
 use std::rc::Rc;
 

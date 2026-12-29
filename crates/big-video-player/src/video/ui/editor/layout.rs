@@ -239,7 +239,7 @@ impl Header {
             let input = input.clone();
             button.connect_clicked(move |_| _ = input.send(act()));
         }
-        let menu = icon_menu_button("open-menu-symbolic", &i18n("Main menu"), &[]);
+        let menu = icon_menu_button("open-menu-symbolic", &i18n("Main Menu"), &[]);
         menu.set_primary(true);
         let items = gio::Menu::new();
         items.append(Some(&i18n("Save New Video…")), Some("win.save"));
@@ -260,7 +260,7 @@ impl Header {
         menu.set_popover(Some(&popover_menu(Some(items.upcast_ref()))));
         let tools = icon_toggle_button(
             "sidebar-show-right-symbolic",
-            &i18n("Show settings"),
+            &i18n("Show Settings"),
             true,
             &[],
         );

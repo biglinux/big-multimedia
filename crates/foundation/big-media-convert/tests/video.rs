@@ -278,7 +278,7 @@ fn codecs(report: &Value, kind: &str) -> Vec<String> {
 }
 
 #[test]
-fn a_film_keeps_every_track_in_matroska() {
+fn film_keeps_every_track_in_matroska() {
     let folder = tempfile::tempdir().unwrap();
     let path = film(folder.path());
     for picture in [Picture::Kept, Picture::Encoded(encoded(PictureCodec::Av1))] {
@@ -339,7 +339,7 @@ fn tracks_left_out_are_named_as_lost() {
 }
 
 #[test]
-fn a_picture_already_as_wanted_is_not_encoded() {
+fn ready_picture_is_copied() {
     let folder = tempfile::tempdir().unwrap();
     let clip = quarters(folder.path(), "clip.mp4", (160, 120), 0.4, &H264);
     let source = VideoSource::open(&clip, &Cancel::default()).unwrap();
@@ -394,7 +394,7 @@ fn a_picture_already_as_wanted_is_not_encoded() {
 }
 
 #[test]
-fn only_a_picture_larger_than_full_hd_leaves_h264() {
+fn only_picture_larger_than_full_hd_leaves_h264() {
     let folder = tempfile::tempdir().unwrap();
     let large = quarters(folder.path(), "large.mkv", (1440, 2560), 0.04, &H264);
     let source = VideoSource::open(&large, &Cancel::default()).unwrap();
@@ -414,7 +414,7 @@ fn only_a_picture_larger_than_full_hd_leaves_h264() {
 }
 
 #[test]
-fn an_original_stays_until_its_losses_are_accepted() {
+fn original_stays_until_its_losses_are_accepted() {
     let folder = tempfile::tempdir().unwrap();
     let path = film(folder.path());
     let mut job = job(&path, VideoFormat::Mp4, Picture::Kept);
@@ -434,7 +434,7 @@ fn an_original_stays_until_its_losses_are_accepted() {
 }
 
 #[test]
-fn subtitles_beside_follow_the_name_of_the_video() {
+fn subtitles_beside_follow_name_of_video() {
     let folder = tempfile::tempdir().unwrap();
     let path = film(folder.path());
     let mut job = job(&path, VideoFormat::Mp4, Picture::Kept);
@@ -460,7 +460,7 @@ fn subtitles_beside_follow_the_name_of_the_video() {
 }
 
 #[test]
-fn long_name_keeps_the_result() {
+fn long_name_keeps_result() {
     let folder = tempfile::tempdir().unwrap();
     let short = film(folder.path());
     // As long as a name can be, with characters of two bytes.
@@ -488,7 +488,7 @@ fn long_name_keeps_the_result() {
 }
 
 #[test]
-fn additional_options_reach_what_they_are_for() {
+fn additional_options_reach_their_encoder() {
     let folder = tempfile::tempdir().unwrap();
     let title = ["-metadata", "title=Old"];
     let with_sound = [&["-f", "lavfi", "-i", "sine=d=2"], &H264[..], &title].concat();
@@ -546,7 +546,7 @@ fn additional_options_reach_what_they_are_for() {
 /// The options for an encoder win over those for all, and those typed win over
 /// both.
 #[test]
-fn a_preset_reaches_the_encoder() {
+fn preset_reaches_encoder() {
     let folder = tempfile::tempdir().unwrap();
     let with_sound = [&["-f", "lavfi", "-i", "sine=d=2"], &H264[..]].concat();
     let path = quarters(folder.path(), "plain.mp4", (160, 120), 2.0, &with_sound);
@@ -621,7 +621,7 @@ fn subtitles_come_out_alone() {
 }
 
 #[test]
-fn a_recording_keeps_its_date_and_place() {
+fn recording_keeps_its_date_and_place() {
     let folder = tempfile::tempdir().unwrap();
     let tags = [
         "-metadata",
@@ -640,7 +640,7 @@ fn a_recording_keeps_its_date_and_place() {
 }
 
 #[test]
-fn the_place_an_iphone_writes_is_kept() {
+fn place_iphone_writes_is_kept() {
     let folder = tempfile::tempdir().unwrap();
     let place = "com.apple.quicktime.location.ISO6709=-23.5505-046.6333/";
     let tags = ["-movflags", "use_metadata_tags", "-metadata", place];
@@ -677,7 +677,7 @@ fn mark_dolby_vision(path: &Path, profile: u8, other: u8) {
 }
 
 #[test]
-fn dolby_vision_is_copied_and_never_lost_in_silence() {
+fn dolby_vision_is_copied_or_reported() {
     let folder = tempfile::tempdir().unwrap();
     let hevc = ["-c:v", "libx265", "-x265-params", "log-level=error"];
     let options = [&hevc[..], &["-pix_fmt", "yuv420p10le", "-tag:v", "hvc1"]].concat();
@@ -703,7 +703,7 @@ fn dolby_vision_is_copied_and_never_lost_in_silence() {
 }
 
 #[test]
-fn every_offered_pair_of_format_and_codec_is_written() {
+fn offered_formats_and_codecs_are_written() {
     let folder = tempfile::tempdir().unwrap();
     let options = [
         &["-f", "lavfi", "-i", "sine=d=0.4"][..],
@@ -747,7 +747,7 @@ fn every_offered_pair_of_format_and_codec_is_written() {
 }
 
 #[test]
-fn turns_and_mirrors_show_the_right_corners() {
+fn turns_and_mirrors_show_right_corners() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "plain.mp4", (160, 120), 0.2, &H264);
     // As a phone held upright writes it.
@@ -831,7 +831,7 @@ fn mirrored_picture_turns_as_shown() {
 }
 
 #[test]
-fn a_crop_is_of_the_picture_as_shown() {
+fn crop_is_of_picture_as_shown() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "plain.mp4", (160, 120), 0.2, &H264);
     let upright = folder.path().join("upright.mp4");
@@ -872,7 +872,7 @@ fn a_crop_is_of_the_picture_as_shown() {
 }
 
 #[test]
-fn a_picture_shrinks_to_fit_and_never_grows() {
+fn picture_shrinks_to_fit_and_never_grows() {
     let folder = tempfile::tempdir().unwrap();
     let wide = ["-vf", "setsar=2/1"];
     let whole_color = ["-c:v", "libx264", "-pix_fmt", "yuv444p"];
@@ -917,7 +917,7 @@ fn a_picture_shrinks_to_fit_and_never_grows() {
 }
 
 #[test]
-fn colors_stay_the_same_from_any_source() {
+fn colors_stay_same_from_any_source() {
     let folder = tempfile::tempdir().unwrap();
     // Players take a large picture that does not name its colors for BT.709.
     let unnamed =
@@ -969,7 +969,7 @@ fn high_range(folder: &Path) -> PathBuf {
 }
 
 #[test]
-fn a_missing_card_leaves_it_to_the_processor() {
+fn missing_card_leaves_it_to_processor() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "film.mkv", (160, 120), 0.08, &H264);
     let mut job = job(
@@ -985,7 +985,7 @@ fn a_missing_card_leaves_it_to_the_processor() {
 
 #[test]
 #[ignore = "needs a video card that encodes"]
-fn a_card_shows_the_same_picture() {
+fn card_shows_same_picture() {
     let folder = tempfile::tempdir().unwrap();
     let size = (640, 480);
     let plain = quarters(folder.path(), "plain.mkv", size, 0.4, &H264);
@@ -1132,7 +1132,7 @@ fn high_range_stays_or_becomes_standard() {
 }
 
 #[test]
-fn a_brightness_told_by_the_person_is_written() {
+fn brightness_told_by_person_is_written() {
     let folder = tempfile::tempdir().unwrap();
     let options = ["-c:v", "libx264", "-pix_fmt", "yuv420p10le"];
     let path = quarters(folder.path(), "unnamed.mkv", (160, 120), 0.2, &options);
@@ -1145,7 +1145,7 @@ fn a_brightness_told_by_the_person_is_written() {
 }
 
 #[test]
-fn h265_has_the_depth_of_its_source() {
+fn h265_has_depth_of_its_source() {
     let folder = tempfile::tempdir().unwrap();
     for (pixels, profile) in [("yuv420p", "Main"), ("yuv420p10le", "Main 10")] {
         let options = ["-c:v", "libx264", "-pix_fmt", pixels];
@@ -1167,7 +1167,7 @@ fn frames(path: &Path) -> u32 {
 }
 
 #[test]
-fn the_rate_changes_and_the_length_does_not() {
+fn rate_changes_and_length_does_not() {
     let folder = tempfile::tempdir().unwrap();
     let options = [&["-r", "30"][..], &H264].concat();
     let path = quarters(folder.path(), "clip.mp4", (160, 120), 2.0, &options);
@@ -1236,7 +1236,7 @@ fn sound_is_copied_or_told_as_lost() {
 }
 
 #[test]
-fn a_source_changed_since_opened_is_read_again() {
+fn source_changed_since_opened_is_read_again() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "clip.mp4", (320, 240), 0.5, &H264);
     let opened = VideoSource::open(&path, &Cancel::default()).unwrap();
@@ -1256,7 +1256,7 @@ fn a_source_changed_since_opened_is_read_again() {
 }
 
 #[test]
-fn a_still_stands_as_the_video_does() {
+fn still_stands_as_video_does() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "plain.mp4", (320, 240), 1.0, &H264);
     let upright = folder.path().join("upright.mp4");
@@ -1279,7 +1279,7 @@ fn a_still_stands_as_the_video_does() {
 }
 
 #[test]
-fn a_still_is_from_what_stays() {
+fn still_is_from_what_stays() {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("two.mp4");
     let picture = "color=red:s=64x64:d=6[a];color=blue:s=64x64:d=4[b];[a][b]concat";
@@ -1336,7 +1336,7 @@ fn black_borders_are_found() {
 
 /// AVI has no times, and pictures shown in another order than stored begin late.
 #[test]
-fn an_avi_keeps_its_picture_with_its_sound() {
+fn avi_keeps_its_picture_with_its_sound() {
     let folder = tempfile::tempdir().unwrap();
     let sound = ["-f", "lavfi", "-i", "sine=d=2", "-c:a", "mp3"];
     let options = [&sound[..], &["-c:v", "mpeg4", "-q:v", "2", "-bf", "2"]].concat();
@@ -1369,7 +1369,7 @@ fn surround_sound_keeps_its_channels() {
 }
 
 #[test]
-fn a_damaged_video_keeps_its_original() {
+fn damaged_video_keeps_its_original() {
     let folder = tempfile::tempdir().unwrap();
     let options = [&["-g", "10", "-movflags", "+faststart"][..], &H264].concat();
     let path = quarters(folder.path(), "cut.mp4", (320, 240), 4.0, &options);
@@ -1384,7 +1384,7 @@ fn a_damaged_video_keeps_its_original() {
 
 /// Bad reception: what decodes with a gap can be refused by the new file.
 #[test]
-fn damaged_sound_is_encoded_where_a_copy_fails() {
+fn damaged_sound_is_encoded_where_copy_fails() {
     let folder = tempfile::tempdir().unwrap();
     let options = ["-c:a", "aac", "-ac", "1"];
     let path = counted(folder.path(), "news.ts", 4.0, 4.0, &options);
@@ -1411,7 +1411,7 @@ fn damaged_sound_is_encoded_where_a_copy_fails() {
 
 #[test]
 #[ignore = "needs a video card that encodes"]
-fn a_card_hides_no_damage_from_who_deletes() {
+fn card_hides_no_damage_from_who_deletes() {
     let folder = tempfile::tempdir().unwrap();
     let path = busy(folder.path());
     let mut data = std::fs::read(&path).unwrap();
@@ -1430,7 +1430,7 @@ fn a_card_hides_no_damage_from_who_deletes() {
 }
 
 #[test]
-fn a_cancelled_video_leaves_nothing() {
+fn cancelled_video_leaves_nothing() {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("long.mkv");
     ffmpeg(
@@ -1454,7 +1454,7 @@ fn a_cancelled_video_leaves_nothing() {
 }
 
 #[test]
-fn a_skipped_video_stops_no_other() {
+fn skipped_video_stops_no_other() {
     let folder = tempfile::tempdir().unwrap();
     let encoding = encoded(PictureCodec::H264);
     let mut jobs = ["first.mkv", "second.mkv", "third.mkv", "fourth.mkv"].map(|name| {
@@ -1508,7 +1508,7 @@ fn a_skipped_video_stops_no_other() {
 }
 
 #[test]
-fn a_source_that_others_need_stays() {
+fn source_that_others_need_stays() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "talk.mkv", (320, 240), 1.0, &H264);
     let link = folder.path().join("link.mkv");
@@ -1526,7 +1526,7 @@ fn a_source_that_others_need_stays() {
 }
 
 #[test]
-fn a_source_with_something_left_out_stays() {
+fn source_with_something_left_out_stays() {
     let folder = tempfile::tempdir().unwrap();
     let crop = |entry: &mut VideoEntry| {
         entry.clip.crop = Some(Crop {
@@ -1565,7 +1565,7 @@ fn a_source_with_something_left_out_stays() {
 }
 
 #[test]
-fn a_source_of_two_videos_leaves_once() {
+fn source_of_two_videos_leaves_once() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "talk.mkv", (320, 240), 2.0, &H264);
     let mut job = job(&path, VideoFormat::Mp4, Picture::Kept);
@@ -1589,7 +1589,7 @@ fn a_source_of_two_videos_leaves_once() {
 }
 
 #[test]
-fn a_person_removes_the_source_of_a_part() {
+fn person_removes_source_of_part() {
     let folder = tempfile::tempdir().unwrap();
     let path = counted(folder.path(), "talk.mov", 6.0, 6.0, &[]);
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
@@ -1615,7 +1615,7 @@ fn a_person_removes_the_source_of_a_part() {
 }
 
 #[test]
-fn a_video_tells_its_rate_and_its_commands() {
+fn video_tells_its_rate_and_its_commands() {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("it's long.mkv");
     // FFmpeg tells no rate in the first second.
@@ -1745,7 +1745,7 @@ fn assert_holds(path: &Path, parts: &[Cut]) {
 }
 
 #[test]
-fn cuts_are_exact_to_the_frame_and_the_sample() {
+fn cuts_are_exact_to_frame_and_sample() {
     let folder = tempfile::tempdir().unwrap();
     let path = counted(folder.path(), "long.mov", 40.0, 40.0, &[]);
     let near = [cut(0.4, 1.2), cut(2.0, 2.04), cut(3.0, 5.0)];
@@ -1799,7 +1799,7 @@ fn parts_become_files_of_their_own() {
 }
 
 #[test]
-fn a_part_lasts_where_the_sound_has_ended() {
+fn part_lasts_where_sound_has_ended() {
     let folder = tempfile::tempdir().unwrap();
     let path = counted(folder.path(), "short.mov", 6.0, 3.0, &[]);
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
@@ -1819,7 +1819,7 @@ fn a_part_lasts_where_the_sound_has_ended() {
 }
 
 #[test]
-fn a_late_part_is_silent_after_the_sound() {
+fn late_part_is_silent_after_sound() {
     let folder = tempfile::tempdir().unwrap();
     let path = counted(folder.path(), "short.mov", 20.0, 1.0, &[]);
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
@@ -1835,7 +1835,7 @@ fn a_late_part_is_silent_after_the_sound() {
 /// FFmpeg starts reading such files at any frame, not only at those that can be
 /// decoded without others.
 #[test]
-fn parts_of_a_broadcast_miss_no_frame() {
+fn parts_of_broadcast_miss_no_frame() {
     let folder = tempfile::tempdir().unwrap();
     for (name, codec) in [("camera.m2ts", "libx264"), ("disc.mpg", "mpeg2video")] {
         let few_keys = ["-g", "500", "-sc_threshold", "0", "-q:v", "1"];
@@ -1856,7 +1856,7 @@ fn parts_of_a_broadcast_miss_no_frame() {
 /// The key frames of cameras and live encoders bring only a part of the picture,
 /// and the frames after them the rest.
 #[test]
-fn parts_of_a_slowly_refreshed_picture_are_exact() {
+fn parts_of_slowly_refreshed_picture_are_exact() {
     let folder = tempfile::tempdir().unwrap();
     let refreshed = "intra-refresh=1:keyint=50:scenecut=0:bframes=3:b-adapt=0:b-pyramid=none";
     let options = ["-x264-params", refreshed];
@@ -1874,7 +1874,7 @@ fn parts_of_a_slowly_refreshed_picture_are_exact() {
 }
 
 #[test]
-fn chapters_and_subtitles_follow_the_cuts() {
+fn chapters_and_subtitles_follow_cuts() {
     let folder = tempfile::tempdir().unwrap();
     let path = film(folder.path());
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
@@ -1901,7 +1901,7 @@ fn chapters_and_subtitles_follow_the_cuts() {
 }
 
 #[test]
-fn effects_change_the_sound_of_a_copied_picture() {
+fn effects_change_sound_of_copied_picture() {
     let folder = tempfile::tempdir().unwrap();
     // The sound begins after the picture, and stays there.
     let late = ["-af", "adelay=1000:all=1,atrim=start=1,volume=0.25"];
@@ -1929,7 +1929,7 @@ fn effects_change_the_sound_of_a_copied_picture() {
 }
 
 #[test]
-fn a_delay_moves_the_sound_and_not_the_picture() {
+fn delay_moves_sound_and_not_picture() {
     let folder = tempfile::tempdir().unwrap();
     let path = counted(folder.path(), "talk.mov", 3.0, 3.0, &[]);
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
@@ -1984,7 +1984,7 @@ fn a_delay_moves_the_sound_and_not_the_picture() {
 }
 
 #[test]
-fn a_cut_that_cannot_be_made_is_refused() {
+fn impossible_cut_is_refused() {
     let folder = tempfile::tempdir().unwrap();
     let path = counted(folder.path(), "clip.mkv", 1.0, 1.0, &[]);
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
@@ -2045,7 +2045,7 @@ fn expected_color(look: &Look, light: [f64; 3], is_negative: bool, color: [u8; 3
 }
 
 #[test]
-fn light_and_colors_change_as_the_player_shows() {
+fn light_and_colors_change_as_player_shows() {
     let folder = tempfile::tempdir().unwrap();
     // FFmpeg would take these letters for its own.
     let table = folder.path().join("it's a, [table]:1.CUBE");
@@ -2160,7 +2160,7 @@ fn light_and_colors_change_as_the_player_shows() {
 /// Oracle: red in the numbers of BT.709, by which players show a video of this
 /// size that names no colors.
 #[test]
-fn an_unnamed_picture_is_recolored_as_players_take_it() {
+fn untagged_colors_follow_players() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "clip.mkv", (1280, 720), 0.08, &H264);
     assert!(picture(&path)["color_space"].is_null());
@@ -2239,7 +2239,7 @@ fn lit(path: &Path, filters: &str) -> Vec<u8> {
 }
 
 #[test]
-fn a_trail_does_not_cross_a_cut() {
+fn trail_does_not_cross_cut() {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("flash.mkv");
     let flash = "color=white:s=64x64:r=25:d=0.4[on];color=black:s=64x64:r=25:d=1.2[off];\
@@ -2256,7 +2256,7 @@ fn a_trail_does_not_cross_a_cut() {
 }
 
 #[test]
-fn a_shaking_picture_becomes_steady() {
+fn shaking_picture_becomes_steady() {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("hand.mkv");
     let shaking = "testsrc2=s=720x540:r=25:d=1,format=gray,format=yuv420p,trim=end_frame=1,\
@@ -2302,7 +2302,7 @@ fn a_shaking_picture_becomes_steady() {
 }
 
 #[test]
-fn only_a_table_of_colors_is_one() {
+fn only_table_of_colors_is_one() {
     let folder = tempfile::tempdir().unwrap();
     let file = |name: &str, text: &str| {
         let path = folder.path().join(name);
@@ -2335,7 +2335,7 @@ fn only_a_table_of_colors_is_one() {
 }
 
 #[test]
-fn a_look_that_cannot_be_made_is_refused() {
+fn impossible_look_is_refused() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "clip.mkv", (64, 64), 0.2, &H264);
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
@@ -2406,7 +2406,7 @@ fn bytes(path: &Path) -> u64 {
 }
 
 #[test]
-fn several_files_hold_every_frame_and_sample() {
+fn split_files_hold_every_frame() {
     let folder = tempfile::tempdir().unwrap();
     let every_second = ["-g", "25"];
     let path = counted(folder.path(), "long.mov", 40.0, 40.0, &every_second);
@@ -2508,7 +2508,7 @@ fn files_split_in_open_groups_miss_no_frame() {
 }
 
 #[test]
-fn files_of_a_film_have_their_own_chapters_and_subtitles() {
+fn split_film_files_keep_chapters() {
     let folder = tempfile::tempdir().unwrap();
     let write = |name: &str, text: &str| {
         let path = folder.path().join(name);
@@ -2609,7 +2609,7 @@ fn busy(folder: &Path) -> PathBuf {
 }
 
 #[test]
-fn a_video_uses_the_size_it_may_have() {
+fn video_uses_size_it_may_have() {
     let folder = tempfile::tempdir().unwrap();
     let path = busy(folder.path());
     let output = |codec, limit, fitting, format| {
@@ -2644,7 +2644,7 @@ fn a_video_uses_the_size_it_may_have() {
 
 /// A person decides by what is told before the conversion.
 #[test]
-fn a_new_file_is_told_before_it_is_made() {
+fn new_file_is_told_before_it_is_made() {
     let folder = tempfile::tempdir().unwrap();
     let path = busy(folder.path());
     let whole = job(
@@ -2743,7 +2743,7 @@ fn h264_is_what_televisions_play() {
 }
 
 #[test]
-fn a_limit_holds_the_peaks_and_the_kind_of_h264() {
+fn limit_holds_peaks_and_kind_of_h264() {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("whole.mkv");
     let input = ["-f", "lavfi", "-i", "testsrc2=s=640x360:r=25:d=2"];
@@ -2778,7 +2778,7 @@ fn a_limit_holds_the_peaks_and_the_kind_of_h264() {
 
 /// Encoders told the rate of the shortest frame give each a fourth of its bits.
 #[test]
-fn uneven_frames_use_the_size_too() {
+fn uneven_frames_use_size_too() {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("phone.mp4");
     let picture = "testsrc2=s=1280x720:r=120:d=4,select='eq(mod(n,8),0)+eq(mod(n,8),3)'";
@@ -2801,7 +2801,7 @@ fn uneven_frames_use_the_size_too() {
 }
 
 #[test]
-fn a_video_too_long_for_its_size_is_split_or_refused() {
+fn too_long_video_is_split_or_refused() {
     let folder = tempfile::tempdir().unwrap();
     let path = busy(folder.path());
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
@@ -2831,7 +2831,7 @@ fn a_video_too_long_for_its_size_is_split_or_refused() {
 }
 
 #[test]
-fn sound_leaves_room_for_the_picture() {
+fn sound_leaves_room_for_picture() {
     let folder = tempfile::tempdir().unwrap();
     let path = counted(
         folder.path(),
@@ -2854,7 +2854,7 @@ fn sound_leaves_room_for_the_picture() {
 }
 
 #[test]
-fn a_recording_without_a_length_is_split() {
+fn recording_without_length_is_split() {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("call.webm");
     let picture = "testsrc2=s=640x360:r=25:d=8";

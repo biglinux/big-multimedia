@@ -136,7 +136,7 @@ fn wait(what: &str, is_done: impl Fn() -> bool) {
 
 #[test]
 #[ignore = "requires an isolated GTK session, dpdfnet-native and alsa-utils"]
-fn the_pauses_leave_and_come_back() {
+fn pauses_leave_and_come_back() {
     let folder = tempfile::tempdir().expect("folder");
     let path = folder.path().join("words.mkv");
     speech(&path);
@@ -152,7 +152,7 @@ fn the_pauses_leave_and_come_back() {
     wait("coming back", || cuts().is_empty());
     window.emit(Input::Pauses(PauseAct::Length(0.5)));
     wait("shorter pauses", || cuts().len() >= 2);
-    // One brought back by hand is no longer among those told.
+    // A pause brought back by hand is not counted as removed.
     window.emit(Input::Cut(CutAction::Neighbor { forward: true }));
     window.emit(Input::Cut(CutAction::Unmark));
     let leaving = || window.model().marking.marks.leaving();
@@ -170,7 +170,7 @@ fn the_pauses_leave_and_come_back() {
 /// Phones store the picture lying and tell how to turn it.
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn a_kept_crop_shows_in_a_turned_file() {
+fn kept_crop_shows_in_turned_file() {
     let folder = tempfile::tempdir().expect("folder");
     let [flat, path] = ["flat.mp4", "phone.mp4"].map(|name| folder.path().join(name));
     for (options, input, output) in [
@@ -221,7 +221,7 @@ fn a_kept_crop_shows_in_a_turned_file() {
 /// mpv too, and a list that takes no more ends the window.
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn the_list_takes_every_change() {
+fn list_takes_every_change() {
     let folder = tempfile::tempdir().expect("folder");
     let path = folder.path().join("film.mkv");
     video(&path);
@@ -273,7 +273,7 @@ fn the_list_takes_every_change() {
 /// is one step.
 #[test]
 #[ignore = "requires an isolated GTK session, dpdfnet-native and alsa-utils"]
-fn the_sound_is_made_better() {
+fn sound_is_made_better() {
     let folder = tempfile::tempdir().expect("folder");
     let path = folder.path().join("words.mkv");
     speech(&path);
@@ -339,7 +339,7 @@ fn the_sound_is_made_better() {
 /// clip in a film; the first is heard.
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn the_tracks_of_a_video_are_chosen() {
+fn tracks_of_video_are_chosen() {
     let folder = tempfile::tempdir().expect("folder");
     let [path, other] = ["talk.mkv", "other.mkv"].map(|name| folder.path().join(name));
     video(&other);
@@ -414,7 +414,7 @@ fn the_tracks_of_a_video_are_chosen() {
 /// It goes where the video goes, and each choice about it reaches the list.
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn the_music_goes_with_the_video() {
+fn music_goes_with_video() {
     let folder = tempfile::tempdir().expect("folder");
     let [path, song] = ["film.mkv", "song.wav"].map(|name| folder.path().join(name));
     video(&path);
@@ -471,7 +471,7 @@ fn the_music_goes_with_the_video() {
 
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn a_title_shows_in_its_time() {
+fn title_shows_in_its_time() {
     let folder = tempfile::tempdir().expect("folder");
     let path = folder.path().join("film.mkv");
     video(&path);
@@ -522,7 +522,7 @@ fn a_title_shows_in_its_time() {
 /// the video still shows.
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn a_file_changes_the_colors() {
+fn file_changes_colors() {
     let folder = tempfile::tempdir().expect("folder");
     let path = folder.path().join("film.mkv");
     video(&path);
@@ -574,7 +574,7 @@ fn a_file_changes_the_colors() {
 
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn a_cover_hides_what_it_is_put_on() {
+fn cover_hides_picture_under_it() {
     let folder = tempfile::tempdir().expect("folder");
     let path = folder.path().join("film.mkv");
     video(&path);
@@ -637,7 +637,7 @@ fn a_cover_hides_what_it_is_put_on() {
 
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn a_photo_and_a_mark_go_on_top() {
+fn photo_and_mark_go_on_top() {
     let folder = tempfile::tempdir().expect("folder");
     let path = folder.path().join("film.mkv");
     video(&path);
@@ -697,7 +697,7 @@ fn a_photo_and_a_mark_go_on_top() {
 
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn a_video_on_top_keeps_in_step() {
+fn video_on_top_keeps_in_step() {
     let folder = tempfile::tempdir().expect("folder");
     let path = folder.path().join("film.mkv");
     video(&path);
@@ -750,7 +750,7 @@ fn a_video_on_top_keeps_in_step() {
 /// A title over the chosen mark leaves a drag to the mark.
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn the_chosen_one_is_dragged_from_under_others() {
+fn selected_overlay_drags_from_below() {
     let folder = tempfile::tempdir().expect("folder");
     let path = folder.path().join("film.mkv");
     video(&path);
@@ -777,11 +777,9 @@ fn the_chosen_one_is_dragged_from_under_others() {
     wait("end", || !window.widget().is_realized());
 }
 
-/// The one button in blue goes back to the list, or tells of the video that
-/// is saved here, which the list is asked for with all that was changed.
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn the_blue_button_ends_the_work() {
+fn blue_button_ends_work() {
     let folder = tempfile::tempdir().expect("folder");
     let path = folder.path().join("film.mkv");
     video(&path);
@@ -938,7 +936,7 @@ fn several_files_become_one_video() {
 /// to the first button of the window.
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn the_keyboard_stays_where_it_works() {
+fn keyboard_stays_where_it_works() {
     let folder = tempfile::tempdir().expect("folder");
     let files = ["first.mkv", "later.mkv"].map(|name| folder.path().join(name));
     for file in &files {
@@ -989,7 +987,7 @@ fn the_keyboard_stays_where_it_works() {
 
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn a_crop_goes_to_all_the_videos() {
+fn crop_goes_to_all_videos() {
     let folder = tempfile::tempdir().expect("folder");
     let files = ["first.mkv", "later.mkv"].map(|name| folder.path().join(name));
     for file in &files {
@@ -1123,11 +1121,10 @@ fn videos_are_seen_from_nearer() {
     goes_with_all_it_has(window, &over, mpv);
 }
 
-/// Files added to the start page become a video, which is left for those
-/// kept with all that was changed in it.
+/// Leaving the video saves it among the recent edits.
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn a_video_begins_and_is_left() {
+fn video_begins_and_is_left() {
     let folder = tempfile::tempdir().expect("folder");
     let named = |name: &str| folder.path().join(name);
     let files = ["VID_20240102_101010.mkv", "VID_20240101_101010.mkv"].map(named);
@@ -1183,7 +1180,7 @@ fn a_video_begins_and_is_left() {
 /// is open; alone it begins none.
 #[test]
 #[ignore = "requires an isolated GTK session and home"]
-fn an_added_song_is_the_music() {
+fn added_song_is_music() {
     let folder = tempfile::tempdir().expect("folder");
     let named = |name: &str| folder.path().join(name);
     let [path, song, other] = ["film.mkv", "song.wav", "other.wav"].map(named);

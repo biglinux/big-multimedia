@@ -661,7 +661,7 @@ mod tests {
     }
 
     #[test]
-    fn a_card_is_called_what_it_is_sold_as() {
+    fn card_has_its_product_name() {
         let names = b"# List\n1002  AMD/ATI\n\t164c  Lucienne\n\t2182  Not this\n\
             10de  NVIDIA Corporation\n\t2182  TU116 [GeForce GTX 1660 Ti]\n\
             \t\t1043 86a5  Not this\n8086  Intel Corporation\n\t0116  Not this\n";
@@ -677,7 +677,7 @@ mod tests {
     }
 
     #[test]
-    fn a_battery_wakes_no_card() {
+    fn battery_wakes_no_card() {
         let both = [("renderD128", 0), ("renderD129", 0)];
         for (inner, mains, battery, expected) in [
             ("active", "0", "System", &both[..1]),

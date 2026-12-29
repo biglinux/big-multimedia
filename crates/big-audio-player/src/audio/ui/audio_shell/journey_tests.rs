@@ -287,7 +287,7 @@ fn recording_survives_what_plays_next() {
 /// Guards: regression: a recording is saved to its last byte as the window closes.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn recording_is_saved_whole_as_the_window_closes() {
+fn recording_is_saved_whole_as_window_closes() {
     let station = format!("{}/one", radio(mp3_frame()));
     let journey = Journey::open();
     journey.tune_in(&station);
@@ -349,7 +349,7 @@ fn naming_radio(song: &str) -> String {
 
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn station_shows_the_song_it_names() {
+fn station_shows_song_it_names() {
     let named = naming_radio("Cássia Eller - Malandragem");
     let silent = format!("{}/silent", radio(mp3_frame()));
     let journey = Journey::open();
@@ -372,7 +372,7 @@ fn station_shows_the_song_it_names() {
 
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn what_failed_is_not_said_of_what_plays_next() {
+fn old_failure_leaves_with_next_song() {
     let episode = format!("{}/episode", radio(mp3_frame()));
     let journey = Journey::open();
     let notice_shown = || journey.shell(|shell| shell.notice.widget().is_revealed());
@@ -479,7 +479,7 @@ fn cuts_stay_with_their_song() {
 
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn adding_songs_keeps_the_paused_one() {
+fn adding_songs_keeps_paused_one() {
     let dir = tempfile::tempdir().unwrap();
     let songs = ["a.wav", "b.wav", "c.wav"].map(|name| song(dir.path(), name, 30));
     let journey = Journey::open();
@@ -671,7 +671,7 @@ fn undo_keeps_songs_and_episodes_apart() {
 /// Guards: regression: Next leaves a song that repeats.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn next_leaves_a_repeating_song() {
+fn next_leaves_repeating_song() {
     let dir = tempfile::tempdir().unwrap();
     let songs = ["a.wav", "b.wav", "c.wav", "d.wav"].map(|name| song(dir.path(), name, 30));
     let journey = Journey::open();
@@ -814,7 +814,7 @@ fn closed_scan_window_opens_again() {
 /// the saved queue that Retry reads.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn retried_library_keeps_the_saved_queue() {
+fn retried_library_keeps_saved_queue() {
     use big_media_data::db::queries_advanced::load_queue_session;
     let dir = tempfile::tempdir().unwrap();
     let [kept, opened] = ["kept.wav", "opened.wav"].map(|name| song(dir.path(), name, 30));
@@ -859,7 +859,7 @@ fn retried_library_keeps_the_saved_queue() {
 /// at that moment: a folder added since counts, a record gone since does not.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn queue_saves_the_songs_the_library_holds() {
+fn queue_saves_songs_library_holds() {
     let dir = tempfile::tempdir().unwrap();
     let [added_later, removed] = ["later.wav", "removed.wav"].map(|n| song(dir.path(), n, 30));
     let journey = Journey::open();
@@ -894,7 +894,7 @@ fn queue_saves_the_songs_the_library_holds() {
 /// player closes before the scan ends.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn folder_added_during_a_scan_is_saved() {
+fn folder_added_during_scan_is_saved() {
     let dir = tempfile::tempdir().unwrap();
     let journey = Journey::open();
     let running = Arc::new(library_scan_engine::ScanControl::default());
@@ -960,7 +960,7 @@ fn volume_popover_follows_mute() {
 /// missing one is called missing by its own name.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn opened_files_join_the_queue_and_missing_ones_say_so() {
+fn missing_opened_files_are_reported() {
     let dir = tempfile::tempdir().unwrap();
     let [first, opened] = ["a.wav", "b.wav"].map(|name| song(dir.path(), name, 30));
     let journey = Journey::open();
@@ -1030,7 +1030,7 @@ fn opened_playlist_address_adds_its_entries() {
 /// and playlists at once.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn scanned_song_is_the_queued_one() {
+fn scanned_song_is_queued_one() {
     let dir = tempfile::tempdir().unwrap();
     let path = song(dir.path(), "a.wav", 30);
     let journey = Journey::open();
@@ -1109,7 +1109,7 @@ fn unreadable_queue_is_replaced_once_agreed() {
 
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn repeat_and_shuffle_outlive_the_window() {
+fn repeat_and_shuffle_outlive_window() {
     let mut journey = Journey::open();
     // The tests before this one share its settings.
     while journey.shell(|shell| shell.queue.repeat()) != RepeatMode::All {
@@ -1136,7 +1136,7 @@ fn widget_in<T: IsA<gtk::Widget>>(dialog: &adw::Dialog, chosen: impl Fn(&T) -> b
 
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn tags_that_are_not_saved_stay_typed() {
+fn unsaved_tags_stay_typed() {
     use std::os::unix::fs::PermissionsExt;
     let dir = tempfile::tempdir().unwrap();
     let path = song(dir.path(), "a.wav", 1);
@@ -1260,7 +1260,7 @@ fn removed_station_and_podcast_come_back() {
 
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn songs_mix_into_the_next() {
+fn songs_mix_into_next() {
     let dir = tempfile::tempdir().unwrap();
     let mut songs = Vec::from(["a.wav", "b.wav"].map(|name| song(dir.path(), name, 6)));
     songs.extend(["c.wav", "d.wav", "e.wav"].map(|name| song(dir.path(), name, 30)));
@@ -1331,7 +1331,7 @@ fn songs_mix_into_the_next() {
 /// Its channels come from the file, read after the queue has started.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-fn a_surround_song_is_not_mixed() {
+fn surround_song_is_not_mixed() {
     let dir = tempfile::tempdir().unwrap();
     let first = song(dir.path(), "a.wav", 6);
     let surround = dir.path().join("b.wav");

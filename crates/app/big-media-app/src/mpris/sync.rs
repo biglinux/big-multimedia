@@ -1,3 +1,6 @@
+//! Sends the desktop what changed since the last time, and nothing when only
+//! the time moved on.
+
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -85,8 +88,8 @@ impl Publisher {
         playing
     }
 
-    /// Whether nothing differs from the last publication but what the tick
-    /// publishes.
+    /// Whether nothing differs from what was last sent but what the tick
+    /// sends.
     fn only_advanced(&self) -> bool {
         let mut next = (self.state)();
         self.previous.borrow().as_ref().is_some_and(|sent| {

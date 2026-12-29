@@ -518,7 +518,7 @@ mod tests {
     }
 
     #[test]
-    fn a_far_or_earlier_part_opens_the_video_again() {
+    fn distant_part_reopens_video() {
         let parts = cuts(&[
             (0.0, 1.0),
             (10.0, 12.0),
@@ -536,7 +536,7 @@ mod tests {
     }
 
     #[test]
-    fn a_stretch_shows_what_its_parts_do() {
+    fn stretch_shows_what_its_parts_do() {
         let parts = cuts(&[(10.0, 12.0), (3.0, 6.0)]);
         for (stretch, shown) in [
             ((0.0, 1.0), &[(10.0, 11.0)][..]),
@@ -562,7 +562,7 @@ mod tests {
     }
 
     #[test]
-    fn a_chapter_follows_every_part_it_is_in() {
+    fn chapter_follows_each_of_its_parts() {
         let chapter = |start, stop, title: &str| Chapter {
             start,
             stop,

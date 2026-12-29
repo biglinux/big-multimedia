@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn buttons_follow_the_layout_across_bars() {
+    fn buttons_follow_layout_across_bars() {
         gtk::init().unwrap();
         let buttons = buttons();
         let [bottom_start, bottom_center, bottom_end] = buttons.bottom_zones.clone();

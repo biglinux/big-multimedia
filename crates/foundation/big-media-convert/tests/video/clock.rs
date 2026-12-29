@@ -50,7 +50,7 @@ fn beginnings(path: &Path) -> (f64, f64) {
 }
 
 #[test]
-fn sound_and_picture_of_a_broadcast_stay_together() {
+fn sound_and_picture_of_broadcast_stay_together() {
     let folder = tempfile::tempdir().unwrap();
     let whole = |job: VideoJob| job;
     let louder = |mut job: VideoJob| {
@@ -90,7 +90,7 @@ fn sound_and_picture_of_a_broadcast_stay_together() {
 
 /// What a recorder that begins during a broadcast writes first cannot be decoded.
 #[test]
-fn a_recording_begun_anywhere_stays_together() {
+fn recording_begun_anywhere_stays_together() {
     let folder = tempfile::tempdir().unwrap();
     let options = ["-g", "50", "-sc_threshold", "0", "-c:a", "mp2"];
     let path = counted(folder.path(), "whole.ts", 8.0, 8.0, &options);
@@ -110,7 +110,7 @@ fn a_recording_begun_anywhere_stays_together() {
 
 /// The recording of a screen: a frame every four seconds.
 #[test]
-fn a_frame_that_stays_is_shown_when_it_was() {
+fn held_frame_keeps_its_time() {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("screen.mkv");
     let slides = "color=s=64x64:r=1/4:d=20,format=gray,geq=lum='20+4*N'";

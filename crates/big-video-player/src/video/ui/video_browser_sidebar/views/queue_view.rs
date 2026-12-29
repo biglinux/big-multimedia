@@ -1,3 +1,5 @@
+//! The playlist: its rows, and putting them in order by dragging.
+
 use std::rc::Rc;
 
 use adw::prelude::*;

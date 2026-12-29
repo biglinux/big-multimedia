@@ -1,5 +1,5 @@
-//! What was put together in the editor, kept so that a person can go on with it
-//! another day, converted or not.
+//! The edits saved in `edits.json`, so that a person can go on with one another
+//! day.
 
 use std::path::Path;
 
@@ -95,8 +95,8 @@ impl KeptEdits {
         others.filter_map(|(_, value)| read(&value)).collect()
     }
 
-    /// Keep what `state` is now in the place of what it was. Gives its name, or
-    /// nothing where there is nothing to keep of it.
+    /// Save the edit of `state` over its earlier copy and return its id. A video
+    /// without changes loses its copy and returns `None`.
     pub fn keep(&mut self, state: &EntryState) -> Option<u64> {
         if !state.is_edited() {
             if let Some(id) = state.kept {
@@ -129,12 +129,12 @@ impl KeptEdits {
         Some(id)
     }
 
-    /// Nothing is left of the edit `id`; its files stay.
+    /// Delete the saved edit `id`. The videos it uses stay on the disk.
     pub fn forget(&mut self, id: u64) {
         self.save(|values| _ = values.remove(&id.to_string()));
     }
 
-    /// Whether what was changed last is only in this window.
+    /// Whether the last change could not be written to the disk.
     pub fn is_failing(&self) -> bool {
         self.0.as_ref().is_none_or(SettingsFile::is_failing)
     }
@@ -157,10 +157,9 @@ mod tests {
     use super::*;
     use crate::queue::Queue;
 
-    /// The next start finds each as it was changed last, and the oldest makes
-    /// room.
+    /// Past the limit, the oldest edit is deleted.
     #[test]
-    fn edits_are_kept_from_day_to_day() {
+    fn edits_survive_restart() {
         let folder = tempfile::tempdir().expect("folder");
         let path = folder.path().join("edits.json");
         let open = || KeptEdits(Some(SettingsFile::open(path.clone())));

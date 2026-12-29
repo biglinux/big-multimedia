@@ -182,7 +182,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     #[test]
-    fn cuts_precede_the_end_of_options_marker() {
+    fn cuts_precede_end_of_options_marker() {
         assert_eq!(
             converter_args(&[(1.5, 3.0), (10.0, 12.345_678_9)]),
             ["--segments=1.5-3,10-12.3456789", "--"]
@@ -255,7 +255,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn converter_without_join_opens_with_the_cuts() {
+    fn converter_without_join_opens_with_cuts() {
         gtk::init().unwrap();
         let joined = "--join --segments=1-2,3-4 -- /v/-a.mkv\n";
         assert_eq!(joined_in("exit 0"), (joined.to_owned(), vec![]));

@@ -1,3 +1,5 @@
+//! The context menu of a file in the list.
+
 use std::rc::Rc;
 
 use big_media_data::i18n::i18n;

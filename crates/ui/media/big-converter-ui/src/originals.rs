@@ -1,4 +1,4 @@
-//! What became of the originals of a conversion, in words.
+//! The sentence that tells which originals were removed and which stayed.
 
 use big_media_data::i18n::ni18n;
 

@@ -1,4 +1,5 @@
-//! All there is to tell of the conversion of one file.
+//! The dialog with everything about the conversion of one file: how it ended,
+//! how long it took and FFmpeg's log.
 
 use std::cell::Cell;
 use std::rc::Rc;

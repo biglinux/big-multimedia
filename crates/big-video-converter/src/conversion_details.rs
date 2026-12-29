@@ -1,4 +1,4 @@
-//! How the conversion of a video goes, or went.
+//! The dialog with the log and the result of one video.
 
 use std::iter::once;
 

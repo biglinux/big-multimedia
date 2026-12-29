@@ -254,7 +254,7 @@ mod tests {
     use super::beside_panel;
 
     #[test]
-    fn beside_panel_takes_the_room_left() {
+    fn beside_panel_takes_room_left() {
         // 1100 wide: the room right of the 408 px panel is 692 px.
         assert_eq!(beside_panel(1100, 408, 240), (408, 692));
         assert_eq!(beside_panel(640, 408, 240), (400, 240));

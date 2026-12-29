@@ -1,3 +1,6 @@
+//! Where songs come from besides the library: files opened or dropped, scans of
+//! the music folders, radio with its recording, and podcasts.
+
 use std::time::{Duration, Instant};
 
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
@@ -67,7 +70,7 @@ impl AudioShell {
         let Some(db) = self.writer() else {
             return;
         };
-        let Some(admission) = library_scan_engine::ScanAdmission::reserve() else {
+        let Some(permit) = library_scan_engine::ScanPermit::reserve() else {
             self.notify(&i18n(
                 "Library scanning is busy. Try again after another scan finishes.",
             ));
@@ -83,7 +86,7 @@ impl AudioShell {
         let input = sender.input_sender().clone();
         glib::spawn_future_local(async move {
             let result = gio::spawn_blocking(move || {
-                let _admission = admission;
+                let _permit = permit;
                 let folders = match folders {
                     Some(folders) => folders,
                     None => library_scan_engine::watch_folder_paths_cancellable(
@@ -196,7 +199,7 @@ impl AudioShell {
         self.start_library_scan(None, sender);
     }
 
-    /// Resolve watched folders off-thread, then open the folder manager dialog.
+    /// Read the music folders, then open their dialog.
     pub(super) fn resolve_watch_folders(&self, sender: &ComponentSender<Self>) {
         let Some(db) = self.reader() else {
             return;
@@ -213,9 +216,8 @@ impl AudioShell {
         });
     }
 
-    /// Resolve a radio-panel intent: station CRUD (DB) + stream playback (mpv).
-    /// Explore search, favicons, and the explore cache are self-contained in the
-    /// panel.
+    /// What the radio tab asks for: playing a station and saving or removing
+    /// one. The tab searches by itself.
     pub(super) fn handle_radio(&mut self, out: RadioPanelOutput, sender: &ComponentSender<Self>) {
         match out {
             RadioPanelOutput::RequestStations => self.load_radio_stations(sender),
@@ -528,8 +530,8 @@ impl AudioShell {
         );
     }
 
-    /// Resolve a podcast-panel intent: fetch the feed off-thread → enter podcast
-    /// mode (`PodcastFeedResolved`). Subscribe/search/feed-list are self-contained.
+    /// What the podcasts tab asks for: the episodes of a podcast, which become
+    /// the queue. The tab keeps the subscriptions and searches by itself.
     pub(super) fn handle_podcast(
         &mut self,
         out: PodcastPanelOutput,
@@ -661,7 +663,7 @@ impl AudioShell {
         self.commit_queue();
     }
 
-    /// Load the saved radio stations off-thread → `RadioStationsResolved`.
+    /// Read the saved radio stations.
     pub(super) fn load_radio_stations(&self, sender: &ComponentSender<Self>) {
         let Some(db) = self.deferred_reader() else {
             return;
@@ -1069,7 +1071,7 @@ mod tests {
 
     #[test]
     #[cfg(not(miri))]
-    fn station_failures_keep_the_list() {
+    fn station_failures_keep_list() {
         use super::{
             AudioShellInput, RadioPanelOutput, after_station_write, loaded_stations_message,
         };

@@ -1,16 +1,9 @@
-//! Playlist library dialog: one dialog for everything playlist-related.
+//! The Playlists dialog: saving the queue as a playlist, lists made from what
+//! was heard, import and export at the left, and the saved playlists at the
+//! right.
 //!
-//! Sidebar + content split. The sidebar holds the actions:
-//! 1. **Save** the current queue as a new playlist.
-//! 2. **Generate** from listening stats (most played / recently added / never
-//!    played): loads the set into the queue (save it with "Save Queue as Playlist").
-//! 3. **Import / Export**: single-file import, batch folder import, export-all.
-//!
-//! The content pane lists the saved playlists (load / rename / export / delete).
-//!
-//! Push-model Relm4 `Component`: the shell owns the DB + queue, so every action
-//! is an `Output` intent; the shell performs it and pushes the refreshed list
-//! back via `PlaylistLibraryDialogInput::SetPlaylists`.
+//! Each action is an `Output` that
+//! `audio_shell/playlist_library_dialog_actions.rs` carries out.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -98,7 +91,7 @@ pub enum SmartPlaylist {
     NeverPlayed,
 }
 
-/// Action intents emitted to the shell.
+/// What the dialog asks the window for.
 #[derive(Debug, Clone)]
 pub enum PlaylistLibraryDialogOutput {
     /// Ask the name to save the current queue under.

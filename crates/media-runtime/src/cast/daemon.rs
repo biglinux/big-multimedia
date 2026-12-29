@@ -645,7 +645,7 @@ mod tests {
     /// Oracle: BigNetScreen's `StartPlayerWithTracks` contract, which counts places
     /// among the file's own tracks of each type.
     #[test]
-    fn tracks_sent_are_the_ones_playing() {
+    fn tracks_sent_are_ones_playing() {
         // mpv numbers each type's tracks from 1 and marks a second subtitle
         // selected too.
         let track = |track_type: &str, id: i64, selected: bool, file: &str| TrackMetadata {
@@ -725,7 +725,7 @@ mod tests {
     /// Oracle: the keys and value types BigNetScreen's `SubtitleStyle::set`
     /// takes, and the player's "Classic" defaults.
     #[test]
-    fn subtitle_style_keys_match_the_daemon() {
+    fn subtitle_style_keys_match_daemon() {
         let style = glib::VariantDict::new(Some(&tv_subtitle_style(
             &big_media_data::settings::Settings::memory_only(),
         )));

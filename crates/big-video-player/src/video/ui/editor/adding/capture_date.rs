@@ -78,7 +78,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn names_tell_the_time() {
+    fn names_tell_time() {
         let cases = [
             ("VID_20241224_204105", Some("20241224T204105")),
             ("PXL_20241224_204105123", Some("20241224T204105")),

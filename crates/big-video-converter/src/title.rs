@@ -247,7 +247,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
-    fn a_title_stays_in_the_picture() {
+    fn title_stays_in_picture() {
         gtk::init().expect("GTK");
         let long = "Natal da família ".repeat(30);
         for size in [(1920, 1080), (1080, 1920), (160, 160)] {
@@ -274,7 +274,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
-    fn a_title_goes_over_the_video() {
+    fn title_goes_over_video() {
         gtk::init().expect("GTK");
         let title = title("Natal", (0.5, 1.0));
         let one = title.overlay((640, 360)).expect("a picture");

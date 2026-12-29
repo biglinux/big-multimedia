@@ -1,3 +1,6 @@
+//! The picture on screen: straight to the compositor where the card allows it,
+//! else drawn with OpenGL, else by the processor.
+
 use big_media_components::surface::{MediaNotice, add_media_layer};
 
 use super::*;

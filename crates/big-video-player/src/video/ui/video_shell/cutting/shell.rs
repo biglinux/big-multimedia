@@ -1,5 +1,5 @@
-//! Shell-side cutting (`impl VideoShell`): enter and leave the screen, mark at
-//! the live mpv position, show the result and save it.
+//! The cutting screen in the window: entering and leaving it, marking where the
+//! video is, showing the result and saving it.
 
 use std::rc::Rc;
 use std::sync::Arc;

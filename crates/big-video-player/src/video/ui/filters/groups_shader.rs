@@ -342,7 +342,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_new_video_leaves_out_the_profile_deband() {
+    fn new_video_leaves_out_profile_deband() {
         let (sender, _events) = async_channel::unbounded();
         let mpv = MpvBackend::new_audio_only_with_output(sender, "").unwrap();
         mpv.set_deband(true);

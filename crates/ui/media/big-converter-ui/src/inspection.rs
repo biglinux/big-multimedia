@@ -1,4 +1,4 @@
-//! Reading the files of a queue off the main loop.
+//! Reads the files added to a queue on worker threads.
 
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};

@@ -1,17 +1,11 @@
-//! Multi-field tag-editor dialog for the `LibraryPanel` (push-model).
+//! The dialog that edits the tags of a song: the cover and the file's facts at
+//! the left, the tags at the right, and a search in MusicBrainz.
 //!
-//! A two-pane
-//! `adw::NavigationSplitView`: the sidebar shows the album art + read-only file
-//! info (path/format/bitrate/sample-rate/channels/size); the content pane shows
-//! the editable metadata group (title/artist/album/album_artist/genre/year/
-//! track#/disc#/comment) plus an optional MusicBrainz lookup button.
-//!
-//! Push model: the dialog never touches the DB, mpv, or network. Save emits
-//! [`LibraryPanelOutput::WriteTags`](crate::audio::ui::library_panel::LibraryPanelOutput::WriteTags); the shell does the off-thread file write +
-//! DB row update + queue/view refresh. The MusicBrainz button emits
-//! [`LibraryPanelOutput::MusicBrainzLookup`](crate::audio::ui::library_panel::LibraryPanelOutput::MusicBrainzLookup); the shell does the blocking lookup
-//! and pushes the result back through [`LibraryPanelInput::MusicBrainzLookupResolved`](crate::audio::ui::library_panel::LibraryPanelInput::MusicBrainzLookupResolved).
-//! The art read still runs off-thread.
+//! It writes nothing itself. The window answers `WriteTags` and
+//! `MusicBrainzLookup` of
+//! [`LibraryPanelOutput`](crate::audio::ui::library_panel::LibraryPanelOutput),
+//! the second with
+//! [`MusicBrainzLookupResolved`](crate::audio::ui::library_panel::LibraryPanelInput::MusicBrainzLookupResolved).
 
 mod spec;
 #[cfg(test)]
@@ -189,7 +183,7 @@ fn field_title(field: TagField) -> String {
     }
 }
 
-/// Sidebar page: album art (off-thread) + read-only file info.
+/// The pane at the left: the cover, and the facts of the file.
 fn build_sidebar_page(track: &Track) -> adw::NavigationPage {
     let sidebar_box = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -219,7 +213,7 @@ fn build_sidebar_page(track: &Track) -> adw::NavigationPage {
 /// Edge of the album-art picture in logical points; also the decode bound.
 const ART_EDGE_PX: i32 = 120;
 
-/// Centered album-art picture, filled off-thread from the embedded cover art.
+/// The cover, read from the file on a worker thread.
 fn build_art_box(file_path: &str) -> gtk::Box {
     let art_box = gtk::Box::builder()
         .halign(gtk::Align::Center)
@@ -398,8 +392,8 @@ fn connect_dirty_detection(save_button: &gtk::Button, rows: &EditRows) {
     }
 }
 
-/// Save → collect changes → emit `WriteTags` → close once the shell wrote them,
-/// or say why it could not and keep what was typed.
+/// The Save button sends `WriteTags`. The dialog closes when the tags are
+/// written; when they are not, it says why and keeps what was typed.
 fn wire_save(
     dialog: &big_gtk_kit::dialog::Dialog,
     save_button: &gtk::Button,
@@ -408,8 +402,7 @@ fn wire_save(
     rows: &EditRows,
     sender: &ComponentSender<LibraryPanel>,
 ) {
-    // Weak: the save button lives in the dialog; a strong clone is a
-    // dialog ⇄ button ⇄ closure cycle that leaks the dialog after close.
+    // Weak: the button is inside the dialog, which would never be freed.
     let (weak_dialog, banner) = (dialog.downgrade(), banner.downgrade());
     let rows = rows.clone();
     let out = sender.clone();

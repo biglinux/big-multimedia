@@ -610,7 +610,7 @@ mod tests {
     }
 
     #[test]
-    fn every_listed_shortcut_has_a_target() {
+    fn every_listed_shortcut_has_target() {
         // Without a backend the mpv actions report unhandled, so tell them
         // apart from ids nothing dispatches by the list below.
         let (tx, _rx) = relm4::channel::<VideoShellInput>();

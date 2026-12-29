@@ -1,13 +1,8 @@
-//! Virtualized media list shared by the radio and podcast panels.
+//! The list of the radio and podcast tabs.
 //!
-//! Uses the GTK4 recycling view (the same idiom as the big-shell menu's
-//! `AppView`) so the panels never build hundreds of row widgets up front or
-//! fetch artwork for rows that are off screen: a `GListModel` of lightweight
-//! `MediaListRowModel` row models feeds a `ListView` through a
-//! `SignalListItemFactory`, so only the ~visible rows ever become widgets and
-//! only their images are fetched (lazily, in `bind`, cancelled on recycle).
-//! Replacing the contents touches only the rows that differ, never a widget
-//! rebuild; the now-playing highlight touches only the realized rows.
+//! It is a `GtkListView`, so only the rows on screen have widgets, and a picture
+//! is fetched when its row appears and dropped when it leaves. New contents
+//! replace only the rows that differ.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -22,9 +17,8 @@ use big_media_widgets::theme::set_class;
 
 use crate::favicon_cache::FaviconLruCache;
 
-/// Blocking, disk-cached byte fetcher for a remote row image. Run off-thread by
-/// the view for visible rows only; `Send + Sync` so it can cross to a worker and
-/// a closure so callers can capture per-request state (e.g. provider headers).
+/// Fetches the picture of a row. The list calls it on a worker thread, only for
+/// the rows on screen.
 pub type ImageFetcher = Arc<dyn Fn(&str) -> Option<Vec<u8>> + Send + Sync>;
 
 /// Why the list of a folder is empty when reading the folder failed.
@@ -48,9 +42,7 @@ pub enum RowImage {
         /// Pixel size of the avatar.
         size: i32,
     },
-    /// A remote image with an initials fallback shown until it loads. `fetch`
-    /// is the (blocking, disk-cached) byte fetcher run off-thread for VISIBLE
-    /// rows only.
+    /// A picture from the internet, with the initials until it arrives.
     Remote {
         /// Image URL.
         url: String,
@@ -58,10 +50,7 @@ pub enum RowImage {
         initials: String,
         /// Pixel size of the image.
         size: i32,
-        /// Blocking byte fetcher (run off-thread), e.g. disk-cached favicon. A
-        /// closure (not a bare `fn`) so callers can capture per-request state
-        /// such as provider HTTP headers; `Send + Sync` because the view runs it
-        /// on a worker thread.
+        /// How the picture is fetched, such as with a provider's HTTP headers.
         fetch: ImageFetcher,
     },
     /// A themed icon name.
@@ -781,7 +770,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn activated_row_is_the_chosen_one() {
+    fn activated_row_is_chosen_one() {
         gtk::init().unwrap();
         let activated = Rc::new(RefCell::new(Vec::new()));
         let list = MediaListView::new(

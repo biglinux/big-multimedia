@@ -54,19 +54,19 @@ pub enum VideoIptvBrowserInput {
     AddProvider,
     /// The providers dialog took the provider at this index out of the store.
     ProviderRemoved(usize),
-    /// The providers dialog closed → refresh the dropdown, and reload the
-    /// selected provider if it was edited.
+    /// The providers dialog closed. The list of providers is read again, and
+    /// the chosen one is loaded again if it was edited.
     ProvidersChanged,
-    /// A channel row was activated → forward the play intent to the shell.
+    /// A channel was chosen, to play in the window.
     PlayChannel { url: String, title: String },
-    /// A favorite star toggled → re-sync the list's favorites view.
+    /// A favorite was added or removed.
     FavoriteToggled,
-    /// Cached channels resolved off-thread for load `generation`.
+    /// The channels kept from last time, for load `generation`.
     CachedResolved {
         generation: u64,
         channels: Vec<IptvChannel>,
     },
-    /// Network channels resolved off-thread for load `generation`.
+    /// The channels the provider answered with, for load `generation`.
     NetworkResolved {
         generation: u64,
         channels: Result<FetchedChannels, FetchError>,
@@ -82,7 +82,7 @@ pub enum VideoIptvBrowserInput {
     ChannelHandedOver,
 }
 
-/// Intents emitted by the browser for the shell to act on.
+/// What the channels list asks the window for.
 #[derive(Debug)]
 pub enum VideoIptvBrowserOutput {
     /// The person chose a channel; its account is being read, and what they
@@ -126,7 +126,7 @@ pub struct VideoIptvBrowser {
     playing_status: gtk::Label,
     /// A move into the keyring is running; a second would store twice.
     protecting: bool,
-    /// Monotonic load token; off-thread results for an older value are dropped.
+    /// Number of the last load. The answer to an older one is dropped.
     load_generation: u64,
     /// The provider `load_generation` loads or last loaded, and what its
     /// server answered, which a slower cached copy must not hide.
@@ -211,7 +211,7 @@ impl Component for VideoIptvBrowser {
 
         let refresh_provider_button = tooltip::icon_button(
             "view-refresh-symbolic",
-            &i18n("Reload from provider"),
+            &i18n("Reload from Provider"),
             &["image-button"],
         );
         provider_row_box.append(&refresh_provider_button);
@@ -431,7 +431,7 @@ impl VideoIptvBrowser {
         }
         self.protecting = true;
         let sender = sender.clone();
-        big_media_runtime::saving::acknowledged_task(
+        big_media_runtime::saving::write_in_background(
             true,
             move || {
                 let mut protected = Vec::new();
@@ -603,11 +603,9 @@ impl VideoIptvBrowser {
         self.list_view.set_channels(Vec::new());
     }
 
-    /// Load a provider's channels: show the cached copy immediately (unless a
-    /// forced reload), then fetch fresh in the background. The rows on screen
-    /// stay meanwhile only if they are this provider's. Both fetches run
-    /// off-thread and post back to this component, tagged with the current load
-    /// generation so a superseded selection's results are discarded.
+    /// Load the channels of a provider: those kept from last time at once,
+    /// unless `force_network`, and then what the provider answers. The rows on
+    /// screen stay meanwhile only when they are this provider's.
     fn load_provider(&mut self, index: usize, force_network: bool, sender: &ComponentSender<Self>) {
         // Nothing a load still running returns, for another provider or a
         // removed one, may come back.
@@ -784,8 +782,7 @@ pub(crate) fn fetch_error_text(error: &FetchError) -> String {
     }
 }
 
-/// Read + parse the cached playlist off-thread, posting it back to the
-/// component tagged with `generation`.
+/// Read the channels kept from last time, on a worker thread.
 fn spawn_cached_load(
     provider_id: String,
     origin: ListOrigin,
@@ -810,8 +807,7 @@ fn spawn_cached_load(
     );
 }
 
-/// Fetch + parse the provider's playlist over the network off-thread (caching
-/// the raw body on success), posting the result back tagged with `generation`.
+/// Ask the provider for its channels, on a worker thread, and keep the answer.
 fn spawn_network_load(
     provider: IptvProvider,
     provider_id: String,
@@ -933,7 +929,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
-    fn rows_belong_to_the_named_provider() {
+    fn rows_belong_to_named_provider() {
         let dir = tempfile::tempdir().unwrap();
         let mut providers = String::new();
         for name in ["one", "two", "gone"] {
@@ -992,7 +988,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
-    fn first_provider_replaces_the_empty_page() {
+    fn first_provider_replaces_empty_page() {
         let panel = browser("").detach();
         let window = gtk::Window::builder().child(panel.widget()).build();
         window.present();

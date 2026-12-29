@@ -1,9 +1,7 @@
-//! IPTV channel fetching: provider-id derivation + source resolution.
+//! Asks a provider for its channels and says which provider an answer is from.
 //!
-//! Splits the synchronous, blocking work (HTTP / file read / M3U parse) out of
-//! the [`VideoIptvBrowser`](super::VideoIptvBrowser) component so it can run on
-//! a worker thread and so the pure `provider_identifier` mapping is unit
-//! testable.
+//! Everything here blocks, so [`VideoIptvBrowser`](super::VideoIptvBrowser)
+//! runs it on a worker thread.
 
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
@@ -388,7 +386,7 @@ mod tests {
     }
 
     #[test]
-    fn list_without_channels_keeps_the_saved_one() {
+    fn list_without_channels_keeps_saved_one() {
         let url = list_server("<html>\n<body>Sign in</body>\n</html>\n");
         let id = format!("sign-in {url}");
         cache::write(&id, "the saved list");
@@ -564,7 +562,7 @@ mod tests {
 
     /// RFC 3986, 6.2.3: a scheme's default port names the same server.
     #[test]
-    fn default_port_names_the_same_server() {
+    fn default_port_names_same_server() {
         let mut panel = account("Panel");
         if let IptvKind::Xtream { server, .. } = &mut panel.source {
             *server = "HTTP://SRV:80/".into();

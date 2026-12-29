@@ -1,17 +1,10 @@
-//! Relm4 radio tab: saved "My Stations" list, Radio Browser search/explore,
-//! genre filter, add-station dialog.
+//! The radio tab: saved stations, the Radio Browser directory by search or
+//! genre, and adding a station.
 //!
-//! Rendering: one virtualized [`MediaListView`](crate::media_list) carries both
-//! sections (My Stations + Explore) as a single recycling `ListView`, so only
-//! the ~visible rows become widgets and only their favicons are fetched (in
-//! `bind`, off-thread, cached). Replacing the data is a model swap, not a widget
-//! rebuild; a track change rebinds only the realized rows.
-//!
-//! Push-model: API search/discovery (off-thread) + explore disk cache are
-//! internal. Streaming + the now-playing panel are SHELL concerns: a row
-//! activation emits `RadioPanelOutput::PlayStation`. Station persistence is the
-//! shell's DB (emit Save/DeleteStation, RequestStations; receive
-//! RefreshStations). Manual `impl Component` idiom; mirrors `podcast_panel.rs`.
+//! One [`MediaListView`](crate::media_list) shows saved and found stations, so
+//! only the rows on screen have widgets and only their icons are fetched. The
+//! panel searches by itself. Playing a station and saving it are the window's:
+//! `RadioPanelOutput`.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -112,13 +105,13 @@ pub enum RadioPanelInput {
     SearchQueryChanged(String),
     /// Run the actual search after the debounce elapsed (internal route).
     RunSearch(String),
-    /// Genre dropdown selection (None = All Genres → popular).
+    /// A genre was chosen; `None` shows the most popular stations.
     GenreSelected(Option<String>),
     /// Load the stations of the genre the menu shows, popular ones for none.
     LoadPopular,
     /// Run the last query again after it failed.
     TryAgain,
-    /// A station/explore row was activated → emit PlayStation.
+    /// A station was chosen, to play.
     PlayClicked(String),
     /// Delete a saved station by its stream URL (resolves the DB id internally).
     DeleteStationByUrl(String),
@@ -132,7 +125,7 @@ pub enum RadioPanelInput {
     RecordingChanged(bool),
 }
 
-/// Intents emitted by the radio panel for the shell.
+/// What the radio tab asks the window for.
 #[derive(Debug)]
 pub enum RadioPanelOutput {
     /// Play a stream (shell loads mpv, shows now-playing panel, sets is_stream).

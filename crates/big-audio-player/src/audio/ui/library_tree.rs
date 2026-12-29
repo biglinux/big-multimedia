@@ -1,14 +1,9 @@
-//! Left-pane library tree for the `LibraryPanel` (push-model).
+//! The tree of the library: artists, albums and songs.
 //!
-//! A drawn `ItemView` over a `gtk::TreeListModel` whose root is a
-//! `gio::ListStore` of `BrowserNode`.
-//! The shell reads the library once and pushes the whole tree as a plain
-//! `LibraryTreeSnapshot`; a group's child store is built from it when the
-//! group is first opened, without another read.
-//!
-//! Row activation emits `LibraryPanelOutput::NodesChosen`; the shell resolves
-//! the nodes into tracks and queues them. Letter dividers are inserted when a
-//! group level has more than ten real entries (`model::group_divider_letter`).
+//! The window reads the library once and sends all of it as a
+//! `LibraryTreeSnapshot`. The rows under a group are made when it is first
+//! opened, without another read. A level with more than ten entries gets a
+//! divider for each letter.
 
 mod interaction;
 mod model;
@@ -277,7 +272,7 @@ mod tests {
     }
 
     #[test]
-    fn action_covers_the_selection_it_is_in() {
+    fn action_covers_selection_it_is_in() {
         assert_eq!(acted_on(4, vec![1, 4, 6]), [1, 4, 6]);
         assert_eq!(acted_on(2, vec![1, 4, 6]), [2]);
     }

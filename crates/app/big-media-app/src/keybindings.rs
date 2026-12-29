@@ -355,7 +355,7 @@ mod tests {
     }
 
     #[test]
-    fn caps_lock_does_not_reach_the_accel_string() {
+    fn caps_lock_does_not_reach_accel_string() {
         let ctrl = gdk::ModifierType::CONTROL_MASK;
         assert_eq!(key_to_accel_string(gdk::Key::F, ctrl), "<Ctrl>f");
         assert_eq!(

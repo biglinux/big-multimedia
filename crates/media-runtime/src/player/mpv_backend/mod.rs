@@ -1,7 +1,6 @@
-//! mpv backend: wraps the system libmpv C API for audio/video playback with render API integration.
-//!
-//! Provides `MpvBackend` which manages an mpv instance behind a mutex,
-//! supporting property observation, audio filter chains, and OpenGL rendering.
+//! mpv for the players: [`MpvBackend`] opens files, tells what happens as
+//! [`PlayerEvent`], and sets the filters. With the `video` feature it also
+//! draws the picture.
 
 mod backend;
 mod screenshots;
@@ -26,8 +25,7 @@ pub mod filters;
 pub mod frame_layout;
 #[cfg(feature = "video")]
 pub mod gl_proc_address;
-/// GPU-offloaded video renderer: DMA-BUF export (MESA) or GdkGLTexture
-/// fallback → `GtkGraphicsOffload` → Wayland subsurface.
+/// The picture given to the compositor as textures.
 #[cfg(feature = "video")]
 pub mod offload_renderer;
 mod playback;

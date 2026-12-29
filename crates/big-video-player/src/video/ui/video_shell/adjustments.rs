@@ -1,10 +1,9 @@
-//! "Active adjustments": every change from the normal picture and sound,
-//! named in words. A small pill beside the header's settings button says
-//! one is on (like the "No sound" pill), without covering the video; the
-//! settings panel lists them, each with an undo arrow, and "Back to Normal".
+//! What differs from the normal picture and sound, in words. A small sign
+//! beside the settings button says that something does, and the settings panel
+//! lists it with an undo arrow for each.
 //!
-//! mpv (and, for the equalizer, `Settings`) stays the source of truth: the
-//! list is re-read from it whenever the controls appear or a dialog closes.
+//! The list is read from mpv, and the equalizer from the settings, each time
+//! the controls appear or a dialog closes.
 
 use big_media_runtime::player::mpv_backend::filters::{vf_entries, vf_label};
 
@@ -493,7 +492,7 @@ mod tests {
     /// The highest picture quality turns smooth gradients on by itself, so
     /// there on is normal.
     #[test]
-    fn smooth_gradients_follow_the_picture_quality() {
+    fn smooth_gradients_follow_picture_quality() {
         assert_eq!(
             MpvBackend::RENDER_PROFILES.map(MpvBackend::profile_debands),
             [false, false, true]

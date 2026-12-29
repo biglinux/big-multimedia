@@ -268,7 +268,7 @@ mod tests {
     }
 
     #[test]
-    fn taken_name_is_refused_with_a_hint() {
+    fn taken_name_is_refused_with_hint() {
         let taken = ["Road Trip".to_owned()];
         let check = |text| free_name(text, &taken, "Taken");
         assert_eq!(check(" Road Trip "), Err(Some("Taken".to_owned())));

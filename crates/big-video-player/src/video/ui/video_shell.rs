@@ -1,11 +1,10 @@
-//! Relm4 root component for the video player (`lib.rs::run` launches it).
+//! The video player's window: `VideoShell` owns mpv, the picture and the bars
+//! over it.
 //!
-//! Wires the mpv backend, the GL/DMA-BUF video surface (shared `video_surface`
-//! plumbing: offload with GLArea fallback), and the OSD controls bar
-//! (`video_controls_bar`). Push-model: the controls emit intents → the shell
-//! drives mpv; mpv events flow back into the controls display. The playlist
-//! sidebar, IPTV browser, TV card, and filter/info/shortcut dialogs hang
-//! off the same shell.
+//! The controls bar and the panels never drive the window. They send what a
+//! person asked for as their `Output`; `input` lists the window's own messages.
+//! `render` puts the picture on screen, `playback` answers mpv, `opening` opens
+//! files and `panel` holds the cards at the right.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

@@ -1,3 +1,6 @@
+//! The media keys and the desktop's media controls (MPRIS): what they are told
+//! and what they ask for.
+
 use std::sync::Mutex;
 
 use big_media_app::mpris::LoopStatus;

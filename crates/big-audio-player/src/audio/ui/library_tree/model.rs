@@ -1,4 +1,5 @@
-//! Model/store contracts for the audio library tree.
+//! The rows of the library tree: the nodes, the letter dividers, and the rows
+//! made when a group opens.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -11,12 +12,11 @@ use gtk::{gio, glib};
 
 use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 
-/// Threshold above which a group level gets A/B/C… letter dividers.
+/// A level with more groups than this gets a divider for each letter.
 pub(super) const DIVIDER_THRESHOLD: usize = 10;
 
-/// Pure (non-GTK) library-tree payload pushed by the shell via `SetLibraryTree`.
-/// Built on a worker thread from the group+preload query, then converted to
-/// `BrowserNode` stores on the main thread.
+/// The whole tree as plain data. A worker thread builds it from the database,
+/// and the main thread makes the rows from it.
 #[derive(Debug, Clone, Default)]
 pub struct LibraryTreeSnapshot {
     /// Top-level nodes (All Tracks, Various Artists, then groups), in order.
@@ -67,15 +67,15 @@ pub(super) enum ChildEntry {
     Built(gio::ListStore),
 }
 
-/// Maps a node's identity to its children, keyed by [`child_store_key`] so the
-/// create-func is a pure HashMap lookup with no fallback DB path.
+/// The rows under each node, by [`child_store_key`], so that opening a group
+/// reads nothing.
 pub(super) type ChildStores = Rc<RefCell<HashMap<String, ChildEntry>>>;
 
 /// The tracks of the mounted `File` nodes, by file path.
 pub(super) type LeafTracks = Rc<RefCell<HashMap<String, Track>>>;
 
-/// Handle the panel keeps to push tree data after construction. Owns the root
-/// store + the preloaded child stores; `set_tree` splices both atomically.
+/// What the panel keeps to give the tree new contents: the first level and the
+/// rows under it, which `set_tree` replaces together.
 pub(in crate::audio::ui) struct LibraryTreeHandle {
     pub(super) root_store: gio::ListStore,
     pub(super) child_stores: ChildStores,

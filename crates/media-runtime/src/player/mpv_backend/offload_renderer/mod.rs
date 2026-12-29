@@ -1,6 +1,6 @@
-//! GPU texture presentation through GtkGraphicsOffload. Offloading and direct
-//! scanout depend on GTK, the compositor and the driver; no end-to-end zero-copy
-//! or hardware-plane guarantee is implied. GL fallback remains available.
+//! Draws the video on textures and gives them to `GtkGraphicsOffload`. Whether
+//! the compositor shows them without another copy depends on GTK, the driver
+//! and the compositor. A `GtkGLArea` takes over where this fails.
 
 mod backend;
 mod gl_fns;
@@ -32,8 +32,9 @@ pub(super) use texture_pool::CurrentContext;
 
 const STATS_LOG_INTERVAL: Duration = Duration::from_secs(5);
 
-/// A bounded three-slot GPU pool. GDK owns a lease on each published texture;
-/// neither resize, overwrite nor deletion is permitted until release.
+/// Draws each frame on one of three textures. GDK holds the texture it was
+/// given until it is done with it, and until then the texture is neither
+/// resized, drawn on nor deleted.
 pub struct OffloadRenderer {
     gl_context: gdk::GLContext,
     gl: GlFns,

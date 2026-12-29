@@ -1,4 +1,4 @@
-//! What becomes of a video, in words, before anything is made of it.
+//! The sentence under each video that tells what will be done to it.
 
 use big_media_app::files::file_name;
 use big_media_components::ffmpeg::labels::media_codec_display_name;
@@ -475,7 +475,7 @@ mod tests {
     }
 
     #[test]
-    fn a_video_as_wanted_stays() {
+    fn video_as_wanted_stays() {
         let here = plan("ready.mp4", "libx264", |choices, folder| {
             choices.folder = Some(folder.to_owned());
         });
@@ -489,7 +489,7 @@ mod tests {
     }
 
     #[test]
-    fn a_new_video_says_what_changes() {
+    fn new_video_says_what_changes() {
         let to_mkv = |choices: &mut Choices, _: &Path| choices.format = VideoFormat::Mkv;
         let smaller = |choices: &mut Choices, _: &Path| choices.size = Some((320, 180));
         let same = |_: &mut Choices, _: &Path| {};
@@ -517,7 +517,7 @@ mod tests {
     }
 
     #[test]
-    fn additional_options_show_in_the_plan() {
+    fn additional_options_show_in_plan() {
         let with = |text: &str, is_copied: bool| {
             plan("film.mp4", "libx264", |choices, _| {
                 choices.options = FfmpegOptions::parse(text).expect("options");
@@ -537,7 +537,7 @@ mod tests {
     }
 
     #[test]
-    fn a_video_without_subtitles_has_none_to_give() {
+    fn extracting_missing_subtitles_is_told() {
         let none = plan("film.mp4", "libx264", |choices, _| {
             choices.only_subtitles = true;
         });

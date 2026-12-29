@@ -319,7 +319,7 @@ mod tests {
     }
 
     #[test]
-    fn a_file_is_queued_once() {
+    fn file_is_queued_once() {
         let (mut queue, added) = with(&["/a.wav", "/b.wav", "/a.wav"]);
         assert_eq!(added.len(), 2);
         assert!(queue.add(vec!["/b.wav".into()]).0.is_empty());
@@ -328,7 +328,7 @@ mod tests {
     }
 
     #[test]
-    fn a_video_becomes_its_tracks_in_place() {
+    fn video_becomes_its_tracks_in_place() {
         let (mut queue, added) = with(&["/a.wav", "/film.mkv", "/b.wav"]);
         let film = added[1].0;
         let cut = Cut {
@@ -358,7 +358,7 @@ mod tests {
     }
 
     #[test]
-    fn a_file_shows_its_length_type_and_rate() {
+    fn file_shows_its_length_type_and_rate() {
         let (mut queue, added) = with(&["/a.WAV"]);
         assert!(queue.is_reading());
         queue.inspected(added[0].0, &[track(0, "")]);
@@ -369,7 +369,7 @@ mod tests {
     }
 
     #[test]
-    fn an_answer_for_a_removed_file_is_dropped() {
+    fn answer_for_removed_file_is_dropped() {
         let (mut queue, added) = with(&["/a.wav", "/b.wav"]);
         queue.remove_file(Path::new("/a.wav"));
         queue.inspected(added[0].0, &[track(0, ""), track(1, "")]);
@@ -378,7 +378,7 @@ mod tests {
     }
 
     #[test]
-    fn the_queue_has_a_limit() {
+    fn queue_has_limit() {
         let mut queue = Queue::default();
         let paths = (0..=MOST_FILES).map(|number| PathBuf::from(format!("/{number}")));
         let (added, has_room) = queue.add(paths.collect());

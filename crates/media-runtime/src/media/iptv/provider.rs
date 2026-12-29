@@ -243,8 +243,8 @@ impl IptvProviderStore {
         })
     }
 
-    /// Read bounded state. Corruption is retained as a blocked writer, never
-    /// interpreted as permission to replace the original with an empty store.
+    /// Read the providers. A file that cannot be read is never written over, so
+    /// what it holds is not lost.
     #[must_use]
     pub fn load() -> Self {
         Self::load_from(Self::config_path())
@@ -402,7 +402,7 @@ mod tests {
     }
 
     #[test]
-    fn m3u_url_summary_is_the_url() {
+    fn m3u_url_summary_is_url() {
         let p = m3u_url_provider("Foo", "https://example.com/list.m3u");
         assert_eq!(p.source.summary(), "https://example.com/list.m3u");
     }
@@ -679,7 +679,7 @@ mod tests {
     }
 
     #[test]
-    fn xtream_password_moves_into_the_keyring() {
+    fn xtream_password_moves_into_keyring() {
         let vault = MemoryVault::default();
         let mut provider = xtream("s3cret");
         provider.protect_secret(&vault).unwrap();
@@ -718,7 +718,7 @@ mod tests {
     }
 
     #[test]
-    fn sources_without_credentials_stay_in_the_file() {
+    fn sources_without_credentials_stay_in_file() {
         let vault = MemoryVault::default();
         for mut provider in [
             m3u_url_provider("Free", "https://lists.example/free.m3u8"),
@@ -796,7 +796,7 @@ mod tests {
     }
 
     #[test]
-    fn protecting_skips_a_provider_edited_meanwhile() {
+    fn protecting_skips_provider_edited_meanwhile() {
         let mut store = IptvProviderStore {
             providers: vec![xtream("old")],
             ..IptvProviderStore::default()

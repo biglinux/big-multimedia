@@ -1,14 +1,9 @@
-//! Relm4 file-system browser tab: flat directory listing with a `..` parent,
-//! instant filter, and a right-click "add to library" menu.
+//! The folder browser of the audio player: a folder at a time, with a search
+//! and a menu that adds a folder to the library.
 //!
-//! Generic: the playable-file predicate, settings store, start directory and
-//! menu labels come from a `FileBrowserConfig` at launch, so it serves any
-//! media app (audio, video, …).
-//!
-//! Push-model: navigation, filtering and last-dir persistence are internal;
-//! activating a file emits `FileBrowserOutput::PlayFile` and the library menu
-//! emits `FileBrowserOutput::ScanFolder` for the shell to act on (queue/mpv
-//! and the library scan live in the shell). Manual `impl Component` idiom.
+//! A `FileBrowserConfig` says which files count and where to begin. Opening a
+//! file sends `FileBrowserOutput::PlayFile`, and the menu
+//! `FileBrowserOutput::ScanFolder`.
 
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
@@ -55,7 +50,7 @@ pub struct FileBrowserConfig {
     pub no_match_text: String,
 }
 
-/// Intents emitted by the file browser.
+/// What the folder browser asks the window for.
 #[derive(Debug)]
 pub enum FileBrowserOutput {
     /// Activated a media file: queue and (if idle) play it.

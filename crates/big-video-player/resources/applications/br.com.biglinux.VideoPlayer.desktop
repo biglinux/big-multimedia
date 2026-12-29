@@ -2,7 +2,7 @@
 Type=Application
 Name=Big Video Player
 GenericName=Video Player
-Comment=Hardware-accelerated video player for BigLinux
+Comment=Watch videos, TV channels and online videos
 Exec=big-video-player %U
 TryExec=big-video-player
 Icon=big-video-player

@@ -186,7 +186,7 @@ mod tests {
     #[test]
     #[ignore = "requires an isolated GTK session"]
     #[expect(clippy::disallowed_methods, reason = "tests the rows the owner builds")]
-    fn unreadable_number_keeps_the_saved_one() {
+    fn unreadable_number_keeps_saved_one() {
         gtk::init().expect("isolated GTK session");
         adw::init().expect("libadwaita");
         crate::install_media_components_translator(|message| match message {

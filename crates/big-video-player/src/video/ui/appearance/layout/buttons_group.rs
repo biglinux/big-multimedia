@@ -417,7 +417,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn default_places_match_the_zone_defaults() {
+    fn default_places_match_zone_defaults() {
         let settings = Settings::memory_only();
         for (bar, placement, key) in ZONE_KEYS {
             let expected: Vec<&str> = CONTROLS

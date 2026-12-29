@@ -278,14 +278,14 @@ mod tests {
     }
 
     #[test]
-    fn a_missing_plugin_is_refused() {
+    fn missing_plugin_is_refused() {
         let effects = noise(NoiseModel::DeepFilterNet3);
         let error = Chain::with_denoiser(&effects, true, |_| false).unwrap_err();
         assert!(error.to_string().contains("unavailable"));
     }
 
     #[test]
-    fn a_level_the_voice_detector_lacks_is_refused() {
+    fn level_voice_detector_lacks_is_refused() {
         for (level, is_taken) in [(0, false), (1, true), (5, true), (6, false)] {
             let mut effects = noise(NoiseModel::DpdfNet2);
             effects.noise.as_mut().unwrap().voice_only = Some(level);
@@ -295,7 +295,7 @@ mod tests {
 
     /// Expected levels by hand: a quarter of the way is half of each range.
     #[test]
-    fn the_gate_hears_what_was_cleaned() {
+    fn gate_hears_what_was_cleaned() {
         let effects = Effects {
             low_cut: Some(80.0),
             gate: Some(0.25),
@@ -318,7 +318,7 @@ mod tests {
     }
 
     #[test]
-    fn speed_is_split_into_steps_the_filter_does_well() {
+    fn speed_is_split_into_steps() {
         for (speed, steps) in [
             (1.0, &[][..]),
             (1.5, &["atempo=1.5"]),
@@ -331,7 +331,7 @@ mod tests {
     }
 
     #[test]
-    fn a_preview_keeps_a_volume_to_change_and_no_speed() {
+    fn preview_leaves_speed_out() {
         assert_eq!(preview_filters(&Effects::NONE).unwrap(), ["volume@heard=1"]);
         let effects = Effects {
             compressor: Some(0.5),
@@ -361,7 +361,7 @@ mod tests {
     /// Expected gains by hand: 4 dB lower to -16 LUFS; 14 dB higher would pass
     /// the peak limit, which leaves 6.5 dB.
     #[test]
-    fn standard_volume_stops_at_the_peak_limit() {
+    fn standard_volume_stops_at_peak_limit() {
         let gain = |loudness, peak| standard_gain(&summary(loudness, peak)).pop();
         assert_eq!(gain("-12.0", "-9.3").as_deref(), Some("volume=-4.00dB"));
         assert_eq!(gain("-30.0", "-8.0").as_deref(), Some("volume=6.50dB"));

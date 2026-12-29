@@ -1,3 +1,6 @@
+//! Why a conversion failed, in words for the person, with FFmpeg's own in the
+//! details.
+
 use std::fmt;
 use std::io;
 use std::path::Path;

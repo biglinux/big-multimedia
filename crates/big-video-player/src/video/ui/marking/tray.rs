@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_converter_ui::segment_editor::{self, Edited};
+use big_gtk_kit::accessible;
 use big_gtk_kit::focus::holds_focus;
 use big_gtk_kit::tooltip;
 use big_media_components::key_answer::KeyAnswer;
@@ -494,9 +495,11 @@ pub fn face(icon: &gtk::Image, name: &str) -> (gtk::Box, gtk::Label) {
 }
 
 /// A button with an icon and a name, which goes away with the other names.
+/// The tooltip is `tip`, or the name while it is hidden.
 fn named(
     icon: &str,
     name: &str,
+    tip: Option<String>,
     names: &mut Names,
     act: &Act,
     action: impl Fn() -> CutAction + 'static,
@@ -504,9 +507,20 @@ fn named(
     let image = gtk::Image::from_icon_name(icon);
     keep_left_to_right(&image);
     let (face, word) = face(&image, name);
-    names.0.push(word);
     let button = gtk::Button::builder().child(&face).build();
-    tooltip::name_control(&button, name);
+    accessible::name(&button, name);
+    if tip.is_some() {
+        button.set_tooltip_text(tip.as_deref());
+    } else {
+        word.bind_property("visible", &button, "tooltip-text")
+            .transform_to(|binding, is_shown: bool| {
+                let word = binding.source().and_downcast::<gtk::Label>()?;
+                Some((!is_shown).then(|| word.label()))
+            })
+            .sync_create()
+            .build();
+    }
+    names.0.push(word);
     connect(&button, act, action);
     button
 }
@@ -597,6 +611,7 @@ fn marking_rows(
     let watch = named(
         "media-playback-start-symbolic",
         &i18n("Watch the Result"),
+        None,
         names,
         act,
         || CutAction::Watch,
@@ -632,13 +647,13 @@ fn marking_rows(
     let edit = named(
         "document-edit-symbolic",
         &i18n("Edit Segments"),
+        Some(i18n(
+            "Set the exact times of each segment. Keyboard shortcut: Ctrl+E.",
+        )),
         names,
         act,
         || CutAction::EditParts,
     );
-    edit.set_tooltip_text(Some(&i18n(
-        "Set the exact times of each segment. Keyboard shortcut: Ctrl+E.",
-    )));
     end.append(&edit);
     for button in zoom {
         end.append(button);
@@ -673,6 +688,7 @@ fn watching_rows(act: &Act, names: &mut Names) -> (gtk::CenterBox, gtk::CenterBo
     end.append(&named(
         "media-playback-stop-symbolic",
         &i18n("Stop"),
+        None,
         names,
         act,
         || CutAction::StopWatching,
@@ -683,6 +699,7 @@ fn watching_rows(act: &Act, names: &mut Names) -> (gtk::CenterBox, gtk::CenterBo
     let previous = named(
         "media-skip-backward-symbolic",
         &i18n("Previous Joint"),
+        None,
         names,
         act,
         || CutAction::Joint { forward: false },
@@ -691,6 +708,7 @@ fn watching_rows(act: &Act, names: &mut Names) -> (gtk::CenterBox, gtk::CenterBo
     let next = named(
         "media-skip-forward-symbolic",
         &i18n("Next Joint"),
+        None,
         names,
         act,
         || CutAction::Joint { forward: true },
@@ -741,7 +759,7 @@ mod tests {
     #[test]
     #[cfg(not(miri))]
     #[ignore = "requires an isolated GTK session"]
-    fn the_tray_says_the_next_step() {
+    fn tray_says_next_step() {
         let (tray, acted) = tray();
         let step = || tray.marking.step.label().unwrap().to_string();
         let mut marks = marks();
@@ -772,7 +790,7 @@ mod tests {
     #[test]
     #[cfg(not(miri))]
     #[ignore = "requires an isolated GTK session"]
-    fn a_mark_is_told_once() {
+    fn mark_is_told_once() {
         let (tray, _) = tray();
         let mut marks = marks();
         let told = |marks: &Marks| tray.marking.show(marks, marks.outcome().as_ref(), false);

@@ -197,7 +197,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn a_mark_stays_in_its_box() {
+    fn mark_stays_in_its_box() {
         gtk::init().expect("GTK");
         let on = |rows: [&str; 3]| {
             let mut marks = rows.iter().flat_map(|row| row.chars());

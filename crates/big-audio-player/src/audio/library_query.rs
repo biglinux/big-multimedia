@@ -1,7 +1,4 @@
-//! Pure (GTK-free) library node → track resolution for the Relm4 `AudioShell`.
-//!
-//! The shell runs these off the read-only DB connection and queues the tracks
-//! of an activated node.
+//! The songs under a row of the library's tree, read from the database.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -544,7 +541,7 @@ mod tests {
     }
 
     #[test]
-    fn guest_songs_stay_with_the_album() -> MediaResult<()> {
+    fn guest_songs_stay_with_album() -> MediaResult<()> {
         let conn = setup_db()?;
         for (path, artist, album_artist) in [
             ("/1", "Ana", "Ana"),
@@ -803,7 +800,7 @@ mod tests {
     }
 
     #[test]
-    fn songs_without_a_tag_form_a_last_group() -> MediaResult<()> {
+    fn songs_without_tag_form_last_group() -> MediaResult<()> {
         let conn = setup_db()?;
         let mut untagged = track("/none", "", "", "", "", 0);
         (untagged.artist, untagged.album, untagged.year) = (None, None, None);

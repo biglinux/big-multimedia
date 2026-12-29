@@ -1,7 +1,6 @@
-//! The choices of a converter, in the file the program before it had.
-//!
-//! A number or a switch may be there as text, and what this version does not
-//! know stays in it.
+//! The choices of a converter in a JSON file. Older versions wrote the same
+//! keys, sometimes a number or a switch as text, and a key this version does
+//! not know is kept.
 
 use std::ops::RangeInclusive;
 use std::path::PathBuf;
@@ -154,7 +153,7 @@ mod tests {
     }
 
     #[test]
-    fn saving_keeps_what_it_does_not_know() {
+    fn saving_keeps_unknown_keys() {
         let folder = tempfile::tempdir().unwrap();
         let path = folder.path().join("config.json");
         std::fs::write(&path, r#"{"strength": "40", "format": "ogg"}"#).unwrap();
@@ -195,7 +194,7 @@ mod tests {
     }
 
     #[test]
-    fn an_unreadable_file_is_set_aside() {
+    fn unreadable_file_is_set_aside() {
         let folder = tempfile::tempdir().unwrap();
         let path = folder.path().join("config.json");
         std::fs::write(&path, "{\"format\": ").unwrap();

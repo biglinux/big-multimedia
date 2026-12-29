@@ -1,3 +1,6 @@
+//! The rows of the library's database: songs, playlists, music folders and
+//! radio stations.
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Track {
     pub id: i64,
@@ -146,8 +149,6 @@ impl Track {
     }
 }
 
-// The playback-queue primitive lives in the GTK-free engines leaf; `Track` is
-// local to this crate, so the `QueueEntry` impl belongs here (orphan rule).
 impl big_media_engines::queue::QueueEntry for Track {
     /// The same song is the same title by the same artist, whichever file or
     /// album holds it. A file missing either tag, and a stream (a podcast

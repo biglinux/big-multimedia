@@ -344,7 +344,7 @@ fn header() -> adw::HeaderBar {
         Some(&i18n("Keyboard Shortcuts")),
         Some("win.show-shortcuts"),
     );
-    let menu = icon_menu_button("open-menu-symbolic", &i18n("Main menu"), &[]);
+    let menu = icon_menu_button("open-menu-symbolic", &i18n("Main Menu"), &[]);
     menu.set_primary(true);
     menu.set_popover(Some(&popover_menu(Some(items.upcast_ref()))));
     let bar = header_bar(

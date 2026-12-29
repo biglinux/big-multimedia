@@ -11,18 +11,19 @@ use std::path::{Path, PathBuf};
 
 use rustix::io::Errno;
 
-/// Result after atomic publication; an error before publication remains Err.
+/// How putting a staged file in place ended. When nothing was put in place the
+/// caller gets an `Err` instead.
 #[derive(Debug)]
 pub enum CommitOutcome {
-    /// Contents and the containing directory were synchronized.
+    /// The file and its folder are written to the disk.
     Durable,
-    /// The destination holds the new bytes, but the directory fsync failed.
+    /// The file is in place, but `fsync` of its folder failed.
     PublishedNotSynced(io::Error),
 }
 
 impl CommitOutcome {
-    /// Collapse into `io::Result`; the error says publication occurred.
-    /// Transactional callers match the outcome instead of retrying.
+    /// The outcome as an `io::Result`, whose error says that the file is in
+    /// place. A caller that would try again must match the outcome instead.
     ///
     /// # Errors
     ///
@@ -37,7 +38,7 @@ impl CommitOutcome {
     }
 }
 
-/// Synchronize the containing directory after publication (no rewrite).
+/// Writes the folder of `path` to the disk, after a file was put in it.
 ///
 /// # Errors
 ///

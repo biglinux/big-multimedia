@@ -1,36 +1,29 @@
-//! Reusable Relm4 player-UI panels for BigLinux media players.
+//! The panels both players show, and some only the audio player does.
 //!
-//! Engine-free: depends only on `big-media-data` (data services), the component
+//! None of them reaches mpv or FFmpeg: this crate depends only on `big-media-data` (data services), the component
 //! crates, and `big-os-kit`, never on `big-media-runtime` (mpv/ffmpeg). Each
-//! panel is a push-model `Component` (owns its widgets + emits typed intents;
-//! the host shell owns the queue/mpv/db/settings and pushes display state back).
+//! panel shows what the window sends it and sends back what a person asks for;
+//! the queue, mpv, the database and the settings are the window's.
 //!
-//! - [`appearance`]: appearance/color preference pages shared by the audio and video
-//!   players.
-//! - [`audio_preferences`]: shared audio preferences page plus live-player callback
-//!   types.
-//! - `browser_node`: `BrowserNode` GObject node type for the file/library browser tree.
-//! - `cut_edit_dialog`: the Edit Cut dialog the trim mode opens from a cut chip.
-//! - [`cut_list`]: the cuts both players mark, and playing only them.
-//! - `cut_timeline`: cut timeline drawing and pointer interaction.
-//! - `download`: generic HTTP download-manager backend (worker + per-task
-//!   state/widgets).
-//! - `download_panel`: slide-up download-manager panel.
-//! - [`favicon_cache`]: bounded favicon-texture LRU cache (`gdk::Texture`) for the
-//!   radio panel.
-//! - `file_browser`: flat directory file browser.
-//! - `lyrics_panel`: lyrics panel (lyrics / loading / empty stack).
-//! - [`media_list`]: virtualized media list (recycling `ListView`) shared by radio +
-//!   podcast.
-//! - `playback_bar`: audio playback bar (transport + volume/speed/voice popovers).
-//! - `podcast_panel`: podcast subscriptions + RSS search panel.
-//! - [`preference_rows`]: preference rows bound to a typed settings key, shared by both
-//!   players.
-//! - [`preferences_window`]: the Preferences window, a sidebar of each player's
-//!   categories.
-//! - `radio_panel`: radio tab: saved stations + Radio-Browser search/explore.
-//! - `search_notice`: what the radio and podcast panels show when a search lists nothing.
-//! - `trim_bar`: the trim controls of the audio player's trim mode.
+//! - [`appearance`]: the color and font pages of the settings.
+//! - [`audio_preferences`]: the Audio page of the settings.
+//! - `browser_node`: a row of the library tree or of a folder.
+//! - `cut_edit_dialog`: the Edit Cut dialog.
+//! - [`cut_list`]: the marked segments of a file, and playing only them.
+//! - `cut_timeline`: the strip where segments are drawn and dragged.
+//! - `download`: downloads a file, telling its progress.
+//! - `download_panel`: the panel of the downloads.
+//! - [`favicon_cache`]: the small pictures of the lists, kept in memory.
+//! - `file_browser`: the folder browser.
+//! - `lyrics_panel`: the lyrics.
+//! - [`media_list`]: the list of the radio and podcasts tabs.
+//! - `playback_bar`: the playback bar.
+//! - `podcast_panel`: the podcasts tab.
+//! - [`preference_rows`]: rows of the settings window tied to a settings key.
+//! - [`preferences_window`]: the settings window.
+//! - `radio_panel`: the radio tab.
+//! - `search_notice`: what shows when a search finds nothing.
+//! - `trim_bar`: the bar that marks segments of a song.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]

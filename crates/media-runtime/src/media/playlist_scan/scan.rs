@@ -1,3 +1,5 @@
+//! Lists the videos and songs of a folder, with or without those under it.
+
 use std::collections::HashSet;
 use std::ffi::OsStr;
 use std::ops::ControlFlow;

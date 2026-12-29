@@ -270,7 +270,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn unreadable_text_keeps_the_value() {
+    fn unreadable_text_keeps_value() {
         gtk::init().expect("isolated GTK session");
         let range = BigSpinRange::new(0.0, 600.0, 0.1, 5.0);
         let spin = accessible_spin_button("Start", range, 5.0, 2, 7);

@@ -570,13 +570,13 @@ impl PlayerPanel {
         let neighbors = [
             neighbor(
                 "media-skip-backward-symbolic",
-                i18n("Previous track"),
+                i18n("Previous Track"),
                 i18n("Preview the previous file."),
                 BarEvent::Previous,
             ),
             neighbor(
                 "media-skip-forward-symbolic",
-                i18n("Next track"),
+                i18n("Next Track"),
                 i18n("Preview the next file."),
                 BarEvent::Next,
             ),

@@ -318,7 +318,7 @@ mod tests {
     }
 
     #[test]
-    fn an_own_preset_takes_the_place_of_a_bundled_one() {
+    fn own_preset_replaces_bundled_one() {
         let folder = tempfile::tempdir().unwrap();
         let folder = folder.path().join("presets");
         assert!(find(&folder, "whatsapp").unwrap().file.is_none());
@@ -340,7 +340,7 @@ mod tests {
     }
 
     #[test]
-    fn a_copy_is_the_persons_own() {
+    fn copy_is_persons_own() {
         let folder = tempfile::tempdir().unwrap();
         let bundled = find(folder.path(), "youtube-1080p").unwrap();
         let copy = duplicate(folder.path(), &bundled).unwrap();
@@ -362,7 +362,7 @@ mod tests {
     }
 
     #[test]
-    fn a_search_reads_names_codecs_and_tags() {
+    fn search_reads_names_codecs_and_tags() {
         let folder = tempfile::tempdir().unwrap();
         let ids = |typed| {
             let found = list(folder.path()).presets.into_iter();

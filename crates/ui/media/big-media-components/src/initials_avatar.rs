@@ -212,7 +212,7 @@ mod tests {
     }
 
     #[test]
-    fn wide_text_shrinks_into_the_circle() {
+    fn wide_text_shrinks_into_circle() {
         assert_close(text_scale(20.0, 10.0, 100), 1.0);
         let scale = text_scale(120.0, 50.0, 100);
         assert!((120.0_f64.hypot(50.0) * scale) < 100.0);
@@ -232,7 +232,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn letters_are_drawn_inside_the_circle() {
+    fn letters_are_drawn_inside_circle() {
         gtk::init().unwrap();
         for name in ["Big Radio", "WWW MMM", "\u{6771}\u{4eac} \u{653e}\u{9001}"] {
             let px = avatar_texture_pixel_size(24);

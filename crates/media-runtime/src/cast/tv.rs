@@ -1,6 +1,6 @@
-//! "Play on a TV": what both players show to send what they are playing to a
-//! Chromecast or a DLNA TV. Discovery, streaming and conversion belong to the
-//! BigNetScreen daemon ([`crate::cast::daemon`]).
+//! "Watch on TV" and "Listen on a TV": what the players show to send what
+//! they are playing to a Chromecast or a DLNA TV. Discovery, streaming and
+//! conversion belong to the BigNetScreen daemon ([`crate::cast::daemon`]).
 //!
 //! [`TvLink`] is a player's one connection to it, shared by everything that
 //! needs to know whether a TV is playing what this player sent: the page that
@@ -594,7 +594,7 @@ pub fn tv_page(
     now.add(&now_row);
     root.append(&now);
 
-    let rescan = tooltip::icon_button("view-refresh-symbolic", &i18n("Search again"), &["flat"]);
+    let rescan = tooltip::icon_button("view-refresh-symbolic", &i18n("Search Again"), &["flat"]);
     rescan.set_valign(gtk::Align::Center);
     let tvs = adw::PreferencesGroup::builder()
         .title(i18n("TVs on This Network"))
@@ -1029,7 +1029,7 @@ mod tests {
     }
 
     #[test]
-    fn stream_the_tv_cannot_play_is_refused() {
+    fn stream_tv_cannot_play_is_refused() {
         for (source, expected) in [
             (
                 "rtsp://ana:s3cret@camera/live",
@@ -1058,7 +1058,7 @@ mod tests {
 
     /// Oracle: the registered types of what a TV refuses under another name.
     #[test]
-    fn stream_is_announced_as_what_it_is() {
+    fn stream_type_is_announced() {
         let rows = [
             ("hls", false, "application/x-mpegURL"),
             ("hls", true, "application/x-mpegURL"),

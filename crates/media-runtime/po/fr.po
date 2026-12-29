@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 12:22-0300\n"
+"POT-Creation-Date: 2026-12-29 13:40-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -25,9 +25,10 @@ msgstr "Ajouter des fichiers"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Add a Folder"
+msgid "Add Folder"
 msgstr "Ajouter un dossier"
 
 #: crates/big-audio-converter/src/app.rs crates/big-video-converter/src/app.rs
@@ -131,7 +132,7 @@ msgstr ""
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Show settings"
+msgid "Show Settings"
 msgstr "Afficher les réglages"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -142,11 +143,15 @@ msgid "Remove All from the List"
 msgstr "Tout retirer de la liste"
 
 #: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Main menu"
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Main Menu"
 msgstr "Menu principal"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -166,7 +171,7 @@ msgstr "Supprimer sans utiliser la corbeille"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a Folder…"
+msgid "Add Folder…"
 msgstr "Ajouter un dossier…"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -333,7 +338,10 @@ msgid "Equalizer"
 msgstr "Égaliseur"
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Previous track"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Previous Track"
 msgstr "Piste précédente"
 
 #: crates/big-audio-converter/src/player_bar.rs
@@ -341,7 +349,10 @@ msgid "Preview the previous file."
 msgstr "Écoutez le fichier précédent."
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Next track"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Next Track"
 msgstr "Piste suivante"
 
 #: crates/big-audio-converter/src/player_bar.rs
@@ -410,7 +421,7 @@ msgid "Remove from the List"
 msgstr "Retirer de la liste"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Play this file"
+msgid "Play This File"
 msgstr "Lire ce fichier"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -420,7 +431,7 @@ msgid "Details"
 msgstr "Détails"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Show output file"
+msgid "Show Output File"
 msgstr "Afficher le fichier de sortie"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -680,7 +691,10 @@ msgstr ""
 "petit."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Sample rate"
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Sample Rate"
 msgstr "Fréquence d’échantillonnage"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -705,7 +719,7 @@ msgstr ""
 "plus fort ou plus faible que les autres."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Lift quiet parts"
+msgid "Lift Quiet Parts"
 msgstr "Relever les passages faibles"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -752,7 +766,7 @@ msgstr ""
 "lequel vous les avez marqués."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Save segments"
+msgid "Save Segments"
 msgstr "Enregistrer les segments"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -819,7 +833,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Reset all settings?"
+msgid "Reset All Settings?"
 msgstr "Réinitialiser tous les paramètres ?"
 
 #: crates/big-audio-converter/src/window.rs
@@ -840,7 +854,7 @@ msgstr "Réinitialiser"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Stop the conversion?"
+msgid "Stop the Conversion?"
 msgstr "Arrêter la conversion ?"
 
 #: crates/big-audio-converter/src/window.rs
@@ -940,14 +954,14 @@ msgid "All files"
 msgstr "Tous les fichiers"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Join %d file"
-msgid_plural "Join %d files"
+msgid "Join %d File"
+msgid_plural "Join %d Files"
 msgstr[0] "Fusionner %d fichier"
 msgstr[1] "Fusionner %d fichiers"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Convert %d file"
-msgid_plural "Convert %d files"
+msgid "Convert %d File"
+msgid_plural "Convert %d Files"
 msgstr[0] "Convertir %d fichier"
 msgstr[1] "Convertir %d fichiers"
 
@@ -1020,7 +1034,7 @@ msgstr "Valeur par défaut du système"
 
 #: crates/big-audio-converter/src/window/listening.rs
 #, rust-format
-msgid "Delete segment {number}?"
+msgid "Delete Segment {number}?"
 msgstr "Supprimer le segment {number} ?"
 
 #: crates/big-audio-converter/src/window/listening.rs
@@ -1064,24 +1078,12 @@ msgid "Go back to the previous track in the running player"
 msgstr "Revenir à la piste précédente dans le lecteur en cours d’exécution"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Next Track"
-msgstr "Piste suivante"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Playback"
 msgstr "Lecture"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Previous Track"
-msgstr "Piste précédente"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Next Track (Single Key)"
@@ -2060,7 +2062,7 @@ msgid "Retry Saving"
 msgstr "Réessayer l’enregistrement"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-msgid "Start a new queue?"
+msgid "Start a New Queue?"
 msgstr "Commencer une nouvelle file d’attente ?"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
@@ -2298,7 +2300,7 @@ msgstr "Filtrer par date d’ajout"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add music folder"
+msgid "Add Music Folder"
 msgstr "Ajouter un dossier de musique"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
@@ -2349,10 +2351,6 @@ msgstr ""
 "musique"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add Folder"
-msgstr "Ajouter un dossier"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Select Music Folder"
@@ -2371,7 +2369,7 @@ msgid "Stop monitoring this folder; keep its tracks"
 msgstr "Arrêter la surveillance de ce dossier ; conserver ses pistes"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Remove folder"
+msgid "Remove Folder"
 msgstr "Supprimer le dossier"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -2523,12 +2521,6 @@ msgstr "Débit"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Sample Rate"
-msgstr "Fréquence d’échantillonnage"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Size"
 msgstr "Taille du fichier"
 
@@ -2671,13 +2663,6 @@ msgstr "Supprimer la liste de lecture ?"
 #, rust-format
 msgid "This will permanently delete “{name}”."
 msgstr "Cela supprimera définitivement « {name} »."
-
-#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Main Menu"
-msgstr "Menu principal"
 
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Show Sidebar"
@@ -3095,7 +3080,7 @@ msgstr ""
 "sélectionner des enregistrements."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
+msgid "Remove Selected Library Records?"
 msgstr "Supprimer les enregistrements sélectionnés de la bibliothèque ?"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -3455,7 +3440,7 @@ msgstr "Comme pour toutes les vidéos"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Maximum size"
+msgid "Maximum Size"
 msgstr "Taille maximale"
 
 #: crates/big-video-converter/src/one_video.rs
@@ -3504,7 +3489,7 @@ msgstr "Retourner"
 
 #: crates/big-video-converter/src/one_video.rs
 msgid "Only in This Video"
-msgstr "Seulement pour cette vidéo"
+msgstr "Seulement dans cette vidéo"
 
 #: crates/big-video-converter/src/one_video.rs
 msgid ""
@@ -3645,7 +3630,7 @@ msgid "The new one could not be checked in full"
 msgstr "La nouvelle n’a pas pu être vérifiée entièrement"
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Delete originals permanently?"
+msgid "Delete Originals Permanently?"
 msgstr "Supprimer définitivement les originaux ?"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3655,7 +3640,7 @@ msgstr ""
 "être récupéré."
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Move originals to the Trash?"
+msgid "Move Originals to the Trash?"
 msgstr "Mettre les originaux à la corbeille ?"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3668,15 +3653,15 @@ msgstr ""
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Delete {count} original"
-msgid_plural "Delete {count} originals"
+msgid "Delete {count} Original"
+msgid_plural "Delete {count} Originals"
 msgstr[0] "Supprimer {count} original"
 msgstr[1] "Supprimer {count} originaux"
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Move {count} original"
-msgid_plural "Move {count} originals"
+msgid "Move {count} Original"
+msgid_plural "Move {count} Originals"
 msgstr[0] "Déplacer {count} original"
 msgstr[1] "Déplacer {count} originaux"
 
@@ -3763,8 +3748,8 @@ msgstr "Intensité"
 
 #: crates/big-video-converter/src/pages/effects.rs
 msgid ""
-"Mutes audio below a threshold — great for removing faint hum or room noise "
-"between speech."
+"Mutes sound below a limit. Good for removing a faint hum or the noise of the "
+"room between sentences."
 msgstr ""
 "Coupe le son en dessous d’un seuil : idéal pour éliminer un léger "
 "bourdonnement ou le bruit de la pièce entre les paroles."
@@ -3927,7 +3912,7 @@ msgid "Import Settings"
 msgstr "Importer des paramètres"
 
 #: crates/big-video-converter/src/pages/extra.rs
-msgid "These settings can read or write files"
+msgid "These Settings Can Read or Write Files"
 msgstr "Ces paramètres peuvent lire ou écrire des fichiers"
 
 #: crates/big-video-converter/src/pages/extra.rs
@@ -4169,7 +4154,7 @@ msgid "Create with AI…"
 msgstr "Créer avec l’IA…"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "Add a preset"
+msgid "Add a Preset"
 msgstr "Ajouter un préréglage"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4193,7 +4178,7 @@ msgstr "{name}, en cours d’utilisation"
 
 #: crates/big-video-converter/src/pages/presets.rs
 #, rust-format
-msgid "More actions for {name}"
+msgid "More Actions for {name}"
 msgstr "Autres actions pour {name}"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4247,7 +4232,7 @@ msgid "The preset was not imported: {0}"
 msgstr "Le préréglage n’a pas été importé : {0}"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "This preset can read or write files"
+msgid "This Preset Can Read or Write Files"
 msgstr "Ce préréglage peut lire ou écrire des fichiers"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4737,7 +4722,7 @@ msgstr "Options"
 
 #: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-converter/src/save_dialog.rs
-msgid "Copy the new file"
+msgid "Copy the New File"
 msgstr "Copier le nouveau fichier"
 
 #: crates/big-video-converter/src/queue_view.rs
@@ -4861,6 +4846,7 @@ msgid "Stop Saving"
 msgstr "Arrêter l’enregistrement"
 
 #: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving “{name}”"
 msgstr "Enregistrement de « {name} »"
@@ -4881,7 +4867,7 @@ msgid "Shut Down Now"
 msgstr "Éteindre maintenant"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Video mode"
+msgid "Video Mode"
 msgstr "Mode vidéo"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -4893,7 +4879,7 @@ msgid "Codec, bitrate and channels…"
 msgstr "Codec, débit et canaux…"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Customize encoding…"
+msgid "Customize Encoding…"
 msgstr "Personnaliser l’encodage…"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -5114,7 +5100,7 @@ msgstr ""
 "autres en rouvrant le convertisseur."
 
 #: crates/big-video-converter/src/window.rs
-msgid "Stop copying the video?"
+msgid "Stop Copying the Video?"
 msgstr "Arrêter la copie de la vidéo ?"
 
 #: crates/big-video-converter/src/window.rs
@@ -5258,15 +5244,15 @@ msgstr "Extraire les sous-titres"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Copy {count} video"
-msgid_plural "Copy {count} videos"
+msgid "Copy {count} Video"
+msgid_plural "Copy {count} Videos"
 msgstr[0] "Copier {count} vidéo"
 msgstr[1] "Copier {count} vidéos"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Convert {count} video"
-msgid_plural "Convert {count} videos"
+msgid "Convert {count} Video"
+msgid_plural "Convert {count} Videos"
 msgstr[0] "Convertir {count} vidéo"
 msgstr[1] "Convertir {count} vidéos"
 
@@ -5569,6 +5555,7 @@ msgstr "Piste audio"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Watch on TV"
 msgstr "Voir sur la télévision"
 
@@ -6262,15 +6249,18 @@ msgid "Large"
 msgstr "Grand"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Top"
+msgctxt "place of the words on the picture"
+msgid "Top"
 msgstr "En haut"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "In the Middle"
+msgctxt "place of the words on the picture"
+msgid "Middle"
 msgstr "Au milieu"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Bottom"
+msgctxt "place of the words on the picture"
+msgid "Bottom"
 msgstr "En bas"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
@@ -6573,7 +6563,7 @@ msgid "Change"
 msgstr "Changer"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
-msgid "Choose another song"
+msgid "Choose Another Song"
 msgstr "Choisir une autre musique"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
@@ -6991,7 +6981,7 @@ msgid "Length"
 msgstr "Longueur"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "Toggle favorite"
+msgid "Toggle Favorite"
 msgstr "Basculer le favori"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -7031,7 +7021,7 @@ msgid "Manage…"
 msgstr "Gérer…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "Reload from provider"
+msgid "Reload from Provider"
 msgstr "Recharger depuis le fournisseur"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
@@ -7082,6 +7072,7 @@ msgid "The channels below are from an earlier list."
 msgstr "Les chaînes ci-dessous proviennent d’une liste antérieure."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Add Provider"
 msgstr "Ajouter un fournisseur"
 
@@ -7159,10 +7150,6 @@ msgstr ""
 "Cette liste de lecture contient des chaînes IPTV d’un fournisseur qui n’est "
 "pas configuré. Ajoutez le fournisseur dans Chaînes TV (IPTV), puis rouvrez "
 "la liste de lecture."
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "Add provider"
-msgstr "Ajouter un fournisseur"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Providers"
@@ -8547,19 +8534,19 @@ msgid "Got it"
 msgstr "Compris"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load folder…"
+msgid "Load Folder…"
 msgstr "Charger un dossier…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Add files…"
+msgid "Add Files…"
 msgstr "Ajouter des fichiers…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as list"
+msgid "Show as List"
 msgstr "Afficher en liste"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as grid"
+msgid "Show as Grid"
 msgstr "Afficher en grille"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -8644,7 +8631,7 @@ msgid "Convert Videos"
 msgstr "Convertir des vidéos"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to folder…"
+msgid "Move to Folder…"
 msgstr "Déplacer vers un dossier…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -8865,11 +8852,6 @@ msgstr "Niveau du volume"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Cut"
 msgstr "Couper"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Play on a TV"
-msgstr "Lire sur une télévision"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Background noise reduced"
@@ -9107,11 +9089,6 @@ msgid ""
 msgstr ""
 "Rien n’est refait, mais les coupes se déplacent et un peu de ce qui a été "
 "retiré peut rester."
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#, rust-format
-msgid "Saving {name}"
-msgstr "Enregistrement de {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
@@ -10532,7 +10509,7 @@ msgid "Stop on the TV"
 msgstr "Arrêter sur la télévision"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Search again"
+msgid "Search Again"
 msgstr "Rechercher à nouveau"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -11179,15 +11156,15 @@ msgid "End"
 msgstr "Fin"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment up"
+msgid "Move Segment Up"
 msgstr "Monter le segment"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment down"
+msgid "Move Segment Down"
 msgstr "Descendre le segment"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Remove segment"
+msgid "Remove Segment"
 msgstr "Retirer le segment"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
@@ -11550,15 +11527,15 @@ msgid "Downloads"
 msgstr "Téléchargements"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Clear completed downloads"
+msgid "Clear Completed Downloads"
 msgstr "Effacer les téléchargements terminés"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Hide downloads panel"
+msgid "Hide Downloads Panel"
 msgstr "Masquer le panneau des téléchargements"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
+msgid "Cancel Download"
 msgstr "Annuler le téléchargement"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
@@ -11574,11 +11551,11 @@ msgid "File browser"
 msgstr "Navigateur de fichiers"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show only lyrics"
+msgid "Show Only Lyrics"
 msgstr "Afficher uniquement les paroles"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show playlist"
+msgid "Show Playlist"
 msgstr "Afficher la liste de lecture"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
@@ -11681,7 +11658,7 @@ msgid "Unsubscribe"
 msgstr "Se désabonner"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Unsubscribe from podcast"
+msgid "Unsubscribe from Podcast"
 msgstr "Se désabonner du podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11689,7 +11666,7 @@ msgid "Subscribe"
 msgstr "S’abonner"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Subscribe to podcast"
+msgid "Subscribe to Podcast"
 msgstr "S’abonner au podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11931,7 +11908,7 @@ msgid "Filter by genre"
 msgstr "Filtrer par genre"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Add station manually"
+msgid "Add Station Manually"
 msgstr "Ajouter une station manuellement"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
@@ -11971,7 +11948,7 @@ msgid "Mark"
 msgstr "Marquer"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Clear all segments"
+msgid "Clear All Segments"
 msgstr "Effacer tous les segments"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
@@ -11996,15 +11973,15 @@ msgid "Export the marked segments"
 msgstr "Exporter les segments marqués"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Exit trim mode"
+msgid "Exit Trim Mode"
 msgstr "Quitter le mode découpe"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit segment times"
+msgid "Edit Segment Times"
 msgstr "Modifier les temps du segment"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Remove this segment"
+msgid "Remove This Segment"
 msgstr "Retirer ce segment"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
@@ -12017,6 +11994,7 @@ msgid "Audio Converter"
 msgstr "Convertisseur audio"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio, remove pauses and join recordings"
 msgstr ""
 "Convertissez de l’audio, supprimez les pauses et assemblez des "
@@ -12044,8 +12022,8 @@ msgstr "Lecteur de musique"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid "Music and audio player for BigLinux"
-msgstr "Lecteur de musique et d’audio pour BigLinux"
+msgid "Play music, radio stations and podcasts"
+msgstr "Écoutez de la musique, des radios et des podcasts"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
@@ -12083,8 +12061,8 @@ msgstr "Lecteur vidéo"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid "Hardware-accelerated video player for BigLinux"
-msgstr "Lecteur vidéo avec accélération matérielle pour BigLinux"
+msgid "Watch videos, TV channels and online videos"
+msgstr "Regardez des vidéos, des chaînes de télévision et des vidéos en ligne"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
@@ -12128,54 +12106,114 @@ msgid "BigLinux"
 msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid "Convert audio and export selected segments"
-msgstr "Convertissez de l’audio et exportez les segments choisis"
+msgid ""
+"Convert recordings and music to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+"save only the sound of a video."
+msgstr ""
+"Convertissez des enregistrements et de la musique en MP3, M4A, Opus, FLAC, "
+"WAV ou Ogg Vorbis, ou enregistrez seulement le son d’une vidéo."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or extract "
-"an audio track from a video. Preview effects and mark segments to keep or "
-"remove on the waveform, or enter their times with the keyboard."
+msgid "Click the drawing of the sound to mark the segments to keep or remove"
 msgstr ""
-"Convertissez l’audio de votre ordinateur en MP3, M4A, Opus, FLAC, WAV ou Ogg "
-"Vorbis, ou extrayez une piste audio d’une vidéo. Écoutez les effets à "
-"l’avance et marquez sur la forme d’onde les segments à garder ou à retirer, "
-"ou saisissez leurs temps au clavier."
+"Cliquez sur le dessin du son pour marquer les segments à garder ou à "
+"supprimer"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Remove pauses marks the speech between the pauses, so the export leaves them "
-"out. Keeping the original format avoids re-encoding, with cut precision "
-"limited by the codec and container. Optional speech noise reduction uses "
-"DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
-"the destination supports them."
+msgid "Remove the pauses between sentences"
+msgstr "Supprimez les pauses entre les phrases"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Join the segments in one file, or save each one apart"
 msgstr ""
-"La suppression des pauses marque la parole entre les pauses, afin que celles-"
-"ci soient absentes du fichier exporté. Garder le format d’origine évite un "
-"réencodage, avec une précision de coupe limitée par le codec et le "
-"conteneur. La réduction facultative du bruit dans la parole utilise "
-"DeepFilterNet3 ou DPDFNet-2 natif. Les étiquettes et la pochette sont "
-"conservées lorsque le format de destination le permet."
+"Réunissez les segments dans un seul fichier ou enregistrez chacun à part"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Reduce the noise around a voice, and hear the result before converting"
+msgstr ""
+"Réduisez le bruit autour d’une voix et écoutez le résultat avant de convertir"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Change the volume, the speed and the equalizer"
+msgstr "Modifiez le volume, la vitesse et l’égaliseur"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Keep the original format to cut without losing quality"
+msgstr "Gardez le format d’origine pour couper sans perte de qualité"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Titles and covers go to the new file when its format can hold them"
+msgstr ""
+"Les titres et les pochettes passent dans le nouveau fichier quand son format "
+"le permet"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr ""
 "File d’attente, réglages de conversion et forme d’onde avec segments marqués"
 
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Mark a segment with two clicks: one where it begins and one where it ends"
+msgstr ""
+"Marquez un segment en deux clics : un là où il commence et un là où il finit"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "The conversion goes on when the window is closed"
+msgstr "La conversion continue quand la fenêtre est fermée"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"The details of each file show what FFmpeg said, to help find what went wrong"
+msgstr ""
+"Les détails de chaque fichier montrent ce que FFmpeg a dit, pour aider à "
+"trouver ce qui n’a pas marché"
+
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
-"Big Audio Player is a libadwaita music and audio player built in Rust on top "
-"of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, Opus, AAC "
-"and WAV files, keeps a music library with playlists and a play queue, plays "
-"internet radio and podcasts, shows lyrics, and exposes MPRIS controls for "
-"media keys and the desktop."
+"Listen to the music on your computer, to radio stations and to podcasts in "
+"one window."
 msgstr ""
-"Big Audio Player est un lecteur de musique et d’audio libadwaita écrit en "
-"Rust sur les composants partagés de BigLinux. Il lit les fichiers MP3, FLAC, "
-"OGG Vorbis, Opus, AAC et WAV, gère une bibliothèque musicale avec des listes "
-"de lecture et une file d’attente, lit les radios en ligne et les podcasts, "
-"affiche les paroles et expose des commandes MPRIS pour les touches "
-"multimédia et le bureau."
+"Écoutez la musique de votre ordinateur, des radios et des podcasts dans une "
+"seule fenêtre."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Find songs by title, album, artist, genre or year, and make playlists"
+msgstr ""
+"Trouvez des morceaux par titre, album, artiste, genre ou année, et créez des "
+"listes de lecture"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Choose what plays next in a queue that is still there on the next start"
+msgstr ""
+"Choisissez la suite dans une file d’attente que vous retrouvez au prochain "
+"démarrage"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Read the lyrics while the song plays"
+msgstr "Lisez les paroles pendant la lecture du morceau"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix the end of each song into the start of the next"
+msgstr "Enchaînez la fin de chaque morceau avec le début du suivant"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Adjust the sound with an equalizer, and play every song at a similar volume"
+msgstr ""
+"Réglez le son avec un égaliseur et écoutez tous les morceaux à un volume "
+"semblable"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Correct the titles, the covers and the other tags of your files"
+msgstr ""
+"Corrigez les titres, les pochettes et les autres étiquettes de vos fichiers"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Play on a TV in your home network"
+msgstr "Écoutez sur un téléviseur de votre réseau domestique"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid "audio"
@@ -12195,6 +12233,25 @@ msgid "Main window playing a track"
 msgstr "Fenêtre principale pendant la lecture d’une piste"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "The music library grouped by album"
+msgstr "La bibliothèque musicale groupée par album"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix songs into each other for up to 12 seconds, as you choose"
+msgstr ""
+"Fondez les morceaux l’un dans l’autre pendant 12 secondes au plus, à votre "
+"goût"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Songs with more than two sound channels keep all of them"
+msgstr "Les morceaux de plus de deux canaux audio les gardent tous"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Big Audio Converter comes with the player and opens from its menus"
+msgstr ""
+"Big Audio Converter est fourni avec le lecteur et s’ouvre depuis ses menus"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
 "Plays music files, internet radio and podcasts, keeps a music library with "
 "playlists and a play queue, and shows lyrics."
@@ -12202,14 +12259,6 @@ msgstr ""
 "Lit les fichiers musicaux, les radios en ligne et les podcasts, gère une "
 "bibliothèque musicale avec des listes de lecture et une file d’attente, et "
 "affiche les paroles."
-
-#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop "
-"integration."
-msgstr ""
-"Première version en Rust avec interface libadwaita, prise en charge de MPRIS "
-"et intégration au bureau BigLinux."
 
 #: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 msgid ""
@@ -12267,18 +12316,65 @@ msgid "List of videos, conversion options and the folder of the new videos"
 msgstr ""
 "Liste des vidéos, options de conversion et dossier des nouvelles vidéos"
 
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "The video editor"
+msgstr "Éditeur vidéo"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
-"Big Video Player is a libadwaita video player built in Rust on top of mpv "
-"and the shared BigLinux components. It supports hardware-accelerated "
-"decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
-"Common containers include MP4, MKV, WebM, MOV, and AVI."
+"Join videos and add titles, music, shapes and colors in the new video editor"
 msgstr ""
-"Big Video Player est un lecteur vidéo libadwaita écrit en Rust sur mpv et "
-"les composants partagés de BigLinux. Il prend en charge le décodage avec "
-"accélération matérielle via VAAPI, VDPAU et NVDEC, les commandes MPRIS et "
-"les pistes de sous-titres. Les conteneurs courants incluent MP4, MKV, WebM, "
-"MOV et AVI."
+"Réunissez des vidéos et ajoutez des titres, de la musique, des formes et des "
+"couleurs dans le nouvel éditeur vidéo"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Each conversion shows its speed and the time left"
+msgstr "Chaque conversion affiche sa vitesse et le temps restant"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "If you choose to delete the originals, each new video is checked first"
+msgstr ""
+"Si vous choisissez de supprimer les originaux, chaque nouvelle vidéo est "
+"d’abord vérifiée"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Watch the videos on your computer, TV channels from the list of your "
+"provider and videos from web pages."
+msgstr ""
+"Regardez les vidéos de votre ordinateur, les chaînes de télévision de la "
+"liste de votre fournisseur et les vidéos de pages web."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Play MP4, MKV, WebM, MOV, AVI and most other formats, DVDs and Blu-ray discs"
+msgstr ""
+"Lisez MP4, MKV, WebM, MOV, AVI et la plupart des autres formats, les DVD et "
+"les disques Blu-ray"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Let the video card do the work and leave the processor free"
+msgstr ""
+"Laissez la carte graphique faire le travail et gardez le processeur libre"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Choose the size, the color and the timing of the subtitles"
+msgstr "Choisissez la taille, la couleur et la synchronisation des sous-titres"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Make voices easier to understand"
+msgstr "Rendez les voix plus faciles à comprendre"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Continue each video from where you stopped"
+msgstr "Reprenez chaque vidéo là où vous vous êtes arrêté"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Cut a video and save the segments you want without leaving the player"
+msgstr ""
+"Coupez une vidéo et enregistrez les segments voulus sans quitter le lecteur"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "video"
@@ -12297,6 +12393,30 @@ msgid "Main window playing a video"
 msgstr "Fenêtre principale pendant la lecture d’une vidéo"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Marking the segments of a video to save"
+msgstr "Marquage des segments d’une vidéo à enregistrer"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"The bar under the video has a new look, with the name of each button; the "
+"former layout is in Settings"
+msgstr ""
+"La barre sous la vidéo a un nouvel aspect, avec le nom de chaque bouton ; "
+"l’ancienne disposition se trouve dans les Paramètres"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"A new screen to cut videos shows their pictures while you mark the segments"
+msgstr ""
+"Un nouvel écran pour couper les vidéos montre leurs images pendant que vous "
+"marquez les segments"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Big Video Converter comes with the player and opens from its menus"
+msgstr ""
+"Big Video Converter est fourni avec le lecteur et s’ouvre depuis ses menus"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
 "Plays videos and playlists with hardware-accelerated decoding, subtitles, "
 "chapters and upscaling filters."
@@ -12304,13 +12424,100 @@ msgstr ""
 "Lit les vidéos et les listes de lecture avec décodage accéléré par le "
 "matériel, sous-titres, chapitres et filtres d’agrandissement."
 
-#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, mpv backend, hardware decoding, and "
-"BigLinux desktop integration."
-msgstr ""
-"Première version en Rust avec interface libadwaita, moteur mpv, décodage "
-"matériel et intégration au bureau BigLinux."
+#~ msgid "Play on a TV"
+#~ msgstr "Lire sur une télévision"
+
+#~ msgid "Add a Folder"
+#~ msgstr "Ajouter un dossier"
+
+#~ msgid "Main menu"
+#~ msgstr "Menu principal"
+
+#~ msgid "Previous track"
+#~ msgstr "Piste précédente"
+
+#~ msgid "Next track"
+#~ msgstr "Piste suivante"
+
+#~ msgid "Add provider"
+#~ msgstr "Ajouter un fournisseur"
+
+#, rust-format
+#~ msgid "Saving {name}"
+#~ msgstr "Enregistrement de {name}"
+
+#~ msgid "Music and audio player for BigLinux"
+#~ msgstr "Lecteur de musique et d’audio pour BigLinux"
+
+#~ msgid "Hardware-accelerated video player for BigLinux"
+#~ msgstr "Lecteur vidéo avec accélération matérielle pour BigLinux"
+
+#~ msgid "Convert audio and export selected segments"
+#~ msgstr "Convertissez de l’audio et exportez les segments choisis"
+
+#~ msgid ""
+#~ "Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+#~ "extract an audio track from a video. Preview effects and mark segments to "
+#~ "keep or remove on the waveform, or enter their times with the keyboard."
+#~ msgstr ""
+#~ "Convertissez l’audio de votre ordinateur en MP3, M4A, Opus, FLAC, WAV ou "
+#~ "Ogg Vorbis, ou extrayez une piste audio d’une vidéo. Écoutez les effets à "
+#~ "l’avance et marquez sur la forme d’onde les segments à garder ou à "
+#~ "retirer, ou saisissez leurs temps au clavier."
+
+#~ msgid ""
+#~ "Remove pauses marks the speech between the pauses, so the export leaves "
+#~ "them out. Keeping the original format avoids re-encoding, with cut "
+#~ "precision limited by the codec and container. Optional speech noise "
+#~ "reduction uses DeepFilterNet3 or native DPDFNet-2. Tags and cover art are "
+#~ "preserved where the destination supports them."
+#~ msgstr ""
+#~ "La suppression des pauses marque la parole entre les pauses, afin que "
+#~ "celles-ci soient absentes du fichier exporté. Garder le format d’origine "
+#~ "évite un réencodage, avec une précision de coupe limitée par le codec et "
+#~ "le conteneur. La réduction facultative du bruit dans la parole utilise "
+#~ "DeepFilterNet3 ou DPDFNet-2 natif. Les étiquettes et la pochette sont "
+#~ "conservées lorsque le format de destination le permet."
+
+#~ msgid ""
+#~ "Big Audio Player is a libadwaita music and audio player built in Rust on "
+#~ "top of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, "
+#~ "Opus, AAC and WAV files, keeps a music library with playlists and a play "
+#~ "queue, plays internet radio and podcasts, shows lyrics, and exposes MPRIS "
+#~ "controls for media keys and the desktop."
+#~ msgstr ""
+#~ "Big Audio Player est un lecteur de musique et d’audio libadwaita écrit en "
+#~ "Rust sur les composants partagés de BigLinux. Il lit les fichiers MP3, "
+#~ "FLAC, OGG Vorbis, Opus, AAC et WAV, gère une bibliothèque musicale avec "
+#~ "des listes de lecture et une file d’attente, lit les radios en ligne et "
+#~ "les podcasts, affiche les paroles et expose des commandes MPRIS pour les "
+#~ "touches multimédia et le bureau."
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, MPRIS support, and BigLinux "
+#~ "desktop integration."
+#~ msgstr ""
+#~ "Première version en Rust avec interface libadwaita, prise en charge de "
+#~ "MPRIS et intégration au bureau BigLinux."
+
+#~ msgid ""
+#~ "Big Video Player is a libadwaita video player built in Rust on top of mpv "
+#~ "and the shared BigLinux components. It supports hardware-accelerated "
+#~ "decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
+#~ "Common containers include MP4, MKV, WebM, MOV, and AVI."
+#~ msgstr ""
+#~ "Big Video Player est un lecteur vidéo libadwaita écrit en Rust sur mpv et "
+#~ "les composants partagés de BigLinux. Il prend en charge le décodage avec "
+#~ "accélération matérielle via VAAPI, VDPAU et NVDEC, les commandes MPRIS et "
+#~ "les pistes de sous-titres. Les conteneurs courants incluent MP4, MKV, "
+#~ "WebM, MOV et AVI."
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, mpv backend, hardware decoding, "
+#~ "and BigLinux desktop integration."
+#~ msgstr ""
+#~ "Première version en Rust avec interface libadwaita, moteur mpv, décodage "
+#~ "matériel et intégration au bureau BigLinux."
 
 #, rust-format
 #~ msgid ""
@@ -12937,9 +13144,6 @@ msgstr ""
 
 #~ msgid "Make the picture cleaner or give it a look."
 #~ msgstr "Nettoyez l’image ou donnez-lui un style."
-
-#~ msgid "Shape the sound with the equalizer."
-#~ msgstr "Façonnez le son avec l’égaliseur."
 
 #~ msgid "Steady a shaky picture."
 #~ msgstr "Stabilisez une image tremblante."
@@ -13984,14 +14188,8 @@ msgstr ""
 #~ msgid "Even Out Loudness"
 #~ msgstr "Uniformiser le volume sonore"
 
-#~ msgid "Quiet and loud media play at a similar volume"
-#~ msgstr "Les médias faibles et forts sont lus à un volume similaire"
-
 #~ msgid "Voice Enhancement"
 #~ msgstr "Amélioration de la voix"
-
-#~ msgid "Add Music Folder"
-#~ msgstr "Ajouter un dossier de musique"
 
 #~ msgid "Play/Pause"
 #~ msgstr "Lecture/Pause"

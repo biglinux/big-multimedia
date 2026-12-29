@@ -27,8 +27,7 @@ fn screenshot_name(now: &glib::DateTime) -> String {
     format!("{} {moment}-{thousandths:03}.png", i18n("Screenshot"))
 }
 
-// Bound setup tasks as well as accepted native requests. The global admission
-// counter covers concurrent windows in the single-process host.
+/// How many screenshots are being prepared, in all the windows of the process.
 static SCREENSHOT_PREPARATIONS: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(0);
 struct ScreenshotPreparation;
@@ -150,7 +149,8 @@ impl VideoShell {
     }
 }
 
-/// Called only after terminal completion and no-replace publication.
+/// Tell that the screenshot is in place; `durable` is false when the disk did
+/// not confirm it.
 pub(super) fn show_screenshot_result(
     notice: &big_media_components::surface::MediaNotice,
     path: PathBuf,

@@ -595,7 +595,7 @@ mod tests {
     }
 
     #[test]
-    fn untyped_search_shows_the_latest() {
+    fn untyped_search_shows_latest() {
         let mut names = vec![Some("video".to_owned()); SHOWN + 2];
         names[0] = None;
         let places = card_places(&names, "");

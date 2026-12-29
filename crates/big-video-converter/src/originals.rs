@@ -1,5 +1,4 @@
-//! The originals of videos that were converted, for a person who wants the space
-//! they take.
+//! The dialog that removes the originals of the converted videos.
 
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
@@ -163,12 +162,12 @@ pub fn ask(
 ) {
     let (heading, body) = if permanently {
         (
-            i18n("Delete originals permanently?"),
+            i18n("Delete Originals Permanently?"),
             i18n("The new videos were checked. What is deleted cannot be recovered."),
         )
     } else {
         (
-            i18n("Move originals to the Trash?"),
+            i18n("Move Originals to the Trash?"),
             i18n("The new videos were checked. The space is freed only when you empty the Trash."),
         )
     };
@@ -233,14 +232,14 @@ pub fn ask(
             }
             let told = if permanently {
                 ni18n(
-                    "Delete {count} original",
-                    "Delete {count} originals",
+                    "Delete {count} Original",
+                    "Delete {count} Originals",
                     count as u64,
                 )
             } else {
                 ni18n(
-                    "Move {count} original",
-                    "Move {count} originals",
+                    "Move {count} Original",
+                    "Move {count} Originals",
                     count as u64,
                 )
             };

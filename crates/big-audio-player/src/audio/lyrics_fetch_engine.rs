@@ -1,8 +1,5 @@
-//! Pure (GTK-free) lyrics fetch for the Relm4 `AudioShell`.
-//!
-//! GTK-free so the shell can run it off-thread. Embedded tag lyrics first
-//! (no network); LRCLIB + lyrics.ovh as a fallback. The shell wraps it in
-//! `gio::spawn_blocking` and pushes the plain-text result into the panel.
+//! Finds the lyrics of a song: in its tags first, then in LRCLIB and
+//! lyrics.ovh. It blocks, so the window runs it on a worker thread.
 
 use big_media_data::db::models::Track;
 use big_media_data::library::lrclib::Song;

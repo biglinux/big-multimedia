@@ -183,7 +183,7 @@ mod tests {
     }
 
     #[test]
-    fn answers_without_a_release_give_none() {
+    fn answers_without_release_give_none() {
         for body in [
             "not json",
             r#"{"other": "data"}"#,

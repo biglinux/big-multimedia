@@ -1,5 +1,5 @@
-//! Jobs run by a program of their own, so that what a conversion takes ends
-//! with it and nothing FFmpeg does reaches a window.
+//! Runs a job in the `big-media-converter` program, so that a crash or the
+//! memory a conversion takes never reaches a window.
 
 use std::fmt;
 use std::io::{self, BufRead, BufReader, BufWriter, Write};

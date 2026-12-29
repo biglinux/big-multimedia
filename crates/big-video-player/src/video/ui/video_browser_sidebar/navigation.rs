@@ -1,5 +1,5 @@
-//! Folder navigation in the Files tab: the places page, the off-thread
-//! folder scan and its sub-folders, and reopening the last folder.
+//! The folders in the panel at the left: the page of places, reading a folder,
+//! and going back to the last one.
 
 use std::rc::Rc;
 

@@ -279,7 +279,7 @@ mod tests {
     }
 
     #[test]
-    fn every_listed_shortcut_has_a_target() {
+    fn every_listed_shortcut_has_target() {
         for shortcut in SHORTCUTS {
             // Search focuses a field; quit is the application's.
             if matches!(shortcut.action, "search" | "app.quit") {

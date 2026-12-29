@@ -1,4 +1,4 @@
-//! Where the converted files go.
+//! The choice of the folder for the new files.
 
 use std::path::{Path, PathBuf};
 

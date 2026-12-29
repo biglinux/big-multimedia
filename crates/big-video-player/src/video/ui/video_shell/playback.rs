@@ -433,7 +433,7 @@ impl VideoShell {
         holds
     }
 
-    /// Drive mpv from a controls-bar intent.
+    /// What the bar under the video asks for.
     pub(super) fn on_controls(
         &mut self,
         out: VideoControlsBarOutput,

@@ -47,7 +47,7 @@ pub fn fill(
         "noise_gate.svg",
         &title,
         &i18n(
-            "Mutes audio below a threshold — great for removing faint hum or room noise between speech.",
+            "Mutes sound below a limit. Good for removing a faint hum or the noise of the room between sentences.",
         ),
         &switch,
         &[intensity.upcast_ref()],

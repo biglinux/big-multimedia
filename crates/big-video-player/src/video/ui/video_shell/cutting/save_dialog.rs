@@ -616,7 +616,7 @@ impl Form {
             Saving::Writing { name, fraction, .. } => {
                 self.progress
                     .title
-                    .set_label(&i18n("Saving {name}").replace("{name}", name));
+                    .set_label(&i18n("Saving “{name}”").replace("{name}", name));
                 self.progress.bar.set_fraction(*fraction);
                 "writing"
             }

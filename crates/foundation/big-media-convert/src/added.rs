@@ -1,5 +1,4 @@
-//! What is heard along with other sound: the sound of videos on top of the
-//! picture, and a song.
+//! Sound mixed into another: that of the videos over the picture, and a song.
 
 use std::path::Path;
 use std::process::Command;

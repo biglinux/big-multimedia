@@ -1,4 +1,5 @@
-//! Radio favicon cache (memory + disk) and explore-results cache.
+//! The icons of radio stations, kept in memory and on disk, and the stations
+//! last found, kept on disk.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -251,7 +252,7 @@ mod tests {
     /// Serves an error page with status 200 to one request; a second one would
     /// find nobody listening and prove nothing, so the server counts them.
     #[test]
-    fn page_in_place_of_picture_is_not_kept() {
+    fn web_page_icon_is_not_cached() {
         use std::io::{Read as _, Write as _};
         let folder = tempfile::tempdir().unwrap();
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();

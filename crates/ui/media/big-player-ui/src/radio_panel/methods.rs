@@ -59,7 +59,7 @@ impl RadioPanel {
         self.start_query(self.genre_query(), sender);
     }
 
-    /// Bump the generation counter and spawn the off-thread query.
+    /// Search on a worker thread; the answers to older searches are dropped.
     pub(super) fn start_query(&mut self, kind: QueryKind, sender: &ComponentSender<Self>) {
         let has_cached = !self.explore_data.is_empty();
         let popular = matches!(kind, QueryKind::Popular);

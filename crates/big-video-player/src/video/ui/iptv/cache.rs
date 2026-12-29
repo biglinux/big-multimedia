@@ -85,7 +85,7 @@ pub(super) fn retire(provider_id: &str) {
 
 /// Let the list of `provider_id` be cached again: a provider saved under an
 /// identity once retired.
-pub(super) fn admit(provider_id: &str) {
+pub(super) fn allow(provider_id: &str) {
     let mut retired = RETIRED.lock().unwrap_or_else(PoisonError::into_inner);
     retired.remove(provider_id);
 }
@@ -152,7 +152,7 @@ mod tests {
         write(&provider, "#EXTM3U\n");
         assert!(!path.exists(), "a running fetch wrote the list again");
 
-        admit(&provider);
+        allow(&provider);
         write(&provider, "#EXTM3U\n");
         assert!(path.exists(), "a provider added again is not cached");
         remove(&provider);

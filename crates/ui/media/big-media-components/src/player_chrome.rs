@@ -1,9 +1,5 @@
-//! Player-UI chrome helpers shared across media-player front-ends: off-thread
-//! task spawn and the volume/speed/voice hover popovers.
-//!
-//! They live here so reusable player panels (`big-player-ui`) can use them
-//! without depending on the engine runtime. i18n routes through the crate
-//! translator hook ([`crate::text::text`]).
+//! The volume, speed and voice cards of both players, the pulse of the play
+//! button, and running work on a worker thread.
 
 use big_media_widgets::feedback::hover_popover::{
     build_vertical_popover_shell, next_cyclic_preset,
@@ -57,11 +53,13 @@ const VOICE_PRESETS: &[f64] = &[0.0, 50.0, 70.0, 80.0, 90.0, 100.0];
 /// Volume sliders built so far, which numbers the style class of the next.
 static VOLUME_SCALES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
-/// Trough gradient (accent → warning → error) wired internally; caller wires
-/// `value-changed` for mpv/settings/mute. `title` heads the popover and
-/// `scale_label` names its slider. The button under the slider says Mute in
-/// words, for a finger, whose tap on the speaker only opens this popover;
-/// caller wires its click and [`name_mute_button`].
+/// The volume card. Its slider turns from the accent color to yellow and red
+/// past 100%.
+///
+/// `title` heads the card and `scale_label` names its slider. The button under
+/// it says Mute in words, for a finger, whose tap on the speaker only opens the
+/// card. The caller connects the slider and the button, with
+/// [`name_mute_button`].
 #[must_use]
 pub fn build_volume_popover(
     parent: &gtk::Box,
@@ -556,7 +554,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn volume_trough_follows_a_new_maximum() {
+    fn volume_trough_follows_new_maximum() {
         gtk::init().expect("isolated GTK session");
         let scale = big_gtk_kit::slider::with_range(gtk::Orientation::Vertical, 0.0, 150.0, 1.0);
         scale.set_value(140.0);

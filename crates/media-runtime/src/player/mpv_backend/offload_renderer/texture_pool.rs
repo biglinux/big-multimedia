@@ -1,5 +1,5 @@
-//! Bounded, release-driven texture ownership. GDK may retain several frames;
-//! alternating texture IDs do not prove that a buffer is safe to overwrite.
+//! The textures frames are drawn on. GDK may keep several frames at once, so
+//! one is drawn on again only after GDK has let it go.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

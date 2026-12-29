@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 12:22-0300\n"
+"POT-Creation-Date: 2026-12-29 13:40-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -25,9 +25,10 @@ msgstr "파일 추가"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Add a Folder"
+msgid "Add Folder"
 msgstr "폴더 추가"
 
 #: crates/big-audio-converter/src/app.rs crates/big-video-converter/src/app.rs
@@ -131,7 +132,7 @@ msgstr ""
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Show settings"
+msgid "Show Settings"
 msgstr "설정 표시"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -142,11 +143,15 @@ msgid "Remove All from the List"
 msgstr "목록에서 모두 제거"
 
 #: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Main menu"
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Main Menu"
 msgstr "주 메뉴"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -166,7 +171,7 @@ msgstr "휴지통을 사용하지 않고 삭제"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a Folder…"
+msgid "Add Folder…"
 msgstr "폴더 추가…"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -330,7 +335,10 @@ msgid "Equalizer"
 msgstr "이퀄라이저"
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Previous track"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Previous Track"
 msgstr "이전 트랙"
 
 #: crates/big-audio-converter/src/player_bar.rs
@@ -338,7 +346,10 @@ msgid "Preview the previous file."
 msgstr "이전 파일을 미리 듣습니다."
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Next track"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Next Track"
 msgstr "다음 트랙"
 
 #: crates/big-audio-converter/src/player_bar.rs
@@ -407,7 +418,7 @@ msgid "Remove from the List"
 msgstr "목록에서 제거"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Play this file"
+msgid "Play This File"
 msgstr "이 파일 재생"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -417,7 +428,7 @@ msgid "Details"
 msgstr "세부 정보"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Show output file"
+msgid "Show Output File"
 msgstr "출력 파일 표시"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -671,8 +682,11 @@ msgid "Keep it on Original. Mono makes the file about half the size."
 msgstr "원본으로 두세요. 모노로 하면 파일 크기가 약 절반이 됩니다."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Sample rate"
-msgstr "샘플레이트"
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Sample Rate"
+msgstr "샘플 레이트"
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid ""
@@ -694,7 +708,7 @@ msgstr ""
 "나 작게 들리지 않습니다."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Lift quiet parts"
+msgid "Lift Quiet Parts"
 msgstr "작은 소리 키우기"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -739,7 +753,7 @@ msgstr ""
 "구간은 오디오의 처음부터 끝까지의 순서나, 표시한 순서를 따를 수 있습니다."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Save segments"
+msgid "Save Segments"
 msgstr "구간 저장"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -801,7 +815,7 @@ msgstr "대기열 항목과 편집 내용을 제거할까요? 원본 파일은 �
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Reset all settings?"
+msgid "Reset All Settings?"
 msgstr "모든 설정을 초기화할까요?"
 
 #: crates/big-audio-converter/src/window.rs
@@ -821,7 +835,7 @@ msgstr "초기화"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Stop the conversion?"
+msgid "Stop the Conversion?"
 msgstr "변환을 중지할까요?"
 
 #: crates/big-audio-converter/src/window.rs
@@ -916,13 +930,13 @@ msgid "All files"
 msgstr "모든 파일"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Join %d file"
-msgid_plural "Join %d files"
+msgid "Join %d File"
+msgid_plural "Join %d Files"
 msgstr[0] "파일 %d개 합치기"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Convert %d file"
-msgid_plural "Convert %d files"
+msgid "Convert %d File"
+msgid_plural "Convert %d Files"
 msgstr[0] "파일 %d개 변환"
 
 #: crates/big-audio-converter/src/window.rs
@@ -988,7 +1002,7 @@ msgstr "시스템 기본값"
 
 #: crates/big-audio-converter/src/window/listening.rs
 #, rust-format
-msgid "Delete segment {number}?"
+msgid "Delete Segment {number}?"
 msgstr "구간 {number}을(를) 삭제할까요?"
 
 #: crates/big-audio-converter/src/window/listening.rs
@@ -1032,24 +1046,12 @@ msgid "Go back to the previous track in the running player"
 msgstr "실행 중인 플레이어에서 이전 트랙으로 돌아가기"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Next Track"
-msgstr "다음 트랙"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Playback"
 msgstr "재생"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Previous Track"
-msgstr "이전 트랙"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Next Track (Single Key)"
@@ -1990,7 +1992,7 @@ msgid "Retry Saving"
 msgstr "다시 저장"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-msgid "Start a new queue?"
+msgid "Start a New Queue?"
 msgstr "새 대기열을 시작할까요?"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
@@ -2216,7 +2218,7 @@ msgstr "추가한 날짜로 필터링"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add music folder"
+msgid "Add Music Folder"
 msgstr "음악 폴더 추가"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
@@ -2264,10 +2266,6 @@ msgid "Click the button below to add your first music folder"
 msgstr "아래 버튼을 눌러 첫 번째 음악 폴더를 추가하세요"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add Folder"
-msgstr "폴더 추가"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Select Music Folder"
@@ -2286,7 +2284,7 @@ msgid "Stop monitoring this folder; keep its tracks"
 msgstr "이 폴더의 감시를 중지합니다 (트랙은 유지됨)"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Remove folder"
+msgid "Remove Folder"
 msgstr "폴더 제거"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -2432,12 +2430,6 @@ msgstr "비트레이트"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Sample Rate"
-msgstr "샘플 레이트"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Size"
 msgstr "파일 크기"
 
@@ -2576,13 +2568,6 @@ msgstr "재생 목록을 삭제하시겠습니까?"
 #, rust-format
 msgid "This will permanently delete “{name}”."
 msgstr "“{name}”을(를) 영구적으로 삭제합니다."
-
-#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Main Menu"
-msgstr "주 메뉴"
 
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Show Sidebar"
@@ -2980,7 +2965,7 @@ msgstr ""
 "되었을 수 있습니다. 레코드를 선택하기 전에 다시 확인하세요."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
+msgid "Remove Selected Library Records?"
 msgstr "선택한 라이브러리 레코드를 제거하시겠습니까?"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -3326,7 +3311,7 @@ msgstr "모든 비디오와 동일"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Maximum size"
+msgid "Maximum Size"
 msgstr "최대 크기"
 
 #: crates/big-video-converter/src/one_video.rs
@@ -3512,7 +3497,7 @@ msgid "The new one could not be checked in full"
 msgstr "새 비디오를 끝까지 확인하지 못했습니다"
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Delete originals permanently?"
+msgid "Delete Originals Permanently?"
 msgstr "원본을 영구적으로 삭제할까요?"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3520,7 +3505,7 @@ msgid "The new videos were checked. What is deleted cannot be recovered."
 msgstr "새 비디오를 확인했습니다. 삭제한 파일은 복구할 수 없습니다."
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Move originals to the Trash?"
+msgid "Move Originals to the Trash?"
 msgstr "원본을 휴지통으로 이동할까요?"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3531,14 +3516,14 @@ msgstr "새 비디오를 확인했습니다. 휴지통을 비워야 저장 공�
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Delete {count} original"
-msgid_plural "Delete {count} originals"
+msgid "Delete {count} Original"
+msgid_plural "Delete {count} Originals"
 msgstr[0] "원본 {count}개 삭제"
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Move {count} original"
-msgid_plural "Move {count} originals"
+msgid "Move {count} Original"
+msgid_plural "Move {count} Originals"
 msgstr[0] "원본 {count}개 이동"
 
 #: crates/big-video-converter/src/pages/assistant.rs
@@ -3622,8 +3607,8 @@ msgstr "세기"
 
 #: crates/big-video-converter/src/pages/effects.rs
 msgid ""
-"Mutes audio below a threshold — great for removing faint hum or room noise "
-"between speech."
+"Mutes sound below a limit. Good for removing a faint hum or the noise of the "
+"room between sentences."
 msgstr ""
 "기준보다 작은 소리를 없앱니다. 말소리 사이에 들리는 희미한 웅웅거림이나 실내 "
 "잡음을 제거하기에 좋습니다."
@@ -3778,7 +3763,7 @@ msgid "Import Settings"
 msgstr "설정 가져오기"
 
 #: crates/big-video-converter/src/pages/extra.rs
-msgid "These settings can read or write files"
+msgid "These Settings Can Read or Write Files"
 msgstr "이 설정은 파일을 읽거나 쓸 수 있습니다"
 
 #: crates/big-video-converter/src/pages/extra.rs
@@ -4010,7 +3995,7 @@ msgid "Create with AI…"
 msgstr "AI로 만들기…"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "Add a preset"
+msgid "Add a Preset"
 msgstr "프리셋 추가"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4034,7 +4019,7 @@ msgstr "{name}, 사용 중"
 
 #: crates/big-video-converter/src/pages/presets.rs
 #, rust-format
-msgid "More actions for {name}"
+msgid "More Actions for {name}"
 msgstr "{name}의 추가 작업"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4088,7 +4073,7 @@ msgid "The preset was not imported: {0}"
 msgstr "프리셋을 가져오지 못했습니다: {0}"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "This preset can read or write files"
+msgid "This Preset Can Read or Write Files"
 msgstr "이 프리셋은 파일을 읽거나 쓸 수 있습니다"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4564,7 +4549,7 @@ msgstr "옵션"
 
 #: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-converter/src/save_dialog.rs
-msgid "Copy the new file"
+msgid "Copy the New File"
 msgstr "새 파일 복사"
 
 #: crates/big-video-converter/src/queue_view.rs
@@ -4687,6 +4672,7 @@ msgid "Stop Saving"
 msgstr "저장 중지"
 
 #: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving “{name}”"
 msgstr "“{name}” 저장 중"
@@ -4707,7 +4693,7 @@ msgid "Shut Down Now"
 msgstr "지금 컴퓨터 끄기"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Video mode"
+msgid "Video Mode"
 msgstr "비디오 모드"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -4719,7 +4705,7 @@ msgid "Codec, bitrate and channels…"
 msgstr "코덱, 비트레이트, 채널…"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Customize encoding…"
+msgid "Customize Encoding…"
 msgstr "인코딩 사용자 지정…"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -4931,7 +4917,7 @@ msgstr ""
 "다."
 
 #: crates/big-video-converter/src/window.rs
-msgid "Stop copying the video?"
+msgid "Stop Copying the Video?"
 msgstr "비디오 복사를 중지할까요?"
 
 #: crates/big-video-converter/src/window.rs
@@ -5064,14 +5050,14 @@ msgstr "자막 추출"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Copy {count} video"
-msgid_plural "Copy {count} videos"
+msgid "Copy {count} Video"
+msgid_plural "Copy {count} Videos"
 msgstr[0] "비디오 {count}개 복사"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Convert {count} video"
-msgid_plural "Convert {count} videos"
+msgid "Convert {count} Video"
+msgid_plural "Convert {count} Videos"
 msgstr[0] "비디오 {count}개 변환"
 
 #: crates/big-video-converter/src/window/showing.rs
@@ -5366,6 +5352,7 @@ msgstr "오디오 트랙"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Watch on TV"
 msgstr "TV로 보기"
 
@@ -6040,15 +6027,18 @@ msgid "Large"
 msgstr "크게"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Top"
+msgctxt "place of the words on the picture"
+msgid "Top"
 msgstr "위쪽"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "In the Middle"
+msgctxt "place of the words on the picture"
+msgid "Middle"
 msgstr "가운데"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Bottom"
+msgctxt "place of the words on the picture"
+msgid "Bottom"
 msgstr "아래쪽"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
@@ -6348,7 +6338,7 @@ msgid "Change"
 msgstr "변경"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
-msgid "Choose another song"
+msgid "Choose Another Song"
 msgstr "다른 곡 선택"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
@@ -6762,7 +6752,7 @@ msgid "Length"
 msgstr "길이"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "Toggle favorite"
+msgid "Toggle Favorite"
 msgstr "즐겨찾기 전환"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -6801,7 +6791,7 @@ msgid "Manage…"
 msgstr "관리…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "Reload from provider"
+msgid "Reload from Provider"
 msgstr "제공업체에서 다시 불러오기"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
@@ -6851,6 +6841,7 @@ msgid "The channels below are from an earlier list."
 msgstr "아래 채널은 이전 목록에 있던 것입니다."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Add Provider"
 msgstr "제공업체 추가"
 
@@ -6926,10 +6917,6 @@ msgid ""
 msgstr ""
 "이 재생 목록에는 설정되지 않은 제공업체의 IPTV 채널이 있습니다. ‘TV 채널 "
 "(IPTV)’에서 제공업체를 추가한 다음 재생 목록을 다시 여세요."
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "Add provider"
-msgstr "제공업체 추가"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Providers"
@@ -8267,19 +8254,19 @@ msgid "Got it"
 msgstr "확인"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load folder…"
+msgid "Load Folder…"
 msgstr "폴더 불러오기…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Add files…"
+msgid "Add Files…"
 msgstr "파일 추가…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as list"
+msgid "Show as List"
 msgstr "목록으로 보기"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as grid"
+msgid "Show as Grid"
 msgstr "격자로 보기"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -8363,7 +8350,7 @@ msgid "Convert Videos"
 msgstr "비디오 변환"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to folder…"
+msgid "Move to Folder…"
 msgstr "폴더로 이동…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -8576,11 +8563,6 @@ msgstr "볼륨 수준"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Cut"
 msgstr "자르기"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Play on a TV"
-msgstr "TV에서 재생"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Background noise reduced"
@@ -8816,11 +8798,6 @@ msgid ""
 msgstr ""
 "다시 만드는 부분은 없지만, 자르는 위치가 조금 옮겨져 빼려던 부분이 약간 남을 "
 "수 있습니다."
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#, rust-format
-msgid "Saving {name}"
-msgstr "{name} 저장 중"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
@@ -10159,7 +10136,7 @@ msgid "Stop on the TV"
 msgstr "TV에서 중지"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Search again"
+msgid "Search Again"
 msgstr "다시 검색"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -10775,15 +10752,15 @@ msgid "End"
 msgstr "끝"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment up"
+msgid "Move Segment Up"
 msgstr "구간 위로 이동"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment down"
+msgid "Move Segment Down"
 msgstr "구간 아래로 이동"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Remove segment"
+msgid "Remove Segment"
 msgstr "구간 제거"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
@@ -11136,15 +11113,15 @@ msgid "Downloads"
 msgstr "다운로드"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Clear completed downloads"
+msgid "Clear Completed Downloads"
 msgstr "완료된 다운로드 지우기"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Hide downloads panel"
+msgid "Hide Downloads Panel"
 msgstr "다운로드 패널 숨기기"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
+msgid "Cancel Download"
 msgstr "다운로드 취소"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
@@ -11160,11 +11137,11 @@ msgid "File browser"
 msgstr "파일 브라우저"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show only lyrics"
+msgid "Show Only Lyrics"
 msgstr "가사만 표시"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show playlist"
+msgid "Show Playlist"
 msgstr "재생 목록 표시"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
@@ -11265,7 +11242,7 @@ msgid "Unsubscribe"
 msgstr "구독 취소"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Unsubscribe from podcast"
+msgid "Unsubscribe from Podcast"
 msgstr "팟캐스트 구독 취소"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11273,7 +11250,7 @@ msgid "Subscribe"
 msgstr "구독"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Subscribe to podcast"
+msgid "Subscribe to Podcast"
 msgstr "팟캐스트 구독"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11514,7 +11491,7 @@ msgid "Filter by genre"
 msgstr "장르로 필터링"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Add station manually"
+msgid "Add Station Manually"
 msgstr "방송국 직접 추가"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
@@ -11554,7 +11531,7 @@ msgid "Mark"
 msgstr "표시"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Clear all segments"
+msgid "Clear All Segments"
 msgstr "모든 구간 지우기"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
@@ -11579,15 +11556,15 @@ msgid "Export the marked segments"
 msgstr "표시한 구간을 내보냅니다"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Exit trim mode"
+msgid "Exit Trim Mode"
 msgstr "다듬기 모드 종료"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit segment times"
+msgid "Edit Segment Times"
 msgstr "구간 시간 편집"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Remove this segment"
+msgid "Remove This Segment"
 msgstr "이 구간 제거"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
@@ -11600,6 +11577,7 @@ msgid "Audio Converter"
 msgstr "오디오 변환기"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio, remove pauses and join recordings"
 msgstr "오디오 변환, 공백 제거, 녹음 합치기"
 
@@ -11627,8 +11605,8 @@ msgstr "음악 플레이어"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid "Music and audio player for BigLinux"
-msgstr "BigLinux용 음악 및 오디오 플레이어"
+msgid "Play music, radio stations and podcasts"
+msgstr "음악, 라디오 방송, 팟캐스트 듣기"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
@@ -11668,8 +11646,8 @@ msgstr "비디오 플레이어"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid "Hardware-accelerated video player for BigLinux"
-msgstr "BigLinux용 하드웨어 가속 비디오 플레이어"
+msgid "Watch videos, TV channels and online videos"
+msgstr "비디오, TV 채널, 온라인 비디오 보기"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
@@ -11712,50 +11690,97 @@ msgid "BigLinux"
 msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid "Convert audio and export selected segments"
-msgstr "오디오를 변환하고 선택한 구간 내보내기"
+msgid ""
+"Convert recordings and music to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+"save only the sound of a video."
+msgstr ""
+"녹음과 음악을 MP3, M4A, Opus, FLAC, WAV, Ogg Vorbis로 변환하거나 비디오의 소"
+"리만 저장할 수 있습니다."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or extract "
-"an audio track from a video. Preview effects and mark segments to keep or "
-"remove on the waveform, or enter their times with the keyboard."
-msgstr ""
-"컴퓨터에 있는 오디오를 MP3, M4A, Opus, FLAC, WAV 또는 Ogg Vorbis로 변환하거"
-"나 비디오에서 오디오 트랙을 추출하세요. 효과를 미리 듣고, 유지하거나 제거할 "
-"구간을 파형에 표시하거나 키보드로 시간을 입력할 수 있습니다."
+msgid "Click the drawing of the sound to mark the segments to keep or remove"
+msgstr "소리 그림을 클릭해 남기거나 제거할 구간 표시"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Remove pauses marks the speech between the pauses, so the export leaves them "
-"out. Keeping the original format avoids re-encoding, with cut precision "
-"limited by the codec and container. Optional speech noise reduction uses "
-"DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
-"the destination supports them."
-msgstr ""
-"‘공백 제거’는 공백 사이의 말소리를 표시하여 내보낼 때 공백을 뺍니다. 원본 형"
-"식을 유지하면 다시 인코딩하지 않지만, 자르기 정밀도는 코덱과 컨테이너에 따라 "
-"제한됩니다. 선택 사항인 음성 잡음 제거에는 DeepFilterNet3 또는 네이티브 "
-"DPDFNet-2를 사용합니다. 태그와 표지 이미지는 대상 형식이 지원하는 경우 보존됩"
-"니다."
+msgid "Remove the pauses between sentences"
+msgstr "문장 사이의 공백 제거"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Join the segments in one file, or save each one apart"
+msgstr "구간을 한 파일로 합치거나 각각 따로 저장"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Reduce the noise around a voice, and hear the result before converting"
+msgstr "목소리 주변의 잡음을 줄이고 변환하기 전에 결과 듣기"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Change the volume, the speed and the equalizer"
+msgstr "음량, 속도, 이퀄라이저 변경"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Keep the original format to cut without losing quality"
+msgstr "원본 형식을 유지해 품질 손실 없이 자르기"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Titles and covers go to the new file when its format can hold them"
+msgstr "새 파일의 형식이 지원하면 제목과 표지도 함께 옮겨집니다"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr "대기열, 변환 설정, 구간이 표시된 파형"
 
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Mark a segment with two clicks: one where it begins and one where it ends"
+msgstr "클릭 두 번으로 구간 표시: 시작하는 곳에 한 번, 끝나는 곳에 한 번"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "The conversion goes on when the window is closed"
+msgstr "창을 닫아도 변환이 계속됩니다"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"The details of each file show what FFmpeg said, to help find what went wrong"
+msgstr ""
+"각 파일의 세부 정보에 FFmpeg가 알린 내용이 표시되어 문제의 원인을 찾기 쉽습니"
+"다"
+
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
-"Big Audio Player is a libadwaita music and audio player built in Rust on top "
-"of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, Opus, AAC "
-"and WAV files, keeps a music library with playlists and a play queue, plays "
-"internet radio and podcasts, shows lyrics, and exposes MPRIS controls for "
-"media keys and the desktop."
-msgstr ""
-"Big Audio Player는 BigLinux 공유 구성 요소 위에 Rust로 제작된 libadwaita 기"
-"반 음악 및 오디오 플레이어입니다. MP3, FLAC, OGG Vorbis, Opus, AAC, WAV 파일"
-"을 재생하고, 재생 목록과 재생 대기열이 있는 음악 라이브러리를 관리하며, 인터"
-"넷 라디오와 팟캐스트를 재생하고, 가사를 표시하며, 미디어 키와 데스크톱을 위"
-"한 MPRIS 제어를 제공합니다."
+"Listen to the music on your computer, to radio stations and to podcasts in "
+"one window."
+msgstr "컴퓨터의 음악, 라디오 방송, 팟캐스트를 한 창에서 들으세요."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Find songs by title, album, artist, genre or year, and make playlists"
+msgstr "제목, 앨범, 아티스트, 장르, 연도로 곡을 찾고 재생 목록 만들기"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Choose what plays next in a queue that is still there on the next start"
+msgstr "다음에 실행할 때도 그대로 남아 있는 대기열에서 다음에 재생할 곡 선택"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Read the lyrics while the song plays"
+msgstr "곡이 재생되는 동안 가사 읽기"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix the end of each song into the start of the next"
+msgstr "각 곡의 끝을 다음 곡의 시작과 겹쳐 재생"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Adjust the sound with an equalizer, and play every song at a similar volume"
+msgstr "이퀄라이저로 소리를 조절하고 모든 곡을 비슷한 음량으로 재생"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Correct the titles, the covers and the other tags of your files"
+msgstr "파일의 제목, 표지, 기타 태그 수정"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Play on a TV in your home network"
+msgstr "홈 네트워크의 TV에서 재생"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid "audio"
@@ -11775,20 +11800,29 @@ msgid "Main window playing a track"
 msgstr "트랙을 재생 중인 메인 창"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "The music library grouped by album"
+msgstr "앨범별로 묶은 음악 라이브러리"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix songs into each other for up to 12 seconds, as you choose"
+msgstr "원하는 만큼 최대 12초까지 곡을 서로 겹쳐 재생"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Songs with more than two sound channels keep all of them"
+msgstr "오디오 채널이 두 개보다 많은 곡은 모든 채널을 유지합니다"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Big Audio Converter comes with the player and opens from its menus"
+msgstr ""
+"Big Audio Converter가 플레이어와 함께 제공되며 플레이어의 메뉴에서 열립니다"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
 "Plays music files, internet radio and podcasts, keeps a music library with "
 "playlists and a play queue, and shows lyrics."
 msgstr ""
 "음악 파일, 인터넷 라디오, 팟캐스트를 재생하고, 재생 목록과 재생 대기열이 있"
 "는 음악 라이브러리를 관리하며, 가사를 표시합니다."
-
-#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop "
-"integration."
-msgstr ""
-"libadwaita UI, MPRIS 지원, BigLinux 데스크톱 통합을 갖춘 Rust 최초 릴리스입니"
-"다."
 
 #: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 msgid ""
@@ -11832,17 +11866,56 @@ msgstr "새 비디오를 하나씩 확인한 후에만 원본 삭제하기"
 msgid "List of videos, conversion options and the folder of the new videos"
 msgstr "비디오 목록, 변환 옵션, 새 비디오의 폴더"
 
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "The video editor"
+msgstr "비디오 편집기"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
-"Big Video Player is a libadwaita video player built in Rust on top of mpv "
-"and the shared BigLinux components. It supports hardware-accelerated "
-"decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
-"Common containers include MP4, MKV, WebM, MOV, and AVI."
+"Join videos and add titles, music, shapes and colors in the new video editor"
+msgstr "새 비디오 편집기에서 비디오를 합치고 제목, 음악, 도형, 색 추가"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Each conversion shows its speed and the time left"
+msgstr "변환마다 속도와 남은 시간이 표시됩니다"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "If you choose to delete the originals, each new video is checked first"
+msgstr "원본 삭제를 선택하면 먼저 새 비디오를 하나씩 확인합니다"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Watch the videos on your computer, TV channels from the list of your "
+"provider and videos from web pages."
+msgstr "컴퓨터의 비디오, 제공업체 목록의 TV 채널, 웹 페이지의 비디오를 보세요."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Play MP4, MKV, WebM, MOV, AVI and most other formats, DVDs and Blu-ray discs"
 msgstr ""
-"Big Video Player는 mpv와 BigLinux 공유 구성 요소 위에 Rust로 제작된 "
-"libadwaita 기반 비디오 플레이어입니다. VAAPI, VDPAU, NVDEC를 통한 하드웨어 가"
-"속 디코딩, MPRIS 제어, 자막 트랙을 지원합니다. 일반적인 컨테이너로는 MP4, "
-"MKV, WebM, MOV, AVI가 있습니다."
+"MP4, MKV, WebM, MOV, AVI와 대부분의 다른 형식, DVD와 블루레이 디스크 재생"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Let the video card do the work and leave the processor free"
+msgstr "작업은 그래픽 카드에 맡기고 프로세서는 여유롭게"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Choose the size, the color and the timing of the subtitles"
+msgstr "자막의 크기, 색, 타이밍 선택"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Make voices easier to understand"
+msgstr "목소리를 더 알아듣기 쉽게"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Continue each video from where you stopped"
+msgstr "모든 비디오를 멈춘 곳부터 이어 보기"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Cut a video and save the segments you want without leaving the player"
+msgstr "플레이어를 벗어나지 않고 비디오를 자르고 원하는 구간 저장"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "video"
@@ -11861,6 +11934,28 @@ msgid "Main window playing a video"
 msgstr "비디오를 재생 중인 메인 창"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Marking the segments of a video to save"
+msgstr "저장할 비디오 구간을 표시하는 화면"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"The bar under the video has a new look, with the name of each button; the "
+"former layout is in Settings"
+msgstr ""
+"비디오 아래의 막대가 각 버튼의 이름과 함께 새로운 모습으로 바뀌었습니다. 이"
+"전 배치는 설정에 있습니다"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"A new screen to cut videos shows their pictures while you mark the segments"
+msgstr "비디오를 자르는 새 화면에서 영상을 보면서 구간을 표시할 수 있습니다"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Big Video Converter comes with the player and opens from its menus"
+msgstr ""
+"Big Video Converter가 플레이어와 함께 제공되며 플레이어의 메뉴에서 열립니다"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
 "Plays videos and playlists with hardware-accelerated decoding, subtitles, "
 "chapters and upscaling filters."
@@ -11868,13 +11963,96 @@ msgstr ""
 "하드웨어 가속 디코딩, 자막, 챕터, 업스케일링 필터를 지원하며 비디오와 재생 목"
 "록을 재생합니다."
 
-#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, mpv backend, hardware decoding, and "
-"BigLinux desktop integration."
-msgstr ""
-"libadwaita UI, mpv 백엔드, 하드웨어 디코딩, BigLinux 데스크톱 통합을 갖춘 "
-"Rust 최초 릴리스입니다."
+#~ msgid "Play on a TV"
+#~ msgstr "TV에서 재생"
+
+#~ msgid "Add a Folder"
+#~ msgstr "폴더 추가"
+
+#~ msgid "Main menu"
+#~ msgstr "주 메뉴"
+
+#~ msgid "Previous track"
+#~ msgstr "이전 트랙"
+
+#~ msgid "Next track"
+#~ msgstr "다음 트랙"
+
+#~ msgid "Add provider"
+#~ msgstr "제공업체 추가"
+
+#, rust-format
+#~ msgid "Saving {name}"
+#~ msgstr "{name} 저장 중"
+
+#~ msgid "Music and audio player for BigLinux"
+#~ msgstr "BigLinux용 음악 및 오디오 플레이어"
+
+#~ msgid "Hardware-accelerated video player for BigLinux"
+#~ msgstr "BigLinux용 하드웨어 가속 비디오 플레이어"
+
+#~ msgid "Convert audio and export selected segments"
+#~ msgstr "오디오를 변환하고 선택한 구간 내보내기"
+
+#~ msgid ""
+#~ "Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+#~ "extract an audio track from a video. Preview effects and mark segments to "
+#~ "keep or remove on the waveform, or enter their times with the keyboard."
+#~ msgstr ""
+#~ "컴퓨터에 있는 오디오를 MP3, M4A, Opus, FLAC, WAV 또는 Ogg Vorbis로 변환하"
+#~ "거나 비디오에서 오디오 트랙을 추출하세요. 효과를 미리 듣고, 유지하거나 제"
+#~ "거할 구간을 파형에 표시하거나 키보드로 시간을 입력할 수 있습니다."
+
+#~ msgid ""
+#~ "Remove pauses marks the speech between the pauses, so the export leaves "
+#~ "them out. Keeping the original format avoids re-encoding, with cut "
+#~ "precision limited by the codec and container. Optional speech noise "
+#~ "reduction uses DeepFilterNet3 or native DPDFNet-2. Tags and cover art are "
+#~ "preserved where the destination supports them."
+#~ msgstr ""
+#~ "‘공백 제거’는 공백 사이의 말소리를 표시하여 내보낼 때 공백을 뺍니다. 원본 "
+#~ "형식을 유지하면 다시 인코딩하지 않지만, 자르기 정밀도는 코덱과 컨테이너에 "
+#~ "따라 제한됩니다. 선택 사항인 음성 잡음 제거에는 DeepFilterNet3 또는 네이티"
+#~ "브 DPDFNet-2를 사용합니다. 태그와 표지 이미지는 대상 형식이 지원하는 경우 "
+#~ "보존됩니다."
+
+#~ msgid ""
+#~ "Big Audio Player is a libadwaita music and audio player built in Rust on "
+#~ "top of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, "
+#~ "Opus, AAC and WAV files, keeps a music library with playlists and a play "
+#~ "queue, plays internet radio and podcasts, shows lyrics, and exposes MPRIS "
+#~ "controls for media keys and the desktop."
+#~ msgstr ""
+#~ "Big Audio Player는 BigLinux 공유 구성 요소 위에 Rust로 제작된 libadwaita "
+#~ "기반 음악 및 오디오 플레이어입니다. MP3, FLAC, OGG Vorbis, Opus, AAC, WAV "
+#~ "파일을 재생하고, 재생 목록과 재생 대기열이 있는 음악 라이브러리를 관리하"
+#~ "며, 인터넷 라디오와 팟캐스트를 재생하고, 가사를 표시하며, 미디어 키와 데스"
+#~ "크톱을 위한 MPRIS 제어를 제공합니다."
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, MPRIS support, and BigLinux "
+#~ "desktop integration."
+#~ msgstr ""
+#~ "libadwaita UI, MPRIS 지원, BigLinux 데스크톱 통합을 갖춘 Rust 최초 릴리스"
+#~ "입니다."
+
+#~ msgid ""
+#~ "Big Video Player is a libadwaita video player built in Rust on top of mpv "
+#~ "and the shared BigLinux components. It supports hardware-accelerated "
+#~ "decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
+#~ "Common containers include MP4, MKV, WebM, MOV, and AVI."
+#~ msgstr ""
+#~ "Big Video Player는 mpv와 BigLinux 공유 구성 요소 위에 Rust로 제작된 "
+#~ "libadwaita 기반 비디오 플레이어입니다. VAAPI, VDPAU, NVDEC를 통한 하드웨"
+#~ "어 가속 디코딩, MPRIS 제어, 자막 트랙을 지원합니다. 일반적인 컨테이너로는 "
+#~ "MP4, MKV, WebM, MOV, AVI가 있습니다."
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, mpv backend, hardware decoding, "
+#~ "and BigLinux desktop integration."
+#~ msgstr ""
+#~ "libadwaita UI, mpv 백엔드, 하드웨어 디코딩, BigLinux 데스크톱 통합을 갖춘 "
+#~ "Rust 최초 릴리스입니다."
 
 #, rust-format
 #~ msgid ""
@@ -12465,9 +12643,6 @@ msgstr ""
 
 #~ msgid "Make the picture cleaner or give it a look."
 #~ msgstr "화면을 깨끗하게 하거나 분위기를 더합니다."
-
-#~ msgid "Shape the sound with the equalizer."
-#~ msgstr "이퀄라이저로 소리를 다듬습니다."
 
 #~ msgid "Steady a shaky picture."
 #~ msgstr "흔들리는 화면을 안정시킵니다."
@@ -13462,14 +13637,8 @@ msgstr ""
 #~ msgid "Even Out Loudness"
 #~ msgstr "음량 평준화"
 
-#~ msgid "Quiet and loud media play at a similar volume"
-#~ msgstr "소리가 작거나 큰 미디어를 비슷한 볼륨으로 재생합니다"
-
 #~ msgid "Voice Enhancement"
 #~ msgstr "음성 향상"
-
-#~ msgid "Add Music Folder"
-#~ msgstr "음악 폴더 추가"
 
 #~ msgid "Play/Pause"
 #~ msgstr "재생/일시 정지"

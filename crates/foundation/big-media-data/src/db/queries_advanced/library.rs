@@ -1,3 +1,5 @@
+//! The songs of the library for each grouping, age and search.
+
 use rusqlite::Connection;
 
 use crate::db::models::Track;

@@ -1,7 +1,5 @@
-//! Pure, GTK-free `vf` mapping for the effects page: the single
-//! source of truth for each single-parameter filter's mpv string, and the
-//! parsing of mpv's `vf` property back into entries. Keeping it here lets the
-//! page stay a thin widget layer, tested without a running mpv backend.
+//! The mpv filter behind each effect of the Effects page: the text of its `vf`
+//! entry, and the level read back from the filters mpv has.
 
 use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_media_runtime::player::mpv_backend::filters::vf_entries;
@@ -153,7 +151,7 @@ mod tests {
     }
 
     #[test]
-    fn a_label_matches_only_its_own_entry() {
+    fn label_matches_only_its_own_entry() {
         // "cas" is in "@cascade" and in the graphs: neither is the CAS filter.
         let vf = "@cascade:lavfi=graph=%6%null=1,@x:lavfi=graph=%13%cas=strength=1";
         assert_eq!(active_vf_graph(vf, "cas"), None);

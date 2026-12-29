@@ -212,7 +212,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_prompt_shows_a_preset_that_works() {
+    fn prompt_shows_preset_that_works() {
         let prompt = prompt("  Small {options} for my phone ");
         assert!(prompt.ends_with("\nSmall {options} for my phone\n"));
         assert_eq!(prompt.matches('{').count(), 1);

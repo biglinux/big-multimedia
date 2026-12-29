@@ -1,3 +1,6 @@
+//! What the window does for each message of `input.rs`: most lines call the
+//! file that owns the subject.
+
 use super::*;
 
 impl AudioShell {

@@ -1,7 +1,5 @@
-//! Shared widget helper of the effects page: `build_vf_expander_row`, an
-//! ExpanderRow holding one level row that owns the enable/disable and
-//! debounced-apply lifecycle of an effect with one level that mpv shows with a
-//! `vf` filter, driving an `Arc<MpvBackend>` handle.
+//! The row of an effect with one level: its switch, its slider, and the `vf`
+//! filter of mpv they set after a short wait.
 
 use std::rc::Rc;
 use std::sync::Arc;

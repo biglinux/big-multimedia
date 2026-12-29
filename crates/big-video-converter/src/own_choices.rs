@@ -138,7 +138,7 @@ mod tests {
     use big_media_convert::names::TARGETS;
 
     #[test]
-    fn a_video_has_what_it_says_and_the_rest_as_for_all() {
+    fn own_choices_override_shared_ones() {
         let all = Choices {
             encoder: Encoder::Card("/dev/dri/renderD128".into()),
             size: Some((1280, 720)),

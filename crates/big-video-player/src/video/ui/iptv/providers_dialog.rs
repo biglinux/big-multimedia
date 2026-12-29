@@ -43,7 +43,7 @@ pub(super) fn present_providers_dialog(
     sender: ComponentSender<VideoIptvBrowser>,
 ) {
     let page = BigDialogPage::scrolled_clamped(560, 480);
-    let add_provider_button = tooltip::icon_button("list-add-symbolic", &i18n("Add provider"), &[]);
+    let add_provider_button = tooltip::icon_button("list-add-symbolic", &i18n("Add Provider"), &[]);
     page.header().pack_end(&add_provider_button);
 
     let list = gtk::ListBox::builder()
@@ -117,7 +117,7 @@ pub(super) fn present_first_provider(
 }
 
 fn add(store: &RefCell<IptvProviderStore>, provider: IptvProvider) {
-    super::cache::admit(&provider_identifier(&provider));
+    super::cache::allow(&provider_identifier(&provider));
     store.borrow_mut().add(provider);
 }
 
@@ -255,7 +255,7 @@ fn edit_provider(
         // Read now: a password may have moved to the keyring since the form opened.
         let replaced = store.borrow().providers.get(index).cloned();
         let secret_id = p.secret_id.clone();
-        super::cache::admit(&provider_identifier(&p));
+        super::cache::allow(&provider_identifier(&p));
         store.borrow_mut().update(index, p);
         if let Some(replaced) = replaced {
             forget_list(&replaced, &store);
@@ -353,7 +353,7 @@ fn forget_secret(
 }
 
 fn clear_secret(secret_id: String, note: glib::WeakRef<gtk::Label>) {
-    big_media_runtime::saving::acknowledged_task(
+    big_media_runtime::saving::write_in_background(
         true,
         move || SecretService.clear(&secret_id),
         move |result| {
@@ -442,7 +442,7 @@ where
         let status = status_weak.clone();
         let form = form_weak.clone();
         let on_save = on_save.clone();
-        big_media_runtime::saving::acknowledged_task(
+        big_media_runtime::saving::write_in_background(
             true,
             move || {
                 provider
@@ -830,7 +830,7 @@ mod tests {
     }
 
     #[test]
-    fn untouched_secrets_stay_in_the_keyring() {
+    fn untouched_secrets_stay_in_keyring() {
         let shown = "https://h/get.php?username=***&password=***";
         let list = saved(IptvKind::M3uUrl { url: shown.into() });
         assert_eq!(
@@ -893,7 +893,7 @@ mod tests {
     }
 
     #[test]
-    fn edited_secrets_drop_the_saved_item() {
+    fn edited_secrets_drop_saved_item() {
         let list = saved(IptvKind::M3uUrl {
             url: "https://h/get.php?password=***".into(),
         });

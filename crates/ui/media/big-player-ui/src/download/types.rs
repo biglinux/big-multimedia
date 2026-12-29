@@ -1,5 +1,4 @@
-//! Download manager shared types: status enum, atomic progress counters,
-//! per-task UI references.
+//! A download: how it goes, how much came, and its row on screen.
 
 use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};

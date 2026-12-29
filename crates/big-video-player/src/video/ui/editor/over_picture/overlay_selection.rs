@@ -296,7 +296,7 @@ impl Editor {
         left.map_or(second, |left| left.position(second))
     }
 
-    /// Go to where `shown` begins, unless its time is now.
+    /// Go to the start of `shown`, unless the position is already inside it.
     pub fn go_to_shown(&mut self, shown: Cut) {
         if !(shown.start..shown.stop).contains(&self.second_of_file()) {
             self.go_to_in_file(shown.start);
@@ -339,7 +339,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn what_is_added_at_the_end_is_seen() {
+    fn overlay_added_at_end_is_visible() {
         let whole = Outcome::of(vec![(0.0, 60.0)]).expect("whole");
         let cut = Outcome::of(vec![(0.0, 20.0), (30.0, 50.0)]).expect("cut");
         for (left, position, seconds, expected) in [

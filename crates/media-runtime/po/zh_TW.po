@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 12:22-0300\n"
+"POT-Creation-Date: 2026-12-29 13:40-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -26,9 +26,10 @@ msgstr "加入檔案"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Add a Folder"
+msgid "Add Folder"
 msgstr "加入資料夾"
 
 #: crates/big-audio-converter/src/app.rs crates/big-video-converter/src/app.rs
@@ -130,7 +131,7 @@ msgstr "將檔案拖曳到這裡，或選擇檔案。影片的每條音軌都會
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Show settings"
+msgid "Show Settings"
 msgstr "顯示設定"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -141,11 +142,15 @@ msgid "Remove All from the List"
 msgstr "從清單中全部移除"
 
 #: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Main menu"
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Main Menu"
 msgstr "主選單"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -165,7 +170,7 @@ msgstr "刪除時不使用垃圾桶"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a Folder…"
+msgid "Add Folder…"
 msgstr "加入資料夾…"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -193,7 +198,7 @@ msgstr "儲存資料夾"
 
 #: crates/big-audio-converter/src/layout.rs
 msgid "Save to"
-msgstr "儲存至"
+msgstr "儲存到"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/ui/media/big-converter-ui/src/output_folder.rs
@@ -327,16 +332,22 @@ msgid "Equalizer"
 msgstr "等化器"
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Previous track"
-msgstr "上一個音軌"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Previous Track"
+msgstr "上一首"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Preview the previous file."
 msgstr "試聽上一個檔案。"
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Next track"
-msgstr "下一個音軌"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Next Track"
+msgstr "下一首"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Preview the next file."
@@ -402,7 +413,7 @@ msgid "Remove from the List"
 msgstr "從清單中移除"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Play this file"
+msgid "Play This File"
 msgstr "播放此檔案"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -412,7 +423,7 @@ msgid "Details"
 msgstr "詳細資訊"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Show output file"
+msgid "Show Output File"
 msgstr "顯示輸出檔案"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -664,7 +675,10 @@ msgid "Keep it on Original. Mono makes the file about half the size."
 msgstr "保持「原始」即可。單聲道可讓檔案大小減少約一半。"
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Sample rate"
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Sample Rate"
 msgstr "取樣率"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -687,7 +701,7 @@ msgstr ""
 "小聲。"
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Lift quiet parts"
+msgid "Lift Quiet Parts"
 msgstr "提升輕聲部分"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -729,7 +743,7 @@ msgid ""
 msgstr "片段可以依音訊從頭到尾的順序排列，也可以依標記的順序排列。"
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Save segments"
+msgid "Save Segments"
 msgstr "儲存片段"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -788,7 +802,7 @@ msgstr "確定要移除佇列中的項目及其編輯內容嗎？來源檔案不
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Reset all settings?"
+msgid "Reset All Settings?"
 msgstr "重設所有設定？"
 
 #: crates/big-audio-converter/src/window.rs
@@ -808,7 +822,7 @@ msgstr "重設"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Stop the conversion?"
+msgid "Stop the Conversion?"
 msgstr "要停止轉換嗎？"
 
 #: crates/big-audio-converter/src/window.rs
@@ -901,13 +915,13 @@ msgid "All files"
 msgstr "所有檔案"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Join %d file"
-msgid_plural "Join %d files"
+msgid "Join %d File"
+msgid_plural "Join %d Files"
 msgstr[0] "合併 %d 個檔案"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Convert %d file"
-msgid_plural "Convert %d files"
+msgid "Convert %d File"
+msgid_plural "Convert %d Files"
 msgstr[0] "轉換 %d 個檔案"
 
 #: crates/big-audio-converter/src/window.rs
@@ -972,7 +986,7 @@ msgstr "系統預設"
 
 #: crates/big-audio-converter/src/window/listening.rs
 #, rust-format
-msgid "Delete segment {number}?"
+msgid "Delete Segment {number}?"
 msgstr "確定要刪除片段 {number} 嗎？"
 
 #: crates/big-audio-converter/src/window/listening.rs
@@ -1016,24 +1030,12 @@ msgid "Go back to the previous track in the running player"
 msgstr "在執行中的播放器回到上一首曲目"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Next Track"
-msgstr "下一首"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Playback"
 msgstr "播放"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Previous Track"
-msgstr "上一首"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Next Track (Single Key)"
@@ -1947,7 +1949,7 @@ msgid "Retry Saving"
 msgstr "重試儲存"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-msgid "Start a new queue?"
+msgid "Start a New Queue?"
 msgstr "要開始新的佇列嗎？"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
@@ -2170,7 +2172,7 @@ msgstr "依加入日期篩選"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add music folder"
+msgid "Add Music Folder"
 msgstr "加入音樂資料夾"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
@@ -2218,10 +2220,6 @@ msgid "Click the button below to add your first music folder"
 msgstr "點擊下方按鈕加入您的第一個音樂資料夾"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add Folder"
-msgstr "加入資料夾"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Select Music Folder"
@@ -2240,7 +2238,7 @@ msgid "Stop monitoring this folder; keep its tracks"
 msgstr "停止監看此資料夾；保留其中的曲目"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Remove folder"
+msgid "Remove Folder"
 msgstr "移除資料夾"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -2384,12 +2382,6 @@ msgstr "位元率"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Sample Rate"
-msgstr "取樣率"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Size"
 msgstr "檔案大小"
 
@@ -2528,13 +2520,6 @@ msgstr "刪除播放清單？"
 #, rust-format
 msgid "This will permanently delete “{name}”."
 msgstr "這將永久刪除「{name}」。"
-
-#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Main Menu"
-msgstr "主選單"
 
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Show Sidebar"
@@ -2920,7 +2905,7 @@ msgstr ""
 "移除未被確認。可能有檔案已恢復可用，或有記錄已變更。請在選取記錄前再次檢查。"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
+msgid "Remove Selected Library Records?"
 msgstr "移除所選的資料庫記錄？"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -3266,7 +3251,7 @@ msgstr "與所有影片相同"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Maximum size"
+msgid "Maximum Size"
 msgstr "大小上限"
 
 #: crates/big-video-converter/src/one_video.rs
@@ -3449,7 +3434,7 @@ msgid "The new one could not be checked in full"
 msgstr "無法完整檢查新影片"
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Delete originals permanently?"
+msgid "Delete Originals Permanently?"
 msgstr "要永久刪除原始檔案嗎？"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3457,7 +3442,7 @@ msgid "The new videos were checked. What is deleted cannot be recovered."
 msgstr "新影片已檢查完畢。刪除的檔案無法復原。"
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Move originals to the Trash?"
+msgid "Move Originals to the Trash?"
 msgstr "要將原始檔案移至垃圾桶嗎？"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3468,14 +3453,14 @@ msgstr "新影片已檢查完畢。清空垃圾桶後才會釋出空間。"
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Delete {count} original"
-msgid_plural "Delete {count} originals"
+msgid "Delete {count} Original"
+msgid_plural "Delete {count} Originals"
 msgstr[0] "刪除 {count} 個原始檔案"
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Move {count} original"
-msgid_plural "Move {count} originals"
+msgid "Move {count} Original"
+msgid_plural "Move {count} Originals"
 msgstr[0] "移動 {count} 個原始檔案"
 
 #: crates/big-video-converter/src/pages/assistant.rs
@@ -3556,8 +3541,8 @@ msgstr "強度"
 
 #: crates/big-video-converter/src/pages/effects.rs
 msgid ""
-"Mutes audio below a threshold — great for removing faint hum or room noise "
-"between speech."
+"Mutes sound below a limit. Good for removing a faint hum or the noise of the "
+"room between sentences."
 msgstr "將低於門檻值的聲音靜音，很適合去除說話空檔中的微弱嗡嗡聲或環境噪音。"
 
 #: crates/big-video-converter/src/pages/effects.rs
@@ -3705,7 +3690,7 @@ msgid "Import Settings"
 msgstr "匯入設定"
 
 #: crates/big-video-converter/src/pages/extra.rs
-msgid "These settings can read or write files"
+msgid "These Settings Can Read or Write Files"
 msgstr "這些設定可以讀取或寫入檔案"
 
 #: crates/big-video-converter/src/pages/extra.rs
@@ -3927,7 +3912,7 @@ msgid "Create with AI…"
 msgstr "使用 AI 建立…"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "Add a preset"
+msgid "Add a Preset"
 msgstr "新增預設集"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -3951,7 +3936,7 @@ msgstr "{name}，使用中"
 
 #: crates/big-video-converter/src/pages/presets.rs
 #, rust-format
-msgid "More actions for {name}"
+msgid "More Actions for {name}"
 msgstr "{name} 的更多動作"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4005,7 +3990,7 @@ msgid "The preset was not imported: {0}"
 msgstr "預設集未匯入：{0}"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "This preset can read or write files"
+msgid "This Preset Can Read or Write Files"
 msgstr "此預設集可以讀取或寫入檔案"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4479,7 +4464,7 @@ msgstr "選項"
 
 #: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-converter/src/save_dialog.rs
-msgid "Copy the new file"
+msgid "Copy the New File"
 msgstr "複製新檔案"
 
 #: crates/big-video-converter/src/queue_view.rs
@@ -4600,6 +4585,7 @@ msgid "Stop Saving"
 msgstr "停止儲存"
 
 #: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving “{name}”"
 msgstr "正在儲存「{name}」"
@@ -4620,7 +4606,7 @@ msgid "Shut Down Now"
 msgstr "立即關機"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Video mode"
+msgid "Video Mode"
 msgstr "影片模式"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -4632,7 +4618,7 @@ msgid "Codec, bitrate and channels…"
 msgstr "編解碼器、位元率和聲道…"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Customize encoding…"
+msgid "Customize Encoding…"
 msgstr "自訂編碼…"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -4841,7 +4827,7 @@ msgid ""
 msgstr "已就緒的影片會保留。再次開啟轉換器時，可以繼續轉換其餘影片。"
 
 #: crates/big-video-converter/src/window.rs
-msgid "Stop copying the video?"
+msgid "Stop Copying the Video?"
 msgstr "要停止複製影片嗎？"
 
 #: crates/big-video-converter/src/window.rs
@@ -4974,14 +4960,14 @@ msgstr "擷取字幕"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Copy {count} video"
-msgid_plural "Copy {count} videos"
+msgid "Copy {count} Video"
+msgid_plural "Copy {count} Videos"
 msgstr[0] "複製 {count} 部影片"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Convert {count} video"
-msgid_plural "Convert {count} videos"
+msgid "Convert {count} Video"
+msgid_plural "Convert {count} Videos"
 msgstr[0] "轉換 {count} 部影片"
 
 #: crates/big-video-converter/src/window/showing.rs
@@ -5274,6 +5260,7 @@ msgstr "音軌"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Watch on TV"
 msgstr "在電視上觀看"
 
@@ -5944,15 +5931,18 @@ msgid "Large"
 msgstr "大"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Top"
+msgctxt "place of the words on the picture"
+msgid "Top"
 msgstr "頂端"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "In the Middle"
+msgctxt "place of the words on the picture"
+msgid "Middle"
 msgstr "中間"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Bottom"
+msgctxt "place of the words on the picture"
+msgid "Bottom"
 msgstr "底部"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
@@ -6252,7 +6242,7 @@ msgid "Change"
 msgstr "更換"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
-msgid "Choose another song"
+msgid "Choose Another Song"
 msgstr "選擇另一首音樂"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
@@ -6666,7 +6656,7 @@ msgid "Length"
 msgstr "長度"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "Toggle favorite"
+msgid "Toggle Favorite"
 msgstr "切換我的最愛"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -6703,7 +6693,7 @@ msgid "Manage…"
 msgstr "管理…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "Reload from provider"
+msgid "Reload from Provider"
 msgstr "從供應商重新載入"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
@@ -6752,6 +6742,7 @@ msgid "The channels below are from an earlier list."
 msgstr "下方的頻道來自先前的清單。"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Add Provider"
 msgstr "加入供應商"
 
@@ -6821,10 +6812,6 @@ msgid ""
 msgstr ""
 "此播放清單含有尚未設定之供應商的 IPTV 頻道。請在「電視頻道 (IPTV)」中加入該供"
 "應商，然後重新開啟播放清單。"
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "Add provider"
-msgstr "加入供應商"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Providers"
@@ -8136,19 +8123,19 @@ msgid "Got it"
 msgstr "知道了"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load folder…"
+msgid "Load Folder…"
 msgstr "載入資料夾…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Add files…"
+msgid "Add Files…"
 msgstr "加入檔案…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as list"
+msgid "Show as List"
 msgstr "顯示為清單"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as grid"
+msgid "Show as Grid"
 msgstr "顯示為格狀"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -8230,7 +8217,7 @@ msgid "Convert Videos"
 msgstr "轉換影片"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to folder…"
+msgid "Move to Folder…"
 msgstr "移動到資料夾…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -8442,11 +8429,6 @@ msgstr "音量等級"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Cut"
 msgstr "修剪"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Play on a TV"
-msgstr "在電視上播放"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Background noise reduced"
@@ -8680,11 +8662,6 @@ msgstr "不會包含在新檔案中：{names}。"
 msgid ""
 "Nothing is made again, but the cuts move and a little of what left may stay."
 msgstr "不需重新製作，但剪輯位置會移動，移除的內容可能會殘留一點。"
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#, rust-format
-msgid "Saving {name}"
-msgstr "正在儲存 {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
@@ -9960,7 +9937,7 @@ msgid "Stop on the TV"
 msgstr "在電視上停止"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Search again"
+msgid "Search Again"
 msgstr "重新搜尋"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -10561,15 +10538,15 @@ msgid "End"
 msgstr "結束"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment up"
+msgid "Move Segment Up"
 msgstr "上移片段"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment down"
+msgid "Move Segment Down"
 msgstr "下移片段"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Remove segment"
+msgid "Remove Segment"
 msgstr "移除片段"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
@@ -10917,15 +10894,15 @@ msgid "Downloads"
 msgstr "下載"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Clear completed downloads"
+msgid "Clear Completed Downloads"
 msgstr "清除已完成的下載"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Hide downloads panel"
+msgid "Hide Downloads Panel"
 msgstr "隱藏下載面板"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
+msgid "Cancel Download"
 msgstr "取消下載"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
@@ -10941,11 +10918,11 @@ msgid "File browser"
 msgstr "檔案瀏覽器"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show only lyrics"
+msgid "Show Only Lyrics"
 msgstr "僅顯示歌詞"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show playlist"
+msgid "Show Playlist"
 msgstr "顯示播放清單"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
@@ -11041,7 +11018,7 @@ msgid "Unsubscribe"
 msgstr "取消訂閱"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Unsubscribe from podcast"
+msgid "Unsubscribe from Podcast"
 msgstr "取消訂閱 Podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11049,7 +11026,7 @@ msgid "Subscribe"
 msgstr "訂閱"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Subscribe to podcast"
+msgid "Subscribe to Podcast"
 msgstr "訂閱 Podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11287,7 +11264,7 @@ msgid "Filter by genre"
 msgstr "依類型篩選"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Add station manually"
+msgid "Add Station Manually"
 msgstr "手動加入電台"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
@@ -11327,7 +11304,7 @@ msgid "Mark"
 msgstr "標記"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Clear all segments"
+msgid "Clear All Segments"
 msgstr "清除所有片段"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
@@ -11352,15 +11329,15 @@ msgid "Export the marked segments"
 msgstr "匯出已標記的片段"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Exit trim mode"
+msgid "Exit Trim Mode"
 msgstr "結束修剪模式"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit segment times"
+msgid "Edit Segment Times"
 msgstr "編輯片段時間"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Remove this segment"
+msgid "Remove This Segment"
 msgstr "移除此片段"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
@@ -11373,6 +11350,7 @@ msgid "Audio Converter"
 msgstr "音訊轉換器"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio, remove pauses and join recordings"
 msgstr "轉換音訊、移除停頓並合併錄音"
 
@@ -11400,8 +11378,8 @@ msgstr "音樂播放器"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid "Music and audio player for BigLinux"
-msgstr "適用於 BigLinux 的音樂與音訊播放器"
+msgid "Play music, radio stations and podcasts"
+msgstr "播放音樂、電台和 Podcast"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
@@ -11441,8 +11419,8 @@ msgstr "影片播放器"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid "Hardware-accelerated video player for BigLinux"
-msgstr "適用於 BigLinux 的硬體加速影片播放器"
+msgid "Watch videos, TV channels and online videos"
+msgstr "觀看影片、電視頻道和線上影片"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
@@ -11485,46 +11463,95 @@ msgid "BigLinux"
 msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid "Convert audio and export selected segments"
-msgstr "轉換音訊並匯出所選片段"
+msgid ""
+"Convert recordings and music to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+"save only the sound of a video."
+msgstr ""
+"將錄音和音樂轉換為 MP3、M4A、Opus、FLAC、WAV 或 Ogg Vorbis，或只儲存影片中的"
+"聲音。"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or extract "
-"an audio track from a video. Preview effects and mark segments to keep or "
-"remove on the waveform, or enter their times with the keyboard."
-msgstr ""
-"將電腦上的音訊轉換為 MP3、M4A、Opus、FLAC、WAV 或 Ogg Vorbis，或從影片中擷取"
-"音軌。可試聽效果，並在波形上標記要保留或移除的片段，也可以用鍵盤輸入其時間。"
+msgid "Click the drawing of the sound to mark the segments to keep or remove"
+msgstr "點擊聲音圖形，標記要保留或移除的片段"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Remove pauses marks the speech between the pauses, so the export leaves them "
-"out. Keeping the original format avoids re-encoding, with cut precision "
-"limited by the codec and container. Optional speech noise reduction uses "
-"DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
-"the destination supports them."
-msgstr ""
-"「移除停頓」會標記停頓之間的說話聲，讓匯出的檔案不含停頓。保留原始格式可避免"
-"重新編碼，但剪輯的精確度受編解碼器和容器限制。選用的語音降噪採用 "
-"DeepFilterNet3 或原生 DPDFNet-2。若目的地格式支援，會保留標籤與封面。"
+msgid "Remove the pauses between sentences"
+msgstr "移除句子之間的停頓"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Join the segments in one file, or save each one apart"
+msgstr "將片段合併為一個檔案，或分別儲存"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Reduce the noise around a voice, and hear the result before converting"
+msgstr "降低人聲周圍的噪音，並在轉換前試聽效果"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Change the volume, the speed and the equalizer"
+msgstr "調整音量、速度和等化器"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Keep the original format to cut without losing quality"
+msgstr "保留原始格式，剪輯時不損失音質"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Titles and covers go to the new file when its format can hold them"
+msgstr "新檔案的格式支援時，標題和封面會一併保留"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr "佇列、轉換設定，以及帶有已標記片段的波形"
 
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Mark a segment with two clicks: one where it begins and one where it ends"
+msgstr "點擊兩次即可標記一個片段：開始處一次，結束處一次"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "The conversion goes on when the window is closed"
+msgstr "關閉視窗後轉換仍會繼續"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"The details of each file show what FFmpeg said, to help find what went wrong"
+msgstr "每個檔案的詳細資訊會顯示 FFmpeg 的訊息，方便找出問題所在"
+
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
-"Big Audio Player is a libadwaita music and audio player built in Rust on top "
-"of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, Opus, AAC "
-"and WAV files, keeps a music library with playlists and a play queue, plays "
-"internet radio and podcasts, shows lyrics, and exposes MPRIS controls for "
-"media keys and the desktop."
-msgstr ""
-"Big Audio Player 是一款以 libadwaita 打造的音樂與音訊播放器，使用 Rust 並建構"
-"於 BigLinux 的共用元件之上。它可播放 MP3、FLAC、OGG Vorbis、Opus、AAC 與 WAV "
-"檔案，管理含有播放清單與播放佇列的音樂庫，播放網路電台與 Podcast，顯示歌詞，"
-"並為媒體鍵與桌面提供 MPRIS 控制。"
+"Listen to the music on your computer, to radio stations and to podcasts in "
+"one window."
+msgstr "在一個視窗中收聽電腦上的音樂、電台和 Podcast。"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Find songs by title, album, artist, genre or year, and make playlists"
+msgstr "依標題、專輯、演出者、類型或年份尋找歌曲，並建立播放清單"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Choose what plays next in a queue that is still there on the next start"
+msgstr "在佇列中選擇接下來播放的內容，下次啟動時佇列仍會保留"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Read the lyrics while the song plays"
+msgstr "播放歌曲時閱讀歌詞"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix the end of each song into the start of the next"
+msgstr "讓每首歌曲的結尾與下一首的開頭交叉淡入淡出"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Adjust the sound with an equalizer, and play every song at a similar volume"
+msgstr "用等化器調整聲音，並以相近的音量播放所有歌曲"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Correct the titles, the covers and the other tags of your files"
+msgstr "更正檔案的標題、封面和其他標籤"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Play on a TV in your home network"
+msgstr "在家用網路中的電視上播放"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid "audio"
@@ -11544,20 +11571,28 @@ msgid "Main window playing a track"
 msgstr "正在播放曲目的主視窗"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "The music library grouped by album"
+msgstr "依專輯分組的音樂庫"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix songs into each other for up to 12 seconds, as you choose"
+msgstr "歌曲之間可交叉淡入淡出，最長 12 秒，長度由您決定"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Songs with more than two sound channels keep all of them"
+msgstr "超過兩個聲道的歌曲會保留所有聲道"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Big Audio Converter comes with the player and opens from its menus"
+msgstr "Big Audio Converter 隨播放器一併提供，可從播放器的選單中開啟"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
 "Plays music files, internet radio and podcasts, keeps a music library with "
 "playlists and a play queue, and shows lyrics."
 msgstr ""
 "播放音樂檔案、網路電台與 Podcast，管理含有播放清單與播放佇列的音樂庫，並顯示"
 "歌詞。"
-
-#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop "
-"integration."
-msgstr ""
-"首個 Rust 版本，包含 libadwaita 介面、MPRIS 支援，以及與 BigLinux 桌面的整"
-"合。"
 
 #: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 msgid ""
@@ -11601,16 +11636,55 @@ msgstr "只在檢查每部新影片後才刪除原始檔案"
 msgid "List of videos, conversion options and the folder of the new videos"
 msgstr "影片清單、轉換選項和新影片的資料夾"
 
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "The video editor"
+msgstr "影片編輯器"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
-"Big Video Player is a libadwaita video player built in Rust on top of mpv "
-"and the shared BigLinux components. It supports hardware-accelerated "
-"decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
-"Common containers include MP4, MKV, WebM, MOV, and AVI."
-msgstr ""
-"Big Video Player 是一款以 libadwaita 打造的影片播放器，使用 Rust 並建構於 "
-"mpv 與 BigLinux 的共用元件之上。它支援透過 VAAPI、VDPAU 與 NVDEC 進行硬體加速"
-"解碼、MPRIS 控制與字幕軌。常見的容器格式包括 MP4、MKV、WebM、MOV 與 AVI。"
+"Join videos and add titles, music, shapes and colors in the new video editor"
+msgstr "在新的影片編輯器中合併影片，並加入標題、音樂、形狀和色彩"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Each conversion shows its speed and the time left"
+msgstr "每次轉換都會顯示速度和剩餘時間"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "If you choose to delete the originals, each new video is checked first"
+msgstr "如果您選擇刪除原始檔案，會先檢查每個新影片"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Watch the videos on your computer, TV channels from the list of your "
+"provider and videos from web pages."
+msgstr "觀看電腦上的影片、供應商清單中的電視頻道以及網頁中的影片。"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Play MP4, MKV, WebM, MOV, AVI and most other formats, DVDs and Blu-ray discs"
+msgstr "播放 MP4、MKV、WebM、MOV、AVI 和大多數其他格式，以及 DVD 和藍光光碟"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Let the video card do the work and leave the processor free"
+msgstr "讓顯示卡完成工作，減輕處理器負擔"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Choose the size, the color and the timing of the subtitles"
+msgstr "選擇字幕的大小、色彩和時間"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Make voices easier to understand"
+msgstr "讓人聲更容易聽清楚"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Continue each video from where you stopped"
+msgstr "從上次停止的位置繼續播放每部影片"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Cut a video and save the segments you want without leaving the player"
+msgstr "不必離開播放器即可剪輯影片並儲存所需片段"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "video"
@@ -11629,18 +11703,119 @@ msgid "Main window playing a video"
 msgstr "正在播放影片的主視窗"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Marking the segments of a video to save"
+msgstr "標記影片中要儲存的片段"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"The bar under the video has a new look, with the name of each button; the "
+"former layout is in Settings"
+msgstr ""
+"影片下方的控制列換了新外觀，並顯示每個按鈕的名稱；先前的版面配置可在設定中找"
+"到"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"A new screen to cut videos shows their pictures while you mark the segments"
+msgstr "新的影片剪輯畫面會在您標記片段時顯示影片畫面"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Big Video Converter comes with the player and opens from its menus"
+msgstr "Big Video Converter 隨播放器一併提供，可從播放器的選單中開啟"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
 "Plays videos and playlists with hardware-accelerated decoding, subtitles, "
 "chapters and upscaling filters."
 msgstr "播放影片與播放清單，支援硬體加速解碼、字幕、章節與放大濾鏡。"
 
-#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, mpv backend, hardware decoding, and "
-"BigLinux desktop integration."
-msgstr ""
-"首個 Rust 版本，包含 libadwaita 介面、mpv 後端、硬體解碼，以及與 BigLinux 桌"
-"面的整合。"
+#~ msgid "Play on a TV"
+#~ msgstr "在電視上播放"
+
+#~ msgid "Add a Folder"
+#~ msgstr "加入資料夾"
+
+#~ msgid "Main menu"
+#~ msgstr "主選單"
+
+#~ msgid "Previous track"
+#~ msgstr "上一個音軌"
+
+#~ msgid "Next track"
+#~ msgstr "下一個音軌"
+
+#~ msgid "Add provider"
+#~ msgstr "加入供應商"
+
+#, rust-format
+#~ msgid "Saving {name}"
+#~ msgstr "正在儲存 {name}"
+
+#~ msgid "Music and audio player for BigLinux"
+#~ msgstr "適用於 BigLinux 的音樂與音訊播放器"
+
+#~ msgid "Hardware-accelerated video player for BigLinux"
+#~ msgstr "適用於 BigLinux 的硬體加速影片播放器"
+
+#~ msgid "Convert audio and export selected segments"
+#~ msgstr "轉換音訊並匯出所選片段"
+
+#~ msgid ""
+#~ "Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+#~ "extract an audio track from a video. Preview effects and mark segments to "
+#~ "keep or remove on the waveform, or enter their times with the keyboard."
+#~ msgstr ""
+#~ "將電腦上的音訊轉換為 MP3、M4A、Opus、FLAC、WAV 或 Ogg Vorbis，或從影片中擷"
+#~ "取音軌。可試聽效果，並在波形上標記要保留或移除的片段，也可以用鍵盤輸入其時"
+#~ "間。"
+
+#~ msgid ""
+#~ "Remove pauses marks the speech between the pauses, so the export leaves "
+#~ "them out. Keeping the original format avoids re-encoding, with cut "
+#~ "precision limited by the codec and container. Optional speech noise "
+#~ "reduction uses DeepFilterNet3 or native DPDFNet-2. Tags and cover art are "
+#~ "preserved where the destination supports them."
+#~ msgstr ""
+#~ "「移除停頓」會標記停頓之間的說話聲，讓匯出的檔案不含停頓。保留原始格式可避"
+#~ "免重新編碼，但剪輯的精確度受編解碼器和容器限制。選用的語音降噪採用 "
+#~ "DeepFilterNet3 或原生 DPDFNet-2。若目的地格式支援，會保留標籤與封面。"
+
+#~ msgid ""
+#~ "Big Audio Player is a libadwaita music and audio player built in Rust on "
+#~ "top of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, "
+#~ "Opus, AAC and WAV files, keeps a music library with playlists and a play "
+#~ "queue, plays internet radio and podcasts, shows lyrics, and exposes MPRIS "
+#~ "controls for media keys and the desktop."
+#~ msgstr ""
+#~ "Big Audio Player 是一款以 libadwaita 打造的音樂與音訊播放器，使用 Rust 並"
+#~ "建構於 BigLinux 的共用元件之上。它可播放 MP3、FLAC、OGG Vorbis、Opus、AAC "
+#~ "與 WAV 檔案，管理含有播放清單與播放佇列的音樂庫，播放網路電台與 Podcast，"
+#~ "顯示歌詞，並為媒體鍵與桌面提供 MPRIS 控制。"
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, MPRIS support, and BigLinux "
+#~ "desktop integration."
+#~ msgstr ""
+#~ "首個 Rust 版本，包含 libadwaita 介面、MPRIS 支援，以及與 BigLinux 桌面的整"
+#~ "合。"
+
+#~ msgid ""
+#~ "Big Video Player is a libadwaita video player built in Rust on top of mpv "
+#~ "and the shared BigLinux components. It supports hardware-accelerated "
+#~ "decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
+#~ "Common containers include MP4, MKV, WebM, MOV, and AVI."
+#~ msgstr ""
+#~ "Big Video Player 是一款以 libadwaita 打造的影片播放器，使用 Rust 並建構於 "
+#~ "mpv 與 BigLinux 的共用元件之上。它支援透過 VAAPI、VDPAU 與 NVDEC 進行硬體"
+#~ "加速解碼、MPRIS 控制與字幕軌。常見的容器格式包括 MP4、MKV、WebM、MOV 與 "
+#~ "AVI。"
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, mpv backend, hardware decoding, "
+#~ "and BigLinux desktop integration."
+#~ msgstr ""
+#~ "首個 Rust 版本，包含 libadwaita 介面、mpv 後端、硬體解碼，以及與 BigLinux "
+#~ "桌面的整合。"
 
 #, rust-format
 #~ msgid ""
@@ -12216,9 +12391,6 @@ msgstr ""
 
 #~ msgid "Make the picture cleaner or give it a look."
 #~ msgstr "讓畫面更乾淨，或賦予它一種風格。"
-
-#~ msgid "Shape the sound with the equalizer."
-#~ msgstr "使用等化器調整聲音。"
 
 #~ msgid "Steady a shaky picture."
 #~ msgstr "穩定晃動的畫面。"
@@ -13165,14 +13337,8 @@ msgstr ""
 #~ msgid "Even Out Loudness"
 #~ msgstr "平衡響度"
 
-#~ msgid "Quiet and loud media play at a similar volume"
-#~ msgstr "安靜和響亮的媒體以相近的音量播放"
-
 #~ msgid "Voice Enhancement"
 #~ msgstr "人聲增強"
-
-#~ msgid "Add Music Folder"
-#~ msgstr "加入音樂資料夾"
 
 #~ msgid "Play/Pause"
 #~ msgstr "播放/暫停"

@@ -456,7 +456,7 @@ mod tests {
     "#;
 
     #[test]
-    fn a_preset_says_what_it_fixes() {
+    fn preset_says_what_it_fixes() {
         let preset = Preset::parse(FULL).unwrap();
         assert_eq!(preset.about.name, "For the TV");
         assert_eq!(preset.video.codec.as_deref(), Some("h265"));
@@ -480,7 +480,7 @@ mod tests {
     }
 
     #[test]
-    fn a_copy_has_another_name() {
+    fn copy_has_another_name() {
         let name = "He said \"no\" \\ twice";
         let copy = renamed_preset(FULL, name).unwrap();
         assert_eq!(Preset::parse(&copy).unwrap().about.name, name);
@@ -489,7 +489,7 @@ mod tests {
 
     /// Guards: security refusal: a file from someone else.
     #[test]
-    fn a_file_that_is_no_preset_is_refused() {
+    fn foreign_preset_file_is_refused() {
         let with = |more: &str| format!("[preset]\nname = \"x\"\n{more}");
         assert!(Preset::parse(&with("")).is_ok());
         for text in [

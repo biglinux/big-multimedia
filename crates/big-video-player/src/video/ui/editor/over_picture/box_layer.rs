@@ -570,7 +570,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
-    fn a_video_leaves_with_its_box() {
+    fn video_leaves_with_its_box() {
         gtk::init().expect("GTK");
         let layer = BoxLayer::new(|_| {});
         let video = gtk::Label::new(None).upcast::<gtk::Widget>();
@@ -587,7 +587,7 @@ mod tests {
     }
 
     #[test]
-    fn a_corner_keeps_the_shape() {
+    fn corner_keeps_shape() {
         let from = [0.25, 0.5, 0.25, 0.125];
         let corner = |across: Pull, down: Pull| Grip { across, down };
         for (grip, by, expected) in [
@@ -615,7 +615,7 @@ mod tests {
     }
 
     #[test]
-    fn a_box_settles_in_the_middle_and_at_the_edges() {
+    fn box_settles_in_middle_and_at_edges() {
         let hold = (0.02, 0.04);
         for (from, expected) in [
             ([0.36, 0.53, 0.25, 0.25], [0.375, 0.53, 0.25, 0.25]),
@@ -627,7 +627,7 @@ mod tests {
     }
 
     #[test]
-    fn a_drag_keeps_the_box_in_reach() {
+    fn drag_keeps_box_in_reach() {
         let from = [0.25, 0.5, 0.25, 0.25];
         let corner = Grip {
             across: Pull::End,

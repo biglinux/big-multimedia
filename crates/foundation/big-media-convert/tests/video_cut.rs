@@ -210,7 +210,7 @@ fn exact_parts_of_hevc_named_as_phones_do() {
 }
 
 #[test]
-fn a_splice_into_an_open_group_is_marked() {
+fn splice_into_open_group_is_marked() {
     let folder = tempfile::tempdir().unwrap();
     let source = video(folder.path(), "open.mp4", 12, &HEVC);
     let kept = [cut(1.0, 5.0), cut(7.0, 11.0)];
@@ -239,12 +239,12 @@ fn exact_parts_of_open_groups_without_decoding_times() {
 }
 
 #[test]
-fn exact_parts_of_a_broadcast() {
+fn exact_parts_of_broadcast() {
     assert_exact("broadcast.ts", &H264);
 }
 
 #[test]
-fn a_part_that_begins_and_ends_with_the_file_encodes_nothing() {
+fn whole_file_part_encodes_nothing() {
     let folder = tempfile::tempdir().unwrap();
     for (name, codec) in [("whole.mp4", &H264[..]), ("whole.mkv", &HEVC)] {
         let source = video(folder.path(), name, 6, codec);
@@ -257,7 +257,7 @@ fn a_part_that_begins_and_ends_with_the_file_encodes_nothing() {
 }
 
 #[test]
-fn parts_on_key_frames_are_copied_whole_and_say_where_they_are() {
+fn parts_on_key_frames_are_copied() {
     let folder = tempfile::tempdir().unwrap();
     for (name, codec) in [("closed.mp4", &H264[..]), ("open.mkv", &HEVC)] {
         let source = video(folder.path(), name, 16, codec);
@@ -301,7 +301,7 @@ fn uneven_frames_keep_their_times() {
 }
 
 #[test]
-fn a_turned_video_stays_turned_and_keeps_its_tags() {
+fn turned_video_stays_turned_and_keeps_its_tags() {
     let folder = tempfile::tempdir().unwrap();
     let flat = video(folder.path(), "flat.mp4", 8, &H264);
     let source = folder.path().join("turned.mp4");
@@ -332,7 +332,7 @@ fn a_turned_video_stays_turned_and_keeps_its_tags() {
 }
 
 #[test]
-fn a_cut_video_is_turned_by_a_mark() {
+fn cut_video_is_turned_by_mark() {
     let folder = tempfile::tempdir().unwrap();
     for name in ["flat.mp4", "flat.mkv"] {
         let source = video(folder.path(), name, 4, &H264);
@@ -397,7 +397,7 @@ fn whole_frames_are_copied_at_any_place() {
 }
 
 #[test]
-fn what_cannot_be_joined_is_told_before_saving() {
+fn unjoinable_parts_are_told_first() {
     let folder = tempfile::tempdir().unwrap();
     let interlaced = [&H264[..], &["-flags", "+ildct+ilme"]].concat();
     let vorbis = [&H264[..], &["-c:a", "libvorbis"]].concat();
@@ -417,7 +417,7 @@ fn what_cannot_be_joined_is_told_before_saving() {
 }
 
 #[test]
-fn parts_lie_within_the_video_and_in_its_order() {
+fn parts_stay_ordered_within_video() {
     let folder = tempfile::tempdir().unwrap();
     let source = video(folder.path(), "short.mp4", 4, &H264);
     for refused in [
@@ -457,7 +457,7 @@ fn what_stays_behind_is_named() {
 }
 
 #[test]
-fn nothing_is_left_when_it_is_cancelled_or_the_source_changes() {
+fn cancelled_cut_leaves_nothing() {
     let folder = tempfile::tempdir().unwrap();
     let source = video(folder.path(), "source.mp4", 8, &H264);
     let plan = plan(&source, &[cut(1.0, 7.0)], Ends::Exact).unwrap();
@@ -495,7 +495,7 @@ fn parts_joined_in_url_like_folder() {
 }
 
 #[test]
-fn a_taken_name_is_not_written_over() {
+fn taken_name_is_not_written_over() {
     let folder = tempfile::tempdir().unwrap();
     let source = video(folder.path(), "source.mp4", 4, &H264);
     let plan = plan(&source, &[cut(1.0, 3.0)], Ends::Exact).unwrap();

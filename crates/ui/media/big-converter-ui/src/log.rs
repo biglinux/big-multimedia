@@ -69,7 +69,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_long_log_keeps_its_ends() {
+    fn long_log_keeps_its_ends() {
         let log = Log::default();
         log.push("$ ffmpeg");
         for frame in 0..200_000 {

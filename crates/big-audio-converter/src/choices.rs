@@ -1,4 +1,5 @@
-//! What the person chose, under the keys of the program before this one.
+//! What a person chose. The keys are those older versions of the converter
+//! wrote.
 
 use std::path::PathBuf;
 
@@ -387,7 +388,7 @@ mod tests {
     }
 
     #[test]
-    fn a_value_out_of_range_is_the_default() {
+    fn value_out_of_range_is_default() {
         let odd = r#"{"conversion_format": "exe", "conversion_bitrate": "7k", "audio_channels": 9,
             "sample_rate": "original", "compressor_enabled": 3, "output_directory": "music",
             "conversion_volume": 1001, "conversion_speed": 0, "noise_engine": "none",
@@ -432,7 +433,7 @@ mod tests {
     }
 
     #[test]
-    fn the_original_format_takes_no_change() {
+    fn original_format_takes_no_change() {
         let choices = Choices {
             format: Format::Original,
             channels: Some(Channels::Mono),
@@ -450,7 +451,7 @@ mod tests {
     }
 
     #[test]
-    fn a_format_without_the_saved_choice_takes_a_default() {
+    fn format_without_saved_choice_takes_default() {
         let mut choices = Choices {
             format: Format::Ogg,
             bitrate: 32,

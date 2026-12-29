@@ -79,7 +79,7 @@ impl Sidebar {
             let emit = Rc::clone(&emit);
             move |change| emit(Event::Change(change))
         };
-        let mode = OptionRow::new("video-x-generic-symbolic", &i18n("Video mode"));
+        let mode = OptionRow::new("video-x-generic-symbolic", &i18n("Video Mode"));
         let modes = MODES.iter().map(|(mode, _)| {
             let (name, detail) = mode_names(*mode);
             let mode = *mode;
@@ -123,10 +123,10 @@ impl Sidebar {
             chosen(Change::new(move |choices| choices.only_subtitles = only));
         });
 
-        let picture = OptionRow::new("emblem-system-symbolic", &i18n("Customize encoding…"));
+        let picture = OptionRow::new("emblem-system-symbolic", &i18n("Customize Encoding…"));
         let presets = OptionRow::new("view-grid-symbolic", &i18n("Presets"));
         let effects = OptionRow::new("audio-volume-high-symbolic", &i18n("Audio Settings"));
-        let size = OptionRow::new("drive-harddisk-symbolic", &i18n("Maximum size"));
+        let size = OptionRow::new("drive-harddisk-symbolic", &i18n("Maximum Size"));
         let extra = OptionRow::new("preferences-system-symbolic", &i18n("Extra"));
         let opens = |page| {
             let emit = Rc::clone(&emit);

@@ -1,43 +1,39 @@
-//! App-local Relm4 glue for the audio player.
+//! The windows and panels of the audio player. `audio_shell` is the window and
+//! everything else is shown in it.
 //!
-//! Reusable player panels live in the `big-player-ui` crate (lyrics, playback
-//! bar, podcast, downloads, file browser, radio). They are engine-free, so other media
-//! apps can reuse them. Only app-specific wiring stays here: the `AudioShell`
-//! root and the library/playlist composition.
+//! The playback bar, lyrics, radio, podcasts, downloads and the file browser
+//! are in the `big-player-ui` crate.
 
-/// Relm4 root component (audio window + child panels + engine state).
+/// The window of the player.
 pub mod audio_shell;
-/// Shared app-local library dialogs (add-to-playlist picker).
+/// The "Add to Playlist" menu.
 mod library_dialogs;
-/// Grouping / age / search controls bar.
+/// The bar over the library: grouping, age and search.
 mod library_grouping_ui;
 /// The music folders dialog.
 mod library_io;
-/// App-local library panel (push-model; DB is shell-owned).
+/// The library at the left of the window.
 pub mod library_panel;
-/// Tag editor dialog.
+/// The dialog that edits the tags of a song.
 mod library_tag_editor;
-/// Left-pane library tree (TreeListModel of BrowserNode; atomic preload).
-/// `pub(crate)` so `library_query` can build the `LibraryTreeSnapshot` payload.
+/// The tree of artists, albums and songs. `library_query` fills it.
 pub(crate) mod library_tree;
-/// Playlist library dialog (save / load / rename / export / import / delete).
+/// The Playlists dialog.
 pub mod playlist_library_dialog;
-/// Queue-panel chrome: toolbar, main menu, empty states.
+/// The toolbar of the queue, its main menu, and what shows when it is empty.
 mod queue_chrome;
-/// Queue interactions: Delete removal and the track context menu.
+/// The keys and the context menu of the queue.
 mod queue_interactions;
-/// App-local playlist/queue panel (push-model; queue is shell-owned).
+/// The queue on screen.
 pub mod queue_panel;
-/// Audio appearance application (palette + high-contrast CSS providers).
+/// The progress of a scan of the music folders.
+mod scan_progress;
+/// The colors of the player.
 pub(crate) mod theming;
 /// The drawn track lists of the queue and the library: columns, sorting, stars.
 mod track_list;
-
-/// Paged review and confirmed removal of unavailable library records.
+/// The Review Unavailable Files dialog.
 mod unavailable_dialog;
-
-/// Import progress and cooperative cancellation without blocking GTK.
-mod scan_progress;
 
 use std::path::PathBuf;
 

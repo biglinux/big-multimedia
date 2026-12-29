@@ -16,7 +16,7 @@ mod tests {
     use super::page_step;
 
     #[test]
-    fn page_keys_move_a_fifth() {
+    fn page_keys_move_fifth() {
         for (range, page) in [
             ((50.0, 200.0, 10.0), 30.0),
             ((0.0, 6.0, 0.5), 1.0),

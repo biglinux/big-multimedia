@@ -1,9 +1,5 @@
-//! Grouping/age/search controls bar above the library tree (push-model).
-//!
-//! Three controls, left to right: a grouping-preset `DropDown`
-//! (`LibraryGrouping::presets`), an age-filter `DropDown` (`AgeFilter::all`)
-//! and a `SearchEntry` that GTK debounces. Each emits an `Output` intent; the
-//! shell owns the query and the tree rebuild.
+//! The bar over the library: how songs are grouped, how old they may be, and
+//! the search.
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
@@ -46,10 +42,8 @@ pub(super) fn select_grouping(controls: &GroupingControls, grouping: &LibraryGro
         .unblock_signal(&controls.selection_signal_id);
 }
 
-/// Build the controls bar that sits above the library tree: grouping preset +
-/// age filter dropdowns and a debounced search entry. Selections/typing emit
-/// `Output` intents; the shell re-runs the query and pushes results back.
-/// Returns the bar plus the grouping controls (for boot-time sync).
+/// The bar over the tree: the grouping, the age and the search. Returns it with
+/// the grouping controls, which the window sets at the start.
 pub(super) fn build_grouping_bar(
     sender: &ComponentSender<LibraryPanel>,
 ) -> (gtk::Widget, GroupingControls) {
@@ -74,8 +68,7 @@ pub(super) fn build_grouping_bar(
     (bar.upcast(), controls)
 }
 
-/// Grouping-preset dropdown → `GroupingChanged(LibraryGrouping)`. The model rows
-/// are the preset labels, in the presets' order.
+/// The list of groupings, in the order of the presets.
 fn build_grouping_dropdown(sender: &ComponentSender<LibraryPanel>) -> GroupingControls {
     let presets = LibraryGrouping::presets();
     let labels: Vec<&str> = presets.iter().map(|(label, _)| label.as_str()).collect();
@@ -101,9 +94,8 @@ fn build_grouping_dropdown(sender: &ComponentSender<LibraryPanel>) -> GroupingCo
     }
 }
 
-/// Age-filter dropdown → `AgeFilterChanged(index)`. Emits the raw selected index
-/// (resolved via [`AgeFilter::from_index`] shell-side) to keep the model order
-/// authoritative.
+/// The list of ages. It sends the index chosen, which the window turns into an
+/// age with [`AgeFilter::from_index`].
 fn build_age_dropdown(sender: &ComponentSender<LibraryPanel>) -> gtk::DropDown {
     let names: Vec<String> = AgeFilter::all().iter().map(|a| a.display_name()).collect();
     let name_refs: Vec<&str> = names.iter().map(String::as_str).collect();
@@ -160,12 +152,11 @@ fn build_age_dropdown(sender: &ComponentSender<LibraryPanel>) -> gtk::DropDown {
     dropdown
 }
 
-/// Add-music-folder button (`folder-new-symbolic`) → folder picker →
-/// `AddWatchFolder`; the shell adds the folder as a watch root and scans it.
+/// The button that adds a music folder, which the window then scans.
 fn build_add_folder_button(sender: &ComponentSender<LibraryPanel>) -> gtk::Button {
     let add_folder_button = tooltip::icon_button(
         "folder-new-symbolic",
-        &i18n("Add music folder"),
+        &i18n("Add Music Folder"),
         &["image-button"],
     );
     add_folder_button.set_has_frame(false);
@@ -175,7 +166,7 @@ fn build_add_folder_button(sender: &ComponentSender<LibraryPanel>) -> gtk::Butto
     add_folder_button.connect_clicked(move |button| {
         let parent = button.root().and_downcast::<gtk::Window>();
         let out = out.clone();
-        pick_music_folder(parent.as_ref(), i18n("Add music folder"), move |path| {
+        pick_music_folder(parent.as_ref(), i18n("Add Music Folder"), move |path| {
             let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
         });
     });

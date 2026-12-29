@@ -1,15 +1,9 @@
-//! Relm4 podcast tab: subscriptions list, RSS search/discovery, add-feed
-//! dialog.
+//! The podcasts tab: subscriptions, a search and adding an address.
 //!
-//! Rendering: one virtualized [`MediaListView`](crate::media_list) carries both
-//! sections (Subscriptions + Search Results) as a single recycling `ListView`,
-//! so only the ~visible rows become widgets and only their artwork is fetched
-//! (in `bind`, off-thread, cached). Disk reads/writes (subscriptions + the
-//! title cache) run off the GTK thread; missing feed titles resolve once in the
-//! background and re-render, instead of one fetch per row at build time.
-//!
-//! Push-model: subscription CRUD, podcast search (network) and feed-title
-//! fetches are internal; selecting a feed emits `PodcastPanelOutput::LoadFeed`.
+//! One [`MediaListView`](crate::media_list) shows subscriptions and results, so
+//! only the rows on screen have widgets and only their pictures are fetched.
+//! Files and network run on worker threads. A missing podcast name is asked for
+//! once. Choosing a podcast sends `PodcastPanelOutput::LoadFeed`.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -42,13 +36,13 @@ const TAG_SEARCH: u32 = 2;
 /// Messages accepted by [`PodcastPanel`].
 #[derive(Debug)]
 pub enum PodcastPanelInput {
-    /// (Re)load the subscription list + title cache from disk (off-thread).
+    /// Read the subscriptions and the names of the podcasts from the disk.
     RefreshFeeds,
     /// Disk load finished: subscriptions + cached titles.
     FeedsLoaded {
         /// Subscribed feed URLs, or why they could not be read.
         subscriptions: Result<Subscriptions, String>,
-        /// Cached feed-url → title map.
+        /// The name of the podcast at each address.
         titles: HashMap<String, String>,
     },
     /// Select a feed: highlight it and ask the shell to load it.
@@ -66,14 +60,14 @@ pub enum PodcastPanelInput {
     TryAgain,
     /// Hide the search section (query cleared).
     ClearSearch,
-    /// Subscribe to a feed (save off-thread + refresh).
+    /// Add a podcast and save the list.
     Subscribe {
         /// Feed URL.
         url: String,
         /// The title it carries, when its feed was read already.
         title: Option<String>,
     },
-    /// Unsubscribe from a feed URL (save off-thread + refresh).
+    /// Remove a podcast and save the list.
     Unsubscribe(String),
     /// Subscribe again to a feed at the place it had in the list.
     Resubscribe {
@@ -100,7 +94,7 @@ pub enum PodcastPanelInput {
     AddFeedDialog,
 }
 
-/// Intents emitted by the podcast panel.
+/// What the podcasts tab asks the window for.
 #[derive(Debug)]
 pub enum PodcastPanelOutput {
     /// Load this feed (shell switches to podcast mode and rebuilds the queue).
@@ -524,9 +518,8 @@ impl PodcastPanel {
         );
     }
 
-    /// Resolve titles for subscriptions missing from the cache, off-thread and
-    /// ONCE (not one fetch per row at build): each fetch caches its title and
-    /// re-renders. Bounded by the number of uncached subs (the user's own list).
+    /// Ask once for the name of each podcast that has none yet, on a worker
+    /// thread.
     fn resolve_missing_titles(&mut self, sender: &ComponentSender<Self>) {
         let missing = title_fetch_candidates(
             self.subs(),
@@ -555,7 +548,7 @@ impl PodcastPanel {
     }
 }
 
-/// Admit a save of the edited list; saves run one at a time and the latest wins.
+/// Queue a save of the list, and tell when it cannot be queued.
 fn persist_subscriptions(subscriptions: &Subscriptions, sender: &ComponentSender<PodcastPanel>) {
     if let Err(error) = subscriptions.save() {
         log::warn!("Podcast subscriptions not saved: {error}");
@@ -651,7 +644,7 @@ fn row_suffix_builder(
             );
             remove.set_valign(gtk::Align::Center);
             remove.update_property(&[gtk::accessible::Property::Label(&i18n(
-                "Unsubscribe from podcast",
+                "Unsubscribe from Podcast",
             ))]);
             let s = sender.clone();
             let url = row.id.clone();
@@ -673,7 +666,7 @@ fn row_suffix_builder(
             sub.set_valign(gtk::Align::Center);
             sub.set_sensitive(!already);
             sub.update_property(&[gtk::accessible::Property::Label(&i18n(
-                "Subscribe to podcast",
+                "Subscribe to Podcast",
             ))]);
             if !already {
                 let s = sender.clone();

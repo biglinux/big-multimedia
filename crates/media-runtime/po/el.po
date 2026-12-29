@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 12:22-0300\n"
+"POT-Creation-Date: 2026-12-29 13:40-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -25,9 +25,10 @@ msgstr "Προσθήκη αρχείων"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Add a Folder"
+msgid "Add Folder"
 msgstr "Προσθήκη φακέλου"
 
 #: crates/big-audio-converter/src/app.rs crates/big-video-converter/src/app.rs
@@ -131,7 +132,7 @@ msgstr ""
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Show settings"
+msgid "Show Settings"
 msgstr "Εμφάνιση ρυθμίσεων"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -142,11 +143,15 @@ msgid "Remove All from the List"
 msgstr "Αφαίρεση όλων από τη λίστα"
 
 #: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Main menu"
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Main Menu"
 msgstr "Κύριο μενού"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -166,7 +171,7 @@ msgstr "Διαγραφή χωρίς χρήση των απορριμμάτων"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a Folder…"
+msgid "Add Folder…"
 msgstr "Προσθήκη φακέλου…"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -335,7 +340,10 @@ msgid "Equalizer"
 msgstr "Ισοσταθμιστής"
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Previous track"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Previous Track"
 msgstr "Προηγούμενο κομμάτι"
 
 #: crates/big-audio-converter/src/player_bar.rs
@@ -343,7 +351,10 @@ msgid "Preview the previous file."
 msgstr "Ακούστε το προηγούμενο αρχείο."
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Next track"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Next Track"
 msgstr "Επόμενο κομμάτι"
 
 #: crates/big-audio-converter/src/player_bar.rs
@@ -412,7 +423,7 @@ msgid "Remove from the List"
 msgstr "Αφαίρεση από τη λίστα"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Play this file"
+msgid "Play This File"
 msgstr "Αναπαραγωγή αυτού του αρχείου"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -422,7 +433,7 @@ msgid "Details"
 msgstr "Λεπτομέρειες"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Show output file"
+msgid "Show Output File"
 msgstr "Εμφάνιση αρχείου εξόδου"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -681,7 +692,10 @@ msgstr ""
 "Αφήστε το «Αρχικά». Τα μονοφωνικά μικραίνουν το αρχείο περίπου στο μισό."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Sample rate"
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Sample Rate"
 msgstr "Ρυθμός δειγματοληψίας"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -706,7 +720,7 @@ msgstr ""
 "κανένα να μην ακούγεται πιο δυνατά ή πιο σιγά."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Lift quiet parts"
+msgid "Lift Quiet Parts"
 msgstr "Ενίσχυση χαμηλών"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -754,7 +768,7 @@ msgstr ""
 "με την οποία τα επισημάνατε."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Save segments"
+msgid "Save Segments"
 msgstr "Αποθήκευση τμημάτων"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -819,7 +833,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Reset all settings?"
+msgid "Reset All Settings?"
 msgstr "Επαναφορά όλων των ρυθμίσεων;"
 
 #: crates/big-audio-converter/src/window.rs
@@ -840,7 +854,7 @@ msgstr "Επαναφορά"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Stop the conversion?"
+msgid "Stop the Conversion?"
 msgstr "Διακοπή της μετατροπής;"
 
 #: crates/big-audio-converter/src/window.rs
@@ -938,14 +952,14 @@ msgid "All files"
 msgstr "Όλα τα αρχεία"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Join %d file"
-msgid_plural "Join %d files"
+msgid "Join %d File"
+msgid_plural "Join %d Files"
 msgstr[0] "Ένωση %d αρχείου"
 msgstr[1] "Ένωση %d αρχείων"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Convert %d file"
-msgid_plural "Convert %d files"
+msgid "Convert %d File"
+msgid_plural "Convert %d Files"
 msgstr[0] "Μετατροπή %d αρχείου"
 msgstr[1] "Μετατροπή %d αρχείων"
 
@@ -1018,7 +1032,7 @@ msgstr "Προεπιλογή συστήματος"
 
 #: crates/big-audio-converter/src/window/listening.rs
 #, rust-format
-msgid "Delete segment {number}?"
+msgid "Delete Segment {number}?"
 msgstr "Να διαγραφεί το τμήμα {number};"
 
 #: crates/big-audio-converter/src/window/listening.rs
@@ -1062,24 +1076,12 @@ msgid "Go back to the previous track in the running player"
 msgstr "Επιστροφή στο προηγούμενο κομμάτι στην εφαρμογή που εκτελείται"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Next Track"
-msgstr "Επόμενο κομμάτι"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Playback"
 msgstr "Αναπαραγωγή"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Previous Track"
-msgstr "Προηγούμενο κομμάτι"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Next Track (Single Key)"
@@ -2052,7 +2054,7 @@ msgid "Retry Saving"
 msgstr "Επανάληψη αποθήκευσης"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-msgid "Start a new queue?"
+msgid "Start a New Queue?"
 msgstr "Έναρξη νέας ουράς;"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
@@ -2291,7 +2293,7 @@ msgstr "Φιλτράρισμα κατά ημερομηνία προσθήκης"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add music folder"
+msgid "Add Music Folder"
 msgstr "Προσθήκη φακέλου μουσικής"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
@@ -2341,10 +2343,6 @@ msgstr ""
 "Πατήστε το παρακάτω κουμπί για να προσθέσετε τον πρώτο σας φάκελο μουσικής"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add Folder"
-msgstr "Προσθήκη φακέλου"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Select Music Folder"
@@ -2363,7 +2361,7 @@ msgid "Stop monitoring this folder; keep its tracks"
 msgstr "Διακοπή παρακολούθησης αυτού του φακέλου· διατήρηση των κομματιών του"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Remove folder"
+msgid "Remove Folder"
 msgstr "Αφαίρεση φακέλου"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -2515,12 +2513,6 @@ msgstr "Ρυθμός bit"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Sample Rate"
-msgstr "Ρυθμός δειγματοληψίας"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Size"
 msgstr "Μέγεθος αρχείου"
 
@@ -2663,13 +2655,6 @@ msgstr "Διαγραφή λίστας αναπαραγωγής;"
 #, rust-format
 msgid "This will permanently delete “{name}”."
 msgstr "Αυτό θα διαγράψει οριστικά το «{name}»."
-
-#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Main Menu"
-msgstr "Κύριο μενού"
 
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Show Sidebar"
@@ -3083,7 +3068,7 @@ msgstr ""
 "μια εγγραφή να άλλαξε. Ελέγξτε ξανά πριν επιλέξετε εγγραφές."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
+msgid "Remove Selected Library Records?"
 msgstr "Αφαίρεση των επιλεγμένων εγγραφών βιβλιοθήκης;"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -3446,7 +3431,7 @@ msgstr "Όπως σε όλα τα βίντεο"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Maximum size"
+msgid "Maximum Size"
 msgstr "Μέγιστο μέγεθος"
 
 #: crates/big-video-converter/src/one_video.rs
@@ -3636,7 +3621,7 @@ msgid "The new one could not be checked in full"
 msgstr "Δεν ήταν δυνατός ο πλήρης έλεγχος του νέου"
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Delete originals permanently?"
+msgid "Delete Originals Permanently?"
 msgstr "Οριστική διαγραφή των αρχικών;"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3644,7 +3629,7 @@ msgid "The new videos were checked. What is deleted cannot be recovered."
 msgstr "Τα νέα βίντεο ελέγχθηκαν. Ό,τι διαγραφεί δεν μπορεί να ανακτηθεί."
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Move originals to the Trash?"
+msgid "Move Originals to the Trash?"
 msgstr "Μετακίνηση των αρχικών στα απορρίμματα;"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3657,15 +3642,15 @@ msgstr ""
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Delete {count} original"
-msgid_plural "Delete {count} originals"
+msgid "Delete {count} Original"
+msgid_plural "Delete {count} Originals"
 msgstr[0] "Διαγραφή {count} αρχικού"
 msgstr[1] "Διαγραφή {count} αρχικών"
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Move {count} original"
-msgid_plural "Move {count} originals"
+msgid "Move {count} Original"
+msgid_plural "Move {count} Originals"
 msgstr[0] "Μετακίνηση {count} αρχικού"
 msgstr[1] "Μετακίνηση {count} αρχικών"
 
@@ -3754,8 +3739,8 @@ msgstr "Ένταση"
 
 #: crates/big-video-converter/src/pages/effects.rs
 msgid ""
-"Mutes audio below a threshold — great for removing faint hum or room noise "
-"between speech."
+"Mutes sound below a limit. Good for removing a faint hum or the noise of the "
+"room between sentences."
 msgstr ""
 "Σιγεί τον ήχο κάτω από ένα όριο: ιδανικό για να φύγει ένας αχνός βόμβος ή ο "
 "θόρυβος του δωματίου ανάμεσα στις ομιλίες."
@@ -3918,7 +3903,7 @@ msgid "Import Settings"
 msgstr "Εισαγωγή ρυθμίσεων"
 
 #: crates/big-video-converter/src/pages/extra.rs
-msgid "These settings can read or write files"
+msgid "These Settings Can Read or Write Files"
 msgstr "Αυτές οι ρυθμίσεις μπορούν να διαβάζουν ή να γράφουν αρχεία"
 
 #: crates/big-video-converter/src/pages/extra.rs
@@ -4158,7 +4143,7 @@ msgid "Create with AI…"
 msgstr "Δημιουργία με AI…"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "Add a preset"
+msgid "Add a Preset"
 msgstr "Προσθήκη προρύθμισης"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4182,7 +4167,7 @@ msgstr "{name}, σε χρήση"
 
 #: crates/big-video-converter/src/pages/presets.rs
 #, rust-format
-msgid "More actions for {name}"
+msgid "More Actions for {name}"
 msgstr "Περισσότερες ενέργειες για: {name}"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4236,7 +4221,7 @@ msgid "The preset was not imported: {0}"
 msgstr "Η προρύθμιση δεν εισήχθη: {0}"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "This preset can read or write files"
+msgid "This Preset Can Read or Write Files"
 msgstr "Αυτή η προρύθμιση μπορεί να διαβάζει ή να γράφει αρχεία"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4726,7 +4711,7 @@ msgstr "Επιλογές"
 
 #: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-converter/src/save_dialog.rs
-msgid "Copy the new file"
+msgid "Copy the New File"
 msgstr "Αντιγραφή του νέου αρχείου"
 
 #: crates/big-video-converter/src/queue_view.rs
@@ -4848,6 +4833,7 @@ msgid "Stop Saving"
 msgstr "Διακοπή αποθήκευσης"
 
 #: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving “{name}”"
 msgstr "Αποθήκευση του «{name}»"
@@ -4868,7 +4854,7 @@ msgid "Shut Down Now"
 msgstr "Τερματισμός τώρα"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Video mode"
+msgid "Video Mode"
 msgstr "Λειτουργία βίντεο"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -4880,7 +4866,7 @@ msgid "Codec, bitrate and channels…"
 msgstr "Κωδικοποιητής, ρυθμός bit και κανάλια…"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Customize encoding…"
+msgid "Customize Encoding…"
 msgstr "Προσαρμογή κωδικοποίησης…"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -5097,7 +5083,7 @@ msgstr ""
 "υπόλοιπα όταν ανοίξετε ξανά τον μετατροπέα."
 
 #: crates/big-video-converter/src/window.rs
-msgid "Stop copying the video?"
+msgid "Stop Copying the Video?"
 msgstr "Διακοπή της αντιγραφής του βίντεο;"
 
 #: crates/big-video-converter/src/window.rs
@@ -5238,15 +5224,15 @@ msgstr "Εξαγωγή υποτίτλων"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Copy {count} video"
-msgid_plural "Copy {count} videos"
+msgid "Copy {count} Video"
+msgid_plural "Copy {count} Videos"
 msgstr[0] "Αντιγραφή {count} βίντεο"
 msgstr[1] "Αντιγραφή {count} βίντεο"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Convert {count} video"
-msgid_plural "Convert {count} videos"
+msgid "Convert {count} Video"
+msgid_plural "Convert {count} Videos"
 msgstr[0] "Μετατροπή {count} βίντεο"
 msgstr[1] "Μετατροπή {count} βίντεο"
 
@@ -5548,6 +5534,7 @@ msgstr "Κομμάτι ήχου"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Watch on TV"
 msgstr "Προβολή στην τηλεόραση"
 
@@ -6236,15 +6223,18 @@ msgid "Large"
 msgstr "Μεγάλο"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Top"
+msgctxt "place of the words on the picture"
+msgid "Top"
 msgstr "Πάνω"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "In the Middle"
+msgctxt "place of the words on the picture"
+msgid "Middle"
 msgstr "Στη μέση"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Bottom"
+msgctxt "place of the words on the picture"
+msgid "Bottom"
 msgstr "Κάτω"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
@@ -6548,7 +6538,7 @@ msgid "Change"
 msgstr "Αλλαγή"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
-msgid "Choose another song"
+msgid "Choose Another Song"
 msgstr "Επιλογή άλλου τραγουδιού"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
@@ -6968,7 +6958,7 @@ msgid "Length"
 msgstr "Μήκος"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "Toggle favorite"
+msgid "Toggle Favorite"
 msgstr "Εναλλαγή αγαπημένου"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -7008,7 +6998,7 @@ msgid "Manage…"
 msgstr "Διαχείριση…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "Reload from provider"
+msgid "Reload from Provider"
 msgstr "Επαναφόρτωση από τον πάροχο"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
@@ -7060,6 +7050,7 @@ msgid "The channels below are from an earlier list."
 msgstr "Τα παρακάτω κανάλια προέρχονται από παλαιότερη λίστα."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Add Provider"
 msgstr "Προσθήκη παρόχου"
 
@@ -7140,10 +7131,6 @@ msgstr ""
 "Αυτή η λίστα αναπαραγωγής περιέχει κανάλια IPTV από πάροχο που δεν έχει "
 "ρυθμιστεί. Προσθέστε τον πάροχο στην ενότητα «Τηλεοπτικά κανάλια (IPTV)» και "
 "μετά ανοίξτε ξανά τη λίστα."
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "Add provider"
-msgstr "Προσθήκη παρόχου"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Providers"
@@ -8525,19 +8512,19 @@ msgid "Got it"
 msgstr "Το κατάλαβα"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load folder…"
+msgid "Load Folder…"
 msgstr "Φόρτωση φακέλου…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Add files…"
+msgid "Add Files…"
 msgstr "Προσθήκη αρχείων…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as list"
+msgid "Show as List"
 msgstr "Εμφάνιση ως λίστα"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as grid"
+msgid "Show as Grid"
 msgstr "Εμφάνιση ως πλέγμα"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -8622,7 +8609,7 @@ msgid "Convert Videos"
 msgstr "Μετατροπή βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to folder…"
+msgid "Move to Folder…"
 msgstr "Μετακίνηση σε φάκελο…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -8843,11 +8830,6 @@ msgstr "Επίπεδο έντασης"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Cut"
 msgstr "Περικοπή"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Play on a TV"
-msgstr "Αναπαραγωγή σε τηλεόραση"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Background noise reduced"
@@ -9085,11 +9067,6 @@ msgid ""
 msgstr ""
 "Τίποτα δεν δημιουργείται ξανά, αλλά οι αποκοπές μετακινούνται και μπορεί να "
 "μείνει κάτι λίγο από όσα έφυγαν."
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#, rust-format
-msgid "Saving {name}"
-msgstr "Αποθήκευση: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
@@ -10528,7 +10505,7 @@ msgid "Stop on the TV"
 msgstr "Διακοπή στην τηλεόραση"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Search again"
+msgid "Search Again"
 msgstr "Αναζήτηση ξανά"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -11170,15 +11147,15 @@ msgid "End"
 msgstr "Τέλος"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment up"
+msgid "Move Segment Up"
 msgstr "Μετακίνηση τμήματος προς τα πάνω"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment down"
+msgid "Move Segment Down"
 msgstr "Μετακίνηση τμήματος προς τα κάτω"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Remove segment"
+msgid "Remove Segment"
 msgstr "Αφαίρεση τμήματος"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
@@ -11542,15 +11519,15 @@ msgid "Downloads"
 msgstr "Λήψεις"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Clear completed downloads"
+msgid "Clear Completed Downloads"
 msgstr "Εκκαθάριση ολοκληρωμένων λήψεων"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Hide downloads panel"
+msgid "Hide Downloads Panel"
 msgstr "Απόκρυψη πίνακα λήψεων"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
+msgid "Cancel Download"
 msgstr "Ακύρωση λήψης"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
@@ -11566,11 +11543,11 @@ msgid "File browser"
 msgstr "Περιήγηση αρχείων"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show only lyrics"
+msgid "Show Only Lyrics"
 msgstr "Εμφάνιση μόνο των στίχων"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show playlist"
+msgid "Show Playlist"
 msgstr "Εμφάνιση λίστας αναπαραγωγής"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
@@ -11674,7 +11651,7 @@ msgid "Unsubscribe"
 msgstr "Κατάργηση συνδρομής"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Unsubscribe from podcast"
+msgid "Unsubscribe from Podcast"
 msgstr "Κατάργηση συνδρομής από το podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11682,7 +11659,7 @@ msgid "Subscribe"
 msgstr "Συνδρομή"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Subscribe to podcast"
+msgid "Subscribe to Podcast"
 msgstr "Συνδρομή στο podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11923,7 +11900,7 @@ msgid "Filter by genre"
 msgstr "Φιλτράρισμα κατά είδος"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Add station manually"
+msgid "Add Station Manually"
 msgstr "Χειροκίνητη προσθήκη σταθμού"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
@@ -11963,7 +11940,7 @@ msgid "Mark"
 msgstr "Σήμανση"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Clear all segments"
+msgid "Clear All Segments"
 msgstr "Εκκαθάριση όλων των τμημάτων"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
@@ -11988,15 +11965,15 @@ msgid "Export the marked segments"
 msgstr "Εξαγωγή των επισημασμένων τμημάτων"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Exit trim mode"
+msgid "Exit Trim Mode"
 msgstr "Έξοδος από τη λειτουργία αποκοπής"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit segment times"
+msgid "Edit Segment Times"
 msgstr "Επεξεργασία χρόνων τμήματος"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Remove this segment"
+msgid "Remove This Segment"
 msgstr "Αφαίρεση αυτού του τμήματος"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
@@ -12009,6 +11986,7 @@ msgid "Audio Converter"
 msgstr "Μετατροπέας ήχου"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio, remove pauses and join recordings"
 msgstr "Μετατρέψτε ήχο, αφαιρέστε παύσεις και ενώστε ηχογραφήσεις"
 
@@ -12034,8 +12012,8 @@ msgstr "Αναπαραγωγέας μουσικής"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid "Music and audio player for BigLinux"
-msgstr "Αναπαραγωγέας μουσικής και ήχου για το BigLinux"
+msgid "Play music, radio stations and podcasts"
+msgstr "Ακούστε μουσική, ραδιοφωνικούς σταθμούς και podcast"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
@@ -12073,8 +12051,8 @@ msgstr "Αναπαραγωγέας βίντεο"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid "Hardware-accelerated video player for BigLinux"
-msgstr "Αναπαραγωγέας βίντεο με επιτάχυνση υλικού για το BigLinux"
+msgid "Watch videos, TV channels and online videos"
+msgstr "Δείτε βίντεο, τηλεοπτικά κανάλια και βίντεο στο διαδίκτυο"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
@@ -12121,54 +12099,115 @@ msgid "BigLinux"
 msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid "Convert audio and export selected segments"
-msgstr "Μετατρέψτε ήχο και εξαγάγετε επιλεγμένα τμήματα"
+msgid ""
+"Convert recordings and music to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+"save only the sound of a video."
+msgstr ""
+"Μετατρέψτε ηχογραφήσεις και μουσική σε MP3, M4A, Opus, FLAC, WAV ή Ogg "
+"Vorbis, ή αποθηκεύστε μόνο τον ήχο ενός βίντεο."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or extract "
-"an audio track from a video. Preview effects and mark segments to keep or "
-"remove on the waveform, or enter their times with the keyboard."
+msgid "Click the drawing of the sound to mark the segments to keep or remove"
 msgstr ""
-"Μετατρέψτε ήχο του υπολογιστή σας σε MP3, M4A, Opus, FLAC, WAV ή Ogg Vorbis "
-"ή εξαγάγετε ένα κομμάτι ήχου από ένα βίντεο. Ακούστε πρώτα τα εφέ και "
-"επισημάνετε στην κυματομορφή τα τμήματα που θα κρατήσετε ή θα αφαιρέσετε ή "
-"πληκτρολογήστε τους χρόνους τους."
+"Κάντε κλικ στο σχέδιο του ήχου για να επισημάνετε τα τμήματα που θα "
+"κρατήσετε ή θα αφαιρέσετε"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Remove pauses marks the speech between the pauses, so the export leaves them "
-"out. Keeping the original format avoids re-encoding, with cut precision "
-"limited by the codec and container. Optional speech noise reduction uses "
-"DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
-"the destination supports them."
+msgid "Remove the pauses between sentences"
+msgstr "Αφαιρέστε τις παύσεις ανάμεσα στις προτάσεις"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Join the segments in one file, or save each one apart"
+msgstr "Ενώστε τα τμήματα σε ένα αρχείο ή αποθηκεύστε το καθένα χωριστά"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Reduce the noise around a voice, and hear the result before converting"
 msgstr ""
-"Η αφαίρεση παύσεων επισημαίνει την ομιλία ανάμεσα στις παύσεις, ώστε αυτές "
-"να μένουν έξω από το αρχείο εξαγωγής. Η διατήρηση της αρχικής μορφής "
-"αποφεύγει την επανακωδικοποίηση, με την ακρίβεια των αποκοπών να "
-"περιορίζεται από τον κωδικοποιητή και το κοντέινερ. Η προαιρετική μείωση "
-"θορύβου στην ομιλία χρησιμοποιεί το DeepFilterNet3 ή το εγγενές DPDFNet-2. "
-"Οι ετικέτες και το εξώφυλλο διατηρούνται όπου το επιτρέπει η μορφή "
-"προορισμού."
+"Μειώστε τον θόρυβο γύρω από μια φωνή και ακούστε το αποτέλεσμα πριν από τη "
+"μετατροπή"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Change the volume, the speed and the equalizer"
+msgstr "Αλλάξτε την ένταση, την ταχύτητα και τον ισοσταθμιστή"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Keep the original format to cut without losing quality"
+msgstr "Κρατήστε την αρχική μορφή για να κόψετε χωρίς απώλεια ποιότητας"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Titles and covers go to the new file when its format can hold them"
+msgstr ""
+"Οι τίτλοι και τα εξώφυλλα περνούν στο νέο αρχείο όταν το επιτρέπει η μορφή "
+"του"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr "Ουρά, ρυθμίσεις μετατροπής και η κυματομορφή με επισημασμένα τμήματα"
 
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Mark a segment with two clicks: one where it begins and one where it ends"
+msgstr ""
+"Επισημάνετε ένα τμήμα με δύο κλικ: ένα εκεί που αρχίζει και ένα εκεί που "
+"τελειώνει"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "The conversion goes on when the window is closed"
+msgstr "Η μετατροπή συνεχίζεται όταν κλείσει το παράθυρο"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"The details of each file show what FFmpeg said, to help find what went wrong"
+msgstr ""
+"Οι λεπτομέρειες κάθε αρχείου δείχνουν τι είπε το FFmpeg, για να βρείτε πιο "
+"εύκολα τι πήγε στραβά"
+
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
-"Big Audio Player is a libadwaita music and audio player built in Rust on top "
-"of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, Opus, AAC "
-"and WAV files, keeps a music library with playlists and a play queue, plays "
-"internet radio and podcasts, shows lyrics, and exposes MPRIS controls for "
-"media keys and the desktop."
+"Listen to the music on your computer, to radio stations and to podcasts in "
+"one window."
 msgstr ""
-"Το Big Audio Player είναι ένας αναπαραγωγέας μουσικής και ήχου με "
-"libadwaita, γραμμένος σε Rust πάνω στα κοινά στοιχεία του BigLinux. "
-"Αναπαράγει αρχεία MP3, FLAC, OGG Vorbis, Opus, AAC και WAV, διατηρεί μουσική "
-"βιβλιοθήκη με λίστες αναπαραγωγής και ουρά αναπαραγωγής, παίζει διαδικτυακό "
-"ραδιόφωνο και podcast, εμφανίζει στίχους και παρέχει χειριστήρια MPRIS για "
-"τα πλήκτρα πολυμέσων και την επιφάνεια εργασίας."
+"Ακούστε τη μουσική του υπολογιστή σας, ραδιοφωνικούς σταθμούς και podcast σε "
+"ένα παράθυρο."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Find songs by title, album, artist, genre or year, and make playlists"
+msgstr ""
+"Βρείτε τραγούδια κατά τίτλο, άλμπουμ, καλλιτέχνη, είδος ή έτος και φτιάξτε "
+"λίστες αναπαραγωγής"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Choose what plays next in a queue that is still there on the next start"
+msgstr ""
+"Επιλέξτε τι θα παίξει μετά σε μια ουρά που παραμένει και στην επόμενη "
+"εκκίνηση"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Read the lyrics while the song plays"
+msgstr "Διαβάστε τους στίχους ενώ παίζει το τραγούδι"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix the end of each song into the start of the next"
+msgstr "Μίξη του τέλους κάθε τραγουδιού με την αρχή του επόμενου"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Adjust the sound with an equalizer, and play every song at a similar volume"
+msgstr ""
+"Ρυθμίστε τον ήχο με ισοσταθμιστή και ακούστε όλα τα τραγούδια σε παρόμοια "
+"ένταση"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Correct the titles, the covers and the other tags of your files"
+msgstr ""
+"Διορθώστε τους τίτλους, τα εξώφυλλα και τις υπόλοιπες ετικέτες των αρχείων "
+"σας"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Play on a TV in your home network"
+msgstr "Αναπαραγωγή σε τηλεόραση του οικιακού σας δικτύου"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid "audio"
@@ -12188,6 +12227,24 @@ msgid "Main window playing a track"
 msgstr "Το κύριο παράθυρο κατά την αναπαραγωγή ενός κομματιού"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "The music library grouped by album"
+msgstr "Η μουσική βιβλιοθήκη ομαδοποιημένη ανά άλμπουμ"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix songs into each other for up to 12 seconds, as you choose"
+msgstr ""
+"Μίξη των τραγουδιών μεταξύ τους για έως και 12 δευτερόλεπτα, όπως προτιμάτε"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Songs with more than two sound channels keep all of them"
+msgstr "Τα τραγούδια με περισσότερα από δύο κανάλια ήχου τα κρατούν όλα"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Big Audio Converter comes with the player and opens from its menus"
+msgstr ""
+"Το Big Audio Converter συνοδεύει την εφαρμογή και ανοίγει από τα μενού της"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
 "Plays music files, internet radio and podcasts, keeps a music library with "
 "playlists and a play queue, and shows lyrics."
@@ -12195,14 +12252,6 @@ msgstr ""
 "Αναπαράγει αρχεία μουσικής, διαδικτυακό ραδιόφωνο και podcast, διαχειρίζεται "
 "βιβλιοθήκη μουσικής με λίστες αναπαραγωγής και ουρά αναπαραγωγής και "
 "εμφανίζει στίχους."
-
-#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop "
-"integration."
-msgstr ""
-"Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποστήριξη MPRIS και "
-"ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
 
 #: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 msgid ""
@@ -12254,18 +12303,63 @@ msgstr "Διαγράψτε τα αρχικά μόνο αφού ελεγχθεί 
 msgid "List of videos, conversion options and the folder of the new videos"
 msgstr "Λίστα βίντεο, επιλογές μετατροπής και ο φάκελος των νέων βίντεο"
 
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "The video editor"
+msgstr "Επεξεργαστής βίντεο"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
-"Big Video Player is a libadwaita video player built in Rust on top of mpv "
-"and the shared BigLinux components. It supports hardware-accelerated "
-"decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
-"Common containers include MP4, MKV, WebM, MOV, and AVI."
+"Join videos and add titles, music, shapes and colors in the new video editor"
 msgstr ""
-"Το Big Video Player είναι ένας αναπαραγωγέας βίντεο με libadwaita, γραμμένος "
-"σε Rust πάνω στο mpv και στα κοινά στοιχεία του BigLinux. Υποστηρίζει "
-"αποκωδικοποίηση με επιτάχυνση υλικού μέσω VAAPI, VDPAU και NVDEC, "
-"χειριστήρια MPRIS και κομμάτια υποτίτλων. Οι συνηθισμένοι περιέκτες "
-"περιλαμβάνουν MP4, MKV, WebM, MOV και AVI."
+"Ενώστε βίντεο και προσθέστε τίτλους, μουσική, σχήματα και χρώματα στον νέο "
+"επεξεργαστή βίντεο"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Each conversion shows its speed and the time left"
+msgstr "Κάθε μετατροπή δείχνει την ταχύτητά της και τον χρόνο που απομένει"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "If you choose to delete the originals, each new video is checked first"
+msgstr "Αν επιλέξετε να διαγραφούν τα αρχικά, πρώτα ελέγχεται κάθε νέο βίντεο"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Watch the videos on your computer, TV channels from the list of your "
+"provider and videos from web pages."
+msgstr ""
+"Δείτε τα βίντεο του υπολογιστή σας, τηλεοπτικά κανάλια από τη λίστα του "
+"παρόχου σας και βίντεο από ιστοσελίδες."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Play MP4, MKV, WebM, MOV, AVI and most other formats, DVDs and Blu-ray discs"
+msgstr ""
+"Αναπαραγωγή MP4, MKV, WebM, MOV, AVI και των περισσότερων άλλων μορφών, DVD "
+"και δίσκων Blu-ray"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Let the video card do the work and leave the processor free"
+msgstr "Αφήστε τη δουλειά στην κάρτα γραφικών και τον επεξεργαστή ελεύθερο"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Choose the size, the color and the timing of the subtitles"
+msgstr "Επιλέξτε το μέγεθος, το χρώμα και τον συγχρονισμό των υποτίτλων"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Make voices easier to understand"
+msgstr "Κάντε τις φωνές πιο ευδιάκριτες"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Continue each video from where you stopped"
+msgstr "Συνεχίστε κάθε βίντεο από εκεί που σταματήσατε"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Cut a video and save the segments you want without leaving the player"
+msgstr ""
+"Κόψτε ένα βίντεο και αποθηκεύστε τα τμήματα που θέλετε χωρίς να βγείτε από "
+"την εφαρμογή"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "video"
@@ -12284,6 +12378,30 @@ msgid "Main window playing a video"
 msgstr "Το κύριο παράθυρο κατά την αναπαραγωγή ενός βίντεο"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Marking the segments of a video to save"
+msgstr "Επισήμανση των τμημάτων ενός βίντεο που θα αποθηκευτούν"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"The bar under the video has a new look, with the name of each button; the "
+"former layout is in Settings"
+msgstr ""
+"Η γραμμή κάτω από το βίντεο έχει νέα εμφάνιση, με το όνομα κάθε κουμπιού· η "
+"προηγούμενη διάταξη βρίσκεται στις Ρυθμίσεις"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"A new screen to cut videos shows their pictures while you mark the segments"
+msgstr ""
+"Μια νέα οθόνη για το κόψιμο βίντεο δείχνει τις εικόνες τους ενώ επισημαίνετε "
+"τα τμήματα"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Big Video Converter comes with the player and opens from its menus"
+msgstr ""
+"Το Big Video Converter συνοδεύει την εφαρμογή και ανοίγει από τα μενού της"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
 "Plays videos and playlists with hardware-accelerated decoding, subtitles, "
 "chapters and upscaling filters."
@@ -12291,13 +12409,102 @@ msgstr ""
 "Αναπαράγει βίντεο και λίστες αναπαραγωγής με αποκωδικοποίηση μέσω υλικού, "
 "υπότιτλους, κεφάλαια και φίλτρα αύξησης ανάλυσης."
 
-#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, mpv backend, hardware decoding, and "
-"BigLinux desktop integration."
-msgstr ""
-"Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποσύστημα mpv, "
-"αποκωδικοποίηση υλικού και ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
+#~ msgid "Play on a TV"
+#~ msgstr "Αναπαραγωγή σε τηλεόραση"
+
+#~ msgid "Add a Folder"
+#~ msgstr "Προσθήκη φακέλου"
+
+#~ msgid "Main menu"
+#~ msgstr "Κύριο μενού"
+
+#~ msgid "Previous track"
+#~ msgstr "Προηγούμενο κομμάτι"
+
+#~ msgid "Next track"
+#~ msgstr "Επόμενο κομμάτι"
+
+#~ msgid "Add provider"
+#~ msgstr "Προσθήκη παρόχου"
+
+#, rust-format
+#~ msgid "Saving {name}"
+#~ msgstr "Αποθήκευση: {name}"
+
+#~ msgid "Music and audio player for BigLinux"
+#~ msgstr "Αναπαραγωγέας μουσικής και ήχου για το BigLinux"
+
+#~ msgid "Hardware-accelerated video player for BigLinux"
+#~ msgstr "Αναπαραγωγέας βίντεο με επιτάχυνση υλικού για το BigLinux"
+
+#~ msgid "Convert audio and export selected segments"
+#~ msgstr "Μετατρέψτε ήχο και εξαγάγετε επιλεγμένα τμήματα"
+
+#~ msgid ""
+#~ "Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+#~ "extract an audio track from a video. Preview effects and mark segments to "
+#~ "keep or remove on the waveform, or enter their times with the keyboard."
+#~ msgstr ""
+#~ "Μετατρέψτε ήχο του υπολογιστή σας σε MP3, M4A, Opus, FLAC, WAV ή Ogg "
+#~ "Vorbis ή εξαγάγετε ένα κομμάτι ήχου από ένα βίντεο. Ακούστε πρώτα τα εφέ "
+#~ "και επισημάνετε στην κυματομορφή τα τμήματα που θα κρατήσετε ή θα "
+#~ "αφαιρέσετε ή πληκτρολογήστε τους χρόνους τους."
+
+#~ msgid ""
+#~ "Remove pauses marks the speech between the pauses, so the export leaves "
+#~ "them out. Keeping the original format avoids re-encoding, with cut "
+#~ "precision limited by the codec and container. Optional speech noise "
+#~ "reduction uses DeepFilterNet3 or native DPDFNet-2. Tags and cover art are "
+#~ "preserved where the destination supports them."
+#~ msgstr ""
+#~ "Η αφαίρεση παύσεων επισημαίνει την ομιλία ανάμεσα στις παύσεις, ώστε "
+#~ "αυτές να μένουν έξω από το αρχείο εξαγωγής. Η διατήρηση της αρχικής "
+#~ "μορφής αποφεύγει την επανακωδικοποίηση, με την ακρίβεια των αποκοπών να "
+#~ "περιορίζεται από τον κωδικοποιητή και το κοντέινερ. Η προαιρετική μείωση "
+#~ "θορύβου στην ομιλία χρησιμοποιεί το DeepFilterNet3 ή το εγγενές "
+#~ "DPDFNet-2. Οι ετικέτες και το εξώφυλλο διατηρούνται όπου το επιτρέπει η "
+#~ "μορφή προορισμού."
+
+#~ msgid ""
+#~ "Big Audio Player is a libadwaita music and audio player built in Rust on "
+#~ "top of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, "
+#~ "Opus, AAC and WAV files, keeps a music library with playlists and a play "
+#~ "queue, plays internet radio and podcasts, shows lyrics, and exposes MPRIS "
+#~ "controls for media keys and the desktop."
+#~ msgstr ""
+#~ "Το Big Audio Player είναι ένας αναπαραγωγέας μουσικής και ήχου με "
+#~ "libadwaita, γραμμένος σε Rust πάνω στα κοινά στοιχεία του BigLinux. "
+#~ "Αναπαράγει αρχεία MP3, FLAC, OGG Vorbis, Opus, AAC και WAV, διατηρεί "
+#~ "μουσική βιβλιοθήκη με λίστες αναπαραγωγής και ουρά αναπαραγωγής, παίζει "
+#~ "διαδικτυακό ραδιόφωνο και podcast, εμφανίζει στίχους και παρέχει "
+#~ "χειριστήρια MPRIS για τα πλήκτρα πολυμέσων και την επιφάνεια εργασίας."
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, MPRIS support, and BigLinux "
+#~ "desktop integration."
+#~ msgstr ""
+#~ "Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποστήριξη MPRIS και "
+#~ "ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
+
+#~ msgid ""
+#~ "Big Video Player is a libadwaita video player built in Rust on top of mpv "
+#~ "and the shared BigLinux components. It supports hardware-accelerated "
+#~ "decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
+#~ "Common containers include MP4, MKV, WebM, MOV, and AVI."
+#~ msgstr ""
+#~ "Το Big Video Player είναι ένας αναπαραγωγέας βίντεο με libadwaita, "
+#~ "γραμμένος σε Rust πάνω στο mpv και στα κοινά στοιχεία του BigLinux. "
+#~ "Υποστηρίζει αποκωδικοποίηση με επιτάχυνση υλικού μέσω VAAPI, VDPAU και "
+#~ "NVDEC, χειριστήρια MPRIS και κομμάτια υποτίτλων. Οι συνηθισμένοι "
+#~ "περιέκτες περιλαμβάνουν MP4, MKV, WebM, MOV και AVI."
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, mpv backend, hardware decoding, "
+#~ "and BigLinux desktop integration."
+#~ msgstr ""
+#~ "Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποσύστημα mpv, "
+#~ "αποκωδικοποίηση υλικού και ενσωμάτωση στην επιφάνεια εργασίας του "
+#~ "BigLinux."
 
 #, rust-format
 #~ msgid ""
@@ -12929,9 +13136,6 @@ msgstr ""
 
 #~ msgid "Make the picture cleaner or give it a look."
 #~ msgstr "Κάντε την εικόνα πιο καθαρή ή δώστε της ύφος."
-
-#~ msgid "Shape the sound with the equalizer."
-#~ msgstr "Διαμορφώστε τον ήχο με τον ισοσταθμιστή."
 
 #~ msgid "Steady a shaky picture."
 #~ msgstr "Σταθεροποιήστε μια εικόνα που τρέμει."
@@ -13985,14 +14189,8 @@ msgstr ""
 #~ msgid "Even Out Loudness"
 #~ msgstr "Εξίσωση έντασης"
 
-#~ msgid "Quiet and loud media play at a similar volume"
-#~ msgstr "Τα πολυμέσα με χαμηλή και υψηλή ένταση παίζουν με παρόμοια ένταση"
-
 #~ msgid "Voice Enhancement"
 #~ msgstr "Βελτίωση φωνής"
-
-#~ msgid "Add Music Folder"
-#~ msgstr "Προσθήκη φακέλου μουσικής"
 
 #~ msgid "Play/Pause"
 #~ msgstr "Αναπαραγωγή/Παύση"

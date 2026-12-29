@@ -122,7 +122,7 @@ mod tests {
     use super::edge_clearance;
 
     #[test]
-    fn clearance_scales_to_the_shown_video() {
+    fn clearance_scales_to_shown_video() {
         // Video filling a 720 px tall area: one unit per pixel.
         assert_eq!(edge_clearance(100, 1280, 720, Some((1280, 720))), 100);
         // The same 16:9 video letterboxed in a square area is 360 px tall.

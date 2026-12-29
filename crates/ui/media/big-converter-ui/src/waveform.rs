@@ -1173,7 +1173,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn a_click_marks_above_and_only_seeks_below() {
+    fn click_marks_above_and_only_seeks_below() {
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         let told = Rc::new(RefCell::new(Vec::new()));

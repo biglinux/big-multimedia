@@ -240,7 +240,7 @@ mod tests {
     }
 
     #[test]
-    fn natural_path_order_keeps_a_folder_together() {
+    fn natural_path_order_keeps_folder_together() {
         let mut paths = vec!["/m/a b/x.mkv", "/m/a/y.mkv", "/m/a/x.mkv", "/m/a2/x.mkv"];
         paths.sort_by(|a, b| natural_path_cmp(a, b));
         assert_eq!(

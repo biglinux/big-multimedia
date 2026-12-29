@@ -149,7 +149,7 @@ impl Window {
         entry
     }
 
-    /// Keep what `entry` is now for a person to go on with another day.
+    /// Save the edit of `entry`, to be continued another day.
     pub(super) fn keep_edit(&mut self, entry: &QueueEntry) {
         let before = entry.state().kept;
         let kept = self.kept.keep(&entry.state());
@@ -189,8 +189,8 @@ impl Window {
         }
     }
 
-    /// Keep what was changed in the videos that were not converted, for when
-    /// the window opens again.
+    /// Save the changed videos that were not converted, so the next start
+    /// offers them.
     pub(super) fn keep_edited(&mut self) {
         self.unfinished.keep(&Rest::edited(&self.edited_but(&[])));
     }

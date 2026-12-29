@@ -145,7 +145,7 @@ mod tests {
     };
 
     #[test]
-    fn a_zoom_has_a_decimal_only_while_small() {
+    fn zoom_has_decimal_only_while_small() {
         let labels = [1.0, 1.2, 1.44, 9.96, 32.4].map(times_text);
         assert_eq!(labels, ["1×", "1.2×", "1.4×", "10×", "32×"]);
     }

@@ -1,3 +1,6 @@
+//! The video player's window as it is built, and which file answers each of its
+//! messages.
+
 use big_gtk_kit::immersion::BIG_MEDIA_CHROME_IDLE_CSS_CLASS;
 use big_gtk_kit::tooltip;
 use big_media_components::surface::{
@@ -62,7 +65,6 @@ impl Component for VideoShell {
         };
         let mut cut = super::cutting::CutMode::new(cut_act);
 
-        // OSD controls bar (app-local).
         // Connected on first use (the TV page), never merely by starting.
         let tv = big_media_runtime::cast::tv::TvLink::new();
         tv.subscribe(|| super::send_to_shell(VideoShellInput::TvChanged));
@@ -75,13 +77,12 @@ impl Component for VideoShell {
             })
             .forward(sender.input_sender(), VideoShellInput::Controls);
 
-        // Folder-browser playlist sidebar (folder scan = the playlist).
+        // The panel at the left: files and playlist.
         let playlist = VideoBrowserSidebar::builder()
             .launch(settings.clone())
             .forward(sender.input_sender(), VideoShellInput::Playlist);
 
-        // IPTV browser (video-local). Held detached as a dialog child; play
-        // intents route back to the shell → mpv.
+        // The TV channels, shown as a dialog.
         let iptv = VideoIptvBrowser::builder()
             .launch(())
             .forward(sender.input_sender(), VideoShellInput::Iptv);
@@ -305,7 +306,7 @@ impl Component for VideoShell {
         waiting_overlay.append(&spinner);
         add_media_layer(&main_overlay, &waiting_overlay, false);
 
-        // Drag-and-drop a file onto the window → open it.
+        // Files dropped on the window are opened.
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&main_overlay, move |paths| {
@@ -475,9 +476,7 @@ impl Component for VideoShell {
         // Collapse the OSD when the window loses focus (alt-tab to another
         // app), like other video players, as well as on the idle timer.
         wire_osd_focus_out(&main_overlay, &osd);
-        // Pointer gestures over the video:
-        // double-click → fullscreen, right-click → context menu, drag → move
-        // the window (when not fullscreen).
+        // Double click, right click and dragging over the video.
         wire_video_input(&root, &main_overlay, &osd_areas, &sender);
         // Window-level keyboard shortcuts (space/seek/volume/fullscreen/…).
         // The keys of the cutting screen act only there, so they never shadow
@@ -525,7 +524,7 @@ impl Component for VideoShell {
         let audio_output = settings.get_string(keys::AUDIO_OUTPUT);
         let initial_volume = settings.video_volume_percent();
 
-        // mpv events → shell input.
+        // mpv's events become messages of the window.
         let (events, player_events) = async_channel::bounded::<PlayerEvent>(32);
         let input = sender.input_sender().clone();
         glib::spawn_future_local(async move {
@@ -589,10 +588,8 @@ impl Component for VideoShell {
             resize_gen: Cell::new(0),
         });
 
-        // Window-needing wiring (close → mpv teardown, the default-size notify
-        // that drives the aspect snap) is deferred to first realize, when the
-        // content is actually in a window (it has none at init; the mount point
-        // supplies it). Runs once.
+        // These need the window, which there is none of until the content is
+        // first realized.
         {
             let mpv = mpv.clone();
             let settings = settings.clone();

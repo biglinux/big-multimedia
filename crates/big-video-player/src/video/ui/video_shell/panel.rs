@@ -49,7 +49,7 @@ impl PanelPage {
             Self::Effects => i18n("Effects and Filters"),
             Self::Chapters => i18n("Chapters"),
             Self::SleepTimer => i18n("Stop After…"),
-            Self::Tv => i18n("Play on a TV"),
+            Self::Tv => i18n("Watch on TV"),
             Self::Recent => i18n("Recent Files"),
         }
     }
@@ -647,7 +647,7 @@ mod tests {
     }
 
     #[test]
-    fn short_window_keeps_the_controls_clear() {
+    fn short_window_keeps_controls_clear() {
         let layout = panel_layout(640, 400, 46, 110);
         assert_eq!((layout.top, layout.bottom), (50, 116));
         assert!(layout.compact);

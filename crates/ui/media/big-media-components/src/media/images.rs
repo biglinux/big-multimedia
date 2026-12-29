@@ -54,7 +54,7 @@ mod tests {
     use super::is_known_image;
 
     #[test]
-    fn only_the_sandboxed_formats_pass() {
+    fn only_sandboxed_formats_pass() {
         for known in [
             &b"\x89PNG\r\n\x1a\n...."[..],
             &[0xff, 0xd8, 0xff, 0xe0],

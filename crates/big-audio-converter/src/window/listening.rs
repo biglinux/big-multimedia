@@ -277,7 +277,7 @@ impl Window {
                 let Some(cut) = entry.state().cuts.get(index).copied() else {
                     return;
                 };
-                let body = i18n("Delete segment {number}?");
+                let body = i18n("Delete Segment {number}?");
                 self.ask(
                     &i18n("Delete Segment"),
                     &body.replace("{number}", &(index + 1).to_string()),

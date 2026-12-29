@@ -30,7 +30,7 @@ fn stored(path: &Path, track: &str) -> Vec<(String, f64)> {
 }
 
 #[test]
-fn parts_of_a_kept_picture_are_exact() {
+fn parts_of_kept_picture_are_exact() {
     let folder = tempfile::tempdir().unwrap();
     let path = grouped(folder.path(), "long.mov", 20.0, &[]);
     let own: BTreeMap<_, _> = stored(&path, "v:0").into_iter().collect();
@@ -64,7 +64,7 @@ fn parts_of_a_kept_picture_are_exact() {
 }
 
 #[test]
-fn a_kept_picture_becomes_several_files() {
+fn kept_picture_becomes_several_files() {
     let folder = tempfile::tempdir().unwrap();
     let flat = grouped(folder.path(), "flat.mov", 6.0, &[]);
     let path = folder.path().join("talk.mov");
@@ -151,7 +151,7 @@ fn url_like_folder_name_serves() {
 }
 
 #[test]
-fn all_else_follows_a_kept_picture() {
+fn all_else_follows_kept_picture() {
     let folder = tempfile::tempdir().unwrap();
     let path = film(folder.path());
     let mut job = job(&path, VideoFormat::Mkv, Picture::Kept);
@@ -201,7 +201,7 @@ fn uneven_frames_keep_to_their_sound() {
 
 /// A picture that only a copy can cut stays whole where its key frames allow it.
 #[test]
-fn other_pictures_are_copied_from_a_key_frame() {
+fn other_pictures_are_copied_from_key_frame() {
     let folder = tempfile::tempdir().unwrap();
     let anywhere = [cut(0.4, 1.2), cut(2.04, 2.8)];
     let beginning = [cut(0.0, 1.32)];
@@ -248,7 +248,7 @@ fn other_pictures_are_copied_from_a_key_frame() {
 }
 
 #[test]
-fn a_picture_that_cannot_be_cut_is_encoded_and_told() {
+fn uncuttable_picture_is_encoded() {
     let folder = tempfile::tempdir().unwrap();
     let fields = ["-flags", "+ildct+ilme"];
     for (name, options, format, codec) in [
@@ -282,7 +282,7 @@ fn a_picture_that_cannot_be_cut_is_encoded_and_told() {
 }
 
 #[test]
-fn parts_of_a_kept_picture_fill_files_of_a_size() {
+fn parts_of_kept_picture_fill_files_of_size() {
     let folder = tempfile::tempdir().unwrap();
     let path = grouped(folder.path(), "long.mov", 20.0, &[]);
     let parts = [cut(1.0, 9.52), cut(11.0, 19.0)];
@@ -320,7 +320,7 @@ fn parts_that_touch_have_no_seam() {
 
 /// Phones write parameter sets shorter than those of the parts encoded here.
 #[test]
-fn pieces_with_other_settings_become_one_picture() {
+fn differing_pieces_become_one_picture() {
     let folder = tempfile::tempdir().unwrap();
     let plain = ["-bf", "0", "-profile:v", "main"];
     let hevc = [
@@ -360,7 +360,7 @@ fn pieces_with_other_settings_become_one_picture() {
 /// Each picture is refreshed a column at a time, so none begins without those
 /// before it.
 #[test]
-fn a_picture_that_cannot_be_joined_is_encoded_and_told() {
+fn unjoinable_picture_is_encoded() {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("stream.mov");
     let moving = "testsrc2=s=320x180:r=25:d=6,noise=c0s=12:c0f=t";

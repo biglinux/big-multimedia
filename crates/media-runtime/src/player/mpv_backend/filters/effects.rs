@@ -1,3 +1,5 @@
+//! Applies the sound effects to a running mpv.
+
 use std::sync::atomic::Ordering;
 
 use big_audio_effects::noise_reduction::{LADSPA_FILTER_NAME, NoiseModel};

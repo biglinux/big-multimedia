@@ -223,7 +223,7 @@ mod tests {
     }
 
     #[test]
-    fn a_long_name_loses_its_end() {
+    fn long_name_loses_its_end() {
         let named = |stem: &str, addition: &str| {
             let path = with_addition(Path::new(&format!("/videos/{stem}.mp4")), addition);
             path.file_name().unwrap().to_str().unwrap().to_owned()
@@ -278,7 +278,7 @@ mod tests {
     }
 
     #[test]
-    fn a_set_is_placed_whole_or_not_at_all() {
+    fn files_are_placed_all_or_none() {
         let folder = tempfile::tempdir().unwrap();
         let good = staged(folder.path(), "one.wav", b"one");
         let empty = staged(folder.path(), "two.wav", b"");

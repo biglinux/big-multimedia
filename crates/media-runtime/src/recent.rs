@@ -1,4 +1,4 @@
-//! App-local recent-file store configuration.
+//! The recent files of both players, up to 50 of each.
 
 use big_media_app::recent_files::RecentEntry;
 
@@ -45,7 +45,7 @@ pub fn add_recent_async(kind: &'static str, path: String) {
     let timestamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    crate::saving::acknowledged_task(
+    crate::saving::write_in_background(
         false,
         move || {
             store

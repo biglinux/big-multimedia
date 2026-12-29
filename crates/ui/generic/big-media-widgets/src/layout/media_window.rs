@@ -418,7 +418,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn only_what_was_told_to_leave_leaves() {
+    fn only_timed_notices_leave() {
         gtk::init().expect("isolated GTK session");
         adw::init().expect("libadwaita");
         let notice = super::MediaNotice::new();

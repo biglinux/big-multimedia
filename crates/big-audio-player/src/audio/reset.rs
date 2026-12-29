@@ -388,18 +388,15 @@ mod tests {
 
     /// Guards: recovery: what nobody chose stays, and a step that failed says so.
     #[test]
-    fn partial_reset_keeps_the_rest() {
+    fn partial_reset_keeps_rest() {
         use big_media_data::db::queries;
         let Some(home) = std::env::var_os(SCRATCH) else {
             // `forget` deletes where the environment points, so it never runs
             // in the environment of whoever runs the tests.
             let home = tempfile::tempdir().expect("scratch home");
             let mut test = std::process::Command::new(std::env::current_exe().expect("test"));
-            test.args([
-                "--exact",
-                "audio::reset::tests::partial_reset_keeps_the_rest",
-            ])
-            .env_remove("BIG_MEDIA_DB_APP_ID");
+            test.args(["--exact", "audio::reset::tests::partial_reset_keeps_rest"])
+                .env_remove("BIG_MEDIA_DB_APP_ID");
             for name in [
                 SCRATCH,
                 "HOME",

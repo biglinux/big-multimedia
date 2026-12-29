@@ -63,7 +63,7 @@ impl OpenPage {
             Page::Presets => (i18n("Presets"), 640),
             Page::Sound => (i18n("Audio"), 360),
             Page::Effects => (i18n("Audio Settings"), 640),
-            Page::Size => (i18n("Maximum size"), 640),
+            Page::Size => (i18n("Maximum Size"), 640),
             Page::Extra => (i18n("Extra"), 520),
         };
         let about = match page {

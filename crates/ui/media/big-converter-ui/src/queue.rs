@@ -284,7 +284,7 @@ mod tests {
     }
 
     #[test]
-    fn an_entry_moves_to_where_it_is_dropped() {
+    fn entry_moves_to_where_it_is_dropped() {
         let entries = with(&["a", "b", "c"]);
         let all: Vec<_> = entries.iter().collect();
         entries.move_to(&all[0], &all[2]);
@@ -294,7 +294,7 @@ mod tests {
     }
 
     #[test]
-    fn an_answer_for_a_removed_file_is_dropped() {
+    fn answer_for_removed_file_is_dropped() {
         let mut entries = with(&["a", "b"]);
         let first = entries.at(0).unwrap();
         entries.await_reading(first.clone());
@@ -306,7 +306,7 @@ mod tests {
     }
 
     #[test]
-    fn a_change_is_told_until_disconnected() {
+    fn change_is_told_until_disconnected() {
         let entries = with(&["a"]);
         let entry = entries.at(0).unwrap();
         let told = Rc::new(RefCell::new(Vec::new()));

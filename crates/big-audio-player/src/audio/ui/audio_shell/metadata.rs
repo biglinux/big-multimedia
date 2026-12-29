@@ -1,3 +1,6 @@
+//! Title, artist and cover of what plays, from the file or from the internet,
+//! and where they are shown.
+
 use super::*;
 
 impl AudioShell {

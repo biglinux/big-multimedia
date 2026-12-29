@@ -199,7 +199,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn latest_videos_open_from_the_start() {
+    fn latest_videos_open_from_start() {
         adw::init().unwrap();
         let (sender, receiver) = relm4::channel();
         let screen = StartScreen::new(&Settings::memory_only(), &sender);

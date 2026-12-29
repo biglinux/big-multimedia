@@ -1,3 +1,6 @@
+//! The buttons of the bar in their three groups: at the start, in the middle
+//! and at the end.
+
 use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover, percent_text,
@@ -482,7 +485,7 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
 
     // Here rather than in the menu, where many never look: the corner is
     // where a person finds it's there.
-    let (tv_button, _) = osd_button("tv-symbolic", &i18n("Play on a TV"), &i18n("Watch on TV"));
+    let tv_button = named_button("tv-symbolic", &i18n("Watch on TV"));
     tv_button.set_action_name(Some("win.cast"));
 
     let fullscreen = i18n("Fullscreen");

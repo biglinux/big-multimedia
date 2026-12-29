@@ -110,7 +110,7 @@ impl MusicPane {
             button(&i18n("Change"), || Input::ChooseMusic),
             button(&i18n("Remove"), || Input::RemoveMusic),
         ];
-        foot[0].set_tooltip_text(Some(&i18n("Choose another song")));
+        foot[0].set_tooltip_text(Some(&i18n("Choose Another Song")));
         foot[1].set_tooltip_text(Some(&i18n("Leave the video without this song")));
         let root = page(&head.root, &content, &foot.map(Cast::upcast));
         Self {
@@ -473,7 +473,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_song_is_where_the_video_is() {
+    fn song_is_where_video_is() {
         assert_eq!(place_in(7.0, 3.0, true), Some(1.0));
         assert_eq!(place_in(2.0, 3.0, false), Some(2.0));
         assert_eq!(place_in(3.5, 3.0, false), None);

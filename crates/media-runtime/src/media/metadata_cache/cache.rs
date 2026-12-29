@@ -1,3 +1,5 @@
+//! What ffprobe said of each file, kept in memory and in `metadata_cache.json`.
+
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -26,7 +28,7 @@ pub(in crate::media) struct CacheEntry {
     used: i64,
 }
 
-/// Blocks via CondVar until a slot is available.
+/// Waits until fewer than `max` run, and counts one more.
 pub(in crate::media) fn acquire_slot(counter: &AtomicU32, max: u32) {
     let (lock, cvar) = &*PROBE_CONDVAR;
     let mut guard = lock.lock().unwrap_or_else(PoisonError::into_inner);

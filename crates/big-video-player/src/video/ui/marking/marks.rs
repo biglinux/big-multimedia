@@ -523,7 +523,7 @@ mod tests {
     }
 
     #[test]
-    fn an_end_too_near_the_start_is_told_until_there_is_room() {
+    fn too_close_end_is_reported() {
         let mut marks = marked(&[]);
         marks.begin(10.0);
         assert!(!marks.is_too_short());
@@ -539,7 +539,7 @@ mod tests {
     }
 
     #[test]
-    fn a_level_moved_on_is_one_step() {
+    fn level_moved_on_is_one_step() {
         let mut marks = marked(&[(10.0, 20.0)]);
         for hue in [1, 2, 3] {
             marks.edit(Some("hue"), |edits| edits.look.hue = hue);
@@ -559,7 +559,7 @@ mod tests {
     }
 
     #[test]
-    fn a_video_opens_with_the_parts_it_was_left_with() {
+    fn reopened_video_keeps_its_marks() {
         let kept = |spans: &[(f64, f64)]| {
             let cut = |&(start, stop): &(f64, f64)| Cut { start, stop };
             Edits {
@@ -611,7 +611,7 @@ mod tests {
     }
 
     #[test]
-    fn choosing_a_part_is_no_step() {
+    fn choosing_part_is_no_step() {
         let mut marks = marked(&[(10.0, 20.0), (30.0, 40.0)]);
         let steps = marks.before.len();
         marks.choose(marks.parts().list()[0].id);
@@ -620,7 +620,7 @@ mod tests {
     }
 
     #[test]
-    fn next_goes_from_where_the_person_is() {
+    fn next_goes_from_where_person_is() {
         let mut marks = marked(&[(10.0, 11.0), (30.0, 40.0), (60.0, 70.0)]);
         assert_eq!(marks.choose_beside(0.0, true), Some(10.0));
         // A frame before the part, where the seek landed.
@@ -632,7 +632,7 @@ mod tests {
     }
 
     #[test]
-    fn a_part_moved_by_hand_is_one_step_and_chosen() {
+    fn moved_part_is_one_undo_step() {
         let cut = |(start, stop)| Cut { start, stop };
         let mut marks = marked(&[(10.0, 20.0), (30.0, 40.0)]);
         marks.begin(70.0);
@@ -679,7 +679,7 @@ mod tests {
 
     /// Pieces of 10, 5 and 20 seconds, by hand: joints at 10 and 15.
     #[test]
-    fn the_new_video_is_shown_from_this_one() {
+    fn preview_reads_from_original() {
         let outcome = marked(&[(10.0, 20.0), (40.0, 45.0), (60.0, 80.0)])
             .outcome()
             .unwrap();

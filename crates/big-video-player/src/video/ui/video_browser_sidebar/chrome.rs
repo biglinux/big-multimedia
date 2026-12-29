@@ -1,7 +1,6 @@
-//! Sidebar chrome builders split by responsibility.
-//!
-//! The public surface remains the small set of builders consumed by the sidebar
-//! component and row factories.
+//! What stands around the list of the panel at the left: the search, the
+//! buttons, the menus, the path of the folder and the pages shown for an empty
+//! list.
 
 mod context_menu;
 mod empty_state;

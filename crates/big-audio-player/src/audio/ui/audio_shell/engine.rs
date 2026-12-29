@@ -1,3 +1,6 @@
+//! What mpv tells while a song plays: its end, its errors, its length, and when
+//! it counts as heard.
+
 use super::playback::volume_indicator;
 use super::*;
 
@@ -344,7 +347,7 @@ mod tests {
     use super::PlayCount;
 
     #[test]
-    fn a_play_counts_once_past_half() {
+    fn play_counts_once_past_half() {
         let counted = |positions: &[f64]| {
             let mut play = PlayCount::default();
             positions

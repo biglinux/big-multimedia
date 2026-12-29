@@ -1,3 +1,6 @@
+//! Reads playlist files (M3U and PLS), from the disk or an address, and writes
+//! M3U.
+
 use std::collections::BTreeMap;
 use std::io;
 use std::os::unix::fs::MetadataExt as _;

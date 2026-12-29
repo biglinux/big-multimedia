@@ -1,10 +1,5 @@
-//! Library-panel file IO + folder-management dialogs (push-model).
-//!
-//! Free functions the panel calls when the user opens the watch-folder
-//! manager. The panel never touches the DB or the scanner:
-//! every action emits an `Output` intent and the shell runs the query/scan.
-//! `parent` is the toplevel window, which both the file dialog and the alerts
-//! take.
+//! The Music Folders dialog: adding, scanning and removing folders.
+//! `audio_shell/sources.rs` does the work.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -41,10 +36,9 @@ fn close_enclosing_dialog(widget: &impl IsA<gtk::Widget>) {
     }
 }
 
-/// Present the "Manage Music Folders" dialog: lists the shell-supplied watch
-/// folders, an add-folder picker, a remove button per row, and a scan-now
-/// button. Add/remove/scan emit `Output` intents; the shell owns the DB +
-/// scanner and tells the returned list how a removal went.
+/// Show the Music Folders dialog: the folders, each with its remove button, and
+/// the buttons that add one and scan them all. The window does the work and
+/// tells the returned list how a removal went.
 pub(super) fn show_manage_folders(
     parent: &gtk::Window,
     folders: &[WatchFolder],
@@ -281,7 +275,7 @@ fn build_folder_buttons(
 
     let add_folder_button = build_button(
         &BigButtonContentSpec::new("folder-new-symbolic", i18n("Add Folder"))
-            .accessible_label(i18n("Add music folder"))
+            .accessible_label(i18n("Add Music Folder"))
             .css_classes(["suggested-action", "pill"]),
     );
     add_folder_button.set_halign(gtk::Align::Start);
@@ -326,7 +320,7 @@ fn build_remove_button(folder_label: &str) -> gtk::Button {
     remove_folder_button.set_valign(gtk::Align::Center);
     remove_folder_button.update_property(&[gtk::accessible::Property::Label(&format!(
         "{}: {folder_label}",
-        i18n("Remove folder")
+        i18n("Remove Folder")
     ))]);
     remove_folder_button
 }
@@ -377,7 +371,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn removed_folder_leaves_the_list() {
+    fn removed_folder_leaves_list() {
         use crate::audio::ui::library_panel::LibraryPanelInput;
         gtk::init().expect("isolated GTK session");
         adw::init().expect("libadwaita");

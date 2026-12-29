@@ -1,9 +1,10 @@
-//! Relm4 root component for the audio player.
+//! The audio player's window: `AudioShell` owns mpv, the library, the queue and
+//! the panels.
 //!
-//! `AudioShell` owns the engine-side state, database handles, queue, and child
-//! panel controllers. Child panels emit typed outputs; the shell resolves them
-//! into queue, engine, persistence, and dialog work, then pushes state back into
-//! panels as typed inputs.
+//! A panel never changes them. It sends what a person asked for as its
+//! `Output`, and the shell does it and sends the panel what to show as its
+//! `Input`. `input` lists the shell's own messages and `update` says which file
+//! answers each.
 
 mod chrome;
 mod component;
@@ -110,8 +111,7 @@ use big_player_ui::radio_panel::{RadioPanel, RadioPanelInput, RadioPanelOutput};
 use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarOutput};
 use big_relm4_components::feedback::announce::announce_from_window;
 
-/// Relm4 root component: the audio window + its child component tree + the
-/// shell-owned play queue.
+/// The window of the audio player, with its panels and the queue that plays.
 pub struct AudioShell {
     library: Controller<LibraryPanel>,
     /// Playlist library dialog (save/load/rename/export/import/delete).

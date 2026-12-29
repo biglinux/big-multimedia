@@ -1,5 +1,5 @@
-//! HTTP download worker: streamed read with cancel polling, progress counters
-//! and the file name derived from the URL.
+//! Receives a file on a worker thread, telling how much came and stopping when
+//! asked. The file's name comes from the address.
 
 use std::sync::atomic::Ordering;
 

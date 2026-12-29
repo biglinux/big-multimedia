@@ -1,3 +1,6 @@
+//! Reading the library's database for the window: the tree at the left, and the
+//! songs under what was chosen in it.
+
 use std::sync::atomic::AtomicBool;
 
 use big_media_components::playlist_order::natural_path_cmp;
@@ -110,9 +113,8 @@ impl AudioShell {
         }
     }
 
-    /// Resolve the existing playlists off-thread, then open the add-to-playlist
-    /// picker (shared library dialog) for the songs at `paths` the library
-    /// holds.
+    /// Read the playlists, then open the "Add to Playlist" menu for the songs
+    /// at `paths` that the library holds.
     pub(super) fn request_add_to_playlist(
         &self,
         paths: Vec<String>,
@@ -142,9 +144,8 @@ impl AudioShell {
         });
     }
 
-    /// Resolve browse-tree nodes to their tracks off-thread, those that match
-    /// `filter` and `age`, then append them via `NodeTracksResolved`, playing
-    /// the first when idle or, with `play_now`, at once.
+    /// Queue the songs under `nodes` that match `filter` and `age`. The first
+    /// plays when nothing does or, with `play_now`, at once.
     pub(super) fn queue_nodes(
         &self,
         nodes: Vec<LibraryTreeSelection>,
@@ -177,10 +178,9 @@ impl AudioShell {
         );
     }
 
-    /// Resolve dropped/opened paths off-thread and insert them via
-    /// `DroppedResolved` (the async result can't borrow `self`): a library
-    /// track as the library holds it, another file as an external track whose
-    /// tags load after it is queued. Without a library every file is one.
+    /// Queue the files at `paths`. One the library holds comes as it is there,
+    /// and another gets its tags after it is queued. Without a library every
+    /// file is another.
     pub(super) fn resolve_and_insert(
         &self,
         insert_pos: usize,

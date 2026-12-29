@@ -1,4 +1,4 @@
-//! Appearance pages shared by BigLinux audio and video players.
+//! The Appearance pages of the two players, and the rows they have in common.
 
 mod audio_colors;
 mod color_palette_controls;

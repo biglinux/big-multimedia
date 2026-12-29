@@ -1,3 +1,5 @@
+//! The player's name and objects on the session bus.
+
 use std::cell::{Cell, OnceCell};
 use std::rc::Rc;
 use std::sync::Arc;

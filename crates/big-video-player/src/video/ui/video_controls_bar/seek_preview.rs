@@ -1,3 +1,5 @@
+//! The small picture over the seek bar, and over previous and next.
+
 use big_media_components::time::playback_time;
 use big_media_data::settings::keys;
 use big_media_runtime::player::thumbnail::{

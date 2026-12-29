@@ -578,7 +578,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn dropped_control_joins_the_zone() {
+    fn dropped_control_joins_zone() {
         gtk::init().expect("isolated GTK session");
         let (top, bottom) = (
             slot_key("top", ZonePlacement::Start),
@@ -622,7 +622,7 @@ mod tests {
     }
 
     #[test]
-    fn step_moves_within_a_zone() {
+    fn step_moves_within_zone() {
         assert_eq!(step("pin", true), Some(("top:start".into(), 1)));
         assert_eq!(step("speed", false), Some(("bottom:start".into(), 0)));
     }

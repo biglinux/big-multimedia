@@ -162,7 +162,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_picture_stands_in_the_middle() {
+    fn picture_stands_in_middle() {
         let whole = graphene::Rect::new(0.0, 0.0, 160.0, 90.0);
         let placed = |ratio| {
             let it = contained(whole, ratio);

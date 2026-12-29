@@ -107,7 +107,7 @@ impl EntryRow {
         );
         let play = acting(
             "media-playback-start-symbolic",
-            &i18n("Play this file"),
+            &i18n("Play This File"),
             actions::PLAY,
             &["flat", "image-button"],
         );
@@ -134,7 +134,7 @@ impl EntryRow {
         );
         let output = acting(
             "folder-music-symbolic",
-            &i18n("Show output file"),
+            &i18n("Show Output File"),
             actions::SHOW_OUTPUT,
             &["flat", "circular", "image-button"],
         );
@@ -225,7 +225,7 @@ impl RowContent for EntryRow {
         let (icon, name) = if state.is_playing {
             ("media-playback-pause-symbolic", i18n("Pause"))
         } else {
-            ("media-playback-start-symbolic", i18n("Play this file"))
+            ("media-playback-start-symbolic", i18n("Play This File"))
         };
         if self.play.icon_name().as_deref() != Some(icon) {
             self.play.set_icon_name(icon);

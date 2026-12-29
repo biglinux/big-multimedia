@@ -1,4 +1,5 @@
-//! About what the new videos will take, found while the person chooses.
+//! The size the new videos will have, worked out in the background while a
+//! person chooses.
 
 use std::collections::BTreeMap;
 use std::os::unix::fs::MetadataExt;
@@ -243,7 +244,7 @@ mod tests {
     use crate::queue::Queue;
 
     #[test]
-    fn a_drive_lacks_what_all_its_folders_need() {
+    fn free_space_counts_all_folders() {
         let folders = [(); 2].map(|()| tempfile::tempdir().expect("a folder"));
         let needed = |bytes: u64| {
             let folders = folders.iter().map(|folder| folder.path().to_owned());
@@ -256,7 +257,7 @@ mod tests {
     }
 
     #[test]
-    fn the_first_videos_tell_of_the_rest() {
+    fn first_videos_tell_of_rest() {
         let folder = tempfile::tempdir().expect("a folder");
         let path = folder.path().join("film.avi");
         let made = Command::new("ffmpeg")

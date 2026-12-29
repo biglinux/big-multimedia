@@ -307,7 +307,7 @@ impl Component for Window {
             }
             Input::ChooseFiles => self.choose_files(&sender),
             Input::ChooseSourceFolder => {
-                let request = FileRequest::select_folder().titled(i18n("Add a Folder"));
+                let request = FileRequest::select_folder().titled(i18n("Add Folder"));
                 let input = sender.input_sender().clone();
                 present(Some(self.root.upcast_ref()), request, move |answer| {
                     let paths: Vec<_> = local_path(answer).into_iter().collect();
@@ -376,7 +376,7 @@ impl Component for Window {
                 self.show_removal();
             }
             Input::AskToReset => self.ask(
-                &i18n("Reset all settings?"),
+                &i18n("Reset All Settings?"),
                 &i18n(
                     "Format, quality, output folder, deleting originals, segments, effects and equalizer return to their defaults. The queue and your source files are kept.",
                 ),
@@ -404,7 +404,7 @@ impl Component for Window {
             Input::DeleteFile(path) => self.delete(path, &sender),
             Input::Close if self.batch.is_some() => self.hide(),
             Input::Quit if self.batch.is_some() => self.ask(
-                &i18n("Stop the conversion?"),
+                &i18n("Stop the Conversion?"),
                 &i18n(
                     "Quitting stops the conversion in progress. Files that already finished are kept.",
                 ),
@@ -715,9 +715,9 @@ impl Window {
         // The band over the queue cancels it.
         button.set_visible(count > 0 && !is_converting);
         let label = if self.session().is_joining(self.choices.format) {
-            ni18n("Join %d file", "Join %d files", count as u64)
+            ni18n("Join %d File", "Join %d Files", count as u64)
         } else {
-            ni18n("Convert %d file", "Convert %d files", count as u64)
+            ni18n("Convert %d File", "Convert %d Files", count as u64)
         };
         button.set_label(&label.replace("%d", &count.to_string()));
     }

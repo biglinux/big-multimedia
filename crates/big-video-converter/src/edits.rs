@@ -1,4 +1,5 @@
-//! What a person changed in a video outside the list, before it came or since.
+//! The changes to a video that come from the player or the editor, and the
+//! messages between the editor and the list.
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -38,7 +39,7 @@ pub struct News {
     pub name: Option<String>,
     /// Where the new video is.
     pub saving: Saving,
-    /// What was changed last could not be kept.
+    /// Writing the last change to the disk failed.
     pub is_unkept: bool,
     /// The title of the edit that is deleted once this video is changed.
     pub making_way: Option<String>,
@@ -380,7 +381,7 @@ mod tests {
     use crate::title::TitleSize;
 
     #[test]
-    fn the_first_words_can_name_a_file() {
+    fn first_words_can_name_file() {
         let title = |text: &str, start| Title {
             text: text.to_owned(),
             shown: Cut {
@@ -481,7 +482,7 @@ mod tests {
 
     /// Four quarters are a whole turn, and one back undoes one.
     #[test]
-    fn a_turn_goes_the_way_that_shows() {
+    fn turn_goes_way_that_shows() {
         for start in [(Turn::None, false), (Turn::Right, true)] {
             let whole = (0..4).fold(start, |turn, _| quarter(turn, true));
             assert_eq!(whole, start);

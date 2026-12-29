@@ -43,7 +43,7 @@ impl TvPlayback {
 /// What is left for the player to do with a command from the desktop.
 #[derive(Debug, PartialEq)]
 pub enum TvCommand {
-    /// Nothing: the TV took it, or it no longer applies.
+    /// Nothing: the TV took the command, or its item is over.
     Done,
     /// Move the queue, and `receiver` to the item that loads.
     Skip { forward: bool, receiver: String },
@@ -230,7 +230,7 @@ mod tests {
 
     /// Oracle: the MPRIS2 Player interface.
     #[test]
-    fn commands_reach_the_tv() {
+    fn commands_reach_tv() {
         let (playing, paused) = (on_tv(false), on_tv(true));
         let rows = [
             (&playing, MprisCommand::PlayPause, "pause 0"),
@@ -272,7 +272,7 @@ mod tests {
     }
 
     #[test]
-    fn desktop_is_told_of_a_jump_only() {
+    fn desktop_is_told_of_jump_only() {
         let shown = |paused| TvPlayback {
             paused,
             position: 50.0,

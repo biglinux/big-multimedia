@@ -405,7 +405,7 @@ mod tests {
     }
 
     #[test]
-    fn what_is_cut_out_takes_its_time_along() {
+    fn overlay_times_follow_cuts() {
         let shown = cut(2.0, 6.0);
         let moment = |start, stop, from| Moment {
             made: cut(start, stop),

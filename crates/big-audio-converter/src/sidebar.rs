@@ -477,7 +477,7 @@ fn descriptions() -> [(Setting, &'static str, String, String); 11] {
         (
             Setting::SampleRate,
             "audio-card-symbolic",
-            i18n("Sample rate"),
+            i18n("Sample Rate"),
             i18n("Leave it on Original unless a device or website asks for a specific rate."),
         ),
         (
@@ -491,7 +491,7 @@ fn descriptions() -> [(Setting, &'static str, String, String); 11] {
         (
             Setting::Compressor,
             "multimedia-volume-control-symbolic",
-            i18n("Lift quiet parts"),
+            i18n("Lift Quiet Parts"),
             i18n(
                 "Works inside each file, making its quiet parts louder and its loud parts softer. Standard volume evens out whole files instead.",
             ),
@@ -521,7 +521,7 @@ fn descriptions() -> [(Setting, &'static str, String, String); 11] {
         (
             Setting::CutOutput,
             "document-save-symbolic",
-            i18n("Save segments"),
+            i18n("Save Segments"),
             i18n("Each segment can become its own file, or they can all go into one."),
         ),
         (
@@ -586,7 +586,7 @@ mod tests {
     /// the row scrolled into view.
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn the_card_of_a_half_hidden_row_stays() {
+    fn card_of_half_hidden_row_stays() {
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         let told = Rc::new(RefCell::new(Vec::new()));

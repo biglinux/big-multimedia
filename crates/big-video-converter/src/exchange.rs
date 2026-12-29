@@ -1,5 +1,5 @@
-//! Choices in a file of their own, for another computer. What is about this one
-//! or its files does not go along.
+//! Saves the choices to a file for another computer, and reads one. The folder
+//! and the originals of this computer stay out.
 
 use std::mem::discriminant;
 
@@ -132,7 +132,7 @@ mod tests {
 
     /// Guards: security refusal: a file from someone else.
     #[test]
-    fn a_file_that_is_not_one_is_refused() {
+    fn foreign_file_is_refused() {
         let with = |more: &str| {
             let head = r#"{"_app": "big-video-converter", "_profile_version": 1"#;
             format!("{head}{more}}}").into_bytes()

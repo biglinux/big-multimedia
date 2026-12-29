@@ -320,7 +320,7 @@ mod tests {
     }
 
     #[test]
-    fn names_a_file_cannot_have_are_refused() {
+    fn names_file_cannot_have_are_refused() {
         assert_eq!(file_name("  Beach (cut) "), Ok("Beach (cut)"));
         for name in ["", "  ", "a/b", ".hidden", "..", "a\0b"] {
             assert!(file_name(name).is_err(), "{name:?}");
@@ -333,7 +333,7 @@ mod tests {
     }
 
     #[test]
-    fn a_folder_that_takes_no_file_is_not_offered() {
+    fn read_only_folder_is_not_offered() {
         let folder = tempfile::tempdir().unwrap();
         assert_eq!(folder_for(&folder.path().join("a.mp4")), folder.path());
         assert_ne!(folder_for(Path::new("/proc/a.mp4")), Path::new("/proc"));
@@ -341,7 +341,7 @@ mod tests {
 
     /// Only what the person left checked reaches the converter.
     #[test]
-    fn the_converter_gets_the_changes_chosen() {
+    fn converter_gets_changes_chosen() {
         let shown = vec![
             Adjustment::SourceColors(1),
             Adjustment::Rotation(90),

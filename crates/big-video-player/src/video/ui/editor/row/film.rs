@@ -695,7 +695,7 @@ mod tests {
     }
 
     #[test]
-    fn a_film_comes_back_as_it_was_told() {
+    fn film_survives_saving() {
         let folder = tempfile::tempdir().unwrap();
         let mut film = film(folder.path(), &["a.mp4", "b.jpg", "a.mp4"]);
         let mut out = film.take_marks(2.0);
@@ -786,7 +786,7 @@ mod tests {
     }
 
     #[test]
-    fn a_change_for_all_is_one_step() {
+    fn change_for_all_is_one_step() {
         let folder = tempfile::tempdir().unwrap();
         let mut film = film(folder.path(), &["a.mp4", "b.mp4", "c.jpg"]);
         let mut out = film.take_marks(2.0);
@@ -815,7 +815,7 @@ mod tests {
     }
 
     #[test]
-    fn a_shape_is_there_where_it_has_to_be() {
+    fn shape_is_set_when_needed() {
         let folder = tempfile::tempdir().unwrap();
         let photo = film(folder.path(), &["b.jpg"]);
         let nothing = Marks::default();
@@ -843,7 +843,7 @@ mod tests {
     }
 
     #[test]
-    fn a_clip_without_anything_left_is_left_out() {
+    fn empty_clip_is_dropped() {
         let folder = tempfile::tempdir().unwrap();
         let mut film = film(folder.path(), &["a.mp4", "b.mp4"]);
         let mut out = film.take_marks(2.0);

@@ -1,11 +1,6 @@
-//! Video-player appearance application: reads the `ui-*` palette + OSD layout
-//! settings and pushes the resulting CSS into one app-owned `CssProvider` slot.
-//! Covers the palette foundation, OSD widget styles and gradient/button/window
-//! customizations. Kept app-local because the OSD class names (`osd-controls`,
-//! `osd-btn`, …) are video-specific.
-//!
-//! [`Appearance`] holds the provider slot: a new sheet, at start or after a
-//! change of settings, replaces the one before it.
+//! The video player's colors and the look of its bars: makes the style sheet
+//! from the `ui-*` settings. [`Appearance`] keeps it on the display, and a new
+//! one takes the place of the last.
 
 use adw::prelude::*;
 use big_gtk_kit::floating::{self, EDGE_PX};
@@ -698,7 +693,7 @@ mod tests {
     }
 
     #[test]
-    fn icons_are_outlined_only_where_the_picture_shows_through() {
+    fn icons_get_outline_over_picture() {
         let outlined = |look: &str, opacity: f64| {
             let settings = Settings::memory_only();
             settings.put_string(keys::UI_LOOK, look);
@@ -714,7 +709,7 @@ mod tests {
     #[test]
     #[cfg(not(miri))]
     #[ignore = "requires an isolated GTK session"]
-    fn the_look_changes_while_the_player_runs() {
+    fn look_changes_while_player_runs() {
         gtk::init().unwrap();
         adw::init().unwrap();
         let settings = Settings::memory_only();

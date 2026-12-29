@@ -1,5 +1,7 @@
-//! One acknowledged writer and one newest queue snapshot. Failed saves retain
-//! the user's current queue for retry; normal window close can query that state.
+//! Writes the queue to the library's database, one save at a time and always
+//! the newest queue. A save that failed stays marked, so that closing the
+//! window can ask about it.
+
 use std::sync::Mutex;
 
 use big_media_data::db::queries_advanced::{
@@ -185,7 +187,7 @@ impl QueuePersistence {
         drop(state);
         let _ = self.changes.try_send(());
         let owner = self.clone();
-        let admitted = big_media_data::background::submit(move || {
+        let queued = big_media_data::background::submit(move || {
             loop {
                 let (session, (music, podcasts), revision) = {
                     let state = owner.state.lock().unwrap_or_else(PoisonError::into_inner);
@@ -214,7 +216,7 @@ impl QueuePersistence {
                 break;
             }
         });
-        if admitted.is_err() {
+        if queued.is_err() {
             let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             state.writing = false;
             state.failed = true;
@@ -352,7 +354,7 @@ mod tests {
         owner.replace(session("/edit.flac"));
         assert_eq!(owner.status().phase, Phase::Failed);
         assert!(owner.unsaved());
-        // The writer takes its turn first, should one have been admitted.
+        // A save queued by mistake would run before this job.
         big_media_data::background::submit(|| {}).unwrap();
         while big_media_data::background::pending() > 0 {
             std::thread::sleep(std::time::Duration::from_millis(5));
@@ -362,7 +364,7 @@ mod tests {
     }
 
     #[test]
-    fn position_is_saved_without_the_tracks() {
+    fn position_is_saved_without_tracks() {
         let conn = rusqlite::Connection::open_in_memory().unwrap();
         db::schema::run_migrations(&conn).unwrap();
         let db = Arc::new(Mutex::new(conn));

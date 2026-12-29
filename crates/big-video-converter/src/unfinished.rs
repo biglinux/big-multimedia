@@ -1,5 +1,5 @@
-//! The videos a conversion has not come to, kept so that the next window can go
-//! on with them where the program ended before it did.
+//! The videos still waiting when the program ended, saved in `unfinished.json`
+//! for the next start.
 
 use std::path::{Path, PathBuf};
 
@@ -36,7 +36,7 @@ pub struct Left {
     /// The file it begins with.
     #[serde(with = "path_as_text")]
     pub path: PathBuf,
-    /// What was changed in it before it came to the queue.
+    /// The changes made in the editor.
     pub edits: Option<Edits>,
     /// What more it shows.
     pub joined: Option<Joined>,
@@ -90,7 +90,7 @@ pub struct Rest {
     pub left: Vec<Left>,
     /// The conversion was over, and this is what it came to.
     pub outcome: Option<String>,
-    /// There was none: the videos are here for what was changed in them.
+    /// No conversion ran: the videos are saved because they have changes.
     pub is_edited: bool,
 }
 

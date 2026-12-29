@@ -669,7 +669,7 @@ impl Made {
     }
 
     fn show(&self, state: &EntryState, video: &ConvertedVideo) {
-        self.copy.set_label(&i18n("Copy the new file"));
+        self.copy.set_label(&i18n("Copy the New File"));
         let count = video.videos().count();
         let mut told = Vec::new();
         match count {
@@ -775,7 +775,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_name_is_what_differs_from_its_own() {
+    fn typed_name_replaces_suggested_one() {
         let typed = |typed: &str| name_typed(typed, "praia.velha", "mp4");
         for same in [
             "praia.velha",

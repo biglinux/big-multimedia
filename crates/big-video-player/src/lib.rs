@@ -281,7 +281,7 @@ mod lifetime_tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
-    fn turn_shown_is_of_the_open_video() {
+    fn turn_shown_is_of_open_video() {
         let (_relm, player) = open_player("br.com.biglinux.VideoTurnTest");
         let mpv = player.controller.model().mpv_handle().borrow().clone();
         let mpv = mpv.expect("video engine");

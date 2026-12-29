@@ -788,7 +788,7 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
         list.append(&row);
     }
     let add = adw::ActionRow::builder()
-        .title(i18n("Add a Folder…"))
+        .title(i18n("Add Folder…"))
         .activatable(true)
         .build();
     add.add_prefix(&gtk::Image::from_icon_name("list-add-symbolic"));

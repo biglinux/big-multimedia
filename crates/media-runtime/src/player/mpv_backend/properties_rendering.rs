@@ -236,7 +236,7 @@ mod decoding_tests {
 
     #[test]
     #[cfg(not(miri))]
-    fn automatic_choice_becomes_the_decoders_of_the_drawing_gpu() {
+    fn automatic_choice_becomes_decoders_of_drawing_gpu() {
         let (sender, _events) = async_channel::unbounded();
         let backend = super::MpvBackend::new_audio_only_with_output(sender, "").unwrap();
         backend

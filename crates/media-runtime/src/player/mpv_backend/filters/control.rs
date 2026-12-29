@@ -1,3 +1,6 @@
+//! Reads and changes the picture's filters of a running mpv, and keeps them in
+//! the order the converter uses.
+
 use log::debug;
 
 use crate::player::mpv_backend::MpvBackend;
@@ -194,7 +197,7 @@ mod tests {
 
     /// Oracle: the order Big Video Converter's `docs/player-job.md` gives.
     #[test]
-    fn filters_run_in_the_converter_order() {
+    fn filters_run_in_converter_order() {
         let (sender, _events) = async_channel::unbounded();
         let backend = MpvBackend::new_audio_only_with_output(sender, "").unwrap();
         backend.set_video_flip(true, false);

@@ -116,7 +116,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_sound_is_read_again_only_when_its_file_changed() {
+    fn sound_is_read_again_only_when_its_file_changed() {
         let folder = tempfile::tempdir().unwrap();
         let path = folder.path().join("song.wav");
         let make = |seconds: u32| {

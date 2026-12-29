@@ -293,7 +293,7 @@ mod tests {
     /// mpv's own order: contrast, brightness, gamma, saturation, hue; smooth
     /// gradients before the filters and sharpness after them.
     #[test]
-    fn a_new_video_has_the_changes_the_player_shows() {
+    fn new_video_has_changes_player_shows() {
         let changes = [
             Adjustment::SourceColors(1),
             Adjustment::Picture([-5, 10, 20, 35, 0]),
@@ -397,7 +397,7 @@ mod tests {
 
     /// Pixels of a picture of 3 by 2, by what each program does to it.
     #[test]
-    fn the_converter_draws_what_the_player_does() {
+    fn converter_draws_what_player_does() {
         type Pixels = Vec<Vec<u8>>;
         const CODED: [[u8; 3]; 2] = [[1, 2, 3], [4, 5, 6]];
         fn turned(mut picture: Pixels, degrees: i64) -> Pixels {

@@ -440,7 +440,7 @@ mod tests {
     }
 
     #[test]
-    fn labels_fade_like_the_ticks() {
+    fn labels_fade_like_ticks() {
         assert_eq!(edge_fade(0.0), 0.0);
         assert_eq!(edge_fade(1.0), 0.0);
         assert_eq!(edge_fade(FADE / 2.0), 0.5);

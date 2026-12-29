@@ -2,7 +2,7 @@
 Type=Application
 Name=Big Audio Player
 GenericName=Music Player
-Comment=Music and audio player for BigLinux
+Comment=Play music, radio stations and podcasts
 Exec=big-audio-player %F
 TryExec=big-audio-player
 Icon=big-audio-player

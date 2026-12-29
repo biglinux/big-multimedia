@@ -27,7 +27,7 @@ impl VideoShell {
         }
     }
 
-    /// "Play on a TV", the settings panel's page: hand the loaded video,
+    /// "Watch on TV", the settings panel's page: hand the loaded video,
     /// at its current position, to a Chromecast or DLNA TV, pausing it here once the
     /// TV plays.
     pub(super) fn tv_page(&self) -> gtk::Widget {

@@ -119,7 +119,7 @@ mod tests {
     }
 
     #[test]
-    fn a_changed_password_plays_the_new_url() {
+    fn changed_password_plays_new_url() {
         let mut urls = StoredUrls::default();
         urls.insert(STORED.into(), PLAYED.into());
         urls.insert(STORED.into(), "http://srv/live/ana/n3w/1.ts".into());

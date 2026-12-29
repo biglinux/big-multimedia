@@ -167,7 +167,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_video_goes_on_silent_after_its_sound() {
+    fn video_goes_on_silent_after_its_sound() {
         let ends = |pauses: &[(f64, f64)], duration| {
             let cut = |&(start, stop): &(f64, f64)| Cut { start, stop };
             let mut pauses: Vec<_> = pauses.iter().map(cut).collect();

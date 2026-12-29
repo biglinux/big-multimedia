@@ -84,7 +84,7 @@ pub(super) fn loudest(path: &Path) -> Vec<u16> {
 }
 
 #[test]
-fn clips_follow_each_other_to_the_frame() {
+fn clips_follow_each_other_to_frame() {
     let folder = tempfile::tempdir().unwrap();
     let first = counted(folder.path(), "first.mov", 2.0, 2.0, &[]);
     let silent = folder.path().join("silent.mkv");
@@ -174,7 +174,7 @@ fn every_kind_of_clip_gets_one_shape() {
 }
 
 #[test]
-fn a_film_of_kept_pictures_gets_a_new_one() {
+fn incompatible_clips_are_encoded_again() {
     let folder = tempfile::tempdir().unwrap();
     let path = counted(folder.path(), "clip.mov", 1.0, 1.0, &[]);
     let clips = [clip(&path, &[]), clip(&path, &[cut(0.2, 0.6)])];
@@ -189,7 +189,7 @@ fn a_film_of_kept_pictures_gets_a_new_one() {
 }
 
 #[test]
-fn tracks_a_film_has_no_place_for_are_told() {
+fn dropped_film_tracks_are_reported() {
     let folder = tempfile::tempdir().unwrap();
     let path = film(folder.path());
     let source = || VideoSource::open(&path, &Cancel::default()).unwrap();
@@ -209,7 +209,7 @@ fn tracks_a_film_has_no_place_for_are_told() {
 }
 
 #[test]
-fn a_film_stays_under_its_limit() {
+fn film_stays_under_its_limit() {
     let folder = tempfile::tempdir().unwrap();
     let busy = busy(folder.path());
     let photo = quarters(
@@ -245,7 +245,7 @@ fn a_film_stays_under_its_limit() {
 }
 
 #[test]
-fn a_film_replaces_none_of_its_sources() {
+fn film_replaces_none_of_its_sources() {
     let folder = tempfile::tempdir().unwrap();
     let small = quarters(folder.path(), "small.mkv", (160, 120), 0.2, &H264);
     let clips = [clip(&small, &[]), clip(&small, &[])];
@@ -279,7 +279,7 @@ fn each_clip_has_its_own_look() {
 }
 
 #[test]
-fn the_copy_behind_a_clip_is_darker() {
+fn copy_behind_clip_is_darker() {
     let folder = tempfile::tempdir().unwrap();
     for pixels in ["yuv420p", "yuv420p10le"] {
         let path = folder.path().join(format!("{pixels}.mkv"));
@@ -328,7 +328,7 @@ fn each_clip_has_its_own_sound() {
 /// A quiet clip and a loud one come out as loud as each other, before what the
 /// person changes in the volume of one.
 #[test]
-fn each_clip_comes_to_the_standard_volume() {
+fn each_clip_comes_to_standard_volume() {
     let folder = tempfile::tempdir().unwrap();
     let [quiet, loud] = [0.05, 1.0].map(|volume| {
         let tone = format!("sine=frequency=1000:sample_rate=48000:duration=1,volume={volume}");

@@ -1,4 +1,5 @@
-//! Clips brought to one picture and one sound, for a file made of several.
+//! Joins several videos and photos: each is brought to the same picture size,
+//! frame rate and sound.
 
 use std::path::{Path, PathBuf};
 

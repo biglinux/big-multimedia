@@ -1,4 +1,4 @@
-//! What a job tells while it runs.
+//! The messages of a running job: its progress, the log and each finished file.
 
 use std::ops::Range;
 use std::time::{Duration, Instant};
@@ -223,7 +223,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_rest_takes_as_long_as_it_did() {
+    fn time_left_follows_past_speed() {
         let left = |seconds, fraction| {
             let mut pace = Pace::new([60.0]);
             pace.reached(0, fraction);
@@ -236,7 +236,7 @@ mod tests {
     }
 
     #[test]
-    fn a_job_that_speeds_up_ends_sooner() {
+    fn job_that_speeds_up_ends_sooner() {
         let mut pace = Pace::new([100.0]);
         for (second, percent) in [(4, 1), (8, 2), (16, 34), (20, 50)] {
             pace.entries[0].fraction = f64::from(percent) / 100.0;
@@ -250,7 +250,7 @@ mod tests {
     }
 
     #[test]
-    fn a_longer_entry_counts_for_more() {
+    fn longer_entry_counts_for_more() {
         let mut pace = Pace::new([30.0, 10.0]);
         pace.reached(0, 0.5);
         pace.reached(1, 1.0);

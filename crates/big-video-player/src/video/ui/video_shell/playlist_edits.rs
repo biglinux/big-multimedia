@@ -7,7 +7,7 @@ use super::opened_list::is_remote_uri;
 use super::*;
 
 impl VideoShell {
-    /// Drive mpv from a folder-browser-sidebar intent.
+    /// What the panel at the left asks for.
     pub(super) fn on_playlist(
         &mut self,
         out: VideoBrowserSidebarOutput,
@@ -399,7 +399,7 @@ mod tests {
     }
 
     #[test]
-    fn only_files_reach_recent_and_the_preview() {
+    fn only_files_reach_recent_and_preview() {
         assert_eq!(file_on_disk("/v/a.mkv".into()).as_deref(), Some("/v/a.mkv"));
         assert_eq!(file_on_disk("http://srv/live/ana/s3cret/1.ts".into()), None);
     }

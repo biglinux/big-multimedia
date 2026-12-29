@@ -1,4 +1,4 @@
-//! What the converter is for, in a few lines.
+//! The dialog that presents the converter the first time.
 
 use adw::prelude::*;
 use big_gtk_kit::dialog::Dialog;

@@ -197,7 +197,7 @@ mod tests {
 
     #[test]
     #[cfg(not(miri))]
-    fn a_picture_is_of_what_stays() {
+    fn picture_is_of_what_stays() {
         let folder = tempfile::tempdir().expect("folder");
         let path = folder.path().join("film.mkv");
         let colors = ["color=red:s=64x36:r=25:d=2", "color=blue:s=64x36:r=25:d=2"];

@@ -1,3 +1,5 @@
+//! Translated texts, and the names of languages and countries.
+
 use std::ffi::OsString;
 #[cfg(not(miri))]
 use std::os::unix::ffi::OsStringExt;

@@ -1,3 +1,6 @@
+//! The audio player's window as it is built: the panels, the header, the
+//! settings it listens to, and its end.
+
 use big_media_components::surface::{MediaNotice, create_media_root, plain_banner};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button_content};
 use big_media_widgets::theme::CssSlot;
@@ -51,7 +54,7 @@ impl Component for AudioShell {
         ));
         let initial_volume = settings.audio_volume_percent();
 
-        // Child Controllers: each panel's Output → an AudioShellInput variant.
+        // Each panel, whose `Output` becomes an `AudioShellInput`.
         let library = LibraryPanel::builder()
             .launch(())
             .forward(sender.input_sender(), AudioShellInput::Library);
@@ -655,7 +658,7 @@ mod lifetime_tests {
 
     #[test]
     #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-    fn closing_audio_releases_the_sleep_timer() {
+    fn closing_audio_releases_sleep_timer() {
         assert_isolated_home();
         // A host keeps numbers in C for libmpv; the session's LC_NUMERIC may not be.
         gtk::disable_setlocale();

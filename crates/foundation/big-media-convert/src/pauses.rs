@@ -258,7 +258,7 @@ mod tests {
 
     /// A pause ends 0.15 s from the speech beside it.
     #[test]
-    fn a_pause_leaves_room_beside_speech() {
+    fn pause_leaves_room_beside_speech() {
         let edges = [
             (-80.0, 100),
             (-6.0, 200),
@@ -279,7 +279,7 @@ mod tests {
     }
 
     #[test]
-    fn silence_goes_by_the_loudness_of_the_speech_within_bounds() {
+    fn silence_level_follows_speech_loudness() {
         let around = |speech: f32, pause: f32| {
             pauses(&[(speech, 200), (pause, 100), (speech, 200)], 0.5).len()
         };
@@ -298,7 +298,7 @@ mod tests {
     }
 
     #[test]
-    fn levels_are_the_same_however_the_bytes_come() {
+    fn levels_are_same_however_bytes_come() {
         let mut samples = vec![0.25_f32; 2 * BLOCK + 240];
         samples[7] = -0.75;
         samples[BLOCK] = 0.5;
@@ -315,7 +315,7 @@ mod tests {
     }
 
     #[test]
-    fn what_is_no_number_is_no_speech() {
+    fn unreadable_numbers_are_no_speech() {
         for sample in [f32::NAN, -f32::NAN, f32::INFINITY] {
             let mut collector = Collector::default();
             collector.add(&sample.to_le_bytes());
@@ -324,7 +324,7 @@ mod tests {
     }
 
     #[test]
-    fn a_program_too_old_is_told_from_a_file_that_cannot_be_read() {
+    fn old_program_differs_from_bad_file() {
         let told = |details: &str| {
             let error = Error::with_details(String::new(), details.to_owned());
             explained(error).to_string()

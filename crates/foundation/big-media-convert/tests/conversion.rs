@@ -216,7 +216,7 @@ fn speex_becomes_any_format() {
 }
 
 #[test]
-fn cuts_are_exact_to_the_sample() {
+fn cuts_are_exact_to_sample() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("song.flac");
     sweep(&source, 10.0);
@@ -273,7 +273,7 @@ fn hundreds_of_cuts_out_of_order_lose_nothing() {
 
 /// Seconds are the player's clock, which runs before a late sound starts.
 #[test]
-fn cuts_of_a_late_sound_follow_the_clock() {
+fn cuts_of_late_sound_follow_clock() {
     let folder = tempfile::tempdir().unwrap();
     let plain = folder.path().join("plain.wav");
     sweep(&plain, 10.0);
@@ -304,7 +304,7 @@ fn cuts_of_a_late_sound_follow_the_clock() {
 }
 
 #[test]
-fn joined_files_keep_the_finest_sound() {
+fn joined_files_keep_finest_sound() {
     let folder = tempfile::tempdir().unwrap();
     let first = folder.path().join("first.flac");
     sweep(&first, 1.0);
@@ -337,7 +337,7 @@ fn joined_files_keep_the_finest_sound() {
 }
 
 #[test]
-fn channels_and_rate_are_what_was_chosen() {
+fn chosen_channels_and_rate_are_used() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("film.flac");
     let six = "anoisesrc=d=1:a=0.1,aformat=channel_layouts=5.1";
@@ -401,7 +401,7 @@ fn effects_change_length_and_volume() {
 }
 
 #[test]
-fn encoded_sound_is_copied_as_it_is() {
+fn encoded_sound_is_copied() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("song.mp3");
     sweep(&source, 6.0);
@@ -440,7 +440,7 @@ fn copied_ogg_parts_are_as_marked() {
 }
 
 #[test]
-fn a_failure_stops_only_its_entry() {
+fn failure_stops_only_its_entry() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("song.wav");
     sweep(&source, 1.0);
@@ -465,7 +465,7 @@ fn a_failure_stops_only_its_entry() {
 }
 
 #[test]
-fn only_a_source_converted_whole_is_removed() {
+fn only_source_converted_whole_is_removed() {
     let folder = tempfile::tempdir().unwrap();
     let source = |name: &str| {
         let path = folder.path().join(name);
@@ -529,7 +529,7 @@ fn only_a_source_converted_whole_is_removed() {
 }
 
 #[test]
-fn a_cancelled_job_leaves_nothing() {
+fn cancelled_job_leaves_nothing() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("long.flac");
     sweep(&source, 60.0);
@@ -559,7 +559,7 @@ fn a_cancelled_job_leaves_nothing() {
 }
 
 #[test]
-fn cancelling_keeps_the_source_of_what_was_done() {
+fn cancelling_keeps_source_of_what_was_done() {
     let folder = tempfile::tempdir().unwrap();
     let short = folder.path().join("short.wav");
     sweep(&short, 0.5);
@@ -582,7 +582,7 @@ fn cancelling_keeps_the_source_of_what_was_done() {
 }
 
 #[test]
-fn a_source_changed_meanwhile_makes_no_file() {
+fn source_changed_meanwhile_makes_no_file() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("long.flac");
     sweep(&source, 60.0);
@@ -604,7 +604,7 @@ fn a_source_changed_meanwhile_makes_no_file() {
 }
 
 #[test]
-fn any_file_name_is_only_a_name() {
+fn any_file_name_is_only_name() {
     let folder = tempfile::tempdir().unwrap();
     let plain = folder.path().join("plain.wav");
     sweep(&plain, 0.5);
@@ -634,7 +634,7 @@ fn is_original_kept(outcome: &Outcome) -> bool {
 }
 
 #[test]
-fn cuts_of_lossy_sound_are_what_the_whole_has_there() {
+fn cuts_of_lossy_sound_match_whole() {
     let folder = tempfile::tempdir().unwrap();
     for name in ["song.mp3", "song.ogg", "song.m4a"] {
         let source = folder.path().join(name);
@@ -651,7 +651,7 @@ fn cuts_of_lossy_sound_are_what_the_whole_has_there() {
 }
 
 #[test]
-fn cuts_after_a_gap_follow_the_clock() {
+fn cuts_after_gap_follow_clock() {
     let folder = tempfile::tempdir().unwrap();
     let plain = folder.path().join("plain.wav");
     sweep(&plain, 10.0);
@@ -681,7 +681,7 @@ fn cuts_after_a_gap_follow_the_clock() {
 
 /// A recording of a radio does this between programs.
 #[test]
-fn a_sound_that_changes_its_format_is_cut_and_measured_whole() {
+fn sound_changing_format_is_cut_whole() {
     let folder = tempfile::tempdir().unwrap();
     let make = |name: &str, tone: &str, more: &[&str]| {
         let path = folder.path().join(name);
@@ -705,7 +705,7 @@ fn a_sound_that_changes_its_format_is_cut_and_measured_whole() {
 
 /// The program is another package, which not every computer has.
 #[test]
-fn noise_without_a_voice_is_one_pause() {
+fn noise_without_voice_is_one_pause() {
     if !can_find_speech() {
         return;
     }
@@ -730,7 +730,7 @@ fn noise_without_a_voice_is_one_pause() {
 
 /// The program is another package, which not every computer has.
 #[test]
-fn the_offline_denoiser_takes_a_sound_that_changes_its_format() {
+fn denoiser_takes_sound_changing_format() {
     if Command::new("dpdfnet-enhance")
         .arg("--help")
         .output()
@@ -760,7 +760,7 @@ fn the_offline_denoiser_takes_a_sound_that_changes_its_format() {
 
 /// The silence before the sound is there, as without the change.
 #[test]
-fn a_late_sound_that_changes_its_format_follows_the_clock() {
+fn late_sound_changing_format_keeps_time() {
     let folder = tempfile::tempdir().unwrap();
     let make = |name: &str, channels: &str| {
         let path = folder.path().join(name);
@@ -788,7 +788,7 @@ fn peak(path: &Path) -> f64 {
 }
 
 #[test]
-fn standard_volume_measures_the_channels_it_writes() {
+fn standard_volume_measures_channels_it_writes() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("film.flac");
     // The same short clicks in every channel add up when mixed.
@@ -830,7 +830,7 @@ fn tags_of_ogg_reach_every_format() {
 }
 
 #[test]
-fn tags_kept_beside_the_sound_reach_the_output() {
+fn tags_kept_beside_sound_reach_output() {
     let folder = tempfile::tempdir().unwrap();
     let ogg = folder.path().join("song.ogg");
     sweep(&ogg, 1.0);
@@ -843,7 +843,7 @@ fn tags_kept_beside_the_sound_reach_the_output() {
 }
 
 #[test]
-fn tags_a_format_cannot_hold_are_named() {
+fn tags_format_cannot_hold_are_named() {
     let folder = tempfile::tempdir().unwrap();
     let plain = folder.path().join("plain.flac");
     sweep(&plain, 1.0);
@@ -868,7 +868,7 @@ fn tags_a_format_cannot_hold_are_named() {
 }
 
 #[test]
-fn level_tags_go_when_the_level_changes() {
+fn level_tags_go_when_level_changes() {
     let folder = tempfile::tempdir().unwrap();
     let plain = folder.path().join("plain.flac");
     sweep(&plain, 1.0);
@@ -919,7 +919,7 @@ fn every_image_is_kept_with_its_name() {
 }
 
 #[test]
-fn a_source_with_lost_chapters_is_kept() {
+fn source_with_lost_chapters_is_kept() {
     let folder = tempfile::tempdir().unwrap();
     let plain = folder.path().join("plain.flac");
     sweep(&plain, 4.0);
@@ -964,7 +964,7 @@ fn a_source_with_lost_chapters_is_kept() {
 }
 
 #[test]
-fn a_source_with_lost_tags_or_artwork_is_kept() {
+fn source_with_lost_tags_or_artwork_is_kept() {
     let folder = tempfile::tempdir().unwrap();
     let plain = folder.path().join("plain.flac");
     sweep(&plain, 1.0);
@@ -995,7 +995,7 @@ fn a_source_with_lost_tags_or_artwork_is_kept() {
 
 /// The first of them gives the new file its tags and artwork.
 #[test]
-fn a_joined_source_that_says_more_is_kept() {
+fn joined_source_with_more_tags_stays() {
     let folder = tempfile::tempdir().unwrap();
     let plain = folder.path().join("plain.flac");
     sweep(&plain, 1.0);
@@ -1029,7 +1029,7 @@ fn a_joined_source_that_says_more_is_kept() {
 
 /// The length is right: only what FFmpeg says tells that sound is missing.
 #[test]
-fn a_source_with_damaged_sound_is_kept() {
+fn source_with_damaged_sound_is_kept() {
     let folder = tempfile::tempdir().unwrap();
     for (name, format) in [
         ("damaged.wv", Format::Flac),
@@ -1054,7 +1054,7 @@ fn a_source_with_damaged_sound_is_kept() {
 }
 
 #[test]
-fn precision_follows_what_a_codec_decodes_to() {
+fn precision_follows_what_codec_decodes_to() {
     let folder = tempfile::tempdir().unwrap();
     let plain = folder.path().join("plain.wav");
     sweep(&plain, 1.0);
@@ -1093,7 +1093,7 @@ fn copied_flac_parts_are_exact() {
 /// The cut begins 8 samples before a block of the source ends, fewer than a
 /// FLAC block may have.
 #[test]
-fn flac_part_may_begin_at_the_end_of_a_block() {
+fn flac_part_may_begin_at_end_of_block() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("song.flac");
     sweep(&source, 10.0);
@@ -1105,7 +1105,7 @@ fn flac_part_may_begin_at_the_end_of_a_block() {
 }
 
 #[test]
-fn high_rate_becomes_the_nearest_vorbis_has() {
+fn high_rate_becomes_nearest_vorbis_has() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("master.flac");
     ffmpeg(&["-f", "lavfi", "-i", "sine=r=96000:d=1"], &source);
@@ -1114,7 +1114,7 @@ fn high_rate_becomes_the_nearest_vorbis_has() {
 }
 
 #[test]
-fn opus_and_vorbis_take_what_is_near() {
+fn opus_and_vorbis_use_nearest_rate() {
     let folder = tempfile::tempdir().unwrap();
     let film = folder.path().join("film.flac");
     let side = "anoisesrc=d=1:a=0.1,aformat=channel_layouts=5.1(side)";
@@ -1131,7 +1131,7 @@ fn opus_and_vorbis_take_what_is_near() {
 }
 
 #[test]
-fn the_queue_decides_who_gets_a_name() {
+fn queue_decides_who_gets_name() {
     let folder = tempfile::tempdir().unwrap();
     let long = folder.path().join("song.flac");
     sweep(&long, 30.0);
@@ -1158,7 +1158,7 @@ fn the_queue_decides_who_gets_a_name() {
 }
 
 #[test]
-fn a_folder_can_look_like_a_url() {
+fn folder_can_look_like_url() {
     let folder = tempfile::tempdir().unwrap();
     let inside = folder.path().join("what? #1 100%25");
     std::fs::create_dir(&inside).unwrap();
@@ -1170,7 +1170,7 @@ fn a_folder_can_look_like_a_url() {
 }
 
 #[test]
-fn a_pipe_and_a_folder_are_refused_without_reading_them() {
+fn pipe_and_folder_are_refused_without_reading_them() {
     let folder = tempfile::tempdir().unwrap();
     let pipe = folder.path().join("pipe.wav");
     let status = Command::new("mkfifo").arg(&pipe).status().unwrap();
@@ -1182,7 +1182,7 @@ fn a_pipe_and_a_folder_are_refused_without_reading_them() {
 }
 
 #[test]
-fn a_video_lists_its_audio_tracks() {
+fn video_lists_its_audio_tracks() {
     let folder = tempfile::tempdir().unwrap();
     let video = folder.path().join("film.mkv");
     let sound = "sine=r=44100:d=2";

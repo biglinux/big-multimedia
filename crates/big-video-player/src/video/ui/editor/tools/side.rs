@@ -207,7 +207,7 @@ pub struct Shown<'video> {
     pub mpv: &'video Arc<MpvBackend>,
     pub transform: &'video VideoTransformState,
     pub edits: &'video Edits,
-    /// The picture as it is now, for the looks to be shown on.
+    /// The current picture, on which the looks are previewed.
     pub still: Option<gdk::Paintable>,
     pub is_photo: bool,
     /// Its sounds.

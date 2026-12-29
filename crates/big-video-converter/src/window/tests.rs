@@ -47,6 +47,15 @@ fn window_off_screen(editor: Editor) -> Controller<Window> {
     window
 }
 
+/// Start without what an earlier test left, which the window would offer.
+fn forget_earlier_work() {
+    Unfinished::open().forget();
+    let mut kept = KeptEdits::open();
+    for edit in kept.list() {
+        kept.forget(edit.id);
+    }
+}
+
 /// Run the main loop until `is_done`.
 fn wait(window: &Controller<Window>, what: &str, is_done: impl Fn(&Window) -> bool) {
     let started = Instant::now();
@@ -107,14 +116,14 @@ fn convert_label(window: &Window) -> String {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn only_what_is_not_as_wanted_is_converted() {
+fn videos_already_as_wanted_are_skipped() {
     let folder = tempfile::tempdir().expect("folder");
     let [ready, old] = ["ready.mp4", "old.avi"].map(|name| folder.path().join(name));
     video(&ready, "libx264", 1);
     video(&old, "mpeg4", 1);
     let window = open_window();
     open(&window, &[&ready, &old], 2);
-    assert_eq!(convert_label(&window.model()), "Convert 1 video");
+    assert_eq!(convert_label(&window.model()), "Convert 1 Video");
     let rest = window.model().widgets.foot.rest.label();
     assert_eq!(rest, "1 video stays as it is");
     act(&window, "win.convert");
@@ -136,7 +145,7 @@ fn only_what_is_not_as_wanted_is_converted() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn subtitles_alone_leave_the_video_as_it_was() {
+fn extracting_subtitles_keeps_video() {
     let folder = tempfile::tempdir().expect("folder");
     let [film, silent] = ["film.mkv", "silent.mp4"].map(|name| folder.path().join(name));
     video(&silent, "libx264", 2);
@@ -188,7 +197,7 @@ fn subtitles_alone_leave_the_video_as_it_was() {
 /// From the first look at a video to its several files.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn what_a_video_takes_is_told_before_it_is_made() {
+fn size_is_told_before_conversion() {
     let folder = tempfile::tempdir().expect("folder");
     let film = folder.path().join("film.avi");
     let made = Command::new("ffmpeg")
@@ -236,7 +245,7 @@ fn what_a_video_takes_is_told_before_it_is_made() {
 /// Its own options, from the dialog to the new video.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn one_video_has_options_of_its_own() {
+fn video_can_have_own_options() {
     let folder = tempfile::tempdir().expect("folder");
     let [plain, film] = ["plain.mp4", "film.mkv"].map(|name| folder.path().join(name));
     video(&plain, "libx264", 1);
@@ -302,7 +311,7 @@ fn one_video_has_options_of_its_own() {
 /// The typed options, the choices and what is told of the field.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn only_options_that_can_be_used_are_chosen() {
+fn unusable_options_cannot_be_chosen() {
     let window = open_window();
     window.emit(Input::Sidebar(Event::Open(Page::Extra)));
     let root = window.widget().clone();
@@ -335,7 +344,7 @@ fn only_options_that_can_be_used_are_chosen() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn the_keys_begin_on_the_chosen_size() {
+fn keys_begin_on_chosen_size() {
     let window = open_window();
     window.emit(Input::Sidebar(Event::Open(Page::Size)));
     let root = window.widget().clone();
@@ -350,7 +359,8 @@ fn the_keys_begin_on_the_chosen_size() {
 /// From its card to the choices, and to the next start.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn a_preset_is_used_until_a_mode_is_chosen() {
+fn preset_is_used_until_mode_is_chosen() {
+    forget_earlier_work();
     let folder = presets::folder();
     std::fs::create_dir_all(&folder).expect("folder");
     let window = open_window();
@@ -391,7 +401,7 @@ fn a_preset_is_used_until_a_mode_is_chosen() {
 /// As the player hands it over.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn an_edited_video_becomes_what_was_shown() {
+fn edited_video_becomes_what_was_shown() {
     let folder = tempfile::tempdir().expect("folder");
     let ready = folder.path().join("ready.mp4");
     video(&ready, "libx264", 4);
@@ -431,7 +441,7 @@ fn an_edited_video_becomes_what_was_shown() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn a_video_that_is_as_wanted_is_copied_to_another_folder() {
+fn ready_video_is_copied_to_folder() {
     let folder = tempfile::tempdir().expect("folder");
     let other = tempfile::tempdir().expect("folder");
     let ready = folder.path().join("ready.mp4");
@@ -441,7 +451,7 @@ fn a_video_that_is_as_wanted_is_copied_to_another_folder() {
     assert_eq!(convert_label(&window.model()), "Convert Anyway");
     window.emit(Input::Folder(Some(other.path().to_owned())));
     wait(&window, "plan", |window| {
-        convert_label(window) == "Copy 1 video"
+        convert_label(window) == "Copy 1 Video"
     });
     act(&window, "win.convert");
     wait(&window, "end", |window| {
@@ -452,7 +462,7 @@ fn a_video_that_is_as_wanted_is_copied_to_another_folder() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn a_cancelled_conversion_can_start_again() {
+fn cancelled_conversion_can_start_again() {
     let folder = tempfile::tempdir().expect("folder");
     let old = folder.path().join("old.avi");
     video(&old, "mpeg4", 600);
@@ -474,7 +484,7 @@ fn a_cancelled_conversion_can_start_again() {
     assert!(on_queue(), "the button that cancels took the focus along");
     assert_eq!(names(folder.path()), ["old.avi"]);
     let model = window.model();
-    assert_eq!(convert_label(&model), "Convert 1 video");
+    assert_eq!(convert_label(&model), "Convert 1 Video");
     assert!(!model.widgets.notices.is_visible());
     assert!(model.widgets.sidebar.widget().is_sensitive());
     assert!(entry.state().work.is_none());
@@ -482,7 +492,7 @@ fn a_cancelled_conversion_can_start_again() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn one_video_stops_and_the_others_go_on() {
+fn stopping_one_video_keeps_others() {
     let folder = tempfile::tempdir().expect("folder");
     let paths = ["long.avi", "waits.avi", "old.avi"].map(|name| folder.path().join(name));
     video(&paths[0], "mpeg4", 600);
@@ -504,12 +514,12 @@ fn one_video_stops_and_the_others_go_on() {
     let model = window.model();
     assert_eq!(model.queue.len(), 2, "the one that waited is gone");
     assert_eq!(entries[0].state().fate(), Some(Fate::Converts));
-    assert_eq!(convert_label(&model), "Convert 1 video");
+    assert_eq!(convert_label(&model), "Convert 1 Video");
 }
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn originals_leave_when_a_person_says_so() {
+fn originals_leave_when_person_says_so() {
     let folder = tempfile::tempdir().expect("folder");
     let [part, old] = ["part.avi", "old.avi"].map(|name| folder.path().join(name));
     video(&part, "mpeg4", 2);
@@ -544,7 +554,7 @@ fn originals_leave_when_a_person_says_so() {
     let checks: Vec<gtk::CheckButton> = checks.collect();
     let is_active: Vec<_> = checks.iter().map(CheckButtonExt::is_active).collect();
     assert_eq!(is_active, [true, false], "the part is not all of it");
-    assert_eq!(dialog.response_label("go"), "Delete 1 original");
+    assert_eq!(dialog.response_label("go"), "Delete 1 Original");
     dialog.emit_by_name_with_details::<()>("response", glib::Quark::from_str("go"), &[&"go"]);
     wait(&window, "removal", |_| names(folder.path()).len() == 3);
     assert_eq!(names(folder.path()), ["old.mp4", "part.avi", "part.mp4"]);
@@ -574,7 +584,7 @@ fn originals_leave_when_a_person_says_so() {
 /// its files, in this window or another.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn originals_needed_since_the_start_stay() {
+fn originals_needed_since_start_stay() {
     let folder = tempfile::tempdir().expect("folder");
     let names_of = ["here.avi", "there.avi", "spare.avi"];
     let [here, there, spare] = names_of.map(|name| folder.path().join(name));
@@ -618,7 +628,7 @@ fn originals_needed_since_the_start_stay() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn a_video_that_failed_is_tried_again() {
+fn video_that_failed_is_tried_again() {
     let folder = tempfile::tempdir().expect("folder");
     let old = folder.path().join("old.avi");
     video(&old, "mpeg4", 1);
@@ -664,7 +674,7 @@ fn requested(window: &Controller<Window>) -> EditRequest {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn editing_alone_shows_the_list_once_changed() {
+fn editing_alone_shows_list_once_changed() {
     let folder = tempfile::tempdir().expect("folder");
     let old = folder.path().join("old.avi");
     video(&old, "mpeg4", 1);
@@ -701,7 +711,7 @@ fn editing_alone_shows_the_list_once_changed() {
 /// What was marked in the player waits in the editor as what is changed there.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn an_edit_begun_outside_is_kept() {
+fn edit_begun_outside_is_kept() {
     let folder = tempfile::tempdir().expect("folder");
     let old = folder.path().join("old.avi");
     video(&old, "mpeg4", 1);
@@ -776,7 +786,7 @@ fn editor_hears_which_edit_leaves() {
 /// conversion ends the editing.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn the_editor_changes_a_video_of_the_list() {
+fn editor_changes_video_of_list() {
     let folder = tempfile::tempdir().expect("folder");
     let old = folder.path().join("old.avi");
     video(&old, "mpeg4", 1);
@@ -815,7 +825,7 @@ fn the_editor_changes_a_video_of_the_list() {
 /// video meanwhile; the list never comes up.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn the_editor_saves_a_video() {
+fn editor_saves_video() {
     let folder = tempfile::tempdir().expect("folder");
     let old = folder.path().join("old.avi");
     video(&old, "mpeg4", 8);
@@ -925,7 +935,7 @@ fn the_editor_saves_a_video() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn an_original_that_stays_is_told_before() {
+fn original_that_stays_is_told_before() {
     let folder = tempfile::tempdir().expect("folder");
     let [whole, part] = ["whole.avi", "part.avi"].map(|name| folder.path().join(name));
     for path in [&whole, &part] {
@@ -962,7 +972,7 @@ fn an_original_that_stays_is_told_before() {
 /// Its files stay, and the next window has it with all of them.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn the_editor_joins_videos() {
+fn editor_joins_videos() {
     let folder = tempfile::tempdir().expect("folder");
     let [old, other] = ["old.avi", "other.avi"].map(|name| folder.path().join(name));
     for path in [&old, &other] {
@@ -1031,7 +1041,7 @@ fn the_editor_joins_videos() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn the_row_shows_the_first_file_as_edited() {
+fn row_shows_first_file_as_edited() {
     let folder = tempfile::tempdir().expect("folder");
     let [old, photo] = ["old.avi", "photo.jpg"].map(|name| folder.path().join(name));
     video(&old, "mpeg4", 1);
@@ -1084,7 +1094,8 @@ fn the_row_shows_the_first_file_as_edited() {
 /// the person deletes it.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn an_edit_is_there_to_go_on_with() {
+fn saved_edit_can_be_resumed() {
+    forget_earlier_work();
     let folder = tempfile::tempdir().expect("folder");
     let [old, other] = ["old.avi", "other.avi"].map(|name| folder.path().join(name));
     for path in [&old, &other] {
@@ -1148,7 +1159,7 @@ fn an_edit_is_there_to_go_on_with() {
 /// killed would.
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn what_a_conversion_left_is_offered_again() {
+fn what_conversion_left_is_offered_again() {
     let folder = tempfile::tempdir().expect("folder");
     let [old, long] = ["old.avi", "long.avi"].map(|name| folder.path().join(name));
     video(&old, "mpeg4", 1);
@@ -1191,7 +1202,7 @@ fn what_a_conversion_left_is_offered_again() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn edits_that_wait_outlive_the_conversion_of_others() {
+fn waiting_edits_survive_other_conversions() {
     let folder = tempfile::tempdir().expect("folder");
     let [long, other, gone] =
         ["long.avi", "other.avi", "gone.avi"].map(|name| folder.path().join(name));
@@ -1269,7 +1280,7 @@ fn changes_of_another_day_are_offered() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn missing_videos_are_not_said_to_be_back() {
+fn missing_videos_are_reported() {
     let folder = tempfile::tempdir().expect("folder");
     let gone = folder.path().join("gone.avi");
     video(&gone, "mpeg4", 1);
@@ -1296,7 +1307,7 @@ fn missing_videos_are_not_said_to_be_back() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn folders_give_the_videos_in_them() {
+fn folders_give_videos_in_them() {
     let folder = tempfile::tempdir().expect("folder");
     let below = folder.path().join("a/b");
     std::fs::create_dir_all(&below).expect("folders");
@@ -1318,7 +1329,7 @@ fn folders_give_the_videos_in_them() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn a_closed_window_goes_on_converting() {
+fn closed_window_goes_on_converting() {
     let folder = tempfile::tempdir().expect("folder");
     let old = folder.path().join("old.avi");
     video(&old, "mpeg4", 120);

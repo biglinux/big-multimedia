@@ -190,7 +190,7 @@ impl Widgets {
             let name = format!("{}, {size}", names::target(target));
             (Some(Limit::Place(target)), name)
         }));
-        let limit = Choice::new(&i18n("Maximum size"), offered, choose, |own, limit| {
+        let limit = Choice::new(&i18n("Maximum Size"), offered, choose, |own, limit| {
             own.limit = limit;
         });
 

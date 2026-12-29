@@ -1,11 +1,7 @@
-//! Relm4 wrapper around `BigAudioTransport` (the audio playback bar).
-//!
-//! Push-model Component: the transport buttons and hover popovers emit typed
-//! `AudioPlaybackBarOutput` intents; the shell owns mpv/MPRIS/settings and
-//! pushes display state back via `AudioPlaybackBarInput`. The component owns
-//! its hover popovers (volume, speed and voice), built by
-//! [`big_media_components::player_chrome`], so the side effects stay app-side.
-//! Manual `impl Component` idiom (no `view!` macro).
+//! The playback bar of the audio player, over `BigAudioTransport`: each button
+//! sends an `AudioPlaybackBarOutput`, and the window sends back what to show.
+//! Its volume, speed and voice cards come from
+//! [`big_media_components::player_chrome`].
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -100,7 +96,7 @@ pub enum AudioPlaybackBarInput {
     SetBlurArt(Option<gtk::gdk::Texture>),
 }
 
-/// User intents emitted by the bar for the shell to act on.
+/// What the bar asks the window for.
 #[derive(Debug)]
 pub enum AudioPlaybackBarOutput {
     /// Play/pause toggled.
@@ -151,7 +147,7 @@ pub struct AudioPlaybackBar {
     pc_volume_scale: gtk::Scale,
     pc_mute_button: gtk::Button,
     speed_scale: gtk::Scale,
-    /// Guards programmatic toggle/slider updates from re-emitting intents.
+    /// Set while the window changes the controls, so that they send nothing.
     updating: Rc<Cell<bool>>,
     /// Hover popovers kept alive for the lifetime of the bar.
     popovers: Vec<gtk::Popover>,
@@ -414,8 +410,8 @@ impl Component for AudioPlaybackBar {
 }
 
 impl AudioPlaybackBar {
-    /// Run `f` with the re-entrancy guard set so toggle/slider handlers do not
-    /// echo a programmatic update back out as a user intent.
+    /// Run `f`, which sets the controls, without the bar taking it for
+    /// something a person did.
     fn with_guard(&self, f: impl FnOnce()) {
         self.updating.set(true);
         f();
@@ -423,7 +419,7 @@ impl AudioPlaybackBar {
     }
 }
 
-/// Wire the transport buttons and seek slider to output intents.
+/// Connect the buttons and the seek bar to what they ask for.
 fn wire_transport_signals(
     transport: &BigAudioTransport,
     sender: &ComponentSender<AudioPlaybackBar>,

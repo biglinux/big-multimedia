@@ -683,7 +683,7 @@ mod tests {
     }
 
     #[test]
-    fn only_the_level_of_a_line_tells_an_error() {
+    fn only_level_of_line_tells_error() {
         let told = |line: &str| {
             let mut printed = Printed::default();
             printed.add(line.as_bytes());
@@ -699,7 +699,7 @@ mod tests {
     }
 
     #[test]
-    fn lines_of_two_commands_do_not_mix() {
+    fn lines_of_commands_stay_apart() {
         let commands = vec![
             python(
                 "import os, time; os.write(2, b'[err'); time.sleep(0.3); os.write(2, b'or] x\\n')",
@@ -722,7 +722,7 @@ mod tests {
     }
 
     #[test]
-    fn each_command_reads_the_one_before() {
+    fn each_command_reads_one_before() {
         let double = "import sys; sys.stdout.write(sys.stdin.read() * 2)";
         let commands = vec![
             python("print('ab', end='')"),
@@ -739,7 +739,7 @@ mod tests {
     }
 
     #[test]
-    fn any_failed_command_fails_the_run() {
+    fn any_failed_command_fails_run() {
         let commands = vec![
             python("import sys; sys.exit('No space left on device')"),
             python("import sys; sys.stdin.read()"),
@@ -783,7 +783,7 @@ mod tests {
     }
 
     #[test]
-    fn output_past_the_limit_is_refused() {
+    fn output_past_limit_is_refused() {
         let command = python("import os; os.write(1, b'x' * 100000)");
         let cancel = Cancel::default();
         assert!(captured(&cancel, command, 100).is_err());
@@ -820,7 +820,7 @@ mod tests {
     }
 
     #[test]
-    fn cancel_ends_a_child_that_closed_its_pipes() {
+    fn cancel_ends_child_that_closed_its_pipes() {
         let script = "import os, signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); \
                       os.write(1, b'ready'); os.close(1); os.close(2); time.sleep(30)";
         let cancel = Cancel::default();

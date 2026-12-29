@@ -1,3 +1,6 @@
+//! Reads and writes `settings.conf`. docs/settings.md has its format; `keys.rs`
+//! lists the keys and `schema.rs` checks the values.
+
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{
@@ -462,13 +465,13 @@ impl Settings {
         }
     }
 
-    /// Non-blocking, coalesced admission. User-visible status remains Pending /
-    /// Saving until the actual disk transaction completes. A dropped dialog does
-    /// not cancel an admitted write. No mutex guarding GUI state spans disk I/O.
+    /// Queue a save without waiting for it; changes made until it runs go along.
+    /// [`Self::save_status`] tells when the file is written, and closing the
+    /// dialog that asked for the save does not stop it.
     ///
     /// # Errors
     ///
-    /// The save cannot be queued on the persistence worker.
+    /// The save cannot be queued.
     pub fn request_flush(&self) -> io::Result<()> {
         {
             let mut inner = self.write();
@@ -488,8 +491,8 @@ impl Settings {
                     inner.phase = SavePhase::Failed;
                     inner.save_error = Some(error.to_string());
                 }
-                // Do not spin on a failing disk. A retry is explicit or follows
-                // a later edit. Only a newer revision after success is coalesced.
+                // A failed save is not tried again until a person asks or
+                // changes something else.
                 result.is_ok() && inner.dirty
             };
             if retry_latest {

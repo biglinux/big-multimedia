@@ -72,7 +72,7 @@ pub enum SidebarMode {
     Playlist,
 }
 
-/// Display state the shell pushes into the sidebar.
+/// What the window tells the panel.
 #[derive(Debug)]
 pub enum VideoBrowserSidebarInput {
     /// Where the playing video is, in seconds (for the playlist's end time).
@@ -96,7 +96,7 @@ pub enum VideoBrowserSidebarInput {
     RefreshFolder,
 }
 
-/// User intents emitted by the sidebar for the shell to act on.
+/// What the panel asks the window for.
 #[derive(Debug)]
 pub enum VideoBrowserSidebarOutput {
     /// Activate a video: make `paths` the playlist and start at `start`.
@@ -149,17 +149,14 @@ enum Refocus {
     File(String),
 }
 
-/// Shared browser state, held in an `Rc` so the builder free-functions and
-/// signal closures can read settings, mutate the listing, and trigger rebuilds.
+/// The state of the panel, which the builders and the signal handlers share.
 pub(crate) struct BrowserState {
-    /// Sidebar container (cleared + rebuilt on every `rebuild`). Weak: this
-    /// `Rc` is captured by closures on widgets inside the container, so a strong
-    /// field closes a container→widget→closure→Rc→container island that pins
-    /// the whole panel after window close.
+    /// Holds the panel, emptied and built again by `rebuild`. Weak, because the
+    /// signal handlers of the widgets inside hold this state.
     container: glib::WeakRef<gtk::Box>,
     /// Player settings (view mode, sort, toggles), read and written here.
     settings: Settings,
-    /// Channel back to the shell (play / clear intents).
+    /// For what the panel asks the window for.
     sender: ComponentSender<VideoBrowserSidebar>,
     /// Active mode: Files (folder browser) vs Playlist (the play queue).
     mode: Cell<SidebarMode>,
@@ -941,7 +938,7 @@ mod lifetime_tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn the_open_folder_ends_its_path_in_sight() {
+    fn path_scrolls_to_open_folder() {
         gtk::init().unwrap();
         adw::init().unwrap();
         let root = tempfile::tempdir().unwrap();
@@ -974,7 +971,7 @@ mod lifetime_tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn grid_keeps_its_cards_through_a_search() {
+    fn grid_keeps_its_cards_through_search() {
         gtk::init().unwrap();
         adw::init().unwrap();
         let folder = tempfile::tempdir().unwrap();

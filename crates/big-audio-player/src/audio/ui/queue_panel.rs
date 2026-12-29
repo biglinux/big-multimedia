@@ -1,15 +1,12 @@
-//! App-local Relm4 playlist/queue panel (push-model).
+//! The queue on screen.
 //!
-//! The queue is shell-owned: this component renders `SetQueue`/`SetPlaying`
-//! snapshots and emits intents (`JumpTo`/`RemoveTracks`/`RateTrack`). Data
-//! changes splice the backing `ListStore` in place, only where they differ.
-//! The playing track matches by OBJECT IDENTITY so duplicate tracks in the
-//! queue light independently.
+//! The window owns the queue and sends it as `SetQueue` and `SetPlaying`; this
+//! panel sends back what a person asks for. Only the rows that changed are
+//! replaced. The song that plays is known by its object and not by its path, so
+//! that one of two equal songs lights up.
 //!
-//! The rows are a drawn `track_list` view: a heading sorts the queue itself,
-//! stars rate, the row's button removes, and a drag reorders or adds files.
-//! Saved-playlist load, smart playlists, and import/export belong to the
-//! LIBRARY panel; queue mutation + undo stay shell-side.
+//! `track_list` draws the rows, `queue_chrome` the toolbar, and
+//! `queue_interactions` has the keys and the menu.
 
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
@@ -152,10 +149,10 @@ fn playlist_header_label(
     }
 }
 
-/// Messages the shell pushes into the playlist panel.
+/// What the window tells the queue panel.
 #[derive(Debug)]
 pub enum QueuePanelInput {
-    /// Full queue snapshot (initial load, or after a mutation the shell applied).
+    /// The whole queue, at the start and after each change.
     SetQueue {
         /// Ordered queue tracks.
         tracks: Vec<Track>,
@@ -168,7 +165,7 @@ pub enum QueuePanelInput {
         /// The last [`QueuePanelOutput::MoveRows`] these tracks include.
         moves: u64,
     },
-    /// Current-track changed (track-identity re-light; no rebuild).
+    /// Another song plays, or the same one paused.
     SetPlaying {
         /// New current index, if any.
         idx: Option<usize>,
@@ -192,8 +189,8 @@ pub enum QueuePanelInput {
     SetLibraryHasItems(bool),
     /// The music folder the first-run welcome offers, once it has been read.
     SetFoundMusic(Option<FoundMusic>),
-    /// Restore the saved column layout, pushed by the shell at construction.
-    /// Suppresses the persist echo while applying.
+    /// The saved columns, given when the panel is built. Setting them does not
+    /// save them again.
     ApplyColumnLayout(String),
     /// Restoring the saved queue ended, read or not: an empty queue is final.
     QueueRestored {
@@ -204,7 +201,7 @@ pub enum QueuePanelInput {
     LoadingEpisodes(bool),
 }
 
-/// Intents the playlist panel emits for the shell to act on.
+/// What the queue panel asks the window for.
 #[derive(Debug)]
 pub enum QueuePanelOutput {
     /// Play the queue track at `index` (row activated).
@@ -217,7 +214,7 @@ pub enum QueuePanelOutput {
         /// Queue indices; repeats are removed once.
         indices: Vec<usize>,
     },
-    /// Move a queue track (single-source row reorder via drag).
+    /// A row was dragged to another place.
     ReorderTrack {
         /// Source queue index.
         from: usize,
@@ -241,23 +238,22 @@ pub enum QueuePanelOutput {
         /// It moves on the rows the last one moved, so both undo together.
         continues: bool,
     },
-    /// Persist a new rating for a library track.
+    /// Save the rating of a song.
     RateTrack {
         /// Track DB id.
         id: i64,
         /// 1 to 5 stars, or 0 for none.
         rating: i32,
     },
-    /// Show the track-info dialog (shell owns the dialog + metadata).
+    /// Show what is known of a song.
     ShowTrackInfo(Box<Track>),
-    /// Show the "add to playlist" dialog for a track by path.
+    /// Show the "Add to Playlist" menu for the song at this path.
     ShowAddToPlaylistDialog(String),
     /// Reveal a file in the desktop file manager.
     RevealInFileManager(String),
     /// Download podcast episodes as `(url, title)` pairs (HTTP entries only).
     DownloadEpisodes(Vec<(String, String)>),
-    /// Delete tracks from disk (trash or permanent); shell does the fs delete,
-    /// queue removal, DB delete, undo, save, and library rebuild.
+    /// Remove the songs from the disk, the library and the queue.
     DeleteTracksFromStorage {
         /// Tracks to delete.
         tracks: Vec<Track>,
@@ -270,18 +266,17 @@ pub enum QueuePanelOutput {
     ClearQueue,
     /// Drop duplicate queue entries (toolbar).
     RemoveDuplicates,
-    /// Save the current queue as a playlist (shell asks its name).
+    /// Save the queue as a playlist, after asking its name.
     SaveQueueAsPlaylist,
-    /// External file paths dropped onto the queue at `insert_pos` (append when
-    /// it equals the queue length). The shell resolves paths → tracks (DB),
-    /// inserts, autoplays if idle, records undo, and persists.
+    /// Files were dropped on the queue. When nothing plays, the first one does.
     DropPaths {
-        /// Queue index to insert at.
+        /// Where in the queue, from its start to its length.
         insert_pos: usize,
         /// Dropped filesystem paths.
         paths: Vec<String>,
     },
-    /// First-run "Open Files" picker chose audio files; shell imports + plays.
+    /// Files chosen in the first-run welcome: they are queued and the first
+    /// plays.
     OpenFiles(Vec<String>),
     /// The first-run welcome chose this folder for the library.
     AddMusicFolder(PathBuf),
@@ -659,7 +654,7 @@ impl Component for QueuePanel {
         );
         list.view.add_css_class(QUEUE_LIST_CLASS);
 
-        // Row activation → JumpTo (shell loads + plays).
+        // The window loads the song and plays it.
         {
             let out = sender.clone();
             list.view.connect_activate(move |_, position| {
@@ -764,8 +759,8 @@ impl Component for QueuePanel {
             moved: RefCell::new(gtk::Bitset::new_empty()),
             queue_actions,
         };
-        // Empty queue at boot → show loading until the shell pushes the saved
-        // queue or reports there is none.
+        // Shows that it is loading until the window sends the saved queue or
+        // says that there is none.
         model.refresh_empty_state(&sender);
         model.update_header();
 
@@ -992,7 +987,7 @@ mod tests {
     #[cfg(not(miri))]
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn deleting_moves_the_selection_down() {
+    fn deleting_moves_selection_down() {
         use super::{QueuePanel, QueuePanelInit, QueuePanelInput};
         use gtk::prelude::SelectionModelExt;
         use relm4::{Component, ComponentController};

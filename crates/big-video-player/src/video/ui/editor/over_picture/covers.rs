@@ -38,7 +38,7 @@ pub enum CoverAct {
     Side(usize, f64),
     /// Go to the next place that it goes to, or the one before.
     GoToPlace { is_next: bool },
-    /// It does not go to where it is now.
+    /// Remove the place where the cover is at this moment of the video.
     RemovePlace,
 }
 

@@ -1,9 +1,7 @@
-//! The audio player's trim controls: Mark, Clear, Play only the cuts, the
-//! cut chips (or the hint), Export and Exit.
+//! The bar that marks segments of a song in the audio player: Mark, Clear,
+//! playing only what is marked, a button for each segment, Export and Exit.
 //!
-//! The component owns only trim UI state: mark pairs, selected cut ranges,
-//! and small edit/delete chips. Playback, seeking, mpv, and export stay in the
-//! host shell.
+//! It knows the marks and nothing else. The window plays, seeks and exports.
 
 use std::collections::HashMap;
 
@@ -43,17 +41,17 @@ impl TrimBarLabels {
         Self {
             mark: i18n("Mark"),
             mark_tooltip,
-            clear_cuts: i18n("Clear all segments"),
+            clear_cuts: i18n("Clear All Segments"),
             play_only_marked_cuts: i18n("Play only the marked segments"),
             cut_start_template: i18n("Segment start: {t}. Mark the other end"),
             mark_more_cuts_or_export: i18n("Mark more segments or export"),
             mark_hint,
             export: i18n("Export"),
             export_tooltip: i18n("Export the marked segments"),
-            exit_trim_mode: i18n("Exit trim mode"),
-            edit_cut_times: i18n("Edit segment times"),
+            exit_trim_mode: i18n("Exit Trim Mode"),
+            edit_cut_times: i18n("Edit Segment Times"),
             edit_cut: i18n("Edit Segment"),
-            remove_this_cut: i18n("Remove this segment"),
+            remove_this_cut: i18n("Remove This Segment"),
         }
     }
 }

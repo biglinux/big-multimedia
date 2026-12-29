@@ -1,4 +1,5 @@
-//! What a video would become, told before anything is made of it.
+//! What a conversion would do to a video and what it would lose, known before
+//! it runs.
 
 use std::borrow::Borrow;
 use std::collections::BTreeSet;

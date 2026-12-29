@@ -143,7 +143,7 @@ mod tests {
     }
 
     #[test]
-    fn moved_buttons_survive_a_change_of_layout() {
+    fn moved_buttons_survive_change_of_layout() {
         let settings = Settings::memory_only();
         settings.put_string(keys::UI_ZONE_TOP_RIGHT, "menu,tv");
         settings.put_string(keys::UI_BAR_NAMES, "beside");

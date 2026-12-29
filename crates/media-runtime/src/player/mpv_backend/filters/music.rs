@@ -1,3 +1,5 @@
+//! What only songs use: ReplayGain, gapless playback and the tags mpv reads.
+
 use std::collections::HashMap;
 
 use log::info;

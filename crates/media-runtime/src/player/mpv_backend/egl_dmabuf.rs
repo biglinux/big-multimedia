@@ -1,13 +1,13 @@
-//! EGL DMA-BUF export: zero-copy GL texture → DMA-BUF for direct compositor
-//! presentation via GdkDmabufTexture + GraphicsOffload.
+//! Hands the picture mpv drew to the compositor as a DMA-BUF, without copying
+//! it.
 //!
-//! Pipeline: mpv → GL FBO → EglImageHandle → DMA-BUF fd → GdkDmabufTexture →
-//! GraphicsOffload → wl_subsurface → compositor hw plane (zero GSK compositing).
-//!
-//! Uses `EGL_MESA_image_dma_buf_export`. Falls back to GdkGLTexture when the
-//! extension is unavailable or export fails at runtime. With
-//! `EGL_ANDROID_native_fence_sync`, the GPU work that drew a frame becomes the
-//! dma-buf's write fence, so readers wait for it instead of this thread.
+//! mpv draws on a GL texture, `EGL_MESA_image_dma_buf_export` gives its
+//! DMA-BUF, and `GdkDmabufTexture` inside `GtkGraphicsOffload` puts it on a
+//! subsurface, which the compositor may show on a plane of the screen by
+//! itself. Without the extension, or when the export fails, a `GdkGLTexture`
+//! takes its place. With `EGL_ANDROID_native_fence_sync`, the GPU work that
+//! drew a frame becomes the DMA-BUF's write fence, so readers wait for it
+//! instead of this thread.
 
 use std::ffi::{CStr, c_char, c_void};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};

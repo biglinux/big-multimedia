@@ -1,3 +1,5 @@
+//! What mpv tells the players: tracks, tags, events, and why a file ended.
+
 /// Parameters for building the audio filter chain.
 pub struct AudioEffects {
     pub normalize: bool,

@@ -808,7 +808,7 @@ mod tests {
 
     /// The defaults that the help promises.
     #[test]
-    fn a_name_alone_makes_h264() {
+    fn name_alone_makes_h264() {
         let made = output(&[]);
         let encoding = picture(&[]);
         assert_eq!(made.format, VideoFormat::Mp4);
@@ -825,7 +825,7 @@ mod tests {
     }
 
     #[test]
-    fn a_setting_that_is_empty_is_not_set() {
+    fn empty_setting_is_ignored() {
         let made = output(&[
             ("video_quality", ""),
             ("audio_channels", ""),
@@ -836,7 +836,7 @@ mod tests {
 
     /// Every setting in the help is read: this value is right for none.
     #[test]
-    fn the_help_names_settings_there_are() {
+    fn help_names_settings_there_are() {
         let free = [
             "output_file",
             "output_folder",
@@ -910,7 +910,7 @@ mod tests {
     }
 
     #[test]
-    fn the_new_file_goes_where_it_is_wanted() {
+    fn new_file_goes_to_asked_folder() {
         let place = |settings: &[(&str, &str)]| {
             let made = output(settings);
             let path = |path: Option<PathBuf>| path.unwrap_or_default().display().to_string();
@@ -938,7 +938,7 @@ mod tests {
     }
 
     #[test]
-    fn a_web_file_gets_codecs_it_takes() {
+    fn web_file_gets_codecs_it_takes() {
         let web = ("output_format", "webm");
         assert_eq!(picture(&[web]).codec, PictureCodec::Vp9);
         assert_eq!(
@@ -952,7 +952,7 @@ mod tests {
     }
 
     #[test]
-    fn a_change_to_the_sound_encodes_it() {
+    fn change_to_sound_encodes_it() {
         let is_encoded =
             |settings: &[(&str, &str)]| matches!(output(settings).sound, Sound::Encoded(_));
         assert!(!is_encoded(&[("audio_codec", "opus")]));
@@ -978,7 +978,7 @@ mod tests {
     }
 
     #[test]
-    fn parts_are_joined_in_the_order_they_have() {
+    fn parts_join_in_given_order() {
         let asked = asked(&[("segments", "5+1.5,1+2")]).unwrap();
         let cut = |start, stop| Cut { start, stop };
         assert_eq!(asked.entry.clip.cuts, [cut(5.0, 6.5), cut(1.0, 3.0)]);
@@ -987,7 +987,7 @@ mod tests {
     }
 
     #[test]
-    fn a_card_is_named_in_several_ways() {
+    fn card_is_named_in_several_ways() {
         let intel = Encoder::Card("/dev/dri/renderD128".into());
         let nvidia = Encoder::Card("/dev/dri/renderD129".into());
         for (settings, wanted) in [
@@ -1011,7 +1011,7 @@ mod tests {
     }
 
     #[test]
-    fn settings_of_the_picture_become_options() {
+    fn settings_of_picture_become_options() {
         let made = output(&[
             ("video_bitrate", "2000000"),
             ("keyframe_interval", "2"),
@@ -1028,7 +1028,7 @@ mod tests {
     }
 
     #[test]
-    fn a_preset_that_reaches_other_files_is_refused() {
+    fn preset_naming_other_files_is_refused() {
         let folder = tempfile::tempdir().unwrap();
         let file = folder.path().join("sent.toml");
         let tv = include_str!("../tests/tv.toml");
@@ -1040,7 +1040,7 @@ mod tests {
     }
 
     #[test]
-    fn a_preset_fills_what_is_not_set() {
+    fn preset_fills_what_is_not_set() {
         let preset = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/tv.toml");
         let made = output(&[("preset_file", preset)]);
         let encoding = picture(&[("preset_file", preset)]);
@@ -1079,7 +1079,7 @@ mod tests {
     }
 
     #[test]
-    fn the_time_left_is_told_as_a_clock_does() {
+    fn time_left_reads_as_clock() {
         assert_eq!(told(&Pace::new([1.0]), Some(118.4)), "0%, 118 frames/s");
         assert_eq!(clock(65), "1:05");
         assert_eq!(clock(3 * 3600 + 7), "3:00:07");

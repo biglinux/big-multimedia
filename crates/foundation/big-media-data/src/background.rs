@@ -1,11 +1,15 @@
-//! Bounded, serial executor for short persistence transactions. No GUI objects
-//! cross this boundary. Admission is non-blocking; a full queue is an error, not
-//! permission to silently drop a save. Jobs finish even if a widget disappears.
+//! Two workers that write in the background, one job at a time: [`submit`] for
+//! short saves, [`submit_service`] for work that may wait, such as the keyring.
+//! A full queue is an error the caller shows, never a lost save. A job runs to
+//! its end even when the window that asked for it closes.
+
 use std::io;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError, mpsc};
+
 static ACTIVE: AtomicUsize = AtomicUsize::new(0);
-/// Number of admitted persistence jobs (including queued jobs).
+
+/// How many jobs are waiting or running.
 pub fn pending() -> usize {
     ACTIVE.load(Ordering::Acquire)
 }
@@ -29,7 +33,7 @@ impl Drop for Watch {
     }
 }
 
-/// Call `on_change` after a job is admitted or finishes and after [`changed`],
+/// Call `on_change` after a job is queued or finishes and after [`changed`],
 /// on the thread that did it, until the returned [`Watch`] drops. It runs under
 /// the watcher lock, so it must neither block nor call into this module.
 pub fn watch(on_change: impl Fn() + Send + Sync + 'static) -> Watch {
@@ -51,9 +55,9 @@ pub fn changed() {
         on_change();
     }
 }
-/// Keeps normal application shutdown draining while an already bounded,
-/// externally scheduled operation owns durable work. This does not spawn work;
-/// callers must enforce their own admission limit before obtaining this guard.
+
+/// Makes closing the program wait for work that runs outside these two workers,
+/// such as a scan, until it is dropped. The caller limits how many run at once.
 pub struct OperationGuard {
     download: Option<u64>,
     _ticket: Ticket,
@@ -74,8 +78,9 @@ static NEXT_DOWNLOAD: AtomicU64 = AtomicU64::new(0);
 fn downloads() -> MutexGuard<'static, Vec<(u64, OnCancel)>> {
     DOWNLOADS.lock().unwrap_or_else(PoisonError::into_inner)
 }
-/// Track an admitted scan/export running on another executor until its RAII
-/// guard is dropped. Forced process termination remains outside this contract.
+
+/// Count work that runs elsewhere, a scan or an export, as [`pending`] until the
+/// guard drops.
 pub fn track_operation() -> OperationGuard {
     ACTIVE.fetch_add(1, Ordering::Release);
     OperationGuard {
@@ -121,34 +126,33 @@ impl Drop for Ticket {
 type Job = Box<dyn FnOnce() + Send + 'static>;
 type Lane = OnceLock<io::Result<mpsc::SyncSender<Job>>>;
 static WRITES: Lane = OnceLock::new();
-// A keyring unlock prompt or a library check can wait long; never let one
-// occupy the short disk-write lane. Both lanes participate in close draining.
+// Apart from `WRITES`, since a keyring prompt can wait for minutes and would
+// hold the saves behind it. Closing the program waits for both.
 static SERVICES: Lane = OnceLock::new();
 
-/// Admit a short disk transaction without blocking the caller.
+/// Queue a short save, without waiting for it.
 ///
 /// # Errors
 ///
 /// The lane's worker could not start, its queue is full (`WouldBlock`), or
 /// it stopped.
 pub fn submit(job: impl FnOnce() + Send + 'static) -> io::Result<()> {
-    admit(&WRITES, "media-persistence", 64, Box::new(job))
+    enqueue(&WRITES, "media-persistence", 64, Box::new(job))
 }
 
-/// Admit a bounded operation that may wait long, such as keyring access or a
-/// library check, on a separate serial lane. Not for continuous playback or
-/// HTTP polling.
+/// Queue work that may wait long, such as the keyring or a check of the library.
+/// It must end by itself: playback and HTTP polling do not belong here.
 ///
 /// # Errors
 ///
 /// The lane's worker could not start, its queue is full (`WouldBlock`), or
 /// it stopped.
 pub fn submit_service(job: impl FnOnce() + Send + 'static) -> io::Result<()> {
-    admit(&SERVICES, "media-long-tasks", 8, Box::new(job))
+    enqueue(&SERVICES, "media-long-tasks", 8, Box::new(job))
 }
 
 /// Queue `job` on the serial worker `name`, started on first use.
-fn admit(lane: &'static Lane, name: &'static str, capacity: usize, job: Job) -> io::Result<()> {
+fn enqueue(lane: &'static Lane, name: &'static str, capacity: usize, job: Job) -> io::Result<()> {
     let queue = lane
         .get_or_init(|| {
             let (tx, rx) = mpsc::sync_channel::<Job>(capacity);
@@ -219,7 +223,7 @@ mod tests {
         })
         .unwrap();
         let wait = Duration::from_secs(5);
-        events.recv_timeout(wait).expect("admission");
+        events.recv_timeout(wait).expect("queued");
         release.send(()).unwrap();
         events.recv_timeout(wait).expect("completion");
         drop(watch);

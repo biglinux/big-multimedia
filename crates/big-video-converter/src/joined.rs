@@ -1,4 +1,4 @@
-//! A new video made of several videos and photos.
+//! One new video made of several videos and photos.
 
 use std::borrow::Borrow;
 use std::path::PathBuf;
@@ -182,7 +182,7 @@ mod tests {
     }
 
     #[test]
-    fn a_shape_keeps_the_detail_of_a_picture() {
+    fn shape_keeps_detail_of_picture() {
         let cases = [
             (Shape::Wide, (1920, 1080), (1920, 1080)),
             (Shape::Wide, (1920, 800), (1920, 1080)),
@@ -199,7 +199,7 @@ mod tests {
     }
 
     #[test]
-    fn a_shape_is_that_of_the_first_picture() {
+    fn shape_is_that_of_first_picture() {
         let of = |width, height| Shape::of((width, height));
         assert_eq!([of(1920, 1080), of(640, 480)], [Shape::Wide; 2]);
         assert_eq!([of(1080, 1920), of(3024, 4032)], [Shape::Tall; 2]);
@@ -207,7 +207,7 @@ mod tests {
     }
 
     #[test]
-    fn a_wavering_rate_becomes_the_usual_one() {
+    fn wavering_rate_becomes_usual_one() {
         let usual = |rate| {
             let FrameRate { frames, seconds } = usual(rate);
             (frames, seconds)

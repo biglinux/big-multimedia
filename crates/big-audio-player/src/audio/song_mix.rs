@@ -78,7 +78,7 @@ mod tests {
     }
 
     #[test]
-    fn a_mix_takes_at_most_a_third_of_a_song() {
+    fn mix_takes_at_most_third_of_song() {
         let mix = |from: f64, to: f64| seconds(8.0, &song(from), from, &song(to));
         assert_eq!(mix(200.0, 200.0), Some(8.0));
         assert_eq!(mix(12.0, 200.0), Some(4.0));
@@ -106,7 +106,7 @@ mod tests {
     }
 
     #[test]
-    fn an_album_plays_as_it_was_made() {
+    fn album_plays_as_it_was_made() {
         let follows = |a: &Track, b: &Track| follows_on_album(a, b);
         assert!(follows(&on_album(None, 1), &on_album(None, 2)));
         assert!(follows(&on_album(Some(1), 9), &on_album(Some(2), 1)));

@@ -1,3 +1,6 @@
+//! What the options menu does: order, filters, and saving, loading and clearing
+//! the playlist.
+
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -184,7 +187,7 @@ fn save_playlist(state: &Rc<BrowserState>) {
             .map(playlist::PlaylistItem::new)
             .collect();
         let parent = state.window().map(|w| w.downgrade());
-        big_media_runtime::saving::acknowledged_task(
+        big_media_runtime::saving::write_in_background(
             false,
             move || playlist::write_m3u(&path, &items).map_err(std::io::Error::other),
             move |result| {

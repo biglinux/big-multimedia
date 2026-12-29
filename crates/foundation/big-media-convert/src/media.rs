@@ -1,4 +1,4 @@
-//! What a source holds, and the parts of it to convert.
+//! The audio tracks of a file, and the segments of it to convert.
 
 use std::collections::BTreeMap;
 use std::os::unix::fs::MetadataExt;
@@ -602,7 +602,7 @@ mod tests {
     }
 
     #[test]
-    fn segments_keep_the_order_given() {
+    fn segments_keep_order_given() {
         assert_eq!(
             parse_segments("10-12.25, 1.5-3").unwrap(),
             [cut(10.0, 12.25), cut(1.5, 3.0)]
@@ -621,7 +621,7 @@ mod tests {
     }
 
     #[test]
-    fn a_part_ends_within_the_source() {
+    fn part_ends_within_source() {
         let duration = 12.345_678_9;
         let end = placed_in(duration, &[cut(10.0, 12.346)]).unwrap();
         assert_eq!(end, [cut(10.0, duration)]);

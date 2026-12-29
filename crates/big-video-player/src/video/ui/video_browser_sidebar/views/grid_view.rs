@@ -1,3 +1,5 @@
+//! The files of a folder as cards with a picture.
+
 use std::rc::Rc;
 
 use adw::prelude::*;

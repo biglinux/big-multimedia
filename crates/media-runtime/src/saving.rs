@@ -1,5 +1,7 @@
-//! Save status and normal-close draining. The data store owns generations and
-//! persistence; this module only presents acknowledged state on the GTK thread.
+//! Closing a window with changes unsaved: it waits for the saves that run,
+//! shows the wait, and asks about those that failed. Also the banner that tells
+//! of a failed save.
+
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
@@ -434,10 +436,11 @@ fn ask_to_discard(parent: &gtk::Window, answered: impl FnOnce(bool) + 'static) {
     );
 }
 
-/// Run an owned, acknowledged operation off GTK. The operation outlives a
-/// disappearing widget; use weak widgets in `done`. Keyring prompts use the
-/// separate service lane.
-pub fn acknowledged_task<T: Send + 'static>(
+/// Run `work` on a background worker and give its result to `done` on the main
+/// thread. The work goes on when the widget that asked for it is gone, so `done`
+/// holds widgets weakly. `service` is for work that may wait long, such as the
+/// keyring ([`big_media_data::background::submit_service`]).
+pub fn write_in_background<T: Send + 'static>(
     service: bool,
     work: impl FnOnce() -> std::io::Result<T> + Send + 'static,
     done: impl FnOnce(std::io::Result<T>) + 'static,
@@ -446,12 +449,12 @@ pub fn acknowledged_task<T: Send + 'static>(
     let job = move || {
         let _ = tx.try_send(work());
     };
-    let admitted = if service {
+    let queued = if service {
         big_media_data::background::submit_service(job)
     } else {
         big_media_data::background::submit(job)
     };
-    match admitted {
+    match queued {
         Err(error) => done(Err(error)),
         Ok(()) => {
             glib::spawn_future_local(async move {

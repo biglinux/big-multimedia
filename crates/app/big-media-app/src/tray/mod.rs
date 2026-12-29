@@ -516,7 +516,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn clicking_an_entry_sends_its_action() {
+    fn clicking_entry_sends_its_action() {
         let mut clicked = Vec::new();
         let items = spec().items;
         let mut click = |id: i32, event: &str| {
@@ -531,7 +531,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn menu_replies_match_the_declared_signatures() {
+    fn menu_replies_match_declared_signatures() {
         let items = spec().items;
         let menu_interface = interface(MENU_XML).unwrap();
         // The out arguments of menu.xml.

@@ -1,3 +1,6 @@
+//! The pointer and touch over the video: showing and hiding the bars, double
+//! click, swipes and the wheel.
+
 use super::*;
 
 /// Collapse the OSD when the top-level window loses focus, and show it when

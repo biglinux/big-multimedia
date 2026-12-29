@@ -670,7 +670,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_photo_takes_a_corner_or_a_half() {
+    fn photo_takes_corner_or_half() {
         let wide = 16.0 / 9.0;
         let at_right = [0.6, 0.1, 0.2, 0.2];
         let corner = sized(Size::Corner, at_right, wide, wide);

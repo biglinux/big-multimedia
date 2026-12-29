@@ -264,7 +264,7 @@ impl Window {
         let made = entry.state().made().cloned();
         if let Some(made) = made {
             self.saving.ready = Some((entry.clone(), made));
-            // What was changed since then is not in it.
+            // The video changed while it was being saved: it needs saving again.
             if entry.state().asked(&self.choices) != asked {
                 entry.update(|state| state.plan(&self.choices));
             }

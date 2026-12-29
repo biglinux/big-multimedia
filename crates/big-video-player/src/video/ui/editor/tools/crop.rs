@@ -406,7 +406,7 @@ mod tests {
 
     /// A point of the picture stays the same point, however it is turned.
     #[test]
-    fn a_crop_shows_where_it_is_taken() {
+    fn crop_shows_where_it_is_taken() {
         let crop = Crop {
             left: 100,
             top: 40,
@@ -433,7 +433,7 @@ mod tests {
     }
 
     #[test]
-    fn another_picture_is_cropped_the_same() {
+    fn another_picture_is_cropped_same() {
         let crop = |left, top, width, height| {
             Some(Crop {
                 left,
@@ -478,7 +478,7 @@ mod tests {
     }
 
     #[test]
-    fn a_part_shows_where_it_is_taken() {
+    fn part_shows_where_it_is_taken() {
         let part = [0.125, 0.25, 0.5, 0.125];
         for (turn, is_mirrored, expected) in [
             (Turn::None, false, part),
@@ -505,7 +505,7 @@ mod tests {
     }
 
     #[test]
-    fn a_shape_is_as_large_as_fits() {
+    fn shape_is_as_large_as_fits() {
         let seen = Seen::new(FRAME, 1.0, Turn::None, false);
         assert_eq!(seen.shaped(1.0, seen.whole(), None), [420, 0, 1080, 1080]);
         assert_eq!(seen.shaped(1.0, [0, 0, 200, 200], None), [0, 0, 1080, 1080]);
@@ -530,7 +530,7 @@ mod tests {
     }
 
     #[test]
-    fn a_drag_stays_in_the_picture() {
+    fn drag_stays_in_picture() {
         let seen = Seen::new(FRAME, 1.0, Turn::None, false);
         let from = [100, 100, 400, 200];
         let wide = Some(2.0);
@@ -553,7 +553,7 @@ mod tests {
     }
 
     #[test]
-    fn a_side_leaves_out_what_is_asked() {
+    fn side_leaves_out_what_is_asked() {
         let seen = Seen::new(FRAME, 1.0, Turn::None, false);
         let from = [100, 100, 400, 200];
         for (grip, expected) in [

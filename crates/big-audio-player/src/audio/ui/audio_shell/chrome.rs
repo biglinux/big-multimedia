@@ -1,3 +1,6 @@
+//! Keeps the panels, the title and the "now playing" card showing the current
+//! song, and opens the small dialogs of the window.
+
 use super::*;
 
 impl AudioShell {
@@ -144,7 +147,7 @@ impl AudioShell {
         )
     }
 
-    /// "Play on a TV": hand the current track, at its current position, to a
+    /// "Listen on a TV": hand the current track, at its current position, to a
     /// Chromecast or DLNA TV, pausing it here once the TV plays.
     pub(super) fn show_tv_dialog(&self) {
         use big_media_runtime::cast::daemon::{PlaybackStart, TvTracks};

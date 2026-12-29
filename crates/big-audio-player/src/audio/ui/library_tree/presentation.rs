@@ -1,4 +1,4 @@
-//! Pure row presentation decisions for the audio library tree.
+//! The words, icon and cover of a row of the library.
 
 use big_media_components::time::playback_time;
 use big_media_data::db::models::Track;

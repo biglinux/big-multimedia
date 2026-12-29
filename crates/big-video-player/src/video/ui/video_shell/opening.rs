@@ -8,16 +8,15 @@ use super::*;
 use crate::video::ui::iptv::fetcher::ChannelUrls;
 
 impl VideoShell {
-    /// Open `paths` with folder-scan / playlist semantics:
-    ///   • single playlist file (`.m3u`/`.pls`) → parse it into the playlist;
-    ///   • single media file → scan its folder flat, start at that file;
-    ///   • multiple → keep the media ones, in the order given (the file
-    ///     manager's own, or the order they were picked).
-    /// The resulting list replaces the mpv playlist; the first entry plays.
+    /// Open `paths` in place of the playlist, and play the first.
     ///
-    /// The folder scan / playlist-file parse are blocking disk I/O, so they run
-    /// off the GTK main loop; the resolved list is dispatched back as
-    /// [`VideoShellInput::PlaylistResolved`] and applied in [`Self::apply_open`].
+    /// - One playlist file gives its entries.
+    /// - One video gives its folder, beginning at that video.
+    /// - Several files give the videos among them, in the order they came.
+    ///
+    /// The disk is read on a worker thread, which answers with
+    /// [`VideoShellInput::PlaylistResolved`]; [`Self::apply_open`] goes on from
+    /// there.
     pub(super) fn open_files(&mut self, paths: &[String], sender: &ComponentSender<VideoShell>) {
         if paths.is_empty() {
             return;
@@ -201,8 +200,8 @@ impl VideoShell {
         }
     }
 
-    /// Route an IPTV browser intent: play the selected channel URL through the
-    /// existing playback path (replaces the playlist with the single stream).
+    /// What the TV channels list asks for: a channel to play, which takes the
+    /// place of the playlist.
     pub(super) fn on_iptv(&mut self, out: VideoIptvBrowserOutput) {
         match out {
             VideoIptvBrowserOutput::ChannelChosen => {

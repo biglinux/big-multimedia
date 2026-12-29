@@ -189,7 +189,7 @@ mod tests {
 
     /// 1280 by 72 holds ten pictures of 128 by 72.
     #[test]
-    fn pictures_fill_the_whole_video() {
+    fn pictures_fill_whole_video() {
         let places: Vec<Place> = stretch(0.0, 100.0).places(USUAL_ASPECT).collect();
         assert_eq!(places.len(), 10);
         assert_eq!((places[0].x, places[0].time), (0.0, 5.0));
@@ -205,7 +205,7 @@ mod tests {
 
     /// Moved by a second, the same pictures stand a twentieth further left.
     #[test]
-    fn pictures_slide_with_the_time() {
+    fn pictures_slide_with_time() {
         let times = |from: f64| -> Vec<f64> {
             stretch(from, from + 20.0)
                 .places(USUAL_ASPECT)
@@ -221,7 +221,7 @@ mod tests {
     }
 
     #[test]
-    fn no_picture_lies_outside_the_video() {
+    fn no_picture_lies_outside_video() {
         let before = stretch(-10.0, 10.0).places(USUAL_ASPECT).next().unwrap();
         assert_eq!((before.x, before.time), (640.0, 1.0));
         let after = stretch(90.0, 110.0).places(USUAL_ASPECT).last().unwrap();

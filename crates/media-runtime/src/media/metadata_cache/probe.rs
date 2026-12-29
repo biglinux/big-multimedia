@@ -1,3 +1,5 @@
+//! Asks ffprobe about a file, up to `MAX_PROBES` files at a time.
+
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use big_media_components::ffmpeg::labels::media_codec_display_name;

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 12:22-0300\n"
+"POT-Creation-Date: 2026-12-29 13:40-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -25,9 +25,10 @@ msgstr "Pridať súbory"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Add a Folder"
+msgid "Add Folder"
 msgstr "Pridať priečinok"
 
 #: crates/big-audio-converter/src/app.rs crates/big-video-converter/src/app.rs
@@ -131,7 +132,7 @@ msgstr ""
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Show settings"
+msgid "Show Settings"
 msgstr "Zobraziť nastavenia"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -142,11 +143,15 @@ msgid "Remove All from the List"
 msgstr "Odstrániť zo zoznamu všetko"
 
 #: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Main menu"
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Main Menu"
 msgstr "Hlavná ponuka"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -166,7 +171,7 @@ msgstr "Vymazať bez použitia koša"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a Folder…"
+msgid "Add Folder…"
 msgstr "Pridať priečinok…"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -334,16 +339,22 @@ msgid "Equalizer"
 msgstr "Ekvalizér"
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Previous track"
-msgstr "Predchádzajúca stopa"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Previous Track"
+msgstr "Predchádzajúca skladba"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Preview the previous file."
 msgstr "Prehrá predchádzajúci súbor."
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Next track"
-msgstr "Nasledujúca stopa"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Next Track"
+msgstr "Ďalšia skladba"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Preview the next file."
@@ -411,7 +422,7 @@ msgid "Remove from the List"
 msgstr "Odstrániť zo zoznamu"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Play this file"
+msgid "Play This File"
 msgstr "Prehrať tento súbor"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -421,7 +432,7 @@ msgid "Details"
 msgstr "Podrobnosti"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Show output file"
+msgid "Show Output File"
 msgstr "Zobraziť výstupný súbor"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -675,7 +686,10 @@ msgid "Keep it on Original. Mono makes the file about half the size."
 msgstr "Nechajte „Pôvodné“. Mono zmenší súbor približne na polovicu."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Sample rate"
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Sample Rate"
 msgstr "Vzorkovacia frekvencia"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -700,7 +714,7 @@ msgstr ""
 "nebude znieť hlasnejšie ani tichšie ako ostatné."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Lift quiet parts"
+msgid "Lift Quiet Parts"
 msgstr "Zosilniť tiché"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -746,7 +760,7 @@ msgstr ""
 "ste ich označili."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Save segments"
+msgid "Save Segments"
 msgstr "Uložiť úseky"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -809,7 +823,7 @@ msgstr "Odstrániť položky frontu a ich úpravy? Zdrojové súbory sa nevymaž
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Reset all settings?"
+msgid "Reset All Settings?"
 msgstr "Obnoviť všetky nastavenia?"
 
 #: crates/big-audio-converter/src/window.rs
@@ -830,7 +844,7 @@ msgstr "Obnoviť"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Stop the conversion?"
+msgid "Stop the Conversion?"
 msgstr "Zastaviť konverziu?"
 
 #: crates/big-audio-converter/src/window.rs
@@ -929,15 +943,15 @@ msgid "All files"
 msgstr "Všetky súbory"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Join %d file"
-msgid_plural "Join %d files"
+msgid "Join %d File"
+msgid_plural "Join %d Files"
 msgstr[0] "Spojiť %d súbor"
 msgstr[1] "Spojiť %d súbory"
 msgstr[2] "Spojiť %d súborov"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Convert %d file"
-msgid_plural "Convert %d files"
+msgid "Convert %d File"
+msgid_plural "Convert %d Files"
 msgstr[0] "Konvertovať %d súbor"
 msgstr[1] "Konvertovať %d súbory"
 msgstr[2] "Konvertovať %d súborov"
@@ -1015,7 +1029,7 @@ msgstr "Predvolený systémový výstup"
 
 #: crates/big-audio-converter/src/window/listening.rs
 #, rust-format
-msgid "Delete segment {number}?"
+msgid "Delete Segment {number}?"
 msgstr "Vymazať úsek {number}?"
 
 #: crates/big-audio-converter/src/window/listening.rs
@@ -1059,24 +1073,12 @@ msgid "Go back to the previous track in the running player"
 msgstr "Vrátiť sa na predchádzajúcu skladbu v spustenom prehrávači"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Next Track"
-msgstr "Ďalšia skladba"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Playback"
 msgstr "Prehrávanie"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Previous Track"
-msgstr "Predchádzajúca skladba"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Next Track (Single Key)"
@@ -2053,7 +2055,7 @@ msgid "Retry Saving"
 msgstr "Skúsiť uložiť znova"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-msgid "Start a new queue?"
+msgid "Start a New Queue?"
 msgstr "Začať nový front?"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
@@ -2290,7 +2292,7 @@ msgstr "Filtrovať podľa dátumu pridania"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add music folder"
+msgid "Add Music Folder"
 msgstr "Pridať priečinok s hudbou"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
@@ -2339,10 +2341,6 @@ msgid "Click the button below to add your first music folder"
 msgstr "Kliknutím na tlačidlo nižšie pridajte svoj prvý priečinok s hudbou"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add Folder"
-msgstr "Pridať priečinok"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Select Music Folder"
@@ -2361,7 +2359,7 @@ msgid "Stop monitoring this folder; keep its tracks"
 msgstr "Prestať sledovať tento priečinok; skladby sa zachovajú"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Remove folder"
+msgid "Remove Folder"
 msgstr "Odstrániť priečinok"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -2510,12 +2508,6 @@ msgstr "Dátový tok"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Sample Rate"
-msgstr "Vzorkovacia frekvencia"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Size"
 msgstr "Veľkosť súboru"
 
@@ -2660,13 +2652,6 @@ msgstr "Odstrániť zoznam skladieb?"
 #, rust-format
 msgid "This will permanently delete “{name}”."
 msgstr "Týmto sa natrvalo odstráni „{name}“."
-
-#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Main Menu"
-msgstr "Hlavná ponuka"
 
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Show Sidebar"
@@ -3084,7 +3069,7 @@ msgstr ""
 "zmenil. Pred výberom záznamov skontrolujte znova."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
+msgid "Remove Selected Library Records?"
 msgstr "Odstrániť vybrané záznamy knižnice?"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -3448,7 +3433,7 @@ msgstr "Ako pri všetkých videách"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Maximum size"
+msgid "Maximum Size"
 msgstr "Maximálna veľkosť"
 
 #: crates/big-video-converter/src/one_video.rs
@@ -3638,7 +3623,7 @@ msgid "The new one could not be checked in full"
 msgstr "Nový súbor sa nepodarilo úplne skontrolovať"
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Delete originals permanently?"
+msgid "Delete Originals Permanently?"
 msgstr "Natrvalo vymazať originály?"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3646,7 +3631,7 @@ msgid "The new videos were checked. What is deleted cannot be recovered."
 msgstr "Nové videá boli skontrolované. Vymazané súbory sa nedajú obnoviť."
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Move originals to the Trash?"
+msgid "Move Originals to the Trash?"
 msgstr "Presunúť originály do koša?"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3658,16 +3643,16 @@ msgstr ""
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Delete {count} original"
-msgid_plural "Delete {count} originals"
+msgid "Delete {count} Original"
+msgid_plural "Delete {count} Originals"
 msgstr[0] "Vymazať {count} originál"
 msgstr[1] "Vymazať {count} originály"
 msgstr[2] "Vymazať {count} originálov"
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Move {count} original"
-msgid_plural "Move {count} originals"
+msgid "Move {count} Original"
+msgid_plural "Move {count} Originals"
 msgstr[0] "Presunúť {count} originál"
 msgstr[1] "Presunúť {count} originály"
 msgstr[2] "Presunúť {count} originálov"
@@ -3754,8 +3739,8 @@ msgstr "Intenzita"
 
 #: crates/big-video-converter/src/pages/effects.rs
 msgid ""
-"Mutes audio below a threshold — great for removing faint hum or room noise "
-"between speech."
+"Mutes sound below a limit. Good for removing a faint hum or the noise of the "
+"room between sentences."
 msgstr ""
 "Stlmí zvuk pod nastavenou hranicou. Výborne odstráni slabé hučanie alebo "
 "ruch miestnosti v pauzách reči."
@@ -3915,7 +3900,7 @@ msgid "Import Settings"
 msgstr "Importovať nastavenia"
 
 #: crates/big-video-converter/src/pages/extra.rs
-msgid "These settings can read or write files"
+msgid "These Settings Can Read or Write Files"
 msgstr "Tieto nastavenia môžu čítať alebo zapisovať súbory"
 
 #: crates/big-video-converter/src/pages/extra.rs
@@ -4150,7 +4135,7 @@ msgid "Create with AI…"
 msgstr "Vytvoriť pomocou AI…"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "Add a preset"
+msgid "Add a Preset"
 msgstr "Pridať predvoľbu"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4174,7 +4159,7 @@ msgstr "{name}, používa sa"
 
 #: crates/big-video-converter/src/pages/presets.rs
 #, rust-format
-msgid "More actions for {name}"
+msgid "More Actions for {name}"
 msgstr "Ďalšie akcie: {name}"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4228,7 +4213,7 @@ msgid "The preset was not imported: {0}"
 msgstr "Predvoľba sa neimportovala: {0}"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "This preset can read or write files"
+msgid "This Preset Can Read or Write Files"
 msgstr "Táto predvoľba môže čítať alebo zapisovať súbory"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4715,7 +4700,7 @@ msgstr "Voľby"
 
 #: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-converter/src/save_dialog.rs
-msgid "Copy the new file"
+msgid "Copy the New File"
 msgstr "Kopírovať nový súbor"
 
 #: crates/big-video-converter/src/queue_view.rs
@@ -4838,6 +4823,7 @@ msgid "Stop Saving"
 msgstr "Zastaviť ukladanie"
 
 #: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving “{name}”"
 msgstr "Ukladá sa „{name}“"
@@ -4858,7 +4844,7 @@ msgid "Shut Down Now"
 msgstr "Vypnúť hneď"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Video mode"
+msgid "Video Mode"
 msgstr "Režim videa"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -4870,7 +4856,7 @@ msgid "Codec, bitrate and channels…"
 msgstr "Kodek, dátový tok a kanály…"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Customize encoding…"
+msgid "Customize Encoding…"
 msgstr "Prispôsobiť kódovanie…"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -5084,7 +5070,7 @@ msgstr ""
 "znova otvoríte."
 
 #: crates/big-video-converter/src/window.rs
-msgid "Stop copying the video?"
+msgid "Stop Copying the Video?"
 msgstr "Zastaviť kopírovanie videa?"
 
 #: crates/big-video-converter/src/window.rs
@@ -5231,16 +5217,16 @@ msgstr "Extrahovať titulky"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Copy {count} video"
-msgid_plural "Copy {count} videos"
+msgid "Copy {count} Video"
+msgid_plural "Copy {count} Videos"
 msgstr[0] "Kopírovať {count} video"
 msgstr[1] "Kopírovať {count} videá"
 msgstr[2] "Kopírovať {count} videí"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Convert {count} video"
-msgid_plural "Convert {count} videos"
+msgid "Convert {count} Video"
+msgid_plural "Convert {count} Videos"
 msgstr[0] "Konvertovať {count} video"
 msgstr[1] "Konvertovať {count} videá"
 msgstr[2] "Konvertovať {count} videí"
@@ -5547,6 +5533,7 @@ msgstr "Zvuková stopa"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Watch on TV"
 msgstr "Sledovať na TV"
 
@@ -6234,15 +6221,18 @@ msgid "Large"
 msgstr "Veľká"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Top"
+msgctxt "place of the words on the picture"
+msgid "Top"
 msgstr "Hore"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "In the Middle"
+msgctxt "place of the words on the picture"
+msgid "Middle"
 msgstr "V strede"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Bottom"
+msgctxt "place of the words on the picture"
+msgid "Bottom"
 msgstr "Dole"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
@@ -6544,7 +6534,7 @@ msgid "Change"
 msgstr "Zmeniť"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
-msgid "Choose another song"
+msgid "Choose Another Song"
 msgstr "Vybrať inú skladbu"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
@@ -6958,7 +6948,7 @@ msgid "Length"
 msgstr "Dĺžka"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "Toggle favorite"
+msgid "Toggle Favorite"
 msgstr "Prepnúť obľúbené"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -6999,7 +6989,7 @@ msgid "Manage…"
 msgstr "Spravovať…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "Reload from provider"
+msgid "Reload from Provider"
 msgstr "Znova načítať od poskytovateľa"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
@@ -7050,6 +7040,7 @@ msgid "The channels below are from an earlier list."
 msgstr "Kanály nižšie pochádzajú zo staršieho zoznamu."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Add Provider"
 msgstr "Pridať poskytovateľa"
 
@@ -7127,10 +7118,6 @@ msgid ""
 msgstr ""
 "Tento zoznam obsahuje kanály IPTV od poskytovateľa, ktorý nie je nastavený. "
 "Pridajte ho v časti Televízne kanály (IPTV) a potom zoznam znova otvorte."
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "Add provider"
-msgstr "Pridať poskytovateľa"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Providers"
@@ -8489,19 +8476,19 @@ msgid "Got it"
 msgstr "Rozumiem"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load folder…"
+msgid "Load Folder…"
 msgstr "Načítať priečinok…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Add files…"
+msgid "Add Files…"
 msgstr "Pridať súbory…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as list"
+msgid "Show as List"
 msgstr "Zobraziť ako zoznam"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as grid"
+msgid "Show as Grid"
 msgstr "Zobraziť ako mriežku"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -8587,7 +8574,7 @@ msgid "Convert Videos"
 msgstr "Konvertovať videá"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to folder…"
+msgid "Move to Folder…"
 msgstr "Presunúť do priečinka…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -8807,11 +8794,6 @@ msgstr "Úroveň hlasitosti"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Cut"
 msgstr "Orezať"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Play on a TV"
-msgstr "Prehrať na televízore"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Background noise reduced"
@@ -9049,11 +9031,6 @@ msgid ""
 msgstr ""
 "Nič sa nevytvára znova, ale strihy sa posunú a môže zostať trocha "
 "odstráneného obsahu."
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#, rust-format
-msgid "Saving {name}"
-msgstr "Ukladá sa {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
@@ -10410,7 +10387,7 @@ msgid "Stop on the TV"
 msgstr "Zastaviť na televízore"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Search again"
+msgid "Search Again"
 msgstr "Hľadať znova"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -11055,15 +11032,15 @@ msgid "End"
 msgstr "Koniec"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment up"
+msgid "Move Segment Up"
 msgstr "Posunúť úsek nahor"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment down"
+msgid "Move Segment Down"
 msgstr "Posunúť úsek nadol"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Remove segment"
+msgid "Remove Segment"
 msgstr "Odstrániť úsek"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
@@ -11420,15 +11397,15 @@ msgid "Downloads"
 msgstr "Stiahnuté"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Clear completed downloads"
+msgid "Clear Completed Downloads"
 msgstr "Vymazať dokončené sťahovania"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Hide downloads panel"
+msgid "Hide Downloads Panel"
 msgstr "Skryť panel sťahovaní"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
+msgid "Cancel Download"
 msgstr "Zrušiť sťahovanie"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
@@ -11444,11 +11421,11 @@ msgid "File browser"
 msgstr "Prehliadač súborov"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show only lyrics"
+msgid "Show Only Lyrics"
 msgstr "Zobraziť iba text piesne"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show playlist"
+msgid "Show Playlist"
 msgstr "Zobraziť zoznam skladieb"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
@@ -11547,7 +11524,7 @@ msgid "Unsubscribe"
 msgstr "Zrušiť odber"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Unsubscribe from podcast"
+msgid "Unsubscribe from Podcast"
 msgstr "Zrušiť odber podcastu"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11555,7 +11532,7 @@ msgid "Subscribe"
 msgstr "Odoberať"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Subscribe to podcast"
+msgid "Subscribe to Podcast"
 msgstr "Odoberať podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11795,7 +11772,7 @@ msgid "Filter by genre"
 msgstr "Filtrovať podľa žánru"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Add station manually"
+msgid "Add Station Manually"
 msgstr "Pridať stanicu ručne"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
@@ -11837,7 +11814,7 @@ msgid "Mark"
 msgstr "Označiť"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Clear all segments"
+msgid "Clear All Segments"
 msgstr "Vymazať všetky úseky"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
@@ -11862,15 +11839,15 @@ msgid "Export the marked segments"
 msgstr "Exportovať označené úseky"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Exit trim mode"
+msgid "Exit Trim Mode"
 msgstr "Ukončiť režim strihu"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit segment times"
+msgid "Edit Segment Times"
 msgstr "Upraviť časy úseku"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Remove this segment"
+msgid "Remove This Segment"
 msgstr "Odstrániť tento úsek"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
@@ -11883,6 +11860,7 @@ msgid "Audio Converter"
 msgstr "Konvertor zvuku"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio, remove pauses and join recordings"
 msgstr "Konvertujte zvuk, odstraňujte pauzy a spájajte nahrávky"
 
@@ -11908,8 +11886,8 @@ msgstr "Prehrávač hudby"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid "Music and audio player for BigLinux"
-msgstr "Prehrávač hudby a zvuku pre BigLinux"
+msgid "Play music, radio stations and podcasts"
+msgstr "Počúvajte hudbu, rozhlasové stanice a podcasty"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
@@ -11947,8 +11925,8 @@ msgstr "Prehrávač videa"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid "Hardware-accelerated video player for BigLinux"
-msgstr "Prehrávač videa s hardvérovou akceleráciou pre BigLinux"
+msgid "Watch videos, TV channels and online videos"
+msgstr "Sledujte videá, televízne kanály a videá na internete"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
@@ -11993,52 +11971,104 @@ msgid "BigLinux"
 msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid "Convert audio and export selected segments"
-msgstr "Konvertujte zvuk a exportujte vybrané úseky"
+msgid ""
+"Convert recordings and music to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+"save only the sound of a video."
+msgstr ""
+"Konvertujte nahrávky a hudbu do MP3, M4A, Opus, FLAC, WAV alebo Ogg Vorbis, "
+"alebo uložte len zvuk z videa."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or extract "
-"an audio track from a video. Preview effects and mark segments to keep or "
-"remove on the waveform, or enter their times with the keyboard."
+msgid "Click the drawing of the sound to mark the segments to keep or remove"
 msgstr ""
-"Konvertujte zvuk z počítača do formátu MP3, M4A, Opus, FLAC, WAV alebo Ogg "
-"Vorbis, alebo vytiahnite zvukovú stopu z videa. Vypočujte si efekty vopred a "
-"na zvukovej krivke označte úseky, ktoré chcete ponechať alebo odstrániť, "
-"alebo zadajte ich časy z klávesnice."
+"Kliknutím do kresby zvuku označte úseky, ktoré chcete ponechať alebo "
+"odstrániť"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Remove pauses marks the speech between the pauses, so the export leaves them "
-"out. Keeping the original format avoids re-encoding, with cut precision "
-"limited by the codec and container. Optional speech noise reduction uses "
-"DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
-"the destination supports them."
-msgstr ""
-"Odstránenie páuz označí reč medzi pauzami, takže sa pauzy do exportu "
-"nedostanú. Zachovanie pôvodného formátu sa zaobíde bez nového kódovania, "
-"presnosť strihov však obmedzuje kodek a kontajner. Voliteľné potlačenie šumu "
-"v reči používa DeepFilterNet3 alebo natívny DPDFNet-2. Značky a obal sa "
-"zachovajú, ak ich cieľový formát podporuje."
+msgid "Remove the pauses between sentences"
+msgstr "Odstráňte pauzy medzi vetami"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Join the segments in one file, or save each one apart"
+msgstr "Spojte úseky do jedného súboru alebo uložte každý zvlášť"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Reduce the noise around a voice, and hear the result before converting"
+msgstr "Potlačte šum okolo hlasu a vypočujte si výsledok pred konverziou"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Change the volume, the speed and the equalizer"
+msgstr "Zmeňte hlasitosť, rýchlosť a ekvalizér"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Keep the original format to cut without losing quality"
+msgstr "Ponechajte pôvodný formát, ak chcete strihať bez straty kvality"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Titles and covers go to the new file when its format can hold them"
+msgstr "Názvy a obaly sa prenesú do nového súboru, ak to jeho formát dovoľuje"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr "Front, nastavenia konverzie a zvuková krivka s označenými úsekmi"
 
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Mark a segment with two clicks: one where it begins and one where it ends"
+msgstr "Označte úsek dvoma kliknutiami: jedným na začiatku a jedným na konci"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "The conversion goes on when the window is closed"
+msgstr "Konverzia pokračuje aj po zatvorení okna"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"The details of each file show what FFmpeg said, to help find what went wrong"
+msgstr ""
+"Podrobnosti každého súboru ukazujú, čo hlásil FFmpeg, aby sa ľahšie našlo, "
+"čo sa pokazilo"
+
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
-"Big Audio Player is a libadwaita music and audio player built in Rust on top "
-"of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, Opus, AAC "
-"and WAV files, keeps a music library with playlists and a play queue, plays "
-"internet radio and podcasts, shows lyrics, and exposes MPRIS controls for "
-"media keys and the desktop."
+"Listen to the music on your computer, to radio stations and to podcasts in "
+"one window."
 msgstr ""
-"Big Audio Player je prehrávač hudby a zvuku s libadwaita napísaný v jazyku "
-"Rust nad zdieľanými komponentmi BigLinuxu. Prehráva súbory MP3, FLAC, OGG "
-"Vorbis, Opus, AAC a WAV, spravuje hudobnú knižnicu so zoznamami skladieb a "
-"frontom prehrávania, prehráva internetové rádiá a podcasty, zobrazuje texty "
-"piesní a poskytuje ovládanie MPRIS pre multimediálne klávesy a pracovné "
-"prostredie."
+"Počúvajte hudbu v počítači, rozhlasové stanice a podcasty v jednom okne."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Find songs by title, album, artist, genre or year, and make playlists"
+msgstr ""
+"Hľadajte skladby podľa názvu, albumu, interpreta, žánru alebo roku a tvorte "
+"zoznamy skladieb"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Choose what plays next in a queue that is still there on the next start"
+msgstr ""
+"Vyberte, čo sa prehrá ďalej, vo fronte, ktorá zostane aj pri ďalšom spustení"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Read the lyrics while the song plays"
+msgstr "Čítajte text, kým pieseň hrá"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix the end of each song into the start of the next"
+msgstr "Prelínajte koniec každej skladby do začiatku ďalšej"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Adjust the sound with an equalizer, and play every song at a similar volume"
+msgstr ""
+"Upravte zvuk ekvalizérom a prehrávajte všetky skladby s podobnou hlasitosťou"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Correct the titles, the covers and the other tags of your files"
+msgstr "Opravte názvy, obaly a ostatné značky svojich súborov"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Play on a TV in your home network"
+msgstr "Prehrávajte na televízore v domácej sieti"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid "audio"
@@ -12058,6 +12088,22 @@ msgid "Main window playing a track"
 msgstr "Hlavné okno pri prehrávaní skladby"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "The music library grouped by album"
+msgstr "Hudobná knižnica zoskupená podľa albumov"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix songs into each other for up to 12 seconds, as you choose"
+msgstr "Prelínajte skladby do seba až 12 sekúnd, ako si zvolíte"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Songs with more than two sound channels keep all of them"
+msgstr "Skladby s viac než dvoma zvukovými kanálmi si ponechajú všetky"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Big Audio Converter comes with the player and opens from its menus"
+msgstr "Big Audio Converter sa dodáva s prehrávačom a otvára sa z jeho ponúk"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
 "Plays music files, internet radio and podcasts, keeps a music library with "
 "playlists and a play queue, and shows lyrics."
@@ -12065,14 +12111,6 @@ msgstr ""
 "Prehráva hudobné súbory, internetové rádiá a podcasty, spravuje hudobnú "
 "knižnicu so zoznamami skladieb a frontom prehrávania a zobrazuje texty "
 "piesní."
-
-#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop "
-"integration."
-msgstr ""
-"Prvé vydanie v jazyku Rust s rozhraním libadwaita, podporou MPRIS a "
-"integráciou s pracovným prostredím BigLinuxu."
 
 #: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 msgid ""
@@ -12122,17 +12160,62 @@ msgstr "Vymazávajte originály až po kontrole každého nového videa"
 msgid "List of videos, conversion options and the folder of the new videos"
 msgstr "Zoznam videí, voľby konverzie a priečinok nových videí"
 
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "The video editor"
+msgstr "Editor videa"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
-"Big Video Player is a libadwaita video player built in Rust on top of mpv "
-"and the shared BigLinux components. It supports hardware-accelerated "
-"decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
-"Common containers include MP4, MKV, WebM, MOV, and AVI."
+"Join videos and add titles, music, shapes and colors in the new video editor"
 msgstr ""
-"Big Video Player je prehrávač videa s libadwaita napísaný v jazyku Rust nad "
-"mpv a zdieľanými komponentmi BigLinuxu. Podporuje dekódovanie s hardvérovou "
-"akceleráciou cez VAAPI, VDPAU a NVDEC, ovládanie MPRIS a stopy titulkov. "
-"Medzi bežné kontajnery patria MP4, MKV, WebM, MOV a AVI."
+"Spájajte videá a pridávajte nadpisy, hudbu, tvary a farby v novom editore "
+"videa"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Each conversion shows its speed and the time left"
+msgstr "Každá konverzia ukazuje svoju rýchlosť a zostávajúci čas"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "If you choose to delete the originals, each new video is checked first"
+msgstr ""
+"Ak zvolíte vymazanie originálov, každé nové video sa najprv skontroluje"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Watch the videos on your computer, TV channels from the list of your "
+"provider and videos from web pages."
+msgstr ""
+"Sledujte videá v počítači, televízne kanály zo zoznamu svojho poskytovateľa "
+"a videá z webových stránok."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Play MP4, MKV, WebM, MOV, AVI and most other formats, DVDs and Blu-ray discs"
+msgstr ""
+"Prehrávajte MP4, MKV, WebM, MOV, AVI a väčšinu ďalších formátov, disky DVD a "
+"Blu-ray"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Let the video card do the work and leave the processor free"
+msgstr "Nechajte prácu na grafickú kartu a procesor voľný"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Choose the size, the color and the timing of the subtitles"
+msgstr "Zvoľte veľkosť, farbu a časovanie titulkov"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Make voices easier to understand"
+msgstr "Zabezpečte, aby sa hlasom lepšie rozumelo"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Continue each video from where you stopped"
+msgstr "Pokračujte v každom videu tam, kde ste skončili"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Cut a video and save the segments you want without leaving the player"
+msgstr "Strihajte video a ukladajte želané úseky bez opustenia prehrávača"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "video"
@@ -12151,6 +12234,28 @@ msgid "Main window playing a video"
 msgstr "Hlavné okno pri prehrávaní videa"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Marking the segments of a video to save"
+msgstr "Označovanie úsekov videa na uloženie"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"The bar under the video has a new look, with the name of each button; the "
+"former layout is in Settings"
+msgstr ""
+"Lišta pod videom má nový vzhľad s názvom každého tlačidla; predchádzajúce "
+"rozloženie je v Nastaveniach"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"A new screen to cut videos shows their pictures while you mark the segments"
+msgstr ""
+"Nová obrazovka na strihanie videí ukazuje ich snímky, kým označujete úseky"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Big Video Converter comes with the player and opens from its menus"
+msgstr "Big Video Converter sa dodáva s prehrávačom a otvára sa z jeho ponúk"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
 "Plays videos and playlists with hardware-accelerated decoding, subtitles, "
 "chapters and upscaling filters."
@@ -12158,13 +12263,98 @@ msgstr ""
 "Prehráva videá a zoznamy skladieb s hardvérovo akcelerovaným dekódovaním, "
 "titulkami, kapitolami a filtrami na zväčšenie rozlíšenia."
 
-#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, mpv backend, hardware decoding, and "
-"BigLinux desktop integration."
-msgstr ""
-"Prvé vydanie v jazyku Rust s rozhraním libadwaita, backendom mpv, "
-"hardvérovým dekódovaním a integráciou s pracovným prostredím BigLinuxu."
+#~ msgid "Play on a TV"
+#~ msgstr "Prehrať na televízore"
+
+#~ msgid "Add a Folder"
+#~ msgstr "Pridať priečinok"
+
+#~ msgid "Main menu"
+#~ msgstr "Hlavná ponuka"
+
+#~ msgid "Previous track"
+#~ msgstr "Predchádzajúca stopa"
+
+#~ msgid "Next track"
+#~ msgstr "Nasledujúca stopa"
+
+#~ msgid "Add provider"
+#~ msgstr "Pridať poskytovateľa"
+
+#, rust-format
+#~ msgid "Saving {name}"
+#~ msgstr "Ukladá sa {name}"
+
+#~ msgid "Music and audio player for BigLinux"
+#~ msgstr "Prehrávač hudby a zvuku pre BigLinux"
+
+#~ msgid "Hardware-accelerated video player for BigLinux"
+#~ msgstr "Prehrávač videa s hardvérovou akceleráciou pre BigLinux"
+
+#~ msgid "Convert audio and export selected segments"
+#~ msgstr "Konvertujte zvuk a exportujte vybrané úseky"
+
+#~ msgid ""
+#~ "Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+#~ "extract an audio track from a video. Preview effects and mark segments to "
+#~ "keep or remove on the waveform, or enter their times with the keyboard."
+#~ msgstr ""
+#~ "Konvertujte zvuk z počítača do formátu MP3, M4A, Opus, FLAC, WAV alebo "
+#~ "Ogg Vorbis, alebo vytiahnite zvukovú stopu z videa. Vypočujte si efekty "
+#~ "vopred a na zvukovej krivke označte úseky, ktoré chcete ponechať alebo "
+#~ "odstrániť, alebo zadajte ich časy z klávesnice."
+
+#~ msgid ""
+#~ "Remove pauses marks the speech between the pauses, so the export leaves "
+#~ "them out. Keeping the original format avoids re-encoding, with cut "
+#~ "precision limited by the codec and container. Optional speech noise "
+#~ "reduction uses DeepFilterNet3 or native DPDFNet-2. Tags and cover art are "
+#~ "preserved where the destination supports them."
+#~ msgstr ""
+#~ "Odstránenie páuz označí reč medzi pauzami, takže sa pauzy do exportu "
+#~ "nedostanú. Zachovanie pôvodného formátu sa zaobíde bez nového kódovania, "
+#~ "presnosť strihov však obmedzuje kodek a kontajner. Voliteľné potlačenie "
+#~ "šumu v reči používa DeepFilterNet3 alebo natívny DPDFNet-2. Značky a obal "
+#~ "sa zachovajú, ak ich cieľový formát podporuje."
+
+#~ msgid ""
+#~ "Big Audio Player is a libadwaita music and audio player built in Rust on "
+#~ "top of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, "
+#~ "Opus, AAC and WAV files, keeps a music library with playlists and a play "
+#~ "queue, plays internet radio and podcasts, shows lyrics, and exposes MPRIS "
+#~ "controls for media keys and the desktop."
+#~ msgstr ""
+#~ "Big Audio Player je prehrávač hudby a zvuku s libadwaita napísaný v "
+#~ "jazyku Rust nad zdieľanými komponentmi BigLinuxu. Prehráva súbory MP3, "
+#~ "FLAC, OGG Vorbis, Opus, AAC a WAV, spravuje hudobnú knižnicu so zoznamami "
+#~ "skladieb a frontom prehrávania, prehráva internetové rádiá a podcasty, "
+#~ "zobrazuje texty piesní a poskytuje ovládanie MPRIS pre multimediálne "
+#~ "klávesy a pracovné prostredie."
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, MPRIS support, and BigLinux "
+#~ "desktop integration."
+#~ msgstr ""
+#~ "Prvé vydanie v jazyku Rust s rozhraním libadwaita, podporou MPRIS a "
+#~ "integráciou s pracovným prostredím BigLinuxu."
+
+#~ msgid ""
+#~ "Big Video Player is a libadwaita video player built in Rust on top of mpv "
+#~ "and the shared BigLinux components. It supports hardware-accelerated "
+#~ "decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
+#~ "Common containers include MP4, MKV, WebM, MOV, and AVI."
+#~ msgstr ""
+#~ "Big Video Player je prehrávač videa s libadwaita napísaný v jazyku Rust "
+#~ "nad mpv a zdieľanými komponentmi BigLinuxu. Podporuje dekódovanie s "
+#~ "hardvérovou akceleráciou cez VAAPI, VDPAU a NVDEC, ovládanie MPRIS a "
+#~ "stopy titulkov. Medzi bežné kontajnery patria MP4, MKV, WebM, MOV a AVI."
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, mpv backend, hardware decoding, "
+#~ "and BigLinux desktop integration."
+#~ msgstr ""
+#~ "Prvé vydanie v jazyku Rust s rozhraním libadwaita, backendom mpv, "
+#~ "hardvérovým dekódovaním a integráciou s pracovným prostredím BigLinuxu."
 
 #, rust-format
 #~ msgid ""
@@ -12788,9 +12978,6 @@ msgstr ""
 
 #~ msgid "Make the picture cleaner or give it a look."
 #~ msgstr "Vyčistite obraz alebo mu dajte osobitý vzhľad."
-
-#~ msgid "Shape the sound with the equalizer."
-#~ msgstr "Upravte zvuk ekvalizérom."
 
 #~ msgid "Steady a shaky picture."
 #~ msgstr "Stabilizujte roztrasený obraz."
@@ -13816,14 +14003,8 @@ msgstr ""
 #~ msgid "Even Out Loudness"
 #~ msgstr "Vyrovnať hlasitosť"
 
-#~ msgid "Quiet and loud media play at a similar volume"
-#~ msgstr "Tiché a hlasné médiá sa prehrávajú s podobnou hlasitosťou"
-
 #~ msgid "Voice Enhancement"
 #~ msgstr "Vylepšenie hlasu"
-
-#~ msgid "Add Music Folder"
-#~ msgstr "Pridať priečinok s hudbou"
 
 #~ msgid "Play/Pause"
 #~ msgstr "Prehrať/Pozastaviť"

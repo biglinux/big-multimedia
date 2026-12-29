@@ -1,7 +1,4 @@
-//! Queue-panel chrome: toolbar + empty states.
-//!
-//! Pure-ish view builders for the `QueuePanel`. Each emits an `Output` intent
-//! (save-as, clear, open-files). The list's columns live in `track_list`.
+//! The toolbar of the queue, and what shows in place of an empty one.
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};

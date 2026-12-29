@@ -713,7 +713,7 @@ mod tests {
     }
 
     #[test]
-    fn duration_over_an_hour_shows_hours() {
+    fn duration_over_hour_shows_hours() {
         let mut long = track("Long", 0);
         long.duration_secs = 3661.0;
         assert_eq!(Column::Duration.cell(&long, 0), "1:01:01");
@@ -873,7 +873,7 @@ mod tests {
     }
 
     #[test]
-    fn place_digits_follow_the_queue() {
+    fn place_digits_follow_queue() {
         assert_eq!([0, 9, 10, 99, 100].map(place_digits), [1, 1, 2, 2, 3]);
     }
 

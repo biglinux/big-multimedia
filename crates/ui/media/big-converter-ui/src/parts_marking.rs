@@ -182,7 +182,7 @@ mod tests {
 
     /// 0.17 s a pixel, as a video of 170 s in a usual window.
     #[test]
-    fn a_click_beside_an_end_means_it() {
+    fn click_beside_end_means_it() {
         let view = View::of(170.0);
         assert_eq!(second_at(995.0, 1000.0, &view), 170.0);
         assert_eq!(second_at(2.0, 1000.0, &view), 0.0);
@@ -194,7 +194,7 @@ mod tests {
     }
 
     #[test]
-    fn a_drag_on_nothing_marks_a_part_either_way() {
+    fn drag_on_nothing_marks_part_either_way() {
         let mut cuts = Vec::new();
         let marking = Marking::begin(Place::Free, 5.0, &mut cuts);
         assert_eq!(marking.drag(3.0, 10.0, &mut cuts), 3.0);
@@ -205,7 +205,7 @@ mod tests {
     }
 
     #[test]
-    fn two_clicks_mark_a_part_either_way_but_a_double_click_none() {
+    fn two_clicks_mark_part_either_way() {
         let view = View::of(100.0);
         assert_eq!(between_clicks(7.0, 2.0, 1000.0, &view), Some(cut(2.0, 7.0)));
         assert_eq!(between_clicks(2.0, 2.4, 1000.0, &view), None);
@@ -213,7 +213,7 @@ mod tests {
     }
 
     #[test]
-    fn an_edge_stops_before_the_other() {
+    fn edge_stops_before_other() {
         let mut cuts = vec![cut(2.0, 4.0)];
         let view = View::of(10.0);
         assert_eq!(Place::at(204.0, 1000.0, &view, &cuts), Place::Start(0));
@@ -225,7 +225,7 @@ mod tests {
     }
 
     #[test]
-    fn a_moved_part_is_pushed_beside_another() {
+    fn moved_part_is_pushed_beside_another() {
         let mut cuts = vec![cut(0.0, 2.0), cut(5.0, 6.0)];
         let marking = Marking::begin(Place::Inside(0), 1.0, &mut cuts);
         marking.drag(4.5, 10.0, &mut cuts);

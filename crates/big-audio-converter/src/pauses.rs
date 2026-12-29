@@ -1,7 +1,5 @@
-//! What marking the speech of the file on screen replaced.
-//!
-//! What is marked is what is saved, so pauses go by marking the speech
-//! between them and joining it.
+//! "Remove Pauses": it marks the speech of the file on screen, and undoing it
+//! brings back the segments marked before.
 
 use std::path::PathBuf;
 

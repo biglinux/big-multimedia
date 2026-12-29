@@ -35,7 +35,7 @@ pub(crate) const KEYS: [Key; 7] = [
     ("win.add-files", ("<Control>o", gettext_noop("Add Files"))),
     (
         "win.add-source-folder",
-        ("<Control><Shift>o", gettext_noop("Add a Folder")),
+        ("<Control><Shift>o", gettext_noop("Add Folder")),
     ),
     ("win.convert", ("<Control>Return", gettext_noop("Convert"))),
     (

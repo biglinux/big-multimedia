@@ -10,7 +10,7 @@ fn color_source_default_is_gtk_default() {
 }
 
 #[test]
-fn video_colors_are_the_video_players_default() {
+fn video_colors_are_video_players_default() {
     let defaults = Settings::defaults();
     assert_eq!(
         defaults.get("ui-color-source").map(String::as_str),
@@ -200,7 +200,7 @@ fn memory_only_never_confirms_saves() {
 }
 
 #[test]
-fn defaults_pass_the_schema() {
+fn defaults_pass_schema() {
     for (key, value) in Settings::defaults() {
         assert!(schema::valid(&key, &value), "{key}={value}");
     }
@@ -217,7 +217,7 @@ fn catalog_names_each_key_once() {
 
 /// The key tables of docs/settings.md state each key's type and default.
 #[test]
-fn settings_doc_lists_the_catalog() {
+fn settings_doc_lists_catalog() {
     let doc = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../../docs/settings.md"

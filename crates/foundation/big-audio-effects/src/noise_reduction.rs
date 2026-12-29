@@ -275,7 +275,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn missing_model_gives_way_to_the_installed_one() {
+    fn missing_model_gives_way_to_installed_one() {
         let (light, high) = (NoiseModel::DeepFilterNet3, NoiseModel::DpdfNet2);
         assert_eq!(light.or_available(|model| model == high), high);
         assert_eq!(high.or_available(|model| model == light), light);
@@ -292,7 +292,7 @@ mod tests {
     }
 
     #[test]
-    fn values_outside_the_models_are_the_default() {
+    fn values_outside_models_are_default() {
         for value in [-1, 2, 3, 4, 8, i32::MAX] {
             assert_eq!(
                 NoiseModel::from_i32_or_default(value),
@@ -357,7 +357,7 @@ mod tests {
     }
 
     #[test]
-    fn mono_mixes_before_the_denoiser_without_gain() {
+    fn mono_mixes_before_denoiser_without_gain() {
         let chain = lavfi_chain(NoiseModel::DeepFilterNet3, 1.0, true, None);
         assert!(chain.starts_with("aresample=48000:ochl=mono:rematrix_maxval=1,asplit"));
     }

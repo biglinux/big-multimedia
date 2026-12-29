@@ -1,3 +1,6 @@
+//! What the library and the queue ask for: rating, tags, downloads, and
+//! removing songs from the library or the disk.
+
 use super::playlist_library_dialog_actions::{
     added_to_playlist_text, not_changed_text, not_created_text, saved_playlist_text,
 };
@@ -438,8 +441,7 @@ impl AudioShell {
         }
     }
 
-    /// Resolve MusicBrainz metadata off-thread and push the result back into the
-    /// currently open tag editor via `LibraryPanelInput`.
+    /// Ask MusicBrainz about `track`, for the tag editor that is open.
     pub(super) fn lookup_musicbrainz(track: &Track, sender: &ComponentSender<Self>) {
         let artist = track.display_artist().to_string();
         let title = track.display_title().to_string();

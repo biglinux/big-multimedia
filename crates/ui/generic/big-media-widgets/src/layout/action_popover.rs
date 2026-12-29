@@ -194,7 +194,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn chosen_row_runs_its_action_and_returns_the_focus() {
+    fn chosen_row_runs_its_action_and_returns_focus() {
         gtk::init().unwrap();
         let window = gtk::Window::new();
         let ran = Rc::new(Cell::new(false));

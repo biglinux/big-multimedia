@@ -1,7 +1,10 @@
-//! Bounded metadata import. A scan never deletes unavailable tracks, and reads
-//! a song the library holds again only when its size or time changed.
-//! One batch has at most 64 records; filesystem metadata is read outside the
-//! DB mutex and transaction. Earlier committed batches survive later failures.
+//! Adds the songs of the music folders to the library, on a worker thread.
+//!
+//! It never removes a song whose file is gone, and reads a known song again
+//! only when its size or time changed. Songs are written 64 at a time and read
+//! before the database is locked, so what was added stays when a later file
+//! fails.
+
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -92,11 +95,12 @@ impl Drop for ScanSlot {
 }
 const MAX_SCANS: usize = 2;
 static ACTIVE_SCANS: AtomicUsize = AtomicUsize::new(0);
-/// A bound on admitted scans, not merely on threads actively consuming CPU.
-pub(crate) struct ScanAdmission {
+
+/// Leave to run one of [`MAX_SCANS`] scans. Closing the player waits for it.
+pub(crate) struct ScanPermit {
     _drain: big_media_data::background::OperationGuard,
 }
-impl ScanAdmission {
+impl ScanPermit {
     pub(crate) fn reserve() -> Option<Self> {
         ACTIVE_SCANS
             .try_update(Ordering::AcqRel, Ordering::Acquire, |count| {
@@ -108,7 +112,7 @@ impl ScanAdmission {
             })
     }
 }
-impl Drop for ScanAdmission {
+impl Drop for ScanPermit {
     fn drop(&mut self) {
         ACTIVE_SCANS.fetch_sub(1, Ordering::AcqRel);
     }
@@ -848,11 +852,11 @@ mod tests {
     /// No other test reserves a scan, so the process-wide count starts at zero.
     #[test]
     fn scan_admission_caps_concurrent_scans() {
-        let first = ScanAdmission::reserve().expect("first scan admitted");
-        let second = ScanAdmission::reserve().expect("second scan admitted");
-        assert!(ScanAdmission::reserve().is_none());
+        let first = ScanPermit::reserve().expect("first scan runs");
+        let second = ScanPermit::reserve().expect("second scan runs");
+        assert!(ScanPermit::reserve().is_none());
         drop(first);
-        let third = ScanAdmission::reserve().expect("a released slot is reused");
+        let third = ScanPermit::reserve().expect("a scan ended");
         drop((second, third));
     }
 }

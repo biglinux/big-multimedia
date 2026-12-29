@@ -53,7 +53,7 @@ mod lifetime_tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn filter_controls_release_the_backend() {
+    fn filter_controls_release_backend() {
         use std::cell::Cell;
         use std::rc::Rc;
 

@@ -217,7 +217,7 @@ pub(super) fn build_toolbar() -> (gtk::Box, gtk::SearchEntry, gtk::DropDown, gtk
 
     let add_button = tooltip::icon_button(
         "list-add-symbolic",
-        &i18n("Add station manually"),
+        &i18n("Add Station Manually"),
         &["flat"],
     );
     filter_row.append(&add_button);

@@ -213,12 +213,12 @@ pub struct Subscriptions {
 }
 
 impl Subscriptions {
-    /// Admit a save of [`Subscriptions::urls`]; saves run one at a time and the
+    /// Queue a save of [`Subscriptions::urls`]. Saves run one at a time and the
     /// latest list wins.
     ///
     /// # Errors
     /// Returns the refusal of [`crate::deferred::Document::replace`]: an
-    /// earlier failed save or a full background lane.
+    /// earlier failed save or a full queue of the background worker.
     pub fn save(&self) -> Result<()> {
         self.document.replace(self.urls.join("\n").into_bytes())?;
         Ok(())

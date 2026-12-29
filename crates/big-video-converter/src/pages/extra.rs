@@ -196,7 +196,7 @@ fn take(
     emit: impl Fn(Event) + 'static,
 ) {
     let reaching = imported.reaching_out();
-    let heading = i18n("These settings can read or write files");
+    let heading = i18n("These Settings Can Read or Write Files");
     let body = i18n(
         "They have FFmpeg settings that can open, create or overwrite files on this computer, or reach the network:\n\n{settings}\n\nImport them only if you trust where they came from.",
     );

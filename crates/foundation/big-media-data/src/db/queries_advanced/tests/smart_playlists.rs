@@ -95,7 +95,7 @@ fn recently_added_orders_by_date_desc() {
 }
 
 #[test]
-fn a_counted_play_leaves_never_played() {
+fn counted_play_leaves_never_played() {
     let conn = setup_db();
     insert_full(&conn, 1, "Heard", "A", "", 0, 0, 100);
     insert_full(&conn, 2, "Fresh", "A", "", 0, 0, 100);

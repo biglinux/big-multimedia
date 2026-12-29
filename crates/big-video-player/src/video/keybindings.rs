@@ -301,7 +301,7 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
     },
     ShortcutDef {
         action: "main-menu",
-        display_name: gettext_noop("Main menu"),
+        display_name: gettext_noop("Main Menu"),
         category: gettext_noop("Other"),
         default_accel: "F10",
         single_key: true,

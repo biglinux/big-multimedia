@@ -1,4 +1,4 @@
-//! Streaming discovery; unavailable files are never an instruction to delete rows.
+//! Finds the sound files under a folder, one at a time.
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
@@ -6,8 +6,8 @@ use crate::error::Result;
 
 pub use big_media_engines::media_files::AUDIO_EXTENSIONS;
 
-/// Cancellation is checked between directory entries; a kernel filesystem call
-/// itself is not forcibly interruptible by this cooperative API.
+/// Give each sound file under `folder` to the callback. Cancelling takes effect
+/// at the next file.
 ///
 /// Returns the folders left out because the person may not read them, such as
 /// the `lost+found` of a drive; `folder` itself is an error.

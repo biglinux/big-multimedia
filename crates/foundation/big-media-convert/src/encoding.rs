@@ -430,7 +430,7 @@ mod tests {
     }
 
     #[test]
-    fn rate_is_kept_where_the_format_has_it() {
+    fn supported_rate_is_kept() {
         let stream = stream("flac", "s16", 16, 2);
         for (format, rate) in [
             (Format::Mp3, "44100"),
@@ -447,7 +447,7 @@ mod tests {
     }
 
     #[test]
-    fn settings_a_format_cannot_take_are_refused() {
+    fn settings_format_cannot_take_are_refused() {
         let surround = stream("ac3", "fltp", 0, 6);
         assert!(Encoding::new(&output(Format::Mp3), None, &surround, false).is_err());
         let stereo = Some(Channels::Stereo);
@@ -458,7 +458,7 @@ mod tests {
     }
 
     #[test]
-    fn flac_precision_follows_the_source() {
+    fn flac_precision_follows_source() {
         let bits = |codec, format, bits| flac_bits(&stream(codec, format, bits, 2), false).ok();
         assert_eq!(bits("pcm_s24le", "s32", 24), Some(24));
         assert_eq!(bits("mp3", "fltp", 0), Some(24));

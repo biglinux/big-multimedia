@@ -58,7 +58,7 @@ fn spoken(folder: &Path, seconds: f64) -> VideoJob {
 }
 
 #[test]
-fn a_song_repeats_and_fades_at_the_end() {
+fn song_repeats_and_fades_at_end() {
     let folder = tempfile::tempdir().unwrap();
     let short = tone(folder.path(), "short.wav", SONG, 1.5);
     let mut job = spoken(folder.path(), 8.0);
@@ -93,7 +93,7 @@ fn a_song_repeats_and_fades_at_the_end() {
 }
 
 #[test]
-fn a_song_is_heard_when_a_person_says() {
+fn song_is_heard_when_person_says() {
     let folder = tempfile::tempdir().unwrap();
     let short = tone(folder.path(), "short.wav", SONG, 1.5);
     let mut job = spoken(folder.path(), 8.0);
@@ -124,7 +124,7 @@ fn a_song_is_heard_when_a_person_says() {
 
 /// The sound of the film has 48000 samples a second.
 #[test]
-fn a_song_has_the_rate_a_person_asks_for() {
+fn song_has_rate_person_asks_for() {
     let folder = tempfile::tempdir().unwrap();
     let short = tone(folder.path(), "short.wav", SONG, 1.5);
     let mut job = spoken(folder.path(), 4.0);
@@ -140,7 +140,7 @@ fn a_song_has_the_rate_a_person_asks_for() {
 }
 
 #[test]
-fn a_song_makes_room_for_who_speaks() {
+fn song_makes_room_for_who_speaks() {
     let folder = tempfile::tempdir().unwrap();
     let long = tone(folder.path(), "long.wav", SONG, 9.0);
     let mut job = spoken(folder.path(), 9.0);
@@ -158,7 +158,7 @@ fn a_song_makes_room_for_who_speaks() {
 
 /// The picture is not made again for it.
 #[test]
-fn a_song_leaves_the_rest_of_a_video() {
+fn song_leaves_rest_of_video() {
     let folder = tempfile::tempdir().unwrap();
     let long = tone(folder.path(), "long.mp3", SONG, 3.0);
     let surround = "sine=r=48000:d=0.3,aformat=channel_layouts=5.1(side)";

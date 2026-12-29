@@ -9,7 +9,7 @@ use super::MpvBackend;
 use super::backend::{QUEUED_LOAD, queue_command};
 use super::types::{AudioCacheProfile, TargetSource};
 
-/// Fallback audio policy only. Panels with known intent override this heuristic.
+/// How much to buffer a stream nobody said what it is.
 #[must_use]
 pub(super) fn profile_for_uri(target: &str) -> Option<AudioCacheProfile> {
     if !big_media_engines::url::is_stream_uri(target) {
@@ -29,18 +29,18 @@ pub(super) fn profile_for_uri(target: &str) -> Option<AudioCacheProfile> {
 }
 
 /// Whether mpv may open `target` named by `source`; a refusal is logged.
-pub(super) fn admits(source: TargetSource, target: &str) -> bool {
+pub(super) fn accepts(source: TargetSource, target: &str) -> bool {
     let TargetSource::List(origin) = source else {
         return true;
     };
-    let admitted = big_media_engines::url::is_list_target(target, origin);
-    if !admitted {
+    let accepted = big_media_engines::url::is_list_target(target, origin);
+    if !accepted {
         log::warn!(
             "Refused a list entry: {}",
             big_media_engines::url::MediaLogTarget(target)
         );
     }
-    admitted
+    accepted
 }
 
 impl MpvBackend {
@@ -68,7 +68,7 @@ impl MpvBackend {
         profile: AudioCacheProfile,
         paused: bool,
     ) {
-        if !admits(source, path) {
+        if !accepts(source, path) {
             return;
         }
         if self.audio_only {
@@ -87,7 +87,7 @@ impl MpvBackend {
         source: TargetSource,
         profile: AudioCacheProfile,
     ) {
-        if !admits(source, path) {
+        if !accepts(source, path) {
             return;
         }
         if self.audio_only {
@@ -97,7 +97,7 @@ impl MpvBackend {
     }
 
     pub fn load_file(&self, path: &str, source: TargetSource) {
-        if !admits(source, path) {
+        if !accepts(source, path) {
             return;
         }
         let profile = profile_for_uri(path).unwrap_or(AudioCacheProfile::Music);
@@ -151,7 +151,7 @@ impl MpvBackend {
     /// as a web page: yt-dlp would get the login on its command line, which
     /// other programs can read. The next file has neither option.
     pub fn load_channel(&self, path: &str, source: TargetSource, title: &str, holds_login: bool) {
-        if !admits(source, path) {
+        if !accepts(source, path) {
             return;
         }
         let mut options = Vec::new();
@@ -172,7 +172,7 @@ impl MpvBackend {
     }
 
     pub fn load_file_append(&self, path: &str, source: TargetSource) {
-        if !admits(source, path) {
+        if !accepts(source, path) {
             return;
         }
         self.queue_loads([(path.to_owned(), None)]);
@@ -188,9 +188,9 @@ impl MpvBackend {
     /// `None`. A large list goes in over some time: callers must not address
     /// its entries by index right away.
     pub fn load_files_at(&self, paths: &[String], source: TargetSource, index: Option<usize>) {
-        let admitted = paths.iter().filter(|path| admits(source, path));
+        let accepted = paths.iter().filter(|path| accepts(source, path));
         self.queue_loads(
-            admitted
+            accepted
                 .enumerate()
                 .map(|(offset, path)| (path.clone(), index.map(|index| index + offset))),
         );

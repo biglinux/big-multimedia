@@ -1,3 +1,5 @@
+//! The messages the video player's window answers.
+
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use big_media_runtime::app::ShellInputSlot;
@@ -10,11 +12,11 @@ pub enum VideoShellInput {
     Player(PlayerEvent),
     /// mpv could not start; the message says why and what to do.
     EngineFailed(String),
-    /// An intent emitted by the OSD controls bar.
+    /// From the bar under the video.
     Controls(VideoControlsBarOutput),
-    /// An intent emitted by the folder-browser sidebar.
+    /// From the panel at the left.
     Playlist(VideoBrowserSidebarOutput),
-    /// An intent emitted by the IPTV browser (play a channel URL).
+    /// From the TV channels list.
     Iptv(VideoIptvBrowserOutput),
     /// Open the IPTV browser dialog.
     ShowIptvBrowser,

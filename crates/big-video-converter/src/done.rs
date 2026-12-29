@@ -1,4 +1,4 @@
-//! What a conversion came to, in words.
+//! The sentence that tells how a conversion ended.
 
 use std::path::PathBuf;
 

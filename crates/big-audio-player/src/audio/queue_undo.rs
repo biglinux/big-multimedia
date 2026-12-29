@@ -1,11 +1,5 @@
-//! Pure (GTK-free) queue undo/redo for the Relm4 `AudioShell`.
-//!
-//! Snapshot-based: each user queue edit pushes the prior track list onto the
-//! undo stack (bounded by `MAX_UNDO`, oldest evicted), and a new edit clears the
-//! redo stack. Undo/redo swap the current list with the neighboring snapshot.
-//! Snapshotting the full list (rather than inverting per-op) is lossless for
-//! order/identity and keeps the shell wiring to a single `snapshot` call per
-//! edit. Neighboring snapshots share the tracks an edit left alone.
+//! Undo and redo of the queue. Each edit keeps the list as it was, up to
+//! `MAX_UNDO` of them; the lists share the songs an edit did not touch.
 
 use std::borrow::Borrow;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -170,7 +164,7 @@ mod tests {
     }
 
     #[test]
-    fn a_held_move_is_one_step_to_undo() {
+    fn held_move_is_one_step_to_undo() {
         let mut h = QueueHistory::default();
         h.snapshot(&[track(1)]);
         for step in 0..100 {

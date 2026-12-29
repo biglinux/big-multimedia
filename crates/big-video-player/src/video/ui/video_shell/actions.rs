@@ -1,3 +1,6 @@
+//! The actions of the window that menus and buttons name, such as
+//! `win.keep-above`.
+
 use super::panel::PanelPage;
 use super::*;
 use crate::video::ui::track_options::{AudioPage, SubtitlePage};

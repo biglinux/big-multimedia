@@ -207,7 +207,7 @@ mod tests {
     }
 
     #[test]
-    fn an_unread_header_counts_as_ordered() {
+    fn unread_header_counts_as_ordered() {
         let whole = matroska(&[chapters(&[])]);
         let read = |bytes: &[u8]| may_order_chapters(&mut std::io::Cursor::new(bytes));
         assert!(!read(&whole));
@@ -227,7 +227,7 @@ mod tests {
     }
 
     #[test]
-    fn a_file_is_known_by_its_content() {
+    fn file_is_known_by_its_content() {
         let dir = tempfile::tempdir().unwrap();
         let list = b"#EXTM3U\nhttp://127.0.0.1/x\n".to_vec();
         let disc = |start: &[u8]| {
@@ -273,7 +273,7 @@ mod tests {
     }
 
     #[test]
-    fn an_address_leads_on_but_an_archive_member_does_not() {
+    fn archive_member_has_no_reference() {
         for (target, expected) in [
             ("https://example.org/live.m3u8", References::Address),
             ("bd://", References::Address),

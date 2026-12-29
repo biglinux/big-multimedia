@@ -1,3 +1,6 @@
+//! The buttons over the list: adding files, choosing a folder, list or grid,
+//! and the options menu.
+
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -26,7 +29,7 @@ pub(crate) fn build_tools(state: &Rc<BrowserState>) -> gtk::Box {
     let browsing = mode == SidebarMode::Playlist || state.folder.borrow().is_some();
     if mode == SidebarMode::Files {
         let folder_button =
-            tooltip::icon_button("folder-open-symbolic", &i18n("Load folder…"), &["flat"]);
+            tooltip::icon_button("folder-open-symbolic", &i18n("Load Folder…"), &["flat"]);
         folder_button.connect_clicked({
             let state = state.clone();
             move |_| pick_folder(&state)
@@ -48,7 +51,7 @@ pub(crate) fn build_tools(state: &Rc<BrowserState>) -> gtk::Box {
         tools.append(&select_mode_button);
     } else if mode == SidebarMode::Playlist {
         let add_files_button =
-            tooltip::icon_button("list-add-symbolic", &i18n("Add files…"), &["flat"]);
+            tooltip::icon_button("list-add-symbolic", &i18n("Add Files…"), &["flat"]);
         add_files_button.connect_clicked({
             let state = state.clone();
             move |_| add_files(&state)
@@ -77,14 +80,13 @@ pub(crate) fn build_tools_row(state: &Rc<BrowserState>) {
     }
 }
 
-/// List ⇄ grid view toggle (the one frequently-used, self-evident control kept
-/// out of the overflow menu).
+/// The button that changes between list and grid.
 fn build_view_toggle(state: &Rc<BrowserState>) -> gtk::Button {
     let is_grid = state.is_grid_view();
     let (icon, label) = if is_grid {
-        ("view-list-symbolic", i18n("Show as list"))
+        ("view-list-symbolic", i18n("Show as List"))
     } else {
-        ("view-grid-symbolic", i18n("Show as grid"))
+        ("view-grid-symbolic", i18n("Show as Grid"))
     };
     let view_toggle_button = tooltip::icon_button(icon, &label, &["flat"]);
     view_toggle_button.connect_clicked({

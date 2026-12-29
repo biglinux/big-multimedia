@@ -1,4 +1,5 @@
-//! What a conversion asks of the desktop while the person does something else.
+//! A conversion while the person does something else: the computer stays awake,
+//! and a notification tells the end.
 
 use adw::prelude::*;
 use gtk::{gio, glib};

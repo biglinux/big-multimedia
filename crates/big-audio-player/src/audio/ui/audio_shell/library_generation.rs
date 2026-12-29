@@ -1,4 +1,6 @@
-//! Generation tickets are independent of GTK and can cross the query pool.
+//! Numbers for the reads of the library, so that the answer to an older
+//! question is dropped.
+
 use std::sync::{
     Arc,
     atomic::{AtomicU64, Ordering},

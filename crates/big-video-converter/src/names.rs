@@ -226,7 +226,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn pictures_have_the_names_of_their_boxes() {
+    fn pictures_have_names_of_their_boxes() {
         for (picture, name) in [
             ((720, 576), "SD"),
             ((1280, 720), "HD"),

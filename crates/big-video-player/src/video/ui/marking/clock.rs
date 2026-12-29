@@ -45,13 +45,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_length_reads_as_it_is_felt() {
+    fn length_reads_as_it_is_felt() {
         let texts = [0.0, 0.4, 7.97, 59.999, 90.0].map(length_text);
         assert_eq!(texts, ["0:00", "0:00.40", "0:08", "1:00", "1:30"]);
     }
 
     #[test]
-    fn frames_step_on_the_grid() {
+    fn frames_step_on_grid() {
         // 25 fps: a frame is 0.04 s; 10.01 lies on frame 250.
         assert!((step_frames(10.01, 1, 25.0, 60.0) - 10.04).abs() < 1e-9);
         assert!((step_frames(10.01, -1, 25.0, 60.0) - 9.96).abs() < 1e-9);

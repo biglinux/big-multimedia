@@ -1,4 +1,5 @@
-//! What was last read of the sounds, so that going back to one is instant.
+//! The sounds last read, kept so that going back to a file shows its waveform
+//! at once.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -76,7 +77,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn what_was_not_used_for_longest_goes() {
+    fn least_recently_used_goes() {
         let kept = Kept::new(2);
         kept.keep('a', Arc::new(1));
         kept.keep('b', Arc::new(2));

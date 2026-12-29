@@ -241,7 +241,7 @@ mod tests {
     }
 
     #[test]
-    fn removed_file_leaves_the_others() {
+    fn removed_file_leaves_others() {
         let state_directory = temp_state_dir("recent-remove");
         let store = RecentStore::new(&state_directory, 5);
         let history = r#"{"path":"/v/gone.mkv","ts":2}

@@ -1,3 +1,6 @@
+//! The playback controls: play, seek, volume, speed and voice, and the lyrics
+//! of the song that plays.
+
 use super::*;
 
 impl AudioShell {

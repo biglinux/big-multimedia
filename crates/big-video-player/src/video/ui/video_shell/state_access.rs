@@ -1,3 +1,6 @@
+//! Short ways to what the window holds: mpv, the settings, the place in the
+//! video, the panel at the left.
+
 use super::*;
 
 impl VideoShell {

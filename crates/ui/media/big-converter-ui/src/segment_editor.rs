@@ -241,19 +241,19 @@ impl Editor {
         };
         let up = act(
             "go-up-symbolic",
-            i18n("Move segment up"),
+            i18n("Move Segment Up"),
             |editor, index| {
                 editor.swap(index - 1, index, index - 1);
             },
         );
         let down = act(
             "go-down-symbolic",
-            i18n("Move segment down"),
+            i18n("Move Segment Down"),
             |editor, index| editor.swap(index, index + 1, index + 1),
         );
         act(
             "list-remove-symbolic",
-            i18n("Remove segment"),
+            i18n("Remove Segment"),
             |editor, index| {
                 let gone = editor.parts.borrow_mut().remove(index);
                 editor.list.remove(&gone.group);
@@ -366,7 +366,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn parts_are_put_in_order_and_checked_before_they_are_applied() {
+    fn typed_parts_are_sorted_and_checked() {
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         let window = adw::ApplicationWindow::builder().build();
@@ -419,7 +419,7 @@ mod tests {
             shown,
             ["0:00.00", "0:01.00", "0:02.00", "0:04.00", "0:05.00"]
         );
-        click(&dialog, "Move segment down");
+        click(&dialog, "Move Segment Down");
         set_last_end(0.5);
         click(&dialog, "Apply");
         assert!(applied.borrow().is_none());

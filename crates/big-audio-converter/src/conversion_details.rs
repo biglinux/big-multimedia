@@ -1,4 +1,4 @@
-//! How the conversion of a file of the queue goes, or went.
+//! The dialog with the log and the result of one file.
 
 use adw::prelude::*;
 use big_converter_ui::{Details, Told, end_of};

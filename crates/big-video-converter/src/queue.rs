@@ -50,7 +50,7 @@ pub enum Work {
 pub struct EntryState {
     /// Absolute path; that of the file it begins with, where it has several.
     pub path: PathBuf,
-    /// What was changed in it before it came here.
+    /// The changes made in the editor.
     pub edits: Option<Edits>,
     /// What more the new video shows.
     pub joined: Option<Joined>,
@@ -552,8 +552,8 @@ impl Queue {
         self.extend(entries)
     }
 
-    /// Those that came here as they are in their files, though one of `kept`
-    /// says how the same video was changed before; each with the first that does.
+    /// The videos of the queue without changes that have a saved edit in `kept`,
+    /// each with the first edit of the same file.
     pub fn changed_before(&self, kept: Vec<KeptEdit>) -> Vec<(QueueEntry, KeptEdit)> {
         let mut by_path = HashMap::new();
         for edit in kept {
@@ -576,7 +576,7 @@ impl Queue {
         found.collect()
     }
 
-    /// The video of `entry` as it was changed in `edit`.
+    /// Apply the saved `edit` to the video of `entry`.
     pub fn change_again(entry: &QueueEntry, edit: KeptEdit, choices: &Choices) {
         let video = edit.video;
         entry.update(|state| {
@@ -767,7 +767,7 @@ mod tests {
     }
 
     #[test]
-    fn a_video_is_queued_once() {
+    fn video_is_queued_once() {
         let (mut queue, added) = with(&["/a.mp4", "/b.mp4", "/a.mp4"]);
         assert_eq!(added.len(), 2);
         assert!(queue.is_pending());
@@ -779,7 +779,7 @@ mod tests {
 
     /// One recording gives several new videos, each with parts of its own.
     #[test]
-    fn a_video_is_queued_once_for_each_edit() {
+    fn video_is_queued_once_for_each_edit() {
         let (mut queue, _) = with(&["/a.mp4"]);
         let kept = |stop| Edits {
             cuts: vec![Cut { start: 0.0, stop }],
@@ -801,7 +801,7 @@ mod tests {
     /// What a video is joined to is another video, whose files may be converted by
     /// themselves too.
     #[test]
-    fn a_video_joined_to_others_leaves_its_place() {
+    fn joined_video_leaves_its_row() {
         let (mut queue, _) = with(&["/a.mp4"]);
         let entry = queue.iter().next().expect("a video");
         let changed = Edited {
@@ -834,7 +834,7 @@ mod tests {
     /// What was left out in the list goes to the editor, and what comes back from
     /// there is what stays behind.
     #[test]
-    fn left_out_tracks_go_and_come_back() {
+    fn removed_tracks_can_come_back() {
         let (mut queue, _) = with(&["/a.mkv"]);
         let entry = queue.iter().next().expect("a video");
         let choices = Choices::default();
@@ -849,7 +849,7 @@ mod tests {
     }
 
     #[test]
-    fn a_video_moves_to_where_it_is_dropped() {
+    fn video_moves_where_dropped() {
         let (queue, _) = with(&["/a", "/b", "/c"]);
         let entries: Vec<_> = queue.iter().collect();
         queue.move_to(&entries[0], &entries[2]);
@@ -859,7 +859,7 @@ mod tests {
     }
 
     #[test]
-    fn the_queue_has_a_limit() {
+    fn queue_has_limit() {
         let mut queue = Queue::default();
         let paths = (0..=MOST_FILES).map(|number| PathBuf::from(format!("/{number}")));
         let (added, has_room) = queue.add(paths.collect(), None);

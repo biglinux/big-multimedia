@@ -1,8 +1,10 @@
-//! Progress reflects committed imports; only Cancel Scan stops the scan, which
-//! goes on when the dialog is closed.
-//! A scan that ends cleanly within a second shows nothing, as the library
-//! filling in says it; one that runs longer shows its progress and closes on
-//! a clean end; a skip, a failure or a cancellation stays on screen.
+//! The progress of a scan of the music folders, counting only songs already in
+//! the library.
+//!
+//! A scan that ends well within a second shows nothing. A longer one closes by
+//! itself when it ends well; a file left out, a failure or a cancellation stays
+//! on screen. Only Cancel Scan stops it: closing the dialog does not.
+
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -418,7 +420,7 @@ mod tests {
     use std::sync::atomic::Ordering;
 
     #[test]
-    fn problems_name_the_first_one() {
+    fn problems_name_first_one() {
         let named = vec![
             ("/media/usb/song.mp3".to_owned(), LeftOut::Unreadable),
             ("/media/other".to_owned(), LeftOut::FolderMissing),

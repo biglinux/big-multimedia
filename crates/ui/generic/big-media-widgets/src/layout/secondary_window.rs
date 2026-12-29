@@ -40,7 +40,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn escape_closes_the_window() {
+    fn escape_closes_window() {
         gtk::init().expect("isolated GTK session");
         adw::init().expect("libadwaita");
         let window = secondary_window(|builder| builder.title("Equalizer"));

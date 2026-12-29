@@ -1,3 +1,6 @@
+//! What a window asks for: the files, their segments, the format and the
+//! effects.
+
 use std::path::PathBuf;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;

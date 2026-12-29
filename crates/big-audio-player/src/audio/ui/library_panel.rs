@@ -1,8 +1,6 @@
-//! App-local Relm4 library panel (push-model).
-//!
-//! A grouping/search bar over the library tree. The panel never touches the
-//! DB; it emits intents and the shell pushes query results back. Tree,
-//! grouping and dialogs are shell-mediated.
+//! The library at the left of the window: the grouping and search bar over the
+//! tree. It never reads the database: it asks the window, which sends the
+//! answer.
 
 use std::path::PathBuf;
 
@@ -20,36 +18,36 @@ use crate::audio::ui::{
     library_dialogs, library_grouping_ui, library_io, library_tag_editor, pick_music_folder,
 };
 
-/// Messages the shell pushes into the library panel.
+/// What the window tells the library panel.
 #[derive(Debug)]
 pub enum LibraryPanelInput {
-    /// Replace the whole left-pane tree (shell ran the group + atomic preload).
+    /// The library was read: the whole tree.
     SetLibraryTree {
         /// The tree under the current grouping and filter.
         tree: LibraryTreeSnapshot,
         /// Whether the library holds any track, whatever the filter.
         has_items: bool,
     },
-    /// Sync the grouping dropdown to the shell's restored preset (boot; no
-    /// re-emit of `GroupingChanged`).
+    /// The grouping saved, at the start. Setting it does not send
+    /// `GroupingChanged`.
     SetGrouping(LibraryGrouping),
-    /// Open the tag editor for a track (shell resolves the full track first).
+    /// Open the tag editor for this song.
     EditTags(Box<Track>),
-    /// Push the MusicBrainz lookup result into the currently open tag editor.
+    /// What MusicBrainz found for the song in the tag editor.
     MusicBrainzLookupResolved {
         /// Track DB id the lookup was requested for.
         track_id: i64,
         /// The fields found, `None` without a confident match.
         found: big_media_data::Result<Option<big_media_data::library::musicbrainz::MbMetadata>>,
     },
-    /// Open the add-to-playlist picker (shell resolved the playlist list).
+    /// Open the "Add to Playlist" menu.
     ShowAddToPlaylistPicker {
         /// DB ids of the tracks to add.
         track_ids: Vec<i64>,
         /// `(id, name)` of existing playlists.
         playlists: Vec<(i64, String)>,
     },
-    /// Open the watch-folder manager (shell resolved the folder list).
+    /// Open the Music Folders dialog.
     ShowManageFolders(Vec<WatchFolder>),
     /// A removal asked in the watch-folder manager ended.
     WatchFolderRemoved {
@@ -65,14 +63,14 @@ pub enum LibraryPanelInput {
     SetLibraryOpen(bool),
 }
 
-/// Intents the library panel emits for the shell to act on.
+/// What the library panel asks the window for.
 #[derive(Debug)]
 pub enum LibraryPanelOutput {
-    /// Show the "add to playlist" dialog for tracks by path (shell owns the dialog).
+    /// Show the "Add to Playlist" menu for the songs at these paths.
     ShowAddToPlaylist(Vec<String>),
     /// Reveal a file in the desktop file manager.
     RevealInFileManager(String),
-    /// Library tree rows were chosen; the shell queues their tracks.
+    /// Rows of the tree were chosen, and their songs go to the queue.
     NodesChosen {
         /// The rows, in tree order.
         nodes: Vec<LibraryTreeSelection>,
@@ -85,7 +83,7 @@ pub enum LibraryPanelOutput {
     AgeFilterChanged(u32),
     /// Debounced library search text changed.
     SearchTextChanged(String),
-    /// Write edited tags to a track (shell: off-thread file write + DB update).
+    /// Write the tags to the file and the library.
     WriteTags {
         /// Track DB id.
         track_id: i64,

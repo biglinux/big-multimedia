@@ -1,3 +1,5 @@
+//! The files of a folder as rows.
+
 use std::rc::Rc;
 
 use adw::prelude::*;

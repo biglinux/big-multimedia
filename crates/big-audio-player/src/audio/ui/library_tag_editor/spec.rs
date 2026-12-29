@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Pure tag editor specs for metadata rows, field collection, and MusicBrainz fill rules.
+//! The rows of the tag editor: which tags there are, what was changed, and what
+//! MusicBrainz may fill in.
 
 use big_media_data::db::models::Track;
 use big_media_data::i18n::i18n;

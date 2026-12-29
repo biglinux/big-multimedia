@@ -148,7 +148,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn filters_pass_through_the_points() {
+    fn filters_pass_through_points() {
         let zigzag = std::array::from_fn(|band| if band % 2 == 0 { 12.0 } else { -12.0 });
         let one = std::array::from_fn(|band| if band == 4 { 12.0 } else { 0.0 });
         let bass = [6.0, 5.0, 4.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];

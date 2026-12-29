@@ -1,3 +1,5 @@
+//! Tags, cover and lyrics of a sound file, read with ffprobe and FFmpeg.
+
 use std::fs;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -41,7 +43,8 @@ impl FileStamp {
 pub fn read_track_metadata(path: &str) -> Result<Track> {
     read_track_metadata_cancellable(path, &AtomicBool::new(false))
 }
-/// Worker-only metadata probe bounded by the shared process supervisor.
+/// [`read_track_metadata`] that `cancelled` can stop. It blocks: call it from a
+/// worker thread.
 ///
 /// # Errors
 ///
@@ -290,7 +293,7 @@ mod tests {
     /// length.
     #[test]
     #[cfg_attr(miri, ignore)]
-    fn text_named_as_a_song_is_refused() {
+    fn text_named_as_song_is_refused() {
         let dir = tempfile::tempdir().unwrap();
         let notes = dir.path().join("notes.flac");
         fs::write(&notes, "not audio\n".repeat(30)).unwrap();

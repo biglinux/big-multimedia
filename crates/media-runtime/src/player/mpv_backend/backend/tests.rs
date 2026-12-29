@@ -318,7 +318,7 @@ fn wakeups_in_one_second(thread: &str) -> u64 {
 }
 
 #[test]
-fn a_rotation_and_a_crop_last_one_file() {
+fn rotation_and_crop_last_one_file() {
     let temp = tempfile::tempdir().unwrap();
     let input = write_silence(temp.path());
     let (backend, rx) = null_output_backend("test-rotation");
@@ -370,7 +370,7 @@ fn write_spaced_subtitles(dir: &std::path::Path) -> String {
 }
 
 #[test]
-fn a_step_reaches_a_line_seconds_away() {
+fn step_reaches_line_seconds_away() {
     let temp = tempfile::tempdir().unwrap();
     let input = write_spaced_subtitles(temp.path());
     let (backend, rx) = null_output_backend("test-sub-step");
@@ -816,7 +816,7 @@ fn list_targets_never_reach_loadfile() {
 
 /// yt-dlp stand-in that writes down the address it was given.
 #[test]
-fn logins_stay_off_the_ytdlp_command_line() {
+fn logins_stay_off_ytdlp_command_line() {
     use std::os::unix::fs::PermissionsExt as _;
     let temp = tempfile::tempdir().unwrap();
     let (tool, asked) = (temp.path().join("yt-dlp"), temp.path().join("asked"));
@@ -912,7 +912,7 @@ fn quoted_custom_values_keep_their_commas() {
 }
 
 #[test]
-fn an_unpaired_quote_hides_no_option() {
+fn unpaired_quote_hides_no_option() {
     for (custom, title) in [
         (r#"title=5" screen,cache=yes,volume=3"#, r#"5" screen"#),
         (r#"title="open,cache=yes,volume=3"#, r#""open"#),
@@ -928,7 +928,7 @@ fn an_unpaired_quote_hides_no_option() {
 }
 
 #[test]
-fn rejected_custom_option_keeps_the_rest() {
+fn rejected_custom_option_keeps_rest() {
     let options = parse_custom_options("no-such-option=1,cache-secs=7");
     let mpv = MpvClient::with_initializer(|init| {
         apply_custom_options(init, &options);
@@ -985,7 +985,7 @@ fn listed_shaders_reach_mpv_one_by_one() {
 }
 
 #[test]
-fn custom_script_options_join_the_login_exclusion() {
+fn custom_script_options_join_login_exclusion() {
     let options = parse_custom_options("script-opts=ytdl_hook-ytdl_path=/opt/tool");
     let mpv = MpvClient::with_initializer(|init| {
         apply_custom_options(init, &options);
@@ -1108,7 +1108,7 @@ fn held_file_stops_at_its_end() {
 /// A custom mpv option set over the preference stays until another ending is
 /// chosen, and a hold is no choice of the person.
 #[test]
-fn ending_follows_a_new_choice_only() {
+fn ending_follows_new_choice_only() {
     let (backend, _rx) = null_output_backend("test-ending");
     let in_mpv = || backend.get_property_string("keep-open");
     backend.set_keep_open("always");
@@ -1168,7 +1168,7 @@ fn delays_last_one_file() {
 }
 
 #[test]
-fn second_subtitle_trades_places_with_the_main_one() {
+fn second_subtitle_trades_places_with_main_one() {
     let temp = tempfile::tempdir().unwrap();
     let input = write_silence(temp.path());
     let mpv = MpvClient::with_initializer(|init| {
@@ -1257,7 +1257,7 @@ fn heard_mix(dir: &std::path::Path, first: &str, next: &str) -> (Vec<PlayerEvent
 
 /// Expected levels: an equal-power fade, sine and cosine of a quarter turn.
 #[test]
-fn a_song_mixes_into_the_next() {
+fn song_mixes_into_next() {
     let temp = tempfile::tempdir().unwrap();
     let first = write_tone(temp.path(), "first, [one]'s.wav", 440.0, MIX_RATE);
     let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
@@ -1290,7 +1290,7 @@ fn a_song_mixes_into_the_next() {
 
 /// An MP3's own times do not start at zero, and its ReplayGain halves it.
 #[test]
-fn a_mix_goes_on_where_the_song_was_cut() {
+fn mix_resumes_after_cut_song() {
     let temp = tempfile::tempdir().unwrap();
     let first = temp.path().join("first.mp3");
     let made = std::process::Command::new("ffmpeg")
@@ -1321,7 +1321,7 @@ fn a_mix_goes_on_where_the_song_was_cut() {
 }
 
 #[test]
-fn a_mix_follows_seeks_and_effects() {
+fn mix_follows_seeks_and_effects() {
     let temp = tempfile::tempdir().unwrap();
     let first = write_tone(temp.path(), "first.wav", 440.0, MIX_RATE);
     let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
@@ -1365,7 +1365,7 @@ fn a_mix_follows_seeks_and_effects() {
 }
 
 #[test]
-fn a_surround_song_keeps_its_channels() {
+fn surround_song_keeps_its_channels() {
     let temp = tempfile::tempdir().unwrap();
     let mono = write_tone(temp.path(), "mono.wav", 440.0, 8000);
     let surround = temp.path().join("surround.wav");
@@ -1403,7 +1403,7 @@ fn a_surround_song_keeps_its_channels() {
 
 /// A new output starts the graph over.
 #[test]
-fn a_past_mix_is_not_heard_again() {
+fn past_mix_is_not_heard_again() {
     let temp = tempfile::tempdir().unwrap();
     let first = write_tone(temp.path(), "first.wav", 440.0, MIX_RATE);
     let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);

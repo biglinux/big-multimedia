@@ -93,7 +93,7 @@ fn covered(path: &Path, cover: Cover) -> VideoJob {
 }
 
 #[test]
-fn a_cover_moves_and_goes_with_the_cuts() {
+fn cover_moves_and_goes_with_cuts() {
     let folder = tempfile::tempdir().unwrap();
     let path = lines(folder.path(), 3);
     let places = [(0.5, 20.0, 100.0), (1.5, 120.0, 100.0), (2.0, 120.0, 40.0)];
@@ -134,7 +134,7 @@ fn a_cover_moves_and_goes_with_the_cuts() {
 
 /// A photo is one picture however long it is shown.
 #[test]
-fn a_cover_comes_and_goes_over_a_photo() {
+fn cover_comes_and_goes_over_photo() {
     let folder = tempfile::tempdir().unwrap();
     let path = lines(folder.path(), 1);
     let photo = folder.path().join("photo.png");
@@ -158,7 +158,7 @@ fn a_cover_comes_and_goes_over_a_photo() {
 }
 
 #[test]
-fn a_cover_stays_on_what_it_hides() {
+fn cover_stays_on_what_it_hides() {
     let folder = tempfile::tempdir().unwrap();
     let path = lines(folder.path(), 1);
     let mut job = covered(&path, cover(cut(0.0, 9.0), &[(0.0, 100.0, 60.0)]));
@@ -203,7 +203,7 @@ fn a_cover_stays_on_what_it_hides() {
 }
 
 #[test]
-fn a_blur_leaves_no_line_to_read() {
+fn blur_leaves_no_line_to_read() {
     let folder = tempfile::tempdir().unwrap();
     let path = lines(folder.path(), 1);
     let mut blur = cover(cut(0.0, 9.0), &[(0.0, 100.0, 60.0)]);
@@ -231,7 +231,7 @@ fn a_blur_leaves_no_line_to_read() {
 }
 
 #[test]
-fn a_cover_needs_a_new_picture() {
+fn cover_needs_new_picture() {
     let folder = tempfile::tempdir().unwrap();
     let path = lines(folder.path(), 1);
     let mut job = covered(&path, cover(cut(0.0, 1.0), &[(0.0, 0.0, 0.0)]));
@@ -254,7 +254,7 @@ fn a_cover_needs_a_new_picture() {
 
 /// Pictures as a decoder and a photo have them.
 #[test]
-fn a_player_hides_the_same() {
+fn player_hides_same() {
     let folder = tempfile::tempdir().unwrap();
     let path = lines(folder.path(), 2);
     let places = [(0.5, 20.0, 100.0), (1.5, 120.0, 40.0)];

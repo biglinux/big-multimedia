@@ -1,6 +1,5 @@
-//! The cuts both players mark in trim mode, and the stepping of "Play only the
-//! marked segments" over them. No GTK; each trim bar renders a [`CutList`] and the
-//! host shell seeks where [`play_only_cuts_seek`] says.
+//! The segments marked in either player, and going from one to the next when
+//! only they play. [`play_only_cuts_seek`] says where the window must seek.
 
 /// The shortest cut, in milliseconds: anything shorter would end within
 /// the play-only-cuts tolerance of its start and never play.

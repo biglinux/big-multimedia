@@ -224,11 +224,10 @@ fn redact_path_login(base: &str) -> String {
     segments.join("/")
 }
 
-/// Best-effort known-parameter redaction (not a universal log sanitizer): the authority `userinfo`
-/// (`user:pass@`), the login in an IPTV panel's path (`/live/USER/PASS/7.ts`) and the values of sensitive query parameters (see
-/// `SENSITIVE_QUERY_KEYS`, e.g. Xtream `username`/`password`) become `***`.
-/// Best-effort string rewrite that never fails; a non-URL string is returned
-/// unchanged apart from any `key=value` query pairs it recognizes.
+/// `url` with the passwords in the places known to hold them replaced by `***`:
+/// the `user:pass@` part, the login in an IPTV panel's path
+/// (`/live/USER/PASS/7.ts`) and the values of `SENSITIVE_QUERY_KEYS`. Other
+/// text comes back as it is, but for the `key=value` pairs in it.
 #[must_use]
 pub fn redact_url(url: &str) -> String {
     // Fragments often contain OAuth responses. Do not retain arbitrary fragment

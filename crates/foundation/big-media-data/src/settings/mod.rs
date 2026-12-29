@@ -1,5 +1,5 @@
-//! Persistent app settings: GTK-free key/value store on disk plus typed key
-//! catalog.
+//! The settings of a program: [`Settings`] reads and saves `settings.conf`, and
+//! [`keys`] lists every key with its type, default and limits.
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;

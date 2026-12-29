@@ -513,7 +513,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn taps_open_and_close_the_popover() {
+    fn taps_open_and_close_popover() {
         gtk::init().expect("isolated GTK session");
         let anchor = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let (popover, _) = build_vertical_popover_shell(&anchor, "Speed", 0);

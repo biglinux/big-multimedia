@@ -39,7 +39,7 @@ fn is_yellow(path: &Path) -> String {
 }
 
 #[test]
-fn an_overlay_goes_with_the_cuts() {
+fn overlay_goes_with_cuts() {
     let folder = tempfile::tempdir().unwrap();
     let folder = folder.path();
     let options = [&["-r", "10", "-frames:v", "20"][..], &H264].concat();
@@ -71,7 +71,7 @@ fn an_overlay_goes_with_the_cuts() {
 }
 
 #[test]
-fn an_overlay_leaves_the_colors_around_it() {
+fn overlay_leaves_colors_around_it() {
     let folder = tempfile::tempdir().unwrap();
     let folder = folder.path();
     let yellow = yellow(folder);
@@ -115,7 +115,7 @@ fn an_overlay_leaves_the_colors_around_it() {
 }
 
 #[test]
-fn an_overlay_needs_a_new_picture() {
+fn overlay_needs_new_picture() {
     let folder = tempfile::tempdir().unwrap();
     let path = quarters(folder.path(), "clip.mkv", SIZE, 0.2, &H264);
     let mut kept = job(&path, VideoFormat::Mp4, Picture::Kept);
@@ -127,7 +127,7 @@ fn an_overlay_needs_a_new_picture() {
 }
 
 #[test]
-fn a_photo_fills_its_place_upright() {
+fn photo_fills_its_place_upright() {
     let folder = tempfile::tempdir().unwrap();
     let folder = folder.path();
     // An MP4 of this does not tell the range of its colors, as many do not.
@@ -191,7 +191,7 @@ fn playing(path: &Path, shown: Cut, from: f64, volume: f64) -> Overlay {
 }
 
 #[test]
-fn a_video_plays_over_another() {
+fn video_plays_over_another() {
     let folder = tempfile::tempdir().unwrap();
     let folder = folder.path();
     let options = [&["-r", "10", "-frames:v", "20"][..], &H264].concat();
@@ -229,7 +229,7 @@ fn a_video_plays_over_another() {
 
 /// The way up of each is FFmpeg's.
 #[test]
-fn a_video_over_another_is_upright() {
+fn video_over_another_is_upright() {
     let folder = tempfile::tempdir().unwrap();
     let folder = folder.path();
     let plain = quarters(folder, "plain.mp4", (160, 160), 0.3, &H264);
@@ -256,7 +256,7 @@ fn a_video_over_another_is_upright() {
 }
 
 #[test]
-fn a_video_over_another_is_heard() {
+fn video_over_another_is_heard() {
     let folder = tempfile::tempdir().unwrap();
     let folder = folder.path();
     let voice = format!("sine=frequency={VOICE}:sample_rate=48000:duration=2,volume=4");

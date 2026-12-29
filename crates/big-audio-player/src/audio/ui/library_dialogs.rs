@@ -1,10 +1,5 @@
-//! Shared "Add to Playlist" picker for the library panel (push-model).
-//!
-//! The library tree and the queue open it from their context menus. The shell
-//! resolves the existing playlists and pushes them in as
-//! `playlists: &[(id, name)]`; the panel never queries the DB. Picking a row
-//! emits `AddTracksToPlaylist`; the "New Playlist" entry emits
-//! `CreatePlaylistWithTracks`.
+//! The "Add to Playlist" menu of the library and of the queue. The window sends
+//! the playlists there are and adds the songs to the chosen one.
 
 use adw::prelude::*;
 use big_media_widgets::layout::{
@@ -130,7 +125,7 @@ fn playlist_row(
     row
 }
 
-/// Name-entry dialog for "New Playlist" → `CreatePlaylistWithTracks`.
+/// Asks the name of a new playlist.
 fn present_new_playlist_dialog(
     parent: &gtk::Widget,
     track_ids: Vec<i64>,

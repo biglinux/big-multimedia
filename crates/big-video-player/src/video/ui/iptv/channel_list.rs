@@ -76,7 +76,7 @@ impl ChannelListView {
                 let is_favorite = favorites.borrow().contains(&url);
                 let favorite_button = tooltip::icon_toggle_button(
                     star_icon(is_favorite),
-                    &i18n("Toggle favorite"),
+                    &i18n("Toggle Favorite"),
                     is_favorite,
                     &["flat", "circular"],
                 );

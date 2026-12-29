@@ -204,7 +204,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_video_on_top_starts_and_ends_with_its_time() {
+    fn overlay_video_follows_its_time() {
         let one = OnTop {
             kind: OnTopKind::Video {
                 path: PathBuf::new(),

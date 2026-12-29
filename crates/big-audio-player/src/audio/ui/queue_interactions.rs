@@ -1,6 +1,4 @@
-//! Queue interactions for the `QueuePanel`: Delete/Backspace removal and the
-//! right-click track context menu. Each emits an `Output` intent; the shell
-//! owns the queue mutation + undo.
+//! Keys and the context menu of the queue.
 
 use adw::prelude::*;
 use gtk::{gdk, glib};
@@ -47,7 +45,7 @@ fn download_episode_label(episode_count: usize) -> Option<String> {
     }
 }
 
-/// Delete/Backspace on the selection → `RemoveTracks` (queue indices).
+/// Delete and Backspace remove the selected songs from the queue.
 pub(super) fn wire_delete_key(
     view: &big_item_view::ItemView,
     selection: &gtk::MultiSelection,
@@ -75,7 +73,7 @@ pub(super) fn wire_delete_key(
     view.add_controller(key);
 }
 
-/// Build + pop the per-track context menu; every item emits an `Output` intent.
+/// Opens the context menu of a song.
 pub(super) fn show_track_context_menu(
     widget: &big_item_view::ItemView,
     x: f64,

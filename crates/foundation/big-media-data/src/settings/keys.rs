@@ -257,7 +257,7 @@ catalog! {
     SLEEP_TIMER_ACTION: StringKey("sleep-timer-action") = "pause";
     SLEEP_TIMER_MINUTES: IntKey("sleep-timer-minutes") = "30";
 
-    // "Play on a TV": the frame height a decoded file is sent at, 0 = its own
+    // "Watch on TV": the frame height a decoded file is sent at, 0 = its own
     TV_RESOLUTION: IntKey("tv-resolution") = "0", one of ["0", "720", "1080", "1440", "2160"];
 
     // Library

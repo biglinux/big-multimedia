@@ -54,7 +54,7 @@ fn rating_line_fills_current_stars() {
 /// outside the library has none.
 #[cfg(not(miri))]
 #[test]
-fn same_star_takes_the_rating_back() {
+fn same_star_takes_rating_back() {
     use gtk::glib::BoxedAnyObject;
     let store = gtk::gio::ListStore::new::<BoxedAnyObject>();
     for id in [7, 0, -1] {

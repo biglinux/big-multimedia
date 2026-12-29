@@ -1,3 +1,5 @@
+//! The queue in the library's database.
+
 use rusqlite::{Connection, params};
 
 use crate::db::models::Track;

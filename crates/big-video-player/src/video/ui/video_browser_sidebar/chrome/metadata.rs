@@ -1,3 +1,6 @@
+//! The search field, the path of the folder, the kinds of file to show and the
+//! count under the list.
+
 use std::rc::Rc;
 
 use adw::prelude::*;

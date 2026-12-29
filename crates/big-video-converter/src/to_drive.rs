@@ -1,4 +1,4 @@
-//! Copying the new video to a drive the person takes along.
+//! Copies the new video to a pen drive and tells when it may be pulled out.
 
 use std::cell::OnceCell;
 use std::path::{Path, PathBuf};

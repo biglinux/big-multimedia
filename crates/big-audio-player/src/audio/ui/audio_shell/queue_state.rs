@@ -1,3 +1,6 @@
+//! The queue that plays: starting, adding, stepping, shuffle, repeat, undo, and
+//! saving it for the next start. `queue_persistence.rs` writes it.
+
 use std::collections::HashSet;
 
 use big_media_data::db::queries_advanced::QueueSession;
@@ -59,7 +62,7 @@ impl AudioShell {
         let input = sender.input_sender().clone();
         big_relm4_components::feedback::confirm::confirm_destructive(
             self.window().as_ref(),
-            &i18n("Start a new queue?"),
+            &i18n("Start a New Queue?"),
             &i18n(
                 "The queue saved before still cannot be read. Starting a new one deletes it and saves the songs queued now. Music files, playlists and ratings stay.",
             ),
@@ -973,7 +976,7 @@ mod podcast_queue_tests {
     }
 
     #[test]
-    fn songs_put_the_music_queue_back() {
+    fn songs_put_music_queue_back() {
         let mut queue = music_queue();
         queue.jump_to(2);
         let (mut podcast_mode, mut saved_music, mut saved_podcast) = (false, None, None);
@@ -1072,7 +1075,7 @@ mod podcast_queue_tests {
 
     /// A restored session stashes the podcast queue even when it is empty.
     #[test]
-    fn transport_follows_the_queue_each_tab_shows() {
+    fn transport_follows_queue_each_tab_shows() {
         let mut queue = music_queue();
         let song = "/music/Song C.mp3";
         let (mut podcast_mode, mut saved_music) = (false, None);

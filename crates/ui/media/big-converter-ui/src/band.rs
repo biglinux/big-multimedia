@@ -1,4 +1,5 @@
-//! How the whole conversion goes, over the queue.
+//! The area over the list of a converter: "Converting 2 of 5", the progress,
+//! the time left and the button that cancels.
 
 use std::cell::Cell;
 use std::time::Duration;

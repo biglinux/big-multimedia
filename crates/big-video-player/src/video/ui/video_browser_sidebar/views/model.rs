@@ -1,3 +1,6 @@
+//! What the list, the grid and the playlist have in common: the names shown,
+//! the filter, the selection and the keys.
+
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::path::PathBuf;

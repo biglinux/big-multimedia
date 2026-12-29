@@ -1,7 +1,6 @@
-//! `BigMediaBrowserNode`: generic GObject node type for a media library /
-//! file-browser tree. Covers folder/file/divider plus the music-library
-//! flavors (artist/album/genre/year/station/playlist). Reusable by any media
-//! app; the constructors are convenience factories, not a fixed taxonomy.
+//! `BrowserNode`: a row of the library tree or of the folder browser, as the
+//! GObject a list model holds: a folder, a file, a letter divider, or an artist,
+//! album, genre, year, station or playlist.
 
 use std::cell::{Cell, RefCell};
 

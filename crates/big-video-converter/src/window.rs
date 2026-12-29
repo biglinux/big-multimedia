@@ -246,7 +246,7 @@ pub struct Window {
     shuts_down: bool,
     unfinished: Unfinished,
     kept: KeptEdits,
-    /// What was changed last could not be kept.
+    /// Writing the last change to the disk failed.
     is_unkept: bool,
     _kept_watch: Watch,
     /// The notice over the queue tells of the rest of an earlier conversion.
@@ -454,7 +454,7 @@ impl Component for Window {
             }
             Input::ChooseVideos => self.choose_videos(),
             Input::ChooseSourceFolder => {
-                let request = FileRequest::select_folder().titled(i18n("Add a Folder"));
+                let request = FileRequest::select_folder().titled(i18n("Add Folder"));
                 let input = self.input.clone();
                 present(Some(self.root.upcast_ref()), request, move |answer| {
                     let paths: Vec<_> = local_path(answer).into_iter().collect();
@@ -564,7 +564,7 @@ impl Component for Window {
                     .change_action_state(SHUT_DOWN, &false.to_variant());
             }
             Input::Sidebar(Event::Reset) | Input::AskToReset => self.ask(
-                &i18n("Reset all settings?"),
+                &i18n("Reset All Settings?"),
                 &i18n(
                     "Every option returns to its default, with the output folder and the deleting of originals. The list and your videos are kept.",
                 ),
@@ -605,7 +605,7 @@ impl Component for Window {
             Input::DeleteFile(path) => self.delete(path, &sender),
             Input::Close if self.is_at_work() => self.root.set_visible(false),
             Input::Quit if self.batch.is_some() => self.ask(
-                &i18n("Stop the conversion?"),
+                &i18n("Stop the Conversion?"),
                 &i18n(
                     "The videos that are ready are kept. You can go on with the others when you open the converter again.",
                 ),
@@ -613,7 +613,7 @@ impl Component for Window {
                 Input::StopAndQuit,
             ),
             Input::Quit if self.saving.is_copying() => self.ask(
-                &i18n("Stop copying the video?"),
+                &i18n("Stop Copying the Video?"),
                 &i18n("The new video stays on this computer, and the drive does not get it."),
                 &i18n("Stop and Quit"),
                 Input::StopAndQuit,

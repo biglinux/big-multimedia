@@ -171,7 +171,7 @@ fn menu(widget: &gtk::MenuButton, entries: Vec<(String, &'static str, Box<dyn Fn
 }
 
 fn add_button(page: &Rc<Page>) -> gtk::MenuButton {
-    let button = icon_menu_button("list-add-symbolic", &i18n("Add a preset"), &[]);
+    let button = icon_menu_button("list-add-symbolic", &i18n("Add a Preset"), &[]);
     let run = |run: fn(&Rc<Page>)| -> Box<dyn Fn()> {
         let page = Rc::clone(page);
         Box::new(move || run(&page))
@@ -392,7 +392,7 @@ impl Page {
     }
 
     fn menu_of(self: &Rc<Self>, preset: &Rc<Listed>, name: &str) -> gtk::MenuButton {
-        let named = i18n("More actions for {name}").replace("{name}", name);
+        let named = i18n("More Actions for {name}").replace("{name}", name);
         let button = icon_menu_button("view-more-symbolic", &named, &["flat", "circular"]);
         button.set_valign(gtk::Align::Center);
         let run = |run: fn(&Rc<Self>, &Rc<Listed>)| -> Box<dyn Fn()> {
@@ -564,7 +564,7 @@ pub fn keep(
         Ok(preset) => preset.reaching_out(),
         Err(error) => return done(Err(error.to_string())),
     };
-    let heading = i18n("This preset can read or write files");
+    let heading = i18n("This Preset Can Read or Write Files");
     let body = i18n(
         "It contains FFmpeg settings that can open, create or overwrite files on this computer, or reach the network:\n\n{settings}\n\nImport it only if you trust where it came from.",
     );

@@ -275,7 +275,7 @@ struct Header {
     /// Holds the adjustments, which hide by themselves when there are none.
     adjustments_place: gtk::Box,
     /// What leaves first as the window narrows.
-    info: gtk::Box,
+    list_status: gtk::Box,
     summary: gtk::Label,
     clear: gtk::Button,
     acting: gtk::Box,
@@ -298,7 +298,7 @@ fn queue_header(
         .child(&face)
         .visible(false)
         .build();
-    big_gtk_kit::tooltip::name_control(&sidebar, &i18n("Show settings"));
+    big_gtk_kit::tooltip::name_control(&sidebar, &i18n("Show Settings"));
     split
         .bind_property("show-sidebar", &sidebar, "active")
         .bidirectional()
@@ -324,12 +324,12 @@ fn queue_header(
         .margin_end(8)
         .css_classes(["caption", "dimmed", "numeric"])
         .build();
-    let info = gtk::Box::builder()
+    let list_status = gtk::Box::builder()
         .spacing(4)
         .valign(gtk::Align::Center)
         .build();
-    info.append(&clear);
-    info.append(&summary);
+    list_status.append(&clear);
+    list_status.append(&summary);
 
     let (add, add_face) = add_button(&i18n("Add Files"));
     let convert = gtk::Button::builder()
@@ -341,7 +341,7 @@ fn queue_header(
     acting.append(&convert);
 
     let menu =
-        big_gtk_kit::tooltip::icon_menu_button("open-menu-symbolic", &i18n("Main menu"), &[]);
+        big_gtk_kit::tooltip::icon_menu_button("open-menu-symbolic", &i18n("Main Menu"), &[]);
     menu.set_primary(true);
     menu.set_popover(Some(&popover_menu(Some(main_menu(outputs).upcast_ref()))));
     menu.connect_active_notify({
@@ -358,14 +358,14 @@ fn queue_header(
             .title_widget(&acting),
     );
     bar.pack_start(&sidebar);
-    bar.pack_start(&info);
+    bar.pack_start(&list_status);
     bar.pack_end(&menu);
     Header {
         bar,
         sidebar,
         adjustments,
         adjustments_place,
-        info,
+        list_status,
         summary,
         clear,
         acting,
@@ -391,7 +391,7 @@ fn main_menu(outputs: &gio::Menu) -> gio::Menu {
         (
             "converter-queue",
             vec![
-                (i18n("Add a Folder…"), "win.add-source-folder"),
+                (i18n("Add Folder…"), "win.add-source-folder"),
                 (i18n("Remove All from the List"), "win.clear-queue"),
                 (i18n("Reset All Settings…"), "win.reset-settings"),
             ],
@@ -513,7 +513,7 @@ fn add_breakpoints(
             width,
             adw::LengthUnit::Sp,
         ));
-        breakpoint.add_setter(&header.info, "visible", Some(&false.to_value()));
+        breakpoint.add_setter(&header.list_status, "visible", Some(&false.to_value()));
         if is_folded {
             breakpoint.add_setter(split, "collapsed", Some(&true.to_value()));
             breakpoint.add_setter(controls, "layout-name", Some(&"narrow".to_value()));

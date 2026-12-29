@@ -371,7 +371,7 @@ impl MpvBackend {
         start: f64,
         seconds: f64,
     ) -> bool {
-        if !super::playback::admits(source, next)
+        if !super::playback::accepts(source, next)
             || !big_media_engines::url::media_path(next).is_file()
         {
             return false;

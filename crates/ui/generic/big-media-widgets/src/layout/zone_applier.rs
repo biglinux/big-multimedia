@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-//! Runtime applier for the display-free
-//! [`ZoneLayout`](crate::input::zone_layout::ZoneLayout) model: reparent live
-//! controls into their zone containers and apply per-control visibility.
+//! Moves the buttons of a bar to the places a person gave them, and hides those
+//! they turned off.
 //!
-//! It pairs with the GTK-free
-//! [`ZoneLayout`](big_media_app::zone_layout::ZoneLayout) value and the visual
-//! [`BigZoneLayoutEditor`](crate::input::zone_layout_editor::BigZoneLayoutEditor):
-//! the editor produces a layout, this applier renders it onto live widgets.
+//! The places are a [`ZoneLayout`](crate::input::zone_layout::ZoneLayout), which
+//! [`BigZoneLayoutEditor`](crate::input::zone_layout_editor::BigZoneLayoutEditor)
+//! edits.
 //!
 //! # Leak safety
 //!

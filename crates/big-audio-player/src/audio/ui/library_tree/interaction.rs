@@ -1,4 +1,4 @@
-//! Pure interaction decisions for the audio library tree.
+//! Which songs an action on the rows of the library is for.
 
 use std::collections::HashMap;
 
@@ -6,7 +6,8 @@ use big_media_data::db::models::Track;
 
 use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 
-/// A tree row as the shell resolves it into tracks; by default, all of them.
+/// A row of the tree, from which the window finds its songs. By default, all of
+/// them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LibraryTreeSelection {
     /// What the row groups by.

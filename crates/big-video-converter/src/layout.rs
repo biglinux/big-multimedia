@@ -271,7 +271,7 @@ struct Header {
 fn queue_header(split: &adw::OverlaySplitView) -> Header {
     let options = big_gtk_kit::tooltip::icon_toggle_button(
         "sidebar-show-symbolic",
-        &i18n("Show settings"),
+        &i18n("Show Settings"),
         true,
         &[],
     );
@@ -292,7 +292,7 @@ fn queue_header(split: &adw::OverlaySplitView) -> Header {
     acting.append(&convert);
 
     let menu =
-        big_gtk_kit::tooltip::icon_menu_button("open-menu-symbolic", &i18n("Main menu"), &[]);
+        big_gtk_kit::tooltip::icon_menu_button("open-menu-symbolic", &i18n("Main Menu"), &[]);
     menu.set_primary(true);
     menu.set_popover(Some(&popover_menu(Some(main_menu().upcast_ref()))));
     let bar = header_bar(
@@ -317,7 +317,7 @@ fn main_menu() -> gio::Menu {
         (
             "converter-queue",
             vec![
-                (i18n("Add a Folder…"), "win.add-folder"),
+                (i18n("Add Folder…"), "win.add-folder"),
                 (make_video(), "win.make-video"),
                 (i18n("Remove All from the List"), "win.clear-queue"),
             ],

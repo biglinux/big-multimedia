@@ -1,8 +1,6 @@
-//! The settings panel's picture pages: how to read the video's colors
-//! (HDR), the picture's looks and levels, and zoom, rotation, mirroring and
-//! crop, each driving the live `Arc<MpvBackend>` directly.
-//!
-//! mpv is the source of truth for these live values.
+//! The Picture pages of the settings panel: reading the video's colors (HDR),
+//! looks and levels, zoom, rotation, mirroring and crop. The values are read
+//! from mpv and set there.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -551,7 +549,7 @@ mod tests {
     }
 
     #[test]
-    fn margins_follow_the_sides_of_a_turned_picture() {
+    fn margins_follow_sides_of_turned_picture() {
         let seen = CropMargins {
             left: 1,
             right: 2,

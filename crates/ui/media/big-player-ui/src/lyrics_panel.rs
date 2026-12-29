@@ -1,10 +1,5 @@
-//! Relm4 lyrics panel: header with an expand toggle plus a three-state
-//! content stack (lyrics / loading / empty).
-//!
-//! Push-model: the on-demand fetch (db + LRCLIB, threaded) and the paned
-//! reparenting live in the shell; this component only renders the state it is
-//! told to show and emits `LyricsPanelOutput::ExpandToggled` so the shell can
-//! resize the lyrics/playlist split. Manual `impl Component` idiom.
+//! The lyrics panel: the lyrics, a wait or nothing. The window finds the lyrics
+//! and moves the divider when `LyricsPanelOutput::ExpandToggled` asks for it.
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
@@ -46,7 +41,7 @@ pub enum LyricsPanelInput {
     SetText(String),
 }
 
-/// Intents emitted by the lyrics panel.
+/// What the lyrics panel asks the window for.
 #[derive(Debug)]
 pub enum LyricsPanelOutput {
     /// Expand toggle flipped; `true` means "show only lyrics".
@@ -155,7 +150,7 @@ fn build_header(sender: &ComponentSender<LyricsPanel>) -> gtk::Box {
 
     let expand_button = tooltip::icon_toggle_button(
         "view-fullscreen-symbolic",
-        &i18n("Show only lyrics"),
+        &i18n("Show Only Lyrics"),
         false,
         &["flat", "circular"],
     );
@@ -163,9 +158,9 @@ fn build_header(sender: &ComponentSender<LyricsPanel>) -> gtk::Box {
     expand_button.connect_toggled(move |button| {
         let active = button.is_active();
         let (icon, label) = if active {
-            ("view-restore-symbolic", i18n("Show playlist"))
+            ("view-restore-symbolic", i18n("Show Playlist"))
         } else {
-            ("view-fullscreen-symbolic", i18n("Show only lyrics"))
+            ("view-fullscreen-symbolic", i18n("Show Only Lyrics"))
         };
         button.set_icon_name(icon);
         big_gtk_kit::tooltip::name_control(button, &label);

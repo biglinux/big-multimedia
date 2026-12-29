@@ -99,9 +99,9 @@ impl TitlePane {
             }
         });
         let places = [
-            i18n("At the Top"),
-            i18n("In the Middle"),
-            i18n("At the Bottom"),
+            pi18n("place of the words on the picture", "Top"),
+            pi18n("place of the words on the picture", "Middle"),
+            pi18n("place of the words on the picture", "Bottom"),
         ];
         let place = choice(&i18n("Place"), PLACES.map(|(name, _)| name), places);
         let placed = place.connect_active_name_notify({

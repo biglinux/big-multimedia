@@ -1,3 +1,6 @@
+//! What the desktop may read and ask over MPRIS, and the command each request
+//! becomes.
+
 use glib::Variant;
 use glib::variant::{ObjectPath, ToVariant};
 use gtk::{gio, glib};
@@ -360,7 +363,7 @@ mod tests {
     }
 
     #[test]
-    fn unknown_method_is_an_error() {
+    fn unknown_method_is_error() {
         let state = PlayerState::default();
         assert_eq!(
             method_command("Bogus", &().to_variant(), &state),
@@ -482,7 +485,7 @@ mod tests {
     }
 
     #[test]
-    fn root_properties_name_the_player() {
+    fn root_properties_name_player() {
         let read = |prop: &str, desktop: &str| get_root_property(prop, desktop).unwrap();
         let identity = |desktop: &str| read("Identity", desktop).get::<String>().unwrap();
         assert_eq!(

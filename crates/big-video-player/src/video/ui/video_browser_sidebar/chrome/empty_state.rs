@@ -1,3 +1,6 @@
+//! What shows in place of an empty playlist, and the hint that rows can be
+//! dragged.
+
 use std::rc::Rc;
 
 use adw::prelude::*;

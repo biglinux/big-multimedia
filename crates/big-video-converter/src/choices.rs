@@ -1,4 +1,5 @@
-//! What the person chose, under the keys of the program before this one.
+//! What a person chose for all the videos. The keys are those older versions of
+//! the converter wrote.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -690,7 +691,7 @@ mod tests {
 
     /// The first values are those of the program before this one.
     #[test]
-    fn a_new_file_converts_to_h264() {
+    fn new_file_converts_to_h264() {
         let choices = Choices::default();
         assert_eq!(choices.mode(), Some(Mode::Universal));
         assert_eq!(choices.format, VideoFormat::Mp4);
@@ -704,7 +705,7 @@ mod tests {
 
     /// Values written by the program before this one.
     #[test]
-    fn the_file_of_the_other_program_is_understood() {
+    fn file_of_other_program_is_understood() {
         let choices = read(json!({
             "output-folder": "/media/x", "use-custom-output-folder": true,
             "gpu": "nvidia", "gpu-device-index": 1, "video-codec": "h265",
@@ -747,7 +748,7 @@ mod tests {
     }
 
     #[test]
-    fn values_out_of_place_are_the_usual_ones() {
+    fn invalid_values_become_defaults() {
         let choices = read(json!({
             "gpu": "amd", "gpu-device-index": 7, "video-codec": 3, "video-quality": "x",
             "preset": [], "video-resolution": "0x99999", "video-fps": "1000",
@@ -760,7 +761,7 @@ mod tests {
     }
 
     #[test]
-    fn choices_come_back_as_they_were_saved() {
+    fn choices_survive_saving() {
         let mut changed = Choices::default();
         changed.set_codec(None);
         changed.folder = Some(OsStr::from_bytes(b"/media/pen drive \xe7").into());
@@ -791,7 +792,7 @@ mod tests {
     }
 
     #[test]
-    fn the_folder_outlives_its_use() {
+    fn folder_outlives_its_use() {
         let mut values = Values::new();
         let mut choices = Choices {
             folder: Some("/media/x".into()),
@@ -805,7 +806,7 @@ mod tests {
     }
 
     #[test]
-    fn a_format_and_its_codec_go_together() {
+    fn format_and_its_codec_go_together() {
         let mut choices = Choices::default();
         choices.set_format(VideoFormat::Webm);
         assert_eq!(choices.codec, Some(PictureCodec::Av1));
@@ -820,7 +821,7 @@ mod tests {
     }
 
     #[test]
-    fn a_mode_undoes_what_a_preset_chose() {
+    fn mode_undoes_what_preset_chose() {
         let usual = Choices {
             noise: Strength {
                 is_on: true,

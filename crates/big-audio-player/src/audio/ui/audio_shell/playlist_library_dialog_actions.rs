@@ -1,3 +1,6 @@
+//! What the Playlists dialog asks for: loading, saving, renaming, importing and
+//! exporting playlists.
+
 use big_media_runtime::media::playlist_export::{
     playlist_export_message, playlist_save_request, show_playlist_export_result,
 };
@@ -32,8 +35,7 @@ impl AudioShell {
         );
     }
 
-    /// Resolve a playlist's tracks → replace the queue and play
-    /// (`PlaylistTracksForQueue`). This is the dialog's "Load" action.
+    /// Load: the songs of the playlist take the place of the queue and play.
     pub(super) fn load_playlist_to_queue(&self, id: i64, sender: &ComponentSender<Self>) {
         self.queue_tracks_from(sender, move |conn| queries::get_playlist_tracks(conn, id));
     }
@@ -179,8 +181,8 @@ impl AudioShell {
         );
     }
 
-    /// Import one bounded file at a time; parse outside the DB lock. Each
-    /// playlist is committed atomically, and later failure preserves prior ones.
+    /// Save each playlist file of a folder as a playlist. When one fails, those
+    /// before it stay.
     pub(super) fn import_playlist_folder_db(
         &self,
         folder: PathBuf,
@@ -190,7 +192,7 @@ impl AudioShell {
             return;
         };
         let input = sender.input_sender().clone();
-        big_media_runtime::saving::acknowledged_task(
+        big_media_runtime::saving::write_in_background(
             false,
             move || {
                 let mut paths = Vec::new();
@@ -235,8 +237,8 @@ impl AudioShell {
         );
     }
 
-    /// Export private snapshots on the persistence worker. Publication never
-    /// replaces an existing document; a partial set is reported and retained.
+    /// Export every playlist to a folder, replacing no file there. When one
+    /// fails, the message says so and those written stay.
     pub(super) fn export_all_playlists(&self) {
         let Some(db) = self.reader() else {
             return;
@@ -250,7 +252,7 @@ impl AudioShell {
                 let Some(folder) = file_dialog::local_path(answer) else {
                     return;
                 };
-                big_media_runtime::saving::acknowledged_task(
+                big_media_runtime::saving::write_in_background(
                     false,
                     move || export_playlists(&db, &folder),
                     move |result| {
@@ -270,8 +272,8 @@ impl AudioShell {
         );
     }
 
-    /// Export with an acknowledged disk task; read failures never become an
-    /// empty successful playlist, and a chosen existing document stays intact.
+    /// Export one playlist. A playlist that cannot be read is told as a failure,
+    /// never written as an empty file.
     pub(super) fn export_playlist(&self, id: i64) {
         let Some(db) = self.reader() else {
             return;
@@ -284,7 +286,7 @@ impl AudioShell {
             let Some(path) = file_dialog::local_path(answer) else {
                 return;
             };
-            big_media_runtime::saving::acknowledged_task(
+            big_media_runtime::saving::write_in_background(
                 false,
                 move || {
                     let items = playlist_items(&db, id)?;
@@ -299,7 +301,7 @@ impl AudioShell {
         });
     }
 
-    /// Import a playlist file → resolve its paths → save as a new playlist.
+    /// Ask for a playlist file, which [`Self::import_playlist_file`] reads.
     pub(super) fn import_playlist(&self, sender: &ComponentSender<Self>) {
         if self.writer().is_none() {
             return;
@@ -320,7 +322,8 @@ impl AudioShell {
         );
     }
 
-    /// Parse outside the database lock; report only an acknowledged transaction.
+    /// Save a playlist file as a new playlist. The file is read before the
+    /// database is locked.
     pub(super) fn import_playlist_file(
         &self,
         path: PathBuf,
@@ -331,7 +334,7 @@ impl AudioShell {
             return;
         };
         let input = sender.input_sender().clone();
-        big_media_runtime::saving::acknowledged_task(
+        big_media_runtime::saving::write_in_background(
             false,
             move || {
                 let mut imported = ImportedPlaylists::default();
@@ -759,7 +762,7 @@ mod tests {
     }
 
     #[test]
-    fn exports_give_up_on_a_busy_library() {
+    fn exports_give_up_on_busy_library() {
         let db: DbHandle = Arc::new(Mutex::new(
             rusqlite::Connection::open_in_memory().expect("in-memory library"),
         ));

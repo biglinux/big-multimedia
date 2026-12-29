@@ -254,12 +254,12 @@ impl<'a> Streams<'a> {
         let most = tracks.iter().map(|track| track.channels).max();
         let own = most.zip(output.film_sound()?);
         if let Some((most, chosen)) = own {
-            let common = if most == 1 && !entry.adds_sound() {
+            let channels = if most == 1 && !entry.adds_sound() {
                 Channels::Mono
             } else {
                 Channels::Stereo
             };
-            sounds.push(made_sound(chosen, common));
+            sounds.push(made_sound(chosen, channels));
         } else if entry.adds_sound() {
             sounds.push(output.only_added()?);
         }

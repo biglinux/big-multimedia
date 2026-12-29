@@ -1,3 +1,6 @@
+//! Builds mpv's audio filters from the equalizer, noise reduction and volume
+//! settings.
+
 use big_audio_effects::noise_reduction::{VoiceGate, lavfi_chain};
 use big_audio_effects::{LOUDNORM_STREAMING, equalizer};
 
@@ -88,7 +91,7 @@ mod tests {
     }
 
     #[test]
-    fn loudnorm_follows_the_other_effects() {
+    fn loudnorm_follows_other_effects() {
         let chain = build_audio_filter_chain(&effects(true, 0.5, [3.0; 10]));
         assert_eq!(chain.last().map(String::as_str), Some(LOUDNORM_STREAMING));
     }
@@ -132,7 +135,7 @@ mod tests {
 
     #[test]
     #[cfg_attr(miri, ignore)]
-    fn sound_follows_the_drawn_curve() {
+    fn sound_follows_drawn_curve() {
         let treble = [0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 5.0, 6.0, 6.0];
         let zigzag = std::array::from_fn(|band| if band % 2 == 0 { 12.0 } else { -12.0 });
         for (points, highest) in [(treble, 6.0), (zigzag, 12.0)] {

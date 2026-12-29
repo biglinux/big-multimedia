@@ -201,20 +201,20 @@ mod tests {
     }
 
     #[test]
-    fn a_source_converted_whole_is_removed_once() {
+    fn source_converted_whole_is_removed_once() {
         assert_eq!(Case::new(1).run().0, 1);
         assert_eq!(Case::new(2).run().0, 1);
     }
 
     #[test]
-    fn a_failed_entry_keeps_the_source() {
+    fn failed_entry_keeps_source() {
         let mut case = Case::new(2);
         case.reads[1] = None;
         case.assert_kept("was not converted");
     }
 
     #[test]
-    fn a_track_left_out_keeps_the_source() {
+    fn track_left_out_keeps_source() {
         let mut case = Case::new(2);
         case.entries.pop();
         case.reads.pop();
@@ -226,14 +226,14 @@ mod tests {
     }
 
     #[test]
-    fn a_part_keeps_the_source() {
+    fn part_keeps_source() {
         let mut case = Case::new(2);
         case.first().loss = Some("only part".into());
         case.assert_kept("only part");
     }
 
     #[test]
-    fn a_link_and_its_target_are_kept() {
+    fn link_and_its_target_are_kept() {
         let mut case = Case::new(1);
         let link = case.folder.path().join("link.mka");
         std::os::unix::fs::symlink(&case.entries[0], &link).unwrap();
@@ -242,7 +242,7 @@ mod tests {
     }
 
     #[test]
-    fn a_failure_through_a_linked_folder_keeps_the_source() {
+    fn failure_through_linked_folder_keeps_source() {
         let mut case = Case::new(1);
         let linked = case.folder.path().join("linked");
         std::os::unix::fs::symlink(case.folder.path(), &linked).unwrap();
@@ -252,7 +252,7 @@ mod tests {
     }
 
     #[test]
-    fn a_source_changed_since_is_kept() {
+    fn source_changed_since_is_kept() {
         let case = Case::new(1);
         std::fs::write(&case.entries[0], "another sound").unwrap();
         case.assert_kept("changed after");
@@ -261,7 +261,7 @@ mod tests {
     }
 
     #[test]
-    fn a_source_without_a_sound_output_is_kept() {
+    fn source_without_sound_output_is_kept() {
         let mut case = Case::new(2);
         case.first().outputs.clear();
         case.assert_kept("could not be verified");
@@ -281,7 +281,7 @@ mod tests {
     }
 
     #[test]
-    fn a_refused_removal_is_told() {
+    fn refused_removal_is_told() {
         let case = Case::new(1);
         let refuse = |_: &Path| Err(io::Error::other("no Trash on this device"));
         for (permanently, words) in [(false, "to the Trash and was kept"), (true, "be deleted")] {

@@ -79,8 +79,8 @@ fn write_cached_art(cache_dir: &std::path::Path, data: &[u8]) -> Option<String> 
         return None;
     }
     std::fs::create_dir_all(cache_dir).ok()?;
-    // Cooperative workers/processes share one short nonblocking cache lock.
-    // This directory contains cache entries only, never original artwork.
+    // Only one process at a time, and one that finds the lock taken goes
+    // without the picture. The folder holds nothing but these copies.
     let _lock =
         big_os_kit::storage::BigStorageFileLock::try_acquire(&cache_dir.join("index")).ok()?;
     let mut entries = Vec::new();

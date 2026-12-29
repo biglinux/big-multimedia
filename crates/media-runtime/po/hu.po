@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 12:22-0300\n"
+"POT-Creation-Date: 2026-12-29 13:40-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -25,9 +25,10 @@ msgstr "Fájlok hozzáadása"
 
 #: crates/big-audio-converter/src/app.rs
 #: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-video-converter/src/app.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Add a Folder"
+msgid "Add Folder"
 msgstr "Mappa hozzáadása"
 
 #: crates/big-audio-converter/src/app.rs crates/big-video-converter/src/app.rs
@@ -131,7 +132,7 @@ msgstr ""
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Show settings"
+msgid "Show Settings"
 msgstr "Beállítások megjelenítése"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -142,11 +143,15 @@ msgid "Remove All from the List"
 msgstr "Összes eltávolítása a listáról"
 
 #: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/editor/adding/start_page.rs
 #: crates/big-video-player/src/video/ui/editor/layout.rs
-msgid "Main menu"
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Main Menu"
 msgstr "Főmenü"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -166,7 +171,7 @@ msgstr "Törlés a Kuka használata nélkül"
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a Folder…"
+msgid "Add Folder…"
 msgstr "Mappa hozzáadása…"
 
 #: crates/big-audio-converter/src/layout.rs
@@ -194,7 +199,7 @@ msgstr "Mentési mappa"
 
 #: crates/big-audio-converter/src/layout.rs
 msgid "Save to"
-msgstr "Mentés helye"
+msgstr "Mentés ide"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/ui/media/big-converter-ui/src/output_folder.rs
@@ -332,16 +337,22 @@ msgid "Equalizer"
 msgstr "Hangszínszabályzó"
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Previous track"
-msgstr "Előző sáv"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Previous Track"
+msgstr "Előző szám"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Preview the previous file."
 msgstr "Az előző fájl előnézeti lejátszása."
 
 #: crates/big-audio-converter/src/player_bar.rs
-msgid "Next track"
-msgstr "Következő sáv"
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Next Track"
+msgstr "Következő szám"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Preview the next file."
@@ -409,7 +420,7 @@ msgid "Remove from the List"
 msgstr "Eltávolítás a listáról"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Play this file"
+msgid "Play This File"
 msgstr "A fájl lejátszása"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -419,7 +430,7 @@ msgid "Details"
 msgstr "Részletek"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Show output file"
+msgid "Show Output File"
 msgstr "Kimeneti fájl megjelenítése"
 
 #: crates/big-audio-converter/src/queue_view.rs
@@ -677,7 +688,10 @@ msgstr ""
 "Hagyja Eredeti értéken. A monó nagyjából felére csökkenti a fájl méretét."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Sample rate"
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Sample Rate"
 msgstr "Mintavételi frekvencia"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -702,7 +716,7 @@ msgstr ""
 "sem szól hangosabban vagy halkabban a többinél."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Lift quiet parts"
+msgid "Lift Quiet Parts"
 msgstr "Halkak erősítése"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -748,7 +762,7 @@ msgstr ""
 "sorrendet, amelyben megjelölte őket."
 
 #: crates/big-audio-converter/src/sidebar.rs
-msgid "Save segments"
+msgid "Save Segments"
 msgstr "Szakaszok mentése"
 
 #: crates/big-audio-converter/src/sidebar.rs
@@ -814,7 +828,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Reset all settings?"
+msgid "Reset All Settings?"
 msgstr "Visszaállítja az összes beállítást?"
 
 #: crates/big-audio-converter/src/window.rs
@@ -835,7 +849,7 @@ msgstr "Visszaállítás"
 
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-video-converter/src/window.rs
-msgid "Stop the conversion?"
+msgid "Stop the Conversion?"
 msgstr "Leállítja az átalakítást?"
 
 #: crates/big-audio-converter/src/window.rs
@@ -934,14 +948,14 @@ msgid "All files"
 msgstr "Minden fájl"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Join %d file"
-msgid_plural "Join %d files"
+msgid "Join %d File"
+msgid_plural "Join %d Files"
 msgstr[0] "%d fájl egyesítése"
 msgstr[1] "%d fájl egyesítése"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Convert %d file"
-msgid_plural "Convert %d files"
+msgid "Convert %d File"
+msgid_plural "Convert %d Files"
 msgstr[0] "%d fájl átalakítása"
 msgstr[1] "%d fájl átalakítása"
 
@@ -1014,7 +1028,7 @@ msgstr "Rendszer alapértelmezése"
 
 #: crates/big-audio-converter/src/window/listening.rs
 #, rust-format
-msgid "Delete segment {number}?"
+msgid "Delete Segment {number}?"
 msgstr "Törli a(z) {number}. szakaszt?"
 
 #: crates/big-audio-converter/src/window/listening.rs
@@ -1058,24 +1072,12 @@ msgid "Go back to the previous track in the running player"
 msgstr "Vissza az előző számra a futó lejátszóban"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Next Track"
-msgstr "Következő szám"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Playback"
 msgstr "Lejátszás"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
-msgid "Previous Track"
-msgstr "Előző szám"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Next Track (Single Key)"
@@ -2045,7 +2047,7 @@ msgid "Retry Saving"
 msgstr "Mentés újrapróbálása"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-msgid "Start a new queue?"
+msgid "Start a New Queue?"
 msgstr "Új várólistát kezd?"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
@@ -2280,7 +2282,7 @@ msgstr "Szűrés a hozzáadás dátuma szerint"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add music folder"
+msgid "Add Music Folder"
 msgstr "Zenemappa hozzáadása"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
@@ -2329,10 +2331,6 @@ msgid "Click the button below to add your first music folder"
 msgstr "Kattintson az alábbi gombra az első zenemappa hozzáadásához"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Add Folder"
-msgstr "Mappa hozzáadása"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Select Music Folder"
@@ -2351,7 +2349,7 @@ msgid "Stop monitoring this folder; keep its tracks"
 msgstr "A mappa figyelésének leállítása; a számok megtartása"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Remove folder"
+msgid "Remove Folder"
 msgstr "Mappa eltávolítása"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -2504,12 +2502,6 @@ msgstr "Bitráta"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Sample Rate"
-msgstr "Mintavételi frekvencia"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Size"
 msgstr "Fájlméret"
 
@@ -2652,13 +2644,6 @@ msgstr "Törli a lejátszólistát?"
 #, rust-format
 msgid "This will permanently delete “{name}”."
 msgstr "Ez véglegesen törli ezt: „{name}”."
-
-#: crates/big-audio-player/src/audio/ui/queue_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Main Menu"
-msgstr "Főmenü"
 
 #: crates/big-audio-player/src/audio/ui/queue_chrome.rs
 msgid "Show Sidebar"
@@ -3072,7 +3057,7 @@ msgstr ""
 "kijelölése előtt."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
+msgid "Remove Selected Library Records?"
 msgstr "Eltávolítja a kijelölt könyvtárbejegyzéseket?"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -3433,7 +3418,7 @@ msgstr "Mint az összes videónál"
 #: crates/big-video-converter/src/one_video.rs
 #: crates/big-video-converter/src/pages/mod.rs
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Maximum size"
+msgid "Maximum Size"
 msgstr "Maximális méret"
 
 #: crates/big-video-converter/src/one_video.rs
@@ -3623,7 +3608,7 @@ msgid "The new one could not be checked in full"
 msgstr "Az újat nem sikerült teljesen ellenőrizni"
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Delete originals permanently?"
+msgid "Delete Originals Permanently?"
 msgstr "Véglegesen törli az eredetiket?"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3632,7 +3617,7 @@ msgstr ""
 "Az új videók ellenőrzése megtörtént. A törölt fájlok nem állíthatók vissza."
 
 #: crates/big-video-converter/src/originals.rs
-msgid "Move originals to the Trash?"
+msgid "Move Originals to the Trash?"
 msgstr "Áthelyezi az eredetiket a Kukába?"
 
 #: crates/big-video-converter/src/originals.rs
@@ -3645,15 +3630,15 @@ msgstr ""
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Delete {count} original"
-msgid_plural "Delete {count} originals"
+msgid "Delete {count} Original"
+msgid_plural "Delete {count} Originals"
 msgstr[0] "{count} eredeti törlése"
 msgstr[1] "{count} eredeti törlése"
 
 #: crates/big-video-converter/src/originals.rs
 #, rust-format
-msgid "Move {count} original"
-msgid_plural "Move {count} originals"
+msgid "Move {count} Original"
+msgid_plural "Move {count} Originals"
 msgstr[0] "{count} eredeti áthelyezése"
 msgstr[1] "{count} eredeti áthelyezése"
 
@@ -3740,8 +3725,8 @@ msgstr "Intenzitás"
 
 #: crates/big-video-converter/src/pages/effects.rs
 msgid ""
-"Mutes audio below a threshold — great for removing faint hum or room noise "
-"between speech."
+"Mutes sound below a limit. Good for removing a faint hum or the noise of the "
+"room between sentences."
 msgstr ""
 "Elnémítja a küszöbnél halkabb hangot. Kiválóan eltünteti a halk zúgást vagy "
 "a szoba zaját a beszéd szüneteiben."
@@ -3903,7 +3888,7 @@ msgid "Import Settings"
 msgstr "Beállítások importálása"
 
 #: crates/big-video-converter/src/pages/extra.rs
-msgid "These settings can read or write files"
+msgid "These Settings Can Read or Write Files"
 msgstr "Ezek a beállítások fájlokat olvashatnak vagy írhatnak"
 
 #: crates/big-video-converter/src/pages/extra.rs
@@ -4142,7 +4127,7 @@ msgid "Create with AI…"
 msgstr "Létrehozás MI-vel…"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "Add a preset"
+msgid "Add a Preset"
 msgstr "Előbeállítás hozzáadása"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4166,7 +4151,7 @@ msgstr "{name}, használatban"
 
 #: crates/big-video-converter/src/pages/presets.rs
 #, rust-format
-msgid "More actions for {name}"
+msgid "More Actions for {name}"
 msgstr "További műveletek: {name}"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4220,7 +4205,7 @@ msgid "The preset was not imported: {0}"
 msgstr "Az előbeállítás nem lett importálva: {0}"
 
 #: crates/big-video-converter/src/pages/presets.rs
-msgid "This preset can read or write files"
+msgid "This Preset Can Read or Write Files"
 msgstr "Ez az előbeállítás fájlokat olvashat vagy írhat"
 
 #: crates/big-video-converter/src/pages/presets.rs
@@ -4707,7 +4692,7 @@ msgstr "Beállítások"
 
 #: crates/big-video-converter/src/queue_view.rs
 #: crates/big-video-converter/src/save_dialog.rs
-msgid "Copy the new file"
+msgid "Copy the New File"
 msgstr "Új fájl másolása"
 
 #: crates/big-video-converter/src/queue_view.rs
@@ -4829,6 +4814,7 @@ msgid "Stop Saving"
 msgstr "Mentés leállítása"
 
 #: crates/big-video-converter/src/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving “{name}”"
 msgstr "„{name}” mentése"
@@ -4849,7 +4835,7 @@ msgid "Shut Down Now"
 msgstr "Leállítás most"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Video mode"
+msgid "Video Mode"
 msgstr "Videó módja"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -4861,7 +4847,7 @@ msgid "Codec, bitrate and channels…"
 msgstr "Kodek, bitráta és csatornák…"
 
 #: crates/big-video-converter/src/sidebar.rs
-msgid "Customize encoding…"
+msgid "Customize Encoding…"
 msgstr "Kódolás testreszabása…"
 
 #: crates/big-video-converter/src/sidebar.rs
@@ -5080,7 +5066,7 @@ msgstr ""
 "megnyitásakor folytathatja."
 
 #: crates/big-video-converter/src/window.rs
-msgid "Stop copying the video?"
+msgid "Stop Copying the Video?"
 msgstr "Leállítja a videó másolását?"
 
 #: crates/big-video-converter/src/window.rs
@@ -5220,15 +5206,15 @@ msgstr "Feliratok kinyerése"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Copy {count} video"
-msgid_plural "Copy {count} videos"
+msgid "Copy {count} Video"
+msgid_plural "Copy {count} Videos"
 msgstr[0] "{count} videó másolása"
 msgstr[1] "{count} videó másolása"
 
 #: crates/big-video-converter/src/window/showing.rs
 #, rust-format
-msgid "Convert {count} video"
-msgid_plural "Convert {count} videos"
+msgid "Convert {count} Video"
+msgid_plural "Convert {count} Videos"
 msgstr[0] "{count} videó átalakítása"
 msgstr[1] "{count} videó átalakítása"
 
@@ -5528,6 +5514,7 @@ msgstr "Hangsáv"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Watch on TV"
 msgstr "Megtekintés a TV-n"
 
@@ -6212,15 +6199,18 @@ msgid "Large"
 msgstr "Nagy"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Top"
+msgctxt "place of the words on the picture"
+msgid "Top"
 msgstr "Felül"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "In the Middle"
+msgctxt "place of the words on the picture"
+msgid "Middle"
 msgstr "Középen"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
-msgid "At the Bottom"
+msgctxt "place of the words on the picture"
+msgid "Bottom"
 msgstr "Alul"
 
 #: crates/big-video-player/src/video/ui/editor/over_picture/titles.rs
@@ -6524,7 +6514,7 @@ msgid "Change"
 msgstr "Csere"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
-msgid "Choose another song"
+msgid "Choose Another Song"
 msgstr "Másik zeneszám választása"
 
 #: crates/big-video-player/src/video/ui/editor/tools/music.rs
@@ -6939,7 +6929,7 @@ msgid "Length"
 msgstr "Hossz"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "Toggle favorite"
+msgid "Toggle Favorite"
 msgstr "Kedvenc be/ki"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -6979,7 +6969,7 @@ msgid "Manage…"
 msgstr "Kezelés…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "Reload from provider"
+msgid "Reload from Provider"
 msgstr "Újratöltés a szolgáltatótól"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
@@ -7030,6 +7020,7 @@ msgid "The channels below are from an earlier list."
 msgstr "Az alábbi csatornák egy korábbi listából származnak."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Add Provider"
 msgstr "Szolgáltató hozzáadása"
 
@@ -7107,10 +7098,6 @@ msgstr ""
 "Ez a lejátszólista olyan szolgáltató IPTV-csatornáit tartalmazza, amely "
 "nincs beállítva. Adja hozzá a szolgáltatót a TV-csatornák (IPTV) alatt, majd "
 "nyissa meg újra a lejátszólistát."
-
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "Add provider"
-msgstr "Szolgáltató hozzáadása"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Providers"
@@ -8475,19 +8462,19 @@ msgid "Got it"
 msgstr "Értem"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load folder…"
+msgid "Load Folder…"
 msgstr "Mappa betöltése…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Add files…"
+msgid "Add Files…"
 msgstr "Fájlok hozzáadása…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as list"
+msgid "Show as List"
 msgstr "Megjelenítés listaként"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Show as grid"
+msgid "Show as Grid"
 msgstr "Megjelenítés rácsként"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -8572,7 +8559,7 @@ msgid "Convert Videos"
 msgstr "Videók átalakítása"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to folder…"
+msgid "Move to Folder…"
 msgstr "Áthelyezés mappába…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -8788,11 +8775,6 @@ msgstr "Hangerőszint"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Cut"
 msgstr "Vágás"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Play on a TV"
-msgstr "Lejátszás TV-n"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Background noise reduced"
@@ -9030,11 +9012,6 @@ msgid ""
 msgstr ""
 "Semmi sem készül újra, de a vágások elmozdulnak, és maradhat egy kevés a "
 "kivett részekből."
-
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#, rust-format
-msgid "Saving {name}"
-msgstr "{name} mentése"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
@@ -10429,7 +10406,7 @@ msgid "Stop on the TV"
 msgstr "Leállítás a TV-n"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Search again"
+msgid "Search Again"
 msgstr "Keresés újra"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -11067,15 +11044,15 @@ msgid "End"
 msgstr "Vég"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment up"
+msgid "Move Segment Up"
 msgstr "Szakasz mozgatása felfelé"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Move segment down"
+msgid "Move Segment Down"
 msgstr "Szakasz mozgatása lefelé"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
-msgid "Remove segment"
+msgid "Remove Segment"
 msgstr "Szakasz eltávolítása"
 
 #: crates/ui/media/big-converter-ui/src/segment_editor.rs
@@ -11435,15 +11412,15 @@ msgid "Downloads"
 msgstr "Letöltések"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Clear completed downloads"
+msgid "Clear Completed Downloads"
 msgstr "Befejezett letöltések törlése"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Hide downloads panel"
+msgid "Hide Downloads Panel"
 msgstr "Letöltések panel elrejtése"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
+msgid "Cancel Download"
 msgstr "Letöltés megszakítása"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
@@ -11459,11 +11436,11 @@ msgid "File browser"
 msgstr "Fájlböngésző"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show only lyrics"
+msgid "Show Only Lyrics"
 msgstr "Csak a dalszöveg megjelenítése"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
-msgid "Show playlist"
+msgid "Show Playlist"
 msgstr "Lejátszólista megjelenítése"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
@@ -11566,7 +11543,7 @@ msgid "Unsubscribe"
 msgstr "Leiratkozás"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Unsubscribe from podcast"
+msgid "Unsubscribe from Podcast"
 msgstr "Leiratkozás a podcastról"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11574,7 +11551,7 @@ msgid "Subscribe"
 msgstr "Feliratkozás"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Subscribe to podcast"
+msgid "Subscribe to Podcast"
 msgstr "Feliratkozás a podcastra"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -11816,7 +11793,7 @@ msgid "Filter by genre"
 msgstr "Szűrés műfaj szerint"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Add station manually"
+msgid "Add Station Manually"
 msgstr "Állomás hozzáadása kézzel"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
@@ -11857,7 +11834,7 @@ msgid "Mark"
 msgstr "Jelölés"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Clear all segments"
+msgid "Clear All Segments"
 msgstr "Összes szakasz törlése"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
@@ -11882,15 +11859,15 @@ msgid "Export the marked segments"
 msgstr "A megjelölt szakaszok exportálása"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Exit trim mode"
+msgid "Exit Trim Mode"
 msgstr "Kilépés a vágási módból"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit segment times"
+msgid "Edit Segment Times"
 msgstr "Szakasz időpontjainak szerkesztése"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Remove this segment"
+msgid "Remove This Segment"
 msgstr "Szakasz eltávolítása"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
@@ -11903,6 +11880,7 @@ msgid "Audio Converter"
 msgstr "Hangátalakító"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio, remove pauses and join recordings"
 msgstr "Hang átalakítása, szünetek eltávolítása és felvételek egyesítése"
 
@@ -11928,8 +11906,8 @@ msgstr "Zenelejátszó"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid "Music and audio player for BigLinux"
-msgstr "Zene- és hanglejátszó a BigLinuxhoz"
+msgid "Play music, radio stations and podcasts"
+msgstr "Hallgasson zenét, rádióadókat és podcastokat"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
@@ -11967,8 +11945,8 @@ msgstr "Videolejátszó"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid "Hardware-accelerated video player for BigLinux"
-msgstr "Hardveresen gyorsított videolejátszó a BigLinuxhoz"
+msgid "Watch videos, TV channels and online videos"
+msgstr "Nézzen videókat, TV-csatornákat és online videókat"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
@@ -12013,54 +11991,114 @@ msgid "BigLinux"
 msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid "Convert audio and export selected segments"
-msgstr "Hang átalakítása és a kiválasztott szakaszok exportálása"
+msgid ""
+"Convert recordings and music to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+"save only the sound of a video."
+msgstr ""
+"Alakítsa át a felvételeket és a zenét MP3, M4A, Opus, FLAC, WAV vagy Ogg "
+"Vorbis formátumba, vagy mentse el csak egy videó hangját."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or extract "
-"an audio track from a video. Preview effects and mark segments to keep or "
-"remove on the waveform, or enter their times with the keyboard."
+msgid "Click the drawing of the sound to mark the segments to keep or remove"
 msgstr ""
-"Alakítsa át a számítógépén lévő hangfájlokat MP3, M4A, Opus, FLAC, WAV vagy "
-"Ogg Vorbis formátumba, vagy nyerje ki egy videó hangsávját. Hallgassa meg "
-"előre az effekteket, és jelölje meg a hullámformán a megtartandó vagy "
-"eltávolítandó szakaszokat, vagy írja be az időpontjaikat a billentyűzettel."
+"Kattintson a hang rajzára a megtartandó vagy eltávolítandó szakaszok "
+"megjelöléséhez"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
-msgid ""
-"Remove pauses marks the speech between the pauses, so the export leaves them "
-"out. Keeping the original format avoids re-encoding, with cut precision "
-"limited by the codec and container. Optional speech noise reduction uses "
-"DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
-"the destination supports them."
+msgid "Remove the pauses between sentences"
+msgstr "Távolítsa el a mondatok közötti szüneteket"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Join the segments in one file, or save each one apart"
+msgstr "Egyesítse a szakaszokat egy fájlba, vagy mentse mindegyiket külön"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Reduce the noise around a voice, and hear the result before converting"
 msgstr ""
-"A Szünetek eltávolítása megjelöli a szünetek közötti beszédet, így a "
-"szünetek kimaradnak az exportált fájlból. Az eredeti formátum megtartásával "
-"elkerülhető az újrakódolás, a vágás pontosságát azonban korlátozza a kodek "
-"és a tárolóformátum. A beszéd választható zajcsökkentése a DeepFilterNet3 "
-"vagy a natív DPDFNet-2 használatával működik. A címkék és a borító "
-"megmaradnak, ha a célformátum támogatja őket."
+"Csökkentse a zajt a beszédhang körül, és hallgassa meg az eredményt "
+"átalakítás előtt"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Change the volume, the speed and the equalizer"
+msgstr "Módosítsa a hangerőt, a sebességet és a hangszínszabályzót"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Keep the original format to cut without losing quality"
+msgstr "Tartsa meg az eredeti formátumot, hogy minőségromlás nélkül vágjon"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Titles and covers go to the new file when its format can hold them"
+msgstr ""
+"A címek és a borítók átkerülnek az új fájlba, ha annak formátuma ezt "
+"lehetővé teszi"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr ""
 "Várólista, átalakítási beállítások és a hullámforma a megjelölt szakaszokkal"
 
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Mark a segment with two clicks: one where it begins and one where it ends"
+msgstr ""
+"Jelöljön meg egy szakaszt két kattintással: az egyik az elejére, a másik a "
+"végére"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "The conversion goes on when the window is closed"
+msgstr "Az átalakítás az ablak bezárása után is folytatódik"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"The details of each file show what FFmpeg said, to help find what went wrong"
+msgstr ""
+"Az egyes fájlok részletei megmutatják, mit jelzett az FFmpeg, így könnyebb "
+"megtalálni a hibát"
+
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
-"Big Audio Player is a libadwaita music and audio player built in Rust on top "
-"of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, Opus, AAC "
-"and WAV files, keeps a music library with playlists and a play queue, plays "
-"internet radio and podcasts, shows lyrics, and exposes MPRIS controls for "
-"media keys and the desktop."
+"Listen to the music on your computer, to radio stations and to podcasts in "
+"one window."
 msgstr ""
-"A Big Audio Player egy libadwaita alapú zene- és hanglejátszó, amely Rustban "
-"készült a BigLinux közös összetevőire építve. Lejátssza az MP3, FLAC, OGG "
-"Vorbis, Opus, AAC és WAV fájlokat, zenei könyvtárat kezel lejátszási "
-"listákkal és lejátszási sorral, internetes rádiót és podcastokat játszik le, "
-"megjeleníti a dalszövegeket, és MPRIS-vezérlőket biztosít a "
-"médiabillentyűkhöz és az asztalhoz."
+"Hallgassa a számítógépén lévő zenét, a rádióadókat és a podcastokat egyetlen "
+"ablakban."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Find songs by title, album, artist, genre or year, and make playlists"
+msgstr ""
+"Keressen dalokat cím, album, előadó, műfaj vagy év szerint, és készítsen "
+"lejátszólistákat"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Choose what plays next in a queue that is still there on the next start"
+msgstr ""
+"Válassza ki, mi szóljon ezután, egy várólistán, amely a következő indításkor "
+"is megvan"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Read the lyrics while the song plays"
+msgstr "Olvassa a dalszöveget, miközben szól a dal"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix the end of each song into the start of the next"
+msgstr "Ússzon át minden dal vége a következő elejébe"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Adjust the sound with an equalizer, and play every song at a similar volume"
+msgstr ""
+"Állítsa be a hangzást hangszínszabályzóval, és hallgassa az összes dalt "
+"hasonló hangerővel"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Correct the titles, the covers and the other tags of your files"
+msgstr "Javítsa ki a fájlok címeit, borítóit és egyéb címkéit"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Play on a TV in your home network"
+msgstr "Lejátszás az otthoni hálózat egyik TV-jén"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid "audio"
@@ -12080,6 +12118,27 @@ msgid "Main window playing a track"
 msgstr "A főablak szám lejátszása közben"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "The music library grouped by album"
+msgstr "A zenekönyvtár album szerint csoportosítva"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Mix songs into each other for up to 12 seconds, as you choose"
+msgstr ""
+"Úsztassa át egymásba a dalokat legfeljebb 12 másodpercig, ahogy szeretné"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Songs with more than two sound channels keep all of them"
+msgstr ""
+"A kettőnél több hangcsatornát tartalmazó dalok az összes csatornájukat "
+"megtartják"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Big Audio Converter comes with the player and opens from its menus"
+msgstr ""
+"A Big Audio Converter a lejátszóval együtt érkezik, és annak menüiből nyílik "
+"meg"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
 "Plays music files, internet radio and podcasts, keeps a music library with "
 "playlists and a play queue, and shows lyrics."
@@ -12087,14 +12146,6 @@ msgstr ""
 "Lejátssza a zenefájlokat, az internetes rádiót és a podcastokat, zenei "
 "könyvtárat kezel lejátszólistákkal és várólistával, és megjeleníti a "
 "dalszövegeket."
-
-#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop "
-"integration."
-msgstr ""
-"Első Rust-kiadás libadwaita felülettel, MPRIS-támogatással és BigLinux "
-"asztali integrációval."
 
 #: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 msgid ""
@@ -12146,18 +12197,64 @@ msgstr "Az eredetik törlése csak az egyes új videók ellenőrzése után"
 msgid "List of videos, conversion options and the folder of the new videos"
 msgstr "A videók listája, az átalakítási beállítások és az új videók mappája"
 
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "The video editor"
+msgstr "Videószerkesztő"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
-"Big Video Player is a libadwaita video player built in Rust on top of mpv "
-"and the shared BigLinux components. It supports hardware-accelerated "
-"decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
-"Common containers include MP4, MKV, WebM, MOV, and AVI."
+"Join videos and add titles, music, shapes and colors in the new video editor"
 msgstr ""
-"A Big Video Player egy libadwaita alapú videolejátszó, amely Rustban készült "
-"az mpv és a BigLinux közös összetevőire építve. Támogatja a hardveresen "
-"gyorsított dekódolást VAAPI, VDPAU és NVDEC segítségével, az MPRIS-vezérlést "
-"és a feliratsávokat. A gyakori tárolóformátumok közé tartozik az MP4, MKV, "
-"WebM, MOV és AVI."
+"Fűzzön össze videókat, és adjon hozzájuk címeket, zenét, alakzatokat és "
+"színeket az új videószerkesztőben"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "Each conversion shows its speed and the time left"
+msgstr "Minden átalakítás mutatja a sebességét és a hátralévő időt"
+
+#: crates/big-video-converter/resources/metainfo/br.com.biglinux.converter.metainfo.xml
+msgid "If you choose to delete the originals, each new video is checked first"
+msgstr ""
+"Ha az eredetik törlését választja, a program előbb minden új videót ellenőriz"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Watch the videos on your computer, TV channels from the list of your "
+"provider and videos from web pages."
+msgstr ""
+"Nézze a számítógépén lévő videókat, a szolgáltatója listájának TV-csatornáit "
+"és a weboldalak videóit."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Play MP4, MKV, WebM, MOV, AVI and most other formats, DVDs and Blu-ray discs"
+msgstr ""
+"Játsszon le MP4, MKV, WebM, MOV, AVI és a legtöbb egyéb formátumú videót, "
+"DVD-ket és Blu-ray lemezeket"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Let the video card do the work and leave the processor free"
+msgstr "Végezze a munkát a videokártya, és maradjon szabad a processzor"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Choose the size, the color and the timing of the subtitles"
+msgstr "Válassza ki a feliratok méretét, színét és időzítését"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Make voices easier to understand"
+msgstr "Tegye könnyebben érthetővé a beszédet"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Continue each video from where you stopped"
+msgstr "Folytasson minden videót onnan, ahol abbahagyta"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Cut a video and save the segments you want without leaving the player"
+msgstr ""
+"Vágjon meg egy videót, és mentse el a kívánt szakaszokat a lejátszó "
+"elhagyása nélkül"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "video"
@@ -12176,6 +12273,31 @@ msgid "Main window playing a video"
 msgstr "A főablak videó lejátszása közben"
 
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Marking the segments of a video to save"
+msgstr "Egy videó mentendő szakaszainak megjelölése"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"The bar under the video has a new look, with the name of each button; the "
+"former layout is in Settings"
+msgstr ""
+"A videó alatti sáv új külsőt kapott, minden gomb nevével; a korábbi "
+"elrendezés a Beállításokban található"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"A new screen to cut videos shows their pictures while you mark the segments"
+msgstr ""
+"Az új videóvágó képernyő a szakaszok megjelölése közben megmutatja a videó "
+"képeit"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Big Video Converter comes with the player and opens from its menus"
+msgstr ""
+"A Big Video Converter a lejátszóval együtt érkezik, és annak menüiből nyílik "
+"meg"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid ""
 "Plays videos and playlists with hardware-accelerated decoding, subtitles, "
 "chapters and upscaling filters."
@@ -12183,13 +12305,102 @@ msgstr ""
 "Videókat és lejátszási listákat játszik le hardveresen gyorsított "
 "dekódolással, feliratokkal, fejezetekkel és felskálázó szűrőkkel."
 
-#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
-msgid ""
-"Initial Rust release with libadwaita UI, mpv backend, hardware decoding, and "
-"BigLinux desktop integration."
-msgstr ""
-"Első Rust-kiadás libadwaita felülettel, mpv háttérrendszerrel, hardveres "
-"dekódolással és BigLinux asztali integrációval."
+#~ msgid "Play on a TV"
+#~ msgstr "Lejátszás TV-n"
+
+#~ msgid "Add a Folder"
+#~ msgstr "Mappa hozzáadása"
+
+#~ msgid "Main menu"
+#~ msgstr "Főmenü"
+
+#~ msgid "Previous track"
+#~ msgstr "Előző sáv"
+
+#~ msgid "Next track"
+#~ msgstr "Következő sáv"
+
+#~ msgid "Add provider"
+#~ msgstr "Szolgáltató hozzáadása"
+
+#, rust-format
+#~ msgid "Saving {name}"
+#~ msgstr "{name} mentése"
+
+#~ msgid "Music and audio player for BigLinux"
+#~ msgstr "Zene- és hanglejátszó a BigLinuxhoz"
+
+#~ msgid "Hardware-accelerated video player for BigLinux"
+#~ msgstr "Hardveresen gyorsított videolejátszó a BigLinuxhoz"
+
+#~ msgid "Convert audio and export selected segments"
+#~ msgstr "Hang átalakítása és a kiválasztott szakaszok exportálása"
+
+#~ msgid ""
+#~ "Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or "
+#~ "extract an audio track from a video. Preview effects and mark segments to "
+#~ "keep or remove on the waveform, or enter their times with the keyboard."
+#~ msgstr ""
+#~ "Alakítsa át a számítógépén lévő hangfájlokat MP3, M4A, Opus, FLAC, WAV "
+#~ "vagy Ogg Vorbis formátumba, vagy nyerje ki egy videó hangsávját. "
+#~ "Hallgassa meg előre az effekteket, és jelölje meg a hullámformán a "
+#~ "megtartandó vagy eltávolítandó szakaszokat, vagy írja be az időpontjaikat "
+#~ "a billentyűzettel."
+
+#~ msgid ""
+#~ "Remove pauses marks the speech between the pauses, so the export leaves "
+#~ "them out. Keeping the original format avoids re-encoding, with cut "
+#~ "precision limited by the codec and container. Optional speech noise "
+#~ "reduction uses DeepFilterNet3 or native DPDFNet-2. Tags and cover art are "
+#~ "preserved where the destination supports them."
+#~ msgstr ""
+#~ "A Szünetek eltávolítása megjelöli a szünetek közötti beszédet, így a "
+#~ "szünetek kimaradnak az exportált fájlból. Az eredeti formátum "
+#~ "megtartásával elkerülhető az újrakódolás, a vágás pontosságát azonban "
+#~ "korlátozza a kodek és a tárolóformátum. A beszéd választható "
+#~ "zajcsökkentése a DeepFilterNet3 vagy a natív DPDFNet-2 használatával "
+#~ "működik. A címkék és a borító megmaradnak, ha a célformátum támogatja "
+#~ "őket."
+
+#~ msgid ""
+#~ "Big Audio Player is a libadwaita music and audio player built in Rust on "
+#~ "top of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, "
+#~ "Opus, AAC and WAV files, keeps a music library with playlists and a play "
+#~ "queue, plays internet radio and podcasts, shows lyrics, and exposes MPRIS "
+#~ "controls for media keys and the desktop."
+#~ msgstr ""
+#~ "A Big Audio Player egy libadwaita alapú zene- és hanglejátszó, amely "
+#~ "Rustban készült a BigLinux közös összetevőire építve. Lejátssza az MP3, "
+#~ "FLAC, OGG Vorbis, Opus, AAC és WAV fájlokat, zenei könyvtárat kezel "
+#~ "lejátszási listákkal és lejátszási sorral, internetes rádiót és "
+#~ "podcastokat játszik le, megjeleníti a dalszövegeket, és MPRIS-vezérlőket "
+#~ "biztosít a médiabillentyűkhöz és az asztalhoz."
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, MPRIS support, and BigLinux "
+#~ "desktop integration."
+#~ msgstr ""
+#~ "Első Rust-kiadás libadwaita felülettel, MPRIS-támogatással és BigLinux "
+#~ "asztali integrációval."
+
+#~ msgid ""
+#~ "Big Video Player is a libadwaita video player built in Rust on top of mpv "
+#~ "and the shared BigLinux components. It supports hardware-accelerated "
+#~ "decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
+#~ "Common containers include MP4, MKV, WebM, MOV, and AVI."
+#~ msgstr ""
+#~ "A Big Video Player egy libadwaita alapú videolejátszó, amely Rustban "
+#~ "készült az mpv és a BigLinux közös összetevőire építve. Támogatja a "
+#~ "hardveresen gyorsított dekódolást VAAPI, VDPAU és NVDEC segítségével, az "
+#~ "MPRIS-vezérlést és a feliratsávokat. A gyakori tárolóformátumok közé "
+#~ "tartozik az MP4, MKV, WebM, MOV és AVI."
+
+#~ msgid ""
+#~ "Initial Rust release with libadwaita UI, mpv backend, hardware decoding, "
+#~ "and BigLinux desktop integration."
+#~ msgstr ""
+#~ "Első Rust-kiadás libadwaita felülettel, mpv háttérrendszerrel, hardveres "
+#~ "dekódolással és BigLinux asztali integrációval."
 
 #, rust-format
 #~ msgid ""
@@ -12805,9 +13016,6 @@ msgstr ""
 
 #~ msgid "Make the picture cleaner or give it a look."
 #~ msgstr "Tisztább kép vagy egyedi hangulat."
-
-#~ msgid "Shape the sound with the equalizer."
-#~ msgstr "A hang formálása a hangszínszabályzóval."
 
 #~ msgid "Steady a shaky picture."
 #~ msgstr "A remegő kép stabilizálása."
@@ -13838,14 +14046,8 @@ msgstr ""
 #~ msgid "Even Out Loudness"
 #~ msgstr "Hangosság kiegyenlítése"
 
-#~ msgid "Quiet and loud media play at a similar volume"
-#~ msgstr "A halk és hangos média hasonló hangerőn szól"
-
 #~ msgid "Voice Enhancement"
 #~ msgstr "Hangjavítás"
-
-#~ msgid "Add Music Folder"
-#~ msgstr "Zenemappa hozzáadása"
 
 #~ msgid "Play/Pause"
 #~ msgstr "Lejátszás/Szünet"

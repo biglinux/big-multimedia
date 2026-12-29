@@ -142,7 +142,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn zooming_keeps_what_is_under_the_pointer() {
+    fn zooming_keeps_what_is_under_pointer() {
         let mut view = View::of(100.0);
         view.zoom_to(4.0, 0.5);
         assert_eq!((view.start(), view.end()), (37.5, 62.5));
@@ -155,7 +155,7 @@ mod tests {
     }
 
     #[test]
-    fn the_view_goes_with_the_playhead() {
+    fn view_goes_with_playhead() {
         let mut view = View::of(100.0);
         view.zoom_to(10.0, 0.0);
         view.follow(9.0, 1000.0, true);
@@ -169,7 +169,7 @@ mod tests {
     }
 
     #[test]
-    fn the_same_stretch_stays_when_more_comes() {
+    fn same_stretch_stays_when_more_comes() {
         let mut view = View::of(100.0);
         view.resize(200.0);
         assert_eq!((view.zoom(), view.shown()), (1.0, 200.0));
@@ -183,7 +183,7 @@ mod tests {
     }
 
     #[test]
-    fn a_slider_of_zooms_goes_both_ways() {
+    fn slider_of_zooms_goes_both_ways() {
         assert_eq!(zoom_at(place_of_zoom(1.0, MOST_ZOOM), MOST_ZOOM), 1.0);
         assert!((zoom_at(100.0, MOST_ZOOM) - MOST_ZOOM).abs() < 1e-6);
         assert_eq!(place_of_zoom(1.0, 1.0), 0.0);

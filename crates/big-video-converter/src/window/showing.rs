@@ -121,11 +121,11 @@ impl Window {
         } else if ready.is_forced {
             i18n("Convert Anyway")
         } else if is_only_copied {
-            ni18n("Copy {count} video", "Copy {count} videos", count as u64)
+            ni18n("Copy {count} Video", "Copy {count} Videos", count as u64)
         } else {
             ni18n(
-                "Convert {count} video",
-                "Convert {count} videos",
+                "Convert {count} Video",
+                "Convert {count} Videos",
                 count as u64,
             )
         };
@@ -141,8 +141,8 @@ impl Window {
         self.show_saving();
     }
 
-    /// Offer the room of the originals that no longer serve, unless they leave
-    /// by themselves.
+    /// Offer to move the converted originals to the trash, unless the queue
+    /// deletes them by itself.
     pub(super) fn show_spare(&self) {
         let is_idle = self.batch.is_none() && self.removing == 0;
         let is_offered = is_idle

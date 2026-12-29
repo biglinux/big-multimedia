@@ -1,7 +1,6 @@
-//! Shared mpv video surface plumbing for player and converter editor.
-//!
-//! Keeps the main video path on mpv's render API + GraphicsOffload when
-//! available, with GtkGLArea as fallback. Do not use CPU frame copies here.
+//! The picture of mpv in a window, for the player and the editor: through
+//! `GtkGraphicsOffload` where it works, else a `GtkGLArea`. No frame is copied
+//! through memory here.
 
 use std::ffi::c_void;
 use std::sync::Arc;

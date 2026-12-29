@@ -54,7 +54,7 @@ fn said(output: &Output) -> String {
 }
 
 #[test]
-fn a_video_named_by_itself_is_converted() {
+fn video_named_by_itself_is_converted() {
     let folder = tempfile::tempdir().unwrap();
     // Not UTF-8, as old disks have them.
     film(folder.path(), OsStr::from_bytes(b"can\xe7\xe3o.mkv"), 1);
@@ -81,7 +81,7 @@ fn a_video_named_by_itself_is_converted() {
 }
 
 #[test]
-fn the_status_tells_what_went_wrong() {
+fn status_tells_what_went_wrong() {
     let folder = tempfile::tempdir().unwrap();
     film(folder.path(), OsStr::new("film.mkv"), 1);
     let status = |command: &mut Command| command.output().unwrap().status.code();
@@ -101,7 +101,7 @@ fn the_status_tells_what_went_wrong() {
 
 /// Guards: subprocess: which FFmpeg a person chose is the one that runs.
 #[test]
-fn the_ffmpeg_chosen_is_the_one_used() {
+fn ffmpeg_chosen_is_one_used() {
     let folder = tempfile::tempdir().unwrap();
     let shown = |program: &Path| {
         let mut command = command(folder.path());
@@ -115,7 +115,7 @@ fn the_ffmpeg_chosen_is_the_one_used() {
 }
 
 #[test]
-fn an_interrupt_leaves_nothing_behind() {
+fn interrupt_leaves_nothing_behind() {
     let folder = tempfile::tempdir().unwrap();
     film(folder.path(), OsStr::new("film.mkv"), 60);
     for (signal, status) in [("INT", 130), ("TERM", 143)] {

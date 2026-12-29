@@ -138,7 +138,7 @@ fn write_ordered_film(film: &Path) {
 /// Guards: security refusal: a file with a song's or a film's name leads to no
 /// address, whatever list it holds, and starts no yt-dlp.
 #[test]
-fn a_disguised_list_leads_nowhere() {
+fn disguised_list_leads_nowhere() {
     use std::os::unix::fs::PermissionsExt as _;
     let temp = tempfile::tempdir().unwrap();
     let site = Site::serve(temp.path());
@@ -175,7 +175,7 @@ fn a_disguised_list_leads_nowhere() {
 /// Guards: security refusal: the song after one from an address is not opened
 /// ahead with what that address may follow.
 #[test]
-fn a_disguised_list_after_a_stream_leads_nowhere() {
+fn disguised_list_after_stream_leads_nowhere() {
     let temp = tempfile::tempdir().unwrap();
     write_silence(temp.path());
     let site = Site::serve(temp.path());
@@ -196,7 +196,7 @@ fn a_disguised_list_after_a_stream_leads_nowhere() {
 /// Guards: security refusal: a subtitle beside a film in parts, or added to a
 /// stream, leads to no address. A real one is read in both.
 #[test]
-fn a_disguised_subtitle_leads_nowhere() {
+fn disguised_subtitle_leads_nowhere() {
     let temp = tempfile::tempdir().unwrap();
     write_silence(temp.path());
     let site = Site::serve(temp.path());
@@ -225,7 +225,7 @@ fn a_disguised_subtitle_leads_nowhere() {
 /// A list, a folder and an archive the person opens play what they hold, and
 /// a stream in pieces plays from its address.
 #[test]
-fn a_list_plays_what_it_names() {
+fn list_plays_what_it_names() {
     let temp = tempfile::tempdir().unwrap();
     let folder = temp.path().join("album");
     std::fs::create_dir(&folder).unwrap();
@@ -264,7 +264,7 @@ fn a_list_plays_what_it_names() {
 /// More entries than mpv has room for at once land in order around the file
 /// that plays, whatever their names hold.
 #[test]
-fn a_large_folder_keeps_its_order() {
+fn large_folder_keeps_its_order() {
     let temp = tempfile::tempdir().unwrap();
     let song = write_silence(temp.path());
     let (backend, _rx) = null_output_backend("test-large");
@@ -289,7 +289,7 @@ fn a_large_folder_keeps_its_order() {
 
 /// A folder still going in is dropped by the file opened in its place.
 #[test]
-fn a_replaced_folder_stops_going_in() {
+fn replaced_folder_stops_going_in() {
     let temp = tempfile::tempdir().unwrap();
     let song = write_silence(temp.path());
     let (backend, rx) = null_output_backend("test-replaced");

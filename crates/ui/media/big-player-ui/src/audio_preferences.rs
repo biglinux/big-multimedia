@@ -1,4 +1,4 @@
-//! Shared audio preferences page for the audio and video players.
+//! The Audio page of the settings, in both players.
 
 use std::rc::Rc;
 

@@ -1,5 +1,5 @@
-//! `MpvBackend`: mpv ownership, background event loop, lifecycle.
-//! Per-mode initialization options live in `init_options`.
+//! [`MpvBackend`]: mpv from its start to its end, and the thread that reads its
+//! events. `init_options` has the options it starts with.
 
 mod client;
 mod init_options;
@@ -630,9 +630,9 @@ impl EventLoop {
         }
     }
 
-    /// Hand the pass's events to the UI. Called without the mpv mutex: a UI
-    /// handler may need it before it can drain the bounded channel. Returns
-    /// `false` once the loop must stop.
+    /// Send the events to the window. Called without the mpv lock, which the
+    /// window may need before it can make room in the channel. Returns `false`
+    /// once the loop must stop.
     fn deliver(&self, events: &mut Vec<PlayerEvent>) -> bool {
         for event in events.drain(..) {
             let mut event = match event {
@@ -660,10 +660,9 @@ impl EventLoop {
         true
     }
 
-    /// Collect owned events under the mpv lock, without sending or waiting.
-    /// A bounded batch prevents an event burst monopolizing the client mutex.
-    /// Returns whether mpv's queue was emptied: only then does mpv call the
-    /// wakeup callback for the next event.
+    /// Take up to 64 events under the mpv lock, without sending or waiting, so
+    /// that many at once do not hold the lock. Returns whether mpv's queue was
+    /// emptied: only then does mpv call the wakeup callback for the next event.
     fn drain_event_queue(
         &self,
         mpv: &mut MpvClient,

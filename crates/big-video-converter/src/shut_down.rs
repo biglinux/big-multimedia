@@ -67,7 +67,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn a_person_stops_the_countdown() {
+    fn person_stops_countdown() {
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         let window = adw::ApplicationWindow::builder().build();

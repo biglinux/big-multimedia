@@ -268,7 +268,7 @@ impl EntryRow {
             .label(i18n("Details"))
             .action_name(format!("win.{}", actions::SHOW_DETAILS))
             .build();
-        let copy = icon_button("edit-copy-symbolic", &i18n("Copy the new file"), &classes);
+        let copy = icon_button("edit-copy-symbolic", &i18n("Copy the New File"), &classes);
         copy.connect_clicked({
             let row = row.downgrade();
             move |copy| {

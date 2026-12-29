@@ -232,7 +232,7 @@ mod tests {
 
     /// Expected levels by hand: a point is 64 samples of each channel.
     #[test]
-    fn a_point_is_the_loudest_of_every_channel_however_the_bytes_come() {
+    fn peak_is_loudest_channel_in_any_chunking() {
         let mut samples = vec![0_i16; 2 * 160];
         samples[3] = -300;
         samples[2 * 64] = 100;
@@ -250,7 +250,7 @@ mod tests {
     }
 
     #[test]
-    fn a_length_the_file_did_not_tell_still_fits() {
+    fn unknown_length_still_fits() {
         let mut collector = Collector::new(&track(1, None));
         let count = LEAST_BLOCK * MOST_POINTS * 3;
         let loud = count - 1000;
@@ -272,7 +272,7 @@ mod tests {
     }
 
     #[test]
-    fn levels_miss_no_point_and_end_with_the_sound() {
+    fn levels_cover_whole_sound() {
         let peaks = Peaks {
             points: vec![0, 10, 0, 0, 40, 0],
             points_per_second: 2.0,
@@ -287,7 +287,7 @@ mod tests {
 
     /// A tone that starts one second after the picture, as recorders leave it.
     #[test]
-    fn a_track_that_starts_late_is_drawn_late() {
+    fn late_track_is_drawn_late() {
         let folder = tempfile::tempdir().unwrap();
         for (name, codecs) in [
             ("late.mkv", ["mpeg4", "flac"]),

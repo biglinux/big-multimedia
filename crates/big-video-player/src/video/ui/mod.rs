@@ -1,33 +1,33 @@
-//! App-local Relm4 glue for the video player.
+//! The windows and panels of the video player. `video_shell` is the window and
+//! everything else is shown in it, but for `editor`, a window of its own.
 //!
-//! Reusable media widgets live in `big-media-components` / `big-relm4-components`
-//! and engine-free player panels in `big-player-ui`; only video-specific wiring
-//! (the `VideoShell` root, IPTV browser, the GL video surface,
-//! filter/shader dialogs) lives here.
+//! Panels the audio player shows too are in the `big-player-ui` crate.
 
 /// `glGetIntegerv` access for the GLArea fallback render path.
 pub mod gl_framebuffer;
 
-/// Relm4 root component for the video player.
+/// The window of the player.
 pub mod video_shell;
 
+/// The video editor.
 pub mod editor;
 
+/// Marking the segments to cut, with undo.
 mod marking;
 
-/// OSD controls bar (Relm4, app-local).
+/// The bar under the video.
 pub mod video_controls_bar;
 
-/// Folder-browser playlist sidebar (Relm4, folder-scan-backed).
+/// The panel at the left: files and playlist.
 pub mod video_browser_sidebar;
 
-/// IPTV browser (Relm4, video-local): providers, channels, logos, favorites.
+/// The TV channels.
 pub mod iptv;
 
 /// The settings panel's Effects page, which changes the running mpv's filters.
 pub mod filters;
 
-/// Live media-information dialog (mpv-driven copyable rows).
+/// The dialog with what mpv says of the file and of the playback.
 pub mod media_details_dialog;
 
 /// Small actions of the main menu: go to a time, screenshot, chapters.

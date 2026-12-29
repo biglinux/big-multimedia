@@ -1,18 +1,14 @@
-//! App-local OSD controls bar.
+//! The bar under the video: the seek bar over a row of buttons.
 //!
-//! Layout:
-//!   • seek row: seek scale · position / duration
-//!   • button row, each button with its name or none:
-//!       START  = volume / voice / speed hover popovers (shared builders) ·
-//!                audio-track popover button
-//!       CENTER = previous · play/pause · next, never named
-//!       END    = cut · TV · subtitle popover button · fullscreen
+//! At the start are volume, voice, speed and the audio track; in the middle
+//! previous, play and next, which never show a name; at the end cut, TV,
+//! subtitles and full screen. `zones` builds them, `tracks` fills the two track
+//! menus and `seek_preview` shows the picture under the pointer. A person may
+//! move the buttons: `video_shell/osd_buttons.rs`.
 //!
-//! Push-model Component: buttons/scrub emit typed `VideoControlsBarOutput`
-//! intents; the shell owns mpv/settings and pushes display state back via
-//! `VideoControlsBarInput`. The volume/speed/voice popovers drive mpv
-//! directly through callbacks captured at build time, over the mpv slot the shell
-//! hands the bar in `VideoControlsBarInit`.
+//! A button sends a `VideoControlsBarOutput` and the window sends back what
+//! to show. Volume, speed and voice change mpv themselves, so that the sound
+//! follows the pointer.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -113,7 +109,7 @@ pub enum VideoControlsBarInput {
     ShowPcVolume(Option<(f64, bool)>),
 }
 
-/// User intents emitted by the bar for the shell to act on.
+/// What the bar asks the window for.
 #[derive(Debug)]
 pub enum VideoControlsBarOutput {
     /// Play/pause toggled.
@@ -126,7 +122,7 @@ pub enum VideoControlsBarOutput {
     SeekChanged(f64),
     /// Fullscreen button clicked.
     ToggleFullscreen,
-    /// The elapsed-time button was activated → open the "Go to Time" dialog.
+    /// The time was pressed, which opens "Go to Time".
     GotoTimeClicked,
 }
 
@@ -209,7 +205,7 @@ impl BarRows {
     }
 }
 
-/// App-local OSD controls bar.
+/// The bar under the video.
 pub struct VideoControlsBar {
     position_label: gtk::Inscription,
     duration_label: gtk::Label,

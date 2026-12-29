@@ -594,7 +594,7 @@ mod tests {
     }
 
     #[test]
-    fn account_check_reads_the_panels_answer() {
+    fn account_check_reads_panels_answer() {
         let active = json!({"user_info": {"auth": 1, "status": "Active",
             "allowed_output_formats": ["m3u8", "ts"]}});
         assert_eq!(check_account(&active), Ok("m3u8"));
@@ -730,7 +730,7 @@ mod tests {
     }
 
     #[test]
-    fn login_outside_the_usual_places_is_not_stored() {
+    fn unusual_login_place_is_not_stored() {
         let stored = |list: &str, user: &str, password: &str| {
             let line_up = without_credentials(list, user, password);
             (line_up.m3u, line_up.left_out)
@@ -801,7 +801,7 @@ mod tests {
     }
 
     #[test]
-    fn a_login_named_twice_is_put_back_twice() {
+    fn login_named_twice_is_put_back_twice() {
         let url = "http://srv/ana/pw/live/ana/pw/7.ts";
         let export = format!("#EXTINF:-1,Seven\n{url}\n");
         let line_up = without_credentials(&export, "ana", "pw");
@@ -812,7 +812,7 @@ mod tests {
 
     /// Each spelling names the account by RFC 3986 percent-decoding.
     #[test]
-    fn every_spelling_of_the_login_is_marked() {
+    fn every_spelling_of_login_is_marked() {
         for login in ["ana/p@ss%20w!", "%61na/p%40ss%20w%21", "ana/p@ss w!"] {
             let url = format!("http://srv/live/{login}/7.ts");
             let line_up = without_credentials(
@@ -836,7 +836,7 @@ mod tests {
     }
 
     #[test]
-    fn panel_text_with_the_login_is_dropped() {
+    fn panel_text_with_login_is_dropped() {
         let categories = r#"[{"category_id": 1, "category_name": "ana s3cret"},
             {"category_id": 2, "category_name": "News"}]"#;
         let mut categories = first_entries(categories, |_: &Category| true).unwrap();
@@ -882,7 +882,7 @@ mod tests {
     }
 
     #[test]
-    fn streams_past_the_cap_are_skipped() {
+    fn streams_past_cap_are_skipped() {
         let mut streams = String::from(r#"[{"name": "No id"}"#);
         for id in 0..100_005 {
             streams.push_str(&format!(r#",{{"stream_id": {id}}}"#));

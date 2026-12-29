@@ -64,7 +64,7 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
     actions.append(&batch_button(
         state,
         "folder-drag-accept-symbolic",
-        &i18n("Move to folder…"),
+        &i18n("Move to Folder…"),
         move_to_folder,
     ));
     actions.append(&batch_button(
@@ -451,7 +451,7 @@ mod tests {
     }
 
     #[test]
-    fn cross_device_move_keeps_an_existing_destination() {
+    fn cross_device_move_keeps_existing_destination() {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
         let (src, dest) = (dir.join("in.mp4"), dir.join("out").join("in.mp4"));
@@ -488,7 +488,7 @@ mod tests {
 
     /// The name is taken while the copy runs, held open by a FIFO source.
     #[test]
-    fn failed_publish_keeps_the_source() {
+    fn failed_publish_keeps_source() {
         let dir = tempfile::tempdir().unwrap();
         let (src, dest) = (dir.path().join("a.mp4"), dir.path().join("b.mp4"));
         let fifo = std::ffi::CString::new(src.as_os_str().as_encoded_bytes()).unwrap();
@@ -519,7 +519,7 @@ mod tests {
 
     /// Without its extension the file would leave the panel.
     #[test]
-    fn rename_keeps_the_extension_not_typed() {
+    fn rename_keeps_extension_not_typed() {
         use std::os::unix::ffi::OsStrExt as _;
         let old = Path::new("/v/Broken.MP4");
         for (typed, name) in [

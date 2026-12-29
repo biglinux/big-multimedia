@@ -1,4 +1,4 @@
-//! What a video holds, track by track.
+//! The tracks, size, colors and length of a video, read with ffprobe.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -664,7 +664,7 @@ mod tests {
 
     /// As ffprobe tells them of the files of phones.
     #[test]
-    fn cameras_tell_the_time() {
+    fn cameras_tell_time() {
         let video = |tags: Value| recorded(&json!({ "format": { "tags": tags } }));
         let time = "2024-10-11T18:33:15.000000Z";
         assert_eq!(video(json!({ "creation_time": time })).unwrap(), time);

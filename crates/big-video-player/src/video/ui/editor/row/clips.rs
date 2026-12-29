@@ -441,7 +441,7 @@ impl Editor {
         self.show_strip();
     }
 
-    /// Have the pictures of the tray as the open clip was changed.
+    /// Show the open clip's changes in the pictures of the tray.
     pub fn show_strip(&self) {
         let source = self.film.open().source.as_ref();
         let changes = self.marking.marks.changes();

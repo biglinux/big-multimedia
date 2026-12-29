@@ -386,7 +386,7 @@ mod tests {
         );
     }
     #[test]
-    fn songs_of_an_unplugged_drive_are_kept() {
+    fn songs_of_unplugged_drive_are_kept() {
         let dir = tempfile::tempdir().unwrap();
         let (db, _) = missing(&dir.path().join("drive"), 1);
         let watched = dir.path().join("drive");

@@ -88,7 +88,7 @@ fn untitled_song_is_found_by_its_file_name() {
 }
 
 #[test]
-fn guests_keep_the_order_of_the_album() {
+fn guests_keep_order_of_album() {
     let conn = setup_db();
     conn.execute_batch(
         "INSERT INTO tracks (id, file_path, title, artist, album, album_artist, track_number) VALUES

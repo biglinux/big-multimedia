@@ -89,7 +89,7 @@ fn marked_parts_are_converted_into_one_file() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn what_became_of_the_originals_is_told() {
+fn what_became_of_originals_is_told() {
     let folder = tempfile::tempdir().expect("folder");
     let [cut, whole] = ["cut.wav", "whole.wav"].map(|name| folder.path().join(name));
     tone(&cut, 3);
@@ -144,7 +144,7 @@ fn empty_folder_is_told_until_files_come() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn a_refused_file_leaves_nothing_to_join() {
+fn refused_file_leaves_nothing_to_join() {
     let folder = tempfile::tempdir().expect("folder");
     let song = folder.path().join("song.wav");
     tone(&song, 1);
@@ -184,7 +184,7 @@ fn quality_told_for_one_channel_once_read() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn a_cancelled_conversion_can_be_tried_again() {
+fn cancelled_conversion_can_be_tried_again() {
     let folder = tempfile::tempdir().expect("folder");
     let song = folder.path().join("song.flac");
     tone(&song, 1200);
@@ -233,7 +233,7 @@ fn quitting_while_converting_stops_first() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn a_closed_window_goes_on_converting() {
+fn closed_window_goes_on_converting() {
     let folder = tempfile::tempdir().expect("folder");
     let song = folder.path().join("song.flac");
     tone(&song, 600);
@@ -263,7 +263,7 @@ fn drawn(window: &Window) -> bool {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn the_file_after_the_one_heard_plays_next() {
+fn file_after_one_heard_plays_next() {
     let folder = tempfile::tempdir().expect("folder");
     let songs = ["a.wav", "b.wav"].map(|name| folder.path().join(name));
     for song in &songs {
@@ -290,7 +290,7 @@ fn the_file_after_the_one_heard_plays_next() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn only_the_marked_parts_are_heard() {
+fn only_marked_parts_are_heard() {
     let folder = tempfile::tempdir().expect("folder");
     let song = folder.path().join("song.wav");
     tone(&song, 3);
@@ -321,7 +321,7 @@ fn only_the_marked_parts_are_heard() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn what_the_panel_changes_is_heard_saved_and_reset() {
+fn panel_changes_are_heard_and_saved() {
     let folder = tempfile::tempdir().expect("folder");
     let song = folder.path().join("song.wav");
     tone(&song, 3);
@@ -347,7 +347,7 @@ fn what_the_panel_changes_is_heard_saved_and_reset() {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn taking_the_heard_file_out_shows_its_neighbor() {
+fn removing_heard_file_shows_neighbor() {
     let folder = tempfile::tempdir().expect("folder");
     let songs = ["a.wav", "b.wav"].map(|name| folder.path().join(name));
     for song in &songs {
@@ -408,7 +408,7 @@ fn words(path: &Path) {
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
-fn folders_give_the_sounds_in_them() {
+fn folders_give_sounds_in_them() {
     let folder = tempfile::tempdir().expect("folder");
     let below = folder.path().join("a/b");
     std::fs::create_dir_all(&below).expect("folders");

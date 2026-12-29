@@ -1,3 +1,6 @@
+//! The menus of the subtitle and audio tracks, and opening a file with another
+//! track.
+
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_components::track_labels::{TrackFacts, TrackLabelText, name_tracks};
 

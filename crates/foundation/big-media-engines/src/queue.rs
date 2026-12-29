@@ -713,7 +713,7 @@ mod tests {
     }
 
     #[test]
-    fn started_track_is_left_behind_by_a_jump() {
+    fn started_track_is_left_behind_by_jump() {
         let mut queue = PlayQueue::new();
         queue.set_shuffle(true);
         queue.set_tracks(tracks(6));

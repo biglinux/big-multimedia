@@ -653,7 +653,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_picture_gets_smaller_before_it_gets_poor() {
+    fn picture_shrinks_before_quality_drops() {
         for (side, paid, within) in [
             (1080, 1.0, Some(1080)),
             (1080, 0.9, Some(720)),
@@ -682,7 +682,7 @@ mod tests {
     }
 
     #[test]
-    fn files_are_as_few_and_as_even_as_can_be() {
+    fn files_are_few_and_even() {
         for (groups, room, begins) in [
             (&[4, 4, 4, 4, 4][..], 12, Some(vec![0, 3])),
             (&[4, 4, 4, 4, 4], 20, Some(vec![0])),
@@ -698,7 +698,7 @@ mod tests {
 
     /// Two samples of a still picture, with a cut in the second.
     #[test]
-    fn a_key_frame_of_a_sample_is_not_counted_for_the_whole() {
+    fn sample_key_frame_is_left_out() {
         let packet = |is_key, bytes| Packet {
             stream: 0,
             time: 0.0,
@@ -717,7 +717,7 @@ mod tests {
     }
 
     #[test]
-    fn packets_belong_to_the_key_frame_they_follow() {
+    fn packets_belong_to_key_frame_they_follow() {
         let packets = |lines: &[&str]| -> Vec<_> {
             lines.iter().filter_map(|line| Packet::read(line)).collect()
         };

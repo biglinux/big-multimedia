@@ -62,7 +62,7 @@ fn job(paths: &[&Path]) -> Job {
 }
 
 #[test]
-fn a_window_hears_all_of_a_job() {
+fn window_hears_all_of_job() {
     let folder = tempfile::tempdir().unwrap();
     // Not UTF-8, as old disks have them.
     let source = folder.path().join(OsStr::from_bytes(b"can\xe7\xe3o.wav"));
@@ -93,7 +93,7 @@ fn a_window_hears_all_of_a_job() {
 }
 
 #[test]
-fn letting_go_stops_the_program() {
+fn letting_go_stops_program() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("long.wav");
     sound(&source, 60);
@@ -158,7 +158,7 @@ fn send(signal: &str, program: &Child) {
 }
 
 #[test]
-fn ending_the_program_leaves_nothing() {
+fn ending_program_leaves_nothing() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("long.wav");
     sound(&source, 60);
@@ -172,7 +172,7 @@ fn ending_the_program_leaves_nothing() {
 }
 
 #[test]
-fn a_killed_program_takes_its_children() {
+fn killed_program_takes_its_children() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("long.wav");
     sound(&source, 60);
@@ -187,7 +187,7 @@ fn a_killed_program_takes_its_children() {
 }
 
 #[test]
-fn a_skipped_video_stops_no_other() {
+fn skipped_video_stops_no_other() {
     let folder = tempfile::tempdir().unwrap();
     let video = |name: &str| {
         let path = folder.path().join(name);
@@ -246,7 +246,7 @@ fn a_skipped_video_stops_no_other() {
 }
 
 #[test]
-fn a_crash_keeps_what_was_done() {
+fn crash_keeps_what_was_done() {
     let folder = tempfile::tempdir().unwrap();
     let program = folder.path().join("crashes");
     let done = r#"{"News":{"Finished":[0,{"Ok":{"outputs":[{"Unix":[47,97]}],"warnings":[],"notes":[],"original":null}}]}}"#;
