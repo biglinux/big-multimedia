@@ -113,7 +113,7 @@ impl RecentStore {
             Ok(entries) => entries,
             Err(error) => {
                 log::warn!("{} is set aside: {error}", path.display());
-                big_os_kit::file_io::rename(&path, path.with_extension("invalid.jsonl"))
+                big_os_kit::file_io::rename(&path, set_aside(&path))
                     .map_err(|_| "Could not set the damaged recent history aside")?;
                 Vec::new()
             }
@@ -146,21 +146,32 @@ impl RecentStore {
         save(&path, &entries)
     }
 
-    /// Empty the `kind` history.
+    /// Empty the `kind` history, and delete the damaged one set aside.
     ///
     /// # Errors
     ///
     /// `kind` is not a plain name, the folder cannot be created, the history is
-    /// busy, or the save fails.
+    /// busy, the damaged one cannot be deleted, or the save fails.
     pub fn clear(&self, kind: &str) -> Result<(), String> {
         self.validate(kind)?;
         fs::create_dir_all(&self.state_dir).map_err(|_| "Could not create recent directory")?;
         let path = self.path_for_kind(kind);
         let _lock = big_os_kit::storage::BigStorageFileLock::try_acquire(&path)
             .map_err(|_| "Recent history busy")?;
+        match fs::remove_file(set_aside(&path)) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                return Err("Could not delete the damaged recent history".into());
+            }
+            _ => {}
+        }
         big_os_kit::storage::atomic_write_private(&path, b"")
             .map_err(|_| "Recent history clear failed".into())
     }
+}
+
+/// Where the damaged history at `path` is kept.
+fn set_aside(path: &Path) -> PathBuf {
+    path.with_extension("invalid.jsonl")
 }
 
 fn save(path: &Path, entries: &[RecentEntry]) -> Result<(), String> {
@@ -234,8 +245,10 @@ mod tests {
         fs::write(store.path_for_kind("video"), "damaged").unwrap();
         store.add(file.to_str().unwrap(), "video", 1).unwrap();
         assert_eq!(store.load("video").len(), 1);
-        let aside = fs::read(state_directory.join("recent-video.invalid.jsonl")).unwrap();
-        assert_eq!(aside, b"damaged");
+        let aside = state_directory.join("recent-video.invalid.jsonl");
+        assert_eq!(fs::read(&aside).unwrap(), b"damaged");
+        store.clear("video").unwrap();
+        assert!(!aside.exists(), "it names files the person opened");
 
         let _ = fs::remove_dir_all(state_directory);
     }
