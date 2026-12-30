@@ -1,6 +1,3 @@
-//! The pointer and touch over the video: showing and hiding the bars, double
-//! click, swipes and the wheel.
-
 use super::*;
 
 /// Collapse the OSD when the top-level window loses focus, and show it when
@@ -149,26 +146,6 @@ fn button_held_after(
     }
 }
 
-/// Whether the panel beside the video is what `overlay` shows at (`x`, `y`).
-fn on_panel(overlay: &gtk::Widget, x: f64, y: f64) -> bool {
-    overlay
-        .pick(x, y, gtk::PickFlags::DEFAULT)
-        .is_some_and(|picked| super::panel::panel_holding(&picked).is_some())
-}
-
-/// Whether one of `osd_areas`, the header and the control bar, is what
-/// `overlay` shows at (`x`, `y`).
-fn on_osd(overlay: &gtk::Widget, osd_areas: &[glib::WeakRef<gtk::Widget>], x: f64, y: f64) -> bool {
-    overlay
-        .pick(x, y, gtk::PickFlags::DEFAULT)
-        .is_some_and(|picked| {
-            osd_areas
-                .iter()
-                .filter_map(glib::WeakRef::upgrade)
-                .any(|area| picked == area || picked.is_ancestor(&area))
-        })
-}
-
 /// Wire the pointer gestures over the video surface: button-1 double-click toggles fullscreen, right-click pops
 /// the context menu, and a button-1 drag past [`DRAG_THRESHOLD`] moves the
 /// window (unless fullscreen). All attach to `main_overlay`, which receives the
@@ -180,29 +157,26 @@ pub(super) fn wire_video_input(
     // is resolved lazily from it.
     content: &gtk::Box,
     main_overlay: &gtk::Overlay,
-    osd_areas: &[gtk::Widget],
     sender: &ComponentSender<VideoShell>,
 ) {
-    let osd_areas: Rc<[glib::WeakRef<gtk::Widget>]> =
-        osd_areas.iter().map(ObjectExt::downgrade).collect();
     // Double-click → fullscreen.
     let click = gtk::GestureClick::new();
     click.set_button(gtk::gdk::BUTTON_PRIMARY);
     {
         let sender = sender.clone();
-        let osd_areas = osd_areas.clone();
         click.connect_released(move |gesture, n_press, x, y| {
-            let Some(overlay) = gesture.widget() else {
-                return;
-            };
             // A click on the video, outside the settings panel, puts it away.
-            if n_press == 1 && !on_panel(&overlay, x, y) {
+            let on_panel = gesture
+                .widget()
+                .and_then(|overlay| overlay.pick(x, y, gtk::PickFlags::DEFAULT))
+                .is_some_and(|picked| super::panel::panel_holding(&picked).is_some());
+            if n_press == 1 && !on_panel {
                 let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
                 let _ = sender
                     .input_sender()
                     .send(VideoShellInput::HidePlaylistPanel);
             }
-            if n_press == 2 && !on_panel(&overlay, x, y) && !on_osd(&overlay, &osd_areas, x, y) {
+            if n_press == 2 {
                 gesture.set_state(gtk::EventSequenceState::Claimed);
                 let _ = sender
                     .input_sender()
@@ -220,18 +194,7 @@ pub(super) fn wire_video_input(
         playback.append(Some(&i18n("Play / Pause")), Some("win.play-pause"));
         playback.append(Some(&i18n("Fullscreen")), Some("win.fullscreen"));
         playback.append(Some(&i18n("Screenshot")), Some("win.screenshot"));
-        let keep_above = gio::MenuItem::new(Some(&i18n("Keep Above")), Some("win.keep-above"));
-        keep_above.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
-        playback.append_item(&keep_above);
         playback
-    });
-    big_gtk_kit::menu::append_shared_section(&context_menu, None, "video-context-make", || {
-        let make = gio::Menu::new();
-        make.append(Some(&i18n("Cut Video")), Some("win.cut"));
-        make.append(Some(&i18n("Edit Video")), Some("win.edit"));
-        make.append(Some(&i18n("Convert Video")), Some("win.convert"));
-        make.append(Some(&i18n("Save Only the Sound")), Some("win.save-sound"));
-        make
     });
     big_gtk_kit::menu::append_shared_section(&context_menu, None, "video-context-av", || {
         let av = gio::Menu::new();
@@ -254,8 +217,6 @@ pub(super) fn wire_video_input(
         nav.append(Some(&i18n("Open File…")), Some("win.open-file"));
         nav.append(Some(&i18n("Open URL…")), Some("win.open-url"));
         nav.append(Some(&i18n("About This Video")), Some("win.media-info"));
-        // The one way there with the menu button hidden.
-        nav.append(Some(&i18n("Settings")), Some("win.preferences"));
         nav
     });
 
@@ -263,16 +224,15 @@ pub(super) fn wire_video_input(
         big_relm4_components::layout::hamburger_menu::popover_menu(Some(context_menu.upcast_ref()));
     popover.set_parent(main_overlay);
     popover.set_has_arrow(false);
-    big_gtk_kit::popover::unparent_on_parent_teardown(main_overlay, &popover);
+    big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown(
+        main_overlay.upcast_ref(),
+        &popover,
+    );
     big_media_widgets::feedback::context_popover::open_context_menu_on_pointer(
         main_overlay,
-        move |overlay, x, y| {
-            if on_panel(overlay, x, y) || on_osd(overlay, &osd_areas, x, y) {
-                return false;
-            }
+        move |_, x, y| {
             popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
             popover.popup();
-            true
         },
     );
 
@@ -289,11 +249,11 @@ pub(super) fn wire_video_input(
             drag_start.set((start_x, start_y));
             // A drag that starts on a floating panel is the panel's (a row
             // being reordered, a slider): it does not move the window.
-            move_started.set(
-                gesture
-                    .widget()
-                    .is_some_and(|overlay| on_panel(&overlay, start_x, start_y)),
-            );
+            let on_panel = gesture
+                .widget()
+                .and_then(|overlay| overlay.pick(start_x, start_y, gtk::PickFlags::DEFAULT))
+                .is_some_and(|picked| super::panel::panel_holding(&picked).is_some());
+            move_started.set(on_panel);
         });
     }
     {

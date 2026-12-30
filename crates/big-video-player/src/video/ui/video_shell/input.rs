@@ -1,10 +1,8 @@
-//! The messages the video player's window answers.
+use super::*;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use big_media_runtime::app::ShellInputSlot;
-
-use super::*;
 
 #[derive(Debug)]
 pub enum VideoShellInput {
@@ -12,13 +10,13 @@ pub enum VideoShellInput {
     Player(PlayerEvent),
     /// mpv could not start; the message says why and what to do.
     EngineFailed(String),
-    /// From the bar under the video.
+    /// An intent emitted by the OSD controls bar.
     Controls(VideoControlsBarOutput),
-    /// From the panel at the left.
+    /// An intent emitted by the folder-browser sidebar.
     Playlist(VideoBrowserSidebarOutput),
-    /// From the TV channels list.
+    /// An intent emitted by the IPTV browser (play a channel URL).
     Iptv(VideoIptvBrowserOutput),
-    /// Open the IPTV browser dialog.
+    /// Open the IPTV browser dialog (header button).
     ShowIptvBrowser,
     /// BigNetScreen reported a change (session, position, receivers).
     TvChanged,
@@ -41,10 +39,6 @@ pub enum VideoShellInput {
     PanelEscape,
     /// Close the settings panel.
     ClosePanel,
-    /// The TV card opened: give it its page.
-    FillTvCard,
-    /// A file left the recent ones.
-    RecentRemoved,
     /// Open the subtitle options at a page (the Subtitles menu, a chip).
     ShowSubtitleOptions(crate::video::ui::track_options::SubtitlePage),
     /// "Subtitle Style…" in Preferences, which closed to show the style
@@ -52,28 +46,25 @@ pub enum VideoShellInput {
     ShowSubtitleStyleFromPreferences,
     /// Open the audio options at a page (the Audio menu, a chip, the panel).
     ShowAudioOptions(crate::video::ui::track_options::AudioPage),
-    /// Open yt-dlp stream-quality selector.
+    /// Open yt-dlp stream-quality selector (Media menu).
     ShowYtdlQuality,
-    ReopenWebPage,
-    /// Add the playing file to the converter's list.
-    ConvertPlaying,
-    /// Open the live media-information dialog.
+    /// Open the live media-information dialog (header button).
     ShowMediaInfo,
-    /// Open the keyboard-shortcuts dialog.
+    /// Open the keyboard-shortcuts dialog (header button).
     ShowKeyboardShortcuts,
     /// Present the open-file picker (Open menu / welcome screen).
     ShowOpenFile,
     /// Present the open-URL entry dialog (Open menu / welcome screen).
     ShowOpenUrl,
+    /// Present the recent-files chooser (Open menu / welcome screen).
+    ShowRecent,
     /// Present the open-disc entry dialog (Open menu).
     ShowOpenDisc,
-    /// Open the panel of the files and the playlist at its last tab, or close it.
-    ToggleSidebar,
     /// Toggle the Files sidebar, reachable without the auto-hidden OSD header.
     ToggleFilesSidebar,
     /// Toggle the Playlist sidebar, reachable without the auto-hidden OSD header.
     TogglePlaylistSidebar,
-    /// Open the categorized preferences window.
+    /// Open the categorized preferences window (Settings menu).
     ShowPreferences,
     /// Open the preferences window at Subtitles.
     ShowSubtitlePreferences,
@@ -82,7 +73,7 @@ pub enum VideoShellInput {
     PreferencesClosed,
     /// The Maximum Volume preference changed while the player runs.
     VolumeMaxChanged,
-    /// Confirm + reset all settings to defaults.
+    /// Confirm + reset all settings to defaults (Settings menu).
     ShowRestoreDefaults,
     /// Restore-defaults confirmed in the alert dialog: reset the store.
     RestoreDefaultsConfirmed,
@@ -93,41 +84,38 @@ pub enum VideoShellInput {
     /// has been resolved off the main thread. Dispatched by `open_files` so the
     /// blocking disk I/O never runs on the GTK main loop.
     PlaylistResolved {
-        list: super::opened_list::OpenedList,
+        list: super::playback::OpenedList,
         /// The request's `open_generation`; an older one is stale.
         generation: u64,
     },
-    /// Open the go-to-time entry dialog.
+    /// Open the go-to-time entry dialog (Playback menu).
     ShowGotoTime,
-    /// Capture the current frame to the Pictures dir.
+    /// Capture the current frame to the Pictures dir (Playback menu).
     Screenshot,
     /// Say this in the notice row: a screenshot that never reached mpv, a
     /// file a menu could not load.
     Notify(String),
-    /// Jump to chapter `idx`.
+    /// Jump to chapter `idx` (chapter list dialog).
     SetChapter(i64),
     /// Arm the sleep timer for `minutes`, running `action` on expiry.
-    SleepTimerStart {
-        minutes: u32,
-        action: String,
-    },
+    SleepTimerStart { minutes: u32, action: String },
     /// Disarm the sleep timer.
     SleepTimerCancel,
     /// Re-read which settings are away from normal (controls shown, a
-    /// dialog closed, zoom changed).
+    /// dialog closed, speed changed).
     RefreshAdjustments,
     /// mpv applied a new speed: the header pill and the panel's home page
     /// list it.
     SpeedChanged,
     /// Seek to an absolute time, on the TV while it has the controls.
     SeekTo(f64),
-    /// The undo arrow of a chip or a notice's button: put these back to normal, with an
+    /// A chip's × or a notice's button: put these back to normal, with an
     /// Undo in the settings panel.
     ResetAdjustments(Vec<super::adjustments::Adjustment>),
     /// "Back to Normal": every chip but the sleep timer at once.
     ResetAllAdjustments,
-    /// `path` has been open long enough for its frames to be known: offer HDR
-    /// when it looks like undescribed HDR.
+    /// A second after `path` loaded: offer HDR when it looks like
+    /// undescribed HDR.
     SuggestHdr(String),
     /// The panel's Undo: put these settings back as they were.
     RestoreAdjustments(Vec<super::adjustments::Adjustment>),
@@ -143,10 +131,7 @@ pub enum VideoShellInput {
     /// fullscreen. It never enters fullscreen.
     Escape,
     /// Play the DVD (or Blu-ray) in `device`: a drive, an ISO or a folder.
-    OpenDisc {
-        bluray: bool,
-        device: String,
-    },
+    OpenDisc { bluray: bool, device: String },
     /// These files went to the trash.
     Trashed(Vec<String>),
     /// Keyboard: shuffle the playlist, or put it back in order.
@@ -155,12 +140,8 @@ pub enum VideoShellInput {
     CycleRepeat,
     /// Keyboard: play the URL or file path on the clipboard.
     PastePlay,
-    /// Open the playing file in the editor.
-    EditPlaying,
-    /// Open the sound of the playing file in the audio converter.
-    SaveSound,
-    /// Something done on the cutting screen, or the Cut button.
-    Cut(super::cutting::CutAction),
+    /// Something done in edit mode, or the Edit button.
+    Edit(super::edit::EditAction),
     /// A command from the MPRIS2 D-Bus service (media keys, desktop widgets).
     Mpris(big_media_app::mpris::MprisCommand),
 }

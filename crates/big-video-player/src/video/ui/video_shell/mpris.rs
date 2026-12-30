@@ -1,21 +1,17 @@
 //! MPRIS2 for the video player: mirror mpv state into the snapshot the D-Bus
 //! service polls, and turn bus commands into mpv calls.
 
-use std::sync::{Mutex, PoisonError};
-
+use super::*;
 use big_media_app::mpris::{
     CommandCallback, LoopStatus, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
-use big_media_runtime::cast::tv::{TvCommand, TvPlayback};
-
-use super::*;
+use std::sync::{Mutex, PoisonError};
 
 /// Start the service. Commands cross a `Send` channel because the shell's own
 /// input type carries GTK objects and cannot leave the main thread.
 pub(super) fn build_mpris_service(
     sender: &ComponentSender<VideoShell>,
     state: &Arc<Mutex<PlayerState>>,
-    tv: &Arc<Mutex<Option<TvPlayback>>>,
     settings: &Settings,
 ) -> Mpris {
     let (command_tx, command_rx) = relm4::channel::<MprisCommand>();
@@ -30,7 +26,6 @@ pub(super) fn build_mpris_service(
     });
     let command_cb: CommandCallback = Box::new(move |command| command_tx.emit(command));
     let state = state.clone();
-    let tv = tv.clone();
     let settings = settings.clone();
     let state_cb: StateCallback = Box::new(move || {
         let mut snapshot = state.lock().unwrap_or_else(PoisonError::into_inner).clone();
@@ -42,21 +37,18 @@ pub(super) fn build_mpris_service(
             _ => LoopStatus::None,
         };
         snapshot.shuffle = settings.get_bool(keys::PLAYLIST_SHUFFLE);
-        if let Some(tv) = &*tv.lock().unwrap_or_else(PoisonError::into_inner) {
-            tv.apply_to(&mut snapshot);
-        }
         snapshot
     });
     Mpris::new(
         "org.mpris.MediaPlayer2.BigVideoPlayer",
-        big_media_data::config::video::APP_ID,
+        crate::config::video::APP_ID,
         command_cb,
         state_cb,
         false,
     )
 }
 
-pub(super) fn finite(value: f64) -> f64 {
+fn finite(value: f64) -> f64 {
     if value.is_finite() {
         value.max(0.0)
     } else {
@@ -65,9 +57,8 @@ pub(super) fn finite(value: f64) -> f64 {
 }
 
 impl VideoShell {
-    /// Mirror one mpv event into the MPRIS snapshot. True when the desktop has a
-    /// change to be told of, which a position alone is not.
-    pub(super) fn mirror_mpris(&mut self, event: &PlayerEvent) -> bool {
+    /// Mirror one mpv event into the MPRIS snapshot.
+    pub(super) fn mirror_mpris(&mut self, event: &PlayerEvent) {
         let mpris = &self.mpris;
         let mpv = self.mpv.borrow().clone();
         let mut state = self
@@ -75,7 +66,7 @@ impl VideoShell {
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
         match event {
-            PlayerEvent::FileLoaded => {
+            PlayerEvent::FileLoaded(_) => {
                 self.mpris_track_seq += 1;
                 state.track_id = Some(format!(
                     "/br/com/biglinux/VideoPlayer/Track/{}",
@@ -107,19 +98,13 @@ impl VideoShell {
                 state.position_secs = finite(*position);
                 // The folder around an opened file, and any queue change,
                 // lands after its `FileLoaded`.
-                let neighbors = mpv.map(|mpv| self.playlist_neighbors(&mpv));
-                let known = (state.can_prev, state.can_next);
-                (state.can_prev, state.can_next) = neighbors.unwrap_or(known);
-                // Away from the last frame it was held at, by a seek or Play.
-                let resumed = self.playing && state.status == PlaybackStatus::Paused;
-                if resumed {
-                    state.status = PlaybackStatus::Playing;
+                if let Some(mpv) = mpv {
+                    (state.can_prev, state.can_next) = self.playlist_neighbors(&mpv);
                 }
-                return resumed || (state.can_prev, state.can_next) != known;
             }
             PlayerEvent::DurationChanged(duration) => state.duration_secs = finite(*duration),
             PlayerEvent::PauseChanged(paused) if state.track_id.is_some() => {
-                state.status = if *paused || self.ended {
+                state.status = if *paused {
                     PlaybackStatus::Paused
                 } else {
                     PlaybackStatus::Playing
@@ -129,18 +114,12 @@ impl VideoShell {
             PlayerEvent::RateChanged(rate) => state.rate = *rate,
             PlayerEvent::Seeked(position) => {
                 state.position_secs = finite(*position);
-                if self.tv.attached().is_none() {
-                    mpris.emit_seeked(state.position_secs);
-                }
+                mpris.emit_seeked(state.position_secs);
             }
-            // Held on its last frame, the file is still there to play again. One
-            // that gives way to the next stays as it is until that loads.
-            PlayerEvent::EndFile(_) if self.holds_last_frame(mpv.as_deref()) => {
-                state.status = PlaybackStatus::Paused;
-            }
-            // Nothing is left to resume, so nothing is offered until a file loads
-            // again.
-            PlayerEvent::Idle => {
+            // Between playlist entries the next `FileLoaded` restores the track.
+            // Past the last entry (or after Stop) mpv sits idle with nothing to
+            // resume, so nothing is offered until a file loads again.
+            PlayerEvent::EndFile(_) => {
                 *state = PlayerState {
                     volume_pct: state.volume_pct,
                     rate: state.rate,
@@ -149,61 +128,18 @@ impl VideoShell {
             }
             _ => {}
         }
-        true
     }
 
-    /// Whether `keep-open` holds the ended file's last frame instead of going
-    /// on to the next entry.
-    fn holds_last_frame(&self, mpv: Option<&MpvBackend>) -> bool {
-        self.ended
-            && mpv.is_some_and(|mpv| {
-                mpv.holds_at_end()
-                    || self.settings.get_string(keys::KEEP_OPEN) == "always"
-                    || !self.playlist_neighbors(mpv).1
-            })
-    }
-
+    /// Act on a command from the bus, revalidated against the current snapshot.
     /// Whether the playlist has an entry before and after the playing one;
     /// repeat-playlist wraps past the last entry.
-    pub(super) fn playlist_neighbors(&self, mpv: &MpvBackend) -> (bool, bool) {
+    fn playlist_neighbors(&self, mpv: &MpvBackend) -> (bool, bool) {
         let (index, count) = (mpv.get_playlist_pos(), mpv.get_playlist_count());
         let wraps = count > 1 && self.settings.get_string(keys::LOOP_MODE) == "playlist";
         (index > 0, wraps || (index >= 0 && index + 1 < count))
     }
 
-    /// A command from the desktop, for the TV while it has the controls.
-    pub(super) fn on_media_control(
-        &mut self,
-        command: MprisCommand,
-        sender: &ComponentSender<Self>,
-        window: Option<&gtk::Window>,
-    ) {
-        let track_id = self
-            .mpris_state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .track_id
-            .clone();
-        match self.tv_session.command(command, track_id.as_deref()) {
-            TvCommand::Done => {}
-            TvCommand::Skip { forward, receiver } => {
-                self.tv_skip(forward, receiver);
-            }
-            TvCommand::Player(command) => self.handle_mpris_command(command, sender, window),
-        }
-    }
-
-    /// Show the desktop what the TV does, or mpv again.
-    pub(super) fn show_tv_in_mpris(&mut self) {
-        let position = self.tv_session.take_jump();
-        *self.mpris_tv.lock().unwrap_or_else(PoisonError::into_inner) = self.tv_session.playback();
-        if let Some(position) = position {
-            self.mpris.emit_seeked(position);
-        }
-    }
-
-    /// Act on a command from the bus, revalidated against the current snapshot.
-    fn handle_mpris_command(
+    pub(super) fn handle_mpris_command(
         &self,
         command: MprisCommand,
         sender: &ComponentSender<Self>,
@@ -224,7 +160,7 @@ impl VideoShell {
             }
             MprisCommand::Quit => {
                 if let Some(window) = window {
-                    big_media_runtime::saving::quit_window(window);
+                    window.close();
                 }
             }
             MprisCommand::OpenUri(target) => {
@@ -237,9 +173,9 @@ impl VideoShell {
                     return;
                 };
                 match command {
-                    MprisCommand::Play => super::playback::play(&mpv),
+                    MprisCommand::Play => super::playback::play(&mpv, &self.settings),
                     MprisCommand::Pause => mpv.pause(),
-                    MprisCommand::PlayPause => super::playback::toggle_play(&mpv),
+                    MprisCommand::PlayPause => super::playback::toggle_play(&mpv, &self.settings),
                     MprisCommand::Stop => mpv.stop(),
                     MprisCommand::Next if state.can_next => mpv.playlist_next(),
                     MprisCommand::Previous if state.can_prev => mpv.playlist_prev(),

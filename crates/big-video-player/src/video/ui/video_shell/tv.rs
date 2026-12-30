@@ -5,12 +5,11 @@
 // kept: the rules both players share are `TvSession`'s; the audio player's
 // copies of what stays here move its queue and its transport bar.
 
-use big_media_runtime::cast::daemon::{State, TvTracks};
-use big_media_runtime::cast::tv::{TvCardAction, TvChange, keep_in_step};
-
 use super::playback::seek_fraction;
 use super::*;
+use crate::cast::daemon::{State, TvTracks};
 use crate::video::ui::iptv::fetcher::ChannelUrls;
+use big_media_runtime::cast::tv::{TvCardAction, TvChange, keep_in_step};
 
 impl VideoShell {
     pub(super) fn on_tv_card(&mut self, action: TvCardAction) {
@@ -25,56 +24,6 @@ impl VideoShell {
             TvCardAction::Replace => self.replace_tv(),
             TvCardAction::Follow => self.follow_tv(),
         }
-    }
-
-    /// Fill the card "Watch on TV" opened, for the video open now.
-    pub(super) fn fill_tv_card(&self) {
-        let page = super::panel::page_box();
-        page.set_margin_top(super::panel::PAGE_INSET);
-        page.append(&self.tv_page());
-        self.controls.model().set_tv_page(page.upcast_ref());
-        super::panel::focus_first(page.upcast_ref());
-    }
-
-    /// What the card shows: hand the loaded video,
-    /// at its current position, to a Chromecast or DLNA TV, pausing it here once the
-    /// TV plays.
-    fn tv_page(&self) -> gtk::Widget {
-        use big_media_runtime::cast::daemon::{PlaybackStart, TvTracks};
-        use big_media_runtime::cast::tv::{TvMedia, tv_page};
-        let mpv = self.mpv.borrow().clone();
-        let current = mpv.clone();
-        let settings = self.settings.clone();
-        // A file renamed since it opened is sent by its new name.
-        let opened_as = mpv.as_ref().and_then(|mpv| mpv.get_current_file());
-        let on_disk = self.current_file();
-        let media = move || {
-            let mpv = current.as_ref()?;
-            let playing = mpv.get_current_file()?;
-            Some(TvMedia {
-                source: on_disk
-                    .clone()
-                    .filter(|_| opened_as.as_ref() == Some(&playing))
-                    .unwrap_or(playing),
-                title: mpv.get_media_title().unwrap_or_default(),
-                audio: false,
-                format: mpv.get_file_format(),
-                start: PlaybackStart::from_player(mpv),
-                tracks: TvTracks::of(mpv),
-                subtitle_style: big_media_runtime::cast::daemon::tv_subtitle_style(&settings),
-            })
-        };
-        let card = self.controls.model().tv_popover().downgrade();
-        tv_page(&self.tv, &self.settings, true, media, move || {
-            if let Some(mpv) = &mpv {
-                mpv.pause();
-            }
-            // The card over the video says it from here; this one repeating it
-            // only doubled it.
-            if let Some(card) = card.upgrade() {
-                card.popdown();
-            }
-        })
     }
 
     /// No card over the video, and no TV backdrop behind it.
@@ -144,7 +93,6 @@ impl VideoShell {
                 self.hide_tv_card();
             }
         }
-        self.show_tv_in_mpris();
     }
 
     /// "Use the Player": the TV plays on; the player picks up where it is.
@@ -219,27 +167,14 @@ impl VideoShell {
         }
     }
 
-    /// Offer in the "On the TV" menu what fits the file just loaded, while the
-    /// TV plays without the controls.
-    pub(super) fn offer_tv_file(&self) {
-        if self.tv.released()
-            && let Some(state) = self.tv.playing()
-        {
-            self.tv_menu.show_released(&state, !self.holds_the_tvs());
-        }
-    }
-
     /// Whether the player holds the file the TV plays.
     fn holds_the_tvs(&self) -> bool {
-        let opened_as = self
+        let current = self
             .mpv
             .borrow()
             .as_ref()
             .and_then(|mpv| mpv.get_current_file());
-        // It may have been renamed since the TV got it.
-        self.tv
-            .source()
-            .is_some_and(|source| [opened_as, self.current_file()].contains(&Some(source)))
+        current.is_some() && current == self.tv.source()
     }
 
     /// "Show This One on the TV": the TV plays what the player holds, from
@@ -249,7 +184,7 @@ impl VideoShell {
         let (Some(mpv), Some(state)) = (self.mpv.borrow().clone(), self.tv.playing()) else {
             return;
         };
-        let Some(source) = self.current_file() else {
+        let Some(source) = mpv.get_current_file() else {
             return;
         };
         self.tv_session.send(
@@ -275,7 +210,7 @@ impl VideoShell {
         match mpv
             .get_playlist_paths()
             .iter()
-            .position(|path| path == self.stored_urls.played_url(&source))
+            .position(|path| *path == source)
         {
             Some(index) => mpv.playlist_play_index(i64::try_from(index).unwrap_or(0)),
             // The TV holds the played URL: a channel keeps out of the queue
@@ -310,21 +245,6 @@ impl VideoShell {
         mpv.seek_absolute(state.position);
         mpv.play();
         self.on_tv_changed();
-    }
-
-    /// Send what the person chose, once it loads, to the TV that has the
-    /// controls, and hold the player; false when it plays here.
-    pub(super) fn hand_to_tv(&mut self, mpv: &MpvBackend) -> bool {
-        // "Watch Here Too" opens the TV's own file.
-        if self.tv_session.catching_up() {
-            return false;
-        }
-        let Some(receiver) = self.tv_session.receiver() else {
-            return false;
-        };
-        self.tv_session.follow_next(receiver);
-        mpv.pause();
-        true
     }
 
     /// Move the playlist and send the file that loads to `receiver`. False

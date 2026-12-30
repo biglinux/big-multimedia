@@ -1,6 +1,3 @@
-//! Short ways to what the window holds: mpv, the settings, the place in the
-//! video, the panel at the left.
-
 use super::*;
 
 impl VideoShell {
@@ -32,7 +29,8 @@ impl VideoShell {
         &self.settings
     }
 
-    /// Show `mode` in the open panel (or open it there).
+    /// Show `mode` in the open panel (or open it there), with its header
+    /// button pressed and the other one released.
     pub(crate) fn show_sidebar_mode(&self, mode: SidebarMode) {
         if !(self.playlist_panel.shows() && self.sidebar_mode.get() == mode) {
             self.toggle_sidebar_mode(mode);
@@ -43,7 +41,13 @@ impl VideoShell {
     /// the auto-hidden OSD header buttons being visible.
     pub(crate) fn toggle_sidebar_mode(&self, mode: SidebarMode) {
         let is_same_visible = self.playlist_panel.shows() && self.sidebar_mode.get() == mode;
-        self.mark_sidebar(!is_same_visible, mode);
+        self.sidebar_toggle_updating.set(true);
+        self.files_sidebar_button
+            .set_active(!is_same_visible && mode == SidebarMode::Files);
+        self.playlist_sidebar_button
+            .set_active(!is_same_visible && mode == SidebarMode::Playlist);
+        self.sidebar_toggle_updating.set(false);
+
         if is_same_visible {
             self.playlist_panel.hide();
             return;
@@ -51,15 +55,7 @@ impl VideoShell {
 
         self.sidebar_mode.set(mode);
         self.playlist.emit(VideoBrowserSidebarInput::SetMode(mode));
-        self.playlist_panel.show();
-    }
-
-    /// Say on the header button whether the panel shows, and on its tabs which
-    /// one it holds.
-    pub(super) fn mark_sidebar(&self, shown: bool, mode: SidebarMode) {
-        self.sidebar_toggle_updating.set(true);
-        self.videos_button.set_active(shown);
-        self.playlist_panel.mark_tab(mode);
-        self.sidebar_toggle_updating.set(false);
+        let (top, bottom) = self.panel_edges();
+        self.playlist_panel.show(top, bottom);
     }
 }

@@ -1,88 +1,16 @@
-//! The dialogs and pages the window opens over the video.
-
-use big_converter_ui::contained;
-use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
-use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
-use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
-use big_relm4_components::layout::dialog_page::{BigDialogPage, focus_when_shown};
-use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
-
-use super::opened_list::is_remote_uri;
+use super::input::shell_input_sender;
+use super::playback::is_remote_uri;
 use super::*;
 use crate::video::ui::preferences::OpenAt;
-
-/// yt-dlp's `ytdl-format` for the best picture and sound a page has.
-const BEST_QUALITY: &str = "bestvideo*+bestaudio/best";
-
-/// The width of a still for the tiles of styles and looks on a scale-2 screen.
-pub(in crate::video::ui) const TILE_STILL: f64 = 480.0;
-
-/// The playing video as a paintable that follows each frame.
-fn video_paintable(overlay: &gtk::Overlay) -> Option<gtk::gdk::Paintable> {
-    video_surface(overlay).map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast())
-}
-
-/// What draws the video: the first video layer shown over the overlay's
-/// background, or the picture inside the offload backend's `GraphicsOffload`,
-/// without its subsurface.
-fn video_surface(overlay: &gtk::Overlay) -> Option<gtk::Widget> {
-    big_gtk_kit::widget_tree::children(overlay)
-        .filter(gtk::prelude::WidgetExt::is_visible)
-        .find_map(|layer| {
-            if layer.is::<gtk::GLArea>() || layer.is::<gtk::Picture>() {
-                return Some(layer);
-            }
-            big_gtk_kit::widget_tree::descendants(&layer)
-                .find_map(|widget| widget.downcast::<gtk::GraphicsOffload>().ok())
-                .and_then(|offload| offload.child())
-        })
-}
-
-/// What the video shows now. Drawn for this: what the surface drew last is gone
-/// as soon as a new picture waits to be drawn.
-pub(in crate::video::ui) fn video_frame(overlay: &gtk::Overlay) -> Option<gtk::gdk::Paintable> {
-    let surface = video_surface(overlay)?;
-    let parent = surface.parent()?;
-    let bounds = surface.compute_bounds(&parent)?;
-    let snapshot = gtk::Snapshot::new();
-    if let Some(picture) = surface.downcast_ref::<gtk::Picture>() {
-        // GTK draws nothing of a widget waiting for its place, as a picture
-        // does once its video comes with another size.
-        let shown = picture.paintable()?;
-        let whole = gtk::graphene::Rect::new(0.0, 0.0, bounds.width(), bounds.height());
-        let inside = contained(whole, shown.intrinsic_aspect_ratio());
-        snapshot.translate(&gtk::graphene::Point::new(inside.x(), inside.y()));
-        shown.snapshot(&snapshot, inside.width().into(), inside.height().into());
-    } else {
-        snapshot.translate(&gtk::graphene::Point::new(-bounds.x(), -bounds.y()));
-        parent.snapshot_child(&surface, &snapshot);
-    }
-    let size = gtk::graphene::Size::new(bounds.width(), bounds.height());
-    snapshot.to_paintable(Some(&size))
-}
-
-/// A still of the playing video, rendered now into a texture of its own:
-/// a snapshot that only refers to the offload backend's frame drew black
-/// when taken while the video played. No wider than `most` pixels.
-pub(in crate::video::ui) fn video_still(
-    overlay: &gtk::Overlay,
-    most: f64,
-) -> Option<gtk::gdk::Paintable> {
-    let video = video_frame(overlay)?;
-    let (width, height) = (
-        f64::from(video.intrinsic_width()),
-        f64::from(video.intrinsic_height()),
-    );
-    if width <= 0.0 || height <= 0.0 {
-        return None;
-    }
-    let scale = (most / width).min(1.0);
-    let snapshot = gtk::Snapshot::new();
-    video.snapshot(&snapshot, width * scale, height * scale);
-    let frame = snapshot.to_node()?;
-    let renderer = overlay.native()?.renderer()?;
-    Some(renderer.render_texture(frame, None).upcast())
-}
+use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
+use big_media_widgets::layout::{
+    dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
+    name_prompt::{BigNamePromptSpec, prompt_name},
+};
+use big_relm4_components::layout::{
+    dialog_page::{BigDialogPage, focus_when_shown},
+    preferences::BigPreferencesGroupSpec,
+};
 
 impl VideoShell {
     /// The subtitle options over the video, its preview drawn on the video
@@ -92,17 +20,18 @@ impl VideoShell {
         &mut self,
         page: crate::video::ui::track_options::SubtitlePage,
         from_preferences: bool,
+        sender: &ComponentSender<Self>,
     ) {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
-        self.close_panel();
+        self.close_panel(sender);
         let (steps, dialog) = crate::video::ui::track_options::present_subtitle_options(
             self.main_overlay.upcast_ref(),
             &mpv,
             &self.settings,
-            video_paintable(&self.main_overlay),
-            video_still(&self.main_overlay, TILE_STILL),
+            self.video_paintable(),
+            self.video_still(),
             page,
             Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
         );
@@ -115,12 +44,55 @@ impl VideoShell {
         }
     }
 
+    /// The playing video as a paintable that follows each frame: the first
+    /// video layer shown over the overlay's background, or the picture inside
+    /// the offload backend's `GraphicsOffload`, drawn without its subsurface.
+    pub(super) fn video_paintable(&self) -> Option<gtk::gdk::Paintable> {
+        big_gtk_kit::widget_tree::children(&self.main_overlay)
+            .filter(gtk::prelude::WidgetExt::is_visible)
+            .find_map(|layer| {
+                if layer.is::<gtk::GLArea>() || layer.is::<gtk::Picture>() {
+                    return Some(layer);
+                }
+                big_gtk_kit::widget_tree::descendants(&layer)
+                    .find_map(|widget| widget.downcast::<gtk::GraphicsOffload>().ok())
+                    .and_then(|offload| offload.child())
+            })
+            .map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast())
+    }
+
+    /// A still of the playing video, rendered now into a texture of its own:
+    /// a snapshot that only refers to the offload backend's frame drew black
+    /// when taken while the video played.
+    pub(super) fn video_still(&self) -> Option<gtk::gdk::Paintable> {
+        // Wide enough for the style and look tiles on a scale-2 screen.
+        const STILL_WIDTH: f64 = 480.0;
+        let video = self.video_paintable()?;
+        let (width, height) = (
+            f64::from(video.intrinsic_width()),
+            f64::from(video.intrinsic_height()),
+        );
+        if width <= 0.0 || height <= 0.0 {
+            return None;
+        }
+        let scale = (STILL_WIDTH / width).min(1.0);
+        let snapshot = gtk::Snapshot::new();
+        video.snapshot(&snapshot, width * scale, height * scale);
+        let frame = snapshot.to_node()?;
+        let renderer = self.main_overlay.native()?.renderer()?;
+        Some(renderer.render_texture(frame, None).upcast())
+    }
+
     /// The audio options over the video: equalizer and sound sync.
-    pub(super) fn show_audio_options(&mut self, page: crate::video::ui::track_options::AudioPage) {
+    pub(super) fn show_audio_options(
+        &mut self,
+        page: crate::video::ui::track_options::AudioPage,
+        sender: &ComponentSender<Self>,
+    ) {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
-        self.close_panel();
+        self.close_panel(sender);
         crate::video::ui::track_options::present_audio_options(
             self.main_overlay.upcast_ref(),
             &mpv,
@@ -130,7 +102,36 @@ impl VideoShell {
         );
     }
 
-    /// "Online Video Quality": the page that plays opens again in the one chosen.
+    /// "Play on a TV", the settings panel's page: hand the loaded video,
+    /// at its current position, to a Chromecast or DLNA TV, pausing it here once the
+    /// TV plays.
+    pub(super) fn tv_page(&self) -> gtk::Widget {
+        use crate::cast::daemon::{PlaybackStart, TvTracks};
+        use big_media_runtime::cast::tv::{TvMedia, tv_page};
+        let mpv = self.mpv.borrow().clone();
+        let current = mpv.clone();
+        let settings = self.settings.clone();
+        let media = move || {
+            let mpv = current.as_ref()?;
+            Some(TvMedia {
+                source: mpv.get_current_file()?,
+                title: mpv.get_media_title().unwrap_or_default(),
+                audio: false,
+                start: PlaybackStart::from_player(mpv),
+                tracks: TvTracks::of(mpv),
+                subtitle_style: crate::cast::daemon::tv_subtitle_style(&settings),
+            })
+        };
+        tv_page(&self.tv, &self.settings, true, media, move || {
+            if let Some(mpv) = &mpv {
+                mpv.pause();
+            }
+            // The card over the video says it from here; the panel repeating
+            // it beside the card only doubled it.
+            super::send_to_shell(VideoShellInput::ClosePanel);
+        })
+    }
+
     pub(super) fn show_ytdl_quality_dialog(&self, root: &adw::ApplicationWindow) {
         let Some(mpv) = self.mpv.borrow().as_ref().map(Arc::clone) else {
             return;
@@ -141,7 +142,7 @@ impl VideoShell {
         let choices = [
             (
                 i18n("Best available"),
-                BEST_QUALITY,
+                "bestvideo*+bestaudio/best",
                 i18n("Highest video and audio quality"),
             ),
             (
@@ -175,32 +176,18 @@ impl VideoShell {
             .content_height(360)
             .child(&page.into_root())
             .build();
-        let in_use = mpv.ytdl_format();
         for (title, format, subtitle) in choices {
-            // Unset, yt-dlp takes the best it finds.
-            let is_current = in_use == format || (in_use.is_empty() && format == BEST_QUALITY);
-            let subtitle = if is_current {
-                format!("{subtitle}\n{}", i18n("Playing"))
-            } else {
-                subtitle
-            };
             let row = BigNavigationRow::new(
                 BigNavigationRowSpec::new(title)
                     .subtitle(subtitle)
                     .action_label(i18n("Use This Quality")),
             )
             .into_root();
-            if is_current {
-                row.add_prefix(&gtk::Image::from_icon_name("object-select-symbolic"));
-            }
             row.connect_activated({
                 let mpv = Arc::clone(&mpv);
                 let dialog = dialog.downgrade();
                 move |_| {
-                    if !is_current {
-                        mpv.set_ytdl_format(format);
-                        super::send_to_shell(VideoShellInput::ReopenWebPage);
-                    }
+                    mpv.set_ytdl_format(format);
                     if let Some(dialog) = dialog.upgrade() {
                         dialog.close();
                     }
@@ -211,20 +198,12 @@ impl VideoShell {
         dialog.present();
     }
 
-    /// Present the live media-details dialog for the loaded media.
+    /// Present the live media-details dialog for the loaded media. No-op
+    /// before mpv is up.
     pub(super) fn show_media_details(&self, root: &adw::ApplicationWindow) {
-        if !self.holds_file(&i18n("Open a video to see its details")) {
-            return;
-        }
         if let Some(mpv) = self.mpv.borrow().as_ref() {
             let file_path = mpv.get_current_file().unwrap_or_default();
-            // A channel with no stored URL may show the provider's password:
-            // its title alone says which it is.
-            let shown = match self.stored_urls.unlisted(&file_path) {
-                Some(_) => "",
-                None => self.stored_urls.stored_url(&file_path),
-            };
-            show_video_media_details_dialog(root, mpv, shown);
+            show_video_media_details_dialog(root, mpv, self.stored_urls.stored_url(&file_path));
         }
     }
 
@@ -232,11 +211,14 @@ impl VideoShell {
     /// widget is unparented on close so it can be re-presented later (a relm4
     /// `Controller`'s widget is a single long-lived instance).
     pub(super) fn show_iptv_browser(&self, root: &adw::ApplicationWindow) {
-        present_controller_dialog(self.iptv.widget(), &i18n("TV Channels"), 720, 720, root);
+        present_controller_dialog(self.iptv.widget(), &i18n("IPTV"), 720, 720, root);
     }
-
     /// Present the open-file picker (video + playlist filters, multi-select).
     pub(super) fn show_open_file_dialog(root: &impl gtk::prelude::IsA<gtk::Window>) {
+        let Some(sender) = shell_input_sender() else {
+            log::warn!("video open-file dialog ignored before shell input registration");
+            return;
+        };
         big_gtk_kit::file_dialog::present_multiple(
             Some(root.upcast_ref::<gtk::Window>()),
             big_gtk_kit::file_dialog::FileRequest::open_files()
@@ -253,7 +235,9 @@ impl VideoShell {
                     .into_iter()
                     .map(|p| big_media_engines::url::path_text(&p).into_owned())
                     .collect();
-                super::send_to_shell(VideoShellInput::OpenFiles(strs));
+                if !strs.is_empty() {
+                    let _ = sender.send(VideoShellInput::OpenFiles(strs));
+                }
             },
         );
     }
@@ -261,6 +245,10 @@ impl VideoShell {
     /// Present the open-URL entry dialog → `open_files([url])`. Validates the URL
     /// shape and rejects a leading `-` (option-injection guard for mpv).
     pub(super) fn show_open_url_dialog(root: &adw::ApplicationWindow) {
+        let Some(sender) = shell_input_sender() else {
+            log::warn!("video open-url dialog ignored before shell input registration");
+            return;
+        };
         let spec = BigNamePromptSpec {
             title: i18n("Open URL"),
             description: Some(i18n(
@@ -277,7 +265,7 @@ impl VideoShell {
             &spec,
             accepted_open_url,
             move |url| {
-                super::send_to_shell(VideoShellInput::OpenFiles(vec![url]));
+                let _ = sender.send(VideoShellInput::OpenFiles(vec![url]));
                 true
             },
         );
@@ -287,6 +275,10 @@ impl VideoShell {
     /// Validates the device string (rejects empty and the `--` option-injection
     /// sequence) before handing mpv the device and the `dvd://` / `bd://` URI.
     pub(super) fn show_open_disc_dialog(root: &adw::ApplicationWindow) {
+        let Some(sender) = shell_input_sender() else {
+            log::warn!("video open-disc dialog ignored before shell input registration");
+            return;
+        };
         let dialog = big_gtk_kit::dialog::Dialog::builder(Some(root))
             .title(i18n("Open Disc"))
             .content_width(460)
@@ -305,7 +297,9 @@ impl VideoShell {
             [i18n("DVD"), i18n("Blu-ray")],
         ));
         let entry = big_relm4_components::input::entry_row::build(
-            adw::EntryRow::builder().title(i18n("Disc device path")),
+            adw::EntryRow::builder()
+                .title(i18n("Disc device path"))
+                .show_apply_button(true),
         );
         entry.set_text("/dev/sr0");
         entry.add_css_class("monospace");
@@ -343,7 +337,7 @@ impl VideoShell {
         });
 
         let accept_button = footer.accept_button().downgrade();
-        entry.connect_entry_activated(move |_| {
+        entry.connect_apply(move |_| {
             if let Some(accept_button) = accept_button.upgrade()
                 && accept_button.is_sensitive()
             {
@@ -358,7 +352,7 @@ impl VideoShell {
         let entry_for_accept = entry.clone();
         footer.accept_button().connect_clicked(move |_| {
             if let Some(input) = build_disc_input(dropdown.selected(), &entry_for_accept.text()) {
-                super::send_to_shell(input);
+                let _ = sender.send(input);
                 if let Some(dialog) = dialog_ref.upgrade() {
                     dialog.close();
                 }
@@ -381,22 +375,28 @@ impl VideoShell {
 
     /// Open the preferences window bound to the live settings and mpv backend:
     /// rows persist and apply mpv properties live, and an appearance change
-    /// re-applies the OSD CSS through the shell's theme slot and places the
-    /// buttons again.
+    /// re-applies the OSD CSS through the shell's theme slot and the header and
+    /// bottom bar button zones.
     fn open_preferences(&self, root: &adw::ApplicationWindow, open_at: OpenAt) {
         let mpv = self.mpv.borrow().as_ref().map(Arc::clone);
         let settings = self.settings.clone();
-        let appearance = self.appearance.clone();
-        let osd_buttons = self.osd_buttons.clone();
+        let theme = self.theme.clone();
+        let button_layout = self.controls.model().button_layout();
+        let header_buttons = self.header_buttons.clone();
         let window = crate::video::ui::preferences::show_preferences(
             root,
             &self.settings,
             mpv,
             open_at,
-            || super::send_to_shell(VideoShellInput::VolumeMaxChanged),
+            || {
+                if let Some(sender) = shell_input_sender() {
+                    let _ = sender.send(VideoShellInput::VolumeMaxChanged);
+                }
+            },
             move || {
-                appearance.apply(&settings);
-                osd_buttons.apply_settings(&settings);
+                crate::video::ui::appearance::apply_appearance(&settings, &theme);
+                button_layout.apply_settings(&settings);
+                header_buttons.apply_settings(&settings);
             },
             |preferences| {
                 // The preferences show the old values after a reset, so close them.
@@ -408,10 +408,12 @@ impl VideoShell {
                 });
             },
         );
-        window.connect_close_request(|_| {
-            super::send_to_shell(VideoShellInput::PreferencesClosed);
-            glib::Propagation::Proceed
-        });
+        if let Some(sender) = shell_input_sender() {
+            window.connect_close_request(move |_| {
+                let _ = sender.send(VideoShellInput::PreferencesClosed);
+                glib::Propagation::Proceed
+            });
+        }
     }
 
     /// Reset the preferences and put them on the running player: mpv, the
@@ -425,8 +427,12 @@ impl VideoShell {
         let volume_max = f64::from(self.settings.volume_max_percent());
         self.controls
             .emit(VideoControlsBarInput::SetMaxVolume(volume_max));
-        self.appearance.apply(&self.settings);
-        self.osd_buttons.apply_settings(&self.settings);
+        crate::video::ui::appearance::apply_appearance(&self.settings, &self.theme);
+        self.controls
+            .model()
+            .button_layout()
+            .apply_settings(&self.settings);
+        self.header_buttons.apply_settings(&self.settings);
         self.playlist.emit(VideoBrowserSidebarInput::RefreshFolder);
         self.sync_screen_inhibit(window);
     }
@@ -437,17 +443,21 @@ impl VideoShell {
         parent: &impl IsA<gtk::Widget>,
         on_confirmed: impl Fn() + 'static,
     ) {
+        let Some(sender) = shell_input_sender() else {
+            log::warn!("video restore-defaults dialog ignored before shell input registration");
+            return;
+        };
         big_relm4_components::feedback::confirm::confirm_destructive(
             Some(parent),
             &i18n("Restore Default Settings?"),
             &i18n(
-                "Settings and appearance go back to their defaults. Your library folders, keyboard shortcuts, volume, shuffle, and voice and equalizer levels are kept. Compatibility Mode, Audio Output and the custom mpv options take effect after reopening the player.",
+                "Settings and appearance go back to their defaults. Your library folders, keyboard shortcuts, volume, shuffle, and voice and equalizer levels are kept. Video Output, Audio Output and the custom mpv options take effect after reopening the player.",
             ),
             &i18n("Reset"),
             &i18n("Cancel"),
             move |restore| {
                 if restore {
-                    super::send_to_shell(VideoShellInput::RestoreDefaultsConfirmed);
+                    let _ = sender.send(VideoShellInput::RestoreDefaultsConfirmed);
                     on_confirmed();
                 }
             },
@@ -482,7 +492,8 @@ pub(super) fn accepted_open_url(input: &str) -> Option<String> {
 }
 
 /// Mount a controller's long-lived widget in a dialog and present it, detaching
-/// the widget on close so it can be re-mounted next open.
+/// the widget on close so it can be re-mounted next open (mirrors the IPTV
+/// browser pattern).
 pub(super) fn present_controller_dialog(
     widget: &impl IsA<gtk::Widget>,
     title: &str,
@@ -517,7 +528,7 @@ pub(super) fn present_controller_dialog(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{VideoShellInput, accepted_open_url, build_disc_input};
 
     #[test]
     fn open_url_accepts_trimmed_remote_media_urls() {
@@ -569,30 +580,5 @@ mod tests {
         assert_eq!(disc(0, ""), None);
         assert_eq!(disc(1, "  "), None);
         assert_eq!(disc(1, "--foo"), None);
-    }
-
-    #[test]
-    #[ignore = "requires an isolated GTK session"]
-    fn picture_of_new_size_is_copied() {
-        gtk::init().unwrap();
-        let texture = |width: i32, height: i32| {
-            let pixels = glib::Bytes::from_owned(vec![255_u8; (width * height * 4) as usize]);
-            let format = gtk::gdk::MemoryFormat::B8g8r8x8;
-            gtk::gdk::MemoryTexture::new(width, height, format, &pixels, width as usize * 4)
-        };
-        let picture = gtk::Picture::for_paintable(&texture(4, 4));
-        let overlay = gtk::Overlay::new();
-        overlay.add_overlay(&picture);
-        let window = gtk::Window::builder().child(&overlay).build();
-        window.present();
-        while picture.width() == 0 {
-            glib::MainContext::default().iteration(true);
-        }
-        picture.set_paintable(Some(&texture(8, 2)));
-        let snapshot = gtk::Snapshot::new();
-        let frame = video_frame(&overlay).expect("a picture");
-        frame.snapshot(&snapshot, 80.0, 80.0);
-        assert!(snapshot.to_node().is_some(), "nothing was drawn");
-        window.destroy();
     }
 }
