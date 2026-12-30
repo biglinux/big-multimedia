@@ -1,87 +1,81 @@
-//! App-local Relm4 library panel (push-model).
-//!
-//! A grouping/search bar over the library tree. The panel never touches the
-//! DB; it emits intents and the shell pushes query results back. Tree,
-//! grouping and dialogs are shell-mediated.
+//! The library at the left of the window: the grouping and search bar over the
+//! tree. It never reads the database: it asks the window, which sends the
+//! answer.
 
-use std::cell::RefCell;
 use std::path::PathBuf;
-use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_data::db::models::{Track, WatchFolder};
+use big_media_data::i18n::i18n;
+use big_media_data::library::tags::TagField;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
-use crate::audio::ui::library_tree::{self, LibraryTreeHandle, LibraryTreeSnapshot};
-use crate::audio::ui::{library_dialogs, library_grouping_ui, library_io, library_tag_editor};
-use crate::db::models::{Track, WatchFolder};
-use crate::i18n::i18n;
+use crate::audio::ui::library_tree::{
+    self, LibraryTreeHandle, LibraryTreeSelection, LibraryTreeSnapshot,
+};
+use crate::audio::ui::{
+    library_dialogs, library_grouping_ui, library_io, library_tag_editor, pick_music_folder,
+};
 
-fn should_clear_tag_editor_handle(
-    editor_track_id: i64,
-    resolved_track_id: i64,
-    was_result_applied: bool,
-) -> bool {
-    editor_track_id == resolved_track_id && !was_result_applied
-}
-
-/// Messages the shell pushes into the library panel.
+/// What the window tells the library panel.
 #[derive(Debug)]
 pub enum LibraryPanelInput {
-    /// Replace the whole left-pane tree (shell ran the group + atomic preload).
+    /// The library was read: the whole tree.
     SetLibraryTree {
         /// The tree under the current grouping and filter.
         tree: LibraryTreeSnapshot,
         /// Whether the library holds any track, whatever the filter.
         has_items: bool,
     },
-    /// Sync the grouping dropdown to the shell's restored preset (boot; no
-    /// re-emit of `GroupingChanged`).
+    /// The grouping saved, at the start. Setting it does not send
+    /// `GroupingChanged`.
     SetGrouping(LibraryGrouping),
-    /// Open the tag editor for a track (shell resolves the full track first).
-    EditTags(Track),
-    /// Push the MusicBrainz lookup result into the currently open tag editor.
+    /// Open the tag editor for this song.
+    EditTags(Box<Track>),
+    /// What MusicBrainz found for the song in the tag editor.
     MusicBrainzLookupResolved {
         /// Track DB id the lookup was requested for.
         track_id: i64,
-        /// Returned MusicBrainz fields, or `None` if no confident match exists.
-        metadata: Option<crate::library::musicbrainz::MbMetadata>,
+        /// The fields found, `None` without a confident match.
+        found: big_media_data::Result<Option<big_media_data::library::musicbrainz::MbMetadata>>,
     },
-    /// Open the add-to-playlist picker (shell resolved the playlist list).
+    /// Open the "Add to Playlist" menu.
     ShowAddToPlaylistPicker {
-        /// Track to add.
-        track: Track,
+        /// DB ids of the tracks to add.
+        track_ids: Vec<i64>,
         /// `(id, name)` of existing playlists.
         playlists: Vec<(i64, String)>,
     },
-    /// Open the watch-folder manager (shell resolved the folder list).
+    /// Open the Music Folders dialog.
     ShowManageFolders(Vec<WatchFolder>),
+    /// A removal asked in the watch-folder manager ended.
+    WatchFolderRemoved {
+        /// Folder DB id.
+        id: i64,
+        /// False when the folder is still watched.
+        removed: bool,
+    },
     /// Whether the queue shows the first-run welcome, which then speaks for
     /// an empty library too.
     SetWelcomeShown(bool),
+    /// Whether the library database could be opened.
+    SetLibraryOpen(bool),
 }
 
-/// Intents the library panel emits for the shell to act on.
+/// What the library panel asks the window for.
 #[derive(Debug)]
 pub enum LibraryPanelOutput {
-    /// Play a track from the tree's menu (shell adds it to the queue + plays).
-    PlayTrack(Track),
-    /// Append a track to the queue (Add to Queue).
-    EnqueueTrack(Track),
-    /// Show the "add to playlist" dialog for a track (shell owns the dialog).
-    ShowAddToPlaylist(Track),
+    /// Show the "Add to Playlist" menu for the songs at these paths.
+    ShowAddToPlaylist(Vec<String>),
     /// Reveal a file in the desktop file manager.
     RevealInFileManager(String),
-    /// A library tree node was activated; the shell queues its tracks.
-    NodeSelected {
-        /// `BrowserNodeKind as u32`.
-        kind: u32,
-        /// DB filter value.
-        key: String,
-        /// Tab-joined secondary payload (leaf metadata / album-artist).
-        secondary: String,
-        /// `TreeListRow::depth()`.
-        depth: u32,
+    /// Rows of the tree were chosen, and their songs go to the queue.
+    NodesChosen {
+        /// The rows, in tree order.
+        nodes: Vec<LibraryTreeSelection>,
+        /// Play them at once, not only when nothing plays.
+        play_now: bool,
     },
     /// Grouping preset changed; shell re-runs the tree query.
     GroupingChanged(LibraryGrouping),
@@ -89,17 +83,19 @@ pub enum LibraryPanelOutput {
     AgeFilterChanged(u32),
     /// Debounced library search text changed.
     SearchTextChanged(String),
-    /// Write edited tags to a track (shell: off-thread file write + DB update).
+    /// Write the tags to the file and the library.
     WriteTags {
         /// Track DB id.
         track_id: i64,
         /// Audio file path to write the tags into.
         file_path: String,
-        /// Edited field values.
-        fields: library_tag_editor::TagEditFields,
+        /// The changed fields; an empty text clears the tag.
+        edits: Vec<(TagField, String)>,
+        /// Takes how it went; closed once the editor is.
+        outcome: async_channel::Sender<Result<(), String>>,
     },
     /// MusicBrainz lookup request (advisory; fills empty fields only).
-    MusicBrainzLookup(Track),
+    MusicBrainzLookup(Box<Track>),
     /// Add a watched folder + scan it.
     AddWatchFolder {
         /// Folder path.
@@ -114,19 +110,21 @@ pub enum LibraryPanelOutput {
     ReviewUnavailable,
     /// Rescan all watched folders.
     ScanNow,
-    /// Add a track to an existing playlist.
-    AddTrackToPlaylist {
-        /// Track DB id.
-        track_id: i64,
+    /// Add tracks to an existing playlist.
+    AddTracksToPlaylist {
+        /// Track DB ids.
+        track_ids: Vec<i64>,
         /// Playlist DB id.
         playlist_id: i64,
+        /// Playlist name, to say what was done.
+        name: String,
     },
-    /// Create a new playlist seeded with one track.
-    CreatePlaylistWithTrack {
+    /// Create a new playlist seeded with tracks.
+    CreatePlaylistWithTracks {
         /// New playlist name.
         name: String,
-        /// Track DB id.
-        track_id: i64,
+        /// Track DB ids.
+        track_ids: Vec<i64>,
     },
 }
 
@@ -150,9 +148,13 @@ pub struct LibraryPanel {
     tree_empty: bool,
     /// The queue's first-run welcome is on screen.
     welcome_shown: bool,
+    /// The library database could not be opened.
+    failed_to_open: bool,
     /// Weak handle to the currently open tag editor, used for async lookup
     /// results.
-    tag_editor: Rc<RefCell<Option<library_tag_editor::TagEditorHandle>>>,
+    tag_editor: Option<library_tag_editor::TagEditorHandle>,
+    /// The folder list of the watch-folder manager opened last.
+    pub(super) watch_folders: Option<library_io::WatchFolderList>,
 }
 
 impl Component for LibraryPanel {
@@ -192,16 +194,9 @@ impl Component for LibraryPanel {
             choose_folder.connect_clicked(move |button| {
                 let parent = button.root().and_downcast::<gtk::Window>();
                 let out = out.clone();
-                big_gtk_kit::file_dialog::present(
-                    parent.as_ref(),
-                    big_gtk_kit::file_dialog::FileRequest::select_folder()
-                        .titled(i18n("Select Music Folder")),
-                    move |answer| {
-                        if let Some(path) = big_gtk_kit::file_dialog::local_path(answer) {
-                            let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
-                        }
-                    },
-                );
+                pick_music_folder(parent.as_ref(), i18n("Select Music Folder"), move |path| {
+                    let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
+                });
             });
         }
         let empty = adw::StatusPage::builder()
@@ -224,7 +219,9 @@ impl Component for LibraryPanel {
             has_items: false,
             tree_empty: true,
             welcome_shown: false,
-            tag_editor: Rc::new(RefCell::new(None)),
+            failed_to_open: false,
+            tag_editor: None,
+            watch_folders: None,
         };
         ComponentParts { model, widgets: () }
     }
@@ -242,31 +239,44 @@ impl Component for LibraryPanel {
                 self.welcome_shown = shown;
                 self.show_empty();
             }
+            LibraryPanelInput::SetLibraryOpen(open) => {
+                self.failed_to_open = !open;
+                self.show_empty();
+            }
             LibraryPanelInput::SetGrouping(grouping) => {
                 library_grouping_ui::select_grouping(&self.grouping_controls, &grouping);
             }
             LibraryPanelInput::EditTags(track) => {
-                *self.tag_editor.borrow_mut() =
+                self.tag_editor =
                     library_tag_editor::show_tag_editor(parent.as_ref(), &track, &sender);
             }
-            LibraryPanelInput::MusicBrainzLookupResolved { track_id, metadata } => {
-                let should_clear = self.tag_editor.borrow().as_ref().is_some_and(|editor| {
-                    let editor_track_id = editor.track_id();
-                    let was_result_applied = editor.apply_musicbrainz_result(metadata);
-                    should_clear_tag_editor_handle(editor_track_id, track_id, was_result_applied)
-                });
-                if should_clear {
-                    self.tag_editor.borrow_mut().take();
+            LibraryPanelInput::MusicBrainzLookupResolved { track_id, found } => {
+                // The answer may come after another song's editor opened.
+                if let Some(editor) = self
+                    .tag_editor
+                    .take_if(|editor| editor.track_id() == track_id)
+                    && editor.apply_musicbrainz_result(found)
+                {
+                    self.tag_editor = Some(editor);
                 }
             }
-            LibraryPanelInput::ShowAddToPlaylistPicker { track, playlists } => {
+            LibraryPanelInput::ShowAddToPlaylistPicker {
+                track_ids,
+                playlists,
+            } => {
                 if let Some(win) = parent.as_ref() {
-                    library_dialogs::show_add_to_playlist(win, &track, &playlists, &sender);
+                    library_dialogs::show_add_to_playlist(win, &track_ids, &playlists, &sender);
                 }
             }
             LibraryPanelInput::ShowManageFolders(folders) => {
                 if let Some(win) = parent.as_ref() {
-                    library_io::show_manage_folders(win, &folders, &sender);
+                    self.watch_folders =
+                        Some(library_io::show_manage_folders(win, &folders, &sender));
+                }
+            }
+            LibraryPanelInput::WatchFolderRemoved { id, removed } => {
+                if let Some(folders) = &self.watch_folders {
+                    folders.removal_ended(id, removed);
                 }
             }
         }
@@ -285,8 +295,14 @@ impl LibraryPanel {
         // The welcome beside offers the folder; this column only says where
         // the songs will be.
         self.choose_folder
-            .set_visible(!self.has_items && !self.welcome_shown);
-        if self.has_items {
+            .set_visible(!self.has_items && !self.welcome_shown && !self.failed_to_open);
+        if self.failed_to_open {
+            self.empty
+                .set_title(&i18n("The Library Could Not Be Opened"));
+            self.empty.set_description(Some(&i18n(
+                "Press Retry to try again. Your music files are not affected.",
+            )));
+        } else if self.has_items {
             self.empty.set_title(&i18n("No Songs Match"));
             // The date filter hides songs too, and new words alone would not
             // bring them back.
@@ -317,11 +333,176 @@ impl LibraryPanel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
+    use crate::audio::ui::library_tree::LibraryTreeNode;
+    use relm4::ComponentController;
+
+    /// "Alice" with her album, whose songs have `artist` in their tags.
+    fn tree(others: &[&str], artist: &str) -> LibraryTreeSnapshot {
+        let node = |kind, key: &str, secondary: &str, children| LibraryTreeNode {
+            kind,
+            label: key.to_owned(),
+            key: key.to_owned(),
+            secondary: secondary.to_owned(),
+            children,
+            ..LibraryTreeNode::default()
+        };
+        let song = |key| {
+            let mut track = Track::new_external_path(key);
+            track.artist = Some(artist.to_owned());
+            LibraryTreeNode {
+                track: Some(track),
+                ..node(BrowserNodeKind::File, key, "", Vec::new())
+            }
+        };
+        let album = |artist| {
+            let songs = vec![song("/a.flac"), song("/b.flac")];
+            node(BrowserNodeKind::Album, "Debut", artist, songs)
+        };
+        let artists = others.iter().chain(&["Alice"]);
+        LibraryTreeSnapshot {
+            level0: artists
+                .map(|name| node(BrowserNodeKind::Artist, name, "", vec![album(name)]))
+                .collect(),
+        }
+    }
 
     #[test]
-    fn stale_editor_handle_clears_on_match() {
-        assert!(should_clear_tag_editor_handle(42, 42, false));
-        assert!(!should_clear_tag_editor_handle(42, 7, false));
-        assert!(!should_clear_tag_editor_handle(42, 42, true));
+    #[ignore = "requires an isolated GTK session"]
+    fn refreshed_tree_keeps_open_and_selected_rows() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let panel = LibraryPanel::builder().launch(()).detach();
+        let window = gtk::Window::builder().child(panel.widget()).build();
+        let handle = |tree| panel.model().library_tree_handle.set_tree(tree);
+        let view = {
+            handle(tree(&[], "1"));
+            panel.model().library_tree_handle.view()
+        };
+        panel.model().content.set_visible_child_name("tree");
+        window.present();
+        let model = view.model().expect("tree model");
+        let row = |position| {
+            model
+                .item(position)
+                .and_downcast::<gtk::TreeListRow>()
+                .expect("tree row")
+        };
+        let shown = || -> Vec<String> {
+            (0..model.n_items())
+                .filter_map(|position| row(position).item().and_downcast::<BrowserNode>())
+                .map(|node| node.key())
+                .collect()
+        };
+        row(0).set_expanded(true);
+        row(1).set_expanded(true);
+        assert_eq!(shown(), ["Alice", "Debut", "/a.flac", "/b.flac"]);
+        model.select_item(3, true);
+        view.scroll_to(3, gtk::ListScrollFlags::FOCUS);
+        assert!(view.is_focus());
+
+        handle(tree(&["Aaron"], "2"));
+
+        assert_eq!(shown(), ["Aaron", "Alice", "Debut", "/a.flac", "/b.flac"]);
+        let selected = model.selection();
+        assert_eq!((selected.size(), selected.minimum()), (1, 4));
+        assert_eq!(view.cursor(), Some(4));
+        window.destroy();
+    }
+
+    /// Guards: a scan's end leaves the list where the person
+    /// scrolled it.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn refreshed_tree_stays_where_it_was_scrolled() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let panel = LibraryPanel::builder().launch(()).detach();
+        let window = gtk::Window::builder()
+            .child(panel.widget())
+            .default_width(400)
+            .default_height(400)
+            .build();
+        let artists: Vec<String> = (0..60).map(|index| format!("Artist {index:02}")).collect();
+        let artists: Vec<&str> = artists.iter().map(String::as_str).collect();
+        let handle = |tree| panel.model().library_tree_handle.set_tree(tree);
+        handle(tree(&artists, "1"));
+        let view = panel.model().library_tree_handle.view();
+        panel.model().content.set_visible_child_name("tree");
+        window.present();
+        let settle = || {
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(500);
+            while std::time::Instant::now() < until {
+                gtk::glib::MainContext::default().iteration(false);
+            }
+        };
+        settle();
+        view.scroll_to(1, gtk::ListScrollFlags::FOCUS);
+        let scrolled = view.vadjustment().expect("scrolled view");
+        scrolled.set_value(900.0);
+        settle();
+        assert!((scrolled.value() - 900.0).abs() < 1.0);
+
+        handle(tree(&artists, "2"));
+        settle();
+
+        assert!(
+            (scrolled.value() - 900.0).abs() < 1.0,
+            "{}",
+            scrolled.value()
+        );
+        assert_eq!(view.cursor(), Some(1));
+        assert!(view.is_focus());
+        window.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn lookup_answer_fills_only_its_own_song() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let panel = LibraryPanel::builder().launch(()).detach();
+        let window = big_media_widgets::layout::secondary_window::secondary_window(|builder| {
+            builder
+                .default_width(1000)
+                .default_height(700)
+                .content(panel.widget())
+        });
+        window.present();
+        let settle = || {
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(700);
+            while std::time::Instant::now() < until {
+                gtk::glib::MainContext::default().iteration(false);
+            }
+        };
+        let open = Track {
+            id: 2,
+            artist: Some("Alice".into()),
+            ..Track::new_external_path("/music/open.flac")
+        };
+        panel.emit(LibraryPanelInput::EditTags(Box::new(open)));
+        settle();
+        let genre = || {
+            big_gtk_kit::widget_tree::descendants(&window)
+                .filter_map(|widget| widget.downcast::<adw::EntryRow>().ok())
+                .find(|row| row.title() == i18n("Genre"))
+                .expect("genre field")
+                .text()
+        };
+        let answer = |track_id, genre: &str| {
+            panel.emit(LibraryPanelInput::MusicBrainzLookupResolved {
+                track_id,
+                found: Ok(Some(big_media_data::library::musicbrainz::MbMetadata {
+                    genre: Some(genre.into()),
+                    ..Default::default()
+                })),
+            });
+            settle();
+        };
+        answer(1, "Polka");
+        assert_eq!(genre(), "");
+        answer(2, "Samba");
+        assert_eq!(genre(), "Samba");
+        window.destroy();
     }
 }

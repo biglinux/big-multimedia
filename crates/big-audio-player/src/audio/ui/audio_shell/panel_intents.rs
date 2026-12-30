@@ -1,3 +1,10 @@
+//! What the library and the queue ask for: rating, tags, downloads, and
+//! removing songs from the library or the disk.
+
+use super::playlist_library_dialog_actions::{
+    added_to_playlist_text, not_changed_text, not_created_text, saved_playlist_text,
+};
+use super::queue_state::{BesideQueue, remove_rows};
 use super::*;
 
 impl AudioShell {
@@ -7,12 +14,10 @@ impl AudioShell {
         sender: &ComponentSender<Self>,
     ) {
         match out {
-            LibraryPanelOutput::NodeSelected {
-                kind,
-                key,
-                secondary,
-                depth: _,
-            } => self.resolve_node_and_enqueue(kind, key, secondary, false, sender),
+            LibraryPanelOutput::NodesChosen { nodes, play_now } => {
+                let age = AgeFilter::from_index(self.library_age).seconds_ago();
+                self.queue_nodes(nodes, self.library_filter.clone(), age, play_now, sender);
+            }
             LibraryPanelOutput::GroupingChanged(grouping) => {
                 self.settings
                     .put_string(keys::LIBRARY_GROUPING, &grouping.serialize());
@@ -27,36 +32,27 @@ impl AudioShell {
                 self.library_filter = text;
                 self.rebuild_library_tree(sender);
             }
-            LibraryPanelOutput::PlayTrack(track) => {
-                // "Play": append, then jump to it and start immediately.
-                self.leave_podcast_mode();
-                self.snapshot_queue();
-                self.queue.add_track(track);
-                self.queue.jump_to(self.queue.len().saturating_sub(1));
-                self.play_current();
-                self.commit_queue();
-            }
-            LibraryPanelOutput::EnqueueTrack(track) => {
-                self.leave_podcast_mode();
-                self.snapshot_queue();
-                self.queue.add_track(track);
-                self.play_if_idle();
-                self.commit_queue();
-            }
             LibraryPanelOutput::RevealInFileManager(path) => {
                 big_media_app::desktop::reveal_in_file_manager(
                     &big_media_engines::url::media_path(&path),
                 );
             }
-            LibraryPanelOutput::ShowAddToPlaylist(track) => {
-                self.request_add_to_playlist(track, sender);
+            LibraryPanelOutput::ShowAddToPlaylist(paths) => {
+                self.request_add_to_playlist(paths, sender);
             }
-            LibraryPanelOutput::AddTrackToPlaylist {
-                track_id,
+            LibraryPanelOutput::AddTracksToPlaylist {
+                track_ids,
                 playlist_id,
-            } => self.add_track_to_playlist(track_id, playlist_id, sender),
-            LibraryPanelOutput::CreatePlaylistWithTrack { name, track_id } => {
-                self.create_playlist_with_track(name, track_id, sender);
+                name,
+            } => self.change_playlists(not_changed_text(), sender, move |conn| {
+                let added = queries::add_tracks_to_playlist(conn, playlist_id, &track_ids)?;
+                Ok(Some(added_to_playlist_text(&name, track_ids.len(), added)))
+            }),
+            LibraryPanelOutput::CreatePlaylistWithTracks { name, track_ids } => {
+                self.change_playlists(not_created_text(), sender, move |conn| {
+                    queries::create_playlist_with_tracks(conn, &name, &track_ids)?;
+                    Ok(Some(saved_playlist_text(&name, track_ids.len())))
+                });
             }
             LibraryPanelOutput::AddWatchFolder { path } => self.add_music_folder(&path, sender),
             LibraryPanelOutput::ReviewUnavailable => {
@@ -64,121 +60,132 @@ impl AudioShell {
                     && let Some(db) = self.writer()
                 {
                     let input = sender.input_sender().clone();
-                    super::super::unavailable_dialog::show(&parent, db, move || {
-                        let _ = input.send(AudioShellInput::RebuildLibraryTree);
-                        let _ = input.send(AudioShellInput::RefreshPlaylists);
+                    let queue = self.queue_persistence.clone();
+                    let removed = move |ids| {
+                        let _ = input.send(AudioShellInput::RecordsRemoved(ids));
+                    };
+                    super::super::unavailable_dialog::show(&parent, db, removed, move || {
+                        queue.unsaved()
                     });
                 }
             }
             LibraryPanelOutput::ScanNow => self.scan_all_watch_folders(sender),
-            LibraryPanelOutput::RemoveWatchFolder { id } => self.remove_watch_folder(id, sender),
+            LibraryPanelOutput::RemoveWatchFolder { id } => self.remove_watch_folder(id),
             LibraryPanelOutput::WriteTags {
                 track_id,
                 file_path,
-                fields,
-            } => self.write_tags(track_id, file_path, fields, sender),
+                edits,
+                outcome,
+            } => self.write_tags(track_id, file_path, edits, outcome, sender),
             LibraryPanelOutput::MusicBrainzLookup(track) => {
-                Self::lookup_musicbrainz(track, sender);
+                Self::lookup_musicbrainz(&track, sender);
             }
         }
     }
 
-    /// Resolve a queue-panel intent. Pure queue mutations are handled here;
-    /// playback, undo, DB, and file ops land in follow-up commits.
+    /// Do what the queue panel asks.
     pub(super) fn handle_playlist(
         &mut self,
-        out: PlaylistPanelOutput,
+        out: QueuePanelOutput,
         sender: &ComponentSender<Self>,
     ) {
         match out {
-            PlaylistPanelOutput::JumpTo { index } => {
+            QueuePanelOutput::JumpTo { index } => {
                 self.queue.jump_to(index);
                 self.play_current();
             }
-            PlaylistPanelOutput::RemoveTracks { mut indices } => {
+            QueuePanelOutput::RemoveTracks { indices } => {
                 self.snapshot_queue();
-                // Highest first, once each, so earlier removals keep the rest valid.
-                indices.sort_unstable_by(|a, b| b.cmp(a));
-                indices.dedup();
-                for index in indices {
-                    self.queue.remove(index);
-                }
+                let removed = remove_rows(&mut self.queue, indices);
+                self.keep_loaded_beside(removed);
                 self.commit_queue();
             }
-            PlaylistPanelOutput::ReorderTrack { from, to } => {
+            QueuePanelOutput::ReorderTrack { from, to } => {
                 self.snapshot_queue();
                 self.queue.move_track(from, to);
                 self.commit_queue();
             }
-            PlaylistPanelOutput::CommitSortedOrder { order } => {
+            QueuePanelOutput::CommitOrder { order } => {
                 let before = self.queue.tracks().to_vec();
                 if self.queue.reorder(&order) {
-                    self.history.snapshot(before);
+                    self.history().snapshot(&before);
                     self.commit_queue();
                 }
             }
-            PlaylistPanelOutput::ClearQueue { .. } => {
+            QueuePanelOutput::MoveRows {
+                order,
+                number,
+                continues,
+            } => {
+                self.queue_moves = number;
+                let before = self.queue.tracks().to_vec();
+                if self.queue.reorder(&order) {
+                    self.history().snapshot_step(&before, continues);
+                    self.commit_queue();
+                } else {
+                    self.sync_queue_to_panels();
+                }
+            }
+            QueuePanelOutput::ClearQueue => {
                 self.cancel_pending_opens();
                 self.snapshot_queue();
-                self.queue.clear();
+                let rows = (0..self.queue.len()).collect();
+                let removed = remove_rows(&mut self.queue, rows);
+                self.keep_loaded_beside(removed);
                 self.commit_queue();
             }
-            PlaylistPanelOutput::RemoveDuplicates => {
-                self.snapshot_queue();
+            QueuePanelOutput::RemoveDuplicates => {
+                let before = self.queue.tracks().to_vec();
                 let removed = self.queue.remove_duplicates();
+                self.snapshot_queue_change(&before);
                 self.commit_queue();
                 // A list that does not change would read as a button that failed.
                 if removed == 0 {
                     self.set_bar_status(i18n("No song appears twice in the queue."));
                 }
             }
-            PlaylistPanelOutput::RateTrack { id, rating } => self.persist_rating(id, rating),
-            PlaylistPanelOutput::SaveQueueAsPlaylist { name } => {
-                self.save_queue_as_playlist(name, sender);
-            }
-            PlaylistPanelOutput::PersistColumnWidths(spec) => {
+            QueuePanelOutput::RateTrack { id, rating } => self.rate_track(id, rating),
+            QueuePanelOutput::SaveQueueAsPlaylist => self.ask_queue_playlist_name(sender),
+            QueuePanelOutput::PersistColumnLayout(spec) => {
                 self.settings
                     .put_string(keys::PLAYLIST_COLUMN_WIDTHS, &spec);
             }
-            PlaylistPanelOutput::ConvertTracks(paths) => {
-                if let Some(failure) =
-                    converter_handoff::open(converter_handoff::AUDIO_CONVERTER, &paths, &[], None)
-                {
-                    self.notify(&failure);
-                }
+            QueuePanelOutput::ConvertTracks(paths) => {
+                let files: Vec<_> = paths.iter().map(gio::File::for_commandline_arg).collect();
+                super::export::open_converter(&files, &[]);
             }
-            PlaylistPanelOutput::RevealInFileManager(path) => {
+            QueuePanelOutput::RevealInFileManager(path) => {
                 big_media_app::desktop::reveal_in_file_manager(
                     &big_media_engines::url::media_path(&path),
                 );
             }
-            PlaylistPanelOutput::DeleteTracksFromStorage { items, permanent } => {
-                self.snapshot_queue();
-                Self::delete_tracks_from_storage(items, permanent, sender);
+            QueuePanelOutput::DeleteTracksFromStorage { tracks, permanent } => {
+                Self::delete_tracks_from_storage(tracks, permanent, sender);
             }
-            PlaylistPanelOutput::DropPaths { insert_pos, paths } => {
+            QueuePanelOutput::DropPaths { insert_pos, paths } => {
                 self.resolve_and_insert(insert_pos, paths, sender);
             }
-            PlaylistPanelOutput::AddMusicFolder(path) => self.add_music_folder(&path, sender),
-            PlaylistPanelOutput::ShowTab(page) => self.view_stack.set_visible_child_name(page),
-            PlaylistPanelOutput::WelcomeShown(shown) => {
+            QueuePanelOutput::AddMusicFolder(path) => self.add_music_folder(&path, sender),
+            QueuePanelOutput::ShowTab(page) => self.view_stack.set_visible_child_name(page),
+            QueuePanelOutput::WelcomeShown(shown) => {
                 self.library.emit(LibraryPanelInput::SetWelcomeShown(shown));
             }
-            PlaylistPanelOutput::PlayAll => self.resolve_node_and_enqueue(
-                big_player_ui::browser_node::BrowserNodeKind::All as u32,
+            // All of them, whatever the sidebar's search and age filter hide.
+            QueuePanelOutput::PlayAll => self.queue_nodes(
+                vec![LibraryTreeSelection::default()],
                 String::new(),
-                String::new(),
+                None,
                 true,
                 sender,
             ),
-            PlaylistPanelOutput::OpenFiles(paths) => {
+            QueuePanelOutput::OpenFiles(paths) => {
                 self.resolve_and_insert(self.queue.len(), paths, sender);
             }
-            PlaylistPanelOutput::ShowAddToPlaylistDialog(track) => {
-                self.request_add_to_playlist(track, sender);
+            QueuePanelOutput::ShowAddToPlaylistDialog(path) => {
+                self.request_add_to_playlist(vec![path], sender);
             }
-            PlaylistPanelOutput::ShowTrackInfo(track) => self.show_track_metadata_dialog(&track),
-            PlaylistPanelOutput::DownloadEpisodes(episodes) => {
+            QueuePanelOutput::ShowTrackInfo(track) => self.show_track_metadata_dialog(&track),
+            QueuePanelOutput::DownloadEpisodes(episodes) => {
                 self.download_episodes(episodes, sender);
             }
         }
@@ -193,8 +200,26 @@ impl AudioShell {
         );
     }
 
-    /// Persist a track rating (fire-and-forget).
-    pub(super) fn persist_rating(&self, id: i64, rating: i32) {
+    /// Save the rating of a library track and set it on every copy the
+    /// shell holds, which the queue panel is drawn from.
+    fn rate_track(&mut self, id: i64, rating: i32) {
+        // Opened files and episodes have no library row, and share their ids.
+        if id <= 0 {
+            return;
+        }
+        for track in self.queued_tracks_mut().filter(|track| track.id == id) {
+            track.rating = rating;
+        }
+        // The panel drew the row pressed; the song can have others.
+        if self.queue.tracks().iter().filter(|t| t.id == id).count() > 1 {
+            self.sync_queue_to_panels();
+        }
+        self.music_history.update(|track| {
+            (track.id == id).then(|| Track {
+                rating,
+                ..track.clone()
+            })
+        });
         let Some(db) = self.writer() else {
             return;
         };
@@ -209,135 +234,80 @@ impl AudioShell {
         );
     }
 
-    /// Write edited tags to the file, then mirror them into the DB; on success,
-    /// patch the in-memory queue + rebuild the tree via `TagsWritten`.
+    /// Write edited tags to the file, then mirror what it holds into the DB and,
+    /// through `TagsWritten`, the queue and the tree. Closing waits for it.
     pub(super) fn write_tags(
         &self,
         track_id: i64,
         file_path: String,
-        fields: TagEditFields,
+        edits: Vec<(TagField, String)>,
+        outcome: async_channel::Sender<Result<(), String>>,
         sender: &ComponentSender<Self>,
     ) {
         let Some(db) = self.writer() else {
+            let _ = outcome.try_send(Err(tags_not_saved_text(None)));
             return;
         };
-        let edits = crate::library::metadata::TagEdits {
-            title: fields.title.clone(),
-            artist: fields.artist.clone(),
-            album: fields.album.clone(),
-            album_artist: fields.album_artist.clone(),
-            track_number: fields.track_number,
-            disc_number: fields.disc_number,
-            year: fields.year.clone(),
-            genre: fields.genre.clone(),
-        };
         let input = sender.input_sender().clone();
-        glib::spawn_future_local(async move {
-            let write_path = file_path.clone();
-            let write = gio::spawn_blocking(move || {
-                crate::library::metadata::write_track_tags(&write_path, &edits)
-            })
-            .await;
-            match write {
-                Ok(Ok(())) => {}
-                Ok(Err(e)) => {
-                    log::warn!("tag write failed for {file_path}: {e}");
-                    return;
-                }
-                Err(e) => {
-                    log::warn!("tag write task failed: {e:?}");
-                    return;
-                }
-            }
-
-            let db_fields = fields.clone();
-            let mirrored = gio::spawn_blocking(move || {
+        let pending = big_media_data::background::track_operation();
+        spawn_blocking_result(
+            move || {
+                let _pending = pending;
+                big_media_data::library::tags::write_tags(&file_path, &edits)?;
+                let track = match big_media_data::library::metadata::read_track_metadata(&file_path)
+                {
+                    Ok(track) => track,
+                    Err(error) => {
+                        log::warn!("written tags of track {track_id} not read back: {error}");
+                        return Ok(None);
+                    }
+                };
                 let conn = db.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-                update_track_metadata(
+                // The file already holds the new tags, so a failed mirror is no failed save.
+                if let Err(error) = update_track_metadata(
                     &conn,
                     track_id,
                     TrackMetadataUpdate {
-                        title: db_fields.title.as_deref(),
-                        artist: db_fields.artist.as_deref(),
-                        album: db_fields.album.as_deref(),
-                        album_artist: db_fields.album_artist.as_deref(),
-                        track_number: db_fields.track_number_i32(),
-                        disc_number: db_fields.disc_number_i32(),
-                        year: db_fields.year_number(),
-                        genre: db_fields.genre.as_deref(),
+                        title: track.title.as_deref(),
+                        artist: track.artist.as_deref(),
+                        album: track.album.as_deref(),
+                        album_artist: track.album_artist.as_deref(),
+                        track_number: track.track_number,
+                        disc_number: track.disc_number,
+                        year: track.year,
+                        genre: track.genre.as_deref(),
                     },
-                )
-            })
-            .await;
-            // The file already holds the new tags; a failed mirror leaves the DB
-            // stale until the next rescan, so at least say so.
-            match mirrored {
-                Ok(Ok(())) => {}
-                Ok(Err(e)) => log::warn!("tag DB mirror failed for track {track_id}: {e}"),
-                Err(e) => log::warn!("tag DB mirror task failed: {e:?}"),
-            }
-
-            let _ = input.send(AudioShellInput::TagsWritten { track_id, fields });
-        });
-    }
-
-    /// Patch any in-memory queue rows matching `track_id` with the edited fields.
-    pub(super) fn apply_written_tags(&mut self, track_id: i64, fields: &TagEditFields) {
-        let mut changed = false;
-        for track in self.queue.tracks_mut() {
-            if track.id != track_id {
-                continue;
-            }
-            track.title.clone_from(&fields.title);
-            track.artist.clone_from(&fields.artist);
-            track.album.clone_from(&fields.album);
-            track.album_artist.clone_from(&fields.album_artist);
-            track.genre.clone_from(&fields.genre);
-            track.track_number = fields.track_number_i32();
-            track.disc_number = fields.disc_number_i32();
-            track.year = fields.year_number();
-            changed = true;
-        }
-        if changed {
-            self.sync_queue_to_panels();
-        }
-    }
-
-    /// Create a playlist from the current queue tracks.
-    pub(super) fn save_queue_as_playlist(&self, name: String, sender: &ComponentSender<Self>) {
-        let Some(db) = self.writer() else {
-            return;
-        };
-        // External files and podcast episodes have no library row (id <= 0) and
-        // cannot be playlist members.
-        let track_ids: Vec<i64> = self
-            .queue
-            .tracks()
-            .iter()
-            .map(|t| t.id)
-            .filter(|id| *id > 0)
-            .collect();
-        let input = sender.input_sender().clone();
-        spawn_db_query(
-            db,
-            // All or nothing, and a track queued twice is saved once.
-            move |conn| queries::create_playlist_with_tracks(conn, &name, &track_ids).map(drop),
-            move |saved| {
-                if let Err(e) = saved {
-                    log::warn!("saving the queue as a playlist failed: {e}");
-                    let _ = input.send(AudioShellInput::Notify(i18n(
-                        "The playlist could not be saved.",
-                    )));
+                ) {
+                    log::warn!("tag DB mirror failed for track {track_id}: {error}");
                 }
-                // Refresh only after the write commits (avoids a stale list).
-                let _ = input.send(AudioShellInput::RefreshPlaylists);
+                Ok::<_, big_media_data::Error>(Some(track))
+            },
+            move |written| {
+                let answer = match written {
+                    Ok(track) => {
+                        if let Some(track) = track {
+                            let _ = input.send(AudioShellInput::TagsWritten(Box::new(track)));
+                        }
+                        Ok(())
+                    }
+                    Err(error) => {
+                        log::warn!("tag write failed: {error}");
+                        Err(tags_not_saved_text(Some(&error)))
+                    }
+                };
+                // The editor was closed meanwhile: only a failure is still news.
+                if let Err(unread) = outcome.try_send(answer)
+                    && let Err(reason) = unread.into_inner()
+                {
+                    let _ = input.send(AudioShellInput::Notify(reason));
+                }
             },
         );
     }
 
     /// Delete tracks from disk (trash or permanent), the queue, and the DB.
     pub(super) fn delete_tracks_from_storage(
-        items: Vec<(usize, Track)>,
+        tracks: Vec<Track>,
         permanent: bool,
         sender: &ComponentSender<Self>,
     ) {
@@ -346,32 +316,17 @@ impl AudioShell {
         // whole batch. Only the (id, path) pairs cross to the worker; the queue +
         // DB reconciliation happens back on the main thread, keyed by track id so
         // it stays correct even if the queue shifts during the deletes.
-        let targets: Vec<(i64, String)> = items
+        let targets: Vec<(i64, String)> = tracks
             .into_iter()
-            .map(|(_, t)| (t.id, t.file_path))
+            .map(|track| (track.id, track.file_path))
             .collect();
         let input = sender.input_sender().clone();
         spawn_blocking_result(
-            move || {
-                let mut deleted = Vec::with_capacity(targets.len());
-                for (id, path) in targets {
-                    let removed = if permanent {
-                        std::fs::remove_file(big_media_engines::url::media_path(&path)).is_ok()
-                    } else {
-                        big_media_runtime::media::playlist::trash_file(
-                            &big_media_engines::url::media_path(&path),
-                        )
-                        .is_ok()
-                    };
-                    if removed {
-                        deleted.push((id, path));
-                    } else {
-                        log::warn!("failed to delete from storage: {path}");
-                    }
+            move || delete_files(targets, permanent),
+            move |(deleted, kept)| {
+                if let Some(message) = kept_files_text(&kept) {
+                    let _ = input.send(AudioShellInput::Notify(message));
                 }
-                deleted
-            },
-            move |deleted| {
                 let _ = input.send(AudioShellInput::TracksDeletedFromStorage(deleted));
             },
         );
@@ -386,7 +341,10 @@ impl AudioShell {
         if deleted.is_empty() {
             return;
         }
-        let ids = remove_deleted_files(&mut self.queue, &deleted);
+        let before = self.queue.tracks().to_vec();
+        let (ids, removed) = remove_deleted_files(&mut self.queue, &deleted);
+        self.snapshot_queue_change(&before);
+        self.keep_loaded_beside(removed);
         self.commit_queue();
         if ids.is_empty() {
             return;
@@ -483,27 +441,67 @@ impl AudioShell {
         }
     }
 
-    /// Resolve MusicBrainz metadata off-thread and push the result back into the
-    /// currently open tag editor via `LibraryPanelInput`.
-    pub(super) fn lookup_musicbrainz(track: Track, sender: &ComponentSender<Self>) {
+    /// Ask MusicBrainz about `track`, for the tag editor that is open.
+    pub(super) fn lookup_musicbrainz(track: &Track, sender: &ComponentSender<Self>) {
         let artist = track.display_artist().to_string();
         let title = track.display_title().to_string();
         let track_id = track.id;
         let input = sender.input_sender().clone();
         spawn_blocking_result(
-            move || crate::library::musicbrainz::lookup_metadata(&artist, &title),
-            move |metadata| {
-                let _ =
-                    input.send(AudioShellInput::MusicBrainzLookupResolved { track_id, metadata });
+            move || big_media_data::library::musicbrainz::lookup_metadata(&artist, &title),
+            move |found| {
+                let _ = input.send(AudioShellInput::MusicBrainzLookupResolved { track_id, found });
             },
         );
     }
 }
 
+/// Delete each `(id, path)` file, or move it to the trash: those that went, and
+/// the paths of those that stayed.
+fn delete_files(files: Vec<(i64, String)>, permanent: bool) -> (Vec<(i64, String)>, Vec<String>) {
+    let mut deleted = Vec::with_capacity(files.len());
+    let mut kept = Vec::new();
+    for (id, path) in files {
+        let file = big_media_engines::url::media_path(&path);
+        let removed = if permanent {
+            std::fs::remove_file(&file).map_err(big_media_data::Error::from)
+        } else {
+            big_media_runtime::media::playlist::trash_file(&file)
+        };
+        match removed {
+            Ok(()) => deleted.push((id, path)),
+            Err(error) => {
+                log::warn!("failed to delete from storage: {path}: {error}");
+                kept.push(path);
+            }
+        }
+    }
+    (deleted, kept)
+}
+
+/// What the person is told about the files that could not be deleted.
+fn kept_files_text(kept: &[String]) -> Option<String> {
+    let name = big_media_engines::url::media_path(kept.first()?)
+        .file_name()
+        .map_or_default(|name| name.to_string_lossy().into_owned());
+    Some(
+        ni18n(
+            "“{name}” could not be deleted. Check the permissions of its folder.",
+            "{count} files could not be deleted, such as “{name}”. Check the permissions of their folders.",
+            kept.len() as u64,
+        )
+        .replace("{count}", &kept.len().to_string())
+        .replace("{name}", &name),
+    )
+}
+
 /// Drops every queue entry whose file was deleted and returns the library ids to
-/// forget. Entries match by path, because files opened from outside the library
-/// all share id 0.
-fn remove_deleted_files(queue: &mut PlayQueue, deleted: &[(i64, String)]) -> Vec<i64> {
+/// forget, with the current entry if it went. Entries match by path, because
+/// files opened from outside the library all share id 0.
+fn remove_deleted_files(
+    queue: &mut PlayQueue,
+    deleted: &[(i64, String)],
+) -> (Vec<i64>, Option<BesideQueue>) {
     let paths: std::collections::HashSet<&str> =
         deleted.iter().map(|(_, path)| path.as_str()).collect();
     let doomed: Vec<usize> = queue
@@ -513,15 +511,13 @@ fn remove_deleted_files(queue: &mut PlayQueue, deleted: &[(i64, String)]) -> Vec
         .filter(|(_, track)| paths.contains(track.file_path.as_str()))
         .map(|(index, _)| index)
         .collect();
-    // Highest first, so each index still names its track.
-    for index in doomed.into_iter().rev() {
-        queue.remove(index);
-    }
-    deleted
+    let removed = remove_rows(queue, doomed);
+    let ids = deleted
         .iter()
         .filter(|(id, _)| *id != 0)
         .map(|(id, _)| *id)
-        .collect()
+        .collect();
+    (ids, removed)
 }
 
 /// One path in `dir` per episode that replaces neither an existing file nor
@@ -550,11 +546,32 @@ fn episode_destinations(
     Ok(destinations)
 }
 
+/// That the tags were not saved, and why when a person can act on it.
+fn tags_not_saved_text(error: Option<&big_media_data::Error>) -> String {
+    use std::io::ErrorKind;
+    let kind = match error {
+        Some(big_media_data::Error::Io(error)) => Some(error.kind()),
+        _ => None,
+    };
+    let kept = i18n("The tags could not be saved. The file was not changed.");
+    let reason = match kind {
+        Some(ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem) => {
+            i18n("You do not have permission to change files in this folder.")
+        }
+        Some(ErrorKind::StorageFull | ErrorKind::QuotaExceeded) => {
+            i18n("There is no space left to save this file.")
+        }
+        Some(ErrorKind::NotFound) => i18n("The file was not found."),
+        _ => return kept,
+    };
+    format!("{kept} {reason}")
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{episode_destinations, remove_deleted_files};
-    use crate::db::models::Track;
-    use crate::player::queue::PlayQueue;
+    use super::{delete_files, episode_destinations, kept_files_text, remove_deleted_files};
+    use big_media_data::db::models::Track;
+    use big_media_runtime::player::queue::PlayQueue;
 
     fn library_track(id: i64, path: &str) -> Track {
         let mut track = Track::new_external_path(path);
@@ -577,7 +594,7 @@ mod tests {
         queue.add_track(library_track(7, "/music/library.mp3"));
         queue.add_track(Track::new_external_path("/downloads/second.mp3"));
 
-        let ids = remove_deleted_files(&mut queue, &[(0, "/downloads/first.mp3".to_string())]);
+        let (ids, _) = remove_deleted_files(&mut queue, &[(0, "/downloads/first.mp3".to_string())]);
 
         assert_eq!(
             paths(&queue),
@@ -593,10 +610,32 @@ mod tests {
         queue.add_track(Track::new_external_path("/downloads/first.mp3"));
         queue.add_track(library_track(7, "/music/library.mp3"));
 
-        let ids = remove_deleted_files(&mut queue, &[(7, "/music/library.mp3".to_string())]);
+        let (ids, _) = remove_deleted_files(&mut queue, &[(7, "/music/library.mp3".to_string())]);
 
         assert_eq!(paths(&queue), ["/downloads/first.mp3"]);
         assert_eq!(ids, [7]);
+    }
+
+    #[test]
+    fn file_that_stays_is_named() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let dir = tempfile::tempdir().unwrap();
+        let locked = dir.path().join("locked");
+        std::fs::create_dir(&locked).unwrap();
+        let path = |file: std::path::PathBuf| file.to_str().unwrap().to_owned();
+        let stays = path(locked.join("stays.mp3"));
+        let goes = path(dir.path().join("goes.mp3"));
+        for file in [&stays, &goes] {
+            std::fs::write(file, b"x").unwrap();
+        }
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let (deleted, kept) = delete_files(vec![(1, stays.clone()), (2, goes.clone())], true);
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+        assert_eq!(deleted, [(2, goes)]);
+        assert_eq!(kept, [stays]);
+        assert!(kept_files_text(&kept).unwrap().contains("“stays.mp3”"));
+        assert_eq!(kept_files_text(&[]), None);
     }
 
     /// File names chosen in `dir` for episodes at `urls`.

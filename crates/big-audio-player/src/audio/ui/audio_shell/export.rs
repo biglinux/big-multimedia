@@ -1,6 +1,6 @@
 //! Trim & Export and Convert for the audio player: mark cuts on the playing
-//! track, then hand the track (and the cuts) to the audio converter GUI. The
-//! player converts nothing itself.
+//! track, then open the track (and the cuts) in the audio converter's window.
+//! The player converts nothing itself.
 
 use std::path::PathBuf;
 
@@ -8,6 +8,13 @@ use big_player_ui::cut_edit_dialog::present_cut_edit_dialog;
 use big_player_ui::cut_list::{Cut, play_only_cuts_seek};
 
 use super::*;
+
+/// Open `files` in the converter's window, keeping only `cuts` when any.
+pub(super) fn open_converter(files: &[gio::File], cuts: &[(f64, f64)]) {
+    if let Some(app) = gio::Application::default().and_downcast::<gtk::Application>() {
+        big_audio_converter::open(&app, files, cuts);
+    }
+}
 
 impl AudioShell {
     /// Open the current local track in the audio converter, keeping only `cuts`
@@ -17,14 +24,7 @@ impl AudioShell {
             self.notify(&i18n("No local track is playing"));
             return;
         };
-        if let Some(failure) = converter_handoff::open(
-            converter_handoff::AUDIO_CONVERTER,
-            &[big_media_engines::url::path_text(&input).into_owned()],
-            cuts,
-            None,
-        ) {
-            self.notify(&failure);
-        }
+        open_converter(&[gio::File::for_path(input)], cuts);
     }
 
     /// Enter visual trim mode on the current local track.
@@ -47,6 +47,28 @@ impl AudioShell {
         self.trim.emit(TrimBarInput::SetPlayhead(playhead));
     }
 
+    /// The loaded file's own cuts, as its marks were left; only a local file
+    /// can be trimmed.
+    pub(super) fn show_trimmed_file(&mut self) {
+        if self.trim_active && self.current_local_input().is_none() {
+            self.exit_trim_mode();
+        }
+        self.trim_ranges.clear();
+        self.trim
+            .emit(TrimBarInput::ShowFile(self.current_file.clone()));
+    }
+
+    /// The song ended in trim mode: play its cuts again, or wait at the end.
+    pub(super) fn hold_trimmed_end(&self) {
+        let Some(mpv) = &self.mpv else {
+            return;
+        };
+        match self.trim_ranges.first() {
+            Some((start, _)) if self.trim_play_selection => mpv.seek_absolute(*start),
+            _ => mpv.pause(),
+        }
+    }
+
     /// Leave visual trim mode and restore the normal seek bar.
     pub(super) fn exit_trim_mode(&mut self) {
         self.trim_active = false;
@@ -60,10 +82,7 @@ impl AudioShell {
     pub(super) fn handle_trim(&mut self, output: TrimBarOutput) {
         match output {
             TrimBarOutput::SegmentsChanged { segments, pending } => {
-                self.trim_ranges = segments
-                    .iter()
-                    .map(|(_, start, end)| (*start, *end))
-                    .collect();
+                self.trim_ranges = segments.iter().map(|cut| (cut.start, cut.end)).collect();
                 self.playback_bar
                     .emit(AudioPlaybackBarInput::SetCutSegments(segments));
                 self.playback_bar
@@ -84,12 +103,6 @@ impl AudioShell {
             TrimBarOutput::ExportRequested { ranges } => self.open_in_converter(&ranges),
             TrimBarOutput::Exit => self.exit_trim_mode(),
         }
-    }
-
-    /// Apply a segment drag emitted by the shared playback timeline.
-    pub(super) fn adjust_trim_segment(&self, id: u64, start: f64, end: f64) {
-        self.trim
-            .emit(TrimBarInput::SetSegmentTimes(id, start, end));
     }
 
     /// Feed live playhead updates to the trim bar and apply play-selection mode.

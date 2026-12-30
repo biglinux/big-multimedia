@@ -6,10 +6,11 @@
 // kept: the rules both players share are `TvSession`'s; the video player's
 // copies of what stays here move mpv's playlist and the controls over the video.
 
+use big_media_runtime::cast::daemon::State;
+use big_media_runtime::cast::tv::{TvCardAction, TvChange, TvCommand, keep_in_step};
+
 use super::playback::volume_indicator;
 use super::*;
-use crate::cast::daemon::State;
-use big_media_runtime::cast::tv::{TvCardAction, TvChange, keep_in_step};
 
 impl AudioShell {
     pub(super) fn on_tv_card(&mut self, action: TvCardAction) {
@@ -61,6 +62,31 @@ impl AudioShell {
                 self.stop_here();
                 self.tv_card.hide();
             }
+        }
+        if let Some(position) = self.tv_session.take_jump() {
+            self.mpris.emit_seeked(position);
+        }
+    }
+
+    /// A command from the desktop, for the TV while it has the transport.
+    pub(super) fn on_media_control(
+        &mut self,
+        command: MprisCommand,
+        sender: &ComponentSender<Self>,
+    ) {
+        let track_id = self.mpris_state.track_id.clone();
+        match self.tv_session.command(command, track_id.as_deref()) {
+            TvCommand::Done => {}
+            TvCommand::Skip {
+                forward: true,
+                receiver,
+            } => {
+                self.without_repeat_one(|shell| shell.tv_skip(true, receiver));
+            }
+            TvCommand::Skip { receiver, .. } => {
+                self.tv_skip(false, receiver);
+            }
+            TvCommand::Player(command) => self.handle_mpris_command(command, sender),
         }
     }
 
@@ -194,7 +220,7 @@ impl AudioShell {
                 self.tv.seek_to(pct / 100.0 * state.duration);
             }
             AudioPlaybackBarOutput::Next => {
-                self.tv_skip(true, state.receiver_id);
+                self.without_repeat_one(|shell| shell.tv_skip(true, state.receiver_id));
             }
             AudioPlaybackBarOutput::Previous => {
                 self.tv_skip(false, state.receiver_id);
@@ -214,6 +240,20 @@ impl AudioShell {
         true
     }
 
+    /// How what the person chose loads: playing here, or held for the TV that
+    /// has the transport, which then gets it.
+    pub(super) fn status_for_chosen(&mut self) -> PlaybackStatus {
+        // "Listen Here Too" opens the TV's own track.
+        if self.tv_session.catching_up() {
+            return PlaybackStatus::Playing;
+        }
+        let Some(receiver) = self.tv_session.receiver() else {
+            return PlaybackStatus::Playing;
+        };
+        self.tv_session.follow_next(receiver);
+        PlaybackStatus::Paused
+    }
+
     /// Move the queue and send the track that loads to `receiver`. False
     /// when there is nowhere to go, or while the TV still moves to the last
     /// one: that switch would drop this one's.
@@ -221,13 +261,13 @@ impl AudioShell {
         if self.tv.switching() {
             return false;
         }
-        // The hand-over is the episode's, and only while the TV plays it.
+        // The hand-over is the loaded track's, and only while the TV plays it.
         let moved = if forward && self.holds_the_tvs() {
             self.step_forward()
         } else if forward {
             self.queue.advance().is_some()
         } else {
-            self.queue.previous().is_some()
+            self.step_backward()
         };
         if !moved {
             return false;

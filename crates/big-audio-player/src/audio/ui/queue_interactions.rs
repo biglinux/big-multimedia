@@ -1,6 +1,4 @@
-//! Queue interactions for the `PlaylistPanel`: Delete/Backspace removal and the
-//! right-click track context menu. Each emits an `Output` intent; the shell
-//! owns the queue mutation + undo.
+//! Keys and the context menu of the queue.
 
 use adw::prelude::*;
 use gtk::{gdk, glib};
@@ -12,23 +10,15 @@ use big_relm4_components::layout::{
     dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 
-use crate::db::models::Track;
-use crate::i18n::i18n;
-use big_media_runtime::converter_handoff;
+use big_media_data::db::models::Track;
+use big_media_data::i18n::i18n;
 
-use super::playlist_panel::{PlaylistPanel, PlaylistPanelOutput};
+use super::queue_panel::{QueuePanel, QueuePanelOutput};
 use super::track_count_text;
+use super::track_list::press_star;
 
 fn is_queue_delete_key(keyval: gdk::Key) -> bool {
     keyval == gdk::Key::Delete || keyval == gdk::Key::BackSpace
-}
-
-pub(super) fn valid_reorder_source_index(raw_index: i64) -> Option<usize> {
-    if raw_index < 0 {
-        None
-    } else {
-        Some(raw_index as usize)
-    }
 }
 
 fn remove_from_queue_label(count: usize) -> String {
@@ -37,10 +27,6 @@ fn remove_from_queue_label(count: usize) -> String {
     } else {
         i18n("Remove from Queue")
     }
-}
-
-fn should_show_single_track_actions(count: usize) -> bool {
-    count == 1
 }
 
 fn downloadable_episode_items(selected: &[(usize, Track)]) -> Vec<(String, String)> {
@@ -59,11 +45,11 @@ fn download_episode_label(episode_count: usize) -> Option<String> {
     }
 }
 
-/// Delete/Backspace on the selection → `RemoveTracks` (queue indices).
+/// Delete and Backspace remove the selected songs from the queue.
 pub(super) fn wire_delete_key(
     view: &big_item_view::ItemView,
     selection: &gtk::MultiSelection,
-    sender: &ComponentSender<PlaylistPanel>,
+    sender: &ComponentSender<QueuePanel>,
 ) {
     let key = gtk::EventControllerKey::new();
     let (sel, out) = (selection.downgrade(), sender.clone());
@@ -81,30 +67,34 @@ pub(super) fn wire_delete_key(
         if indices.is_empty() {
             return glib::Propagation::Proceed;
         }
-        let _ = out.output(PlaylistPanelOutput::RemoveTracks { indices });
+        let _ = out.output(QueuePanelOutput::RemoveTracks { indices });
         glib::Propagation::Stop
     });
     view.add_controller(key);
 }
 
-/// Build + pop the per-track context menu; every item emits an `Output` intent.
+/// Opens the context menu of a song.
 pub(super) fn show_track_context_menu(
     widget: &big_item_view::ItemView,
     x: f64,
     y: f64,
     selected: Vec<(usize, Track)>,
-    sender: &ComponentSender<PlaylistPanel>,
+    sender: &ComponentSender<QueuePanel>,
 ) {
     let count = selected.len();
     let first_idx = selected[0].0;
     let first_track = selected[0].1.clone();
+    // Streams are no files to show, delete or convert.
+    let local = selected
+        .iter()
+        .all(|(_, track)| !big_media_engines::url::is_stream_uri(&track.file_path));
 
     let menu = BigContextPopover::new(false);
 
     {
         let out = sender.clone();
         menu.append_button(i18n("Play"), &[], move || {
-            let _ = out.output(PlaylistPanelOutput::JumpTo { index: first_idx });
+            let _ = out.output(QueuePanelOutput::JumpTo { index: first_idx });
         });
     }
     {
@@ -112,26 +102,18 @@ pub(super) fn show_track_context_menu(
         let indices: Vec<usize> = selected.iter().map(|(i, _)| *i).collect();
         let out = sender.clone();
         menu.append_button(label, &[], move || {
-            let _ = out.output(PlaylistPanelOutput::RemoveTracks {
+            let _ = out.output(QueuePanelOutput::RemoveTracks {
                 indices: indices.clone(),
             });
         });
     }
 
-    if should_show_single_track_actions(count) {
+    if count == 1 && first_track.in_library() {
         let view = widget.downgrade();
         let out = sender.clone();
-        let track_id = first_track.id;
-        let stars: Vec<(&str, String)> = (1..=5)
-            .map(|n| {
-                (
-                    "starred-symbolic",
-                    i18n("{} of 5 stars").replace("{}", &n.to_string()),
-                )
-            })
-            .collect();
+        let stars = rating_stars(first_track.rating);
         menu.append_icon_choices(&i18n("Rating"), &stars, move |chosen| {
-            let rating = i32::try_from(chosen + 1).unwrap_or(5);
+            let star = i32::try_from(chosen + 1).unwrap_or(5);
             if let Some(view) = view.upgrade()
                 && let Some(store) = view
                     .model()
@@ -139,37 +121,36 @@ pub(super) fn show_track_context_menu(
                     .and_then(|selection| selection.model())
                     .and_downcast::<gtk::gio::ListStore>()
             {
-                super::track_list::rate_in_place(&store, first_idx as u32, rating);
-                view.refresh(first_idx as u32..first_idx as u32 + 1);
+                let position = first_idx as u32;
+                if let Some((id, rating)) = press_star(&store, position, star) {
+                    view.refresh(position..position + 1);
+                    let _ = out.output(QueuePanelOutput::RateTrack { id, rating });
+                }
             }
-            let _ = out.output(PlaylistPanelOutput::RateTrack {
-                id: track_id,
-                rating,
-            });
         });
     }
 
-    if should_show_single_track_actions(count) {
+    if count == 1 {
         menu.append_separator();
         {
             let out = sender.clone();
-            let t = first_track.clone();
+            let t = Box::new(first_track.clone());
             menu.append_button(i18n("Track Info"), &[], move || {
-                let _ = out.output(PlaylistPanelOutput::ShowTrackInfo(t.clone()));
+                let _ = out.output(QueuePanelOutput::ShowTrackInfo(t.clone()));
             });
         }
-        {
+        if first_track.in_library() {
             let out = sender.clone();
-            let t = first_track.clone();
+            let path = first_track.file_path.clone();
             menu.append_button(i18n("Add to Playlist…"), &[], move || {
-                let _ = out.output(PlaylistPanelOutput::ShowAddToPlaylistDialog(t.clone()));
+                let _ = out.output(QueuePanelOutput::ShowAddToPlaylistDialog(path.clone()));
             });
         }
-        {
+        if local {
             let out = sender.clone();
             let fp = first_track.file_path;
             menu.append_button(i18n("Show in File Manager"), &[], move || {
-                let _ = out.output(PlaylistPanelOutput::RevealInFileManager(fp.clone()));
+                let _ = out.output(QueuePanelOutput::RevealInFileManager(fp.clone()));
             });
         }
     }
@@ -179,25 +160,23 @@ pub(super) fn show_track_context_menu(
     if let Some(label) = download_episode_label(http_episodes.len()) {
         let out = sender.clone();
         menu.append_button(label, &[], move || {
-            let _ = out.output(PlaylistPanelOutput::DownloadEpisodes(http_episodes.clone()));
+            let _ = out.output(QueuePanelOutput::DownloadEpisodes(http_episodes.clone()));
         });
     }
 
-    menu.append_separator();
-    {
+    if local {
+        menu.append_separator();
         let label = delete_storage_heading(count);
         let out = sender.clone();
-        let items = selected.clone();
+        let tracks: Vec<Track> = selected.iter().map(|(_, track)| track.clone()).collect();
         let parent = widget.root().and_downcast::<gtk::Window>();
         menu.append_button(label, &["error"], move || {
-            show_delete_confirm(parent.as_ref(), items.clone(), &out);
+            show_delete_confirm(parent.as_ref(), tracks.clone(), &out);
         });
-    }
-    if converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER) {
         let out = sender.clone();
         let paths: Vec<String> = selected.iter().map(|(_, t)| t.file_path.clone()).collect();
         menu.append_button(i18n("Edit / Convert…"), &[], move || {
-            let _ = out.output(PlaylistPanelOutput::ConvertTracks(paths.clone()));
+            let _ = out.output(QueuePanelOutput::ConvertTracks(paths.clone()));
         });
     }
 
@@ -205,20 +184,37 @@ pub(super) fn show_track_context_menu(
     menu.popup_at(widget, x, y);
 }
 
+/// The Rating line's five stars, `rating` of them filled. The last filled one
+/// says that pressing it takes the rating back.
+fn rating_stars(rating: i32) -> Vec<(&'static str, String)> {
+    (1..=5)
+        .map(|star| {
+            let icon = if star <= rating {
+                "starred-symbolic"
+            } else {
+                "non-starred-symbolic"
+            };
+            let name = if star == rating {
+                i18n("Remove Rating")
+            } else {
+                i18n("{} of 5 stars").replace("{}", &star.to_string())
+            };
+            (icon, name)
+        })
+        .collect()
+}
+
 /// Trash-vs-permanent confirm; on confirm emits `DeleteTracksFromStorage`.
 fn show_delete_confirm(
     parent: Option<&gtk::Window>,
-    items: Vec<(usize, Track)>,
-    sender: &ComponentSender<PlaylistPanel>,
+    tracks: Vec<Track>,
+    sender: &ComponentSender<QueuePanel>,
 ) {
-    let heading = delete_storage_heading(items.len());
-    let body = delete_storage_body(
-        items.len(),
-        items
-            .first()
-            .map(|(_, track)| track.display_title())
-            .as_deref(),
-    );
+    let count = tracks.len();
+    let heading = delete_storage_heading(count);
+    let title = tracks
+        .first()
+        .map(|track| track.display_title().into_owned());
 
     let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(&heading)
@@ -227,7 +223,7 @@ fn show_delete_confirm(
         .build();
     let page = BigDialogPage::plain();
     page.content().set_spacing(12);
-    page.append_description(&body);
+    let question = page.append_description("");
 
     let group = BigPreferencesGroupSpec::untitled().build();
     let perm_row = adw::SwitchRow::builder()
@@ -239,17 +235,32 @@ fn show_delete_confirm(
     page.content().append(&group);
 
     let footer = BigDialogFooter::new(
-        &BigDialogFooterSpec::new(i18n("Cancel"), i18n("Delete"))
-            .with_accept_css_classes(&["destructive-action"]),
+        &BigDialogFooterSpec::new(i18n("Cancel"), "").with_accept_css_classes(&[]),
     );
+    let accept = footer.accept_button().downgrade();
+    let ask = move |permanent: bool| {
+        question.set_label(&delete_storage_body(count, title.as_deref(), permanent));
+        let Some(accept) = accept.upgrade() else {
+            return;
+        };
+        if permanent {
+            accept.set_label(&i18n("Delete Permanently"));
+            accept.add_css_class("destructive-action");
+        } else {
+            accept.set_label(&i18n("Move to Trash"));
+            accept.remove_css_class("destructive-action");
+        }
+    };
+    ask(perm_row.is_active());
+    perm_row.connect_active_notify(move |row| ask(row.is_active()));
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(page.root()));
 
     let out = sender.clone();
     let dialog_weak = dialog.downgrade();
     footer.accept_button().connect_clicked(move |_| {
-        let _ = out.output(PlaylistPanelOutput::DeleteTracksFromStorage {
-            items: items.clone(),
+        let _ = out.output(QueuePanelOutput::DeleteTracksFromStorage {
+            tracks: tracks.clone(),
             permanent: perm_row.is_active(),
         });
         if let Some(dialog) = dialog_weak.upgrade() {
@@ -258,6 +269,7 @@ fn show_delete_confirm(
     });
 
     footer.close_on_cancel(&dialog);
+    dialog.set_focus(Some(footer.cancel_button()));
     dialog.present();
 }
 
@@ -269,20 +281,19 @@ fn delete_storage_heading(count: usize) -> String {
     }
 }
 
-fn delete_storage_body(count: usize, single_title: Option<&str>) -> String {
-    if count == 1 {
-        format!(
-            "{}\n\n{}",
-            i18n("Move this file to the trash?"),
-            single_title.unwrap_or_default()
-        )
+fn delete_storage_body(count: usize, single_title: Option<&str>, permanent: bool) -> String {
+    let question = match (count == 1, permanent) {
+        (true, false) => i18n("Move this file to the trash?"),
+        (true, true) => i18n("Delete this file permanently?"),
+        (false, false) => i18n("Move these files to the trash?"),
+        (false, true) => i18n("Delete these files permanently?"),
+    };
+    let what = if count == 1 {
+        single_title.unwrap_or_default().to_owned()
     } else {
-        format!(
-            "{}\n\n{}",
-            i18n("Move these files to the trash?"),
-            track_count_text(count as u64)
-        )
-    }
+        track_count_text(count as u64)
+    };
+    format!("{question}\n\n{what}")
 }
 
 #[cfg(test)]
