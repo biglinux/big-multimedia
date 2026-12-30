@@ -12,7 +12,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::spawn_blocking_result;
-use big_media_data::i18n::i18n;
+use big_media_data::i18n::{i18n, ni18n};
 use big_media_data::library::podcast::{
     FeedError, PodcastSearchResult, Subscriptions, cache_feed_title, fetch_feed, load_feed,
     load_subscriptions, load_title_cache, search_podcasts,
@@ -688,17 +688,18 @@ fn row_suffix_builder(
 
 /// Format the "author · genre · N episodes" subtitle for a search result.
 fn search_result_subtitle(result: &PodcastSearchResult) -> String {
-    let episodes = i18n("episodes");
-    if !result.author.is_empty() && !result.genre.is_empty() {
-        format!(
-            "{} · {} · {} {episodes}",
-            result.author, result.genre, result.episode_count
-        )
-    } else if !result.author.is_empty() {
-        format!("{} · {} {episodes}", result.author, result.episode_count)
-    } else {
-        format!("{} {episodes}", result.episode_count)
+    let count = result.episode_count;
+    let episodes = ni18n("{count} episode", "{count} episodes", u64::from(count))
+        .replace("{count}", &count.to_string());
+    let mut parts = Vec::new();
+    if !result.author.is_empty() {
+        parts.push(result.author.as_str());
+        if !result.genre.is_empty() {
+            parts.push(&result.genre);
+        }
     }
+    parts.push(&episodes);
+    parts.join(" · ")
 }
 
 /// Present the "add RSS feed" dialog parented to the panel's toplevel window.

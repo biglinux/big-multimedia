@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 15:49-0300\n"
+"POT-Creation-Date: 2026-12-29 21:02-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2677,6 +2677,7 @@ msgid_plural "{count} episodes · {duration}"
 msgstr[0] "{count} 集 · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/queue_panel.rs
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "{count} episode"
 msgid_plural "{count} episodes"
@@ -5251,7 +5252,6 @@ msgstr "音轨"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Watch on TV"
 msgstr "在电视上观看"
 
@@ -11012,10 +11012,6 @@ msgid "Subscribe to Podcast"
 msgstr "订阅播客"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "episodes"
-msgstr "集"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "请在下方粘贴播客的 RSS 订阅源 URL。"
 
@@ -11709,6 +11705,9 @@ msgid ""
 "Plays videos and playlists with hardware-accelerated decoding, subtitles, "
 "chapters and upscaling filters."
 msgstr "播放视频和播放列表，支持硬件加速解码、字幕、章节和放大滤镜。"
+
+#~ msgid "episodes"
+#~ msgstr "集"
 
 #~ msgid "Play on a TV"
 #~ msgstr "在电视上播放"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 15:49-0300\n"
+"POT-Creation-Date: 2026-12-29 21:02-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2727,6 +2727,7 @@ msgid_plural "{count} episodes · {duration}"
 msgstr[0] "에피소드 {count}개 · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/queue_panel.rs
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "{count} episode"
 msgid_plural "{count} episodes"
@@ -5352,7 +5353,6 @@ msgstr "오디오 트랙"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Watch on TV"
 msgstr "TV로 보기"
 
@@ -11254,10 +11254,6 @@ msgid "Subscribe to Podcast"
 msgstr "팟캐스트 구독"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "episodes"
-msgstr "에피소드"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "아래에 팟캐스트 RSS 피드 URL을 붙여넣으세요."
 
@@ -11962,6 +11958,9 @@ msgid ""
 msgstr ""
 "하드웨어 가속 디코딩, 자막, 챕터, 업스케일링 필터를 지원하며 비디오와 재생 목"
 "록을 재생합니다."
+
+#~ msgid "episodes"
+#~ msgstr "에피소드"
 
 #~ msgid "Play on a TV"
 #~ msgstr "TV에서 재생"

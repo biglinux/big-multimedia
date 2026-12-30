@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 15:49-0300\n"
+"POT-Creation-Date: 2026-12-29 21:02-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2667,6 +2667,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/big-audio-player/src/audio/ui/queue_panel.rs
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "{count} episode"
 msgid_plural "{count} episodes"
@@ -5224,7 +5225,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Watch on TV"
 msgstr ""
 
@@ -10955,10 +10955,6 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Subscribe to Podcast"
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "episodes"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs

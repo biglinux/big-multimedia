@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 15:49-0300\n"
+"POT-Creation-Date: 2026-12-29 21:02-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2826,6 +2826,7 @@ msgstr[0] "{count} épisode · {duration}"
 msgstr[1] "{count} épisodes · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/queue_panel.rs
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "{count} episode"
 msgid_plural "{count} episodes"
@@ -5555,7 +5556,6 @@ msgstr "Piste audio"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_group.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Watch on TV"
 msgstr "Voir sur la télévision"
 
@@ -11670,10 +11670,6 @@ msgid "Subscribe to Podcast"
 msgstr "S’abonner au podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "episodes"
-msgstr "épisodes"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "Collez ci-dessous l’URL du flux RSS du podcast."
 
@@ -12423,6 +12419,9 @@ msgid ""
 msgstr ""
 "Lit les vidéos et les listes de lecture avec décodage accéléré par le "
 "matériel, sous-titres, chapitres et filtres d’agrandissement."
+
+#~ msgid "episodes"
+#~ msgstr "épisodes"
 
 #~ msgid "Play on a TV"
 #~ msgstr "Lire sur une télévision"
