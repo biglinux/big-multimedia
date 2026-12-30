@@ -1,21 +1,24 @@
-//! The Picture pages of the settings panel: reading the video's colors (HDR),
-//! looks and levels, zoom, rotation, mirroring and crop. The values are read
-//! from mpv and set there.
+//! The settings panel's picture pages: how to read the video's colors
+//! (HDR), the picture's looks and levels, and zoom, rotation, mirroring and
+//! crop, each driving the live `Arc<MpvBackend>` directly.
+//!
+//! mpv is the source of truth for these live values.
 
-use std::cell::Cell;
+use big_gtk_kit::tooltip;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::percent_text;
-use big_media_convert::Brightness;
-use big_media_data::i18n::i18n;
-use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_media_widgets::input::debounce::connect_debounced_adjustment;
-use big_media_widgets::input::spin_button::{BigSpinRange, accessible_spin_button};
+use big_media_widgets::input::preference_cards::BigSpinRange;
+use big_media_widgets::input::spin_button::accessible_spin_button;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
+
+use crate::i18n::i18n;
+use crate::player::mpv_backend::MpvBackend;
 
 pub(crate) mod level_row;
 mod picture;
@@ -27,7 +30,6 @@ pub(super) use picture::build_picture_section;
 /// Debounce window for live slider→mpv updates.
 const SLIDER_DEBOUNCE: Duration = Duration::from_millis(200);
 
-/// What to cut off each side of the picture as it is seen.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CropMargins {
     left: i64,
@@ -36,48 +38,15 @@ pub struct CropMargins {
     bottom: i64,
 }
 
-impl CropMargins {
-    /// The same margins on the frame before it is turned `degrees` clockwise.
-    fn before_turn(self, degrees: i64) -> Self {
-        let Self {
-            left,
-            right,
-            top,
-            bottom,
-        } = self;
-        match normalize_rotation(degrees) {
-            90 => Self {
-                left: top,
-                right: bottom,
-                top: right,
-                bottom: left,
-            },
-            180 => Self {
-                left: right,
-                right: left,
-                top: bottom,
-                bottom: top,
-            },
-            270 => Self {
-                left: bottom,
-                right: top,
-                top: left,
-                bottom: right,
-            },
-            _ => self,
-        }
-    }
-}
-
 /// How the picture's colors are read (`MpvBackend::set_source_colors`),
-/// in the order the page lists them.
+/// in the order the dialog lists them.
 const SOURCE_COLORS: [&str; 4] = ["auto", "pq", "hlg", "sdr"];
 
 #[derive(Clone, Default)]
 pub(crate) struct VideoTransformState {
     hflip: Rc<Cell<bool>>,
     vflip: Rc<Cell<bool>>,
-    crop_margins: Rc<Cell<CropMargins>>,
+    crop_margins: Rc<RefCell<CropMargins>>,
     source_colors: Rc<Cell<usize>>,
 }
 
@@ -90,27 +59,26 @@ impl VideoTransformState {
         self.vflip.get()
     }
 
+    fn set_hflip(&self, value: bool) {
+        self.hflip.set(value);
+    }
+
+    fn set_vflip(&self, value: bool) {
+        self.vflip.set(value);
+    }
+
     pub(crate) fn set_flip(&self, mpv: &MpvBackend, horizontal: bool, vertical: bool) {
-        self.hflip.set(horizontal);
-        self.vflip.set(vertical);
+        self.set_hflip(horizontal);
+        self.set_vflip(vertical);
         mpv.set_video_flip(horizontal, vertical);
     }
 
     pub(crate) fn crop_margins(&self) -> CropMargins {
-        self.crop_margins.get()
+        *self.crop_margins.borrow()
     }
 
     pub(crate) fn set_crop_margins(&self, margins: CropMargins) {
-        self.crop_margins.set(margins);
-    }
-
-    /// Crop the picture on the sides it shows, however it is turned.
-    pub(crate) fn apply_crop(&self, mpv: &MpvBackend) {
-        let crop = mpv.source_frame().and_then(|(width, height, turn)| {
-            let turn = turn + mpv.get_video_rotate();
-            crop_filter_from_margins(width, height, self.crop_margins().before_turn(turn))
-        });
-        mpv.set_video_crop(&crop.unwrap_or_default());
+        self.crop_margins.replace(margins);
     }
 
     pub(crate) fn source_colors_index(&self) -> usize {
@@ -124,34 +92,18 @@ impl VideoTransformState {
         }
     }
 
-    /// Back to trusting the file: colors, a mirror or a crop chosen for one
-    /// recording would spoil the next. mpv itself drops the rotation and crop.
-    pub(crate) fn reset_for_new_file(&self, mpv: &MpvBackend) {
+    /// "auto" unless the user said how to read this file's colors.
+    pub(crate) fn source_colors(&self) -> &'static str {
+        SOURCE_COLORS[self.source_colors.get()]
+    }
+
+    /// Back to trusting the file: a choice made for one recording would
+    /// spoil the next file, which may describe its colors correctly.
+    pub(crate) fn reset_source_colors(&self, mpv: &MpvBackend) {
         if self.source_colors.replace(0) != 0 {
             mpv.set_source_colors("auto");
         }
-        if self.hflip() || self.vflip() {
-            self.set_flip(mpv, false, false);
-        }
-        self.set_crop_margins(CropMargins::default());
     }
-}
-
-/// What the choice at `index` of [`SOURCE_COLORS`] says of the picture.
-pub(crate) fn brightness_of(index: usize) -> Brightness {
-    match SOURCE_COLORS.get(index) {
-        Some(&"pq") => Brightness::Pq,
-        Some(&"hlg") => Brightness::Hlg,
-        Some(&"sdr") => Brightness::Standard,
-        _ => Brightness::AsWritten,
-    }
-}
-
-/// The choice in [`SOURCE_COLORS`] that [`brightness_of`] reads as `brightness`.
-pub(crate) fn source_colors_of(brightness: Brightness) -> usize {
-    (0..SOURCE_COLORS.len())
-        .find(|index| brightness_of(*index) == brightness)
-        .unwrap_or(0)
 }
 
 /// Short names of [`SOURCE_COLORS`], for the choice and its chip.
@@ -243,10 +195,10 @@ fn build_transform_group(
     content: &gtk::Box,
     mpv: &Arc<MpvBackend>,
     transform_state: &VideoTransformState,
-    changed: &Rc<dyn Fn()>,
 ) {
     let group = BigPreferencesGroupSpec::new(i18n("Rotate and Mirror")).build();
 
+    let rotation = Rc::new(Cell::new(normalize_rotation(mpv.get_video_rotate())));
     let rotation_row = adw::ActionRow::new();
     rotation_row.set_title(&i18n("Rotation"));
     let rotation_box = gtk::Box::builder()
@@ -255,7 +207,7 @@ fn build_transform_group(
         .valign(gtk::Align::Center)
         .build();
     let rotation_label = gtk::Label::builder()
-        .label(rotation_words(normalize_rotation(mpv.get_video_rotate())))
+        .label(rotation_words(rotation.get()))
         .width_chars(4)
         .xalign(1.0)
         .build();
@@ -280,31 +232,29 @@ fn build_transform_group(
 
     let apply_rotation: Rc<dyn Fn(i64)> = {
         let mpv = Arc::clone(mpv);
+        let rotation = rotation.clone();
         let rotation_label = rotation_label.downgrade();
-        let transform_state = transform_state.clone();
-        let changed = Rc::clone(changed);
         Rc::new(move |degrees| {
             let normalized = normalize_rotation(degrees);
+            rotation.set(normalized);
             if let Some(label) = rotation_label.upgrade() {
                 label.set_label(&rotation_words(normalized));
             }
             mpv.set_video_rotate(normalized);
-            transform_state.apply_crop(&mpv);
-            changed();
         })
     };
     rotate_left.connect_clicked({
-        let mpv = Arc::clone(mpv);
+        let rotation = rotation.clone();
         let apply_rotation = apply_rotation.clone();
-        move |_| apply_rotation(mpv.get_video_rotate() - 90)
+        move |_| apply_rotation(rotation.get() - 90)
     });
     rotate_reset.connect_clicked({
         let apply_rotation = apply_rotation.clone();
         move |_| apply_rotation(0)
     });
     rotate_right.connect_clicked({
-        let mpv = Arc::clone(mpv);
-        move |_| apply_rotation(mpv.get_video_rotate() + 90)
+        let apply_rotation = apply_rotation.clone();
+        move |_| apply_rotation(rotation.get() + 90)
     });
 
     let flip_row = adw::ActionRow::new();
@@ -332,19 +282,17 @@ fn build_transform_group(
     horizontal_flip_button.connect_toggled({
         let mpv = Arc::clone(mpv);
         let transform_state = transform_state.clone();
-        let changed = Rc::clone(changed);
         move |button| {
-            transform_state.set_flip(&mpv, button.is_active(), transform_state.vflip());
-            changed();
+            transform_state.set_hflip(button.is_active());
+            mpv.set_video_flip(transform_state.hflip(), transform_state.vflip());
         }
     });
     vertical_flip_button.connect_toggled({
         let mpv = Arc::clone(mpv);
         let transform_state = transform_state.clone();
-        let changed = Rc::clone(changed);
         move |button| {
-            transform_state.set_flip(&mpv, transform_state.hflip(), button.is_active());
-            changed();
+            transform_state.set_vflip(button.is_active());
+            mpv.set_video_flip(transform_state.hflip(), transform_state.vflip());
         }
     });
 
@@ -355,19 +303,16 @@ fn build_crop_group(
     content: &gtk::Box,
     mpv: &Arc<MpvBackend>,
     transform_state: &VideoTransformState,
-    changed: &Rc<dyn Fn()>,
 ) {
     let group = BigPreferencesGroupSpec::new(i18n("Crop")).build();
-    let (width, height, _) = mpv.source_frame().unwrap_or_default();
+    let (width, height) = mpv.get_video_dimensions().unwrap_or((0, 0));
     group.set_sensitive(width > 2 && height > 2);
-    // A turn swaps the sides while the page is open.
-    let most = (width.max(height) - 2).max(0);
 
     let margins = transform_state.crop_margins();
-    let left = crop_spin(&i18n("Left"), most, margins.left);
-    let right = crop_spin(&i18n("Right"), most, margins.right);
-    let top = crop_spin(&i18n("Top"), most, margins.top);
-    let bottom = crop_spin(&i18n("Bottom"), most, margins.bottom);
+    let left = crop_spin(&i18n("Left"), (width - 2).max(0), margins.left);
+    let right = crop_spin(&i18n("Right"), (width - 2).max(0), margins.right);
+    let top = crop_spin(&i18n("Top"), (height - 2).max(0), margins.top);
+    let bottom = crop_spin(&i18n("Bottom"), (height - 2).max(0), margins.bottom);
 
     for (title, spin) in [
         (i18n("Left"), &left),
@@ -394,7 +339,6 @@ fn build_crop_group(
         let mpv = Arc::clone(mpv);
         let transform_state = transform_state.clone();
         let updating = updating.clone();
-        let changed = Rc::clone(changed);
         let left = left.downgrade();
         let right = right.downgrade();
         let top = top.downgrade();
@@ -418,8 +362,11 @@ fn build_crop_group(
                 bottom: bottom.value() as i64,
             };
             transform_state.set_crop_margins(margins);
-            transform_state.apply_crop(&mpv);
-            changed();
+            if let Some(crop) = crop_filter_from_margins(width, height, margins) {
+                mpv.set_video_crop(&crop);
+            } else {
+                mpv.set_video_crop("");
+            }
         })
     };
     for spin in [&left, &right, &top, &bottom] {
@@ -429,7 +376,6 @@ fn build_crop_group(
     reset.connect_clicked({
         let mpv = Arc::clone(mpv);
         let transform_state = transform_state.clone();
-        let changed = Rc::clone(changed);
         move |_| {
             updating.set(true);
             for spin in [&left, &right, &top, &bottom] {
@@ -438,7 +384,6 @@ fn build_crop_group(
             updating.set(false);
             transform_state.set_crop_margins(CropMargins::default());
             mpv.set_video_crop("");
-            changed();
         }
     });
 
@@ -493,12 +438,10 @@ fn fill_words(fill: f64) -> String {
 }
 
 /// The settings panel's "Zoom and Position" section: zoom, fill, rotate,
-/// mirror and crop. `changed` hears of every turn, mirror and crop, whichever
-/// way its control is worked.
+/// mirror and crop.
 pub(super) fn build_framing_section(
     mpv: &Arc<MpvBackend>,
     transform_state: &VideoTransformState,
-    changed: &Rc<dyn Fn()>,
 ) -> gtk::Widget {
     let content = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -529,8 +472,8 @@ pub(super) fn build_framing_section(
         fill_mpv.set_panscan(value);
     });
     content.append(&level_list([&zoom, &fill]));
-    build_transform_group(&content, mpv, transform_state, changed);
-    build_crop_group(&content, mpv, transform_state, changed);
+    build_transform_group(&content, mpv, transform_state);
+    build_crop_group(&content, mpv, transform_state);
 
     content.upcast()
 }
@@ -546,24 +489,6 @@ mod tests {
         assert_eq!(normalize_rotation(450), 90);
         assert_eq!(normalize_rotation(-90), 270);
         assert_eq!(normalize_rotation(181), 180);
-    }
-
-    #[test]
-    fn margins_follow_sides_of_turned_picture() {
-        let seen = CropMargins {
-            left: 1,
-            right: 2,
-            top: 3,
-            bottom: 4,
-        };
-        // Turned a quarter clockwise, the frame's bottom is seen at the left
-        // and its left at the top.
-        let turned = seen.before_turn(90);
-        assert_eq!((turned.bottom, turned.left), (1, 3));
-        assert_eq!((turned.top, turned.right), (2, 4));
-        assert_eq!(turned.before_turn(270), seen);
-        assert_eq!(turned.before_turn(90), seen.before_turn(180));
-        assert_eq!(seen.before_turn(0), seen);
     }
 
     #[test]

@@ -1,5 +1,4 @@
-//! The actions of the window that menus and buttons name, such as
-//! `win.keep-above`.
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 
 use super::panel::PanelPage;
 use super::*;
@@ -17,9 +16,7 @@ pub(super) fn install_window_actions(
         ("fullscreen", || VideoShellInput::ToggleFullscreen),
         ("open-file", || VideoShellInput::ShowOpenFile),
         ("open-url", || VideoShellInput::ShowOpenUrl),
-        ("open-recent", || {
-            VideoShellInput::ShowPanel(super::panel::PanelPage::Recent)
-        }),
+        ("open-recent", || VideoShellInput::ShowRecent),
         ("open-disc", || VideoShellInput::ShowOpenDisc),
         ("toggle-files-sidebar", || {
             VideoShellInput::ToggleFilesSidebar
@@ -35,6 +32,7 @@ pub(super) fn install_window_actions(
             VideoShellInput::ShowPanel(PanelPage::Picture)
         }),
         ("show-hdr", || VideoShellInput::ShowPanel(PanelPage::Hdr)),
+        ("cast", || VideoShellInput::ShowPanel(PanelPage::Tv)),
         ("show-framing", || {
             VideoShellInput::ShowPanel(PanelPage::Framing)
         }),
@@ -67,17 +65,14 @@ pub(super) fn install_window_actions(
         ("sleep-timer", || {
             VideoShellInput::ShowPanel(PanelPage::SleepTimer)
         }),
-        ("edit", || VideoShellInput::EditPlaying),
-        ("save-sound", || VideoShellInput::SaveSound),
-        ("cut", || {
-            VideoShellInput::Cut(super::cutting::CutAction::Toggle)
+        ("edit", || {
+            VideoShellInput::Edit(super::edit::EditAction::Toggle)
         }),
-        ("convert", || VideoShellInput::ConvertPlaying),
     ];
     for (name, message) in pairs {
         let sender = sender.clone();
         let message = *message;
-        big_media_app::actions::install_action(&actions, name, move || {
+        big_media_app::desktop::install_action(&actions, name, move || {
             let _ = sender.input_sender().send(message());
         });
     }
@@ -88,35 +83,6 @@ pub(super) fn install_window_actions(
 
     content.insert_action_group("win", Some(&actions));
     actions
-}
-
-/// `win.keep-above`: its state is whether the window was asked to stay over the
-/// others. Disabled, which hides its menu item, until the session is known to
-/// have a way. `changed` gets the state then, and each new one.
-pub(super) fn install_keep_above(
-    actions: &gio::SimpleActionGroup,
-    display: &gtk::gdk::Display,
-    changed: impl Fn(bool) + 'static,
-) {
-    let action = gio::SimpleAction::new_stateful("keep-above", None, &false.to_variant());
-    action.set_enabled(false);
-    actions.add_action(&action);
-    let display = display.clone();
-    glib::spawn_future_local(async move {
-        let Some(support) = keep_above_support(&display).await else {
-            return;
-        };
-        changed(false);
-        action.connect_change_state(move |action, state| {
-            let Some(state) = state else {
-                return;
-            };
-            toggle_keep_above(support);
-            action.set_state(state);
-            changed(state.get() == Some(true));
-        });
-        action.set_enabled(true);
-    });
 }
 
 /// Enable/disable a `win.*` action by name (no-op if absent or not a
@@ -132,9 +98,76 @@ pub(super) fn set_action_enabled(actions: &gio::SimpleActionGroup, name: &str, e
     }
 }
 
+/// Build the centered welcome screen (a line + Open File / Open Recent /
+/// Open URL; the name is on the title bar already); buttons
+/// fire the `win.*` actions installed by [`install_window_actions`].
+pub(super) fn build_welcome_screen(sender: &ComponentSender<VideoShell>) -> gtk::Box {
+    let container = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .halign(gtk::Align::Center)
+        .valign(gtk::Align::Center)
+        .spacing(4)
+        .css_classes(["welcome-container"])
+        .build();
+
+    let subtitle = gtk::Label::builder()
+        .label(i18n("Drop a file or open one to start"))
+        .halign(gtk::Align::Center)
+        .wrap(true)
+        .justify(gtk::Justification::Center)
+        .css_classes(["welcome-subtitle"])
+        .build();
+    container.append(&subtitle);
+
+    let welcome_button_row = gtk::Box::builder()
+        .orientation(gtk::Orientation::Horizontal)
+        .halign(gtk::Align::Center)
+        .spacing(10)
+        .margin_top(24)
+        .build();
+    let open_file = welcome_button("folder-open-symbolic", &i18n("Open File"), sender, || {
+        VideoShellInput::ShowOpenFile
+    });
+    welcome_button_row.append(&open_file);
+    welcome_button_row.append(&welcome_button(
+        "document-open-recent-symbolic",
+        &i18n("Open Recent"),
+        sender,
+        || VideoShellInput::ShowRecent,
+    ));
+    welcome_button_row.append(&welcome_button(
+        "web-browser-symbolic",
+        &i18n("Open URL"),
+        sender,
+        || VideoShellInput::ShowOpenUrl,
+    ));
+    container.append(&welcome_button_row);
+
+    container
+}
+
+/// A welcome-screen action button (icon + label) that fires `message()`.
+fn welcome_button(
+    icon_name: &str,
+    label: &str,
+    sender: &ComponentSender<VideoShell>,
+    message: fn() -> VideoShellInput,
+) -> gtk::Button {
+    let button = build_button(
+        &BigButtonContentSpec::new(icon_name, label)
+            .css_classes(["welcome-btn", "welcome-btn-primary"]),
+    );
+    button.set_halign(gtk::Align::Center);
+    let sender = sender.clone();
+    button.connect_clicked(move |_| {
+        let _ = sender.input_sender().send(message());
+    });
+    button
+}
+
 /// How this session keeps the active window above the others.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum KeepAbove {
+pub(super) enum KeepAbove {
     /// KWin's global shortcut, which big-compositor answers too.
     KWinShortcut,
     /// wmctrl, which reaches only X11 windows.
@@ -149,7 +182,7 @@ const KWIN_KEEP_ABOVE: &str = "Window Above Other Windows";
 /// The way this session keeps a window above the others, or `None` where it
 /// has none. Asks the running kglobalaccel only: starting one outside KDE
 /// would offer a shortcut no window manager answers.
-async fn keep_above_support(display: &gtk::gdk::Display) -> Option<KeepAbove> {
+pub(super) async fn keep_above_support(display: &gtk::gdk::Display) -> Option<KeepAbove> {
     let introspected = match gio::bus_get_future(gio::BusType::Session).await {
         Ok(bus) => bus
             .call_future(
@@ -176,11 +209,11 @@ async fn keep_above_support(display: &gtk::gdk::Display) -> Option<KeepAbove> {
         return Some(KeepAbove::KWinShortcut);
     }
     let x11 = display.type_().name() == "GdkX11Display";
-    (x11 && big_os_kit::subprocess::program_on_path("wmctrl")).then_some(KeepAbove::Wmctrl)
+    (x11 && glib::find_program_in_path("wmctrl").is_some()).then_some(KeepAbove::Wmctrl)
 }
 
 /// Toggle the active window's keep-above state the way `support` found.
-fn toggle_keep_above(support: KeepAbove) {
+pub(super) fn toggle_keep_above(support: KeepAbove) {
     match support {
         KeepAbove::KWinShortcut => {
             glib::spawn_future_local(async {

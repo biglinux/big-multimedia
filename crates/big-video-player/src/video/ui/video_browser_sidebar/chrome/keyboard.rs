@@ -3,10 +3,12 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::glib;
 
-use super::super::BrowserState;
 use super::super::library::is_place;
+use super::super::{BrowserState, SidebarMode};
+use super::context_menu::remove_from_queue;
 
-/// Keyboard controller on the sidebar: Ctrl+F focus, Esc clear, Backspace up.
+/// Keyboard controller on the sidebar: Ctrl+F focus, Esc clear, Backspace up,
+/// Delete remove the highlighted video.
 pub(crate) fn add_key_controller(state: &Rc<BrowserState>, search_entry: &gtk::SearchEntry) {
     let key = gtk::EventControllerKey::new();
     let entry_weak = search_entry.downgrade();
@@ -42,9 +44,22 @@ pub(crate) fn add_key_controller(state: &Rc<BrowserState>, search_entry: &gtk::S
                 }
                 let parent = big_media_engines::url::media_path(&folder)
                     .parent()
+                    .filter(|p| p.exists())
                     .map(|p| big_media_engines::url::path_text(p).into_owned());
                 if let Some(parent) = parent {
                     state.navigate_to_folder(&parent);
+                    glib::Propagation::Stop
+                } else {
+                    glib::Propagation::Proceed
+                }
+            }
+            gtk::gdk::Key::Delete if state.mode.get() == SidebarMode::Playlist => {
+                let pos = state.pos.get();
+                let path = usize::try_from(pos)
+                    .ok()
+                    .and_then(|i| state.queue.borrow().get(i).cloned());
+                if let Some(path) = path {
+                    remove_from_queue(state, &path);
                     glib::Propagation::Stop
                 } else {
                     glib::Propagation::Proceed

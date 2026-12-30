@@ -1,6 +1,6 @@
 use super::*;
 
-/// Connect the buttons and the seek bar to what they ask for.
+/// Wire the buttons and scrub bar to output intents.
 pub(super) fn wire_signals(
     sender: &ComponentSender<VideoControlsBar>,
     seek_bar: &gtk::Scale,

@@ -7,26 +7,22 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use adw::prelude::*;
-use big_media_components::text::decimal_text;
-use big_media_convert::PictureEffect;
-use big_media_data::i18n::i18n;
-use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use super::filter_specs::{
-    BLOCK_SIZE, BLUR, GRAIN_STRENGTH, TRAIL, active_vf_graph, hqdn3d_vf, vf_graph_number,
-    vf_graph_param,
+    BLOCK_SIZE, BLUR, GRAIN_STRENGTH, TRAIL, active_vf_graph, hqdn3d_vf, pixelize_vf,
+    vf_graph_number, vf_graph_param,
 };
 use super::vf_row::{VfFilterSpec, build_vf_expander_row};
+use crate::i18n::i18n;
+use crate::player::mpv_backend::MpvBackend;
+use big_media_components::text::decimal_text;
+use big_media_runtime::converter_handoff::JobEffect;
 
 /// The `vf` label of the color style.
 const COLOR_STYLE_LABEL: &str = "curves_preset";
-/// FFmpeg's `curves` presets, in the order the color style lists them after "None".
-const COLOR_STYLES: [(&str, PictureEffect); 3] = [
-    ("vintage", PictureEffect::Vintage),
-    ("cross_process", PictureEffect::CrossProcess),
-    ("color_negative", PictureEffect::Negative),
-];
+/// ffmpeg `curves` presets, in the order the color style lists them after "None".
+const COLOR_STYLES: [&str; 3] = ["vintage", "cross_process", "color_negative"];
 const MONOCHROME_LABEL: &str = "monochrome";
 const VIGNETTE_LABEL: &str = "vignette";
 const MOSAIC_LABEL: &str = "pixelize";
@@ -34,51 +30,27 @@ const BLUR_LABEL: &str = "gblur";
 const TRAIL_LABEL: &str = "lagfun";
 const GRAIN_LABEL: &str = "hqdn3d";
 
-/// The effect of one entry of mpv's `vf` that a new video can have; `None` for
-/// an entry this page does not make.
-pub(crate) fn picture_effect(entry: &str) -> Option<PictureEffect> {
+/// The effect of one entry of mpv's `vf` as Big Video Converter names it in a
+/// job, with its level; `None` for an entry this page does not make.
+pub(crate) fn job_effect(entry: &str) -> Option<JobEffect> {
     let label = entry.strip_prefix('@')?.split(':').next()?;
     let graph = active_vf_graph(entry, label)?;
     let level = |key| vf_graph_number(&graph, key);
-    Some(match label {
-        MONOCHROME_LABEL => PictureEffect::Monochrome,
-        VIGNETTE_LABEL => PictureEffect::Vignette,
+    let effect = |id, level| Some(JobEffect { id, level });
+    match label {
+        MONOCHROME_LABEL => effect("monochrome", None),
+        VIGNETTE_LABEL => effect("vignette", None),
         COLOR_STYLE_LABEL => {
             let preset = vf_graph_param(&graph, "preset")?;
-            let is_it = |(name, _): &(&str, PictureEffect)| *name == preset;
-            COLOR_STYLES.into_iter().find(is_it)?.1
+            let id = COLOR_STYLES.into_iter().find(|known| *known == preset)?;
+            effect(id, None)
         }
-        MOSAIC_LABEL => PictureEffect::Mosaic(level("width")? as u32),
-        BLUR_LABEL => PictureEffect::Blur(level("sigma")?),
-        TRAIL_LABEL => PictureEffect::MotionTrail(level("decay")?),
-        GRAIN_LABEL => PictureEffect::ReduceGrain(level("luma_spatial")?),
-        _ => return None,
-    })
-}
-
-/// The `vf` label and the graph that show `effect`, which [`picture_effect`]
-/// reads back; `None` for one mpv shows without a filter.
-pub(super) fn filter_of(effect: PictureEffect) -> Option<(&'static str, String)> {
-    Some(match effect {
-        PictureEffect::Monochrome => (MONOCHROME_LABEL, "monochrome".into()),
-        PictureEffect::Vignette => (VIGNETTE_LABEL, "vignette".into()),
-        PictureEffect::Vintage | PictureEffect::CrossProcess | PictureEffect::Negative => {
-            let (preset, _) = COLOR_STYLES.into_iter().find(|(_, it)| *it == effect)?;
-            (COLOR_STYLE_LABEL, format!("curves=preset={preset}"))
-        }
-        PictureEffect::Mosaic(side) => {
-            (MOSAIC_LABEL, format!("pixelize=width={side}:height={side}"))
-        }
-        PictureEffect::Blur(sigma) => (BLUR_LABEL, format!("gblur=sigma={sigma:.1}")),
-        PictureEffect::MotionTrail(decay) => (TRAIL_LABEL, format!("lagfun=decay={decay:.2}")),
-        PictureEffect::ReduceGrain(strength) => (GRAIN_LABEL, hqdn3d_vf(strength)),
-        PictureEffect::SmoothGradients | PictureEffect::Sharpness(_) => return None,
-    })
-}
-
-/// `effect` as an entry of mpv's `vf`.
-pub(crate) fn effect_entry(effect: PictureEffect) -> Option<String> {
-    filter_of(effect).map(|(label, graph)| format!("@{label}:lavfi=[{graph}]"))
+        MOSAIC_LABEL => effect("mosaic", Some(level("width")?)),
+        BLUR_LABEL => effect("blur", Some(level("sigma")?)),
+        TRAIL_LABEL => effect("motion_trail", Some(level("decay")?)),
+        GRAIN_LABEL => effect("reduce_grain", Some(level("luma_spatial")?)),
+        _ => None,
+    }
 }
 
 /// A dimmed line under a group's rows.
@@ -105,6 +77,7 @@ pub(super) fn build_improve_group(
         mpv,
         current_vf,
         VfFilterSpec {
+            label: GRAIN_LABEL,
             param: "luma_spatial",
             title: i18n("Reduce Grain"),
             subtitle: i18n("For old videos or ones filmed in low light"),
@@ -112,7 +85,7 @@ pub(super) fn build_improve_group(
             slider_subtitle: Some(i18n("Uses more processing power while on")),
             slider: GRAIN_STRENGTH,
             value_text: |value| decimal_text(value, 1),
-            effect: PictureEffect::ReduceGrain,
+            format_vf: hqdn3d_vf,
         },
     ));
     group.add(&super::groups_shader::build_sharpness_row(mpv));
@@ -120,31 +93,29 @@ pub(super) fn build_improve_group(
     group
 }
 
-/// A switch that shows `effect` while on.
+/// A switch that puts `filter` in the chain under `label` while on.
 fn add_vf_switch_row(
     group: &adw::PreferencesGroup,
     mpv: &Arc<MpvBackend>,
     current_vf: &str,
-    effect: PictureEffect,
+    (label, filter): (&'static str, &'static str),
     title: &str,
     subtitle: &str,
 ) -> adw::SwitchRow {
     let row = adw::SwitchRow::builder()
         .title(title)
         .subtitle(subtitle)
+        .active(active_vf_graph(current_vf, label).is_some())
         .build();
     super::vf_row::align_with_expanders(&row);
-    if let Some((label, graph)) = filter_of(effect) {
-        row.set_active(active_vf_graph(current_vf, label).is_some());
-        let mpv = Arc::clone(mpv);
-        row.connect_active_notify(move |row| {
-            if row.is_active() {
-                mpv.vf_append(label, &graph);
-            } else {
-                mpv.vf_remove(label);
-            }
-        });
-    }
+    let mpv = Arc::clone(mpv);
+    row.connect_active_notify(move |row| {
+        if row.is_active() {
+            mpv.vf_append(label, filter);
+        } else {
+            mpv.vf_remove(label);
+        }
+    });
     group.add(&row);
     row
 }
@@ -179,7 +150,7 @@ pub(super) fn build_color_group(mpv: &Arc<MpvBackend>, current_vf: &str) -> adw:
     let group = BigPreferencesGroupSpec::new(i18n("Color")).build();
     let selected = active_vf_graph(current_vf, COLOR_STYLE_LABEL)
         .and_then(|graph| vf_graph_param(&graph, "preset"))
-        .and_then(|id| COLOR_STYLES.iter().position(|(known, _)| *known == id))
+        .and_then(|id| COLOR_STYLES.iter().position(|known| *known == id))
         .map_or(0, |index| index + 1);
     let labels = [
         i18n("None"),
@@ -202,8 +173,8 @@ pub(super) fn build_color_group(mpv: &Arc<MpvBackend>, current_vf: &str) -> adw:
             let preset = (style.selected() as usize)
                 .checked_sub(1)
                 .and_then(|index| COLOR_STYLES.get(index));
-            match preset.and_then(|(_, effect)| filter_of(*effect)) {
-                Some((label, graph)) => mpv.vf_append(label, &graph),
+            match preset {
+                Some(id) => mpv.vf_append(COLOR_STYLE_LABEL, &format!("curves=preset={id}")),
                 None => mpv.vf_remove(COLOR_STYLE_LABEL),
             }
         }
@@ -212,7 +183,7 @@ pub(super) fn build_color_group(mpv: &Arc<MpvBackend>, current_vf: &str) -> adw:
         &group,
         mpv,
         current_vf,
-        PictureEffect::Monochrome,
+        (MONOCHROME_LABEL, "monochrome"),
         &i18n("Black and White"),
         "",
     );
@@ -235,39 +206,42 @@ pub(super) fn build_effects_group(
         &group,
         mpv,
         current_vf,
-        PictureEffect::Vignette,
+        (VIGNETTE_LABEL, "vignette"),
         &i18n("Vignette"),
         &i18n("Darkens the edges"),
     );
     let expanders = [
         VfFilterSpec {
+            label: MOSAIC_LABEL,
             param: "width",
             title: i18n("Mosaic"),
             subtitle: i18n("The picture in blocks"),
             slider_title: i18n("Block Size"),
             slider: BLOCK_SIZE,
             value_text: |value| format!("{:.0}", value.trunc()),
-            effect: |side| PictureEffect::Mosaic(side as u32),
+            format_vf: pixelize_vf,
             slider_subtitle: None,
         },
         VfFilterSpec {
+            label: BLUR_LABEL,
             param: "sigma",
             title: i18n("Blur"),
             subtitle: i18n("A soft picture, out of focus"),
             slider_title: i18n("Strength"),
             slider: BLUR,
             value_text: |value| decimal_text(value, 1),
-            effect: PictureEffect::Blur,
+            format_vf: |sigma| format!("gblur=sigma={sigma:.1}"),
             slider_subtitle: None,
         },
         VfFilterSpec {
+            label: TRAIL_LABEL,
             param: "decay",
             title: i18n("Motion Trail"),
             subtitle: i18n("A trail that fades little by little"),
             slider_title: i18n("Length"),
             slider: TRAIL,
             value_text: |value| decimal_text(value, 2),
-            effect: PictureEffect::MotionTrail,
+            format_vf: |decay| format!("lagfun=decay={decay:.2}"),
             slider_subtitle: None,
         },
     ]

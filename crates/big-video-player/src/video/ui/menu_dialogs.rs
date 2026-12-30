@@ -1,33 +1,27 @@
-//! Small actions of the main menu that work on the running mpv: go to a time,
-//! take a screenshot, go to a chapter.
+//! Small, self-contained hamburger-menu dialogs/actions: go-to-time,
+//! screenshot, chapter list + navigation. Each
+//! `impl VideoShell` method drives the live mpv backend; the push-model wiring (a `VideoShellInput::Show*` variant →
+//! handler) matches the existing media-info / filters dialogs.
 
 use std::path::PathBuf;
 
 use adw::prelude::*;
-use big_media_components::time::{parse_playback_time, playback_time};
-use big_media_data::i18n::i18n;
-use big_media_data::settings::keys;
-use big_media_runtime::player::mpv_backend::ScreenshotRequestError;
-use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
 use gtk::glib;
 use relm4::ComponentSender;
 
-use super::video_shell::{VideoShell, VideoShellInput, send_to_shell};
+use super::video_shell::{VideoShell, VideoShellInput};
+use crate::i18n::i18n;
+use crate::player::mpv_backend::ScreenshotRequestError;
+use big_media_components::time::playback_time;
+use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
 
 /// mpv took the request but did not save the picture; `error` says why.
 pub(crate) fn screenshot_not_saved_message(error: &str) -> String {
     i18n("The screenshot was not saved: {error}").replace("{error}", error)
 }
 
-/// The moment, to tell apart those saved within a second. Names no video: its
-/// title can hold secrets or be too long.
-fn screenshot_name(now: &glib::DateTime) -> String {
-    let moment = now.format("%Y-%m-%d %H-%M-%S").unwrap_or_default();
-    let thousandths = now.microsecond() / 1000;
-    format!("{} {moment}-{thousandths:03}.png", i18n("Screenshot"))
-}
-
-/// How many screenshots are being prepared, in all the windows of the process.
+// Bound setup tasks as well as accepted native requests. The global admission
+// counter covers concurrent windows in the single-process host.
 static SCREENSHOT_PREPARATIONS: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(0);
 struct ScreenshotPreparation;
@@ -54,9 +48,6 @@ impl VideoShell {
     /// Accepts `H:MM:SS`, `M:SS`, or plain seconds; on confirm the shell seeks
     /// there, on the TV when one plays.
     pub(super) fn show_goto_time_dialog(&self, root: &adw::ApplicationWindow) {
-        if !self.holds_media(&i18n("Open a video to go to a time in it")) {
-            return;
-        }
         let spec = BigNamePromptSpec {
             title: i18n("Go to Time"),
             description: Some(i18n("Use H:MM:SS, M:SS, or seconds.")),
@@ -66,13 +57,15 @@ impl VideoShell {
             content_width: 420,
             content_height: -1,
         };
-        let validate = |text: &str| parse_playback_time(text).map(|_| text.to_owned());
+        let validate = |text: &str| accepted_goto_seconds(text).map(|_| text.to_owned());
         prompt_name(Some(root.upcast_ref()), &spec, validate, |text| {
-            let Some(secs) = parse_playback_time(&text) else {
+            let Some(secs) = accepted_goto_seconds(&text) else {
                 return false;
             };
             // Through the shell, which sends it to the TV when one plays.
-            send_to_shell(VideoShellInput::SeekTo(secs));
+            crate::video::ui::video_shell::send_to_shell(
+                crate::video::ui::video_shell::VideoShellInput::SeekTo(secs),
+            );
             true
         });
     }
@@ -96,7 +89,9 @@ impl VideoShell {
             return;
         }
         let settings = self.settings_handle();
-        let chosen = PathBuf::from(settings.get_string(keys::SCREENSHOT_DIRECTORY));
+        let chosen = std::path::PathBuf::from(
+            settings.get_string(crate::settings::keys::SCREENSHOT_DIRECTORY),
+        );
         let Some(directory) = chosen
             .is_absolute()
             .then_some(chosen)
@@ -108,10 +103,14 @@ impl VideoShell {
             ));
             return;
         };
-        let Ok(now) = glib::DateTime::now_local() else {
-            return;
-        };
-        let target = directory.join(screenshot_name(&now));
+        // Metadata titles can contain secrets or exceed NAME_MAX. The public
+        // filename is independent of the media title/URL.
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        let target = directory.join(format!(
+            "screenshot-{}-{}.png",
+            glib::real_time(),
+            SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
         let alive = self.screenshot_owner().clone();
         let input = sender.input_sender().clone();
         glib::spawn_future_local(async move {
@@ -141,7 +140,8 @@ impl VideoShell {
         });
     }
 
-    /// Go to chapter `idx`, counted from 0.
+    /// Jump to chapter `idx` (from the chapter list dialog). Drives
+    /// `mpv.set_chapter`.
     pub(super) fn set_chapter(&self, idx: i64) {
         if let Some(mpv) = self.mpv_handle().borrow().as_ref() {
             mpv.set_chapter(idx);
@@ -149,8 +149,22 @@ impl VideoShell {
     }
 }
 
-/// Tell that the screenshot is in place; `durable` is false when the disk did
-/// not confirm it.
+/// Parse a go-to-time string (`H:MM:SS`, `M:SS`, or seconds) into seconds.
+/// Delegates to the shared media-time parser. Returns `None` on invalid input.
+fn parse_goto_seconds(input: &str) -> Option<f64> {
+    big_media_components::time::parse_playback_time(input)
+}
+
+fn accepted_goto_seconds(input: &str) -> Option<f64> {
+    let text = input.trim();
+    if text.is_empty() {
+        None
+    } else {
+        parse_goto_seconds(text)
+    }
+}
+
+/// Called only after terminal completion and no-replace publication.
 pub(super) fn show_screenshot_result(
     notice: &big_media_components::surface::MediaNotice,
     path: PathBuf,
@@ -164,5 +178,4 @@ pub(super) fn show_screenshot_result(
     notice.show_action(&message, &i18n("Open"), move || {
         big_media_app::desktop::open_file(&path);
     });
-    notice.withdraw_soon(&message);
 }

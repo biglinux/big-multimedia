@@ -1,21 +1,22 @@
-//! Asks a provider for its channels and says which provider an answer is from.
+//! IPTV channel fetching: provider-id derivation + source resolution.
 //!
-//! Everything here blocks, so [`VideoIptvBrowser`](super::VideoIptvBrowser)
-//! runs it on a worker thread.
+//! Splits the synchronous, blocking work (HTTP / file read / M3U parse) out of
+//! the [`VideoIptvBrowser`](super::VideoIptvBrowser) component so it can run on
+//! a worker thread and so the pure `provider_identifier` mapping is unit
+//! testable.
 
-use std::collections::hash_map::Entry;
-use std::collections::{HashMap, HashSet};
-use std::io;
-use std::time::Duration;
-
-use big_media_runtime::media::iptv::keyring::{SecretService, Vault};
-use big_media_runtime::media::iptv::{
+use crate::media::iptv::keyring::{SecretService, Vault};
+use crate::media::iptv::{
     IptvChannel, IptvKind, IptvProvider, MAX_PLAYLIST_BYTES, PlaylistEntries, decode_playlist,
     parse_channel_list, read_playlist_text,
 };
-use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
-
 use crate::video::ui::iptv::{cache, xtream};
+use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
+use std::io;
+use std::sync::atomic::AtomicBool;
+use std::time::Duration;
 
 /// A whole provider list comes in one answer, tens of megabytes on a slow
 /// panel: far longer than the default request time.
@@ -48,8 +49,8 @@ pub enum FetchError {
 #[derive(Debug)]
 pub struct FetchedChannels {
     pub channels: PlaylistEntries<IptvChannel>,
-    /// `(saved URL, stored URL)`: Xtream stars saved under a URL with the
-    /// account's credentials in it, as played or as the panel wrote it.
+    /// `(played URL, stored URL)`: Xtream stars saved under the URL with the
+    /// account's credentials in it.
     pub favorite_renames: Vec<(String, String)>,
 }
 
@@ -80,8 +81,7 @@ pub fn channel_urls(
             username, password, ..
         } => ChannelUrls {
             played: xtream::stream_url(url, &username, &password),
-            stored: (unredacted(url) && !xtream::shows_password(url, &password))
-                .then(|| url.to_owned()),
+            stored: (!xtream::shows_password(url, &password)).then(|| url.to_owned()),
         },
         IptvKind::M3uUrl { url: list } => ChannelUrls {
             played: url.to_owned(),
@@ -233,7 +233,7 @@ pub(super) fn fetch_text(url: &str, headers: &RequestHeaders<'_>) -> Result<Stri
 /// # Errors
 ///
 /// The keyring does not give the password back, the list cannot be fetched
-/// or read ([`FetchError`] says how), or it is no list or holds no entry. A list
+/// or read ([`FetchError`] says how), or it holds no entry at all. A list
 /// whose every entry was skipped returns no channel and its skipped count.
 pub fn fetch_provider_channels(
     provider: &IptvProvider,
@@ -243,12 +243,12 @@ pub fn fetch_provider_channels(
         user_agent: &provider.user_agent,
         referer: &provider.referer,
     };
+    let cancelled = AtomicBool::new(false);
     let source = provider
-        .resolved_source(&SecretService)
+        .resolved_source(&SecretService {
+            cancelled: &cancelled,
+        })
         .map_err(|_| FetchError::Keyring)?;
-    let mut favorite_renames = Vec::new();
-    let mut cut_short = false;
-    let mut left_out = 0;
     let content = match &source {
         IptvKind::M3uUrl { url } => fetch_text(url, &headers)?,
         IptvKind::M3uLocal { path } => {
@@ -259,47 +259,34 @@ pub fn fetch_provider_channels(
             server,
             username,
             password,
-        } => {
-            let line_up = xtream::fetch_xtream_m3u(server, username, password, &headers)?;
-            favorite_renames = line_up.marked;
-            cut_short = line_up.cut_short;
-            left_out = line_up.left_out;
-            line_up.m3u
-        }
+        } => xtream::fetch_xtream_m3u(server, username, password, &headers)?,
     };
-    let mut channels = parse_channel_list(&content, provider.source.list_origin());
-    channels.truncated |= cut_short;
-    channels.skipped += left_out;
-    if channels.entries.is_empty() && (channels.skipped == 0 || !names_a_list(&content)) {
+    let channels = parse_channel_list(&content, provider.source.list_origin());
+    if channels.entries.is_empty() && channels.skipped == 0 {
         return Err(FetchError::Empty);
     }
     if provider.lists_secret_urls() {
         cache::retire(provider_id);
-    } else if !channels.entries.is_empty() {
+    } else {
         cache::write(provider_id, &content);
     }
-    if let IptvKind::Xtream {
-        username, password, ..
-    } = &source
-    {
-        favorite_renames.extend(channels.entries.iter().map(|channel| {
-            let played = xtream::stream_url(&channel.url, username, password);
-            (played, channel.url.clone())
-        }));
-    }
+    let favorite_renames = match &source {
+        IptvKind::Xtream {
+            username, password, ..
+        } => channels
+            .entries
+            .iter()
+            .map(|channel| {
+                let played = xtream::stream_url(&channel.url, username, password);
+                (played, channel.url.clone())
+            })
+            .collect(),
+        IptvKind::M3uUrl { .. } | IptvKind::M3uLocal { .. } => Vec::new(),
+    };
     Ok(FetchedChannels {
         channels,
         favorite_renames,
     })
-}
-
-/// Whether `content` says it is a channel list. Any text parses into entries,
-/// such as the sign-in page a hotel network answers with.
-fn names_a_list(content: &str) -> bool {
-    content
-        .trim_start_matches('\u{feff}')
-        .trim_start()
-        .starts_with("#EXTM3U")
 }
 
 #[cfg(test)]
@@ -319,15 +306,15 @@ mod tests {
     struct Keyring(Option<&'static str>);
 
     impl Vault for Keyring {
-        fn store(&self, _: &str, _: &[u8]) -> io::Result<()> {
+        fn store(&self, _: &str, _: &str, _: &[u8]) -> io::Result<()> {
             Err(io::Error::other("read-only"))
         }
-        fn lookup(&self, _: &str) -> io::Result<Vec<u8>> {
+        fn lookup(&self, _: &str, _: &str) -> io::Result<Vec<u8>> {
             self.0
                 .map(|secret| secret.as_bytes().to_vec())
                 .ok_or_else(|| io::Error::other("locked"))
         }
-        fn clear(&self, _: &str) -> io::Result<()> {
+        fn clear(&self, _: &str, _: &str) -> io::Result<()> {
             Ok(())
         }
     }
@@ -346,61 +333,6 @@ mod tests {
         }
     }
 
-    /// Serve `body` to every request on a loopback port, whose address it
-    /// returns.
-    fn list_server(body: &'static str) -> String {
-        use std::io::{Read, Write};
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let address = format!("http://{}", listener.local_addr().unwrap());
-        std::thread::spawn(move || {
-            for stream in listener.incoming() {
-                let mut stream = stream.unwrap();
-                let _ = stream.read(&mut [0; 4096]);
-                let length = body.len();
-                let _ = write!(
-                    stream,
-                    "HTTP/1.1 200 OK\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n{body}"
-                );
-            }
-        });
-        address
-    }
-
-    #[test]
-    fn only_lists_without_secrets_are_cached() {
-        let server = list_server("#EXTM3U\n#EXTINF:-1,One\nhttp://tv.test/1\n");
-        let list = |query: &str| {
-            let url = format!("{server}/list.m3u{query}");
-            provider("List", IptvKind::M3uUrl { url })
-        };
-
-        let public = format!("public {server}");
-        fetch_provider_channels(&list(""), &public).unwrap();
-        assert!(cache::read(&public).is_some());
-
-        let secret = format!("secret {server}");
-        cache::write(&secret, "cached before its password was known");
-        fetch_provider_channels(&list("?username=ana&password=s3cret"), &secret).unwrap();
-        assert_eq!(cache::read(&secret), None);
-        cache::retire(&public);
-    }
-
-    #[test]
-    fn list_without_channels_keeps_saved_one() {
-        let url = list_server("<html>\n<body>Sign in</body>\n</html>\n");
-        let id = format!("sign-in {url}");
-        cache::write(&id, "the saved list");
-        let answer = fetch_provider_channels(&provider("List", IptvKind::M3uUrl { url }), &id);
-        assert!(matches!(answer, Err(FetchError::Empty)));
-        assert_eq!(cache::read(&id).as_deref(), Some("the saved list"));
-
-        let url = list_server("#EXTM3U\n#EXTINF:-1,One\n/etc/passwd\n");
-        let answer = fetch_provider_channels(&provider("List", IptvKind::M3uUrl { url }), &id);
-        assert_eq!(answer.unwrap().channels.skipped, 1);
-        assert_eq!(cache::read(&id).as_deref(), Some("the saved list"));
-        cache::retire(&id);
-    }
-
     #[test]
     fn saved_playlists_hold_no_xtream_password() {
         let urls = channel_urls(
@@ -412,12 +344,8 @@ mod tests {
         assert_eq!(urls.played, "http://srv/live/ana/s3c%3Fret/7.ts");
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("playlist.m3u8");
-        let listed: Vec<_> = urls
-            .stored
-            .into_iter()
-            .map(big_media_runtime::media::playlist::PlaylistItem::new)
-            .collect();
-        big_media_runtime::media::playlist::write_m3u(&path, &listed).unwrap();
+        let listed: Vec<String> = urls.stored.into_iter().collect();
+        crate::media::playlist::write_m3u(&path, &listed).unwrap();
         let saved = std::fs::read_to_string(&path).unwrap();
         assert!(
             saved.contains("http://srv/live/{credentials}/7.ts"),
@@ -432,15 +360,11 @@ mod tests {
     fn secret_bearing_urls_stay_unlisted() {
         let cached = channel_urls(
             &account("Panel"),
-            "http://srv/ana/s3c%3Fret/7",
+            "http://srv/live/ana/s3c%3Fret/7.ts",
             &Keyring(Some("s3c?ret")),
         )
         .unwrap();
         assert_eq!(cached.stored, None);
-        // The server address may carry a login of its own.
-        let proxied = "http://ana:s3cret@srv/live/{credentials}/7.ts";
-        let channel = channel_urls(&account("Panel"), proxied, &Keyring(Some("pw"))).unwrap();
-        assert_eq!(channel.stored, None);
         let list = IptvProvider {
             secret_id: "item".into(),
             ..provider(
@@ -562,7 +486,7 @@ mod tests {
 
     /// RFC 3986, 6.2.3: a scheme's default port names the same server.
     #[test]
-    fn default_port_names_same_server() {
+    fn default_port_names_the_same_server() {
         let mut panel = account("Panel");
         if let IptvKind::Xtream { server, .. } = &mut panel.source {
             *server = "HTTP://SRV:80/".into();

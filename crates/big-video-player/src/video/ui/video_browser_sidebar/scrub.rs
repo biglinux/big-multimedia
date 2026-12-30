@@ -1,10 +1,11 @@
-//! Previews in the grid: moving the pointer across a card shows frames taken
-//! along the video.
+//! Hover-scrub previews for grid cards (creator triage): moving the pointer
+//! across a card's thumbnail scrubs through frames sampled along the clip, so a
+//! reviewer can judge content without opening the file.
 //!
 //! Frames are generated lazily on first hover (a handful of evenly-spaced ffmpeg
 //! grabs, cached to disk), decoded into in-memory textures once, then swapped on
-//! pointer motion with no per-event I/O. Leaving the card brings the thumbnail
-//! back. All generation runs off the main thread.
+//! pointer motion with no per-event I/O. Leaving the card restores the original
+//! thumbnail. All generation runs off the main thread.
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -12,10 +13,10 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_image::{pixbuf_to_rgba, rgba_to_texture};
-use big_media_runtime::media::{playlist, thumbnail};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 
 use super::BrowserState;
+use crate::media::{playlist, thumbnail};
 
 /// Number of frames sampled across a clip.
 const SCRUB_FRAME_COUNT: usize = 8;
@@ -27,39 +28,8 @@ struct ScrubPreviewState {
     path: String,
     /// Decoded frame textures (filled once generation completes).
     textures: Vec<gdk::Texture>,
-    /// What the picture shows without a frame over it, put back on
-    /// pointer-leave.
-    thumbnail: Option<gdk::Paintable>,
-}
-
-impl ScrubPreviewState {
-    /// The frame under `pointer_x`, to put in place of `shown`.
-    fn frame_over(
-        &mut self,
-        shown: Option<gdk::Paintable>,
-        pointer_x: f64,
-        width: f64,
-    ) -> Option<gdk::Texture> {
-        let index = frame_index_for_x(pointer_x, width, self.textures.len())?;
-        // The thumbnail may load after the first frame was shown.
-        if !self.is_frame(shown.as_ref()) {
-            self.thumbnail = shown;
-        }
-        Some(self.textures[index].clone())
-    }
-
-    /// What the picture showing `shown` goes back to.
-    fn without_frame(&self, shown: Option<gdk::Paintable>) -> Option<gdk::Paintable> {
-        if self.is_frame(shown.as_ref()) {
-            self.thumbnail.clone()
-        } else {
-            shown
-        }
-    }
-
-    fn is_frame(&self, shown: Option<&gdk::Paintable>) -> bool {
-        shown.is_some_and(|shown| self.textures.iter().any(|frame| frame == shown))
-    }
+    /// The thumbnail shown before scrubbing, restored on pointer-leave.
+    original: Option<gdk::Paintable>,
 }
 
 /// Wire hover-scrub onto a grid card's picture. Resolves the bound video path
@@ -81,24 +51,18 @@ pub(super) fn wire_card_hover(state: &Rc<BrowserState>, card: &gtk::Box, picture
             let Some(path) = video_path_of(&state, &card) else {
                 return;
             };
-            ensure_started(&scrub_state, &path);
-            let frame = scrub_state.borrow_mut().frame_over(
-                picture.paintable(),
-                pointer_x,
-                f64::from(picture.width()),
-            );
-            if frame.is_some() {
-                picture.set_paintable(frame.as_ref());
-            }
+            ensure_started(&scrub_state, &picture, &path);
+            apply_frame(&scrub_state, &picture, &path, pointer_x);
         }
     });
 
     motion.connect_leave({
         let picture = picture.downgrade();
         move |_| {
-            if let Some(picture) = picture.upgrade() {
-                let thumbnail = scrub_state.borrow().without_frame(picture.paintable());
-                picture.set_paintable(thumbnail.as_ref());
+            if let Some(picture) = picture.upgrade()
+                && let Some(original) = scrub_state.borrow().original.clone()
+            {
+                picture.set_paintable(Some(&original));
             }
         }
     });
@@ -112,8 +76,13 @@ fn video_path_of(state: &Rc<BrowserState>, card: &gtk::Box) -> Option<String> {
     state.item_at(card_index)
 }
 
-/// On first hover for a path, start the off-thread frame generation + decode.
-fn ensure_started(scrub_state: &Rc<RefCell<ScrubPreviewState>>, path: &str) {
+/// On first hover for a path, snapshot the original thumbnail and kick off the
+/// off-thread frame generation + decode.
+fn ensure_started(
+    scrub_state: &Rc<RefCell<ScrubPreviewState>>,
+    picture: &gtk::Picture,
+    path: &str,
+) {
     {
         let mut scrub_state_borrow = scrub_state.borrow_mut();
         if scrub_state_borrow.path == path {
@@ -122,7 +91,7 @@ fn ensure_started(scrub_state: &Rc<RefCell<ScrubPreviewState>>, path: &str) {
         // New card binding → reset for this path.
         scrub_state_borrow.path = path.to_string();
         scrub_state_borrow.textures.clear();
-        scrub_state_borrow.thumbnail = None;
+        scrub_state_borrow.original = picture.paintable();
     }
 
     let path_owned = path.to_string();
@@ -140,11 +109,38 @@ fn ensure_started(scrub_state: &Rc<RefCell<ScrubPreviewState>>, path: &str) {
         .await
         .unwrap_or_default();
         // Card may have been recycled to another path while generating.
-        let mut scrub_state = scrub_state.borrow_mut();
-        if scrub_state.path == path_owned {
-            scrub_state.textures = frames.iter().filter_map(rgba_to_texture).collect();
+        if scrub_state.borrow().path != path_owned {
+            return;
+        }
+        let textures: Vec<gdk::Texture> = frames.iter().filter_map(rgba_to_texture).collect();
+        let mut scrub_state_borrow = scrub_state.borrow_mut();
+        if scrub_state_borrow.path == path_owned {
+            scrub_state_borrow.textures = textures;
         }
     });
+}
+
+/// Map pointer x → frame index and show that frame, if generated.
+fn apply_frame(
+    scrub_state: &Rc<RefCell<ScrubPreviewState>>,
+    picture: &gtk::Picture,
+    path: &str,
+    pointer_x: f64,
+) {
+    let scrub_state_borrow = scrub_state.borrow();
+    if scrub_state_borrow.path != path {
+        return;
+    }
+    let Some(frame_index) = frame_index_for_x(
+        pointer_x,
+        f64::from(picture.width()),
+        scrub_state_borrow.textures.len(),
+    ) else {
+        return;
+    };
+    if let Some(texture) = scrub_state_borrow.textures.get(frame_index) {
+        picture.set_paintable(Some(texture));
+    }
 }
 
 /// Map pointer `x` within a `width`-wide picture to a frame index over
@@ -171,11 +167,7 @@ fn cache_root() -> Option<PathBuf> {
 fn clip_key(path: &str) -> u64 {
     let modified =
         big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
-    big_os_kit::stable_hash::hash(&[
-        thumbnail::CARD_FRAME_REVISION,
-        path.as_bytes(),
-        &modified.to_le_bytes(),
-    ])
+    big_os_kit::stable_hash::hash(&[path.as_bytes(), &modified.to_le_bytes()])
 }
 
 /// Generate (or reuse cached) scrub frames for `path`, returning the existing
@@ -189,6 +181,7 @@ fn ensure_frames(path: &str) -> Vec<PathBuf> {
 
     let duration = playlist::probe_metadata_cached(path)
         .and_then(|m| m.duration_secs)
+        .filter(|duration_secs| *duration_secs > 0.0)
         .unwrap_or(0.0);
 
     let mut frames = Vec::with_capacity(SCRUB_FRAME_COUNT);
@@ -218,28 +211,6 @@ fn sample_time_secs(frame_index: usize, duration: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// The thumbnail loads after the first frame was put on the card.
-    #[test]
-    #[ignore = "requires an isolated GTK session"]
-    fn late_thumbnail_comes_back() {
-        gtk::init().unwrap();
-        let texture = || {
-            let pixel = glib::Bytes::from_static(&[0; 4]);
-            gdk::MemoryTexture::new(1, 1, gdk::MemoryFormat::R8g8b8a8, &pixel, 4)
-        };
-        let mut scrub = ScrubPreviewState {
-            textures: vec![texture().upcast(), texture().upcast()],
-            ..ScrubPreviewState::default()
-        };
-        let first = scrub.frame_over(None, 10.0, 80.0).map(Cast::upcast);
-        assert_eq!(scrub.without_frame(first), None);
-
-        let thumbnail = Some(texture().upcast::<gdk::Paintable>());
-        let last = scrub.frame_over(thumbnail.clone(), 70.0, 80.0);
-        assert_eq!(scrub.without_frame(last.map(Cast::upcast)), thumbnail);
-        assert_eq!(scrub.without_frame(thumbnail.clone()), thumbnail);
-    }
 
     #[test]
     fn frame_index_none_without_width_or_frames() {

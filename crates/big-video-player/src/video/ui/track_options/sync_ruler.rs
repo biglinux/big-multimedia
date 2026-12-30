@@ -17,27 +17,19 @@ const LABEL_TOP: f32 = 40.0;
 /// Part of each side over which the ruler fades out.
 const FADE: f32 = 0.15;
 
-/// The ruler's scale: how far it reaches, what one step is, and its marks.
-#[derive(Clone, Copy, Default)]
-pub(super) struct RulerScale {
-    /// Largest delay either way, in seconds.
-    pub limit: f64,
-    /// Seconds one key press or wheel notch moves.
-    pub step: f64,
-    /// Seconds visible on each side of the needle.
-    pub span: f64,
-    /// Steps between labeled marks.
-    pub every: i64,
-    /// Decimal places of the labels.
-    pub digits: usize,
-}
-
 mod imp {
     use super::*;
 
     pub struct SyncRuler {
         pub(super) value: Cell<f64>,
-        pub(super) scale: Cell<RulerScale>,
+        pub(super) limit: Cell<f64>,
+        /// Seconds an arrow key or wheel notch moves.
+        pub(super) step: Cell<f64>,
+        /// Seconds shown on each side of the needle.
+        pub(super) span: Cell<f64>,
+        /// Steps between labeled marks.
+        pub(super) every: Cell<i64>,
+        pub(super) digits: Cell<usize>,
         pub(super) drag_origin: Cell<f64>,
         pub(super) needle: gtk::Box,
         pub(super) band: gtk::Box,
@@ -50,7 +42,11 @@ mod imp {
         fn default() -> Self {
             Self {
                 value: Cell::new(0.0),
-                scale: Cell::default(),
+                limit: Cell::new(10.0),
+                step: Cell::new(0.1),
+                span: Cell::new(2.0),
+                every: Cell::new(5),
+                digits: Cell::new(1),
                 drag_origin: Cell::new(0.0),
                 needle: gtk::Box::builder().css_classes(["needle"]).build(),
                 band: gtk::Box::builder().css_classes(["offset-band"]).build(),
@@ -84,8 +80,7 @@ mod imp {
             self.band.set_parent(&*ruler);
             self.needle.set_parent(&*ruler);
             ruler.connect_has_focus_notify(WidgetExt::queue_draw);
-            ruler.install_drag();
-            ruler.install_scroll_and_keys();
+            ruler.install_controllers();
         }
 
         fn dispose(&self) {
@@ -172,18 +167,36 @@ glib::wrapper! {
         @implements gtk::Accessible, gtk::AccessibleRange, gtk::Buildable, gtk::ConstraintTarget;
 }
 
+/// The ruler's scale: how far it reaches, what one step is, and its marks.
+pub(super) struct RulerScale {
+    /// Largest delay either way, in seconds.
+    pub limit: f64,
+    /// Seconds one key press or wheel notch moves.
+    pub step: f64,
+    /// Seconds visible on each side of the needle.
+    pub span: f64,
+    /// Steps between labeled marks.
+    pub every: i64,
+    /// Decimal places of the labels.
+    pub digits: usize,
+}
+
 impl SyncRuler {
     /// A ruler at `value`, named `label`; `describe` puts a delay in words
     /// for the value text.
     pub(super) fn new(
         label: &str,
-        scale: RulerScale,
+        scale: &RulerScale,
         value: f64,
         describe: impl Fn(f64) -> String + 'static,
     ) -> Self {
         let ruler: Self = glib::Object::new();
         let imp = ruler.imp();
-        imp.scale.set(scale);
+        imp.limit.set(scale.limit);
+        imp.step.set(scale.step);
+        imp.span.set(scale.span);
+        imp.every.set(scale.every.max(1));
+        imp.digits.set(scale.digits);
         imp.describe.replace(Some(Box::new(describe)));
         ruler.update_property(&[
             gtk::accessible::Property::Label(label),
@@ -202,8 +215,7 @@ impl SyncRuler {
     /// calling back.
     pub(super) fn show_value(&self, value: f64) {
         let imp = self.imp();
-        let RulerScale { step, limit, .. } = imp.scale.get();
-        let value = snap(value, step).clamp(-limit, limit);
+        let value = snap(value, imp.step.get()).clamp(-imp.limit.get(), imp.limit.get());
         imp.value.set(value);
         let text = imp
             .describe
@@ -240,7 +252,7 @@ impl SyncRuler {
     }
 
     fn pixels_per_second(&self, width: i32) -> f64 {
-        f64::from(width) / 2.0 / self.imp().scale.get().span
+        f64::from(width) / 2.0 / self.imp().span.get()
     }
 
     /// Where `seconds` falls on the drawn ruler, `width` wide.
@@ -249,15 +261,21 @@ impl SyncRuler {
     }
 
     fn draw_ticks(&self, snapshot: &gtk::Snapshot, width: f32, color: gdk::RGBA) {
-        let RulerScale {
-            step, span, every, ..
-        } = self.imp().scale.get();
-        let faded = |share: f32| color.with_alpha(color.alpha() * share);
+        let imp = self.imp();
+        let step = imp.step.get();
+        let faded = |share: f32| {
+            gdk::RGBA::new(
+                color.red(),
+                color.green(),
+                color.blue(),
+                color.alpha() * share,
+            )
+        };
         let (minor, major) = (faded(0.35), faded(0.65));
         let width_px = width as i32;
-        for tick in tick_range(self.value(), span, step) {
+        for tick in tick_range(self.value(), imp.span.get(), step) {
             let x = self.x_of(tick as f64 * step, width_px) as f32;
-            let (top, thickness, tint) = if tick % every == 0 {
+            let (top, thickness, tint) = if tick % imp.every.get() == 0 {
                 (MAJOR_TOP, 2.0, &major)
             } else {
                 (MINOR_TOP, 1.5, &minor)
@@ -273,32 +291,37 @@ impl SyncRuler {
     /// so the fade never cuts one in half; a number that would cross an end
     /// is left out.
     fn draw_labels(&self, snapshot: &gtk::Snapshot, width: f32, color: gdk::RGBA) {
-        let RulerScale {
-            step,
-            span,
-            every,
-            digits,
-            ..
-        } = self.imp().scale.get();
+        let imp = self.imp();
+        let step = imp.step.get();
         let width_px = width as i32;
-        for tick in tick_range(self.value(), span, step) {
-            if tick % every != 0 {
+        for tick in tick_range(self.value(), imp.span.get(), step) {
+            if tick % imp.every.get() != 0 {
                 continue;
             }
             let seconds = tick as f64 * step;
-            let layout = self.create_pango_layout(Some(&mark_text(seconds, digits)));
+            let layout = self.create_pango_layout(Some(&mark_text(seconds, imp.digits.get())));
             let label_width = layout.pixel_extents().1.width() as f32;
             let x = self.x_of(seconds, width_px) as f32;
             let left = x - label_width / 2.0;
             if left < 0.0 || left + label_width > width {
                 continue;
             }
-            let tint = color.with_alpha(color.alpha() * edge_fade(x / width));
+            let tint = gdk::RGBA::new(
+                color.red(),
+                color.green(),
+                color.blue(),
+                color.alpha() * edge_fade(x / width),
+            );
             snapshot.save();
             snapshot.translate(&graphene::Point::new(left, LABEL_TOP));
             snapshot.append_layout(&layout, &tint);
             snapshot.restore();
         }
+    }
+
+    fn install_controllers(&self) {
+        self.install_drag();
+        self.install_scroll_and_keys();
     }
 
     fn install_drag(&self) {
@@ -357,8 +380,7 @@ impl SyncRuler {
             move |_, dx, dy| {
                 // Up or right is later, as on any slider.
                 let notches = if dx.abs() > dy.abs() { dx } else { -dy };
-                ruler
-                    .set_by_person(ruler.value() + notches.signum() * ruler.imp().scale.get().step);
+                ruler.set_by_person(ruler.value() + notches.signum() * ruler.imp().step.get());
                 glib::Propagation::Stop
             }
         ));
@@ -371,7 +393,7 @@ impl SyncRuler {
             #[upgrade_or]
             glib::Propagation::Proceed,
             move |_, key, _, _| {
-                let step = ruler.imp().scale.get().step;
+                let step = ruler.imp().step.get();
                 let delta = match key {
                     gdk::Key::Left | gdk::Key::KP_Left | gdk::Key::Down | gdk::Key::KP_Down => {
                         -step
@@ -440,7 +462,7 @@ mod tests {
     }
 
     #[test]
-    fn labels_fade_like_ticks() {
+    fn labels_fade_like_the_ticks() {
         assert_eq!(edge_fade(0.0), 0.0);
         assert_eq!(edge_fade(1.0), 0.0);
         assert_eq!(edge_fade(FADE / 2.0), 0.5);

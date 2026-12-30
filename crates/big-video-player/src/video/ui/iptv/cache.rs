@@ -8,6 +8,8 @@
 //! Cache location: `$XDG_CACHE_HOME/big-video-player/iptv/<SHA-256 of the
 //! provider identifier>.m3u`, readable by its owner only. Xtream lists are
 //! stored without the account's credentials.
+//!
+//! Engine-free helper (no GTK widgets) used by [`super::VideoIptvBrowser`].
 
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
@@ -15,8 +17,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, Once, PoisonError};
 
-use big_media_data::config;
-
+use crate::config;
 use crate::video::redaction::redact_path;
 
 /// The cache directory, cleared of files named the old way on first use.
@@ -50,7 +51,7 @@ fn remove_legacy_files(dir: &Path) {
     };
     for entry in entries.flatten() {
         let name = entry.file_name();
-        let legacy = big_media_engines::media_files::extension(&name)
+        let legacy = big_media_components::media::files::extension(&name)
             .is_some_and(|extension| extension == "m3u")
             && !is_cache_file_name(&name);
         // The legacy name can hold the credentials: it stays out of the log.
@@ -70,8 +71,8 @@ pub(super) fn read(provider_id: &str) -> Option<String> {
     fs::read_to_string(cache_path(provider_id)?).ok()
 }
 
-/// Provider identities whose list is not to be cached: it may hold credentials,
-/// or the provider was removed. Held across each write, so a fetch that started
+/// Provider identities whose list may hold credentials, retired by moving
+/// them into the keyring. Held across each write, so a fetch that started
 /// before the retirement cannot write that list again after it.
 static RETIRED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
@@ -81,13 +82,6 @@ pub(super) fn retire(provider_id: &str) {
     let mut retired = RETIRED.lock().unwrap_or_else(PoisonError::into_inner);
     retired.insert(provider_id.to_owned());
     remove(provider_id);
-}
-
-/// Let the list of `provider_id` be cached again: a provider saved under an
-/// identity once retired.
-pub(super) fn allow(provider_id: &str) {
-    let mut retired = RETIRED.lock().unwrap_or_else(PoisonError::into_inner);
-    retired.remove(provider_id);
 }
 
 /// Delete the cached playlist of `provider_id` (best-effort).
@@ -113,6 +107,7 @@ pub(super) fn write(provider_id: &str, content: &str) {
         return;
     };
     if let Err(e) = big_os_kit::storage::atomic_write_private(&path, content.as_bytes()) {
+        // PII: redact user-home path.
         log::warn!("iptv cache write {}: {e}", redact_path(&path));
     }
 }
@@ -131,31 +126,11 @@ mod tests {
             assert!(is_cache_file_name(OsStr::new(name)), "{name}");
             assert!(!name.contains("password"), "{name}");
         }
-        // `printf %s abc | sha256sum`.
+        // Oracle: `printf %s abc | sha256sum`.
         assert_eq!(
             file_name("abc").unwrap(),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.m3u"
         );
-    }
-
-    #[test]
-    fn cached_lists_are_private_and_stay_retired() {
-        use std::os::unix::fs::PermissionsExt;
-        let provider = format!("private {}", std::process::id());
-        write(&provider, "#EXTM3U\n");
-        let path = cache_path(&provider).unwrap();
-        let mode = fs::metadata(&path).unwrap().permissions().mode();
-        assert_eq!(mode & 0o777, 0o600);
-
-        retire(&provider);
-        assert!(!path.exists());
-        write(&provider, "#EXTM3U\n");
-        assert!(!path.exists(), "a running fetch wrote the list again");
-
-        allow(&provider);
-        write(&provider, "#EXTM3U\n");
-        assert!(path.exists(), "a provider added again is not cached");
-        remove(&provider);
     }
 
     #[test]

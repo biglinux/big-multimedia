@@ -1,15 +1,12 @@
-//! The search field, the path of the folder, the kinds of file to show and the
-//! count under the list.
-
+use big_gtk_kit::tooltip;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_gtk_kit::tooltip;
-use big_media_data::i18n::i18n;
-use big_media_runtime::media::playlist;
 use gtk::glib;
 
 use super::super::{BrowserState, FilterKind, schedule_search};
+use crate::i18n::i18n;
+use crate::media::playlist;
 
 /// Kind chips: All / Folders / Videos (session-local; not persisted).
 pub(crate) fn build_chips(state: &Rc<BrowserState>) {
@@ -77,7 +74,7 @@ pub(crate) fn build_breadcrumb(state: &Rc<BrowserState>, folder: &str) {
     let last = segments.len() - 1;
     for (i, (name, path)) in segments.iter().enumerate() {
         let sep = gtk::Label::builder().label("›").build();
-        sep.add_css_class("dimmed");
+        sep.add_css_class("dim-label");
         sep.add_css_class("breadcrumb-sep");
         bar.append(&sep);
         // The folder shown is where the person is, not a way somewhere.
@@ -107,23 +104,12 @@ pub(crate) fn build_breadcrumb(state: &Rc<BrowserState>, folder: &str) {
         .margin_bottom(4)
         .child(&bar)
         .build();
-    // Each layout, as the panel opens or widens, keeps the folder shown in
-    // sight: it is the last one.
-    scroll.hadjustment().connect_changed({
-        let scroll = scroll.downgrade();
-        move |_| {
-            let scroll = scroll.clone();
-            // The layout under way would keep the place it began with.
-            glib::idle_add_local_once(move || {
-                let Some(scroll) = scroll.upgrade() else {
-                    return;
-                };
-                let place = scroll.hadjustment();
-                place.set_value(match scroll.direction() {
-                    gtk::TextDirection::Rtl => place.lower(),
-                    _ => place.upper(),
-                });
-            });
+    // Scroll to the deepest crumb so the active folder is visible.
+    let scroll_weak = scroll.downgrade();
+    glib::idle_add_local_once(move || {
+        if let Some(sw) = scroll_weak.upgrade() {
+            let adj = sw.hadjustment();
+            adj.set_value(adj.upper());
         }
     });
     if let Some(panel) = state.container() {
@@ -131,35 +117,26 @@ pub(crate) fn build_breadcrumb(state: &Rc<BrowserState>, folder: &str) {
     }
 }
 
-/// Debounced fuzzy search entry, with the tab's buttons at its end.
+/// Debounced fuzzy search entry.
 pub(crate) fn build_search(state: &Rc<BrowserState>) -> gtk::SearchEntry {
     let entry = gtk::SearchEntry::builder()
         .placeholder_text(i18n("Filter…"))
-        .hexpand(true)
-        // The buttons beside it keep their width, and the panel its own.
-        .width_chars(6)
-        .max_width_chars(6)
+        .margin_start(8)
+        .margin_end(8)
+        .margin_bottom(4)
         .build();
     entry.connect_search_changed({
         let state = state.clone();
         move |e| schedule_search(&state, e.text().to_string().to_lowercase())
     });
     if let Some(panel) = state.container() {
-        let row = gtk::Box::builder()
-            .spacing(6)
-            .margin_start(8)
-            .margin_end(8)
-            .margin_bottom(4)
-            .build();
-        row.append(&entry);
-        row.append(&super::header::build_tools(state));
-        panel.append(&row);
+        panel.append(&entry);
     }
     entry
 }
 
-/// Info row: the video count, or why there is none, and a warning when a
-/// recursive scan reached its limit.
+/// Info row: just the video count (+ a truncation warning when a recursive scan
+/// hit its cap). The breadcrumb above already shows the folder path.
 pub(crate) fn build_count_summary(state: &Rc<BrowserState>, count: usize) {
     let row = gtk::Box::builder()
         .spacing(6)
@@ -168,12 +145,10 @@ pub(crate) fn build_count_summary(state: &Rc<BrowserState>, count: usize) {
         .margin_bottom(4)
         .build();
 
-    let count_label = caption_label(&folder_count_text(state, count));
-    count_label.set_wrap(true);
-    count_label.set_xalign(0.0);
+    let count_text = super::super::video_count_text(count);
+    let count_label = caption_label(&count_text);
     count_label.set_halign(gtk::Align::Start);
     row.append(&count_label);
-    state.count_label.replace(Some(count_label.downgrade()));
 
     if let Some(total) = state.truncated_total.get() {
         let warn = gtk::Label::builder()
@@ -193,20 +168,9 @@ pub(crate) fn build_count_summary(state: &Rc<BrowserState>, count: usize) {
     }
 }
 
-/// How many videos the open folder has, or why there is none.
-pub(crate) fn folder_count_text(state: &BrowserState, count: usize) -> String {
-    if let Some(error) = state.unreadable.get() {
-        big_player_ui::media_list::unreadable_folder_text(error)
-    } else if count == 0 {
-        i18n("No videos in this folder")
-    } else {
-        super::super::video_count_text(count)
-    }
-}
-
 fn caption_label(text: &str) -> gtk::Label {
     gtk::Label::builder()
         .label(text)
-        .css_classes(["dimmed", "caption"])
+        .css_classes(["dim-label", "caption"])
         .build()
 }

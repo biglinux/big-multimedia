@@ -1,23 +1,22 @@
-//! Context menu, playing and selection marks on the rows of the list, grid
+//! Context menu, accent and selection marks on the rows of the list, grid
 //! and queue views.
 
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_media_data::i18n::i18n;
-use big_media_runtime::media::playlist::{EntryKind, PlaylistEntry};
 use big_media_widgets::feedback::context_popover::{
     open_context_menu_on_keys, open_context_menu_on_pointer,
 };
-use big_media_widgets::theme::set_class;
-use gtk::glib;
 
 use super::super::{BrowserState, chrome};
+use crate::media::playlist::PlaylistEntry;
 
 /// Open the per-row context menu on a right-click or a touch long-press.
 pub(super) fn attach_context_menu(state: &Rc<BrowserState>, row: &gtk::Box) {
     let state = state.clone();
-    open_context_menu_on_pointer(row, move |row, x, y| open_row_menu(&state, row, x, y));
+    open_context_menu_on_pointer(row, move |row, x, y| {
+        open_row_menu(&state, row, x, y);
+    });
 }
 
 /// Open the focused row's context menu on Menu or Shift+F10.
@@ -50,25 +49,6 @@ pub(super) fn mark_unbound_rows(factory: &gtk::SignalListItemFactory) {
         };
         if let Some(row) = item.child().and_downcast::<gtk::Box>() {
             row.set_widget_name(UNBOUND_ROW);
-        }
-    });
-}
-
-/// Tells the item `factory` binds before it is in the list whether it plays:
-/// [`RowMarks`] tells the others.
-pub(super) fn describe_new_items(state: &Rc<BrowserState>, factory: &gtk::SignalListItemFactory) {
-    let state = state.clone();
-    factory.connect_bind(move |_, item| {
-        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-            return;
-        };
-        let in_list = item.child().is_some_and(|row| row.root().is_some());
-        let Some(entry) = item.item().and_downcast::<glib::BoxedAnyObject>() else {
-            return;
-        };
-        let entry = entry.borrow::<PlaylistEntry>();
-        if !in_list && entry.kind == EntryKind::Video && RowMarks::playing(&state, &entry) {
-            item.set_accessible_description(&i18n("Playing"));
         }
     });
 }
@@ -106,10 +86,8 @@ pub(super) fn centered_icon(name: &str, size: i32) -> gtk::Image {
     icon
 }
 
-/// Whether `row` still has the name it was bound with: what loaded meanwhile
-/// for it is not another file's.
-pub(super) fn is_bound(row: &glib::WeakRef<gtk::Box>, name: &str) -> bool {
-    row.upgrade().is_some_and(|row| row.widget_name() == name)
+pub(super) fn set_accent(widget: &impl IsA<gtk::Widget>, on: bool) {
+    set_class(widget, "accent", on);
 }
 
 /// What a bound row shows of playback and select mode; the default (all off)
@@ -167,22 +145,19 @@ impl RowMarks {
     fn apply(self, widget: &gtk::Box, current_class: &str) {
         set_class(widget, current_class, self.current);
         set_class(widget, "selected", self.selected);
-        // The list's own item, not the row in it, is what is read aloud. While
-        // it is outside the list only GTK holds it, by a floating reference
-        // that `parent` would take and drop; [`describe_new_items`] serves it.
-        if let Some(item) = widget.root().and_then(|_| widget.parent()) {
-            if self.current {
-                let playing = i18n("Playing");
-                item.update_property(&[gtk::accessible::Property::Description(&playing)]);
-            } else {
-                item.reset_property(gtk::AccessibleProperty::Description);
-            }
-        }
         if self.selecting {
             widget.update_state(&[gtk::accessible::State::Selected(Some(self.selected))]);
         } else {
             widget.reset_state(gtk::AccessibleState::Selected);
         }
+    }
+}
+
+fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
+    if on {
+        widget.add_css_class(class);
+    } else {
+        widget.remove_css_class(class);
     }
 }
 

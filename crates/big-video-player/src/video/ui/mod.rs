@@ -1,36 +1,33 @@
-//! The windows and panels of the video player. `video_shell` is the window and
-//! everything else is shown in it, but for `editor`, a window of its own.
+//! App-local Relm4 glue for the video player.
 //!
-//! Panels the audio player shows too are in the `big-player-ui` crate.
+//! Reusable media widgets live in `big-media-components` / `big-relm4-components`
+//! and engine-free player panels in `big-player-ui`; only video-specific wiring
+//! (the `VideoShell` root, IPTV browser, cast overlays, the GL video surface,
+//! filter/shader dialogs) lives here.
 
 /// `glGetIntegerv` access for the GLArea fallback render path.
 pub mod gl_framebuffer;
 
-/// The window of the player.
+/// Relm4 root component for the video player.
 pub mod video_shell;
 
-/// The video editor.
-pub mod editor;
-
-/// Marking the segments to cut, with undo.
-mod marking;
-
-/// The bar under the video.
+/// OSD controls bar (Relm4, app-local).
 pub mod video_controls_bar;
 
-/// The panel at the left: files and playlist.
+/// Folder-browser playlist sidebar (Relm4, folder-scan-backed).
 pub mod video_browser_sidebar;
 
-/// The TV channels.
+/// IPTV browser (Relm4, video-local): providers, channels, logos, favorites.
 pub mod iptv;
 
-/// The settings panel's Effects page, which changes the running mpv's filters.
+/// Video filters/shaders dialog (Relm4, mutates the live mpv filter chain).
 pub mod filters;
 
-/// The dialog with what mpv says of the file and of the playback.
+/// Live media-information dialog (mpv-driven copyable rows).
 pub mod media_details_dialog;
 
-/// Small actions of the main menu: go to a time, screenshot, chapters.
+/// Small hamburger-menu dialogs/actions: go-to-time, screenshot, chapters,
+/// sleep timer.
 pub mod menu_dialogs;
 
 /// The settings panel's picture sections: color, zoom and position.
@@ -39,10 +36,10 @@ pub mod media_adjust;
 /// Subtitle and audio options dialogs: subtitle style, equalizer, sync.
 pub mod track_options;
 
-/// The preferences window: rows that save a setting and apply it to the running
-/// mpv.
+/// Categorized preferences window (Video / Audio / Subtitles / General):
+/// switch/spin/dropdown rows bound to settings keys with live mpv application.
 pub mod preferences;
 
-/// The look of the bars: its rows and bar button editor in the preferences, and
-/// the CSS made from them.
+/// Appearance dialog: OSD palette + layout pages, button-layout editor with a
+/// live miniature preview, and the app-owned OSD-theme CSS application.
 pub mod appearance;

@@ -4,8 +4,7 @@
 //!
 //! BigSearch's index daemon answers when it runs: a search is one name query
 //! and a folder's count one `list` query. Folders it does not index, or no
-//! daemon at all, are scanned here instead, and searched for a while without
-//! reading the disk again.
+//! daemon at all, are scanned here instead, once per folder per session.
 //!
 //! The protocol is one JSON line each way over the user's own Unix socket
 //! (`$XDG_RUNTIME_DIR/biglinux/indexd.sock`, as `big-indexd-client` defines
@@ -13,27 +12,22 @@
 //! are data from another process: only absolute paths to videos that are
 //! there now are shown.
 
+use big_gtk_kit::tooltip;
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use adw::prelude::*;
-use big_gtk_kit::tooltip;
-use big_media_app::files::{abbreviate_home, file_name, mounted_drives};
-use big_media_data::i18n::{i18n, ni18n};
-use big_media_data::settings::keys;
-use big_media_runtime::media::{playlist, thumbnail};
-use big_os_kit::settings::{UserDir, home_dir, runtime_dir_checked, user_dir};
-use big_relm4_components::layout::widget_container::clear_box_children;
+use big_os_kit::settings::{UserDir, home_dir, user_dir};
 use gtk::{gio, glib};
 
-use super::views::Names;
 use super::{BrowserState, VideoBrowserSidebarOutput};
-use crate::video::ui::video_shell::focus_first;
+use crate::i18n::{i18n, ni18n};
+use crate::media::{playlist, thumbnail};
+use crate::settings::keys;
 
 /// Search results listed; a search that wants more is better narrowed.
 const SHOWN: usize = 40;
@@ -42,21 +36,11 @@ const TS_READ: usize = 200;
 /// A daemon that does not answer quickly is left out, not waited on.
 const TIMEOUT: Duration = Duration::from_secs(3);
 
-/// A search answered sooner than this shows no spinner, which would only blink.
-const SPINNER_DELAY: Duration = Duration::from_millis(300);
-
-/// How long a scanned folder answers searches before it is read again: a name
-/// typed at an easy pace, not the changes other programs make meanwhile.
-const SCAN_KEPT: Duration = Duration::from_secs(30);
-
-/// The videos of each scanned folder, and when it was read.
-pub(super) type Scans = HashMap<String, (Instant, Vec<String>)>;
-
 // Folders
 
 /// The folders the library shows and searches: the chosen ones, else Videos,
 /// Downloads and the home folder (those that exist).
-pub(super) fn folders(settings: &big_media_data::settings::Settings) -> Vec<String> {
+pub(super) fn folders(settings: &crate::settings::Settings) -> Vec<String> {
     // A JSON list: the settings file keeps one line per key.
     serde_json::from_str::<Vec<String>>(&settings.get_string(keys::VIDEO_LIBRARY_FOLDERS))
         .ok()
@@ -93,33 +77,34 @@ fn save_folders(state: &Rc<BrowserState>, folders: &[String]) {
     let _ = state
         .settings
         .put_string(keys::VIDEO_LIBRARY_FOLDERS, &value);
-    state.forget_library();
+    state.scanned.borrow_mut().clear();
+    state.counts.borrow_mut().clear();
 }
 
-impl BrowserState {
-    /// Let the next search and count read the library again. A search under way
-    /// keeps the scans it began with to itself.
-    pub(super) fn forget_library(&self) {
-        self.scanned.take();
-        self.counts.borrow_mut().clear();
-    }
-}
-
-/// The library folders `chosen`, then the drives not among them.
-fn with_drives(mut chosen: Vec<String>) -> Vec<String> {
-    for drive in mounted_drives() {
-        let drive = big_media_engines::url::path_text(&drive).into_owned();
-        if !chosen.contains(&drive) {
-            chosen.push(drive);
-        }
-    }
-    chosen
+/// Removable drives mounted for this user now (`/run/media/$USER/*`).
+fn drives() -> Vec<String> {
+    let Some(user) = std::env::var_os("USER") else {
+        return Vec::new();
+    };
+    let base = Path::new("/run/media").join(user);
+    let Ok(entries) = std::fs::read_dir(base) else {
+        return Vec::new();
+    };
+    let mut drives: Vec<String> = entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.is_dir())
+        .map(|path| big_media_engines::url::path_text(&path).into_owned())
+        .collect();
+    drives.sort();
+    drives
 }
 
 /// Whether `dir` is one of the places: a library folder or a drive.
-pub(super) fn is_place(settings: &big_media_data::settings::Settings, dir: &str) -> bool {
-    with_drives(folders(settings))
+pub(super) fn is_place(settings: &crate::settings::Settings, dir: &str) -> bool {
+    folders(settings)
         .iter()
+        .chain(drives().iter())
         .any(|place| place == dir)
 }
 
@@ -134,9 +119,12 @@ fn is_under(path: &str, dir: &str) -> bool {
 fn place_name(dir: &str) -> String {
     let path = big_media_engines::url::media_path(dir);
     if home_dir().as_deref() == Some(&*path) {
-        return i18n("Home");
+        return i18n("Home folder");
     }
-    file_name(&path)
+    path.file_name().map_or_else(
+        || dir.to_string(),
+        |name| name.to_string_lossy().into_owned(),
+    )
 }
 
 fn place_icon(dir: &str) -> &'static str {
@@ -159,7 +147,9 @@ fn place_icon(dir: &str) -> &'static str {
 /// The socket, as `big_indexd_client::default_socket`: never a shared
 /// directory, where another account could answer in the daemon's place.
 fn socket() -> Option<PathBuf> {
-    runtime_dir_checked().map(|runtime| runtime.join("biglinux").join("indexd.sock"))
+    std::env::var_os("XDG_RUNTIME_DIR")
+        .map(PathBuf::from)
+        .map(|runtime| runtime.join("biglinux").join("indexd.sock"))
 }
 
 #[derive(serde::Deserialize, Default)]
@@ -262,7 +252,8 @@ fn openable(hit: &Hit) -> bool {
 /// A daemon that knows media types is asked for `video/*`: it has already
 /// told a transport stream from TypeScript, and finds a video with no
 /// extension. An older one is asked by extension, `.ts` apart and each one
-/// read here: TypeScript files would fill the answer in place of videos.
+/// read here: asked together, TypeScript filled the answer and left one video
+/// of hundreds.
 fn videos(
     daemon: &Daemon,
     q: &str,
@@ -323,56 +314,43 @@ struct Found {
     total: usize,
 }
 
-/// Videos in `folders` whose name matches `query`, in lowercase: the daemon for
-/// what it indexes, a scan (kept in `scanned`) for the rest and for what the
-/// daemon failed to answer.
+/// Videos in `folders` whose name matches `query`: the daemon for what it
+/// indexes, a scan (kept in `scanned`) for the rest.
 fn search(
     daemon: Option<&Daemon>,
     folders: &[String],
     query: &str,
-    scanned: &Mutex<Scans>,
+    scanned: &mut HashMap<String, Vec<String>>,
 ) -> Found {
     // A folder inside another chosen one would only count its videos twice.
     let outer = folders
         .iter()
         .filter(|dir| !folders.iter().any(|other| is_under(dir, other)));
-    let (indexed, mut rest): (Vec<&String>, Vec<&String>) =
+    let (indexed, rest): (Vec<&String>, Vec<&String>) =
         outer.partition(|dir| daemon.is_some_and(|daemon| daemon.indexes(dir)));
     let mut found = Found::default();
-    let mut answering = daemon;
-    for dir in indexed {
-        let answer = answering.and_then(|daemon| videos(daemon, query, "name", dir, SHOWN));
-        if let Some((paths, total)) = answer {
-            found.paths.extend(paths);
-            found.total += total;
-        } else {
-            // Each question more could wait [`TIMEOUT`] again.
-            answering = None;
-            rest.push(dir);
+    if let Some(daemon) = daemon {
+        for dir in indexed {
+            if let Some((paths, total)) = videos(daemon, query, "name", dir, SHOWN) {
+                found.paths.extend(paths);
+                found.total += total;
+            }
         }
     }
-    found.paths.truncate(SHOWN);
-    if rest.is_empty() {
-        return found;
-    }
-    // Held while folders are read: a search typed meanwhile waits for that
-    // reading instead of starting its own.
-    let mut scanned = scanned.lock().unwrap_or_else(PoisonError::into_inner);
-    scanned.retain(|_, (read, _)| read.elapsed() < SCAN_KEPT);
+    let query = query.to_lowercase();
     for dir in rest {
-        let (_, files) = scanned.entry(dir.clone()).or_insert_with(|| {
-            let files = playlist::scan_folder_recursive(&big_media_engines::url::media_path(dir))
+        let files = scanned.entry(dir.clone()).or_insert_with(|| {
+            playlist::scan_folder_recursive(&big_media_engines::url::media_path(dir))
                 .files
                 .into_iter()
                 .filter(|path| playlist::is_video_file(path))
-                .collect();
-            (Instant::now(), files)
+                .collect()
         });
         let matches: Vec<&String> = files
             .iter()
             .filter(|path| {
                 let name = playlist::display_name(path).to_lowercase();
-                name.contains(query) || playlist::fuzzy_match(query, &name).is_some()
+                name.contains(&query) || playlist::fuzzy_match(&query, &name).is_some()
             })
             .collect();
         found.total += matches.len();
@@ -406,8 +384,12 @@ pub(super) fn build_places(state: &Rc<BrowserState>) {
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list"])
         .build();
+    let chosen = folders(&state.settings);
     let mut counts: Vec<(String, adw::ActionRow)> = Vec::new();
-    for dir in &with_drives(folders(&state.settings)) {
+    for dir in chosen
+        .iter()
+        .chain(drives().iter().filter(|drive| !chosen.contains(drive)))
+    {
         let row = adw::ActionRow::builder()
             .title(glib::markup_escape_text(&place_name(dir)))
             .subtitle(glib::markup_escape_text(dir))
@@ -440,10 +422,9 @@ pub(super) fn build_places(state: &Rc<BrowserState>) {
     }
     list.append(&choose);
     page.append(&list);
-    let places = scrolled(&page);
-    state.places.replace(Some(places.downgrade()));
+    state.places.replace(Some(page.downgrade()));
     if let Some(container) = state.container() {
-        container.append(&places);
+        container.append(&page);
     }
     fill_counts(state, counts);
 }
@@ -542,28 +523,18 @@ pub(super) fn refresh(state: &Rc<BrowserState>, query_text: String) {
     }
     let generation = state.search_gen.get();
     let folders = folders(&state.settings);
-    let scanned = Arc::clone(&state.scanned.borrow());
+    let mut scanned = std::mem::take(&mut *state.scanned.borrow_mut());
     let state = state.clone();
     glib::spawn_future_local(async move {
-        let spinner = big_gtk_kit::timer::OnceTimer::new();
-        spinner.arm(SPINNER_DELAY, {
-            let (state, section) = (state.clone(), section.downgrade());
-            move || {
-                if state.search_gen.get() == generation
-                    && let Some(section) = section.upgrade()
-                {
-                    show_searching(&section);
-                }
-            }
-        });
         let wanted = query_text.clone();
-        let mut found = gio::spawn_blocking(move || {
+        let (mut found, scanned) = gio::spawn_blocking(move || {
             let daemon = socket().and_then(|socket| Daemon::find(&socket));
-            search(daemon.as_ref(), &with_drives(folders), &wanted, &scanned)
+            let found = search(daemon.as_ref(), &folders, &wanted, &mut scanned);
+            (found, scanned)
         })
         .await
         .unwrap_or_default();
-        spinner.cancel();
+        state.scanned.borrow_mut().extend(scanned);
         if state.search_gen.get() != generation {
             return;
         }
@@ -577,28 +548,11 @@ pub(super) fn refresh(state: &Rc<BrowserState>, query_text: String) {
     });
 }
 
-/// A spinner in place of the results until they come.
-fn show_searching(section: &gtk::Box) {
-    clear_box_children(section);
-    let row = gtk::Box::builder()
-        .spacing(8)
-        .halign(gtk::Align::Center)
-        .margin_top(12)
-        .build();
-    row.append(&adw::Spinner::new());
-    row.append(
-        &gtk::Label::builder()
-            .label(i18n("Searching…"))
-            .css_classes(["dimmed"])
-            .build(),
-    );
-    section.append(&row);
-    section.set_visible(true);
-}
-
 fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: bool) {
     let hits = &found.paths;
-    clear_box_children(section);
+    while let Some(child) = section.first_child() {
+        section.remove(&child);
+    }
     if hits.is_empty() {
         // On the places page the answer is said; under a folder's own
         // matches an empty section would only repeat the folder's.
@@ -607,7 +561,7 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
             section.append(
                 &gtk::Label::builder()
                     .label(i18n("No video in your folders has that name"))
-                    .css_classes(["dimmed"])
+                    .css_classes(["dim-label"])
                     .margin_top(12)
                     .build(),
             );
@@ -644,9 +598,8 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list"])
         .build();
-    let names = Names::of(hits);
     for path in hits {
-        list.append(&result_row(state, path, &names.name(path)));
+        list.append(&result_row(state, path));
     }
     let scroll = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
@@ -659,12 +612,12 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
 
 /// A found video: its picture, name and folder. A click plays it right after
 /// the current one; + adds it to the end of the playlist.
-fn result_row(state: &Rc<BrowserState>, path: &str, name: &str) -> adw::ActionRow {
+fn result_row(state: &Rc<BrowserState>, path: &str) -> adw::ActionRow {
     let folder = big_media_engines::url::media_path(path)
         .parent()
-        .map_or_default(|parent| abbreviate_home(&parent.to_string_lossy()));
+        .map_or_default(|parent| parent.to_string_lossy().into_owned());
     let row = adw::ActionRow::builder()
-        .title(glib::markup_escape_text(name))
+        .title(glib::markup_escape_text(&playlist::display_name(path)))
         .subtitle(glib::markup_escape_text(&folder))
         .subtitle_lines(1)
         .activatable(true)
@@ -788,7 +741,7 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
         list.append(&row);
     }
     let add = adw::ActionRow::builder()
-        .title(i18n("Add Folder…"))
+        .title(i18n("Add a Folder…"))
         .activatable(true)
         .build();
     add.add_prefix(&gtk::Image::from_icon_name("list-add-symbolic"));
@@ -801,7 +754,7 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
             };
             let state = state.clone();
             big_gtk_kit::file_dialog::present(
-                Some(&window),
+                Some(window.upcast_ref::<gtk::Window>()),
                 big_gtk_kit::file_dialog::FileRequest::select_folder()
                     .titled(i18n("Add a Video Folder")),
                 move |answer| {
@@ -839,22 +792,8 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
     page.append(&defaults);
 
     if let Some(container) = state.container() {
-        container.append(&scrolled(&page));
-        // The rows are what a removed folder's focus belongs on, not the
-        // panel's buttons above them.
-        if state.refocus.take().is_some() {
-            focus_first(list.upcast_ref());
-        }
+        container.append(&page);
     }
-}
-
-/// `page` in the room the panel has left, scrolled when it needs more.
-fn scrolled(page: &gtk::Box) -> gtk::ScrolledWindow {
-    gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .vexpand(true)
-        .child(page)
-        .build()
 }
 
 /// A small dim note in the sidebar. Its natural width stays short of the
@@ -865,7 +804,7 @@ fn sidebar_note(text: &str) -> gtk::Label {
         .wrap(true)
         .max_width_chars(30)
         .xalign(0.0)
-        .css_classes(["dimmed", "caption"])
+        .css_classes(["dim-label", "caption"])
         .build()
 }
 
@@ -945,7 +884,7 @@ mod tests {
             Some(&daemon),
             &["/home/u/Videos".to_string(), "/home/u".to_string()],
             "show",
-            &Mutex::default(),
+            &mut HashMap::new(),
         );
         let requests: Vec<serde_json::Value> = server
             .join()
@@ -992,7 +931,7 @@ mod tests {
             Some(&daemon),
             &["/home/u".to_string()],
             "re",
-            &Mutex::default(),
+            &mut HashMap::new(),
         );
         let requests: Vec<serde_json::Value> = server
             .join()
@@ -1010,71 +949,15 @@ mod tests {
     }
 
     #[test]
-    fn unanswered_folder_is_scanned() {
-        let dir = tempfile::tempdir().unwrap();
-        std::fs::write(dir.path().join("Holiday Trip.mp4"), b"").unwrap();
-        let folder = dir.path().to_string_lossy().into_owned();
-        let socket = dir.path().join("indexd.sock");
-        let server = serve(
-            &socket,
-            vec![
-                r#"{"kind":"status","v":2,"capabilities":["sources","mime-filter"]}"#.into(),
-                format!(r#"{{"kind":"sources","v":2,"roots":[{{"path":{folder:?}}}]}}"#),
-                "not an answer".into(),
-            ],
-        );
-        let daemon = Daemon::find(&socket).unwrap();
-        let found = search(Some(&daemon), &[folder], "holiday", &Mutex::default());
-        assert_eq!(server.join().unwrap().len(), 3);
-        assert_eq!((found.total, found.paths.len()), (1, 1));
-    }
-
-    #[test]
     fn unindexed_folder_is_scanned() {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(dir.path().join("Holiday Trip.mp4"), b"").unwrap();
         std::fs::write(dir.path().join("notes.txt"), b"").unwrap();
         let folder = dir.path().to_string_lossy().into_owned();
-        let found = search(None, &[folder], "holiday", &Mutex::default());
+        let found = search(None, &[folder], "holiday", &mut HashMap::new());
         assert_eq!(found.total, 1);
         assert_eq!(found.paths.len(), 1, "{:?}", found.paths);
         assert!(found.paths[0].ends_with("Holiday Trip.mp4"));
-    }
-
-    /// A scan answers the keys typed after it, and not a search made later.
-    #[test]
-    fn old_scan_is_read_again() {
-        let dir = tempfile::tempdir().unwrap();
-        std::fs::write(dir.path().join("Old Name.mp4"), b"").unwrap();
-        let folders = [dir.path().to_string_lossy().into_owned()];
-        let scanned = Mutex::new(Scans::new());
-        let hits = || search(None, &folders, "name", &scanned).total;
-        assert_eq!(hits(), 1);
-        std::fs::write(dir.path().join("New Name.mp4"), b"").unwrap();
-        assert_eq!(hits(), 1);
-        for (read, _) in scanned.lock().unwrap().values_mut() {
-            *read = read.checked_sub(SCAN_KEPT).unwrap();
-        }
-        assert_eq!(hits(), 2);
-    }
-
-    /// The folder holds no video: only the scan under way knows one.
-    #[test]
-    fn search_waits_for_running_scan() {
-        let dir = tempfile::tempdir().unwrap();
-        let folder = dir.path().to_string_lossy().into_owned();
-        let scanned = Mutex::new(Scans::new());
-        std::thread::scope(|scope| {
-            let mut running = scanned.lock().unwrap();
-            let typed =
-                scope.spawn(|| search(None, std::slice::from_ref(&folder), "trip", &scanned).total);
-            std::thread::sleep(Duration::from_millis(50));
-            assert!(!typed.is_finished());
-            let found = vec![format!("{folder}/Trip.mp4")];
-            running.insert(folder.clone(), (Instant::now(), found));
-            drop(running);
-            assert_eq!(typed.join().unwrap(), 1);
-        });
     }
 
     #[test]

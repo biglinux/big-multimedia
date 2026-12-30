@@ -1,18 +1,15 @@
-//! The files of a folder as rows.
-
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_media_runtime::media::playlist::{self, EntryKind, PlaylistEntry};
-use big_media_widgets::theme::set_class;
 use gtk::{gio, glib};
 
 use super::super::BrowserState;
 use super::model::{build_selection, child_factory, finish_list_view};
 use super::rows::{
-    RowMarks, attach_context_menu, attach_context_menu_keys, folder_row_name, is_bound,
-    video_row_name,
+    RowMarks, attach_context_menu, attach_context_menu_keys, folder_row_name, mark_unbound_rows,
+    set_accent, video_row_name,
 };
+use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 
 /// ListView factory: icon + name + a metadata caption line per row.
 pub(crate) fn build_list_view(
@@ -23,6 +20,7 @@ pub(crate) fn build_list_view(
     let (selection, filter) = build_selection(state, &store);
 
     let factory = child_factory(state, build_list_row);
+    let generation = state.scan_generation.get();
 
     factory.connect_bind({
         let state = state.clone();
@@ -37,7 +35,16 @@ pub(crate) fn build_list_view(
             let Some(row) = item.child().and_downcast::<gtk::Box>() else {
                 return;
             };
-            let Some((icon, label, meta)) = row_parts(&row) else {
+            let Some(hbox) = row.first_child().and_downcast::<gtk::Box>() else {
+                return;
+            };
+            let Some(icon) = hbox.first_child().and_downcast::<gtk::Image>() else {
+                return;
+            };
+            let Some(label) = icon.next_sibling().and_downcast::<gtk::Label>() else {
+                return;
+            };
+            let Some(meta) = hbox.next_sibling().and_downcast::<gtk::Label>() else {
                 return;
             };
 
@@ -51,13 +58,25 @@ pub(crate) fn build_list_view(
                     icon.set_icon_name(Some(folder_icon));
                     icon.remove_css_class("accent");
                     label.set_label(&entry.display_name);
+                    label.remove_css_class("accent");
                     meta.set_visible(false);
                     RowMarks::default().apply_to_row(&row);
                     row.set_widget_name(&folder_row_name(&entry.path));
                     item.set_accessible_label(&entry.display_name);
                 }
                 EntryKind::Video => {
-                    paint_marks(&state, &row, &icon, &entry);
+                    let marks = RowMarks::of(&state, &entry);
+                    // In select mode the leading icon becomes a checkbox.
+                    icon.set_icon_name(Some(if marks.selecting {
+                        marks.checkbox_icon()
+                    } else if marks.current {
+                        "media-playback-start-symbolic"
+                    } else {
+                        "video-x-generic-symbolic"
+                    }));
+                    set_accent(&icon, marks.current || marks.selected);
+                    set_accent(&label, marks.current);
+                    marks.apply_to_row(&row);
                     label.set_label(&entry.display_name);
                     item.set_accessible_label(&entry.display_name);
                     meta.set_visible(true);
@@ -65,52 +84,22 @@ pub(crate) fn build_list_view(
 
                     let token = video_row_name(entry.index);
                     row.set_widget_name(&token);
+                    if state.scan_generation.get() != generation {
+                        return;
+                    }
                     spawn_meta_probe(entry.path.clone(), token, row.downgrade(), meta.downgrade());
                 }
             }
         }
     });
 
+    mark_unbound_rows(&factory);
+
     let list = gtk::ListView::new(Some(selection.clone()), Some(factory));
     attach_context_menu_keys(state, &list);
     list.set_single_click_activate(true);
     list.add_css_class("navigation-sidebar");
     finish_list_view(state, &list, &selection, store, filter, folder_count)
-}
-
-/// A row's icon, name and caption, as [`build_list_row`] lays them out.
-fn row_parts(row: &gtk::Box) -> Option<(gtk::Image, gtk::Label, gtk::Label)> {
-    let hbox = row.first_child()?;
-    let icon = hbox.first_child()?;
-    let label = icon.next_sibling()?;
-    let meta = hbox.next_sibling()?;
-    Some((
-        icon.downcast().ok()?,
-        label.downcast().ok()?,
-        meta.downcast().ok()?,
-    ))
-}
-
-/// Show whether the video `entry` plays and, in select mode, is chosen.
-fn paint_marks(state: &BrowserState, row: &gtk::Box, icon: &gtk::Image, entry: &PlaylistEntry) {
-    let marks = RowMarks::of(state, entry);
-    // In select mode the leading icon becomes a checkbox.
-    icon.set_icon_name(Some(if marks.selecting {
-        marks.checkbox_icon()
-    } else if marks.current {
-        "media-playback-start-symbolic"
-    } else {
-        "video-x-generic-symbolic"
-    }));
-    set_class(icon, "accent", marks.current || marks.selected);
-    marks.apply_to_row(row);
-}
-
-/// [`paint_marks`] again on a row already bound to `entry`.
-pub(super) fn repaint(state: &BrowserState, row: &gtk::Box, entry: &PlaylistEntry) {
-    if let Some((icon, _, _)) = row_parts(row) {
-        paint_marks(state, row, &icon, entry);
-    }
 }
 
 /// Probe a video's metadata off-thread; paint the caption only if the row still
@@ -126,7 +115,7 @@ fn spawn_meta_probe(
             .await
             .ok()
             .flatten();
-        if !is_bound(&row_weak, &token) {
+        if row_weak.upgrade().map(|r| r.widget_name()) != Some(token.into()) {
             return;
         }
         if let (Some(meta), Some(label)) = (meta, meta_weak.upgrade()) {
@@ -167,7 +156,7 @@ fn build_list_row(state: &Rc<BrowserState>) -> gtk::Box {
         .margin_start(32)
         .margin_end(8)
         .margin_bottom(4)
-        .css_classes(["dimmed", "caption"])
+        .css_classes(["dim-label", "caption"])
         .build();
     row.append(&meta);
 

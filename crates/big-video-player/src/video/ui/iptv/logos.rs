@@ -1,15 +1,21 @@
-//! Channel logos (`tvg-logo="..."`): pictures on the provider's servers, kept in
-//! `~/.cache/big-video-player/iptv-logos/` under a hash of their address.
+//! Async channel-logo fetcher with on-disk cache.
+//!
+//! Logos (`tvg-logo="..."`) point to arbitrary image URLs on the provider's
+//! infrastructure. We:
+//!
+//! 1. Map the URL to a stable filename in `~/.cache/big-video-player/iptv-logos/`.
+//! 2. If the file exists, return its path immediately (no network).
+//! 3. Otherwise spawn a blocking download and write the result.
+//!
+//! The helper returns a GIO file; the UI calls `gtk::Image::set_from_file`
+//! which handles decoding and scaling itself. Fetches that fail leave the cache
+//! untouched and the UI falls back to an icon.
 
 use std::fs;
 use std::path::PathBuf;
 
-use big_media_data::config;
-use big_os_kit::http_client::RequestHeaders;
-use big_player_ui::favicon_cache::cached_image;
-
-/// Largest logo fetched.
-const MAX_LOGO_BYTES: u64 = 1024 * 1024;
+use crate::config;
+use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 
 /// Logo cache directory, created on demand. `None` without an XDG cache
 /// directory.
@@ -36,7 +42,7 @@ fn cache_file_for_url_in_dir(cache_dir: PathBuf, url: &str) -> PathBuf {
 /// Pick a known image extension from the URL path, ignoring the query string.
 fn extension_from_url(url: &str) -> Option<&'static str> {
     let clean = url.split('?').next().unwrap_or(url);
-    let ext = big_media_engines::media_files::extension(clean)?;
+    let ext = big_media_components::media::files::extension(clean)?;
     match ext.as_str() {
         "png" => Some("png"),
         "jpg" | "jpeg" => Some("jpg"),
@@ -46,20 +52,43 @@ fn extension_from_url(url: &str) -> Option<&'static str> {
     }
 }
 
-/// The channel logo at `url`, from the cache or fetched. Blocking:
-/// `MediaListView` calls it on a worker, for visible rows only.
+/// Blocking, cache-aware logo byte fetch for the virtualized channel list.
+///
+/// Returns the logo bytes: the on-disk cache first (no network), else a headered
+/// HTTP GET whose result is written back to the cache. Meant to run **off the
+/// main thread**: `MediaListView` calls it on a worker for visible rows only,
+/// then decodes + memory-caches the texture and cancels on recycle. No-op
+/// (`None`) for an empty URL, without a cache directory, or on fetch failure.
 #[must_use]
 pub(super) fn fetch_bytes(url: &str, user_agent: &str, referer: &str) -> Option<Vec<u8>> {
+    if url.is_empty() {
+        return None;
+    }
+    // Without a cache folder the logo is still fetched, just not kept.
+    let path = cache_file_for_url(url);
+    if let Some(bytes) = path.as_ref().and_then(|path| fs::read(path).ok()) {
+        return Some(bytes);
+    }
     let headers = RequestHeaders {
         user_agent,
         referer,
     };
-    cached_image(
+    let response = http_get_bytes_capped(
         url,
-        cache_file_for_url(url).as_deref(),
         &headers,
-        MAX_LOGO_BYTES,
+        1024 * 1024,
+        std::time::Duration::from_secs(15),
     )
+    .ok()
+    .filter(|response| response.status == 200)?;
+    let bytes = response.bytes;
+    // Atomic: a cut-off write would otherwise be served from cache forever.
+    if let Some(path) = path
+        && let Err(error) = big_os_kit::storage::atomic_write(&path, &bytes)
+    {
+        log::debug!("iptv logo cache write failed: {error}");
+    }
+    Some(bytes)
 }
 
 #[cfg(test)]
@@ -74,10 +103,23 @@ mod tests {
     }
 
     #[test]
+    fn cache_filename_stable() {
+        let cache_dir = PathBuf::from("/tmp/big-video-player-test-cache");
+        let p1 = cache_file_for_url_in_dir(cache_dir.clone(), "http://example.com/logo.png");
+        let p2 = cache_file_for_url_in_dir(cache_dir, "http://example.com/logo.png");
+        assert_eq!(p1, p2);
+    }
+
+    #[test]
     fn cache_filename_differs_per_url() {
         let cache_dir = PathBuf::from("/tmp/big-video-player-test-cache");
         let p1 = cache_file_for_url_in_dir(cache_dir.clone(), "http://example.com/a.png");
         let p2 = cache_file_for_url_in_dir(cache_dir, "http://example.com/b.png");
         assert_ne!(p1, p2);
+    }
+
+    #[test]
+    fn fetch_bytes_returns_none_for_empty() {
+        assert!(fetch_bytes("", "ua", "ref").is_none());
     }
 }

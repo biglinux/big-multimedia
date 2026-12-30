@@ -1,26 +1,25 @@
 //! Video player preferences: one window with a sidebar of General, Video,
-//! Audio, Subtitles, Appearance and Advanced. Rows persist to
-//! `big_media_data::settings` and, when a player is running, apply to mpv at once.
+//! Audio, Subtitles, Appearance, Bar Buttons and Advanced. Rows persist to
+//! `crate::settings` and, when a player is running, apply to mpv at once.
 //! Technical options live on the Advanced page instead of behind a mode switch.
-
-use std::rc::Rc;
-use std::sync::Arc;
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_gtk_kit::tooltip;
-use big_media_data::i18n::i18n;
-use big_media_data::settings::{Settings, keys};
-use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_player_ui::appearance::create_video_colors_page;
 use big_player_ui::audio_preferences::create_player_audio_page;
+use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
+use std::rc::Rc;
+use std::sync::Arc;
+
+use crate::i18n::i18n;
+use crate::player::mpv_backend::MpvBackend;
+use crate::settings::{Settings, keys};
+use crate::video::ui::appearance::layout::{add_layout_groups, create_buttons_page};
 use big_player_ui::preference_rows::{
     add_combo_row, add_entry_row, add_index_combo_row, add_spin_double_row, add_spin_int_row,
     add_switch_row,
 };
-use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
-
-use crate::video::ui::appearance::layout::add_layout_groups;
 
 mod advanced;
 pub(crate) mod general;
@@ -87,13 +86,18 @@ pub fn show_preferences(
             appearance_page,
         ),
         (
+            i18n("Bar Buttons"),
+            "view-more-horizontal-symbolic",
+            create_buttons_page(settings, &appearance_changed),
+        ),
+        (
             i18n("Advanced"),
             "applications-utilities-symbolic",
             advanced_page,
         ),
     ]
     .map(|(title, icon_name, page)| {
-        big_media_runtime::saving::attach_save_status_banner(&page, settings);
+        crate::settings::attach_save_status_banner(&page, settings);
         PreferencesCategory {
             title,
             icon_name,
@@ -113,41 +117,12 @@ pub fn show_preferences(
     )
 }
 
-/// The options mpv starts with, as the person wrote them.
-pub(crate) fn mpv_options(s: &Settings) -> String {
-    let mut options = s.get_string(keys::CUSTOM_MPV_OPTIONS);
-    if s.get_bool(keys::GPU_DUMB_MODE) {
-        if !options.is_empty() {
-            options.push(',');
-        }
-        options.push_str("gpu-dumb-mode=yes");
-    }
-    options
-}
-
-/// Hand `mpv` the preferences of the picture, for any window that plays a video.
-pub(crate) fn apply_picture_preferences(mpv: &MpvBackend, s: &Settings) {
-    let custom_options = mpv.custom_option_values(&s.get_string(keys::CUSTOM_MPV_OPTIONS));
-    // The preset first: the individual rows below may refine what it set.
-    mpv.apply_render_profile(&s.get_string(keys::RENDER_PROFILE));
-    mpv.set_hwdec(&s.get_string(keys::HWDEC));
-    mpv.set_deinterlace(s.get_bool(keys::DEINTERLACE));
-    mpv.set_tone_mapping(&s.get_string(keys::TONE_MAPPING));
-    mpv.set_hdr_compute_peak(s.get_bool(keys::HDR_COMPUTE_PEAK));
-    mpv.set_target_peak(i64::from(s.get_int(keys::TARGET_PEAK)));
-    mpv.set_gamut_mapping_mode(&s.get_string(keys::GAMUT_MAPPING_MODE));
-    mpv.set_icc_profile(&s.get_string(keys::ICC_PROFILE));
-    mpv.set_icc_intent(i64::from(s.get_int(keys::ICC_INTENT)));
-    mpv.restore_custom_options(&custom_options);
-}
-
 /// Hand every stored preference to a freshly started player. The rows only
 /// push values while the window is open, so without this a restart silently
-/// fell back to mpv's defaults. Keep this list in step with the pages. A custom
-/// mpv option wins over the row for the same thing.
+/// fell back to mpv's defaults. Keep this list in step with the pages.
 pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
-    let custom_options = mpv.custom_option_values(&s.get_string(keys::CUSTOM_MPV_OPTIONS));
-    apply_picture_preferences(mpv, s);
+    // The preset first: the individual rows below may refine what it set.
+    mpv.apply_render_profile(&s.get_string(keys::RENDER_PROFILE));
 
     // General
     mpv.set_loop_mode(&s.get_string(keys::LOOP_MODE));
@@ -158,6 +133,10 @@ pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     if mpv.get_current_file().is_some() {
         mpv.set_idle(&s.get_string(keys::IDLE_MODE));
     }
+
+    // Video
+    mpv.set_hwdec(&s.get_string(keys::HWDEC));
+    mpv.set_deinterlace(s.get_bool(keys::DEINTERLACE));
 
     // Audio
     big_media_runtime::audio_effects::apply_audio_preferences(s, mpv);
@@ -175,6 +154,12 @@ pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     // Advanced
     mpv.set_sub_gauss(s.get_double(keys::SUB_GAUSS));
     mpv.set_sub_gray(s.get_bool(keys::SUB_GRAY));
+    mpv.set_tone_mapping(&s.get_string(keys::TONE_MAPPING));
+    mpv.set_hdr_compute_peak(s.get_bool(keys::HDR_COMPUTE_PEAK));
+    mpv.set_target_peak(i64::from(s.get_int(keys::TARGET_PEAK)));
+    mpv.set_gamut_mapping_mode(&s.get_string(keys::GAMUT_MAPPING_MODE));
+    mpv.set_icc_profile(&s.get_string(keys::ICC_PROFILE));
+    mpv.set_icc_intent(i64::from(s.get_int(keys::ICC_INTENT)));
     mpv.set_cache(s.get_bool(keys::CACHE));
     mpv.set_cache_secs(i64::from(s.get_int(keys::CACHE_SECS)));
     mpv.set_cache_pause(s.get_bool(keys::CACHE_PAUSE));
@@ -183,9 +168,8 @@ pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     mpv.set_screenshot_png_compression(i64::from(s.get_int(keys::SCREENSHOT_PNG_COMPRESSION)));
     mpv.set_screenshot_tag_colorspace(s.get_bool(keys::SCREENSHOT_TAG_COLORSPACE));
     mpv.set_screenshot_high_bit_depth(s.get_bool(keys::SCREENSHOT_HIGH_BIT_DEPTH));
-    mpv.set_custom_shaders(&s.get_string(keys::GLSL_SHADERS));
+    mpv.set_glsl_shaders(&s.get_string(keys::GLSL_SHADERS));
     crate::video::ui::filters::apply_saved_enhancement(mpv, s);
-    mpv.restore_custom_options(&custom_options);
 }
 
 /// Forward a row's new value to the running player, if there is one.

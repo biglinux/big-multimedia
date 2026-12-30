@@ -1,10 +1,9 @@
-//! Layout rows of the Appearance preferences: the Buttons group, with the shared
-//! `BigZoneLayoutEditor`, and the shape groups.
+//! Layout rows of the appearance preferences: the Bar Buttons page (the shared
+//! `BigZoneLayoutEditor`) and the shape groups of the Appearance page.
 
-mod bar_layout;
-mod buttons_group;
+mod buttons_page;
 mod layout_page;
 
-pub(crate) use bar_layout::BarLayout;
-pub(crate) use buttons_group::{CONTROLS, ZONE_KEYS};
+pub(in crate::video) use buttons_page::create_buttons_page;
+pub(crate) use buttons_page::{CONTROLS, OsdControl, ZONE_KEYS};
 pub(in crate::video) use layout_page::add_layout_groups;

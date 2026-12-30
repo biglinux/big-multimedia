@@ -1,11 +1,9 @@
-//! The context menu of a file in the list.
-
 use std::rc::Rc;
 
-use big_media_data::i18n::i18n;
 use big_media_widgets::feedback::context_popover::BigContextPopover;
 
-use super::super::{BrowserState, Refocus, SidebarMode, VideoBrowserSidebarOutput, fileops};
+use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput, fileops};
+use crate::i18n::i18n;
 
 /// Per-row right-click menu (Play / Remove / Open containing folder). Keyed by
 /// `path` (not a row index) so a position shift between bind and click can never
@@ -65,15 +63,6 @@ pub(crate) fn show_row_context_menu(
             }),
         );
         menu.append_button(
-            i18n("Convert Video"),
-            &[],
-            on_path(|state, path| {
-                let _ = state
-                    .sender
-                    .output(VideoBrowserSidebarOutput::SendToConverter(vec![path]));
-            }),
-        );
-        menu.append_button(
             i18n("Rename…"),
             &[],
             on_path(|state, path| fileops::rename_file(state, &path)),
@@ -99,7 +88,7 @@ pub(crate) fn show_row_context_menu(
         i18n("Open Containing Folder"),
         &[],
         on_path(|_, path| {
-            big_media_app::desktop::reveal_in_file_manager(&big_media_engines::url::media_path(
+            big_media_app::desktop::open_containing_folder(&big_media_engines::url::media_path(
                 &path,
             ));
         }),
@@ -116,13 +105,9 @@ pub(crate) fn remove_from_queue(state: &Rc<BrowserState>, path: &str) {
         let Some(pos) = queue.iter().position(|p| p == path) else {
             return;
         };
-        if state.focus_in_view() {
-            state
-                .refocus
-                .replace(u32::try_from(pos).ok().map(Refocus::Row));
-        }
         queue.remove(pos)
     };
+    state.recompute_pos();
     state.rebuild();
     let _ = state
         .sender

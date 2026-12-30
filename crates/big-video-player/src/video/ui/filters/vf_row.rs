@@ -1,17 +1,16 @@
-//! The row of an effect with one level: its switch, its slider, and the `vf`
-//! filter of mpv they set after a short wait.
+//! Shared widget helper for the filters dialog: `build_vf_expander_row`, an
+//! ExpanderRow holding one level row that owns the enable/disable and
+//! debounced-apply lifecycle of a single-parameter `vf` filter, keyed by
+//! `label`, driving an `Arc<MpvBackend>` handle.
 
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use big_media_convert::PictureEffect;
-use big_media_runtime::player::mpv_backend::MpvBackend;
-use big_media_widgets::input::debounce::Resting;
 
-use super::filter_specs::{LevelSlider, active_vf_graph, vf_graph_number};
-use super::groups_vf::filter_of;
+use super::filter_specs::LevelSlider;
+use crate::player::mpv_backend::MpvBackend;
 use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec};
 
 /// How long a slider rests before its filter is rebuilt in mpv's chain.
@@ -19,6 +18,8 @@ const APPLY_DEBOUNCE: Duration = Duration::from_millis(300);
 
 /// Spec for a single-parameter `vf` filter row.
 pub(super) struct VfFilterSpec {
+    /// mpv vf label (identity for append/remove and active detection).
+    pub(super) label: &'static str,
     /// The graph option holding the slider's value, read back from mpv so an
     /// active filter shows the value it runs with.
     pub(super) param: &'static str,
@@ -30,18 +31,14 @@ pub(super) struct VfFilterSpec {
     pub(super) slider: LevelSlider,
     /// The slider's value as shown.
     pub(super) value_text: fn(f64) -> String,
-    /// The effect at the slider's value, which mpv shows with a filter.
-    pub(super) effect: fn(f64) -> PictureEffect,
+    /// Maps the slider value to the mpv vf filter string.
+    pub(super) format_vf: fn(f64) -> String,
 }
 
 /// An expander turned on and off by its switch. libadwaita names the switch
 /// after the expander, which without a name of its own reads out every row
 /// inside it once open.
-pub(in crate::video::ui) fn filter_expander(
-    title: &str,
-    subtitle: &str,
-    enabled: bool,
-) -> adw::ExpanderRow {
+pub(super) fn filter_expander(title: &str, subtitle: &str, enabled: bool) -> adw::ExpanderRow {
     let expander = adw::ExpanderRow::builder()
         .title(title)
         .subtitle(subtitle)
@@ -57,7 +54,7 @@ pub(in crate::video::ui) fn filter_expander(
 
 /// Room after a switch row's switch for the arrow an expander row draws
 /// there, so the switches of a list mixing both stand in one column.
-pub(in crate::video::ui) fn align_with_expanders(row: &adw::SwitchRow) {
+pub(super) fn align_with_expanders(row: &adw::SwitchRow) {
     row.add_suffix(
         &gtk::Box::builder()
             .width_request(EXPANDER_ARROW_ROOM)
@@ -93,12 +90,11 @@ pub(super) fn build_vf_expander_row(
     current_vf: &str,
     spec: VfFilterSpec,
 ) -> adw::ExpanderRow {
-    let active = filter_of((spec.effect)(spec.slider.default))
-        .and_then(|(label, _)| active_vf_graph(current_vf, label));
+    let active = super::filter_specs::active_vf_graph(current_vf, spec.label);
     let expander = filter_expander(&spec.title, &spec.subtitle, active.is_some());
 
     let value = active
-        .and_then(|graph| vf_graph_number(&graph, spec.param))
+        .and_then(|graph| super::filter_specs::vf_graph_number(&graph, spec.param))
         .unwrap_or(spec.slider.default);
     let row = level_row(
         spec.slider_title,
@@ -109,24 +105,21 @@ pub(super) fn build_vf_expander_row(
     );
     expander.add_row(&row.root);
 
-    let effect = spec.effect;
+    let label = spec.label;
+    let format_vf = spec.format_vf;
     let apply = {
         let mpv = Arc::clone(mpv);
         let adjustment = row.adjustment.downgrade();
         move || {
-            let level = adjustment.upgrade().map(|adjustment| adjustment.value());
-            if let Some((label, graph)) = level.and_then(|level| filter_of(effect(level))) {
-                mpv.vf_append(label, &graph);
+            if let Some(adjustment) = adjustment.upgrade() {
+                mpv.vf_append(label, &format_vf(adjustment.value()));
             }
         }
     };
 
     let mpv = Arc::clone(mpv);
-    let normal = spec.slider.default;
     let changed = wire_filter_expander(&expander, APPLY_DEBOUNCE, apply, move || {
-        if let Some((label, _)) = filter_of(effect(normal)) {
-            mpv.vf_remove(label);
-        }
+        mpv.vf_remove(label);
     });
     row.adjustment.connect_value_changed(move |_| changed());
 
@@ -150,7 +143,7 @@ pub(super) fn wire_filter_expander(
             remove();
         }
     });
-    let resting = Resting::default();
+    let timer = big_gtk_kit::timer::OnceTimer::new();
     // Weak: the expander owns the value widgets whose handlers keep this
     // callback, so a strong capture would be a cycle that leaks on close.
     let expander = expander.downgrade();
@@ -163,7 +156,7 @@ pub(super) fn wire_filter_expander(
         }
         let (apply, expander) = (apply.clone(), expander.clone());
         // Switched off before the delay ends: nothing to reapply.
-        resting.arm(debounce, move || {
+        timer.arm(debounce, move || {
             if expander
                 .upgrade()
                 .is_some_and(|row| row.enables_expansion())

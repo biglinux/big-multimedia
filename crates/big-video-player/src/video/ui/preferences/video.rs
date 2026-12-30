@@ -1,12 +1,12 @@
 //! Video page: picture quality, the graphics card, deinterlacing, and the
 //! compatibility mode to try when the picture is missing or broken.
 
+use adw::prelude::*;
 use std::sync::Arc;
 
-use adw::prelude::*;
-use big_media_data::i18n::{i18n, pi18n};
-use big_media_data::settings::{Settings, keys};
-use big_media_runtime::player::mpv_backend::MpvBackend;
+use crate::i18n::{i18n, pi18n};
+use crate::player::mpv_backend::MpvBackend;
+use crate::settings::{Settings, keys};
 
 use super::{add_combo_row, add_switch_row, live};
 

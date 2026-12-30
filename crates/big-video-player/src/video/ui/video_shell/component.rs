@@ -1,34 +1,35 @@
-//! The video player's window as it is built, and which file answers each of its
-//! messages.
-
+use super::actions::{
+    build_welcome_screen, install_window_actions, keep_above_support, toggle_keep_above,
+};
+use super::input::SHELL_INPUT;
+use super::input_gestures::{
+    wire_osd_autohide, wire_osd_focus_out, wire_osd_in_use, wire_video_input,
+};
+use super::render::{
+    FastRenderContextSlot, VideoRealizeOptions, VideoStart, wire_close, wire_realize,
+};
+use super::*;
 use big_gtk_kit::immersion::BIG_MEDIA_CHROME_IDLE_CSS_CLASS;
 use big_gtk_kit::tooltip;
 use big_media_components::surface::{
-    BigMediaChrome, MediaNotice, add_media_layer, create_media_root, toggle_surface_fullscreened,
+    BigMediaChrome, BigMediaChromePlacement, BigMediaOverlayStack, MediaNotice, create_media_root,
+    toggle_surface_fullscreened,
 };
+#[cfg(test)]
+#[cfg(not(miri))]
+use big_media_widgets::layout::action_popover::build_flat_menu_model;
 use big_media_widgets::layout::action_popover::{
     BigHamburgerMenuSpec, build_flat_action_popover_button,
 };
 use big_media_widgets::theme::CssSlot;
 use big_relm4_components::layout::hamburger_menu::BigMenuActionItem;
 
-use super::actions::{install_keep_above, install_window_actions};
-use super::input::SHELL_INPUT;
-use super::input_gestures::{
-    wire_osd_autohide, wire_osd_focus_out, wire_osd_in_use, wire_video_input,
-};
-use super::render::{Screen, ScreenOptions, wire_close};
-use super::start_screen::StartScreen;
-use super::*;
-use crate::video::ui::appearance::{Appearance, OSD_BUTTON};
-use crate::video::ui::video_controls_bar::named_buttons::ButtonFace;
-
 impl Component for VideoShell {
     type Init = ();
     type Input = VideoShellInput;
     type Output = ();
     type CommandOutput = ();
-    // Root is the mountable CONTENT (notice + video overlay), not a window: the window
+    // Root is the mountable CONTENT (notice + split view), not a window: the window
     // chrome + window-scoped setup are supplied / resolved by the mount point
     // (standalone boot, host module, or pane).
     type Root = gtk::Box;
@@ -43,28 +44,37 @@ impl Component for VideoShell {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        big_media_runtime::saving::bind_write_drain(&root);
+        crate::settings::bind_write_drain(&root);
         let settings = Settings::for_video();
 
         // App stylesheet, plus a scoped CSS class for black bg + rounded corners.
-        crate::video::ui::appearance::load_style(&root);
+        let provider = big_gtk_kit::css::provider();
+        provider.load_from_resource(&format!(
+            "{}/style.css",
+            crate::config::video::RESOURCE_PREFIX
+        ));
+        big_gtk_kit::css::add_provider_for_widget_lifetime(
+            &root,
+            &provider,
+            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
         root.add_css_class("big-video-player");
 
         // Shared mpv handle: created here so the controls-bar popovers can read
         // it at call time, and so the realize handler can fill it.
-        let screen = Screen::new();
-        let mpv = screen.mpv.clone();
+        let mpv: Rc<RefCell<Option<Arc<MpvBackend>>>> = Rc::new(RefCell::new(None));
         let video_transform = media_adjust::VideoTransformState::default();
 
-        // Built first so its tray can ride in the controls bar.
-        let cut_act: Rc<dyn Fn(super::cutting::CutAction)> = {
+        // Edit mode, built first so its bar can ride in the controls bar.
+        let edit_act: Rc<dyn Fn(super::edit::EditAction)> = {
             let input = sender.input_sender().clone();
             Rc::new(move |action| {
-                let _ = input.send(VideoShellInput::Cut(action));
+                let _ = input.send(VideoShellInput::Edit(action));
             })
         };
-        let mut cut = super::cutting::CutMode::new(cut_act);
+        let mut edit = super::edit::EditMode::new(Rc::clone(&edit_act), super::panel::PAGE_WIDTH);
 
+        // OSD controls bar (app-local).
         // Connected on first use (the TV page), never merely by starting.
         let tv = big_media_runtime::cast::tv::TvLink::new();
         tv.subscribe(|| super::send_to_shell(VideoShellInput::TvChanged));
@@ -73,21 +83,48 @@ impl Component for VideoShell {
                 settings: settings.clone(),
                 mpv: mpv.clone(),
                 tv: tv.clone(),
-                cut_content: cut.tray_widget(),
+                edit_content: edit.bar_widget(),
             })
             .forward(sender.input_sender(), VideoShellInput::Controls);
+        controls.emit(VideoControlsBarInput::SetHasMedia(false));
 
-        // The panel at the left: files and playlist.
+        // Folder-browser playlist sidebar (folder scan = the playlist).
         let playlist = VideoBrowserSidebar::builder()
             .launch(settings.clone())
             .forward(sender.input_sender(), VideoShellInput::Playlist);
 
-        // The TV channels, shown as a dialog.
+        // IPTV browser (video-local). Held detached as a dialog child; play
+        // intents route back to the shell → mpv.
         let iptv = VideoIptvBrowser::builder()
             .launch(())
             .forward(sender.input_sender(), VideoShellInput::Iptv);
 
-        let main_overlay = screen.overlay.clone();
+        // Video surface: a black bg box is the overlay's main child; the GLArea
+        // is an overlay child (the offload path hides it and stacks a
+        // GraphicsOffload widget). The transport rides as a bottom overlay.
+        let video_bg = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .hexpand(true)
+            .vexpand(true)
+            .build();
+        video_bg.add_css_class("background");
+
+        let gl_area = gtk::GLArea::new();
+
+        let media_stack = BigMediaOverlayStack::new(&video_bg);
+        let main_overlay = media_stack.overlay().clone();
+        media_stack.add_primary_media_surface(&gl_area);
+
+        // Software (no-GL) video surface: hidden until the GL render context
+        // fails to come up (headless software compositor, GL-less VM). The SW
+        // render path paints mpv frames here as memory textures (cairo path).
+        let sw_picture = gtk::Picture::builder()
+            .content_fit(gtk::ContentFit::Contain)
+            .hexpand(true)
+            .vexpand(true)
+            .visible(false)
+            .build();
+        media_stack.add_fallback_media_surface(&sw_picture);
 
         // Keep-Above toggle. Wayland has no keep-above request, so it goes
         // through the compositor's shortcut or wmctrl, and stays hidden where
@@ -96,10 +133,17 @@ impl Component for VideoShell {
             "view-pin-symbolic",
             &i18n("Keep Above"),
             false,
-            OSD_BUTTON,
+            &["osd-btn"],
         );
-        keep_above_toggle_button.add_css_class("keep-above");
-        keep_above_toggle_button.set_action_name(Some("win.keep-above"));
+        let keep_above = Rc::new(Cell::new(None));
+        keep_above_toggle_button.connect_toggled({
+            let keep_above = keep_above.clone();
+            move |_| {
+                if let Some(support) = keep_above.get() {
+                    toggle_keep_above(support);
+                }
+            }
+        });
 
         // Open popover button: a real GtkButton exposes AT-SPI DoAction while
         // the popover rows keep named, activatable file-opening actions.
@@ -107,69 +151,74 @@ impl Component for VideoShell {
         let open_popover_button = build_flat_action_popover_button(
             &BigHamburgerMenuSpec::new(open_label)
                 .icon_name("document-open-symbolic")
-                .css_classes(OSD_BUTTON.iter().copied())
+                .css_classes(["osd-btn"])
                 .items(open_menu_items()),
         );
         let open_menu_root = open_popover_button.root().clone();
         let open_menu_popover = open_popover_button.popover().clone();
 
-        // Opens the panel of the playlist and the files, on the tab it was left
-        // at, and closes it.
-        let videos_button = tooltip::icon_toggle_button(
+        // Two separate sidebar entry points: Files (folder browser) and Playlist
+        // (the play queue). Each reveals the sidebar in its mode; clicking the
+        // active one hides it. Not a radio pair: both off hides the sidebar.
+        let files_sidebar_toggle_button =
+            tooltip::icon_toggle_button("folder-symbolic", &i18n("Files"), false, &["osd-btn"]);
+        let playlist_sidebar_toggle_button = tooltip::icon_toggle_button(
             "view-list-symbolic",
-            &i18n("Files and Playlist"),
+            &i18n("Playlist"),
             false,
-            OSD_BUTTON,
+            &["osd-btn"],
         );
-        videos_button.update_property(&[gtk::accessible::Property::Label(&i18n("Videos"))]);
-        // Guard so what the shell shows does not come back as a request.
+        let sidebar_switch = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        sidebar_switch.append(&files_sidebar_toggle_button);
+        sidebar_switch.append(&playlist_sidebar_toggle_button);
+
+        // Guard so programmatic `set_active` doesn't re-enter the handlers.
         let toggles_updating = Rc::new(Cell::new(false));
-        videos_button.connect_toggled({
+        let active_sidebar_mode = Rc::new(Cell::new(SidebarMode::Files));
+        // The shell decides what the buttons show: a click only asks.
+        for (button, mode) in [
+            (&files_sidebar_toggle_button, SidebarMode::Files),
+            (&playlist_sidebar_toggle_button, SidebarMode::Playlist),
+        ] {
             let sender = sender.clone();
             let updating = toggles_updating.clone();
-            move |_| {
+            button.connect_toggled(move |_| {
                 if !updating.get() {
-                    let _ = sender.input_sender().send(VideoShellInput::ToggleSidebar);
+                    let _ = sender.input_sender().send(match mode {
+                        SidebarMode::Files => VideoShellInput::ToggleFilesSidebar,
+                        SidebarMode::Playlist => VideoShellInput::TogglePlaylistSidebar,
+                    });
                 }
-            }
-        });
+            });
+        }
 
         // The header's main button opens the settings panel, not a menu.
         let settings_button =
-            tooltip::icon_button("open-menu-symbolic", &i18n("Main Menu"), OSD_BUTTON);
-        for (button, icon, name) in [
-            (
-                keep_above_toggle_button.upcast_ref::<gtk::Button>(),
-                "view-pin-symbolic",
-                i18n("Keep Above"),
-            ),
-            (
-                videos_button.upcast_ref(),
-                "view-list-symbolic",
-                i18n("Videos"),
-            ),
-            (&settings_button, "open-menu-symbolic", i18n("Main Menu")),
-        ] {
-            ButtonFace::put_on(button, icon, &name);
-        }
-        if let Some(button) = open_menu_root.first_child().and_downcast::<gtk::Button>() {
-            ButtonFace::put_on(&button, "document-open-symbolic", &i18n("Open"));
-        }
+            tooltip::icon_button("open-menu-symbolic", &i18n("Main Menu"), &["osd-btn"]);
         settings_button.set_action_name(Some("win.settings"));
         settings_button.update_property(&[gtk::accessible::Property::HasPopup(true)]);
         settings_button.update_state(&[gtk::accessible::State::Expanded(Some(false))]);
-        let osd_buttons = OsdButtons::new(
+        let header_buttons = HeaderButtons::new(
             &keep_above_toggle_button,
             &open_menu_root,
-            &videos_button,
+            &sidebar_switch,
             &settings_button,
-            controls.model().buttons(),
         );
-        osd_buttons.apply_settings(&settings);
+        header_buttons.apply_settings(&settings);
+        glib::spawn_future_local({
+            let header_buttons = header_buttons.clone();
+            let settings = settings.clone();
+            let display = root.display();
+            async move {
+                let support = keep_above_support(&display).await;
+                keep_above.set(support);
+                header_buttons.set_pin_available(support.is_some(), &settings);
+            }
+        });
         // The end zone takes the primary button's place, beside the window
         // controls; the status pills pack on its left.
-        let chrome = BigMediaChrome::new(&osd_buttons.header_end, true);
-        chrome.add_header_start(&osd_buttons.header_start);
+        let chrome = BigMediaChrome::new(&header_buttons.end_zone, true);
+        chrome.add_header_start(&header_buttons.start_zone);
         // The OSD header floats over edge-to-edge video with the compositor's
         // native title buttons disabled, so the standalone window has to draw
         // its own minimize/maximize/close.
@@ -184,8 +233,7 @@ impl Component for VideoShell {
         // normal and offer HDR for a grey picture, without covering video.
         let adjustments_pill = gtk::Button::builder()
             .action_name("win.settings")
-            .css_classes(["header-pill", "flat", "caption-heading"])
-            .can_shrink(true)
+            .css_classes(["header-pill", "caption-heading"])
             .valign(gtk::Align::Center)
             .visible(false)
             .build();
@@ -194,8 +242,7 @@ impl Component for VideoShell {
             .tooltip_text(i18n(
                 "Does the picture look grey and washed out? Click to use HDR colors",
             ))
-            .css_classes(["header-pill", "flat", "caption-heading"])
-            .can_shrink(true)
+            .css_classes(["header-pill", "caption-heading", "hdr-hint"])
             .valign(gtk::Align::Center)
             .visible(false)
             .build();
@@ -225,8 +272,7 @@ impl Component for VideoShell {
         let tv_pill = gtk::MenuButton::builder()
             .label(i18n("On the TV"))
             .tooltip_text(i18n("The TV is still playing"))
-            .css_classes(["header-pill", "flat", "caption-heading"])
-            .can_shrink(true)
+            .css_classes(["header-pill", "caption-heading"])
             .valign(gtk::Align::Center)
             .popover(&gtk::Popover::builder().child(&tv_menu.root).build())
             .visible(false)
@@ -282,31 +328,31 @@ impl Component for VideoShell {
                 *watched = Some((window.downgrade(), handler));
             }
         });
-        chrome.install_bottom_into(&main_overlay);
+        media_stack.install_chrome(&chrome, BigMediaChromePlacement::Bottom);
 
         // Welcome screen: shown until the first file loads (hidden on
         // `FileLoaded`). A launch that opens files starts without it, on the
         // plain video area; it appears only if nothing could be opened.
         let opening_files = super::input::take_opening_files();
-        let start_screen = StartScreen::new(&settings, sender.input_sender());
-        start_screen.root.set_visible(!opening_files);
-        add_media_layer(&main_overlay, &start_screen.root, false);
+        let welcome = build_welcome_screen(&sender);
+        welcome.set_visible(!opening_files);
+        media_stack.add_welcome_overlay(&welcome);
 
-        let waiting_overlay = gtk::Box::builder()
+        // Buffering spinner: centered overlay, hidden until `Buffering(true)`.
+        let buffering_overlay = gtk::Box::builder()
             .halign(gtk::Align::Center)
             .valign(gtk::Align::Center)
-            .css_classes(["waiting-disc"])
             .visible(false)
             .build();
-        let spinner = adw::Spinner::builder()
-            .width_request(48)
-            .height_request(48)
-            .build();
-        spinner.update_property(&[gtk::accessible::Property::Label(&i18n("Loading…"))]);
-        waiting_overlay.append(&spinner);
-        add_media_layer(&main_overlay, &waiting_overlay, false);
+        buffering_overlay.append(
+            &adw::Spinner::builder()
+                .width_request(48)
+                .height_request(48)
+                .build(),
+        );
+        media_stack.add_status_overlay(&buffering_overlay);
 
-        // Files dropped on the window are opened.
+        // Drag-and-drop a file onto the window → open it (old `setup_drag_drop`).
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&main_overlay, move |paths| {
@@ -318,14 +364,10 @@ impl Component for VideoShell {
         }
 
         // The playlist / folder browser floats over the video on the left.
-        let playlist_panel = super::playlist_panel::PlaylistPanel::new(
-            playlist.widget(),
-            &toggles_updating,
-            &sender,
-        );
-        playlist_panel.keep_clear(&main_overlay, &start_screen.root);
+        let playlist_panel = super::playlist_panel::PlaylistPanel::new(playlist.widget(), &sender);
+        playlist_panel.keep_clear(&main_overlay, &welcome);
         // Videos dropped on the panel join the list; dropped on the video
-        // they replace it (the window's own drop target, above).
+        // they replace it (the window's own drop target, below).
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&playlist_panel.revealer, move |paths| {
@@ -336,25 +378,21 @@ impl Component for VideoShell {
             });
         }
         let notice = MediaNotice::new();
-        if let Some(problem) = big_media_runtime::saving::refused_settings_message(&settings) {
-            // Shown once the window has placed its focus: the banner's text
-            // would take it, and the keys with it.
-            let notice = notice.clone();
-            glib::idle_add_local_once(move || {
-                big_media_runtime::app::show_start_problem(&notice, &problem);
-            });
-        }
 
-        // Put away by Escape or a click on the video: release its button.
+        // Put away by Escape or a click on the video: release both buttons.
         playlist_panel.revealer.connect_reveal_child_notify({
-            let videos_button = videos_button.downgrade();
+            let files_sidebar_toggle_button = files_sidebar_toggle_button.downgrade();
+            let playlist_sidebar_toggle_button = playlist_sidebar_toggle_button.downgrade();
             let updating = toggles_updating.clone();
             move |revealer| {
                 if revealer.reveals_child() {
                     return;
                 }
                 updating.set(true);
-                if let Some(button) = videos_button.upgrade() {
+                if let Some(button) = files_sidebar_toggle_button.upgrade() {
+                    button.set_active(false);
+                }
+                if let Some(button) = playlist_sidebar_toggle_button.upgrade() {
                     button.set_active(false);
                 }
                 updating.set(false);
@@ -362,32 +400,27 @@ impl Component for VideoShell {
         });
 
         let win_actions = install_window_actions(&root, &sender);
-        install_keep_above(&win_actions, &root.display(), {
-            let osd_buttons = osd_buttons.clone();
-            let settings = settings.clone();
-            move |is_above| osd_buttons.set_pinned(is_above, &settings)
-        });
 
         // Header is an OSD overlay over edge-to-edge video, not an
         // AdwToolbarView top bar: wrapping the video surface in a
         // ToolbarView breaks GraphicsOffload subsurface presentation (the video
-        // rendered but presented at ~1 fps). With the video filling the
-        // overlay directly, the offload subsurface presents at full rate.
+        // rendered but presented at ~1 fps). With the video filling the split's
+        // content directly, the offload subsurface presents at full rate.
         //
         // Wrap the headerbar in a box carrying the custom `.osd-header` class
         // (not the libadwaita built-in `.osd` class). `.osd` forces light-on-dark
         // regardless of theme, which in the light theme leaves the header icons
         // (incl. the hamburger menu button) light-on-light and unreadable. The
-        // CSS of `Appearance::apply` styles `.osd-header headerbar` with
+        // app-owned `apply_appearance` CSS styles `.osd-header headerbar` with
         // theme-aware colors (the `.osd-btn` header buttons get
         // `@player_icon_color`), so both light and dark themes stay readable.
-        chrome.install_header_into(&main_overlay);
+        media_stack.install_chrome(&chrome, BigMediaChromePlacement::Header);
 
         // OSD auto-hide: reveal on pointer motion over the window, hide after
         // `OSD_HIDE_DELAY_MS` without it, wherever the pointer rests. The welcome
         // screen is up at init, so the OSD never auto-hides until the first file
         // loads.
-        let bars_pinned = Rc::<Cell<bool>>::default();
+        let editing = edit.active.clone();
         // The TV menu too: its popover taking the focus is not the window
         // losing it, and the header must not fold away from under it.
         let header_popovers: Vec<gtk::Popover> = vec![open_menu_popover]
@@ -407,18 +440,12 @@ impl Component for VideoShell {
             controls.model().menu_popovers().into(),
             controls.model().hover_popovers().to_vec(),
             !opening_files,
-            bars_pinned.clone(),
+            editing.clone(),
         );
         super::menus::wire_menu_dismissal(&root, &menu_popovers);
-        controls.model().tv_popover().connect_show({
-            let sender = sender.clone();
-            move |_| {
-                let _ = sender.input_sender().send(VideoShellInput::FillTvCard);
-            }
-        });
         let osd_areas: [gtk::Widget; 2] = [
             chrome.header_revealer().clone().upcast(),
-            controls.model().bar().clone().upcast(),
+            controls.widget().clone().upcast(),
         ];
         for area in &osd_areas {
             super::menus::keep_focus_off_clicks(area);
@@ -431,8 +458,10 @@ impl Component for VideoShell {
             chrome.bottom_revealer(),
             &mpv,
             &settings,
-            &bars_pinned,
+            &editing,
         );
+        // The settings panel sits over the video, clear of header and controls,
+        // which stay shown while it is open.
         // Attached, the TV already plays what the player holds: no swap.
         let tv_card = big_media_runtime::cast::tv::TvCard::new(
             "settings-panel",
@@ -447,24 +476,19 @@ impl Component for VideoShell {
             },
         );
         main_overlay.add_overlay(&tv_card.root);
-        // The settings panel sits over the video, clear of header and controls,
-        // which stay shown while it is open.
         let panel = super::panel::SettingsPanel::new(&sender);
         main_overlay.add_overlay(&panel.revealer);
         main_overlay.add_overlay(&playlist_panel.revealer);
-        super::panel::keep_between_bars(
+        edit.install(
             &main_overlay,
-            &panel,
-            &playlist_panel.revealer,
-            &osd,
-            &settings,
+            chrome.header(),
+            vec![
+                header_buttons.start_zone.clone().upcast(),
+                header_buttons.end_zone.clone().upcast(),
+                pills.upcast(),
+            ],
+            &edit_act,
         );
-        let player_header: Vec<gtk::Widget> = vec![
-            osd_buttons.header_start.clone().upcast(),
-            osd_buttons.header_end.clone().upcast(),
-            pills.upcast(),
-        ];
-        cut.install(&main_overlay, chrome.header(), player_header);
         for revealer in [&panel.revealer, &playlist_panel.revealer] {
             // The fade starts from a panel's closing, as from a menu's.
             revealer.connect_reveal_child_notify({
@@ -483,18 +507,20 @@ impl Component for VideoShell {
         // Collapse the OSD when the window loses focus (alt-tab to another
         // app), like other video players, as well as on the idle timer.
         wire_osd_focus_out(&main_overlay, &osd);
-        // Double click, right click and dragging over the video.
-        wire_video_input(&root, &main_overlay, &osd_areas, &sender);
+        // Pointer gestures over the video:
+        // double-click → fullscreen, right-click → context menu, drag → move
+        // the window (when not fullscreen).
+        wire_video_input(&root, &main_overlay, &sender);
         // Window-level keyboard shortcuts (space/seek/volume/fullscreen/…).
-        // The keys of the cutting screen act only there, so they never shadow
-        // the normal bindings outside it.
+        // Edit-mode keys (I, O, Esc) ride along: they act only in edit mode,
+        // so they never shadow the normal bindings outside it.
         super::keyboard::wire_keyboard_shortcuts(
             &root,
             &mpv,
             &tv,
             &settings,
             &sender,
-            Rc::clone(&cut.active),
+            editing,
             &menu_popovers,
             &osd_areas,
         );
@@ -503,12 +529,13 @@ impl Component for VideoShell {
         // so it shows through). Shown below once the display is known; restored on
         // the first `FileLoaded`. The blurred desktop wallpaper is fetched off
         // the main loop (idle_wallpaper::spawn_apply) and swapped in when ready.
+        let video_backend: Rc<RefCell<Option<VideoBackend>>> = Rc::new(RefCell::new(None));
         let idle_bg = Rc::new(IdleBackground {
-            video_bg: screen.background.clone(),
-            gl_area: screen.gl_area.clone(),
-            sw_picture: screen.software_picture.clone(),
-            video_backend: screen.backend.clone(),
-            background: CssSlot::new(&screen.background, gtk::STYLE_PROVIDER_PRIORITY_USER + 2),
+            video_bg: video_bg.clone(),
+            gl_area: gl_area.clone(),
+            sw_picture: sw_picture.clone(),
+            video_backend: video_backend.clone(),
+            background: CssSlot::new(&video_bg, gtk::STYLE_PROVIDER_PRIORITY_USER + 2),
             blurred_path: RefCell::new(None),
             is_shown: Cell::new(false),
             tv_source: RefCell::new(None),
@@ -528,42 +555,40 @@ impl Component for VideoShell {
         }
         super::idle_wallpaper::spawn_apply(idle_bg.clone());
 
+        // mpv option strings, read once.
+        let mut custom_mpv_options = settings.get_string(keys::CUSTOM_MPV_OPTIONS);
+        if settings.get_bool(keys::GPU_DUMB_MODE) {
+            if !custom_mpv_options.is_empty() {
+                custom_mpv_options.push(',');
+            }
+            custom_mpv_options.push_str("gpu-dumb-mode=yes");
+        }
         let audio_output = settings.get_string(keys::AUDIO_OUTPUT);
         let initial_volume = settings.video_volume_percent();
 
-        // mpv's events become messages of the window.
-        let (events, player_events) = async_channel::bounded::<PlayerEvent>(32);
-        let input = sender.input_sender().clone();
-        glib::spawn_future_local(async move {
-            while let Ok(event) = player_events.recv().await {
-                if input.send(VideoShellInput::Player(event)).is_err() {
-                    break;
-                }
-            }
-        });
-        let volume_max = i64::from(settings.volume_max_percent());
-        screen.wire(
+        let fast_render_context_slot: FastRenderContextSlot = Rc::new(RefCell::new(None));
+        let video_start = VideoStart::default();
+
+        // mpv/GL comes up when the CONTENT realizes (it needs only the display +
+        // overlay/gl_area, not a window), so it works in any mount point.
+        wire_realize(
             &root,
-            ScreenOptions {
-                custom_mpv_options: crate::video::ui::preferences::mpv_options(&settings),
+            &main_overlay,
+            &gl_area,
+            &sw_picture,
+            &mpv,
+            &fast_render_context_slot,
+            &video_backend,
+            &video_start,
+            &sender,
+            VideoRealizeOptions {
+                custom_mpv_options,
                 audio_output,
+                initial_volume,
+                volume_max: i64::from(settings.volume_max_percent()),
                 render_mode: settings.get_string(keys::RENDER_MODE),
+                settings: settings.clone(),
                 notice: notice.clone(),
-                events,
-                prepare: {
-                    let settings = settings.clone();
-                    Box::new(move |mpv| {
-                        mpv.set_volume_max(volume_max);
-                        mpv.set_volume(initial_volume);
-                        crate::video::ui::preferences::apply_saved_preferences(mpv, &settings);
-                    })
-                },
-                failed: {
-                    let input = sender.input_sender().clone();
-                    Box::new(move |message| {
-                        let _ = input.send(VideoShellInput::EngineFailed(message));
-                    })
-                },
             },
         );
 
@@ -577,8 +602,8 @@ impl Component for VideoShell {
 
         // The OSD palette + layout CSS has display-wide rules (`popover > contents`,
         // `windowcontrols button`), so in a host it must leave with this player.
-        let appearance = Appearance::new(&root, chrome.header(), controls.model().bar());
-        appearance.apply(&settings);
+        let theme = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
+        crate::video::ui::appearance::apply_appearance(&settings, &theme);
 
         // Window aspect-ratio snap: resize the window to the video's aspect on
         // load and on manual resize (debounced), so no letterbox bars remain.
@@ -587,16 +612,17 @@ impl Component for VideoShell {
             content: root.downgrade(),
             settings: settings.clone(),
             mpv: mpv.clone(),
-            gl_area: screen.gl_area,
+            gl_area,
             playlist_panel: playlist_panel.revealer.downgrade(),
-            chosen: Cell::new((0, 0)),
-            fitted: Cell::new((0, 0)),
+            aspect: Cell::new(0.0),
             resizing: Cell::new(false),
             resize_gen: Cell::new(0),
         });
 
-        // These need the window, which there is none of until the content is
-        // first realized.
+        // Window-needing wiring (close → mpv teardown, the default-size notify
+        // that drives the aspect snap) is deferred to first realize, when the
+        // content is actually in a window (it has none at init; the mount point
+        // supplies it). Runs once.
         {
             let mpv = mpv.clone();
             let settings = settings.clone();
@@ -614,26 +640,25 @@ impl Component for VideoShell {
         let mpris_state = Arc::new(std::sync::Mutex::new(
             big_media_app::mpris::PlayerState::default(),
         ));
-        let mpris_tv = Arc::default();
-        let mpris = super::mpris::build_mpris_service(&sender, &mpris_state, &mpris_tv, &settings);
+        let mpris = super::mpris::build_mpris_service(&sender, &mpris_state, &settings);
 
         ComponentParts {
             model: Self {
                 controls,
                 playlist,
                 playlist_panel,
-                sidebar_mode: Cell::new(SidebarMode::Files),
-                videos_button,
+                sidebar_mode: active_sidebar_mode,
+                files_sidebar_button: files_sidebar_toggle_button,
+                playlist_sidebar_button: playlist_sidebar_toggle_button,
                 sidebar_toggle_updating: toggles_updating,
-                osd_buttons,
+                header_buttons,
                 iptv,
                 main_overlay,
-                start_screen,
+                welcome_overlay: welcome,
                 playlist_paths: Vec::new(),
                 stored_urls: super::stored_urls::StoredUrls::default(),
                 shuffle_on_load: None,
                 open_generation: 0,
-                channel_generation: 0,
                 adjustments: Vec::new(),
                 adjustments_pill,
                 hdr_hint,
@@ -651,19 +676,15 @@ impl Component for VideoShell {
                 playlist_second: -1,
                 mpv,
                 engine_failure: None,
-                refusal: None,
-                video_start: screen.start,
+                video_start,
                 duration_secs: 0.0,
                 settings,
                 volume_save: big_gtk_kit::timer::OnceTimer::new(),
-                appearance,
+                theme,
                 video_transform,
                 osd,
                 idle_bg,
-                waiting_overlay,
-                opening: false,
-                buffering: false,
-                reopened_at: None,
+                buffering_overlay,
                 notice,
                 screenshot_owner: Arc::new(std::sync::atomic::AtomicBool::new(true)),
                 win_actions,
@@ -672,11 +693,9 @@ impl Component for VideoShell {
                 subtitle_lift,
                 speech_steps: crate::video::ui::track_options::SpeechSteps::default(),
                 _shell_input: shell_input,
-                cut,
-                bars_pinned,
+                edit,
                 mpris,
                 mpris_state,
-                mpris_tv,
                 mpris_track_seq: 0,
                 playing: false,
                 ended: false,
@@ -692,239 +711,227 @@ impl Component for VideoShell {
         sender: ComponentSender<Self>,
         root: &Self::Root,
     ) {
-        let adw_window = root.root().and_downcast::<adw::ApplicationWindow>();
-        let window_ref = adw_window.as_ref();
-        let gtk_window = root.root().and_downcast::<gtk::Window>();
-        let gtk_window_ref = gtk_window.as_ref();
-        match shell_input {
-            VideoShellInput::Player(event) => {
-                // After the shell reacts (a load-time shuffle reorders the
-                // playlist), so MPRIS sees the final position.
-                self.on_player_event(event.clone(), window_ref);
-                if !self.mirror_mpris(&event) {
-                    return;
+        // Panic boundary (module contract): a panic in message handling reaps
+        // this module's window cleanly (host closes it) instead of orphaning a
+        // dead window; the host process and sibling modules survive.
+        big_media_app::containment::contain_embedded_update(root, "video-player", || {
+            let adw_window = root.root().and_downcast::<adw::ApplicationWindow>();
+            let window_ref = adw_window.as_ref();
+            let gtk_window = root.root().and_downcast::<gtk::Window>();
+            let gtk_window_ref = gtk_window.as_ref();
+            match shell_input {
+                VideoShellInput::Player(event) => {
+                    // After the shell reacts (a load-time shuffle reorders the
+                    // playlist), so MPRIS sees the final position.
+                    self.on_player_event(event.clone(), window_ref);
+                    self.mirror_mpris(&event);
                 }
-            }
-            VideoShellInput::EngineFailed(message) => {
-                big_media_runtime::app::show_start_problem(&self.notice, &message);
-                self.engine_failure = Some(message);
-            }
-            VideoShellInput::Mpris(command) => {
-                self.on_media_control(command, &sender, gtk_window_ref);
-            }
-            VideoShellInput::Controls(out) => self.on_controls(out, window_ref),
-            VideoShellInput::Playlist(out) => self.on_playlist(out, &sender),
-            VideoShellInput::EditPlaying => self.edit_playing(),
-            VideoShellInput::SaveSound => self.save_sound(&sender),
-            VideoShellInput::Cut(action) => self.on_cut(action, window_ref, &sender),
-            VideoShellInput::Iptv(out) => self.on_iptv(out),
-            VideoShellInput::ShowIptvBrowser => {
-                if let Some(root) = window_ref {
-                    self.show_iptv_browser(root);
+                VideoShellInput::EngineFailed(message) => {
+                    self.notify(&message);
+                    self.engine_failure = Some(message);
                 }
-            }
-            VideoShellInput::TogglePanel => self.toggle_panel(&sender),
-            VideoShellInput::ShowPanel(page) => self.show_panel(page, true, &sender),
-            VideoShellInput::PanelNavigate(page) => self.show_panel(page, false, &sender),
-            VideoShellInput::PanelBack => self.panel_back(false, &sender),
-            VideoShellInput::PanelEscape => self.panel_back(true, &sender),
-            VideoShellInput::ClosePanel => self.close_panel(),
-            VideoShellInput::FillTvCard => self.fill_tv_card(),
-            VideoShellInput::HidePlaylistPanel => self.playlist_panel.hide(),
-            VideoShellInput::EnqueueFiles(paths) => self.enqueue_files(&paths),
-            VideoShellInput::ShowSubtitleOptions(page) => {
-                self.show_subtitle_options(page, false);
-            }
-            VideoShellInput::ShowSubtitleStyleFromPreferences => {
-                self.show_subtitle_options(
-                    crate::video::ui::track_options::SubtitlePage::Style,
-                    true,
-                );
-            }
-            VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page),
-            VideoShellInput::ShowYtdlQuality => {
-                if let Some(root) = window_ref {
-                    self.show_ytdl_quality_dialog(root);
+                VideoShellInput::Mpris(command) => {
+                    self.handle_mpris_command(command, &sender, gtk_window_ref);
                 }
-            }
-            VideoShellInput::ReopenWebPage => self.reopen_web_page(),
-            VideoShellInput::ConvertPlaying => self.convert_playing(),
-            VideoShellInput::ShowMediaInfo => {
-                if let Some(root) = window_ref {
-                    self.show_media_details(root);
+                VideoShellInput::Controls(out) => self.on_controls(out, window_ref),
+                VideoShellInput::Playlist(out) => self.on_playlist(out, &sender),
+                VideoShellInput::Edit(action) => self.on_edit(action, window_ref, &sender),
+                VideoShellInput::Iptv(out) => self.on_iptv(out),
+                VideoShellInput::ShowIptvBrowser => {
+                    if let Some(root) = window_ref {
+                        self.show_iptv_browser(root);
+                    }
                 }
-            }
-            VideoShellInput::ShowKeyboardShortcuts => {
-                if let Some(root) = window_ref {
-                    crate::video::keybindings::present_shortcuts(root, &self.settings);
+                VideoShellInput::TogglePanel => self.toggle_panel(&sender),
+                VideoShellInput::ShowPanel(page) => self.show_panel(page, true, &sender),
+                VideoShellInput::PanelNavigate(page) => self.show_panel(page, false, &sender),
+                VideoShellInput::PanelBack => self.panel_back(false, &sender),
+                VideoShellInput::PanelEscape => self.panel_back(true, &sender),
+                VideoShellInput::ClosePanel => self.close_panel(&sender),
+                VideoShellInput::HidePlaylistPanel => self.playlist_panel.hide(),
+                VideoShellInput::EnqueueFiles(paths) => self.enqueue_files(&paths),
+                VideoShellInput::ShowSubtitleOptions(page) => {
+                    self.show_subtitle_options(page, false, &sender);
                 }
-            }
-            VideoShellInput::ShowOpenFile => {
-                if let Some(root) = gtk_window_ref {
-                    Self::show_open_file_dialog(root);
+                VideoShellInput::ShowSubtitleStyleFromPreferences => {
+                    self.show_subtitle_options(
+                        crate::video::ui::track_options::SubtitlePage::Style,
+                        true,
+                        &sender,
+                    );
                 }
-            }
-            VideoShellInput::ShowOpenUrl => {
-                if let Some(root) = window_ref {
-                    Self::show_open_url_dialog(root);
+                VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page, &sender),
+                VideoShellInput::ShowYtdlQuality => {
+                    if let Some(root) = window_ref {
+                        self.show_ytdl_quality_dialog(root);
+                    }
                 }
-            }
-            VideoShellInput::ShowOpenDisc => {
-                if let Some(root) = window_ref {
-                    Self::show_open_disc_dialog(root);
+                VideoShellInput::ShowMediaInfo => {
+                    if let Some(root) = window_ref {
+                        self.show_media_details(root);
+                    }
                 }
-            }
-            VideoShellInput::ToggleSidebar => {
-                self.toggle_sidebar_mode(self.sidebar_mode.get());
-            }
-            VideoShellInput::ToggleFilesSidebar => {
-                self.toggle_sidebar_mode(SidebarMode::Files);
-            }
-            VideoShellInput::TogglePlaylistSidebar => {
-                self.toggle_sidebar_mode(SidebarMode::Playlist);
-            }
-            VideoShellInput::ShowPreferences => {
-                if let Some(root) = window_ref {
-                    self.show_preferences(root);
+                VideoShellInput::ShowKeyboardShortcuts => {
+                    if let Some(root) = window_ref {
+                        crate::video::keybindings::present_shortcuts(root, &self.settings);
+                    }
                 }
-            }
-            VideoShellInput::ShowSubtitlePreferences => {
-                if let Some(root) = window_ref {
-                    self.show_subtitle_preferences(root);
+                VideoShellInput::ShowOpenFile => {
+                    if let Some(root) = gtk_window_ref {
+                        Self::show_open_file_dialog(root);
+                    }
                 }
-            }
-            VideoShellInput::PreferencesClosed => self.sync_screen_inhibit(window_ref),
-            VideoShellInput::VolumeMaxChanged => {
-                let maximum = f64::from(self.settings.volume_max_percent());
-                self.controls
-                    .emit(VideoControlsBarInput::SetMaxVolume(maximum));
-            }
-            VideoShellInput::ShowRestoreDefaults => {
-                if let Some(root) = window_ref {
-                    Self::show_restore_defaults_dialog(root, || {});
+                VideoShellInput::ShowOpenUrl => {
+                    if let Some(root) = window_ref {
+                        Self::show_open_url_dialog(root);
+                    }
                 }
-            }
-            VideoShellInput::RestoreDefaultsConfirmed => self.restore_defaults(window_ref),
-            VideoShellInput::OpenFiles(paths) => self.open_files(&paths, &sender),
-            VideoShellInput::PlaylistResolved { list, generation } => {
-                if generation == self.open_generation {
-                    self.apply_open(list);
+                VideoShellInput::ShowRecent => {
+                    self.show_panel(super::panel::PanelPage::Recent, true, &sender);
                 }
-            }
-            VideoShellInput::ShowGotoTime => {
-                if let Some(root) = window_ref {
-                    self.show_goto_time_dialog(root);
+                VideoShellInput::ShowOpenDisc => {
+                    if let Some(root) = window_ref {
+                        Self::show_open_disc_dialog(root);
+                    }
                 }
-            }
-            VideoShellInput::Screenshot => self.take_screenshot(&sender),
-            VideoShellInput::Notify(message) => self.notify(&message),
-            VideoShellInput::SetChapter(idx) => self.set_chapter(idx),
-            VideoShellInput::SleepTimerStart { minutes, action } => {
-                let input = sender.input_sender().clone();
-                let mpv = self.mpv.borrow().clone();
-                self.sleep_timer
-                    .start(minutes, action, mpv.as_deref(), move || {
-                        let _ = input.send(VideoShellInput::SleepTick);
-                    });
-                self.refresh_adjustments();
-            }
-            VideoShellInput::SleepTimerCancel => {
-                let mpv = self.mpv.borrow().clone();
-                self.sleep_timer.cancel(mpv.as_deref());
-                self.refresh_adjustments();
-                self.refresh_panel_home(&sender);
-            }
-            VideoShellInput::RecentRemoved => {
-                if self.start_screen.root.is_visible() {
-                    self.start_screen.reload();
+                VideoShellInput::ToggleFilesSidebar => {
+                    self.toggle_sidebar_mode(SidebarMode::Files);
                 }
-            }
-            VideoShellInput::RefreshAdjustments => self.refresh_adjustments(),
-            VideoShellInput::SpeedChanged => {
-                // Keys, MPRIS and the adjustments set mpv's speed directly.
-                if let Some(mpv) = self.mpv.borrow().as_ref() {
+                VideoShellInput::TogglePlaylistSidebar => {
+                    self.toggle_sidebar_mode(SidebarMode::Playlist);
+                }
+                VideoShellInput::ShowPreferences => {
+                    if let Some(root) = window_ref {
+                        self.show_preferences(root);
+                    }
+                }
+                VideoShellInput::ShowSubtitlePreferences => {
+                    if let Some(root) = window_ref {
+                        self.show_subtitle_preferences(root);
+                    }
+                }
+                VideoShellInput::PreferencesClosed => self.sync_screen_inhibit(window_ref),
+                VideoShellInput::VolumeMaxChanged => {
+                    let maximum = f64::from(self.settings.volume_max_percent());
                     self.controls
-                        .emit(VideoControlsBarInput::SetSpeed(mpv.get_speed()));
+                        .emit(VideoControlsBarInput::SetMaxVolume(maximum));
                 }
-                self.refresh_adjustments();
-                self.refresh_panel_home(&sender);
-            }
-            VideoShellInput::SeekTo(secs) => self.seek_to(secs),
-            VideoShellInput::ResetAdjustments(adjustments) => {
-                self.reset_adjustments(adjustments, &sender);
-            }
-            VideoShellInput::ResetAllAdjustments => {
-                let all = self
-                    .adjustments
-                    .iter()
-                    .filter(|a| !matches!(a, adjustments::Adjustment::SleepTimer(_)))
-                    .cloned()
-                    .collect();
-                self.reset_adjustments(all, &sender);
-            }
-            VideoShellInput::SuggestHdr(path) => self.suggest_hdr(&path),
-            VideoShellInput::RestoreAdjustments(adjustments) => {
-                self.restore_adjustments(&adjustments, &sender);
-            }
-            VideoShellInput::SleepTick => {
-                let mpv = self.mpv.borrow().clone();
-                let input = sender.input_sender().clone();
-                let cancel = move || {
-                    let _ = input.send(VideoShellInput::SleepTimerCancel);
-                };
-                if self.sleep_timer.tick(mpv.as_deref(), &self.notice, cancel) {
-                    self.tv.pause();
-                    self.refresh_adjustments();
+                VideoShellInput::ShowRestoreDefaults => {
+                    if let Some(root) = window_ref {
+                        Self::show_restore_defaults_dialog(root, || {});
+                    }
+                }
+                VideoShellInput::RestoreDefaultsConfirmed => self.restore_defaults(window_ref),
+                VideoShellInput::OpenFiles(paths) => self.open_files(&paths, &sender),
+                VideoShellInput::PlaylistResolved { list, generation } => {
+                    if generation == self.open_generation {
+                        self.apply_open(list);
+                    }
+                }
+                VideoShellInput::ShowGotoTime => {
+                    if let Some(root) = window_ref {
+                        self.show_goto_time_dialog(root);
+                    }
+                }
+                VideoShellInput::Screenshot => self.take_screenshot(&sender),
+                VideoShellInput::Notify(message) => self.notify(&message),
+                VideoShellInput::SetChapter(idx) => self.set_chapter(idx),
+                VideoShellInput::SleepTimerStart { minutes, action } => {
+                    let input = sender.input_sender().clone();
+                    let mpv = self.mpv.borrow().clone();
+                    self.sleep_timer
+                        .start(minutes, action, mpv.as_deref(), move || {
+                            let _ = input.send(VideoShellInput::SleepTick);
+                        });
+                    self.refresh_adjustments(&sender);
+                }
+                VideoShellInput::SleepTimerCancel => {
+                    let mpv = self.mpv.borrow().clone();
+                    self.sleep_timer.cancel(mpv.as_deref());
+                    self.refresh_adjustments(&sender);
                     self.refresh_panel_home(&sender);
                 }
-            }
-            VideoShellInput::TogglePlayback => {
-                if self.tv.attached().is_some() || self.tv.switching() {
-                    self.tv.toggle_pause();
-                } else if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    super::playback::toggle_play(mpv);
+                VideoShellInput::RefreshAdjustments => self.refresh_adjustments(&sender),
+                VideoShellInput::SpeedChanged => {
+                    // Keys, MPRIS and the adjustments set mpv's speed directly.
+                    if let Some(mpv) = self.mpv.borrow().as_ref() {
+                        self.controls
+                            .emit(VideoControlsBarInput::SetSpeed(mpv.get_speed()));
+                    }
+                    self.refresh_adjustments(&sender);
+                    self.refresh_panel_home(&sender);
                 }
-            }
-            VideoShellInput::TvChanged => self.on_tv_changed(),
-            VideoShellInput::Tv(action) => self.on_tv_card(action),
-            VideoShellInput::ToggleFullscreen => {
-                if let Some(root) = window_ref {
-                    let _ = toggle_surface_fullscreened(root);
+                VideoShellInput::SeekTo(secs) => self.seek_to(secs),
+                VideoShellInput::ResetAdjustments(adjustments) => {
+                    self.reset_adjustments(adjustments, &sender);
                 }
-            }
-            VideoShellInput::Escape => {
-                if self.playlist_panel.shows() {
-                    self.playlist_panel.hide();
-                } else if self.panel.is_open() {
-                    self.panel_back(true, &sender);
-                } else if let Some(root) = window_ref
-                    && root.is_fullscreen()
-                {
-                    root.unfullscreen();
+                VideoShellInput::ResetAllAdjustments => {
+                    let all = self
+                        .adjustments
+                        .iter()
+                        .filter(|a| !matches!(a, adjustments::Adjustment::SleepTimer(_)))
+                        .cloned()
+                        .collect();
+                    self.reset_adjustments(all, &sender);
                 }
-            }
-            VideoShellInput::ToggleShuffle => {
-                self.set_shuffle(!self.settings.get_bool(keys::PLAYLIST_SHUFFLE));
-            }
-            VideoShellInput::CycleRepeat => {
-                let mode = match self.settings.get_string(keys::LOOP_MODE).as_str() {
-                    "no" | "" => "playlist",
-                    "playlist" => "file",
-                    _ => "no",
-                };
-                self.set_loop_mode(mode);
-            }
-            VideoShellInput::OpenDisc { bluray, device } => {
-                if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    mpv.set_disc_device(bluray, &device);
+                VideoShellInput::SuggestHdr(path) => self.suggest_hdr(&path),
+                VideoShellInput::RestoreAdjustments(adjustments) => {
+                    self.restore_adjustments(&adjustments, &sender);
                 }
-                let uri = if bluray { "bd://" } else { "dvd://" };
-                self.open_files(&[uri.to_string()], &sender);
+                VideoShellInput::SleepTick => {
+                    let mpv = self.mpv.borrow().clone();
+                    if let Some(notice) = self.sleep_timer.tick(mpv.as_deref()) {
+                        self.notify(&notice);
+                    }
+                }
+                VideoShellInput::TogglePlayback => {
+                    if self.tv.attached().is_some() {
+                        self.tv.toggle_pause();
+                    } else if let Some(mpv) = self.mpv.borrow().as_ref() {
+                        super::playback::toggle_play(mpv, &self.settings);
+                    }
+                }
+                VideoShellInput::TvChanged => self.on_tv_changed(),
+                VideoShellInput::Tv(action) => self.on_tv_card(action),
+                VideoShellInput::ToggleFullscreen => {
+                    if let Some(root) = window_ref {
+                        let _ = toggle_surface_fullscreened(root);
+                    }
+                }
+                VideoShellInput::Escape => {
+                    if self.playlist_panel.shows() {
+                        self.playlist_panel.hide();
+                    } else if self.panel.is_open() {
+                        self.panel_back(true, &sender);
+                    } else if let Some(root) = window_ref
+                        && root.is_fullscreen()
+                    {
+                        root.unfullscreen();
+                    }
+                }
+                VideoShellInput::ToggleShuffle => {
+                    self.set_shuffle(!self.settings.get_bool(keys::PLAYLIST_SHUFFLE));
+                }
+                VideoShellInput::CycleRepeat => {
+                    let mode = match self.settings.get_string(keys::LOOP_MODE).as_str() {
+                        "no" | "" => "playlist",
+                        "playlist" => "file",
+                        _ => "no",
+                    };
+                    self.set_loop_mode(mode);
+                }
+                VideoShellInput::OpenDisc { bluray, device } => {
+                    if let Some(mpv) = self.mpv.borrow().as_ref() {
+                        mpv.set_disc_device(bluray, &device);
+                    }
+                    let uri = if bluray { "bd://" } else { "dvd://" };
+                    self.open_files(&[uri.to_string()], &sender);
+                }
+                VideoShellInput::Trashed(paths) => self.remove_trashed(&paths),
+                VideoShellInput::PastePlay => super::keyboard::paste_and_play(root, &sender),
             }
-            VideoShellInput::Trashed(paths) => self.remove_trashed(&paths),
-            VideoShellInput::PastePlay => super::keyboard::paste_and_play(root, &sender),
-        }
-        self.mpris.sync();
+            self.mpris.sync();
+        });
     }
 }
 
@@ -944,6 +951,12 @@ impl Drop for VideoShell {
     }
 }
 
+#[cfg(test)]
+#[cfg(not(miri))]
+fn build_open_menu_model() -> gio::Menu {
+    build_flat_menu_model(&open_menu_items())
+}
+
 fn open_menu_items() -> Vec<BigMenuActionItem> {
     vec![
         BigMenuActionItem::new(i18n("Open File…"), "win.open-file"),
@@ -952,4 +965,50 @@ fn open_menu_items() -> Vec<BigMenuActionItem> {
         BigMenuActionItem::new(i18n("Open Disc…"), "win.open-disc"),
         BigMenuActionItem::new(i18n("TV Channels (IPTV)…"), "win.iptv"),
     ]
+}
+
+#[cfg(test)]
+fn open_menu_action_names() -> Vec<String> {
+    open_menu_items()
+        .into_iter()
+        .map(|menu_item| menu_item.action)
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn open_menu_uses_flat_action_items() {
+        assert_menu_actions_include(
+            &open_menu_action_names(),
+            &[
+                "win.open-file",
+                "win.open-recent",
+                "win.open-url",
+                "win.open-disc",
+                "win.iptv",
+            ],
+        );
+    }
+
+    #[cfg(not(miri))]
+    #[test]
+    fn open_menu_is_flat() {
+        let menu = build_open_menu_model();
+        for index in 0..menu.n_items() {
+            assert!(menu.item_link(index, "section").is_none());
+            assert!(menu.item_link(index, "submenu").is_none());
+        }
+    }
+
+    fn assert_menu_actions_include(actions: &[String], expected: &[&str]) {
+        for action in expected {
+            assert!(
+                actions.iter().any(|actual| actual == action),
+                "missing menu action {action}; actions={actions:?}"
+            );
+        }
+    }
 }
