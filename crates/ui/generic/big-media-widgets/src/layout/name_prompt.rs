@@ -7,11 +7,12 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_relm4_components::layout::dialog_page::{BigDialogPage, focus_when_shown};
+use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use relm4::gtk;
 
 use super::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
-use big_relm4_components::layout::dialog_page::{BigDialogPage, focus_when_shown};
-use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
+use crate::input::entry_refusal::show_refusal;
 
 /// What a [`prompt_name`] dialog shows; every string is already translated.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,21 +44,73 @@ pub fn prompt_name(
     validate: impl Fn(&str) -> Option<String> + 'static,
     on_accept: impl Fn(String) -> bool + 'static,
 ) {
-    prompt_name_with_reply(parent, spec, validate, move |name, reply| {
+    prompt_name_with_reply(parent, spec, -1, validate, move |name, reply| {
         if on_accept(name) {
             reply.close();
         }
     });
 }
 
+/// [`prompt_name`] for a name that must not be one of `taken`. While it is, the
+/// entry says `taken_hint` and nothing can be accepted.
+pub fn prompt_free_name(
+    parent: Option<&gtk::Widget>,
+    spec: &BigNamePromptSpec,
+    taken: Vec<String>,
+    taken_hint: &str,
+    on_accept: impl Fn(String) + 'static,
+) {
+    let hint = taken_hint.to_owned();
+    present_prompt(
+        parent,
+        spec,
+        -1,
+        move |text| free_name(text, &taken, &hint),
+        move |name, reply| {
+            on_accept(name);
+            reply.close();
+        },
+    );
+}
+
+/// `text` trimmed, or why it cannot be accepted: `hint` for a taken name,
+/// nothing for a blank one.
+fn free_name(text: &str, taken: &[String], hint: &str) -> Result<String, Option<String>> {
+    let name = trimmed_name(text).ok_or(None)?;
+    if taken.contains(&name) {
+        return Err(Some(hint.to_owned()));
+    }
+    Ok(name)
+}
+
 /// [`prompt_name`] for an outcome that arrives later, such as work on a
 /// worker thread: `on_accept` receives the name and a [`BigNamePromptReply`].
 /// The entry and the accept button stay insensitive until the reply closes
-/// the dialog or is dropped, which keeps it open for another try.
+/// the dialog or is dropped, which keeps it open for another try. Of the
+/// prefilled text the first `selected` characters are selected, all with -1.
 pub fn prompt_name_with_reply(
     parent: Option<&gtk::Widget>,
     spec: &BigNamePromptSpec,
+    selected: i32,
     validate: impl Fn(&str) -> Option<String> + 'static,
+    on_accept: impl Fn(String, BigNamePromptReply) + 'static,
+) {
+    present_prompt(
+        parent,
+        spec,
+        selected,
+        move |text| validate(text).ok_or(None),
+        on_accept,
+    );
+}
+
+/// `check` returns the name to accept, or what the entry says instead of its
+/// title, when there is something to say.
+fn present_prompt(
+    parent: Option<&gtk::Widget>,
+    spec: &BigNamePromptSpec,
+    selected: i32,
+    check: impl Fn(&str) -> Result<String, Option<String>> + 'static,
     on_accept: impl Fn(String, BigNamePromptReply) + 'static,
 ) {
     let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
@@ -75,8 +128,7 @@ pub fn prompt_name_with_reply(
     let entry = big_relm4_components::input::entry_row::build(
         adw::EntryRow::builder()
             .title(spec.entry_title.as_str())
-            .text(spec.prefill.as_str())
-            .show_apply_button(true),
+            .text(spec.prefill.as_str()),
     );
     group.add(&entry);
     page.content().append(&group);
@@ -87,8 +139,8 @@ pub fn prompt_name_with_reply(
     ));
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(page.root()));
-    connect_handlers(&dialog, &entry, &footer, validate, on_accept);
-    focus_when_shown(&entry, 0, -1);
+    connect_handlers(&dialog, &entry, &footer, check, on_accept);
+    focus_when_shown(&entry, 0, selected);
     dialog.present();
 }
 
@@ -104,6 +156,21 @@ impl BigNamePromptReply {
     /// Close the prompt, unless it was cancelled meanwhile.
     pub fn close(mut self) {
         self.closed = self.dialog.upgrade().is_some_and(|dialog| dialog.close());
+    }
+
+    /// Whether the prompt still waits for the outcome, not cancelled meanwhile.
+    #[must_use]
+    pub fn is_awaited(&self) -> bool {
+        self.entry
+            .upgrade()
+            .is_some_and(|entry| entry.root().is_some())
+    }
+
+    /// Keep the prompt and its text, the entry saying `reason` until it changes.
+    pub fn refuse(self, reason: &str) {
+        if let Some(entry) = self.entry.upgrade() {
+            show_refusal(&entry, "", Some(reason));
+        }
     }
 }
 
@@ -127,24 +194,27 @@ fn connect_handlers(
     dialog: &big_gtk_kit::dialog::Dialog,
     entry: &adw::EntryRow,
     footer: &BigDialogFooter,
-    validate: impl Fn(&str) -> Option<String> + 'static,
+    check: impl Fn(&str) -> Result<String, Option<String>> + 'static,
     on_accept: impl Fn(String, BigNamePromptReply) + 'static,
 ) {
-    let validate = Rc::new(validate);
+    let check = Rc::new(check);
     footer
         .accept_button()
-        .set_sensitive(validate(&entry.text()).is_some());
+        .set_sensitive(check(&entry.text()).is_ok());
     let accept_button = footer.accept_button().downgrade();
     entry.connect_changed({
-        let validate = Rc::clone(&validate);
+        let check = Rc::clone(&check);
+        let title = entry.title();
         move |row| {
+            let checked = check(&row.text());
             if let Some(accept_button) = accept_button.upgrade() {
-                accept_button.set_sensitive(validate(&row.text()).is_some());
+                accept_button.set_sensitive(checked.is_ok());
             }
+            show_refusal(row, &title, checked.err().flatten().as_deref());
         }
     });
     let accept_button = footer.accept_button().downgrade();
-    entry.connect_apply(move |_| {
+    entry.connect_entry_activated(move |_| {
         if let Some(accept_button) = accept_button.upgrade()
             && accept_button.is_sensitive()
         {
@@ -157,7 +227,7 @@ fn connect_handlers(
     footer
         .accept_button()
         .connect_clicked(move |accept_button| {
-            let Some(name) = validate(&entry_for_accept.text()) else {
+            let Ok(name) = check(&entry_for_accept.text()) else {
                 return;
             };
             entry_for_accept.set_sensitive(false);
@@ -195,6 +265,15 @@ mod tests {
         assert_eq!(trimmed_name("  Road Trip \t"), Some("Road Trip".to_owned()));
         assert_eq!(trimmed_name(" \t\n"), None);
         assert_eq!(trimmed_name(""), None);
+    }
+
+    #[test]
+    fn taken_name_is_refused_with_hint() {
+        let taken = ["Road Trip".to_owned()];
+        let check = |text| free_name(text, &taken, "Taken");
+        assert_eq!(check(" Road Trip "), Err(Some("Taken".to_owned())));
+        assert_eq!(check("Road Trip 2"), Ok("Road Trip 2".to_owned()));
+        assert_eq!(check("  "), Err(None));
     }
 
     /// Counts its own drops: stored as qdata, it drops only when the object
@@ -238,7 +317,7 @@ mod tests {
             .clone()
     }
 
-    /// Accept through the entry's apply or press Cancel, then wait until the
+    /// Accept with Return in the entry or press Cancel, then wait until the
     /// dialog has left `window`.
     fn close_shown_prompt(
         window: &adw::Window,
@@ -257,7 +336,7 @@ mod tests {
         watch(&entry, entries);
         watch(&accept_button, accept_buttons);
         if accept {
-            entry.emit_by_name::<()>("apply", &[]);
+            entry.emit_by_name::<()>("entry-activated", &[]);
         } else {
             button_labeled(&widgets, "Cancel").emit_clicked();
         }

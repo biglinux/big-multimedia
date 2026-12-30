@@ -1,0 +1,69 @@
+Usage: [variable=value ...] big-video-converter input_file
+
+Settings are environment variables; unset ones take the default shown.
+
+Output
+  output_file=PATH          destination; a taken name gets "-1", "-2", ... and the
+                            name of the video itself gets " (converted)"
+  output_folder=DIR         folder for the default name (ignored with output_file)
+  output_format=EXT         container: mp4 (default), mkv, mov, webm
+  options="FFMPEG OPTIONS"  extra FFmpeg options, e.g. options="-ss 60 -t 30"
+  segments=S+D,S+D,...      join these cuts (start+duration, seconds) into one video
+  size_limit=BYTES          largest file wanted: the picture loses detail to fit
+
+Video
+  video_encoder=NAME        h264 (default), h265, av1, vp9, prores
+  uhd_h265=1                encode an H.264 output with a side over 1920 pixels as
+                            H.265, which televisions play
+  video_quality=NAME        veryhigh, high, medium (default), low, verylow, superlow
+  video_bitrate=BITS        average bitrate in bit/s instead of a quality
+  keyframe_interval=SECONDS at most this long between keyframes
+  preset=NAME               ultrafast, veryfast, faster (all the default), medium,
+                            slow, veryslow
+  video_resolution=WxH      largest picture, lying or standing as the video does
+  video_fps=RATE            output frame rate, e.g. 24, 23.976 or 30000/1001
+  video_filter=CHAIN        FFmpeg video filters, e.g. video_filter=crop=1280:720:0:0
+  video_stabilize=1         stabilize (two passes)
+  source_hdr=MODE           auto (default), pq, hlg or sdr when the file does not say
+  keep_timecode=1           keep a camera timecode track, which needs output_format=mov
+  force_copy_video=1        copy the video stream without encoding
+
+Hardware
+  gpu=NAME                  auto (default), nvidia, amd, intel, software
+  gpu_device=PATH           device to use, e.g. /dev/dri/renderD129
+  gpu_partial=1             decode in software, encode on the GPU
+  force_software=1          decode and encode in software
+  force_encoder=NAME        nvenc, vaapi, qsv, software
+  force_decoder=software    the same as gpu_partial=1
+
+Audio
+  audio_handling=MODE       copy (default), reencode, none; a cut or an effect
+                            below encodes a copied sound too
+  audio_codec=NAME          aac (default), opus, ac3; like the bitrate and the
+                            channels, only for a sound that is encoded
+  audio_bitrate=RATE        e.g. 192k (default for each channel: 64k in AAC, 48k in Opus,
+                            96k in AC-3, and 448k for all of 5.1 in AC-3)
+  audio_channels=N          1 or 2 (default as in the video)
+  hpf_enabled=1             high-pass filter at hpf_frequency Hz (default 80)
+  compressor_enabled=1      compressor, compressor_intensity 0..1 (default 1)
+  normalize_enabled=1       bring the sound to the usual volume
+  noise_reduction=1         AI noise reduction: noise_model 0 (DeepFilterNet3) or 1 (DPDFNet),
+                            noise_strength 0..1 (default 1)
+  voice_only=1              with noise_reduction, audio only while a voice is heard;
+                            voice_only_sensitivity 1 (keeps faint voices) to 5 (default 3)
+  noise_gate=1              noise gate, gate_intensity 0..1 (default 0.5)
+  eq_enabled=1              equalizer, eq_bands = ten gains in dB, 31 Hz to 16 kHz
+  audio_delay=SECONDS       play the sound later, or earlier when negative, by up to 10 s
+
+Subtitles
+  subtitle_extract=MODE     extract (default, .srt files beside the video), embedded, none
+  only_extract_subtitles=1  only write the .srt files
+
+Programs and presets
+  ffmpeg_executable=PATH    FFmpeg to use, a file called ffmpeg with ffprobe beside it
+  show_executable=1         print the FFmpeg that would be used and exit
+  preset_file=PATH          TOML preset filling in the settings left unset
+  BVC_PRESET_SETTINGS_RESOLVED=1  take only the FFmpeg options of the preset
+
+It ends with 0 when the file is ready, 2 when a setting cannot be used and 1 when
+the conversion fails.

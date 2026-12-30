@@ -9,8 +9,6 @@ description = "mpv render-quality profiles for BigLinux media players"
 repository.workspace = true
 authors.workspace = true
 readme = "README.md"
-keywords = ["mpv", "render", "video", "biglinux", "gtk4"]
-categories = ["multimedia::video"]
 
 [dependencies]
 

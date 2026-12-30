@@ -1,6 +1,7 @@
-use super::types::{PlayerState, micros};
 use glib::variant::{ObjectPath, ToVariant};
 use gtk::glib::{self, Variant};
+
+use super::types::{PlayerState, micros};
 pub(super) fn build_metadata(state: &PlayerState) -> Variant {
     let dict = glib::VariantDict::new(None);
     let Some(id) = state

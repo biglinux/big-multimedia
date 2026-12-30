@@ -1,31 +1,10 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! Filename sanitizing and display-name helpers.
+//! Names of files and folders, for people to read or to be made of text, and
+//! the drives that are there.
 
-/// Turn arbitrary display text or an URL into a bounded filename stem.
-#[must_use]
-pub fn safe_filename_stem(input: &str, max_len: usize, fallback: &str) -> String {
-    let mut out = String::with_capacity(input.len().min(max_len));
-    for ch in input.chars() {
-        if ch.is_ascii_alphanumeric() {
-            out.push(ch.to_ascii_lowercase());
-        } else if "-_.".contains(ch) {
-            out.push(ch);
-        } else {
-            out.push('_');
-        }
-        if out.len() >= max_len {
-            out.truncate(max_len);
-            break;
-        }
-    }
-    if out.is_empty() {
-        out.push_str(fallback);
-        out.truncate(max_len);
-    }
-    out
-}
+use std::path::{Path, PathBuf};
 
 /// Longest stem [`sanitize_filename_stem_preserve_unicode`] returns, leaving
 /// room under the usual 255-byte limit for the suffix the caller adds.
@@ -67,34 +46,73 @@ pub fn file_stem_display_name(path: &str) -> String {
         )
 }
 
-/// Return the basename of `path` for use as a folder label; falls back
-/// to the raw input for roots like `"/"`.
+/// The name of the file or folder at `path` for people to read; a path
+/// without one, such as `/`, whole.
 #[must_use]
-pub fn folder_display_name(path: &str) -> String {
-    big_media_engines::url::media_path(path)
-        .file_name()
-        .map_or_else(
-            || path.to_string(),
-            |name| name.to_string_lossy().to_string(),
-        )
+pub fn file_name(path: &Path) -> String {
+    path.file_name()
+        .unwrap_or(path.as_os_str())
+        .to_string_lossy()
+        .into_owned()
+}
+
+/// Rewrite a path inside the home folder to a `~`-abbreviated display form.
+#[must_use]
+pub fn abbreviate_home(path: &str) -> String {
+    let Some(home) = big_os_kit::settings::home_dir() else {
+        return path.to_string();
+    };
+    let path = big_media_engines::url::media_path(path);
+    match path.strip_prefix(&home) {
+        Ok(rest) if rest.as_os_str().is_empty() => "~".to_string(),
+        Ok(rest) => format!("~/{}", rest.display()),
+        Err(_) => path.display().to_string(),
+    }
+}
+
+/// The removable drives mounted for this user now, by path.
+#[must_use]
+pub fn mounted_drives() -> Vec<PathBuf> {
+    let Some(user) = std::env::var_os("USER") else {
+        return Vec::new();
+    };
+    let Ok(entries) = std::fs::read_dir(Path::new("/run/media").join(user)) else {
+        return Vec::new();
+    };
+    let mut drives: Vec<_> = entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.is_dir())
+        .collect();
+    drives.sort_unstable();
+    drives
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    #[cfg(not(miri))]
     #[test]
-    fn safe_stem_is_lowercase_and_bounded() {
-        assert_eq!(safe_filename_stem("My IPTV", 80, "unnamed"), "my_iptv");
+    fn abbreviate_home_rewrites_prefix() {
+        let home = big_os_kit::settings::home_dir().expect("an absolute home folder");
+        let input = home.join("Music/Albums");
         assert_eq!(
-            safe_filename_stem("http://a.example/x.m3u", 80, "unnamed"),
-            "http___a.example_x.m3u"
+            abbreviate_home(&input.to_string_lossy()),
+            "~/Music/Albums".to_string()
         );
-        assert_eq!(safe_filename_stem("", 80, "unnamed"), "unnamed");
+    }
+
+    #[cfg(not(miri))]
+    #[test]
+    fn abbreviate_home_keeps_external_path() {
         assert_eq!(
-            safe_filename_stem(&"a".repeat(200), 80, "unnamed").len(),
-            80
+            abbreviate_home("/mnt/media/lib"),
+            "/mnt/media/lib".to_string()
         );
+        let home = big_os_kit::settings::home_dir().expect("an absolute home folder");
+        let sibling = format!("{}2/Music", home.display());
+        assert_eq!(abbreviate_home(&sibling), sibling);
     }
 
     #[test]
@@ -154,12 +172,5 @@ mod tests {
         assert_eq!(file_stem_display_name("/home/user/video.mp4"), "video");
         assert_eq!(file_stem_display_name("video.mp4"), "video");
         assert_eq!(file_stem_display_name("/home/user/folder"), "folder");
-    }
-
-    #[test]
-    fn folder_name_falls_back_to_path() {
-        assert_eq!(folder_display_name("/home/user/Videos"), "Videos");
-        assert_eq!(folder_display_name("/"), "/");
-        assert_eq!(folder_display_name("myfolder"), "myfolder");
     }
 }
