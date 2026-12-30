@@ -6,22 +6,24 @@
 
 use std::fs::{self, File, OpenOptions};
 use std::io;
+use std::os::fd::AsFd;
 use std::path::{Path, PathBuf};
 
 use rustix::io::Errno;
 
-/// Result after atomic publication; an error before publication remains Err.
+/// How putting a staged file in place ended. When nothing was put in place the
+/// caller gets an `Err` instead.
 #[derive(Debug)]
 pub enum CommitOutcome {
-    /// Contents and the containing directory were synchronized.
+    /// The file and its folder are written to the disk.
     Durable,
-    /// The destination holds the new bytes, but the directory fsync failed.
+    /// The file is in place, but `fsync` of its folder failed.
     PublishedNotSynced(io::Error),
 }
 
 impl CommitOutcome {
-    /// Collapse into `io::Result`; the error says publication occurred.
-    /// Transactional callers match the outcome instead of retrying.
+    /// The outcome as an `io::Result`, whose error says that the file is in
+    /// place. A caller that would try again must match the outcome instead.
     ///
     /// # Errors
     ///
@@ -36,7 +38,7 @@ impl CommitOutcome {
     }
 }
 
-/// Synchronize the containing directory after publication (no rewrite).
+/// Writes the folder of `path` to the disk, after a file was put in it.
 ///
 /// # Errors
 ///
@@ -132,38 +134,49 @@ pub fn remove_stale_staging(directory: &Path) {
         }
         let path = entry.path();
         if metadata.is_dir() {
-            empty_directory_nofollow(&path, uid);
-            let _ = fs::remove_dir(&path);
+            remove_directory_nofollow(rustix::fs::CWD, &path, uid, metadata.dev());
         } else {
             let _ = fs::remove_file(&path);
         }
     }
 }
 
-/// Remove the files of the directory at `path` owned by `uid`, through a
-/// descriptor opened without following a symlink: a name swapped for a link
+/// Remove the folder `name` of `parent` with all in it, as far as `uid` owns the
+/// folders and they are on `device`. Each is reached through the descriptor of the
+/// one it is in, opened without following a symlink: a name swapped for a link
 /// after it was checked never leads the removal into another folder.
-fn empty_directory_nofollow(path: &Path, uid: u32) {
+fn remove_directory_nofollow(
+    parent: impl AsFd,
+    name: impl rustix::path::Arg + Copy,
+    uid: u32,
+    device: u64,
+) {
     use rustix::fs::{AtFlags, Mode, OFlags};
-    let Ok(directory) = rustix::fs::open(
-        path,
+    let Ok(directory) = rustix::fs::openat(
+        &parent,
+        name,
         OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
         Mode::empty(),
     ) else {
         return;
     };
-    if !rustix::fs::fstat(&directory).is_ok_and(|stat| stat.st_uid == uid) {
+    if !rustix::fs::fstat(&directory).is_ok_and(|stat| stat.st_uid == uid && stat.st_dev == device)
+    {
         return;
     }
     let Ok(staged) = rustix::fs::Dir::read_from(&directory) else {
         return;
     };
-    for file in staged.flatten() {
-        let name = file.file_name();
-        if name != c"." && name != c".." {
-            let _ = rustix::fs::unlinkat(&directory, name, AtFlags::empty());
+    for entry in staged.flatten() {
+        let name = entry.file_name();
+        if name != c"."
+            && name != c".."
+            && rustix::fs::unlinkat(&directory, name, AtFlags::empty()).is_err()
+        {
+            remove_directory_nofollow(&directory, name, uid, device);
         }
     }
+    let _ = rustix::fs::unlinkat(&parent, name, AtFlags::REMOVEDIR);
 }
 
 /// The PID in a staging name made on the machine tagged `tag`.
@@ -396,6 +409,17 @@ mod tests {
         let dead_directory = dir.join(format!(".big-media-{tag}-{}-0a1b", i32::MAX));
         fs::create_dir(&dead_directory).unwrap();
         fs::write(dead_directory.join("out.png"), b"partial").unwrap();
+        // As a cut leaves one for each part.
+        let part = dead_directory.join("shot-0");
+        fs::create_dir_all(part.join("deeper")).unwrap();
+        fs::write(part.join("deeper/picture.mp4"), b"partial").unwrap();
+        let kept = dir.join("kept");
+        fs::create_dir(&kept).unwrap();
+        fs::write(kept.join("film.mp4"), b"film").unwrap();
+        std::os::unix::fs::symlink(&kept, part.join("folder")).unwrap();
+        std::os::unix::fs::symlink(kept.join("film.mp4"), part.join("file")).unwrap();
+        let dead_link = dir.join(format!(".big-media-{tag}-{}-1c2d", i32::MAX));
+        std::os::unix::fs::symlink(&kept, &dead_link).unwrap();
         let dead_file = dir.join(format!(".big-media-{tag}-{}-x7Yz.flac", i32::MAX));
         fs::write(&dead_file, b"partial").unwrap();
         let live_directory = dir.join(format!("{}0a1b", staging_prefix()));
@@ -405,6 +429,8 @@ mod tests {
         let stage = StagedFile::new(&dir.join("out.png")).unwrap();
         assert!(!dead_directory.exists());
         assert!(!dead_file.exists());
+        assert!(!dead_link.is_symlink());
+        assert_eq!(fs::read(kept.join("film.mp4")).unwrap(), b"film");
         assert!(live_directory.exists());
         assert!(other_machine.exists());
         assert!(stage.path().exists());
@@ -444,6 +470,19 @@ mod tests {
         let target = dir.join("out.png");
         let missing = dir.join("stage");
         place_no_replace(&missing, &target, refuse_link, rename_unsupported).unwrap_err();
+        assert!(!target.exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+    /// Guards: a copy that fails after creating the target takes it
+    /// away again. A folder opens like a file and refuses the first read.
+    #[test]
+    fn failed_copy_removes_partial_target() {
+        let dir = directory();
+        let target = dir.join("out.png");
+        let stage = dir.join("stage");
+        fs::create_dir(&stage).unwrap();
+        let error = place_no_replace(&stage, &target, refuse_link, rename_unsupported).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::IsADirectory);
         assert!(!target.exists());
         fs::remove_dir_all(dir).unwrap();
     }

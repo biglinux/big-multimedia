@@ -1,3 +1,6 @@
+//! The rows of the library's database: songs, playlists, music folders and
+//! radio stations.
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Track {
     pub id: i64,
@@ -25,11 +28,20 @@ pub struct Track {
 }
 
 impl Track {
-    /// Merge a file probe without replacing library identity or listening history.
-    /// A late probe for another path must never rename the selected track.
+    /// Merge a file probe as [`Self::with_file_metadata`] does; whether that
+    /// changed the track.
     pub fn apply_file_metadata(&mut self, metadata: &Self) -> bool {
+        let updated = self.with_file_metadata(metadata);
+        updated.map(|updated| *self = updated).is_some()
+    }
+
+    /// The track with what a probe read from its file, keeping its library
+    /// identity and listening history. `None` when that changes nothing, or the
+    /// probe is of another path.
+    #[must_use]
+    pub fn with_file_metadata(&self, metadata: &Self) -> Option<Self> {
         if self.file_path != metadata.file_path {
-            return false;
+            return None;
         }
         let updated = Self {
             id: self.id,
@@ -44,11 +56,7 @@ impl Track {
             },
             ..metadata.clone()
         };
-        if *self == updated {
-            return false;
-        }
-        *self = updated;
-        true
+        (*self != updated).then_some(updated)
     }
 
     #[must_use]
@@ -104,6 +112,13 @@ impl Track {
         }
     }
 
+    /// Whether the track has a library row, which ratings and playlists need.
+    /// Files opened from outside have the id 0, podcast episodes negative ones.
+    #[must_use]
+    pub fn in_library(&self) -> bool {
+        self.id > 0
+    }
+
     #[must_use]
     pub fn display_title(&self) -> std::borrow::Cow<'_, str> {
         if let Some(title) = &self.title {
@@ -134,8 +149,6 @@ impl Track {
     }
 }
 
-// The playback-queue primitive lives in the GTK-free engines leaf; `Track` is
-// local to this crate, so the `QueueEntry` impl belongs here (orphan rule).
 impl big_media_engines::queue::QueueEntry for Track {
     /// The same song is the same title by the same artist, whichever file or
     /// album holds it. A file missing either tag, and a stream (a podcast
@@ -163,17 +176,15 @@ impl big_media_engines::queue::QueueEntry for Track {
 pub struct Playlist {
     pub id: i64,
     pub name: String,
-    pub created_at: i64,
 }
 
 #[derive(Debug, Clone)]
 pub struct WatchFolder {
     pub id: i64,
     pub path: String,
-    pub enabled: bool,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RadioStation {
     pub id: i64,
     pub name: String,
@@ -186,7 +197,7 @@ pub struct RadioStation {
 mod tests {
     use super::*;
 
-    /// Oracle: a real queue held one song from five albums, which a person
+    /// A real queue held one song from five albums, which a person
     /// calls duplicates; files with no title are different songs.
     #[test]
     fn same_song_is_one_entry() {

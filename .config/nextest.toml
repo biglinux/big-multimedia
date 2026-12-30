@@ -2,3 +2,8 @@
 # as slow, and one still running at `terminate-after` periods is killed and fails.
 [profile.default]
 slow-timeout = { period = "60s", terminate-after = 2 }
+
+# It damages the settings that the tests beside it would read.
+[[profile.default.overrides]]
+filter = 'test(slow_failing_save_is_asked_about)'
+threads-required = "num-test-threads"

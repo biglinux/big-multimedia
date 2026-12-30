@@ -3,7 +3,7 @@
 
 /// What the audio player's reset can forget of the library.
 pub mod forget;
-pub mod fts;
+mod fts;
 pub mod models;
 pub mod queries;
 pub mod queries_advanced;
@@ -11,12 +11,13 @@ pub mod schema;
 /// Explicit, non-destructive review of unavailable media references.
 pub mod unavailable;
 
-use log::info;
-use rusqlite::Connection;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};
+
+use log::info;
+use rusqlite::Connection;
 
 pub type DbHandle = Arc<Mutex<Connection>>;
 
@@ -135,19 +136,12 @@ pub fn open_read_connection() -> crate::Result<DbHandle> {
     Ok(Arc::new(Mutex::new(conn)))
 }
 
-/// Default app-id used when the `BIG_MEDIA_DB_APP_ID` env var is unset.
-///
-/// big-audio-player stays the default so its existing database keeps
-/// opening. Other apps (big-video-player, etc) must `export BIG_MEDIA_DB_APP_ID=...`
-/// before calling `open_database`, or use [`db_path_for`] directly.
+/// The configuration folder that holds the library, unless
+/// `BIG_MEDIA_DB_APP_ID` names another.
 const DEFAULT_APP_ID: &str = "big-audio-player";
 
-/// Resolve `$XDG_CONFIG_HOME/<app_id>/library.db`.
-///
-/// # Errors
-/// Returns an error when neither `XDG_CONFIG_HOME` nor `HOME` is an absolute
-/// path; the library never falls back to the working directory.
-pub fn db_path_for(app_id: &str) -> crate::Result<PathBuf> {
+/// `$XDG_CONFIG_HOME/<app_id>/library.db`, never in the working directory.
+fn db_path_for(app_id: &str) -> crate::Result<PathBuf> {
     library_path(big_os_kit::settings::config_home_checked(), app_id)
 }
 
@@ -161,11 +155,8 @@ fn library_path(config_dir: Option<PathBuf>, app_id: &str) -> crate::Result<Path
     Ok(config_dir.join(app_id).join("library.db"))
 }
 
-/// Resolve the library database path using the `BIG_MEDIA_DB_APP_ID`
-/// env var, falling back to `big-audio-player` when unset or empty.
-///
-/// Reads the env var at every call so test harnesses can swap it via
-/// `std::env::set_var` without restarting the process.
+/// The library database, in the folder `BIG_MEDIA_DB_APP_ID` names or
+/// `big-audio-player` when it is unset or empty.
 ///
 /// # Errors
 ///

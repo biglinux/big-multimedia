@@ -4,8 +4,8 @@
 //! library query the audio sidebar uses, on a database built by the production
 //! migrations.
 
-use big_media_runtime::db::queries::{get_library_track_count, get_library_tracks};
-use big_media_runtime::db::schema::run_migrations;
+use big_media_data::db::queries::{get_library_track_count, get_library_tracks};
+use big_media_data::db::schema::run_migrations;
 use rusqlite::{Connection, params};
 
 const HOSTILE_FILENAMES: &[&str] = &[
