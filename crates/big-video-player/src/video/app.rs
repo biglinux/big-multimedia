@@ -1,17 +1,40 @@
-//! Video player `adw::Application` subclass: single-instance activation,
+//! Video player `adw::Application` subclass: single-instance activation, the
+//! command line (whose program name chooses the player or the converter),
 //! file-open (delivered to the Relm4 `VideoShell` via its thread-local
 //! broker), startup (decoration-icon strip, color-scheme, actions, accels).
-//! `--new-window` (the desktop file's New Window action) sets `NON_UNIQUE`,
-//! so the player opens its own window instead of activating the running one.
+//! `--edit` after the converter's name opens its editor, which begins
+//! a video with the files after it. `--new-window` (the desktop file's New Window
+//! action) sets `NON_UNIQUE`, so the player opens its own window instead of
+//! activating the running one.
 //! `--maximized` maps the window this process builds maximized.
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
+use big_media_data::config;
+use big_media_data::i18n::i18n;
 use gtk::{gio, glib};
 
-use crate::config;
-use crate::i18n::i18n;
-use crate::settings::keys;
+use crate::video::ui::editor::EDITOR;
+
+/// Show the player with `files`, or as it is without any.
+fn open_in_player(app: &gtk::Application, files: &[gio::File]) {
+    // A stream has no local path: keep its URL.
+    let paths: Vec<String> = files
+        .iter()
+        .map(|file| {
+            file.path().map_or_else(
+                || file.uri().to_string(),
+                |path| big_media_engines::url::path_text(&path).into_owned(),
+            )
+        })
+        .collect();
+    if !paths.is_empty() {
+        crate::video::ui::video_shell::mark_opening_files();
+    }
+    // The shell is there to receive the files once its window shows.
+    big_media_runtime::app::present_for_open(app);
+    crate::open_paths(paths);
+}
 
 mod imp {
     use super::*;
@@ -29,40 +52,51 @@ mod imp {
     impl ObjectImpl for Application {}
 
     impl ApplicationImpl for Application {
-        // No `activate` override: the default emits the `activate` signal that
-        // relm4's `RelmApp::run` connects to (it creates the VideoShell window
-        // at startup and shows it on activate). Overriding without chaining
-        // would suppress that signal and the window would never appear.
+        // No `activate` override: `open_window_once` connects to the signal the
+        // default emits.
 
         fn open(&self, files: &[gio::File], _hint: &str) {
-            // Show the relm4-managed window, then deliver opened files through
-            // the shell's thread-local broker. `activate` is synchronous, so the
-            // broker is set (in VideoShell::init) before the send.
-            // A stream has no local path: keep its URL.
-            let paths: Vec<String> = files
-                .iter()
-                .map(|f| {
-                    f.path().map_or_else(
-                        || f.uri().to_string(),
-                        |p| big_media_engines::url::path_text(&p).into_owned(),
-                    )
-                })
-                .collect();
-            if !paths.is_empty() {
-                crate::video::ui::video_shell::mark_opening_files();
+            open_in_player(self.obj().upcast_ref(), files);
+        }
+
+        /// Runs in the first process for every later one too: the name in the
+        /// command line, not this process's own, says which window it asks for.
+        fn command_line(&self, line: &gio::ApplicationCommandLine) -> glib::ExitCode {
+            let app = self.obj();
+            let arguments = line.arguments();
+            let is_converter = arguments
+                .first()
+                .is_some_and(|program| big_video_converter::is_named(program));
+            if is_converter
+                && arguments
+                    .get(1)
+                    .is_some_and(|argument| argument == "--edit")
+            {
+                let files = arguments
+                    .iter()
+                    .skip(2)
+                    .filter_map(|argument| line.create_file_for_arg(argument).path())
+                    .collect();
+                big_video_converter::start(app.upcast_ref(), EDITOR, files);
+                return glib::ExitCode::SUCCESS;
             }
-            big_media_runtime::app::present_for_open(self.obj().upcast_ref());
-            crate::open_paths(paths);
+            // Relative names are of the caller's folder, not this process's.
+            let files: Vec<_> = arguments
+                .iter()
+                .skip(1)
+                .map(|argument| line.create_file_for_arg(argument))
+                .collect();
+            if is_converter {
+                big_video_converter::open(app.upcast_ref(), EDITOR, &files);
+            } else {
+                open_in_player(app.upcast_ref(), &files);
+            }
+            glib::ExitCode::SUCCESS
         }
 
         fn startup(&self) {
             self.parent_startup();
-            let settings = crate::settings::Settings::for_video();
-            big_media_runtime::app::player_startup(
-                &settings,
-                keys::UI_COLOR_SOURCE,
-                keys::UI_BG_COLOR,
-            );
+            big_media_runtime::app::player_startup();
 
             let app = self.obj();
             big_media_runtime::app::install_app_actions(
@@ -103,14 +137,22 @@ impl Application {
         reason = "building the application registers it with the session"
     )]
     pub fn new() -> Self {
-        let mut flags = gio::ApplicationFlags::HANDLES_OPEN;
-        if launched_with(std::env::args_os(), "--new-window") {
+        let is_converter = std::env::args_os()
+            .next()
+            .is_some_and(|program| big_video_converter::is_named(&program));
+        let mut flags =
+            gio::ApplicationFlags::HANDLES_OPEN | gio::ApplicationFlags::HANDLES_COMMAND_LINE;
+        if !is_converter && launched_with(std::env::args_os(), "--new-window") {
             flags |= gio::ApplicationFlags::NON_UNIQUE;
         }
         let app: Self = glib::Object::builder()
             .property("application-id", config::video::APP_ID)
             .property("flags", flags)
+            .property("version", config::APP_VERSION)
             .build();
+        if is_converter {
+            return app;
+        }
         // Read above, before the flags are set; registered so the option
         // parser accepts it instead of refusing to start.
         app.add_main_option(
@@ -158,7 +200,7 @@ mod tests {
 
     #[test]
     fn about_icon_matches_installed_icon() {
-        let icon = crate::config::video::ICON_NAME;
+        let icon = big_media_data::config::video::ICON_NAME;
         let desktop =
             include_str!("../../resources/applications/br.com.biglinux.VideoPlayer.desktop");
         assert!(desktop.lines().any(|line| line == format!("Icon={icon}")));

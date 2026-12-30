@@ -6,18 +6,20 @@ use std::rc::{Rc, Weak};
 use std::sync::Arc;
 
 use adw::prelude::*;
+use big_media_components::text::decimal_text;
+use big_media_data::i18n::{gettext_noop, i18n};
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
+use big_media_widgets::input::radio_group::{choice_tile, make_radio_group};
+use big_media_widgets::input::slider_keys::page_step;
+use big_player_ui::preference_rows::add_switch_row;
 use gtk::{gdk, pango};
 
 use super::color_choices::{ColorChoices, Swatch};
 use super::subtitle_preview::SubtitlePreview;
-use super::subtitle_style::{Backdrop, NORMAL_SIZE, SubtitleStyle, matching_look, named_looks};
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
-use big_media_components::text::decimal_text;
-use big_media_runtime::i18n::gettext_noop;
-use big_media_widgets::input::radio_group::make_radio_group;
-use big_player_ui::preference_rows::add_switch_row;
+use super::subtitle_style::{
+    Backdrop, Look, NORMAL_MARGIN, NORMAL_SIZE, SubtitleStyle, matching_look, named_looks,
+};
 
 const TEXT_COLORS: [Swatch; 5] = [
     ("#FFFFFFFF", gettext_noop("White")),
@@ -57,6 +59,8 @@ struct LookPage {
     gallery: gtk::Box,
     tiles: Vec<(gtk::ToggleButton, SubtitlePreview)>,
     custom: (gtk::ToggleButton, SubtitlePreview),
+    /// The last look set by hand, which "Custom" brings back.
+    last_custom: RefCell<Option<Look>>,
     font: gtk::FontDialogButton,
     size: SliderRow,
     text_colors: (adw::ActionRow, ColorChoices),
@@ -131,6 +135,7 @@ impl LookPage {
                 style.size = NORMAL_SIZE;
                 style.look = named_looks()[0].look.clone();
             });
+            page.set_margin(NORMAL_MARGIN);
         }));
         reset.add(&restore);
         Self {
@@ -144,6 +149,7 @@ impl LookPage {
             gallery,
             tiles,
             custom,
+            last_custom: RefCell::default(),
             font: font_button(weak),
             size: size_row(weak),
             text_colors: color_row(weak, &i18n("Color"), &TEXT_COLORS, |style, color| {
@@ -171,7 +177,7 @@ impl LookPage {
                 },
             ),
             shadow: number_row(weak, "", |style, value| style.look.shadow_offset = value),
-            margin_row: margin_row(weak, settings),
+            margin_row: margin_row(weak),
             reset,
         }
     }
@@ -224,7 +230,10 @@ impl LookPage {
         self.refresh_border(&style);
         self.margin_row.show(f64::from(margin), margin.to_string());
         self.reset.set_visible(
-            matching != Some(0) || !style.font.is_empty() || style.size != NORMAL_SIZE,
+            matching != Some(0)
+                || !style.font.is_empty()
+                || style.size != NORMAL_SIZE
+                || margin != NORMAL_MARGIN,
         );
         self.updating.set(false);
     }
@@ -233,11 +242,10 @@ impl LookPage {
     /// chosen, or "Custom" shown and chosen when none matches.
     fn refresh_gallery(&self, style: &SubtitleStyle, matching: Option<usize>) {
         let margin = self.margin.get();
-        for (index, (tile, preview)) in self.tiles.iter().enumerate() {
-            let look = named_looks()[index].look.clone();
+        for (index, ((tile, preview), named)) in self.tiles.iter().zip(named_looks()).enumerate() {
             preview.set_style(
                 &SubtitleStyle {
-                    look,
+                    look: named.look,
                     ..style.clone()
                 },
                 margin,
@@ -247,10 +255,20 @@ impl LookPage {
             }
         }
         let (custom, custom_preview) = &self.custom;
-        custom_preview.set_style(style, margin);
-        custom.set_visible(matching.is_none());
         if matching.is_none() {
+            self.last_custom.replace(Some(style.look.clone()));
             custom.set_active(true);
+        }
+        let last_custom = self.last_custom.borrow().clone();
+        custom.set_visible(last_custom.is_some());
+        if let Some(look) = last_custom {
+            custom_preview.set_style(
+                &SubtitleStyle {
+                    look,
+                    ..style.clone()
+                },
+                margin,
+            );
         }
     }
 
@@ -368,6 +386,16 @@ fn gallery(
         tiles.push(tile);
     }
     let custom = style_tile(&i18n("Custom"), still);
+    custom
+        .0
+        .connect_toggled(on_page(page, |page, tile: &gtk::ToggleButton| {
+            let look = page.last_custom.borrow().clone();
+            if tile.is_active()
+                && let Some(look) = look
+            {
+                page.change(|style| style.look = look);
+            }
+        }));
     let first = tiles[0].0.clone();
     for (index, (tile, _)) in tiles.iter().chain([&custom]).enumerate() {
         if index > 0 {
@@ -422,15 +450,13 @@ fn number_row(page: &Weak<LookPage>, title: &str, set: fn(&mut SubtitleStyle, f6
     row
 }
 
-fn margin_row(page: &Weak<LookPage>, settings: &Settings) -> SliderRow {
+fn margin_row(page: &Weak<LookPage>) -> SliderRow {
     let row = SliderRow::new(
         &i18n("Height"),
         &i18n("Distance from the bottom of the video"),
         (0.0, 120.0, 2.0),
         false,
     );
-    row.scale
-        .set_value(f64::from(settings.get_int(keys::SUB_MARGIN_Y)));
     row.scale
         .connect_value_changed(on_page(page, |page, scale: &gtk::Scale| {
             if !page.updating.get() {
@@ -607,13 +633,6 @@ impl SliderRow {
     }
 }
 
-/// What PageUp and PageDown move on a slider from `min` to `max` by `step`:
-/// about a fifth of the range, on the step grid. GTK's ten steps were most
-/// of a short range (Size went 100% to 200% in one press).
-fn page_step(min: f64, max: f64, step: f64) -> f64 {
-    ((max - min) / step / 5.0).round().max(1.0) * step
-}
-
 /// The letter that marks small or large at a size slider's end.
 fn letter(class: &str) -> gtk::Label {
     gtk::Label::builder()
@@ -628,51 +647,12 @@ fn letter(class: &str) -> gtk::Label {
 fn style_tile(name: &str, still: Option<gdk::Paintable>) -> (gtk::ToggleButton, SubtitlePreview) {
     let preview = SubtitlePreview::new("Aa", still, Some(TILE_LETTERS));
     preview.set_size_request(72, 64);
-    let check = gtk::Image::builder()
-        .icon_name("object-select-symbolic")
-        .halign(gtk::Align::End)
-        .valign(gtk::Align::Start)
-        .margin_top(4)
-        .margin_end(4)
-        .css_classes(["tile-check"])
-        .build();
-    let scene = gtk::Overlay::builder().child(&preview).build();
-    scene.add_overlay(&check);
-    let label = gtk::Label::builder()
+    let caption = gtk::Label::builder()
         .label(name)
         .css_classes(["caption"])
         .wrap(true)
         .max_width_chars(12)
         .justify(gtk::Justification::Center)
         .build();
-    let content = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(8)
-        .build();
-    content.append(&scene);
-    content.append(&label);
-    let tile = gtk::ToggleButton::builder()
-        .child(&content)
-        .css_classes(["style-tile", "flat"])
-        .accessible_role(gtk::AccessibleRole::Radio)
-        .build();
-    tile.update_property(&[gtk::accessible::Property::Label(name)]);
-    tile.bind_property("active", &check, "visible")
-        .sync_create()
-        .build();
-    (tile, preview)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{SIZE_PERCENT, page_step};
-
-    #[test]
-    fn page_keys_move_a_fifth() {
-        let (min, max, step) = SIZE_PERCENT;
-        assert_eq!(page_step(min, max, step), 30.0);
-        assert_eq!(page_step(0.0, 6.0, 0.5), 1.0);
-        assert_eq!(page_step(0.0, 120.0, 2.0), 24.0);
-        assert_eq!(page_step(0.0, 1.0, 0.5), 0.5);
-    }
+    (choice_tile(&preview, &caption, 8), preview)
 }

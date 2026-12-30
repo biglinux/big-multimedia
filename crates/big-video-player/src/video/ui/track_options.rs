@@ -15,10 +15,10 @@ use std::time::Duration;
 use adw::prelude::*;
 use gtk::{gdk, glib};
 
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::Settings;
 use big_media_components::text::decimal_text;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use sync_ruler::{RulerScale, SyncRuler};
 
@@ -81,10 +81,16 @@ pub(crate) fn present_subtitle_options(
     show_real(&frame.stack);
     frame.stack.connect_visible_child_name_notify(show_real);
     let dialog = frame.present(parent, &i18n("Subtitle Options"), 600);
-    steps.show_playing(!mpv.is_paused());
+    steps.refresh(mpv);
+    // Stepping reaches only the lines already read from the video.
+    let readahead = settings.get_double(keys::DEMUXER_READAHEAD_SECS);
+    mpv.set_demuxer_readahead_secs(readahead.max(MpvBackend::SUB_DELAY_LIMIT_SECONDS));
     let mpv = Arc::clone(mpv);
     // leak-guard: allow(closed-unparent) This is AdwDialog, not GtkPopover.
-    dialog.connect_closed(move |_| mpv.set_sub_visibility(true));
+    dialog.connect_closed(move |_| {
+        mpv.set_sub_visibility(true);
+        mpv.set_demuxer_readahead_secs(readahead);
+    });
     (steps, dialog)
 }
 
@@ -171,19 +177,21 @@ impl OptionsFrame {
         self.peek.dialog.set(Some(dialog.dialog()));
 
         // The dialog takes the keyboard from the player; Space on the sync
-        // ruler, or with nothing focused, still pauses, to stop on a line.
+        // ruler, on a step waiting for the video, or with nothing focused,
+        // still plays and pauses.
         let keys = gtk::EventControllerKey::builder()
             .propagation_phase(gtk::PropagationPhase::Capture)
             .build();
         let player = parent.downgrade();
         let sheet = dialog.dialog().downgrade();
         keys.connect_key_pressed(move |_, key, _, modifiers| {
-            let on_ruler = sheet
+            let for_player = sheet
                 .upgrade()
-                .is_none_or(|sheet| sheet.focus().is_none_or(|focus| focus.is::<SyncRuler>()));
+                .and_then(|sheet| sheet.focus())
+                .is_none_or(|focus| focus.is::<SyncRuler>() || is_waiting_step(&focus));
             if key == gdk::Key::space
                 && modifiers.is_empty()
-                && on_ruler
+                && for_player
                 && let Some(player) = player.upgrade()
             {
                 let _ = player.activate_action("win.play-pause", None);
@@ -198,6 +206,14 @@ impl OptionsFrame {
         dialog.present();
         dialog
     }
+}
+
+/// A row whose button is off, so that Space on it would do nothing.
+fn is_waiting_step(focus: &gtk::Widget) -> bool {
+    focus
+        .downcast_ref::<adw::ActionRow>()
+        .and_then(ActionRowExt::activatable_widget)
+        .is_some_and(|button| !button.is_sensitive())
 }
 
 /// While a ruler moves, the dialog drops its dimming and hides all but the
@@ -356,7 +372,7 @@ impl SyncCard {
             .css_classes(["title-1", "numeric"])
             .build();
         let sentence = gtk::Label::builder().css_classes(["dimmed"]).build();
-        let ruler = SyncRuler::new(&(kind.label)(), &kind.scale, start, kind.describe);
+        let ruler = SyncRuler::new(&(kind.label)(), kind.scale, start, kind.describe);
         let readout = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(4)
@@ -444,17 +460,29 @@ impl SyncCard {
 pub(crate) struct SpeechSteps(Rc<std::cell::RefCell<Vec<glib::WeakRef<adw::ActionRow>>>>);
 
 impl SpeechSteps {
-    /// Offer the steps while the video plays; paused, say why they wait.
-    pub(crate) fn show_playing(&self, playing: bool) {
-        let subtitle = if playing {
-            i18n("Click when you hear the line")
+    /// Offer the steps while the video plays with subtitles; else say why they
+    /// wait.
+    pub(crate) fn refresh(&self, mpv: &MpvBackend) {
+        let rows: Vec<adw::ActionRow> = self
+            .0
+            .borrow()
+            .iter()
+            .filter_map(glib::WeakRef::upgrade)
+            .collect();
+        if rows.is_empty() {
+            return;
+        }
+        let (subtitle, offered) = if mpv.subtitle_track() < 0 {
+            (i18n("No subtitles are shown on this video"), false)
+        } else if mpv.is_paused() {
+            (i18n("Press Space to play the video first"), false)
         } else {
-            i18n("Press Space to play the video first")
+            (i18n("Click when you hear the line"), true)
         };
-        for row in self.0.borrow().iter().filter_map(glib::WeakRef::upgrade) {
+        for row in rows {
             row.set_subtitle(&subtitle);
             if let Some(button) = row.activatable_widget() {
-                button.set_sensitive(playing);
+                button.set_sensitive(offered);
             }
         }
     }
@@ -494,8 +522,16 @@ fn speech_group(
         steps.0.borrow_mut().push(row.downgrade());
         let mpv = Arc::clone(mpv);
         let stepped = stepped.clone();
+        let told = row.downgrade();
         button.connect_clicked(move |_| {
-            mpv.sub_step(skip);
+            let found = mpv.sub_step(skip);
+            if let Some(row) = told.upgrade() {
+                row.set_subtitle(&if found {
+                    i18n("Click when you hear the line")
+                } else {
+                    i18n("No line was found close to this point")
+                });
+            }
             stepped();
         });
         group.add(&row);

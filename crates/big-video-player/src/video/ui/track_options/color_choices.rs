@@ -8,8 +8,8 @@ use gtk::gdk::prelude::GdkCairoContextExt;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 
-use crate::i18n::i18n;
 use big_media_components::mpv_color::{mpv_to_rgba, rgba_to_mpv};
+use big_media_data::i18n::i18n;
 use big_media_widgets::input::radio_group::make_radio_group;
 
 /// A swatch: its color in mpv's form and its name (a msgid).
@@ -211,12 +211,7 @@ fn draw_swatch(
         None => (foreground, 1.0, 0.3),
     };
     cairo.set_line_width(rim_width);
-    cairo.set_source_color(&gdk::RGBA::new(
-        rim.red(),
-        rim.green(),
-        rim.blue(),
-        rim_alpha,
-    ));
+    cairo.set_source_color(&rim.with_alpha(rim_alpha));
     let _ = cairo.stroke();
     let mark = match color {
         None => {
@@ -238,7 +233,7 @@ fn draw_swatch(
     cairo.set_line_width(2.0);
     cairo.set_line_cap(gtk::cairo::LineCap::Round);
     cairo.set_line_join(gtk::cairo::LineJoin::Round);
-    cairo.set_source_color(&gdk::RGBA::new(mark.red(), mark.green(), mark.blue(), 1.0));
+    cairo.set_source_color(&mark.with_alpha(1.0));
     let _ = cairo.stroke();
 }
 

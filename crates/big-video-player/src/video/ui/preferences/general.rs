@@ -1,15 +1,15 @@
 //! General page: what happens during and after playback, the window, screen
 //! lock, screenshots, and the reset-everything action.
 
-use adw::prelude::*;
-use big_gtk_kit::file_dialog::FileRequest;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
+use adw::prelude::*;
+use big_gtk_kit::file_dialog::FileRequest;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
 
 use super::{PathRowSpec, add_switch_row, live, path_row};
 
@@ -201,7 +201,9 @@ fn ending_writer(
         if let Some(idle) = idle {
             let _ = settings.put_string(keys::IDLE_MODE, idle);
         }
-        let Some(mpv) = &mpv else {
+        // A video held at its end would act on the choice at once, closing the
+        // player under this window: the next one loaded takes it.
+        let Some(mpv) = mpv.as_ref().filter(|mpv| !mpv.eof_reached()) else {
             return;
         };
         mpv.set_keep_open(keep_open);

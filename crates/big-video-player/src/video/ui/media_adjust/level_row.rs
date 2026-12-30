@@ -6,9 +6,10 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_media_data::i18n::i18n;
+use big_media_widgets::input::slider_keys::page_step;
 use gtk::glib;
 
-use crate::i18n::i18n;
 use crate::video::ui::video_shell::panel_holding;
 
 /// How long the panel stays aside after the slider last moved.
@@ -39,7 +40,7 @@ impl LevelRow {
             min,
             max,
             step,
-            step * 10.0,
+            page_step(min, max, step),
             0.0,
         );
         let (line, value, undo) = heading_line(&spec);
@@ -87,7 +88,7 @@ impl LevelRow {
                 let changed = (level - normal).abs() > adjustment.step_increment() / 2.0;
                 // A hidden focus would fall to the list, which the panel then
                 // scrolls into view: the page jumped after an undo click.
-                if !changed && undo.has_focus() {
+                if !changed && undo.is_focus() {
                     scale.grab_focus();
                 }
                 undo.set_visible(changed);
@@ -100,7 +101,7 @@ impl LevelRow {
             adjustment,
             move |_| adjustment.set_value(normal)
         ));
-        step_aside_while_moving(&root, &adjustment);
+        step_aside_while_moving(&root, &scale);
         Self { root, adjustment }
     }
 }
@@ -163,20 +164,22 @@ pub(crate) fn whole_number(level: f64) -> String {
 
 /// While the person moves `row`'s slider, by pointer or keys, the settings
 /// panel shows only that row; it comes back once the slider rests.
-fn step_aside_while_moving(row: &gtk::ListBoxRow, adjustment: &gtk::Adjustment) {
+fn step_aside_while_moving(row: &gtk::ListBoxRow, scale: &gtk::Scale) {
     // Every step re-arms the timer, so a drag keeps the panel aside while it
     // moves. Press and release are not watched: the slider claims the
     // pointer, and a release never reaches another controller.
     let settle = Rc::new(big_gtk_kit::timer::OnceTimer::new());
-    adjustment.connect_value_changed(glib::clone!(
+    // The slider's own signal for a pointer, wheel or key: a look or a reset
+    // sets the adjustment without it.
+    scale.connect_change_value(glib::clone!(
         #[weak]
         row,
-        move |_| {
-            // Moved from the row, not by a look or a reset chosen elsewhere.
-            if row.focus_child().is_some() {
-                set_aside(&row, true);
-                come_back_later(&row, &settle);
-            }
+        #[upgrade_or]
+        glib::Propagation::Proceed,
+        move |_, _, _| {
+            set_aside(&row, true);
+            come_back_later(&row, &settle);
+            glib::Propagation::Proceed
         }
     ));
 }

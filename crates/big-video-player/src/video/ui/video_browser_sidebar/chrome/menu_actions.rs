@@ -1,18 +1,21 @@
+//! What the options menu does: order, filters, and saving, loading and clearing
+//! the playlist.
+
 use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
-use big_media_app::desktop::install_action;
-use big_media_components::media::files::PLAYLIST_EXTENSIONS;
-use gtk::{gio, glib};
-
-use super::super::{BrowserState, VideoBrowserSidebarOutput};
-use crate::i18n::i18n;
-use crate::media::playlist;
-use crate::settings::keys;
+use big_media_app::actions::install_action;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::keys;
+use big_media_engines::media_files::PLAYLIST_EXTENSIONS;
+use big_media_runtime::media::playlist;
 use big_media_runtime::media::playlist_export::{
     playlist_export_message, playlist_save_request, show_playlist_export_result,
 };
+use gtk::{gio, glib};
+
+use super::super::{BrowserState, VideoBrowserSidebarOutput};
 
 /// Register the stateful + plain actions backing the overflow menu.
 pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::SimpleActionGroup) {
@@ -62,12 +65,7 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
             let state = state.clone();
             move |on| {
                 state.settings.put_bool(keys::PLAYLIST_FOLDER_RECURSIVE, on);
-                let folder = state.folder.borrow().clone();
-                if let Some(folder) = folder {
-                    state.navigate_to_folder(&folder);
-                } else {
-                    state.rebuild();
-                }
+                state.refresh_current_folder();
             }
         },
     );
@@ -157,8 +155,6 @@ fn apply_sort(state: &Rc<BrowserState>) {
             // The listing may have changed while sorting; don't clobber it.
             if *state.entries.borrow() == before {
                 state.entries.replace(sorted);
-                // Keep the current item lit at its new position.
-                state.recompute_pos();
                 state.rebuild();
             }
         },
@@ -168,7 +164,6 @@ fn apply_sort(state: &Rc<BrowserState>) {
 /// Clear the play queue + the shell's mpv playlist (overflow menu action).
 fn clear_playlist(state: &Rc<BrowserState>) {
     state.queue.replace(Vec::new());
-    state.recompute_pos();
     state.rebuild();
     let _ = state.sender.output(VideoBrowserSidebarOutput::Clear);
 }
@@ -180,13 +175,19 @@ fn save_playlist(state: &Rc<BrowserState>) {
     };
     let state = state.clone();
     let request = playlist_save_request(i18n("Save Playlist"));
-    file_dialog::present(Some(window.upcast_ref()), request, move |answer| {
+    file_dialog::present(Some(&window), request, move |answer| {
         let Some(path) = file_dialog::local_path(answer) else {
             return;
         };
-        let items = state.queue.borrow().clone();
+        let items: Vec<_> = state
+            .queue
+            .borrow()
+            .iter()
+            .cloned()
+            .map(playlist::PlaylistItem::new)
+            .collect();
         let parent = state.window().map(|w| w.downgrade());
-        crate::settings::saving::acknowledged_task(
+        big_media_runtime::saving::write_in_background(
             false,
             move || playlist::write_m3u(&path, &items).map_err(std::io::Error::other),
             move |result| {
@@ -205,7 +206,7 @@ fn load_playlist_file(state: &Rc<BrowserState>) {
     };
     let sender = state.sender.clone();
     file_dialog::present(
-        Some(window.upcast_ref::<gtk::Window>()),
+        Some(&window),
         FileRequest::open_file()
             .titled(i18n("Load Playlist"))
             .offering_suffixes(i18n("Playlists"), PLAYLIST_EXTENSIONS),

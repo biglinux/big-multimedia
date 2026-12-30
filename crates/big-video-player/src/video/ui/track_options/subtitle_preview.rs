@@ -3,12 +3,12 @@
 
 use std::cell::{Cell, RefCell};
 
+use big_media_components::mpv_color::mpv_to_rgba;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
 
 use super::subtitle_style::{Backdrop, SubtitleStyle};
-use big_media_components::mpv_color::mpv_to_rgba;
 
 /// mpv's subtitle sizes are in pixels of a 720-pixel-tall window.
 const MPV_REFERENCE_HEIGHT: f32 = 720.0;

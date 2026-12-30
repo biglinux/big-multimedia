@@ -4,11 +4,12 @@ pub use big_media_app::keybindings::{
     ShortcutDef, build_accel_map, display_accel, key_to_accel_string, resolve_accels,
 };
 
-use big_media_runtime::i18n::gettext_noop;
+use big_media_data::i18n::gettext_noop;
 use big_media_runtime::playback_shortcuts;
 
-/// `single_key: true` everywhere: dispatch via `EventControllerKey` in `window_input.rs`,
-/// not GTK's `set_accels_for_action`. Same-accel duplicates collapse in `build_accel_map`.
+/// `single_key: true` everywhere: the `EventControllerKey` of
+/// `ui/video_shell/keyboard.rs` dispatches them, not GTK's
+/// `set_accels_for_action`. Same-accel duplicates collapse in `build_accel_map`.
 pub const SHORTCUTS: &[ShortcutDef] = &[
     // Playback
     playback_shortcuts::PLAY_PAUSE,
@@ -273,7 +274,7 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
         action: "cycle-edition",
         display_name: gettext_noop("Cycle Edition"),
         category: gettext_noop("Other"),
-        // Was `e` → clashed with panscan-up. mpv default is Shift+E.
+        // mpv's default.
         default_accel: "<Shift>e",
         single_key: true,
     },
@@ -298,13 +299,19 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
         default_accel: "<Ctrl>i",
         single_key: true,
     },
+    ShortcutDef {
+        action: "main-menu",
+        display_name: gettext_noop("Main Menu"),
+        category: gettext_noop("Other"),
+        default_accel: "F10",
+        single_key: true,
+    },
 ];
 
-/// Display order. Categories absent from this list silently drop their shortcuts from the dialog.
 /// The Keyboard Shortcuts dialog over `parent`.
 pub fn present_shortcuts(
     parent: &impl gtk::prelude::IsA<gtk::Window>,
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
 ) {
     big_media_runtime::shortcut_capture::present_shortcuts_dialog(
         parent,
@@ -312,23 +319,26 @@ pub fn present_shortcuts(
         SHORTCUTS,
         CATEGORIES,
         category_description,
+        // The key controllers read the saved rebinds at each press.
+        || {},
     );
 }
 
 /// The line under a category of the Keyboard Shortcuts dialog.
 fn category_description(category: &str) -> String {
     match category {
-        "Playback" => crate::i18n::i18n("Play, pause, seek and navigate"),
-        "Navigation" => crate::i18n::i18n("Chapter, edition and recent files"),
-        "Video" => crate::i18n::i18n("Fullscreen, crop, aspect ratio"),
-        "Audio" => crate::i18n::i18n("Volume and audio track switching"),
-        "Subtitles" => crate::i18n::i18n("Subtitle track selection and timing"),
-        "Screenshots" => crate::i18n::i18n("Capture still frames"),
-        "Music" => crate::i18n::i18n("Music-mode specific controls"),
-        _ => crate::i18n::i18n("Miscellaneous shortcuts"),
+        "Playback" => big_media_data::i18n::i18n("Play, pause, seek and navigate"),
+        "Navigation" => big_media_data::i18n::i18n("Go to the next or previous chapter"),
+        "Video" => big_media_data::i18n::i18n("Fullscreen, crop and how the picture is decoded"),
+        "Audio" => big_media_data::i18n::i18n("Volume, mute and audio passthrough"),
+        "Subtitles" => big_media_data::i18n::i18n("Choose the subtitles and closed captions"),
+        "Screenshots" => big_media_data::i18n::i18n("Capture still frames"),
+        "Music" => big_media_data::i18n::i18n("Shuffle and repeat"),
+        _ => big_media_data::i18n::i18n("Miscellaneous shortcuts"),
     }
 }
 
+/// Display order. Categories absent from this list silently drop their shortcuts from the dialog.
 pub const CATEGORIES: &[&str] = &[
     "Playback",
     "Video",
@@ -340,9 +350,8 @@ pub const CATEGORIES: &[&str] = &[
     "Other",
 ];
 
-/// Accel→action map for the bare single-key bindings only. Modified bindings are
-/// GTK accelerators; bare keys are dispatched by the window key controller and
-/// must be filtered so text entries keep normal typing.
+/// Accelerator to action, for the window's key controller, which leaves the keys
+/// a text entry takes to it.
 #[must_use]
 pub fn build_single_key_map(custom: &str) -> std::collections::HashMap<String, String> {
     build_accel_map(SHORTCUTS, custom, true)
