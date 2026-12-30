@@ -1,4 +1,5 @@
-//! The file details dialog and the pictures media widgets show.
+//! Generic media browsing widgets (file metadata, listings, thumbnails).
 
 pub mod file_metadata_dialog;
+pub mod files;
 pub mod images;

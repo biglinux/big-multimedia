@@ -1,5 +1,4 @@
-//! Audio labels, equalizer settings parsing and the voice detector's levels.
+//! Audio labels and equalizer settings parsing.
 
 pub mod equalizer_controls;
 pub mod labels;
-pub mod voice_detection;

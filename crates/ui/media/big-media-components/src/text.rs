@@ -5,11 +5,8 @@
 //! function via [`install_media_components_translator`] at startup, and
 //! [`text`] funnels every UI string through it.
 
-use std::borrow::Cow;
 use std::cell::RefCell;
 use std::rc::Rc;
-
-use big_media_widgets::time::playback_time_hundredths;
 
 type Translator = Rc<dyn Fn(&str) -> String>;
 
@@ -67,28 +64,12 @@ pub fn decimal_text(value: f64, places: usize) -> String {
     format!("{value:.places$}").replace('.', &separator)
 }
 
-/// 1×, 1.5×, 32×, for zooms and speeds: a decimal only where it tells zooms apart.
+/// `text` read as a number written as [`decimal_text`] writes it; a point is
+/// read as the separator too, as people type either.
 #[must_use]
-pub fn times_text(times: f64) -> String {
-    let decimals = usize::from(times < 9.95 && (times - times.round()).abs() >= 0.05);
-    format!("{}×", decimal_text(times, decimals))
-}
-
-/// [`decimal_text`] with as few decimals as tell `value`, and `most` of them:
-/// "48", "44,1".
-#[must_use]
-pub fn short_decimal_text(value: f64, most: usize) -> String {
-    let digits = format!("{value:.most$}");
-    let places = digits
-        .split_once('.')
-        .map_or(0, |(_, decimals)| decimals.trim_end_matches('0').len());
-    decimal_text(value, places)
-}
-
-/// A place in a file to hundredths of a second, "1:02,50".
-#[must_use]
-pub fn precise_time(seconds: f64) -> String {
-    playback_time_hundredths(seconds).replace('.', &ptext("decimal separator", "."))
+pub fn parse_decimal_text(text: &str) -> Option<f64> {
+    let separator = ptext("decimal separator", ".");
+    text.trim().replace(separator.as_str(), ".").parse().ok()
 }
 
 /// `msgid` within `context`, as gettext's `pgettext` looks it up: the catalog
@@ -119,36 +100,12 @@ pub fn text(message: &str) -> String {
     })
 }
 
-/// `text` with its letters stripped of accents, for matching and ordering
-/// names people write either way ("Ágata", "Agata").
-#[must_use]
-pub(crate) fn without_accents(text: &str) -> Cow<'_, str> {
-    if text.is_ascii() {
-        return Cow::Borrowed(text);
-    }
-    let mut plain = gtk::glib::normalize(text, gtk::glib::NormalizeMode::Default).to_string();
-    plain.retain(|character| !('\u{300}'..='\u{36f}').contains(&character));
-    Cow::Owned(plain)
-}
-
-/// `text` as a search reads it: without accents or case.
-#[must_use]
-pub fn search_text(text: &str) -> String {
-    without_accents(text).to_lowercase()
-}
-
 #[cfg(test)]
 mod tests {
     use super::{
         clear_media_components_translator_for_tests, decimal_text,
-        install_media_components_translator, ptext, short_decimal_text, text, times_text,
+        install_media_components_translator, parse_decimal_text, ptext, text,
     };
-
-    #[test]
-    fn zoom_has_decimal_only_while_small() {
-        let labels = [1.0, 1.2, 1.44, 9.96, 32.4].map(times_text);
-        assert_eq!(labels, ["1×", "1.2×", "1.4×", "10×", "32×"]);
-    }
 
     #[test]
     fn text_returns_original_message_without_installed_translator() {
@@ -197,15 +154,9 @@ mod tests {
         });
 
         assert_eq!(decimal_text(-2.5, 1), "-2,5");
-        for (value, most, told) in [
-            (44.1, 3, "44,1"),
-            (22.05, 3, "22,05"),
-            (24_000.0 / 1001.0, 3, "23,976"),
-            (100.0, 3, "100"),
-            (10.0, 0, "10"),
-        ] {
-            assert_eq!(short_decimal_text(value, most), told);
-        }
+        assert_eq!(parse_decimal_text(" -2,5 "), Some(-2.5));
+        assert_eq!(parse_decimal_text("2.5"), Some(2.5));
+        assert_eq!(parse_decimal_text("dois"), None);
         clear_media_components_translator_for_tests();
     }
 }

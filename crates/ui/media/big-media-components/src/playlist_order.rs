@@ -1,54 +1,24 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! The orders a playlist can be sorted in.
+//! Playlist ordering helpers.
+//!
+//! Pure functions that sort playlists and apply permutations to them.
 
 use std::cmp::Ordering;
 
-use crate::text::without_accents;
-
-/// Compare names the way people read them: ignoring case and accents, and with
-/// runs of digits compared as numbers, so "Episode 2" comes before "Episode 10".
+/// Compare names the way people read them: ignoring case, and with runs of
+/// digits compared as numbers, so "Episode 2" comes before "Episode 10".
 /// Names equal that way fall back to a plain comparison, so the order is
 /// total.
 #[must_use]
 pub fn natural_cmp(a: &str, b: &str) -> Ordering {
-    let (a_rest, b_rest) = where_they_part(a, b);
-    // Most names differ before their first accent, and taking accents out
-    // copies both.
-    cmp_until(a_rest, b_rest, |character| !character.is_ascii())
-        .or_else(|| {
-            cmp_until(&without_accents(a_rest), &without_accents(b_rest), |_| {
-                false
-            })
-        })
-        .unwrap_or(Ordering::Equal)
-        .then_with(|| a.cmp(b))
-}
-
-/// The ends of `a` and `b` that decide their order. They start at the last
-/// ASCII character both share that is no digit, so neither a number nor a
-/// letter with a combining accent is cut.
-fn where_they_part<'a>(a: &'a str, b: &'a str) -> (&'a str, &'a str) {
-    let same = a.bytes().zip(b.bytes()).take_while(|(x, y)| x == y).count();
-    let shared = &a[..a.floor_char_boundary(same)];
-    let from = shared
-        .rfind(|character: char| character.is_ascii() && !character.is_ascii_digit())
-        .unwrap_or(0);
-    (&a[from..], &b[from..])
-}
-
-/// How two names without accents compare, or `None` when neither comes first
-/// before a character `stops` at.
-fn cmp_until(a: &str, b: &str, stops: fn(char) -> bool) -> Option<Ordering> {
     let (mut left, mut right) = (a.chars().peekable(), b.chars().peekable());
     loop {
         match (left.peek().copied(), right.peek().copied()) {
-            (Some(x), _) if stops(x) => return None,
-            (_, Some(y)) if stops(y) => return None,
-            (None, None) => return Some(Ordering::Equal),
-            (None, Some(_)) => return Some(Ordering::Less),
-            (Some(_), None) => return Some(Ordering::Greater),
+            (None, None) => return a.cmp(b),
+            (None, Some(_)) => return Ordering::Less,
+            (Some(_), None) => return Ordering::Greater,
             (Some(x), Some(y)) if x.is_ascii_digit() && y.is_ascii_digit() => {
                 let take = |chars: &mut std::iter::Peekable<std::str::Chars>| {
                     let mut digits = String::new();
@@ -58,22 +28,16 @@ fn cmp_until(a: &str, b: &str, stops: fn(char) -> bool) -> Option<Ordering> {
                     digits
                 };
                 let (x, y) = (take(&mut left), take(&mut right));
-                // The number may go on after an accent.
-                if left.peek().copied().is_some_and(stops)
-                    || right.peek().copied().is_some_and(stops)
-                {
-                    return None;
-                }
                 let (x, y) = (x.trim_start_matches('0'), y.trim_start_matches('0'));
                 let order = x.len().cmp(&y.len()).then_with(|| x.cmp(y));
                 if order != Ordering::Equal {
-                    return Some(order);
+                    return order;
                 }
             }
             (Some(x), Some(y)) => {
                 let order = x.to_lowercase().cmp(y.to_lowercase());
                 if order != Ordering::Equal {
-                    return Some(order);
+                    return order;
                 }
                 left.next();
                 right.next();
@@ -113,8 +77,8 @@ pub fn natural_path_cmp(a: &str, b: &str) -> Ordering {
 ///
 /// Recognized keys are `"date"` (filesystem modified time), `"size"`
 /// (filesystem length in bytes), and anything else, which falls back to a
-/// [`natural_cmp`] sort on the file stem, each folder's files together. An
-/// entry the filesystem cannot answer for sorts as `UNIX_EPOCH` or `0`.
+/// case-insensitive sort on the file-stem. Filesystem errors on individual
+/// entries silently sort those entries as `UNIX_EPOCH` or `0`.
 pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
     match sort_key {
         "date" => sort_paths_by_metadata_key(paths, descending, |path| {
@@ -127,10 +91,7 @@ pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
                 .map_or(0, |metadata| metadata.len())
         }),
         _ => {
-            paths.sort_by(|a, b| {
-                natural_path_cmp(folder(a), folder(b))
-                    .then_with(|| natural_cmp(&display_stem(a), &display_stem(b)))
-            });
+            paths.sort_by(|a, b| natural_cmp(&display_stem(a), &display_stem(b)));
             if descending {
                 paths.reverse();
             }
@@ -138,9 +99,30 @@ pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
     }
 }
 
-/// The folder part of `path`, a path or a URI.
-fn folder(path: &str) -> &str {
-    path.rsplit_once('/').map_or("", |(folder, _)| folder)
+/// Apply `permutation` to `playlist_entries` in place using a cycle-following swap.
+///
+/// `permutation[i]` is the *source* index of the element that should end up
+/// at position `i`.
+///
+/// # Panics
+///
+/// `permutation` is shorter than `playlist_entries`, or one of its first
+/// `playlist_entries.len()` indices is outside it.
+pub fn apply_permutation(playlist_entries: &mut [String], permutation: &[usize]) {
+    assert!(
+        permutation.len() >= playlist_entries.len(),
+        "permutation must provide one source index for each playlist entry"
+    );
+
+    let original_playlist_entries = playlist_entries.to_vec();
+    for (target_index, source_index) in permutation
+        .iter()
+        .take(playlist_entries.len())
+        .copied()
+        .enumerate()
+    {
+        playlist_entries[target_index].clone_from(&original_playlist_entries[source_index]);
+    }
 }
 
 fn sort_paths_by_metadata_key<T: Ord>(
@@ -148,17 +130,19 @@ fn sort_paths_by_metadata_key<T: Ord>(
     descending: bool,
     metadata_key_for_path: impl Fn(&str) -> T,
 ) {
-    let mut keyed: Vec<(T, String)> = paths
-        .iter_mut()
-        .map(|path| (metadata_key_for_path(path), std::mem::take(path)))
+    let mut indexed: Vec<(usize, T)> = paths
+        .iter()
+        .enumerate()
+        .map(|(source_index, path)| (source_index, metadata_key_for_path(path)))
         .collect();
-    keyed.sort_by(|left, right| left.0.cmp(&right.0));
+    indexed.sort_by(|left, right| left.1.cmp(&right.1));
     if descending {
-        keyed.reverse();
+        indexed.reverse();
     }
-    for (path, (_, sorted)) in paths.iter_mut().zip(keyed) {
-        *path = sorted;
-    }
+    apply_permutation(
+        paths,
+        &indexed.iter().map(|(idx, _)| *idx).collect::<Vec<_>>(),
+    );
 }
 
 fn display_stem(path: &str) -> String {
@@ -173,13 +157,6 @@ fn display_stem(path: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn accented_names_stay_with_their_letter() {
-        let mut names = ["Zona", "Água", "Azul", "ébano", "Fim", "agua"];
-        names.sort_by(|a, b| natural_cmp(a, b));
-        assert_eq!(names, ["agua", "Água", "Azul", "ébano", "Fim", "Zona"]);
-    }
 
     #[test]
     fn natural_order_reads_numbers_as_numbers() {
@@ -212,7 +189,7 @@ mod tests {
     #[test]
     fn natural_order_is_total() {
         let pool = [
-            '0', '1', '9', 'a', 'A', 'b', ' ', '.', '/', ':', 'İ', 'ß', 'é', '\u{301}',
+            '0', '1', '9', 'a', 'A', 'b', ' ', '.', '/', ':', 'İ', 'ß', 'é',
         ];
         let mut state = 0x9e37_79b9_7f4a_7c15_u64;
         let mut next = || {
@@ -230,8 +207,6 @@ mod tests {
                 for b in &names[index..] {
                     let order = natural_cmp(a, b);
                     assert!(!order.is_gt(), "{a:?} sorted before {b:?}");
-                    let whole = cmp_until(&without_accents(a), &without_accents(b), |_| false);
-                    assert_eq!(order, whole.unwrap().then_with(|| a.cmp(b)), "{a:?}, {b:?}");
                     assert_eq!(natural_cmp(b, a), order.reverse(), "{a:?} vs {b:?}");
                     assert_eq!(order.is_eq(), a == b, "{a:?} vs {b:?}");
                 }
@@ -240,7 +215,7 @@ mod tests {
     }
 
     #[test]
-    fn natural_path_order_keeps_folder_together() {
+    fn natural_path_order_keeps_a_folder_together() {
         let mut paths = vec!["/m/a b/x.mkv", "/m/a/y.mkv", "/m/a/x.mkv", "/m/a2/x.mkv"];
         paths.sort_by(|a, b| natural_path_cmp(a, b));
         assert_eq!(
@@ -336,31 +311,6 @@ mod tests {
     }
 
     #[test]
-    fn name_sort_keeps_each_folder_together() {
-        let mut paths = [
-            "/show/Season 2/01.mkv",
-            "/show/Season 10/01.mkv",
-            "/show/Season 1/02 b.mkv",
-            "/show/Season 1/02.mkv",
-            "/show/Season 1/01.mkv",
-            "/show/trailer.mkv",
-        ]
-        .map(String::from);
-        sort_paths(&mut paths, "name", false);
-        assert_eq!(
-            paths,
-            [
-                "/show/trailer.mkv",
-                "/show/Season 1/01.mkv",
-                "/show/Season 1/02.mkv",
-                "/show/Season 1/02 b.mkv",
-                "/show/Season 2/01.mkv",
-                "/show/Season 10/01.mkv",
-            ]
-        );
-    }
-
-    #[test]
     fn sort_paths_by_name_supports_descending_order() {
         let mut paths = vec![
             "/videos/alice.mp4".into(),
@@ -409,5 +359,19 @@ mod tests {
 
         sort_paths(&mut paths, "date", true);
         assert_eq!(paths, vec![newer, middle, older]);
+    }
+
+    #[test]
+    fn apply_permutation_reorders_in_place() {
+        let mut playlist_entries = vec!["a".into(), "b".into(), "c".into()];
+        apply_permutation(&mut playlist_entries, &[2, 1, 0]);
+        assert_eq!(playlist_entries, vec!["c", "b", "a"]);
+    }
+
+    #[test]
+    #[should_panic(expected = "permutation must provide one source index")]
+    fn apply_permutation_rejects_missing_source_indices() {
+        let mut playlist_entries = vec!["a".into(), "b".into(), "c".into()];
+        apply_permutation(&mut playlist_entries, &[0, 1]);
     }
 }

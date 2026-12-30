@@ -1,10 +1,11 @@
-//! Playback controls.
+//! Playback controls and queue view.
 
 use relm4::gtk;
 use relm4::gtk::prelude::*;
 
 pub mod audio_transport;
 pub mod cut_timeline;
+pub mod queue;
 
 /// Show on a play/pause `button` the action a click takes: `play_label` with
 /// the play icon while `paused`, `pause_label` with the pause icon otherwise.

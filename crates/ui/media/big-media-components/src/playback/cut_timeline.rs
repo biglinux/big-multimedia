@@ -1,6 +1,6 @@
 //! The trim-mode cut timeline as a slider over the playback position.
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 
 use gtk::glib;
 use gtk::prelude::*;
@@ -15,9 +15,6 @@ mod imp {
     pub struct CutTimeline {
         /// Called with the position, in seconds, that assistive technology set.
         pub(super) seek: RefCell<Option<Box<dyn Fn(f64)>>>,
-        /// Where it plays and how long that is, in seconds.
-        pub(super) position: Cell<f64>,
-        pub(super) duration: Cell<f64>,
     }
 
     #[glib::object_subclass]
@@ -36,10 +33,7 @@ mod imp {
     impl ObjectImpl for CutTimeline {
         fn constructed(&self) {
             self.parent_constructed();
-            self.obj().connect_has_focus_notify(|timeline| {
-                timeline.queue_draw();
-                timeline.tell_position();
-            });
+            self.obj().connect_has_focus_notify(WidgetExt::queue_draw);
         }
     }
 
@@ -70,8 +64,6 @@ mod imp {
             match self.seek.borrow().as_ref() {
                 Some(seek) => {
                     seek(value);
-                    self.position.set(value);
-                    self.obj().tell_position();
                     true
                 }
                 None => false,
@@ -114,25 +106,12 @@ impl CutTimeline {
     }
 
     /// Expose the playhead at `position_secs` of `duration_secs`; the value
-    /// text reads the position as a time. With the focus it keeps the one it
-    /// had: a screen reader says each new value of the control in focus, and
-    /// would count what plays out loud.
+    /// text reads the position as a time.
     pub fn set_position(&self, position_secs: f64, duration_secs: f64) {
         let duration = duration_secs.max(0.0);
         let position = position_secs.clamp(0.0, duration);
-        let imp = self.imp();
-        imp.position.set(position);
-        if imp.duration.replace(duration) != duration {
-            self.update_property(&[gtk::accessible::Property::ValueMax(duration)]);
-        }
-        if !self.has_focus() {
-            self.tell_position();
-        }
-    }
-
-    fn tell_position(&self) {
-        let position = self.imp().position.get();
         self.update_property(&[
+            gtk::accessible::Property::ValueMax(duration),
             gtk::accessible::Property::ValueNow(position),
             gtk::accessible::Property::ValueText(&playback_time(position)),
         ]);
@@ -142,6 +121,7 @@ impl CutTimeline {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cell::Cell;
     use std::rc::Rc;
 
     /// A value set through the AT-SPI Value interface seeks; without a
@@ -151,7 +131,7 @@ mod tests {
     fn accessible_value_requests_seek() {
         use gtk::subclass::prelude::AccessibleRangeImpl;
         gtk::init().expect("isolated GTK session");
-        let timeline = CutTimeline::new("Segment timeline");
+        let timeline = CutTimeline::new("Cut timeline");
         assert!(!timeline.imp().set_current_value(30.0));
         let requested = Rc::new(Cell::new(None));
         let seen = requested.clone();
