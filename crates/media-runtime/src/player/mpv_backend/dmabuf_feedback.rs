@@ -6,11 +6,13 @@
 //! The two protocol interfaces are declared here against libwayland-client, which
 //! GTK already loaded; only the requests and events this reader uses matter.
 
-use super::gl_proc_address::{SystemLibrary, library_function, library_symbol};
-use log::debug;
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::ptr::NonNull;
+
+use log::debug;
+
+use super::gl_proc_address::{SystemLibrary, library_function, library_symbol};
 
 const DRM_FORMAT_MOD_LINEAR: u64 = 0;
 const DRM_FORMAT_MOD_INVALID: u64 = 0x00ff_ffff_ffff_ffff;

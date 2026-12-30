@@ -1,6 +1,9 @@
+mod opening;
+
+use std::time::{Duration, Instant};
+
 use super::*;
 use crate::player::mpv_backend::types::{AudioCacheProfile, TargetSource};
-use std::time::{Duration, Instant};
 
 fn wait_until(label: &str, condition: impl Fn() -> bool) {
     let deadline = Instant::now() + Duration::from_secs(5);
@@ -66,10 +69,12 @@ fn native_sound_server_volume_tracks_external_changes() {
         backend.set_mute(false);
         wait_until("unmute applied", || !backend.get_property_bool("ao-mute"));
         backend.stop();
-        wait_until("output closed", || backend.get_current_ao().is_empty());
+        wait_until("output closed", || {
+            backend.get_property_string("current-ao").is_empty()
+        });
         backend.load_file(input.to_str().unwrap(), TargetSource::Person);
         wait_until("controls after reopening", || {
-            backend.get_current_ao() == driver
+            backend.get_property_string("current-ao") == driver
                 && (backend.get_volume() - 72.0).abs() < 0.1
                 && !backend.get_mute()
         });
@@ -102,7 +107,7 @@ fn muted_at_37_percent(
     });
     backend.load_file(input.to_str().unwrap(), TargetSource::Person);
     wait_until("native output and transferred controls", || {
-        backend.get_current_ao() == driver
+        backend.get_property_string("current-ao") == driver
             && (backend.get_volume() - 37.0).abs() < 0.1
             && backend.get_property_bool("ao-mute")
             && backend.get_property_f64("volume") == 100.0
@@ -263,17 +268,26 @@ fn volume_mute_work_without_pulse() {
 
 /// Write four seconds of 8 kHz mono 16-bit silence to `dir/silence.wav`.
 fn write_silence(dir: &std::path::Path) -> String {
-    let input = dir.join("silence.wav");
-    let data_len: u32 = 8000 * 2 * 4;
+    write_tone(dir, "silence.wav", 0.0, 8000)
+}
+
+/// Four seconds of a tone at a third of full scale.
+fn write_tone(dir: &std::path::Path, name: &str, frequency: f64, rate: u32) -> String {
+    let input = dir.join(name);
+    let samples = rate * 4;
+    let data_len = samples * 2;
     let mut wav = b"RIFF".to_vec();
     wav.extend((36 + data_len).to_le_bytes());
     wav.extend(b"WAVEfmt ");
-    for field in [16_u32, 0x0001_0001, 8000, 16000, 0x0010_0002] {
+    for field in [16_u32, 0x0001_0001, rate, rate * 2, 0x0010_0002] {
         wav.extend(field.to_le_bytes());
     }
     wav.extend(b"data");
     wav.extend(data_len.to_le_bytes());
-    wav.resize(wav.len() + data_len as usize, 0);
+    for sample in 0..samples {
+        let phase = std::f64::consts::TAU * frequency * f64::from(sample) / f64::from(rate);
+        wav.extend(((phase.sin() * 10_000.0) as i16).to_le_bytes());
+    }
     std::fs::write(&input, wav).unwrap();
     input.to_str().unwrap().to_owned()
 }
@@ -304,6 +318,82 @@ fn wakeups_in_one_second(thread: &str) -> u64 {
 }
 
 #[test]
+fn rotation_and_crop_last_one_file() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_silence(temp.path());
+    let (backend, rx) = null_output_backend("test-rotation");
+    for _ in 0..2 {
+        backend.load_file(&input, TargetSource::Person);
+        wait_for_event(&rx, &mut Vec::new(), "load", |event| {
+            matches!(event, PlayerEvent::FileLoaded)
+        });
+        assert_eq!(backend.get_video_rotate(), 0);
+        assert_eq!(backend.video_crop(), "");
+        for degrees in [90, 180] {
+            backend.set_video_rotate(degrees);
+            assert_eq!(backend.get_video_rotate(), degrees);
+        }
+        backend.set_video_crop("160x180+160+0");
+        assert_eq!(backend.video_crop(), "160x180+160+0");
+    }
+}
+
+/// 20 s of silence with subtitle lines inside it at 1, 6 and 16 seconds.
+fn write_spaced_subtitles(dir: &std::path::Path) -> String {
+    let lines = dir.join("lines.srt");
+    let text = "1\n00:00:01,000 --> 00:00:02,000\nFirst\n\n\
+                2\n00:00:06,000 --> 00:00:07,000\nSecond\n\n\
+                3\n00:00:16,000 --> 00:00:17,000\nLast\n";
+    std::fs::write(&lines, text).unwrap();
+    let output = dir.join("spaced.mkv");
+    let output = output.to_str().unwrap();
+    let lines = lines.to_str().unwrap();
+    run(
+        "ffmpeg",
+        &[
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=d=20",
+            "-i",
+            lines,
+            "-c:a",
+            "flac",
+            "-c:s",
+            "srt",
+            output,
+        ],
+    );
+    output.to_owned()
+}
+
+#[test]
+fn step_reaches_line_seconds_away() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_spaced_subtitles(temp.path());
+    let (backend, rx) = null_output_backend("test-sub-step");
+    backend.load_file(&input, TargetSource::Person);
+    wait_for_event(&rx, &mut Vec::new(), "load", |event| {
+        matches!(event, PlayerEvent::FileLoaded)
+    });
+    backend.set_subtitle_track(1);
+    backend.set_demuxer_readahead_secs(MpvBackend::SUB_DELAY_LIMIT_SECONDS);
+    backend.seek_absolute(2.5);
+    wait_until("the seek", || backend.get_property_f64("time-pos") >= 2.5);
+    wait_until("the line at 6 s", || backend.sub_step(1));
+    assert!((-4.0..-2.0).contains(&backend.sub_delay()));
+    backend.set_sub_delay(0.0);
+    backend.seek_absolute(18.0);
+    wait_until("the last line passed", || {
+        backend.get_property_f64("time-pos") >= 18.0
+    });
+    assert!(!backend.sub_step(1), "there is no line after the last");
+    assert!(backend.sub_delay().abs() < f64::EPSILON);
+}
+
+#[test]
 fn paused_event_thread_waits_for_mpv() {
     let temp = tempfile::tempdir().unwrap();
     let input = write_silence(temp.path());
@@ -311,7 +401,7 @@ fn paused_event_thread_waits_for_mpv() {
     let mut seen = Vec::new();
     backend.load_audio_paused(&input, TargetSource::Person, AudioCacheProfile::Music, true);
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     wait_for_event(
         &rx,
@@ -413,9 +503,16 @@ fn close_keeps_position_forgets_finished() {
     let saved = || saved_watch_later_lines(&watch_dir);
 
     let (backend, _rx) = open();
-    backend.load_audio_paused(input, TargetSource::Person, AudioCacheProfile::Music, true);
+    backend.load_audio_paused(
+        input,
+        TargetSource::Person,
+        AudioCacheProfile::Podcast,
+        true,
+    );
     // Seek once audio output is up; sent earlier, mpv sometimes drops it.
-    wait_until("playback started", || !backend.get_current_ao().is_empty());
+    wait_until("playback started", || {
+        !backend.get_property_string("current-ao").is_empty()
+    });
     backend.seek_absolute(1.5);
     backend.with_mpv(|m| m.set_property("af", "volume=0.5".to_string()).unwrap());
     wait_until("seek", || {
@@ -425,7 +522,12 @@ fn close_keeps_position_forgets_finished() {
     assert_eq!(saved(), ["start=1.500000"], "filters stay with the app");
 
     let (backend, _rx) = open();
-    backend.load_audio_paused(input, TargetSource::Person, AudioCacheProfile::Music, true);
+    backend.load_audio_paused(
+        input,
+        TargetSource::Person,
+        AudioCacheProfile::Podcast,
+        true,
+    );
     wait_until("resumed", || {
         (backend.get_property_f64("time-pos") - 1.5).abs() < 0.01
     });
@@ -438,8 +540,7 @@ fn close_keeps_position_forgets_finished() {
     );
 }
 
-/// Guards: regression: `loadfile replace` saved a finished song's end, so the
-/// song reopened there and ended at once every time it was played again.
+/// Guards: a finished song replaced by another keeps no saved place.
 #[test]
 fn next_file_forgets_finished() {
     let temp = tempfile::tempdir().unwrap();
@@ -458,23 +559,30 @@ fn next_file_forgets_finished() {
     let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-next", "test next", true);
     backend.set_save_position(true);
 
-    backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
-    wait_until("playback started", || !backend.get_current_ao().is_empty());
+    backend.load_audio_paused(
+        &first,
+        TargetSource::Person,
+        AudioCacheProfile::Podcast,
+        true,
+    );
+    wait_until("playback started", || {
+        !backend.get_property_string("current-ao").is_empty()
+    });
     backend.seek_absolute(4.0);
     wait_until("end of file", || backend.get_property_bool("eof-reached"));
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "first file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     seen.clear();
     backend.load_audio_paused(
         second.to_str().unwrap(),
         TargetSource::Person,
-        AudioCacheProfile::Music,
+        AudioCacheProfile::Podcast,
         true,
     );
     wait_for_event(&rx, &mut seen, "next file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     // A synchronous command runs after every command queued before it.
     backend.with_mpv(|m| m.command("ignore", &[]).unwrap());
@@ -484,8 +592,69 @@ fn next_file_forgets_finished() {
     );
 }
 
-/// Guards: recovery: a position saved at a file's end made the file end as it
-/// opened.
+#[test]
+fn song_starts_from_its_beginning() {
+    let temp = tempfile::tempdir().unwrap();
+    let song = write_silence(temp.path());
+    let next = temp.path().join("next.wav");
+    std::fs::copy(&song, &next).unwrap();
+    let watch_dir = temp.path().join("watch_later");
+    let open = || {
+        let mpv = MpvClient::with_initializer(|init| {
+            apply_audio_only_options(init)?;
+            init.set_option("ao", "null")?;
+            init.set_option("watch-later-directory", watch_dir.to_str().unwrap())?;
+            init.set_option("watch-later-options", AUDIO_WATCH_LATER_OPTIONS)
+        })
+        .unwrap();
+        let (tx, rx) = async_channel::unbounded();
+        let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-song", "test song", true);
+        backend.set_save_position(true);
+        (backend, rx)
+    };
+    let load = |backend: &MpvBackend, path: &str, profile| {
+        backend.load_audio_paused(path, TargetSource::Person, profile, true);
+        wait_until("loaded", || {
+            backend.get_current_file().as_deref() == Some(path)
+                && backend.get_property_f64("duration") > 3.0
+        });
+    };
+    let halfway = |backend: &MpvBackend| {
+        wait_until("audio output", || {
+            !backend.get_property_string("current-ao").is_empty()
+        });
+        backend.seek_absolute(1.5);
+        wait_until("seek", || {
+            (backend.get_property_f64("time-pos") - 1.5).abs() < 0.01
+        });
+    };
+
+    // Left for another song and left by closing, a song saves nothing.
+    let (backend, _rx) = open();
+    load(&backend, &song, AudioCacheProfile::Music);
+    halfway(&backend);
+    load(&backend, next.to_str().unwrap(), AudioCacheProfile::Music);
+    halfway(&backend);
+    backend.save_resume_position();
+    drop(backend);
+    assert!(saved_watch_later_lines(&watch_dir).is_empty());
+
+    // A position an episode left at the same path does not move a song.
+    let (backend, _rx) = open();
+    load(&backend, &song, AudioCacheProfile::Podcast);
+    halfway(&backend);
+    backend.save_resume_position();
+    drop(backend);
+    assert_eq!(saved_watch_later_lines(&watch_dir), ["start=1.500000"]);
+    let (backend, _rx) = open();
+    load(&backend, &song, AudioCacheProfile::Music);
+    wait_until("audio output", || {
+        !backend.get_property_string("current-ao").is_empty()
+    });
+    assert!(backend.get_property_f64("time-pos") < 0.5);
+}
+
+/// Guards: a position saved at a file's end is not resumed.
 #[test]
 fn resume_at_end_starts_over() {
     let temp = tempfile::tempdir().unwrap();
@@ -507,10 +676,15 @@ fn resume_at_end_starts_over() {
     let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-start-over", "test start over", true);
     backend.set_save_position(true);
 
-    backend.load_audio_paused(&input, TargetSource::Person, AudioCacheProfile::Music, true);
+    backend.load_audio_paused(
+        &input,
+        TargetSource::Person,
+        AudioCacheProfile::Podcast,
+        true,
+    );
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     wait_until("playback restarted", || {
         backend.get_property_f64("time-pos") < 0.5
@@ -518,8 +692,7 @@ fn resume_at_end_starts_over() {
     assert!(!backend.get_property_bool("eof-reached"));
 }
 
-/// Guards: regression: the start-over check also cleared a `start` the
-/// person set, with resume off.
+/// Guards: a `start` the person set holds with resume off.
 #[test]
 fn start_kept_without_resume() {
     let temp = tempfile::tempdir().unwrap();
@@ -537,16 +710,15 @@ fn start_kept_without_resume() {
     backend.load_audio_paused(&input, TargetSource::Person, AudioCacheProfile::Music, true);
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     wait_until("start reached", || {
         backend.get_property_f64("time-pos") >= 3.4
     });
 }
 
-/// Guards: regression: a name that is not UTF-8 read back as no file, no
-/// playlist entry and no title, so the video editor called the playing file
-/// one not on this computer.
+/// Guards: a name that is not UTF-8 is read back as a path, a
+/// playlist entry and a title.
 #[test]
 fn current_file_names_legacy_encoding() {
     use std::os::unix::ffi::OsStrExt as _;
@@ -568,7 +740,7 @@ fn current_file_names_legacy_encoding() {
     backend.load_audio_paused(&uri, TargetSource::Person, AudioCacheProfile::Music, true);
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     let current = backend.get_current_file().unwrap();
     assert!(current.ends_with("/silence%FF.wav"), "{current}");
@@ -597,22 +769,42 @@ fn list_targets_never_reach_loadfile() {
     for origin in [ListOrigin::Network, ListOrigin::LocalFile] {
         let source = TargetSource::List(origin);
         let target = file_writing_graph(&temp.path().join(format!("{origin:?}")));
-        backend.load_file(&target, source);
-        backend.load_file_titled(&target, source, "Channel");
-        backend.load_file_append(&target, source);
-        backend.load_files_append(std::slice::from_ref(&target), source);
-        backend.load_files_at(std::slice::from_ref(&target), source, Some(0));
-        backend.load_audio_paused(&target, source, AudioCacheProfile::Podcast, false);
-        backend.load_file_with_audio_profile(&target, source, AudioCacheProfile::Radio);
+        let files = std::slice::from_ref(&target);
+        let loads: [(&str, &dyn Fn()); 7] = [
+            ("load_file", &|| backend.load_file(&target, source)),
+            ("load_channel", &|| {
+                backend.load_channel(&target, source, "Channel", false);
+            }),
+            ("load_file_append", &|| {
+                backend.load_file_append(&target, source);
+            }),
+            ("load_files_append", &|| {
+                backend.load_files_append(files, source);
+            }),
+            ("load_files_at", &|| {
+                backend.load_files_at(files, source, Some(0));
+            }),
+            ("load_audio_paused", &|| {
+                backend.load_audio_paused(&target, source, AudioCacheProfile::Podcast, false);
+            }),
+            ("load_file_with_audio_profile", &|| {
+                backend.load_file_with_audio_profile(&target, source, AudioCacheProfile::Radio);
+            }),
+        ];
+        for (name, load) in loads {
+            load();
+            // Loads are queued.
+            std::thread::sleep(Duration::from_millis(50));
+            assert_eq!(backend.get_playlist_count(), 0, "{name} from {origin:?}");
+        }
     }
-    assert_eq!(backend.get_playlist_count(), 0);
     // The same graph from the person loads and writes, so the checks here
     // would see a list entry that got through.
     let control = temp.path().join("person");
     backend.load_file(&file_writing_graph(&control), TargetSource::Person);
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     wait_until("the person's graph writes", || control.exists());
     let written: Vec<_> = std::fs::read_dir(temp.path())
@@ -620,6 +812,62 @@ fn list_targets_never_reach_loadfile() {
         .map(|entry| entry.unwrap().file_name())
         .collect();
     assert_eq!(written, ["person"]);
+}
+
+/// yt-dlp stand-in that writes down the address it was given.
+#[test]
+fn logins_stay_off_ytdlp_command_line() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let temp = tempfile::tempdir().unwrap();
+    let (tool, asked) = (temp.path().join("yt-dlp"), temp.path().join("asked"));
+    std::fs::write(
+        &tool,
+        format!(
+            "#!/bin/sh\nfor last; do :; done\necho \"$last\" >> '{}'\nexit 1\n",
+            asked.display()
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let (backend, rx) = null_output_backend("test-ytdl");
+    backend.with_mpv(|mpv| {
+        let path = format!("ytdl_hook-ytdl_path={}", tool.display());
+        mpv.command("change-list", &["script-opts", "append", &path])
+            .unwrap();
+    });
+    // Nothing listens on port 1, so each load fails and reaches yt-dlp.
+    let fail = |load: &dyn Fn()| {
+        load();
+        wait_for_event(&rx, &mut Vec::new(), "load fails", |e| {
+            matches!(e, PlayerEvent::EndFile(EndReason::Error))
+        });
+    };
+    let person = TargetSource::Person;
+    for path in [
+        "LIVE/ana/s3cret/7.ts",
+        "movie/ana/s3cret/7.mkv?token=1",
+        "series/ana/s3cret/7.mp4",
+        "timeshift/ana/s3cret/60/2026-01-01:10-00/7.ts",
+        "playlist/ana/s3cret/m3u_plus",
+        "get.php?username=ana&password=s3cret",
+        "get.php?type=m3u&pass=s3cret",
+        "7.m3u8?token=s3cret",
+    ] {
+        fail(&|| backend.load_file(&format!("http://127.0.0.1:1/{path}"), person));
+    }
+    fail(&|| backend.load_channel("http://127.0.0.1:1/ana/s3cret/7", person, "Seven", true));
+    fail(&|| backend.load_file("http://ana:s3cret@127.0.0.1:1/7.m3u8", person));
+    // Pages with the same words still go to yt-dlp, a channel's too.
+    let pages = [
+        "http://127.0.0.1:1/live/2026/12/23/news",
+        "http://127.0.0.1:1/movie/us/avatar/123",
+        "http://127.0.0.1:1/live/watch?v=@ana",
+    ];
+    fail(&|| backend.load_file(pages[0], person));
+    fail(&|| backend.load_file(pages[1], person));
+    fail(&|| backend.load_channel(pages[2], person, "Live", false));
+    let asked = std::fs::read_to_string(asked).unwrap();
+    assert_eq!(asked.lines().collect::<Vec<_>>(), pages);
 }
 
 #[cfg(feature = "video")]
@@ -640,14 +888,47 @@ fn subtitle_delay_stays_within_limit() {
 #[test]
 fn target_peak_reaches_mpv() {
     let (backend, _rx) = null_output_backend("test-target-peak");
-    for (nits, applied) in [(400, "400"), (0, "auto")] {
+    for (nits, applied) in [(400, "400"), (0, "auto"), (5, "10")] {
         backend.set_target_peak(nits);
         assert_eq!(backend.get_property_string("target-peak"), applied);
     }
 }
 
 #[test]
-fn rejected_custom_option_keeps_the_rest() {
+fn quoted_custom_values_keep_their_commas() {
+    let options = parse_custom_options(
+        r#"sub-fonts-dir="/a,/b", vf=lavfi="[scale=640:-2,hflip]",cache,,title=x"#,
+    );
+    let expected = [
+        ("sub-fonts-dir", "/a,/b"),
+        ("vf", r#"lavfi="[scale=640:-2,hflip]""#),
+        ("cache", "yes"),
+        ("title", "x"),
+    ];
+    assert_eq!(
+        options,
+        expected.map(|(key, value)| (key.into(), value.into()))
+    );
+}
+
+#[test]
+fn unpaired_quote_hides_no_option() {
+    for (custom, title) in [
+        (r#"title=5" screen,cache=yes,volume=3"#, r#"5" screen"#),
+        (r#"title="open,cache=yes,volume=3"#, r#""open"#),
+        (r#"title="a" b,cache=yes,volume=3"#, r#""a" b"#),
+    ] {
+        let expected = [("title", title), ("cache", "yes"), ("volume", "3")];
+        assert_eq!(
+            parse_custom_options(custom),
+            expected.map(|(key, value)| (key.into(), value.into())),
+            "{custom}"
+        );
+    }
+}
+
+#[test]
+fn rejected_custom_option_keeps_rest() {
     let options = parse_custom_options("no-such-option=1,cache-secs=7");
     let mpv = MpvClient::with_initializer(|init| {
         apply_custom_options(init, &options);
@@ -655,6 +936,68 @@ fn rejected_custom_option_keeps_the_rest() {
     })
     .unwrap();
     assert_eq!(mpv.get_property::<f64>("cache-secs").unwrap(), 7.0);
+}
+
+#[test]
+fn custom_options_outlast_replaced_values() {
+    let custom =
+        "cache-secs=77,script-opts=a=b,glsl-shaders=/x.glsl,no-such-option=1,profile=high-quality";
+    let options = parse_custom_options(custom);
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_custom_options(init, &options);
+        Ok(())
+    })
+    .unwrap();
+    let (tx, _rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-custom", "test-custom", true);
+    let values = || {
+        ["cache-secs", "script-opts", "glsl-shaders", "scale"]
+            .map(|key| backend.get_property_string(key))
+    };
+    let at_start = values();
+    let kept = backend.custom_option_values(custom);
+    backend.set_cache_secs(10);
+    backend.set_custom_shaders("");
+    backend.apply_render_profile("default");
+    assert_ne!(values(), at_start);
+    backend.restore_custom_options(&kept);
+    assert_eq!(values(), at_start);
+    assert_eq!(at_start[2..], ["/x.glsl", "ewa_lanczossharp"]);
+}
+
+#[test]
+fn listed_shaders_reach_mpv_one_by_one() {
+    let (backend, _rx) = null_output_backend("test-shaders");
+    for files in [
+        "/a b.glsl, /c.glsl",
+        "/a b.glsl:/c.glsl",
+        "/a b.glsl,/c.glsl,",
+    ] {
+        backend.set_custom_shaders(files);
+        assert_eq!(
+            backend.get_property_string("glsl-shaders"),
+            "/a b.glsl:/c.glsl",
+            "{files}"
+        );
+    }
+    backend.set_custom_shaders("");
+    assert_eq!(backend.get_property_string("glsl-shaders"), "");
+}
+
+#[test]
+fn custom_script_options_join_login_exclusion() {
+    let options = parse_custom_options("script-opts=ytdl_hook-ytdl_path=/opt/tool");
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_custom_options(init, &options);
+        Ok(())
+    })
+    .unwrap();
+    let applied = mpv.get_property::<String>("script-opts").unwrap();
+    assert!(
+        applied.contains("ytdl_hook-ytdl_path=/opt/tool"),
+        "{applied}"
+    );
+    assert!(applied.contains("ytdl_hook-exclude=/live/"), "{applied}");
 }
 
 #[test]
@@ -683,7 +1026,7 @@ fn negative_track_id_disables_track() {
     let mut seen = Vec::new();
     backend.load_file(&input, TargetSource::Person);
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
-        matches!(e, PlayerEvent::FileLoaded(_))
+        matches!(e, PlayerEvent::FileLoaded)
     });
     assert!(backend.add_subtitle_file(subtitle.to_str().unwrap()));
     let track = |property| backend.with_mpv(|mpv| mpv.get_property::<String>(property).unwrap());
@@ -711,7 +1054,7 @@ fn reload_reports_no_empty_tracks() {
         let mut seen = Vec::new();
         backend.load_file(&input, TargetSource::Person);
         wait_for_event(&rx, &mut seen, "file loaded", |e| {
-            matches!(e, PlayerEvent::FileLoaded(_))
+            matches!(e, PlayerEvent::FileLoaded)
         });
         wait_for_event(
             &rx,
@@ -728,4 +1071,356 @@ fn reload_reports_no_empty_tracks() {
             .any(|e| matches!(e, PlayerEvent::TracksChanged(tracks) if tracks.is_empty())),
         "{all:?}"
     );
+}
+
+/// The `keep-open` preference goes on to the next file; a hold wins over it,
+/// also over one chosen meanwhile, until it is released.
+#[test]
+fn held_file_stops_at_its_end() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_silence(temp.path());
+    let second = temp.path().join("next.wav");
+    std::fs::copy(&first, &second).unwrap();
+    let (backend, _rx) = null_output_backend("test-hold");
+    let position = || backend.get_playlist_pos();
+    backend.hold_at_end(true);
+    backend.set_keep_open("yes");
+    backend.load_files_at(
+        &[first, second.to_str().unwrap().to_string()],
+        TargetSource::Person,
+        None,
+    );
+    wait_until("playback started", || {
+        !backend.get_property_string("current-ao").is_empty()
+    });
+    backend.play();
+    backend.seek_absolute(3.8);
+    wait_until("end of file", || backend.eof_reached());
+    assert_eq!(position(), 0);
+
+    backend.seek_absolute(1.0);
+    wait_until("away from the end", || !backend.eof_reached());
+    backend.hold_at_end(false);
+    backend.seek_absolute(3.8);
+    wait_until("the next file", || position() == 1);
+}
+
+/// A custom mpv option set over the preference stays until another ending is
+/// chosen, and a hold is no choice of the person.
+#[test]
+fn ending_follows_new_choice_only() {
+    let (backend, _rx) = null_output_backend("test-ending");
+    let in_mpv = || backend.get_property_string("keep-open");
+    backend.set_keep_open("always");
+    assert!(backend.stops_after_each());
+    backend
+        .with_mpv(|mpv| mpv.set_property("keep-open", "no"))
+        .unwrap();
+    backend.follow_keep_open("always");
+    assert_eq!(in_mpv(), "no");
+    backend.follow_keep_open("yes");
+    assert_eq!(in_mpv(), "yes");
+    assert!(!backend.stops_after_each());
+
+    backend.set_keep_open("always");
+    backend.hold_at_end(true);
+    assert!(!backend.stops_after_each());
+}
+
+/// The sync pages say "for this video only": the next file starts without the
+/// delays, and one saved with its position gets them back.
+#[test]
+fn delays_last_one_file() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_silence(temp.path());
+    let second = temp.path().join("next.wav");
+    std::fs::copy(&first, &second).unwrap();
+    let watch_dir = temp.path().join("watch_later");
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_playback_options(init)?;
+        init.set_option("vo", "null")?;
+        init.set_option("ao", "null")?;
+        init.set_option("watch-later-directory", watch_dir.to_str().unwrap())?;
+        init.set_option("watch-later-options", VIDEO_WATCH_LATER_OPTIONS)
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-delays", "test delays", false);
+    backend.set_save_position(true);
+    let open = |path: &str| {
+        while rx.try_recv().is_ok() {}
+        backend.load_file(path, TargetSource::Person);
+        wait_for_event(&rx, &mut Vec::new(), "file loaded", |e| {
+            matches!(e, PlayerEvent::FileLoaded)
+        });
+    };
+    let delays = || (backend.sub_delay(), backend.audio_delay());
+
+    open(&first);
+    backend.pause();
+    backend.set_sub_delay(-0.5);
+    backend.set_audio_delay(0.25);
+    wait_until("delays set", || delays() == (-0.5, 0.25));
+    open(second.to_str().unwrap());
+    assert_eq!(delays(), (0.0, 0.0));
+    open(&first);
+    assert_eq!(delays(), (-0.5, 0.25));
+}
+
+#[test]
+fn second_subtitle_trades_places_with_main_one() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_silence(temp.path());
+    let mpv = MpvClient::with_initializer(|init| {
+        init.set_option("vo", "null")?;
+        init.set_option("ao", "null")
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-second", "test second", false);
+    backend.load_file(&input, TargetSource::Person);
+    wait_for_event(&rx, &mut Vec::new(), "file loaded", |e| {
+        matches!(e, PlayerEvent::FileLoaded)
+    });
+    for name in ["one.srt", "two.srt"] {
+        let path = temp.path().join(name);
+        std::fs::write(&path, "1\n00:00:00,000 --> 00:00:03,000\nHi\n").unwrap();
+        assert!(backend.add_subtitle_file(path.to_str().unwrap()));
+    }
+    let shown = || (backend.subtitle_track(), backend.secondary_subtitle_track());
+    backend.set_subtitle_track(1);
+    backend.set_secondary_sid(2);
+    assert_eq!(shown(), (1, 2));
+    backend.set_subtitle_track(2);
+    assert_eq!(shown(), (2, 1));
+    backend.set_subtitle_track(-1);
+    backend.set_subtitle_track(1);
+    assert_eq!(shown().0, 1);
+}
+
+/// mpv's `pcm` output takes 65536 samples ahead even while paused, which must
+/// end before the mix.
+const MIX_RATE: u32 = 48_000;
+
+/// Amplitude of `frequency` in the tenth of a second of `samples` at `second`.
+fn tone_at(samples: &[i16], second: f64, frequency: f64) -> f64 {
+    let from = (second * f64::from(MIX_RATE)) as usize;
+    let (mut real, mut imaginary) = (0.0, 0.0);
+    for (offset, sample) in samples[from..from + MIX_RATE as usize / 10]
+        .iter()
+        .enumerate()
+    {
+        let phase = std::f64::consts::TAU * frequency * offset as f64 / f64::from(MIX_RATE);
+        real += f64::from(*sample) * phase.cos();
+        imaginary += f64::from(*sample) * phase.sin();
+    }
+    real.hypot(imaginary) / f64::from(MIX_RATE / 20)
+}
+
+/// Play `first`, mixed from 2 seconds in into `next` over 2 seconds. Returns
+/// the events and the left channel of the sound.
+fn heard_mix(dir: &std::path::Path, first: &str, next: &str) -> (Vec<PlayerEvent>, Vec<i16>) {
+    let heard = dir.join("heard.wav");
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_audio_only_options(init)?;
+        init.set_option("ao", "pcm")?;
+        init.set_option("audio-format", "s16")?;
+        init.set_option("ao-pcm-file", heard.to_str().unwrap())
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-mix", "test-mix", true);
+    backend.set_gapless(false);
+    backend.set_replaygain("track");
+    backend.set_song_mixes(true);
+    let mut seen = Vec::new();
+    backend.load_audio_paused(first, TargetSource::Person, AudioCacheProfile::Music, true);
+    wait_for_event(&rx, &mut seen, "first song", |e| {
+        matches!(e, PlayerEvent::FileLoaded)
+    });
+    assert!(backend.mix_into(first, next, TargetSource::Person, 2.0, 2.0));
+    backend.play();
+    wait_for_event(&rx, &mut seen, "end of the next song", |e| {
+        matches!(e, PlayerEvent::EndFile(EndReason::Eof))
+    });
+    assert_eq!(backend.get_property_string("gapless-audio"), "no");
+    drop(backend);
+
+    let wav = std::fs::read(heard).unwrap();
+    let field = |at: usize| u16::from_le_bytes([wav[at], wav[at + 1]]);
+    assert_eq!((field(22), u32::from(field(24))), (2, MIX_RATE));
+    let data = wav.windows(4).position(|four| four == b"data").unwrap() + 8;
+    let frames = wav[data..].as_chunks::<4>().0.iter();
+    let left = frames.map(|bytes| i16::from_le_bytes([bytes[0], bytes[1]]));
+    (seen, left.collect())
+}
+
+/// Expected levels: an equal-power fade, sine and cosine of a quarter turn.
+#[test]
+fn song_mixes_into_next() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_tone(temp.path(), "first, [one]'s.wav", 440.0, MIX_RATE);
+    let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
+    let (seen, samples) = heard_mix(temp.path(), &first, &next);
+
+    let order: Vec<_> = seen
+        .iter()
+        .filter_map(|event| match event {
+            PlayerEvent::FileLoaded => Some("loaded"),
+            PlayerEvent::MixingInto(path) if *path == next => Some("mixing"),
+            PlayerEvent::EndFile(_) => Some("ended"),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(order, ["loaded", "mixing", "loaded", "ended"]);
+
+    let seconds = samples.len() as f64 / f64::from(MIX_RATE);
+    assert!((seconds - 6.0).abs() < 0.01, "{seconds} seconds");
+    let half = std::f64::consts::FRAC_1_SQRT_2;
+    for (second, before, after) in [(1.8, 1.0, 0.0), (2.95, half, half), (4.2, 0.0, 1.0)] {
+        for (frequency, share) in [(440.0, before), (1000.0, after)] {
+            let level = tone_at(&samples, second, frequency) / 10_000.0;
+            assert!(
+                (level - share).abs() < 0.05,
+                "{frequency} Hz at {second} s: {level}, not {share}"
+            );
+        }
+    }
+}
+
+/// An MP3's own times do not start at zero, and its ReplayGain halves it.
+#[test]
+fn mix_resumes_after_cut_song() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = temp.path().join("first.mp3");
+    let made = std::process::Command::new("ffmpeg")
+        .args(["-v", "error", "-f", "lavfi", "-i"])
+        .arg("aevalsrc='0.3*sin(2*PI*440*t)*(lt(t,1)+gt(t,2.5))':d=4:s=44100")
+        .args(["-metadata", "REPLAYGAIN_TRACK_GAIN=-6.02 dB"])
+        .args(["-c:a", "libmp3lame", "-b:a", "192k"])
+        .arg(&first)
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let next = write_tone(temp.path(), "next.wav", 0.0, 8000);
+    let (_, samples) = heard_mix(temp.path(), first.to_str().unwrap(), &next);
+
+    let half = 0.15 * f64::from(i16::MAX);
+    let level = tone_at(&samples, 0.5, 440.0) / half;
+    assert!((level - 1.0).abs() < 0.03, "level {level}");
+    let faded = (std::f64::consts::FRAC_PI_4 * 0.65).cos();
+    let level = tone_at(&samples, 2.6, 440.0) / half;
+    assert!((level - faded).abs() < 0.03, "level {level}, not {faded}");
+    let silent = (1.5 * f64::from(MIX_RATE)) as usize;
+    let sound = samples[silent..]
+        .iter()
+        .position(|sample| f64::from(sample.unsigned_abs()) > half / 4.0)
+        .unwrap();
+    let second = 1.5 + sound as f64 / f64::from(MIX_RATE);
+    assert!((second - 2.5).abs() < 0.005, "sound again at {second} s");
+}
+
+#[test]
+fn mix_follows_seeks_and_effects() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_tone(temp.path(), "first.wav", 440.0, MIX_RATE);
+    let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
+    let (backend, rx) = null_output_backend("test-mix-seek");
+    let mut seen = Vec::new();
+    // A station paused before leaves mpv paused for files that do not say.
+    backend.pause();
+    backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
+    wait_for_event(&rx, &mut seen, "first song", |e| {
+        matches!(e, PlayerEvent::FileLoaded)
+    });
+    let missing = temp.path().join("missing.wav");
+    let missing = missing.to_str().unwrap();
+    assert!(!backend.mix_into(&first, missing, TargetSource::Person, 1.0, 2.0));
+    assert!(!backend.waits_to_mix());
+    assert!(backend.mix_into(&first, &next, TargetSource::Person, 1.0, 2.0));
+    wait_until("next song queued", || backend.get_playlist_count() == 2);
+    backend.seek_absolute(0.5);
+    assert!(!backend.waits_to_mix());
+    wait_until("next song given up", || backend.get_playlist_count() == 1);
+    assert_eq!(
+        backend.get_property_string("file-local-options/end"),
+        "none"
+    );
+
+    assert!(backend.mix_into(&first, &next, TargetSource::Person, 1.0, 2.0));
+    backend.play();
+    wait_for_event(&rx, &mut seen, "mix", |e| {
+        matches!(e, PlayerEvent::MixingInto(_))
+    });
+    wait_until("mix heard", || backend.is_mixing());
+    assert!(!backend.is_paused());
+    backend.set_audio_filters(&["volume=0.5".to_owned()]);
+    let filters = backend.get_property_string("af");
+    assert!(filters.contains("amovie") && filters.contains("volume=0.5"));
+    backend.seek_absolute(0.2);
+    wait_until("mix left", || {
+        !backend.get_property_string("af").contains("amovie")
+    });
+    assert!(backend.get_property_string("af").contains("volume=0.5"));
+}
+
+#[test]
+fn surround_song_keeps_its_channels() {
+    let temp = tempfile::tempdir().unwrap();
+    let mono = write_tone(temp.path(), "mono.wav", 440.0, 8000);
+    let surround = temp.path().join("surround.wav");
+    let made = std::process::Command::new("ffmpeg")
+        .args(["-v", "error", "-f", "lavfi", "-i"])
+        .args(["anullsrc=channel_layout=5.1:sample_rate=44100", "-t", "4"])
+        .arg(&surround)
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let (backend, rx) = null_output_backend("test-surround");
+    let heard = |path: &str| {
+        backend.load_audio_paused(path, TargetSource::Person, AudioCacheProfile::Music, true);
+        wait_for_event(&rx, &mut Vec::new(), "song", |e| {
+            matches!(e, PlayerEvent::FileLoaded)
+        });
+        let output = |name: &str| backend.get_property_string(&format!("audio-out-params/{name}"));
+        wait_until("output open", || !output("samplerate").is_empty());
+        (output("channel-count"), output("samplerate"))
+    };
+    let format = |channels: &str, rate: &str| (channels.to_owned(), rate.to_owned());
+    let surround = surround.to_str().unwrap();
+
+    backend.set_gapless(true);
+    backend.set_song_mixes(true);
+    assert_eq!(heard(&mono), format("2", "48000"));
+    assert_eq!(heard(surround), format("6", "44100"));
+    assert_eq!(heard(&mono), format("2", "48000"));
+    // What the person chose for their speakers holds over both.
+    backend.set_audio_channels("mono");
+    assert_eq!(heard(surround), format("1", "44100"));
+    backend.set_song_mixes(false);
+    assert_eq!(heard(&mono), format("1", "8000"));
+}
+
+/// A new output starts the graph over.
+#[test]
+fn past_mix_is_not_heard_again() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_tone(temp.path(), "first.wav", 440.0, MIX_RATE);
+    let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
+    let (backend, rx) = null_output_backend("test-mix-output");
+    let mut seen = Vec::new();
+    backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
+    wait_for_event(&rx, &mut seen, "first song", |e| {
+        matches!(e, PlayerEvent::FileLoaded)
+    });
+    assert!(backend.mix_into(&first, &next, TargetSource::Person, 1.0, 1.0));
+    backend.play();
+    wait_until("mix over", || {
+        !backend.waits_to_mix() && !backend.is_mixing() && backend.get_position() > 1.5
+    });
+    assert!(backend.get_property_string("af").contains("amovie"));
+    backend.queue_command::<&str>("ao-reload", &[]).unwrap();
+    wait_until("mix not started over", || {
+        !backend.get_property_string("af").contains("amovie")
+    });
 }

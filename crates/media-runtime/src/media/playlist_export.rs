@@ -2,9 +2,10 @@
 //! players show.
 
 use big_gtk_kit::file_dialog::FileRequest;
+use big_media_data::i18n::i18n;
+use big_relm4_components::feedback::statement::tell;
 use gtk::glib;
 
-use crate::i18n::i18n;
 use crate::media::playlist_scan::M3U_EXTENSIONS;
 
 /// The save question titled `title` for one playlist, offered as
@@ -34,10 +35,11 @@ pub fn show_playlist_export_result(parent: Option<&glib::WeakRef<gtk::Window>>, 
     let Some(parent) = parent.and_then(glib::WeakRef::upgrade) else {
         return;
     };
-    let dialog = big_gtk_kit::alert::Alert::builder(Some(&parent))
-        .heading(i18n("Playlist Export"))
-        .body(body)
-        .build();
-    dialog.add_response("close", &i18n("Close"));
-    dialog.present();
+    tell(
+        Some(&parent),
+        &i18n("Playlist Export"),
+        body,
+        &i18n("Close"),
+    )
+    .present();
 }

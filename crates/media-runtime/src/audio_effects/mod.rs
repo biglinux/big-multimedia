@@ -5,20 +5,20 @@ use std::sync::Arc;
 
 use adw::prelude::*;
 use big_audio_effects::noise_reduction::{MODELS, NoiseModel, any_model_available};
+use big_media_components::audio::voice_detection::voice_detection_controls;
+use big_media_data::i18n::{i18n, pi18n};
+use big_media_data::settings::keys;
 use big_player_ui::audio_preferences::PlayerAudioPreferenceActions;
 
-use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::MpvBackend;
-use crate::settings::keys;
-use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES_F64;
 
 mod equalizer;
 mod response_curve;
 mod voice_strength;
 
 pub use equalizer::{
-    create_equalizer_content, create_equalizer_dialog, equalizer_preset_matching,
-    equalizer_preset_names, store_normal_equalizer,
+    bands_text, create_equalizer_content, equalizer_preset_matching, equalizer_preset_names,
+    present_equalizer, present_equalizer_dialog, store_normal_equalizer,
 };
 pub use voice_strength::{VoiceStrength, handle_voice_strength_changed};
 
@@ -36,37 +36,37 @@ pub fn has_noise_reduction_backend() -> bool {
     any_model_available()
 }
 
-pub fn rebuild_filters(
-    settings: &crate::settings::Settings,
+/// The noise model saved, or the one installed when that is missing: each
+/// comes in an optional package of its own.
+fn noise_model(settings: &big_media_data::settings::Settings) -> NoiseModel {
+    NoiseModel::from_i32_or_default(settings.get_int(keys::NOISE_MODEL)).or_installed()
+}
+
+fn rebuild_filters(
+    settings: &big_media_data::settings::Settings,
     eq_gains: &[f64; 10],
     mpv: &MpvBackend,
 ) {
     let nr_strength = settings.noise_strength();
-    let nr_model = settings.get_int(keys::NOISE_MODEL);
 
-    let eq: Vec<(f64, f64)> = EQ_BAND_FREQUENCIES_F64
-        .iter()
-        .zip(eq_gains.iter())
-        .map(|(&f, &g)| (f, g))
-        .collect();
     mpv.apply_audio_effects(&crate::player::mpv_backend::AudioEffects {
         normalize: settings.get_bool(keys::AUDIO_NORMALIZE),
         nr_strength,
-        nr_model,
+        nr_model: noise_model(settings),
         nr_mono: settings.get_bool(keys::NOISE_MONO),
         nr_voice_only: settings.noise_voice_only(),
-        eq_bands: &eq,
+        eq_points: *eq_gains,
     });
 }
 
-pub fn apply_voice_change(settings: &crate::settings::Settings, mpv: &MpvBackend) {
+pub fn apply_voice_change(settings: &big_media_data::settings::Settings, mpv: &MpvBackend) {
     let eq_str = settings.get_string(keys::EQ_BANDS);
     let gains = parse_eq_bands(&eq_str);
     rebuild_filters(settings, &gains, mpv);
 }
 
 /// Apply the saved settings of the audio preferences page both players share.
-pub fn apply_audio_preferences(settings: &crate::settings::Settings, mpv: &MpvBackend) {
+pub fn apply_audio_preferences(settings: &big_media_data::settings::Settings, mpv: &MpvBackend) {
     mpv.set_volume_max(i64::from(settings.volume_max_percent()));
     mpv.set_audio_pitch_correction(settings.get_bool(keys::AUDIO_PITCH_CORRECTION));
     mpv.set_audio_channels(&settings.get_string(keys::AUDIO_CHANNELS));
@@ -78,7 +78,7 @@ pub fn apply_audio_preferences(settings: &crate::settings::Settings, mpv: &MpvBa
 /// changes; `None` without a player. `volume_max_changed` runs after mpv takes
 /// a new volume ceiling.
 pub fn audio_preference_actions(
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
     mpv: Option<&Arc<MpvBackend>>,
     volume_max_changed: impl Fn() + 'static,
 ) -> Option<PlayerAudioPreferenceActions> {
@@ -113,7 +113,7 @@ pub fn audio_preference_actions(
 /// while `voice` is on, or what the filter does while it is off. Each
 /// change is saved, then `on_change` runs to rebuild the playing chain.
 pub fn nr_settings_panel(
-    settings: &crate::settings::Settings,
+    settings: &big_media_data::settings::Settings,
     voice: &VoiceStrength,
     on_change: impl Fn() + 'static,
 ) -> gtk::Box {
@@ -124,7 +124,16 @@ pub fn nr_settings_panel(
         .width_request(300)
         .valign(gtk::Align::Start)
         .build();
-    append_model_choice(&panel, settings, &on_change);
+    panel.append(&noise_model_choice(noise_model(settings), {
+        let (s, on_change) = (settings.clone(), Rc::clone(&on_change));
+        move |model| {
+            let index = model.index() as i32;
+            if s.get_int(keys::NOISE_MODEL) != index {
+                let _ = s.put_int(keys::NOISE_MODEL, index);
+                on_change();
+            }
+        }
+    }));
     panel.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
 
     let while_on = gtk::Box::builder()
@@ -146,10 +155,30 @@ pub fn nr_settings_panel(
             .label(i18n("Recommended: the filter works better"))
             .xalign(0.0)
             .wrap(true)
-            .css_classes(["caption", "dim-label"])
+            .css_classes(["caption", "dimmed"])
             .build(),
     );
-    while_on.append(&mute_without_voice(settings, &on_change));
+    let level = if settings.get_bool(keys::NOISE_VOICE_ONLY) {
+        settings.noise_voice_sensitivity()
+    } else {
+        0
+    };
+    while_on.append(&mute_without_voice(level, {
+        let s = settings.clone();
+        move |level| {
+            let on = level > 0;
+            if s.get_bool(keys::NOISE_VOICE_ONLY) == on
+                && (!on || s.noise_voice_sensitivity() == level)
+            {
+                return;
+            }
+            let _ = s.put_bool(keys::NOISE_VOICE_ONLY, on);
+            if on {
+                let _ = s.put_int(keys::NOISE_VOICE_SENSITIVITY, i32::from(level));
+            }
+            on_change();
+        }
+    }));
     let while_off = gtk::Label::builder()
         .label(i18n(
             "Turns down every sound that is not a human voice, from the noise of poor recordings to explosions that drown out the dialogue in films.",
@@ -157,7 +186,7 @@ pub fn nr_settings_panel(
         .xalign(0.0)
         .wrap(true)
         .max_width_chars(1)
-        .css_classes(["dim-label"])
+        .css_classes(["dimmed"])
         .build();
     voice.show_by_state(while_on.upcast_ref(), while_off.upcast_ref());
     panel.append(&while_on);
@@ -165,41 +194,31 @@ pub fn nr_settings_panel(
     panel
 }
 
-/// DeepFilterNet3 and DPDFNet-2 as two choices, and the package a missing
-/// one needs.
-fn append_model_choice(
-    panel: &gtk::Box,
-    settings: &crate::settings::Settings,
-    on_change: &Rc<dyn Fn()>,
-) {
+/// DeepFilterNet3 and DPDFNet-2 as two choices, `chosen` first shown, and the
+/// package a missing one needs. `changed` gets each model picked.
+#[must_use]
+pub fn noise_model_choice(chosen: NoiseModel, changed: impl Fn(NoiseModel) + 'static) -> gtk::Box {
+    let choice = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(10)
+        .build();
     let quality = gtk::Label::builder()
         .label(i18n("Quality"))
         .xalign(0.0)
         .css_classes(["heading"])
         .build();
-    panel.append(&quality);
+    choice.append(&quality);
     let (models, missing) = model_toggles();
-    let stored = NoiseModel::from_i32_or_default(settings.get_int(keys::NOISE_MODEL));
-    models.set_active_name(Some(&stored.index().to_string()));
-    {
-        let s = settings.clone();
-        let on_change = on_change.clone();
-        models.connect_active_name_notify(move |group| {
-            let Some(index) = group
-                .active_name()
-                .and_then(|name| name.parse::<i32>().ok())
-            else {
-                return;
-            };
-            if s.get_int(keys::NOISE_MODEL) != index {
-                let _ = s.put_int(keys::NOISE_MODEL, index);
-                on_change();
-            }
-        });
-    }
-    panel.append(&models);
+    models.set_active_name(Some(&chosen.index().to_string()));
+    models.connect_active_name_notify(move |group| {
+        let index = group.active_name().and_then(|name| name.parse().ok());
+        if let Some(index) = index {
+            changed(NoiseModel::from_i32_or_default(index));
+        }
+    });
+    choice.append(&models);
     for package in missing {
-        panel.append(
+        choice.append(
             &gtk::Label::builder()
                 .label(i18n("Unavailable: install {package}").replace("{package}", package))
                 .xalign(0.0)
@@ -208,6 +227,7 @@ fn append_model_choice(
                 .build(),
         );
     }
+    choice
 }
 
 /// One toggle per model, a missing one disabled, and the packages missing.
@@ -245,16 +265,16 @@ fn model_toggles() -> (adw::ToggleGroup, Vec<&'static str>) {
 /// Muting without a voice, from Off to 5: off, the music plays on; at a
 /// level, what the denoiser's voice detector does not take for a voice
 /// (music, noise, the silence between words) goes down while nobody speaks.
-fn mute_without_voice(settings: &crate::settings::Settings, on_change: &Rc<dyn Fn()>) -> gtk::Box {
+/// `changed` gets each level, 0 for Off.
+pub fn mute_without_voice(level: u8, changed: impl Fn(u8) + 'static) -> gtk::Box {
     let mut names = vec![i18n("Off")];
     names.extend((1..=5).map(|level: i32| level.to_string()));
-    let level = if settings.get_bool(keys::NOISE_VOICE_ONLY) {
-        i32::from(settings.noise_voice_sensitivity())
-    } else {
-        0
-    };
-    let (heading, scale) =
-        voice_detection_controls(&i18n("Mute When No One Speaks"), level, 0, &names);
+    let (heading, scale) = voice_detection_controls(
+        &i18n("Mute When No One Speaks"),
+        i32::from(level),
+        0,
+        &names,
+    );
     let section = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
@@ -270,91 +290,13 @@ fn mute_without_voice(settings: &crate::settings::Settings, on_change: &Rc<dyn F
             .xalign(0.0)
             .wrap(true)
             .max_width_chars(1)
-            .css_classes(["caption", "dim-label"])
+            .css_classes(["caption", "dimmed"])
             .build(),
     );
-    let s = settings.clone();
-    let on_change = on_change.clone();
     scale.connect_value_changed(move |scale| {
-        let level = scale.value().round().clamp(0.0, 5.0) as i32;
-        let on = level > 0;
-        if s.get_bool(keys::NOISE_VOICE_ONLY) == on
-            && (!on || i32::from(s.noise_voice_sensitivity()) == level)
-        {
-            return;
-        }
-        let _ = s.put_bool(keys::NOISE_VOICE_ONLY, on);
-        if on {
-            let _ = s.put_int(keys::NOISE_VOICE_SENSITIVITY, level);
-        }
-        on_change();
+        changed(scale.value().round().clamp(0.0, 5.0) as u8);
     });
     section
-}
-
-/// The voice detector's sensitivity levels by name, from 1, very sensitive,
-/// to 5, very strict.
-#[must_use]
-pub fn voice_level_names() -> [String; 5] {
-    [
-        i18n("Very sensitive"),
-        i18n("Sensitive"),
-        i18n("Normal"),
-        i18n("Strict"),
-        i18n("Very strict"),
-    ]
-}
-
-/// A heading with `title` and its scale with a step per name; the heading
-/// and a screen reader name the scale's level from `names`, the first
-/// naming `first_level`.
-#[must_use]
-pub fn voice_detection_controls(
-    title: &str,
-    level: i32,
-    first_level: i32,
-    names: &[String],
-) -> (gtk::Box, gtk::Scale) {
-    let last_level = first_level + names.len() as i32 - 1;
-    let level = level.clamp(first_level, last_level);
-    let level_name = gtk::Label::builder().css_classes(["dim-label"]).build();
-    let heading = gtk::Box::builder().spacing(12).build();
-    heading.append(
-        &gtk::Label::builder()
-            .label(title)
-            .xalign(0.0)
-            .hexpand(true)
-            .build(),
-    );
-    heading.append(&level_name);
-    let scale = big_gtk_kit::slider::with_range(
-        gtk::Orientation::Horizontal,
-        f64::from(first_level),
-        f64::from(last_level),
-        1.0,
-    );
-    scale.set_round_digits(0);
-    scale.set_draw_value(false);
-    scale.set_value(f64::from(level));
-    for mark in first_level..=last_level {
-        scale.add_mark(f64::from(mark), gtk::PositionType::Bottom, None);
-    }
-    scale.update_property(&[gtk::accessible::Property::Label(title)]);
-    let show_level = {
-        let names = names.to_vec();
-        let level_name = level_name.downgrade();
-        move |scale: &gtk::Scale| {
-            let level = (scale.value().round() as i32).clamp(first_level, last_level);
-            let name = names[(level - first_level) as usize].as_str();
-            scale.update_property(&[gtk::accessible::Property::ValueText(name)]);
-            if let Some(level_name) = level_name.upgrade() {
-                level_name.set_label(name);
-            }
-        }
-    };
-    show_level(&scale);
-    scale.connect_value_changed(show_level);
-    (heading, scale)
 }
 
 /// A wrapping label and its switch, the label naming the switch.

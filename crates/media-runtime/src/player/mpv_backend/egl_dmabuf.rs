@@ -1,18 +1,20 @@
-//! EGL DMA-BUF export: zero-copy GL texture → DMA-BUF for direct compositor
-//! presentation via GdkDmabufTexture + GraphicsOffload.
+//! Hands the picture mpv drew to the compositor as a DMA-BUF, without copying
+//! it.
 //!
-//! Pipeline: mpv → GL FBO → EglImageHandle → DMA-BUF fd → GdkDmabufTexture →
-//! GraphicsOffload → wl_subsurface → compositor hw plane (zero GSK compositing).
-//!
-//! Uses `EGL_MESA_image_dma_buf_export`. Falls back to GdkGLTexture when the
-//! extension is unavailable or export fails at runtime. With
-//! `EGL_ANDROID_native_fence_sync`, the GPU work that drew a frame becomes the
-//! dma-buf's write fence, so readers wait for it instead of this thread.
+//! mpv draws on a GL texture, `EGL_MESA_image_dma_buf_export` gives its
+//! DMA-BUF, and `GdkDmabufTexture` inside `GtkGraphicsOffload` puts it on a
+//! subsurface, which the compositor may show on a plane of the screen by
+//! itself. Without the extension, or when the export fails, a `GdkGLTexture`
+//! takes its place. With `EGL_ANDROID_native_fence_sync`, the GPU work that
+//! drew a frame becomes the DMA-BUF's write fence, so readers wait for it
+//! instead of this thread.
+
+use std::ffi::{CStr, c_char, c_void};
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+
+use log::{debug, info, warn};
 
 use super::gl_proc_address::{egl_function, gl_function};
-use log::{debug, info, warn};
-use std::ffi::{CStr, c_char, c_void};
-use std::os::fd::{FromRawFd, OwnedFd, RawFd};
 
 type EglDisplayHandle = *mut c_void;
 type EglContextHandle = *mut c_void;
@@ -213,25 +215,13 @@ unsafe fn extension_function<F: Copy>(name: &CStr) -> Option<F> {
     function
 }
 
-/// Owns the fd; `Drop` closes it.
+/// One dma-buf plane as EGL and GDK take it.
 pub(crate) struct DmaBufExport {
-    pub fd: RawFd,
+    pub fd: OwnedFd,
     pub fourcc: u32,
     pub modifier: u64,
     pub stride: u32,
     pub offset: u32,
-}
-
-impl Drop for DmaBufExport {
-    fn drop(&mut self) {
-        if self.fd >= 0 {
-            // SAFETY: we own this fd (returned by EGL export).
-            unsafe {
-                libc::close(self.fd);
-            }
-            self.fd = -1;
-        }
-    }
 }
 
 /// Caller must have a current EGL context (`gdk::GLContext::make_current()`)
@@ -330,7 +320,8 @@ pub(crate) fn export_gl_texture(egl: &EglDmaBufFns, gl_texture_id: u32) -> Optio
         );
 
         Some(DmaBufExport {
-            fd: fds[0],
+            // A new descriptor, checked above, that nothing else closes.
+            fd: OwnedFd::from_raw_fd(fds[0]),
             fourcc: fourcc as u32,
             modifier,
             stride: strides[0] as u32,
@@ -368,11 +359,17 @@ pub(crate) fn attach_write_fence(
     };
     let mut import = DmaBufImportSyncFile {
         flags: DMA_BUF_SYNC_WRITE,
-        fd: std::os::fd::AsRawFd::as_raw_fd(&sync_file),
+        fd: sync_file.as_raw_fd(),
     };
     // SAFETY: `export.fd` is the open dma-buf and `import` matches the
     // kernel's struct dma_buf_import_sync_file for this request.
-    let status = unsafe { libc::ioctl(export.fd, DMA_BUF_IOCTL_IMPORT_SYNC_FILE, &raw mut import) };
+    let status = unsafe {
+        libc::ioctl(
+            export.fd.as_raw_fd(),
+            DMA_BUF_IOCTL_IMPORT_SYNC_FILE,
+            &raw mut import,
+        )
+    };
     if status == 0 {
         return Ok(());
     }
@@ -381,6 +378,12 @@ pub(crate) fn attach_write_fence(
         Some(libc::ENOTTY | libc::EINVAL) => Err(FenceError::Unsupported(error)),
         _ => Err(FenceError::Failed),
     }
+}
+
+/// [`render_node`] of the current context, before any dma-buf work.
+pub(crate) fn current_render_node() -> Option<std::ffi::CString> {
+    let egl = EglDmaBufFns::load()?;
+    render_node(&egl, egl.import.as_ref()?)
 }
 
 /// The render node of the device the current context draws on.
@@ -456,7 +459,7 @@ pub(crate) fn bind_dmabuf_texture(
         EGL_LINUX_DRM_FOURCC_EXT,
         export.fourcc as EglInteger,
         EGL_DMA_BUF_PLANE0_FD_EXT,
-        export.fd,
+        export.fd.as_raw_fd(),
         EGL_DMA_BUF_PLANE0_OFFSET_EXT,
         export.offset as EglInteger,
         EGL_DMA_BUF_PLANE0_PITCH_EXT,

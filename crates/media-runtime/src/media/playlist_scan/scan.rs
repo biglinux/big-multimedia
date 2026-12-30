@@ -1,33 +1,35 @@
+//! Lists the videos and songs of a folder, with or without those under it.
+
 use std::collections::HashSet;
-use std::path::Path;
+use std::ffi::OsStr;
+use std::ops::ControlFlow;
+use std::os::unix::ffi::OsStrExt as _;
+use std::os::unix::fs::MetadataExt as _;
+use std::path::{Path, PathBuf};
 
 use big_media_components::playlist_order::natural_path_cmp;
-use big_os_kit::subprocess::BigSubprocessSpec;
+use big_media_engines::url::media_path;
 
-use super::super::playlist::{AUDIO_EXTENSIONS, SCAN_LIMIT, ScanResult, VIDEO_EXTENSIONS};
+use super::super::playlist::{SCAN_LIMIT, ScanResult};
 use super::is_media_file;
 
-const SKIP_DIRS: &[&str] = &[
-    "node_modules",
-    "__pycache__",
-    ".git",
-    ".cache",
-    ".npm",
-    ".cargo",
-    "target",
-    "build",
-    "dist",
-    ".local",
-    ".vscode",
-    ".idea",
-];
+/// Folders of programs' files, never of media, that can hold many thousands.
+const SKIP_DIRS: &[&str] = &["node_modules", "__pycache__"];
 
+/// Deepest folder below the scanned one that is read.
+const MAX_DEPTH: u32 = 20;
+
+fn is_hidden(name: &OsStr) -> bool {
+    name.as_bytes().starts_with(b".")
+}
+
+/// The media files directly in `folder`, without the hidden ones.
 pub fn scan_folder_flat(folder: &Path) -> Vec<String> {
     let mut files: Vec<String> = Vec::new();
     if let Ok(entries) = std::fs::read_dir(folder) {
         for entry in entries.flatten() {
             let path = entry.path();
-            if path.is_file() {
+            if !is_hidden(&entry.file_name()) && path.is_file() {
                 let path_str = big_media_engines::url::path_text(&path).into_owned();
                 if is_media_file(&path_str) {
                     files.push(path_str);
@@ -45,11 +47,8 @@ pub fn list_subfolders(folder: &Path) -> Vec<String> {
     let mut dirs = Vec::new();
     if let Ok(entries) = std::fs::read_dir(folder) {
         for entry in entries.flatten() {
-            if entry.path().is_dir() {
-                let name = entry.file_name().to_string_lossy().to_string();
-                if !name.starts_with('.') {
-                    dirs.push(big_media_engines::url::path_text(&entry.path()).into_owned());
-                }
+            if !is_hidden(&entry.file_name()) && entry.path().is_dir() {
+                dirs.push(big_media_engines::url::path_text(&entry.path()).into_owned());
             }
         }
     }
@@ -57,135 +56,111 @@ pub fn list_subfolders(folder: &Path) -> Vec<String> {
     dirs
 }
 
-/// Prefers `fd` for speed; falls back to a hand-rolled walker when unavailable.
+/// The media files in `folder` and the folders below it, links followed and
+/// hidden entries left out. All are found and sorted before the list is cut at
+/// [`SCAN_LIMIT`].
 pub fn scan_folder_recursive(folder: &Path) -> ScanResult {
-    let all_extensions: Vec<&str> = VIDEO_EXTENSIONS
-        .iter()
-        .chain(AUDIO_EXTENSIONS.iter())
-        .copied()
-        .collect();
-    let ext_args: Vec<String> = all_extensions
-        .iter()
-        .flat_map(|ext| vec!["-e".to_string(), (*ext).to_string()])
-        .collect();
-
-    // Like the walker below: links followed, ignore files ignored, the same
-    // folders skipped. Every match comes back and is sorted before the cut:
-    // `--max-results` keeps whichever matches fd finds first, in parallel.
-    let mut builder = BigSubprocessSpec::builder()
-        .program("fd")
-        .arg("-t")
-        .arg("f")
-        .arg("--follow")
-        .arg("--no-ignore");
-    for dir in SKIP_DIRS {
-        builder = builder.arg("--exclude").arg(*dir);
-    }
-    for arg in &ext_args {
-        builder = builder.arg(arg);
-    }
-    builder = builder
-        .arg("--color=never")
-        .arg("--absolute-path")
-        .arg("--print0")
-        // Pattern and folder after `--`: a folder starting with `-` stays a path.
-        .arg("--")
-        .arg(".")
-        .arg(folder.as_os_str());
-
-    if let Ok(output) = builder.build().run()
-        && output.status.success()
-    {
-        use std::os::unix::ffi::OsStrExt as _;
-        let mut files: Vec<String> = output
-            .stdout
-            .split(|&byte| byte == 0)
-            .filter(|name| !name.is_empty())
-            .map(|name| {
-                big_media_engines::url::path_text(Path::new(std::ffi::OsStr::from_bytes(name)))
-                    .into_owned()
-            })
-            .filter(|path| is_media_file(path))
-            .collect();
-        files.sort_by(|a, b| natural_path_cmp(a, b));
-        let total_found = files.len();
-        let truncated = total_found > SCAN_LIMIT;
-        if truncated {
-            files.truncate(SCAN_LIMIT);
-        }
-        return ScanResult {
-            files,
-            truncated,
-            total_found,
-        };
-    }
-
     let mut files = Vec::new();
-    let mut visited = HashSet::new();
-    walk_dir(folder, &mut files, &mut visited, 0);
+    let _ = each_file(folder, &mut |path| {
+        let text = big_media_engines::url::path_text(&path);
+        if is_media_file(&text) {
+            files.push(text.into_owned());
+        }
+        ControlFlow::Continue(())
+    });
     files.sort_by(|a, b| natural_path_cmp(a, b));
     let total_found = files.len();
-    let truncated = total_found > SCAN_LIMIT;
-    if truncated {
-        files.truncate(SCAN_LIMIT);
-    }
+    files.truncate(SCAN_LIMIT);
     ScanResult {
+        truncated: total_found > files.len(),
         files,
-        truncated,
         total_found,
     }
 }
 
-/// `(dev, inode)` set guards against symlink loops.
-fn walk_dir(dir: &Path, result: &mut Vec<String>, visited: &mut HashSet<(u64, u64)>, depth: u32) {
-    if depth > 20 || result.len() >= SCAN_LIMIT + 100 {
-        return;
-    }
+/// Files that were handed over, those in folders too.
+#[derive(Debug, Default)]
+pub struct Gathered {
+    pub paths: Vec<PathBuf>,
+    /// Folders without a file that is wanted.
+    pub empty: Vec<PathBuf>,
+    /// A folder has more files than [`SCAN_LIMIT`].
+    pub is_cut: bool,
+}
 
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        if let Ok(meta) = std::fs::metadata(dir) {
-            let key = (meta.dev(), meta.ino());
-            if !visited.insert(key) {
-                return;
-            }
+/// What `paths` hold: files, and folders with those in and under them that
+/// `is_wanted` says yes to.
+pub fn gather(paths: Vec<PathBuf>, is_wanted: impl Fn(&str) -> bool) -> Gathered {
+    let mut gathered = Gathered::default();
+    for path in paths {
+        if !path.is_dir() {
+            gathered.paths.push(path);
+            continue;
+        }
+        let scanned = scan_folder_recursive(&path);
+        gathered.is_cut |= scanned.truncated;
+        let before = gathered.paths.len();
+        let wanted = scanned.files.iter().filter(|file| is_wanted(file));
+        (gathered.paths).extend(wanted.map(|file| media_path(file).into_owned()));
+        if gathered.paths.len() == before {
+            gathered.empty.push(path);
         }
     }
+    gathered
+}
 
-    let is_code_dir = dir.join("package.json").exists() || dir.join("tsconfig.json").exists();
+/// Hand `found` each file in `folder` and the folders below it, links followed
+/// and hidden entries left out, until it breaks.
+pub fn each_file(
+    folder: &Path,
+    found: &mut dyn FnMut(PathBuf) -> ControlFlow<()>,
+) -> ControlFlow<()> {
+    walk_dir(folder, found, &mut HashSet::new(), 0)
+}
 
-    if let Ok(entries) = std::fs::read_dir(dir) {
-        for entry in entries.flatten() {
-            if result.len() >= SCAN_LIMIT + 100 {
-                return;
+/// `visited` holds the `(device, inode)` of each folder read, against links
+/// that loop.
+fn walk_dir(
+    dir: &Path,
+    found: &mut dyn FnMut(PathBuf) -> ControlFlow<()>,
+    visited: &mut HashSet<(u64, u64)>,
+    depth: u32,
+) -> ControlFlow<()> {
+    let metadata = match std::fs::metadata(dir) {
+        Ok(metadata) => metadata,
+        Err(error) => {
+            log::warn!("folder left out of the list: {error}");
+            return ControlFlow::Continue(());
+        }
+    };
+    if !visited.insert((metadata.dev(), metadata.ino())) {
+        return ControlFlow::Continue(());
+    }
+    let entries = match std::fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(error) => {
+            log::warn!("folder left out of the list: {error}");
+            return ControlFlow::Continue(());
+        }
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        if is_hidden(&name) {
+            continue;
+        }
+        let path = entry.path();
+        // Only a link needs a look at what it leads to.
+        let (is_dir, is_file) = match entry.file_type() {
+            Ok(kind) if !kind.is_symlink() => (kind.is_dir(), kind.is_file()),
+            _ => (path.is_dir(), path.is_file()),
+        };
+        if is_dir {
+            if depth < MAX_DEPTH && !SKIP_DIRS.iter().any(|skipped| name == *skipped) {
+                walk_dir(&path, found, visited, depth + 1)?;
             }
-            let path = entry.path();
-            if path.is_dir() {
-                let name = path
-                    .file_name()
-                    .map_or_default(|name| name.to_string_lossy().to_string());
-                if !name.starts_with('.') && !SKIP_DIRS.contains(&name.as_str()) {
-                    walk_dir(&path, result, visited, depth + 1);
-                }
-            } else if path.is_file()
-                && let Some(ext_lower) = big_media_components::media::files::extension(&path)
-            {
-                if !VIDEO_EXTENSIONS.contains(&ext_lower.as_str())
-                    && !AUDIO_EXTENSIONS.contains(&ext_lower.as_str())
-                {
-                    continue;
-                }
-                if ext_lower == "ts"
-                    && (is_code_dir
-                        || !big_media_components::media::files::is_mpeg_ts(
-                            &big_media_engines::url::path_text(&path),
-                        ))
-                {
-                    continue;
-                }
-                result.push(big_media_engines::url::path_text(&path).into_owned());
-            }
+        } else if is_file {
+            found(path)?;
         }
     }
+    ControlFlow::Continue(())
 }

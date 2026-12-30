@@ -1,14 +1,15 @@
-//! Bounded, release-driven texture ownership. GDK may retain several frames;
-//! alternating texture IDs do not prove that a buffer is safe to overwrite.
+//! The textures frames are drawn on. GDK may keep several frames at once, so
+//! one is drawn on again only after GDK has let it go.
 
-use super::gl_fns::GlFns;
-use gtk::{gdk, glib, prelude::*};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::sync::{
-    Arc,
-    atomic::{AtomicBool, AtomicUsize, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+use gtk::prelude::*;
+use gtk::{gdk, glib};
+
+use super::gl_fns::GlFns;
 
 pub(super) const SLOT_COUNT: usize = 3;
 type RetiredTexture = (u32, usize);
@@ -29,6 +30,19 @@ impl Drop for CurrentContext {
         } else {
             gdk::GLContext::clear_current();
         }
+    }
+}
+
+/// Delete the GL sync object `fence` names; 0 names none.
+///
+/// # Safety
+/// The context `gl` was loaded for is current, and nothing uses `fence` any more.
+unsafe fn delete_fence(gl: &GlFns, fence: usize) {
+    if fence != 0
+        && let Some(delete) = gl.delete_sync
+    {
+        // SAFETY: forwarded from the caller.
+        unsafe { delete(fence as *mut std::ffi::c_void) };
     }
 }
 
@@ -115,11 +129,7 @@ impl TexturePool {
                 // SAFETY: the texture and fence belong to this context, which
                 // is current, and no lease uses them any more.
                 unsafe {
-                    if fence != 0
-                        && let Some(delete) = gl.delete_sync
-                    {
-                        delete(fence as *mut std::ffi::c_void);
-                    }
+                    delete_fence(&gl, fence);
                     (gl.delete_textures)(1, &raw const id);
                 }
             }
@@ -145,7 +155,7 @@ impl TexturePool {
         }
     }
 
-    pub(super) fn acquire(&self, gl: &GlFns) -> Option<(usize, TextureLease)> {
+    pub(super) fn acquire(&self) -> Option<(usize, TextureLease)> {
         for (i, resource) in self.resources.iter().enumerate() {
             if resource
                 .busy
@@ -154,13 +164,9 @@ impl TexturePool {
             {
                 // The previous GDK consumer is finished; its fence may now go.
                 let fence = resource.fence.swap(0, Ordering::AcqRel);
-                if fence != 0
-                    && let Some(delete) = gl.delete_sync
-                {
-                    // SAFETY: render_frame calls this with the pool's context
-                    // current, after GDK released the fence's last reader.
-                    unsafe { delete(fence as *mut std::ffi::c_void) };
-                }
+                // SAFETY: render_frame calls this with the pool's context
+                // current, after GDK released the fence's last reader.
+                unsafe { delete_fence(&self.gl, fence) };
                 return Some((i, TextureLease(Arc::clone(resource))));
             }
         }
@@ -183,6 +189,32 @@ impl TexturePool {
     pub(super) fn set_redraw(&self, callback: Rc<dyn Fn()>) {
         self.signals.redraw.replace(Some(callback));
     }
+    /// Ask for a frame when `picture` is mapped or its window leaves the
+    /// suspended state (minimized, on another desktop, fully covered).
+    pub(super) fn watch_shown(&self, picture: &gtk::Picture) {
+        let redraw = {
+            let signals = Rc::downgrade(&self.signals);
+            let wake = self.wake.clone();
+            move |picture: &gtk::Picture| {
+                if let Some(signals) = signals.upgrade()
+                    && is_shown(picture)
+                {
+                    signals.force.set(true);
+                    let _ = wake.try_send(());
+                }
+            }
+        };
+        picture.connect_map(redraw.clone());
+        let on_window = picture.downgrade();
+        gtk::PropertyExpression::new(gtk::Widget::static_type(), gtk::Expression::NONE, "root")
+            .chain_property::<gtk::Window>("suspended")
+            .watch(Some(picture), move || {
+                if let Some(picture) = on_window.upgrade() {
+                    redraw(&picture);
+                }
+            });
+    }
+
     pub(super) fn watch_resize(&self, probe: &gtk::DrawingArea) {
         let signals = Rc::downgrade(&self.signals);
         let wake = self.wake.clone();
@@ -193,6 +225,15 @@ impl TexturePool {
             }
         });
     }
+}
+
+/// Whether the compositor may be showing `picture`.
+pub(super) fn is_shown(picture: &gtk::Picture) -> bool {
+    picture.is_mapped()
+        && picture
+            .root()
+            .and_downcast::<gtk::Window>()
+            .is_none_or(|window| !window.is_suspended())
 }
 
 impl Drop for TexturePool {
@@ -207,11 +248,7 @@ impl Drop for TexturePool {
         while let Ok((id, fence)) = self.retired_rx.try_recv() {
             // SAFETY: as in the retirement future of `new`.
             unsafe {
-                if fence != 0
-                    && let Some(delete) = self.gl.delete_sync
-                {
-                    delete(fence as *mut std::ffi::c_void);
-                }
+                delete_fence(&self.gl, fence);
                 (self.gl.delete_textures)(1, &raw const id);
             }
         }
