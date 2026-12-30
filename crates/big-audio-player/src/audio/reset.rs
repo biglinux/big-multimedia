@@ -334,18 +334,29 @@ fn delete_folders(folders: impl IntoIterator<Item = PathBuf>) -> bool {
 }
 
 /// Replace this process with a player that forgets `choice` first, started by
-/// the command that started this one. Returns only when the player could not
-/// start again.
+/// the command that started this one, or by the player's beside it when that was
+/// the converter's. Returns only when the player could not start again.
 pub(crate) fn restart(choice: &ResetChoice) -> glib::ExitCode {
     let Some(program) = std::env::args_os().next() else {
         log::error!("reset: the player's own command is unknown, so it cannot reopen");
         return glib::ExitCode::FAILURE;
     };
-    let error = std::process::Command::new(&program)
+    let error = std::process::Command::new(player_command(program))
         .env(RESTART_MARKER, choice.to_parameter())
         .exec();
     log::error!("reset: the player could not reopen: {error}");
     glib::ExitCode::FAILURE
+}
+
+/// The player's command where `program` started this process.
+fn player_command(program: OsString) -> OsString {
+    if big_audio_converter::is_named(&program) {
+        Path::new(&program)
+            .with_file_name(env!("CARGO_PKG_NAME"))
+            .into()
+    } else {
+        program
+    }
 }
 
 #[cfg(test)]
@@ -370,7 +381,7 @@ mod tests {
         assert!(sibling.is_dir());
     }
 
-    /// Guards: recovery: a reset that left a folder behind says so.
+    /// Guards: a reset that left a folder behind says so.
     #[test]
     fn folder_left_behind_is_reported() {
         use std::os::unix::fs::PermissionsExt as _;
@@ -386,7 +397,7 @@ mod tests {
     /// Set in the run of a test that has a scratch home of its own.
     const SCRATCH: &str = "BIG_AUDIO_PLAYER_RESET_TEST_HOME";
 
-    /// Guards: recovery: what nobody chose stays, and a step that failed says so.
+    /// Guards: what nobody chose stays, and a step that failed says so.
     #[test]
     fn partial_reset_keeps_rest() {
         use big_media_data::db::queries;
@@ -444,6 +455,23 @@ mod tests {
         assert!(incomplete());
         forget_marked(OsStr::new("queue"));
         assert!(!incomplete());
+    }
+
+    #[test]
+    fn player_reopens_after_converter() {
+        for (started, reopened) in [
+            (
+                "/usr/bin/big-audio-converter-gui",
+                "/usr/bin/big-audio-player",
+            ),
+            ("big-audio-converter-gui", "big-audio-player"),
+            (
+                "target/debug/big-audio-player",
+                "target/debug/big-audio-player",
+            ),
+        ] {
+            assert_eq!(player_command(started.into()), reopened);
+        }
     }
 
     #[test]
