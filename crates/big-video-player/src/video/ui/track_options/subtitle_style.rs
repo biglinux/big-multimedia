@@ -1,12 +1,14 @@
 //! How subtitle text looks: kept in the `sub-*` settings, applied to mpv,
 //! and offered as a few named styles.
 
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
-use big_media_runtime::i18n::gettext_noop;
+use big_media_data::i18n::gettext_noop;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::MpvBackend;
 
 /// Font size mpv calls 100%: the setting's own default.
 pub(super) const NORMAL_SIZE: i32 = 36;
+/// mpv's scaled pixels from the bottom of the video, the setting's default.
+pub(super) const NORMAL_MARGIN: i32 = 22;
 
 /// What sits behind the letters.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -196,6 +198,7 @@ mod tests {
         let style = SubtitleStyle::load(&settings);
         assert_eq!(matching_look(&style.look), Some(0));
         assert_eq!(style.size, NORMAL_SIZE);
+        assert_eq!(settings.get_int(keys::SUB_MARGIN_Y), NORMAL_MARGIN);
     }
 
     #[test]

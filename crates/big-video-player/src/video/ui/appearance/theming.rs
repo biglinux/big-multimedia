@@ -1,22 +1,46 @@
-//! Video-player appearance application: reads the `ui-*` palette + OSD layout
-//! settings and pushes the resulting CSS into one app-owned `CssProvider` slot.
-//! Covers the palette foundation, OSD widget styles and gradient/button/window
-//! customizations. Kept app-local because the OSD class names (`osd-controls`,
-//! `osd-btn`, …) are video-specific.
-//!
-//! The provider slot lives on the `VideoShell`; a re-apply (boot or the
-//! Appearance dialog's `on_changed`) replaces the slot, never stacks.
-//!
-//! The controls bar exposes bottom OSD button-zone handles, so the Appearance
-//! dialog can reapply `ui-zone-bottom-*` and `ui-show-*` live while this module
-//! refreshes the CSS provider.
+//! The video player's colors and the look of its bars: makes the style sheet
+//! from the `ui-*` settings. [`Appearance`] keeps it on the display, and a new
+//! one takes the place of the last.
 
+use adw::prelude::*;
+use big_gtk_kit::floating::{self, EDGE_PX};
 use big_media_widgets::theme::CssSlot;
+use gtk::glib;
 
-use crate::settings::{Settings, keys};
+use big_media_data::settings::{Settings, keys};
 
-/// Height in pixels of the gradient look's fade beyond each OSD bar.
-pub(crate) const GRADIENT_FADE_PX: i32 = 80;
+/// The style classes of a button in the bars. `flat` keeps a desktop theme's
+/// relief off it.
+pub(in crate::video) const OSD_BUTTON: &[&str] = &["osd-btn", "flat"];
+
+/// Have the window of `root` look as the stylesheet of the program says.
+pub(in crate::video) fn load_style(root: &impl IsA<gtk::Widget>) {
+    let provider = big_gtk_kit::css::provider();
+    provider.load_from_resource(&format!(
+        "{}/style.css",
+        big_media_data::config::video::RESOURCE_PREFIX
+    ));
+    big_gtk_kit::css::add_provider_for_widget_lifetime(
+        root,
+        &provider,
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+    );
+}
+
+/// Height in pixels of the fade beyond each bar in the video's colors.
+const GRADIENT_FADE_PX: i32 = 80;
+
+/// Height in pixels of the fade the controls bar has above it.
+pub(in crate::video) fn fade_height(settings: &Settings) -> i32 {
+    let has_fade = !is_floating(settings)
+        && settings.get_string(keys::UI_COLOR_SOURCE)
+            == big_media_widgets::theme::COLOR_SOURCE_GRADIENT;
+    if has_fade { GRADIENT_FADE_PX } else { 0 }
+}
+
+pub(in crate::video) fn is_floating(settings: &Settings) -> bool {
+    settings.get_string(keys::UI_LOOK) == "floating"
+}
 
 /// Black at `opacity` fading to nothing `direction`-wards along an eased
 /// curve: a straight fade leaves a line where it starts over the picture.
@@ -46,6 +70,8 @@ fn eased_fade(direction: &str, opacity: f64) -> String {
 
 /// All `ui-*` settings the OSD CSS reads, snapshotted once per apply.
 struct OsdCssConfig {
+    is_floating: bool,
+    fade: i32,
     color_source: String,
     bg_opacity: f64,
     menu_opacity: f64,
@@ -65,9 +91,18 @@ struct OsdCssConfig {
     osd_shadow: bool,
 }
 
+/// The opacity from which a solid bar hides the picture enough for its icons
+/// to read without an outline, which has the bar's own color.
+const PLAIN_ICONS_OPACITY: f64 = 0.7;
+
+/// The largest control bar button, in pixels, whose bar fits a 640 px window.
+const NARROW_BUTTON_SIZE: i32 = 44;
+
 impl OsdCssConfig {
     fn from_settings(settings: &Settings) -> Self {
         Self {
+            is_floating: is_floating(settings),
+            fade: fade_height(settings),
             color_source: settings.get_string(keys::UI_COLOR_SOURCE),
             bg_opacity: settings.get_double(keys::UI_BG_OPACITY),
             menu_opacity: settings.get_double(keys::UI_MENU_OPACITY),
@@ -104,66 +139,97 @@ impl OsdCssConfig {
     fn css_widget_styles(&self) -> String {
         format!(
             r"
-.osd-controls {{
-  background: alpha(@window_bg_color, {bg_op:.2});
-  border-radius: {cr}px;
-  margin-bottom: {mb}px;
-  margin-left: {ms}px;
-  margin-right: {ms}px;
-  padding-top: {pt}px;
-  padding-bottom: {pb}px;
-  padding-left: {pl}px;
-  padding-right: {pr}px;
-}}
-.osd-header {{
-  background: alpha(@headerbar_bg_color, {bg_op:.2});
-}}
-.osd-btn,
-.osd-btn > button,
-menubutton.osd-btn > button {{
+.osd-btn {{
   background: transparent;
   color: @player_icon_color;
 }}
-button.osd-btn:hover,
-menubutton.osd-btn > button:hover {{
+button.osd-btn:hover {{
   background: alpha(@window_fg_color, 0.12);
   color: @player_icon_color;
 }}
-button.osd-btn:active, button.osd-btn:checked,
-menubutton.osd-btn > button:active,
-menubutton.osd-btn > button:checked {{
+button.osd-btn:active, button.osd-btn:checked {{
   background: alpha(@window_fg_color, 0.20);
   color: @player_icon_color;
 }}
-.osd-btn-play,
-.osd-btn-play > button {{
-  background: transparent;
-  color: @player_icon_color;
-}}
-.osd-btn-play:hover,
-.osd-btn-play > button:hover {{
-  background: alpha(@window_fg_color, 0.12);
-  color: @player_icon_color;
-}}
-.osd-btn-play:active,
-.osd-btn-play > button:active {{
-  background: alpha(@window_fg_color, 0.20);
-  color: @player_icon_color;
-}}
-.time-label, .osd-value-label, .title-label {{
+.time-label, .osd-value-label {{
   color: @window_fg_color;
 }}
-.osd-header headerbar {{
-  min-height: 0;
-  padding-top: 0;
-  padding-bottom: 0;
+.osd-controls button.osd-btn,
+.osd-controls button.osd-btn:hover,
+.osd-controls button.osd-btn:active,
+.osd-controls button.osd-btn:checked {{
+  background: none;
 }}
-.osd-header headerbar button.osd-btn,
-.osd-header headerbar menubutton.osd-btn > button {{
+.osd-controls .osd-btn > buttonface > image {{
+  background-color: alpha(currentColor, 0.14);
+}}
+.osd-controls .osd-btn-skip > buttonface > image {{
+  background-color: transparent;
+}}
+.osd-controls .osd-btn:hover > buttonface > image {{
+  background-color: alpha(currentColor, 0.24);
+}}
+.osd-controls .osd-btn:active > buttonface > image,
+.osd-controls .osd-btn:checked > buttonface > image {{
+  background-color: alpha(currentColor, 0.34);
+}}
+.osd-controls:not(.classic-bar) .osd-btn-play > buttonface > image {{
+  background-color: @player_icon_color;
+  color: @window_bg_color;
+  -gtk-icon-shadow: none;
+}}
+.osd-controls:not(.classic-bar) .osd-btn-play:hover > buttonface > image {{
+  background-color: mix(@player_icon_color, @window_bg_color, 0.12);
+}}
+.osd-controls:not(.classic-bar) .osd-btn-play:active > buttonface > image {{
+  background-color: mix(@player_icon_color, @window_bg_color, 0.24);
+}}
+/* The classic bar: plain icons of one size, shaded only under the pointer. */
+.classic-bar .osd-btn > buttonface > image {{
+  background-color: transparent;
+}}
+.classic-bar .osd-btn:hover > buttonface > image {{
+  background-color: alpha(currentColor, 0.12);
+}}
+.classic-bar .osd-btn:active > buttonface > image,
+.classic-bar .osd-btn:checked > buttonface > image {{
+  background-color: alpha(currentColor, 0.20);
+}}
+/* A speed or a voice other than the file's own colors the disc alone. */
+.changed > .osd-btn > buttonface > image,
+.voice-on > .osd-btn > buttonface > image,
+.osd-controls .changed > .osd-btn > buttonface > image,
+.osd-controls .voice-on > .osd-btn > buttonface > image {{
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+  -gtk-icon-shadow: none;
+}}
+@media (prefers-contrast: more) {{
+  .osd-controls .osd-btn > buttonface > image {{
+    box-shadow: inset 0 0 0 1px currentColor;
+  }}
+}}
+.osd-header headerbar button.osd-btn {{
   min-width: 24px;
   min-height: 24px;
   padding: 4px;
   -gtk-icon-size: 16px;
+}}
+.osd-header headerbar button.osd-btn.named {{
+  padding: 4px 8px;
+}}
+.osd-header headerbar button.osd-btn.keep-above:checked {{
+  background: @accent_bg_color;
+  color: @accent_fg_color;
+}}
+.osd-header headerbar button.osd-btn.keep-above:checked image,
+.osd-header headerbar button.osd-btn.keep-above:checked label {{
+  -gtk-icon-shadow: none;
+  text-shadow: none;
+}}
+/* On the dark card the theme's own mark of the open tab barely shows. */
+.settings-panel toggle-group > toggle:checked {{
+  background: alpha(@window_fg_color, 0.18);
 }}
 /* The header is drawn over the video in the player's colors. Desktop themes
  * restyle headerbar through libadwaita's variables (BigStyle maps them to the
@@ -175,7 +241,6 @@ menubutton.osd-btn > button:checked {{
   --headerbar-bg-color: transparent;
   --headerbar-backdrop-color: transparent;
   color: @player_icon_color;
-  background: transparent;
 }}
 .osd-header headerbar windowcontrols,
 .osd-header windowcontrols {{
@@ -215,8 +280,33 @@ button.adjustment-reset {{
   background: @accent_bg_color;
 }}
 ",
-            bg_op = self.bg_opacity,
             menu_op = self.menu_opacity,
+        )
+    }
+
+    /// The two bars across the window, in the shape the person gave them.
+    fn css_full_bars(&self) -> String {
+        format!(
+            r"
+.osd-controls {{
+  background: alpha(@window_bg_color, {bg_op:.2});
+  border-radius: {cr}px;
+  margin-bottom: {mb}px;
+  margin-left: {ms}px;
+  margin-right: {ms}px;
+  padding-top: {pt}px;
+  padding-bottom: {pb}px;
+  padding-left: {pl}px;
+  padding-right: {pr}px;
+}}
+.osd-controls buttonrow {{
+  margin-bottom: 6px;
+}}
+.osd-header {{
+  background: alpha(@headerbar_bg_color, {bg_op:.2});
+}}
+",
+            bg_op = self.bg_opacity,
             cr = self.ctrl_radius,
             mb = self.margin_bottom,
             ms = self.margin_side,
@@ -227,10 +317,38 @@ button.adjustment-reset {{
         )
     }
 
+    /// What the video player adds to the kit's floating material.
+    fn css_floating(&self) -> String {
+        format!(
+            r"
+/* Around the picture while the controls keep clear of it. */
+.big-video-player box.background:not(.idle-bg) {{
+  background: black;
+}}
+.osd-controls,
+.osd-header headerbar {{
+  --big-float-opacity: {opacity:.0}%;
+}}
+.osd-controls {{
+  margin: 0 {EDGE_PX}px {EDGE_PX}px {EDGE_PX}px;
+}}
+/* Round in an island, whatever radius the person gave the buttons. */
+.osd-header headerbar button {{
+  border-radius: 999px;
+}}
+.settings-panel {{
+  margin: 0 4px;
+  --panel-radius: 24px;
+}}
+",
+            opacity = self.bg_opacity * 100.0,
+        )
+    }
+
     fn css_customizations(&self) -> String {
         let mut css = String::new();
 
-        if self.color_source == big_media_widgets::theme::COLOR_SOURCE_GRADIENT {
+        if self.fade > 0 {
             css += &format!(
                 ".osd-controls {{\n\
                    background: {bottom};\n\
@@ -242,7 +360,7 @@ button.adjustment-reset {{
                  }}\n",
                 bottom = eased_fade("to top", self.bg_opacity),
                 top = eased_fade("to bottom", self.bg_opacity),
-                fade = GRADIENT_FADE_PX,
+                fade = self.fade,
             );
         }
 
@@ -251,27 +369,19 @@ button.adjustment-reset {{
             let play_sz = (self.btn_size * 4 / 3).max(32);
             let play_isz = (play_sz / 2).max(16);
             css += &format!(
-                ".osd-btn,\n\
-                 .osd-btn > button,\n\
-                 menubutton.osd-btn > button {{\n\
-                   min-width: {bsz}px;\n\
-                   min-height: {bsz}px;\n\
-                   border-radius: {brad}px;\n\
-                   padding: 0;\n\
-                   -gtk-icon-size: {isz}px;\n\
-                 }}\n\
-                 .osd-header headerbar button.osd-btn,\n\
-                 .osd-header headerbar menubutton.osd-btn > button {{\n\
+                ".osd-btn {{ border-radius: {brad}px; }}\n\
+                 .osd-header headerbar button.osd-btn {{\n\
                    min-width: {bsz}px;\n\
                    min-height: {bsz}px;\n\
                    padding: 0;\n\
                    -gtk-icon-size: {isz}px;\n\
                  }}\n\
-                 .osd-btn-play,\n\
-                 .osd-btn-play > button {{\n\
-                   min-width: {psz}px;\n\
-                   min-height: {psz}px;\n\
-                   -gtk-icon-size: {pisz}px;\n\
+                 .osd-controls {{\n\
+                   --disc: {bsz}px;\n\
+                   --disc-icon: {isz}px;\n\
+                   --disc-radius: {brad}px;\n\
+                   --play-disc: {psz}px;\n\
+                   --play-icon: {pisz}px;\n\
                  }}\n",
                 bsz = self.btn_size,
                 brad = self.btn_radius,
@@ -279,6 +389,31 @@ button.adjustment-reset {{
                 psz = play_sz,
                 pisz = play_isz
             );
+            if self.btn_size > NARROW_BUTTON_SIZE {
+                css += &format!(
+                    ".osd-controls .narrow-controls {{\n\
+                       --disc: {size}px;\n\
+                       --disc-icon: {icon}px;\n\
+                       --play-disc: {play}px;\n\
+                       --play-icon: {play_icon}px;\n\
+                     }}\n",
+                    size = NARROW_BUTTON_SIZE,
+                    icon = NARROW_BUTTON_SIZE / 2,
+                    play = NARROW_BUTTON_SIZE * 4 / 3,
+                    play_icon = NARROW_BUTTON_SIZE * 2 / 3,
+                );
+            }
+        }
+
+        if !self.btn_custom {
+            // Names beside the icons need the width.
+            css += ".osd-controls .names-beside { --disc: 36px; --disc-icon: 18px; }\n\
+                 .osd-controls.classic-bar {\n\
+                   --disc: 36px;\n\
+                   --disc-icon: 16px;\n\
+                   --play-disc: 36px;\n\
+                   --play-icon: 20px;\n\
+                 }\n";
         }
 
         if self.win_radius_custom {
@@ -290,15 +425,18 @@ button.adjustment-reset {{
             );
         }
 
-        if self.win_btn_custom {
+        if self.btn_custom && self.win_btn_custom {
             css += &format!(
-                "windowcontrols button {{\n\
+                ".osd-header headerbar button.big-media-window-control {{\n\
                    min-width: {bsz}px;\n\
                    min-height: {bsz}px;\n\
                    border-radius: {brad}px;\n\
+                   padding: 0;\n\
+                   -gtk-icon-size: {isz}px;\n\
                  }}\n",
                 bsz = self.btn_size,
-                brad = self.btn_radius
+                brad = self.btn_radius,
+                isz = (self.btn_size / 2).max(12),
             );
         }
 
@@ -306,18 +444,20 @@ button.adjustment-reset {{
         // `@window_bg_color` auto-adapts to light/dark/custom theme.
         if self.osd_shadow {
             css += "\
-                 .time-label, .osd-value-label, .title-label {\n\
+                 .time-label, .osd-value-label {\n\
                    text-shadow:\n\
                      -1px -1px 0 @window_bg_color,  1px -1px 0 @window_bg_color,\n\
                      -1px  1px 0 @window_bg_color,  1px  1px 0 @window_bg_color,\n\
                       0px -1px 0 @window_bg_color,  0px  1px 0 @window_bg_color,\n\
                      -1px  0px 0 @window_bg_color,  1px  0px 0 @window_bg_color;\n\
-                 }\n\
-                 .osd-btn image,\n\
-                 .osd-btn-play image,\n\
-                 menubutton.osd-btn > button image,\n\
-                 windowcontrols button image,\n\
-                 .osd-header headerbar .osd-btn image {\n\
+                 }\n";
+        }
+        // In a window GTK draws the bars again with every video frame, and an
+        // icon shadow goes through a texture of its own each time.
+        if self.osd_shadow && (self.fade > 0 || self.bg_opacity < PLAIN_ICONS_OPACITY) {
+            css += "\
+                 .osd-btn > buttonface > image,\n\
+                 .osd-header .big-media-window-control image {\n\
                    -gtk-icon-shadow:\n\
                      -1px -1px 0 @window_bg_color,  1px -1px 0 @window_bg_color,\n\
                      -1px  1px 0 @window_bg_color,  1px  1px 0 @window_bg_color,\n\
@@ -330,34 +470,21 @@ button.adjustment-reset {{
     }
 }
 
-/// The volume control while no sound plays (muted or at 0): a pill in the
-/// theme's warning colors, after every palette rule so no customization
-/// dims it. Its text ("No sound") and shape say it too, not color alone.
-/// Only the pill's own children take them: its hover popover is a child of
-/// the same box and keeps its dark colors.
+/// The volume control while no sound plays (muted or at 0): its icon on the
+/// theme's warning color, after every palette rule so no customization dims it.
+/// Its text ("No sound") and the crossed-out speaker say it too, not color
+/// alone.
 const SOUND_OFF_CSS: &str = "
-.sound-off {
-  background: @warning_bg_color;
-  border-radius: 999px;
-  padding-right: 8px;
-}
-.sound-off > label,
-.sound-off > button.osd-btn,
-.sound-off > button.osd-btn:hover,
-.sound-off > button.osd-btn:active {
+.sound-off > .osd-btn > buttonface > image,
+.sound-off > .osd-btn:hover > buttonface > image {
+  background-color: @warning_bg_color;
   color: @warning_fg_color;
-  text-shadow: none;
-}
-/* The TV/PC mark beside the level, dimmed elsewhere: dimmed on the
-   warning color it fell short of contrast. */
-.sound-off > label.dim-label {
-  opacity: 1;
-}
-.sound-off > .osd-value-label {
-  font-weight: bold;
-}
-.sound-off > .osd-btn image {
   -gtk-icon-shadow: none;
+}
+.osd-header .sound-off > .osd-btn > buttonface > image,
+.osd-header .voice-on > .osd-btn > buttonface > image,
+.osd-header .changed > .osd-btn > buttonface > image {
+  border-radius: 999px;
 }
 ";
 
@@ -369,7 +496,7 @@ const PANEL_CSS: &str = "
   --dim-opacity: 90%;
   color: @window_fg_color;
   border: 1px solid alpha(@window_fg_color, 0.12);
-  border-radius: 14px;
+  border-radius: var(--panel-radius, 14px);
 }
 .settings-panel button.settings-block,
 .settings-panel button.recent-card,
@@ -447,6 +574,36 @@ const PANEL_CSS: &str = "
 }
 ";
 
+/// The start screen, over the idle background, which is dark in every theme.
+const START_SCREEN_CSS: &str = "
+.start-screen { color: white; }
+.start-screen button.start-button,
+.start-screen .start-button > button {
+  background-color: @window_bg_color;
+  background-image: none;
+  color: @window_fg_color;
+}
+.start-screen button.start-button:hover,
+.start-screen .start-button > button:hover,
+.start-screen .start-button > button:checked {
+  background-image: linear-gradient(alpha(@window_fg_color, 0.12), alpha(@window_fg_color, 0.12));
+}
+.start-screen button.recent-card {
+  background: none;
+  box-shadow: none;
+  color: white;
+  font-weight: normal;
+  padding: 0;
+  border-radius: 12px;
+}
+.start-screen .recent-frame {
+  border-radius: 12px;
+  background-color: alpha(black, 0.45);
+}
+.start-screen button.recent-card:hover .recent-frame { box-shadow: 0 0 0 2px white; }
+.start-screen button.recent-card:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+";
+
 /// Secondary text (descriptions, subtitles, captions) at 75% instead of
 /// Adwaita's 55%: 55% reads at about 3.2:1 even on the plain window color,
 /// under WCAG's 4.5:1; 75% gives 5.6:1 there, and over the see-through
@@ -459,24 +616,68 @@ window {
 
 fn build_osd_css(settings: &Settings, osd_css_config: &OsdCssConfig) -> String {
     let mut css = osd_css_config.css_color_foundation(settings);
+    css += &if osd_css_config.is_floating {
+        osd_css_config.css_floating()
+    } else {
+        osd_css_config.css_full_bars()
+    };
     css += &osd_css_config.css_widget_styles();
     css += &osd_css_config.css_customizations();
     css += SOUND_OFF_CSS;
     css += PANEL_CSS;
+    css += START_SCREEN_CSS;
     css += DIM_TEXT_CSS;
     css
 }
 
-/// Apply the saved color source and the OSD palette and layout CSS into
-/// `slot`. Call at boot and from the Appearance dialog's `on_changed`.
-pub(in crate::video) fn apply_appearance(settings: &Settings, slot: &CssSlot) {
-    let osd_css_config = OsdCssConfig::from_settings(settings);
-    big_media_runtime::theming::apply_color_scheme(
-        settings,
-        &osd_css_config.color_source,
-        keys::UI_BG_COLOR,
-    );
-    slot.set(&build_osd_css(settings, &osd_css_config));
+/// The video controls' appearance: the sheet made from the settings, on the
+/// display while the player lives, and the kit's floating classes.
+#[derive(Clone)]
+pub(in crate::video) struct Appearance {
+    sheet: CssSlot,
+    header: glib::WeakRef<adw::HeaderBar>,
+    controls: glib::WeakRef<gtk::Box>,
+}
+
+impl Appearance {
+    pub(in crate::video) fn new(
+        player: &gtk::Box,
+        header: &adw::HeaderBar,
+        controls: &gtk::Box,
+    ) -> Self {
+        floating::install();
+        header.add_css_class("big-float-header");
+        Self {
+            sheet: CssSlot::new(player, gtk::STYLE_PROVIDER_PRIORITY_USER + 1),
+            header: header.downgrade(),
+            controls: controls.downgrade(),
+        }
+    }
+
+    /// Put the saved colors, layout and look on the controls. Call at boot and
+    /// after a change of settings.
+    pub(in crate::video) fn apply(&self, settings: &Settings) {
+        let osd_css_config = OsdCssConfig::from_settings(settings);
+        let header = self.header.upgrade().map(Cast::upcast::<gtk::Widget>);
+        let controls = self.controls.upgrade().map(Cast::upcast);
+        for (widget, class) in [
+            (&header, "big-float-islands"),
+            (&controls, "big-float"),
+            (&controls, "big-float-dock"),
+        ] {
+            match widget {
+                Some(widget) if osd_css_config.is_floating => widget.add_css_class(class),
+                Some(widget) => widget.remove_css_class(class),
+                None => {}
+            }
+        }
+        big_media_runtime::theming::apply_color_scheme(
+            settings,
+            &osd_css_config.color_source,
+            keys::UI_BG_COLOR,
+        );
+        self.sheet.set(&build_osd_css(settings, &osd_css_config));
+    }
 }
 
 #[cfg(test)]
@@ -489,5 +690,46 @@ mod tests {
         settings.put_bool(keys::AUDIO_HIGH_CONTRAST, true);
         let css = build_osd_css(&settings, &OsdCssConfig::from_settings(&settings));
         assert!(!css.contains(big_media_runtime::theming::HIGH_CONTRAST_CSS));
+    }
+
+    #[test]
+    fn icons_get_outline_over_picture() {
+        let outlined = |look: &str, opacity: f64| {
+            let settings = Settings::memory_only();
+            settings.put_string(keys::UI_LOOK, look);
+            settings.put_double(keys::UI_BG_OPACITY, opacity);
+            build_osd_css(&settings, &OsdCssConfig::from_settings(&settings))
+                .contains("-gtk-icon-shadow:\n")
+        };
+        assert!(!outlined("floating", 0.9));
+        assert!(outlined("floating", 0.3));
+        assert!(outlined("bars", 0.9), "the video's colors fade to nothing");
+    }
+
+    #[test]
+    #[cfg(not(miri))]
+    #[ignore = "requires an isolated GTK session"]
+    fn look_changes_while_player_runs() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let settings = Settings::memory_only();
+        let player = gtk::Box::default();
+        let header =
+            big_relm4_components::layout::window_handle::header_bar(adw::HeaderBar::builder());
+        let controls = gtk::Box::default();
+        let appearance = Appearance::new(&player, &header, &controls);
+        let floats = || {
+            (
+                header.has_css_class("big-float-islands"),
+                controls.has_css_class("big-float") && controls.has_css_class("big-float-dock"),
+            )
+        };
+
+        appearance.apply(&settings);
+        assert_eq!(floats(), (true, true));
+        settings.put_string(keys::UI_LOOK, "bars");
+        appearance.apply(&settings);
+        assert_eq!(floats(), (false, false));
+        assert!(header.has_css_class("big-float-header"), "in either look");
     }
 }

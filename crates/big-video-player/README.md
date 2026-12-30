@@ -3,15 +3,17 @@
 Hardware-accelerated video player for BigLinux: local files and folders, IPTV
 and online video, with subtitles.
 
-![Big Video Player playing a demo clip with the Files panel open on its folder](../../docs/screenshots/video-player-files.png)
+![Big Video Player showing a video, with the Files panel open on its folder](../../docs/screenshots/video-player-files.png)
 
 It is built on libmpv with a GL render path, and plays on a TV through the
 BigNetScreen daemon. A member of the big-multimedia workspace; see the root
 [README](../../README.md).
 
-The player converts nothing itself. Edit mode's Save hands the file and the
-parts to keep to `big-video-converter-gui`, or to `big-audio-converter-gui` for
-the sound only, through `big_media_runtime::converter_handoff`.
+The player converts nothing itself. The same program holds Big Video Converter
+([`big-video-converter`](../big-video-converter/README.md)), which it opens when
+started as `big-video-converter-gui`, and which takes a video from the player
+with what was changed in it. Sound alone goes to `big-audio-converter-gui`,
+through `big_media_runtime::converter_handoff`.
 
 ## Install
 
@@ -32,7 +34,7 @@ Open a video from the file manager, or start the player with one:
 big-video-player ~/Videos/movie.mkv
 ```
 
-The video's folder fills the Files panel, which the folder button at the top
+The video's folder fills the Files panel, which **Videos** at the top
 left or F9 opens, and playback continues through that folder. Move the
 pointer over the video to show the controls.
 
@@ -63,10 +65,12 @@ Shortcuts, in the main menu, lists every shortcut and changes it.
   playback on a TV on the same network.
 - **Library at hand**: a folder browser and a play queue in a side panel,
   thumbnail previews on the seek bar, and chapters.
-- **Edit mode**: the scissors button marks the parts to keep or remove on a
-  thumbnail strip (I and O at the playhead, or the handles), and Save hands
-  the video, or its sound only, to Big Video Converter or Big Audio Converter.
-  The edit tools that the converter cannot take from the player yet say so.
+- **Cutting**: the scissors button marks the segments that stay or leave on a
+  filmstrip (I and O at the playhead, or by dragging) and saves them in a new
+  video without closing the player.
+- **Editing and converting**: Edit Video and Convert Video in the right-click
+  menu open the playing video in the editor and in the converter, windows of
+  the same program; Save Only the Sound opens it in Big Audio Converter.
 - **Desktop integration**: MPRIS for media keys and the desktop's player
   controls, a sleep timer, screenshots, and configurable keyboard shortcuts.
 
@@ -93,7 +97,7 @@ big-video-player [--new-window] [--maximized] [FILE|URI...]
 | Exit status | Meaning |
 |---|---|
 | 0 | The player ran and closed, or handed its files to the running player |
-| 1 | GLib refused the command line, such as an unknown option, and printed why |
+| 1 | GLib refused the command line, such as an unknown option, or GTK could not open a display; the reason is printed |
 
 ## Layout
 
@@ -103,9 +107,10 @@ big-video-player [--new-window] [--maximized] [FILE|URI...]
 - `src/video/app.rs`: the `adw::Application` subclass (actions, accelerators,
   file-open broker).
 - `src/video/ui/video_shell/`: the root Relm4 component that owns the mpv
-  backend, the render surface, MPRIS and edit mode (`edit/`).
-- `src/video/ui/`: controls bar, browser sidebar, preferences, appearance,
-  filters, IPTV and cast components.
+  backend, the render surface, MPRIS and the cutting screen (`cutting/`).
+- `src/video/ui/`: the editor (`editor/`), what it shares with the cutting screen
+  to mark parts of a video (`marking/`), controls bar, browser sidebar,
+  preferences, appearance, filters and IPTV components.
 - `application-assets/resources/`: GResource CSS.
 - `resources/`: desktop file, AppStream metadata and icon.
 

@@ -1,16 +1,20 @@
-use big_gtk_kit::tooltip;
+//! What shows in place of an empty playlist, and the hint that rows can be
+//! dragged.
+
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::keys;
 
 use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput};
-use super::header::add_files;
-use crate::i18n::i18n;
-use crate::settings::keys;
+use super::header::{add_files, build_tools_row};
 
 /// Playlist mode empty state: the queue has nothing in it. Add files, go
 /// to a folder in the other tab, or drop videos on the panel.
 pub(crate) fn build_playlist_empty_state(state: &Rc<BrowserState>) {
+    build_tools_row(state);
     let add = pill_button(&i18n("Add Files"), &["pill", "suggested-action"], {
         let state = state.clone();
         move || add_files(&state)
@@ -39,7 +43,7 @@ pub(crate) fn build_reorder_hint(state: &Rc<BrowserState>) {
         .margin_start(8)
         .margin_end(8)
         .margin_bottom(4)
-        .css_classes(["panel-backed", "playlist-hint"])
+        .css_classes(["panel-backed"])
         .build();
     row.append(&gtk::Image::from_icon_name("list-drag-handle-symbolic"));
     row.append(
