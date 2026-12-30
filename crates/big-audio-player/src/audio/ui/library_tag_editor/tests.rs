@@ -72,6 +72,8 @@ fn lookup_needs_artist_and_empty_field() {
 #[test]
 fn read_only_rows_keep_values() {
     let rows = read_only_metadata_rows(&track_with_read_only_metadata());
+    // The decimal mark is the locale's.
+    let size = big_relm4_components::text::file_size(1_536);
 
     assert_eq!(
         rows.iter()
@@ -83,7 +85,7 @@ fn read_only_rows_keep_values() {
             ("Sample Rate", "48000 Hz", false),
             ("Channels", "2", false),
             ("Format", "FLAC", false),
-            ("File Size", "1.5 kB", false),
+            ("File Size", size.as_str(), false),
             ("File", "/music/song.flac", true),
         ]
     );
