@@ -2,17 +2,14 @@
 //!
 //! Keyed by URL (not by channel name): the same name can appear in many
 //! providers with different stream endpoints, so URL is the only stable key
-//! across re-fetches. Favorites are a flat set with no grouping or
-//! ordering logic, just "starred or not".
-//!
-//! Engine-free helper (no GTK widgets).
+//! across re-fetches.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use crate::config;
+use big_media_data::config;
 
 /// Room for every channel of a large provider, far below the 1 MiB file limit.
 const MAX_FAVORITES: usize = 4096;
@@ -74,15 +71,11 @@ impl IptvFavorites {
         })
         .ok()
     }
-    /// Admission is not disk success. See save_status for acknowledgement.
-    pub fn save(&mut self) {
-        let writer = self
-            .persistence
-            .get_or_insert_with(|| {
-                big_media_data::deferred::Document::reviewed(Self::path(), None)
-                    .merging(Self::merge_saved)
-            })
-            .clone();
+    /// Queue the favorites for writing; [`Self::save_status`] says how that went.
+    pub fn save(&self) {
+        let Some(writer) = &self.persistence else {
+            return;
+        };
         if self.urls.len() > MAX_FAVORITES {
             writer.reject_update();
             log::warn!("too many IPTV favorites; not saved");
@@ -138,7 +131,7 @@ impl IptvFavorites {
         moved
     }
 
-    fn toggle_in_memory(&mut self, url: &str) -> bool {
+    pub(super) fn toggle_in_memory(&mut self, url: &str) -> bool {
         if self.urls.contains(url) {
             self.urls.remove(url);
             false
@@ -234,16 +227,5 @@ mod tests {
             ["http://b", "http://c", "http://d"]
         );
         assert!(IptvFavorites::merge_saved(Some(&base), &ours, Some(b"{")).is_none());
-    }
-
-    #[test]
-    fn roundtrip_json() {
-        let mut f = IptvFavorites::default();
-        f.toggle_in_memory("http://a");
-        f.toggle_in_memory("http://b");
-        let s = serde_json::to_string(&f).unwrap();
-        let back: IptvFavorites = serde_json::from_str(&s).unwrap();
-        assert!(back.contains("http://a"));
-        assert!(back.contains("http://b"));
     }
 }

@@ -1,0 +1,25 @@
+[package]
+name = "big-media-converter"
+publish = false
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "The program that converts for the BigLinux players and converters, without a window"
+
+[dependencies]
+big-media-convert.workspace = true
+big-os-kit.workspace = true
+gettext-rs.workspace = true
+gio.workspace = true
+rustix = { workspace = true, features = ["process"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

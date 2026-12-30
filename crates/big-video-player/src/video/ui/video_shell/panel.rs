@@ -1,5 +1,5 @@
-//! The settings panel: one translucent card on the right, between the header
-//! and the controls, in place of a menu of separate dialogs. Its first page
+//! The settings panel: one translucent card at the button that opens it,
+//! between the header and the controls, in place of a menu of separate dialogs. Its first page
 //! is a grid of blocks (Picture, Effects, Chapters, …) that each say, in
 //! words, how that part is set now; a block opens its section in the same
 //! card, with "Back". A shortcut, a chip or the right-click menu opens a
@@ -12,12 +12,19 @@
 //! Pages are rebuilt from mpv and `Settings` each time they open, so they
 //! never show a stale value.
 
-use super::adjustments::{Adjustment, changes_summary};
-use super::*;
+mod chapters;
+mod home;
+
 use big_gtk_kit::tooltip;
+use big_relm4_components::feedback::announce::announce_from_window;
+
+use super::*;
 
 mod recent;
+use self::chapters::CURRENT_CHAPTER;
+use self::chapters::chapters_page;
 use recent::recent_page;
+pub(super) use recent::{CardDetail, offer_removal, recent_card};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PanelPage {
@@ -28,7 +35,6 @@ pub enum PanelPage {
     Effects,
     Chapters,
     SleepTimer,
-    Tv,
     Recent,
 }
 
@@ -42,28 +48,42 @@ impl PanelPage {
             Self::Effects => i18n("Effects and Filters"),
             Self::Chapters => i18n("Chapters"),
             Self::SleepTimer => i18n("Stop After…"),
-            Self::Tv => i18n("Play on a TV"),
             Self::Recent => i18n("Recent Files"),
         }
     }
 
-    /// The card's (horizontal, vertical) corner: the TV page rises from its
-    /// button in the controls' corner, Recent hangs below the Open menu on
-    /// the left, the rest below the settings button.
+    /// The button that opens the page, by its id in the Buttons preferences.
+    /// Recent opens from the start screen.
+    fn button(self) -> Option<&'static str> {
+        match self {
+            Self::Recent => None,
+            _ => Some("menu"),
+        }
+    }
+
+    /// The card's (horizontal, vertical) corner while its button is not shown.
     fn corner(self) -> (gtk::Align, gtk::Align) {
         match self {
-            Self::Tv => (gtk::Align::End, gtk::Align::End),
             Self::Recent => (gtk::Align::Start, gtk::Align::Start),
             _ => (gtk::Align::End, gtk::Align::Start),
+        }
+    }
+
+    /// Whether the page reads the open video from mpv: without mpv only the
+    /// others open.
+    fn is_of_video(self) -> bool {
+        match self {
+            Self::Hdr | Self::Picture | Self::Framing | Self::Effects | Self::Chapters => true,
+            Self::Home | Self::SleepTimer | Self::Recent => false,
         }
     }
 
     /// Where "Back" leads.
     fn parent(self) -> Option<Self> {
         match self {
-            // Recent and the TV open on their own (the welcome screen, the
-            // TV button): Back would lead into settings nobody asked for.
-            Self::Home | Self::Recent | Self::Tv => None,
+            // Recent opens on its own, from the welcome screen: Back would
+            // lead into settings nobody asked for.
+            Self::Home | Self::Recent => None,
             _ => Some(Self::Home),
         }
     }
@@ -78,15 +98,17 @@ struct PanelLayout {
     columns: usize,
     top: i32,
     bottom: i32,
-    /// Short window: smaller blocks and spacing.
+    /// Little room between the bars: smaller blocks and spacing.
     compact: bool,
 }
 
-/// Width of the edit mode's tools card.
-pub(super) const PAGE_WIDTH: i32 = 420;
 /// The card's inner margins around its head row and around a page.
 const HEAD_INSET: i32 = 8;
-const PAGE_INSET: i32 = 12;
+pub(super) const PAGE_INSET: i32 = 12;
+/// Between the card and the window's edge.
+const EDGE_GAP: i32 = 8;
+/// The height the home page needs with its blocks in full size.
+const ROOMY_PAGE: i32 = 448;
 /// Longer than the slowest write delay of a section's control (a filter's
 /// 300 ms), so the chip reads what the section wrote.
 const CHANGES_SETTLE: Duration = Duration::from_millis(500);
@@ -97,7 +119,7 @@ fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLay
     // Clear of the seek bar and time even in a short window, where the card
     // scrolls instead.
     let bottom = (controls + 6).max(8);
-    let room = width - 16;
+    let room = width - 2 * EDGE_GAP;
     // One column wide enough for two blocks: the card stays beside the
     // video, never over most of it.
     let (columns, card) = if room >= 620 {
@@ -112,7 +134,20 @@ fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLay
         columns,
         top,
         bottom,
-        compact: height < 600,
+        compact: height - top - bottom < ROOMY_PAGE,
+    }
+}
+
+/// The part of a window `width` pixels wide, as (left, width), at whose end a
+/// card stands centered on `button`, as far as the edges let it.
+fn span_to_button(width: i32, card: i32, button: i32, rtl: bool) -> (i32, i32) {
+    let widest = card + 2 * EDGE_GAP;
+    let past = button - widest / 2;
+    if rtl {
+        let left = past.clamp(0, (width - widest).max(0));
+        (left, width - left)
+    } else {
+        (0, (past + widest).clamp(widest.min(width), width))
     }
 }
 
@@ -123,17 +158,18 @@ pub(super) struct SettingsPanel {
     back: gtk::Button,
     scroller: gtk::ScrolledWindow,
     page: Cell<PanelPage>,
-    /// Block columns on the home page: three when the window is wide.
+    /// Block columns on the home page: one in a narrow window, else two.
     columns: Cell<usize>,
     /// Opened straight at a section: Esc closes instead of going back.
     direct: Cell<bool>,
-    effects: RefCell<Option<Controller<VideoFiltersDialog>>>,
     /// The home page's blocks by the page each opens, to come back to.
     blocks: RefCell<Vec<(PanelPage, glib::WeakRef<gtk::Button>)>>,
     /// The page Back is leaving, whose block takes the keyboard at home.
     back_from: Cell<Option<PanelPage>>,
     /// What had the keyboard when the panel opened.
     opener: glib::WeakRef<gtk::Widget>,
+    /// The button the card stands at, while that is shown.
+    button: glib::WeakRef<gtk::Widget>,
 }
 
 impl SettingsPanel {
@@ -160,7 +196,7 @@ impl SettingsPanel {
 
         let (card, scroller, revealer) = side_card(&top, &[SETTINGS_PANEL]);
         card.update_property(&[gtk::accessible::Property::Label(&i18n("Main Menu"))]);
-        revealer.set_margin_end(8);
+        revealer.set_margin_end(EDGE_GAP);
 
         back.connect_clicked({
             let sender = sender.clone();
@@ -229,10 +265,10 @@ impl SettingsPanel {
                 page: Cell::new(PanelPage::Home),
                 columns: Cell::new(2),
                 direct: Cell::new(false),
-                effects: RefCell::new(None),
                 blocks: RefCell::default(),
                 back_from: Cell::new(None),
                 opener: glib::WeakRef::new(),
+                button: glib::WeakRef::new(),
             }
         })
     }
@@ -257,11 +293,15 @@ impl SettingsPanel {
                 })
                 .and_then(|(_, block)| block.upgrade())
         };
-        if let Some(block) = block {
-            block.grab_focus();
+        let chapter = big_gtk_kit::widget_tree::descendants(&page)
+            .find(|widget| widget.has_css_class(CURRENT_CHAPTER));
+        if let Some(target) = block.map(Cast::upcast).or(chapter) {
+            target.grab_focus();
         } else {
             focus_first(&page);
         }
+        let priority = gtk::AccessibleAnnouncementPriority::Medium;
+        announce_from_window(&self.card, &self.title.label(), priority);
     }
 
     pub(super) fn is_open(&self) -> bool {
@@ -269,8 +309,8 @@ impl SettingsPanel {
     }
 }
 
-/// The style class of every card beside the video: the settings panel, the
-/// playlist and edit mode's tools.
+/// The style class of every card beside the video: the settings panel and the
+/// playlist.
 pub(crate) const SETTINGS_PANEL: &str = "settings-panel";
 
 /// The card beside the video that holds `widget`, if any.
@@ -314,47 +354,10 @@ pub(super) fn side_card(
     (card, scroller, revealer)
 }
 
-/// One home block: what it is, how it is set now, and whether that is a
-/// change from normal (then a dot and bold text say so, not color alone).
-struct Block {
-    icon: &'static str,
-    name: String,
-    state: String,
-    changed: bool,
-    target: BlockTarget,
-}
-
-enum BlockTarget {
-    Page(PanelPage),
-    Action(&'static str),
-}
-
-/// The home block (by page) an adjustment belongs to.
-fn page_of(adjustment: &Adjustment) -> Option<PanelPage> {
-    match adjustment {
-        Adjustment::SourceColors(_) => Some(PanelPage::Hdr),
-        Adjustment::Picture(_) | Adjustment::Temperature(_) => Some(PanelPage::Picture),
-        Adjustment::Zoom { .. }
-        | Adjustment::Rotation(_)
-        | Adjustment::Flip { .. }
-        | Adjustment::Crop { .. } => Some(PanelPage::Framing),
-        Adjustment::VideoEffects(_) | Adjustment::ImageEnhancement(_) => Some(PanelPage::Effects),
-        _ => None,
-    }
-}
-
-fn group(title: &str, description: Option<&str>) -> adw::PreferencesGroup {
-    let group = adw::PreferencesGroup::builder().title(title).build();
-    if let Some(description) = description {
-        group.set_description(Some(description));
-    }
-    group
-}
-
 /// Focus the first control of `page` in reading order: the first focusable
 /// widget that holds no other, as a list holds its rows. GTK's own Tab order
 /// sorts by position, which a page not laid out yet does not have.
-fn focus_first(page: &gtk::Widget) {
+pub(crate) fn focus_first(page: &gtk::Widget) {
     let takes_focus = |widget: &gtk::Widget| widget.is_focusable() && widget.is_drawable();
     let _ = big_gtk_kit::widget_tree::descendants(page).find(|widget| {
         takes_focus(widget)
@@ -374,34 +377,72 @@ pub(super) fn page_box() -> gtk::Box {
         .build()
 }
 
+fn layout_between_bars(
+    overlay: &gtk::Overlay,
+    header_revealer: &gtk::Revealer,
+    controls_revealer: &gtk::Revealer,
+    settings: &Settings,
+) -> PanelLayout {
+    panel_layout(
+        overlay.width(),
+        overlay.height(),
+        super::osd::header_bar_height(header_revealer),
+        super::osd::controls_bar_height(controls_revealer, settings),
+    )
+}
+
+/// Keep the settings `panel` and the `playlist`, children of `overlay`, in the
+/// room between the header and the controls while they are open too: the
+/// controls grow a seek bar with the first video, and a notice over the content
+/// makes the window shorter. The settings panel follows its button.
+pub(super) fn keep_between_bars(
+    overlay: &gtk::Overlay,
+    panel: &Rc<SettingsPanel>,
+    playlist: &gtk::Revealer,
+    osd: &super::osd::OsdState,
+    settings: &Settings,
+) {
+    let (panel, playlist) = (Rc::downgrade(panel), playlist.downgrade());
+    let (header, controls) = (
+        osd.header_revealer.downgrade(),
+        osd.controls_revealer.downgrade(),
+    );
+    let settings = settings.clone();
+    overlay.connect_get_child_position(move |overlay, child| {
+        let panel = panel.upgrade().filter(|panel| *child == panel.revealer);
+        if panel.is_none() && playlist.upgrade().is_none_or(|list| *child != list) {
+            return None;
+        }
+        let layout =
+            layout_between_bars(overlay, &header.upgrade()?, &controls.upgrade()?, &settings);
+        // The panel aligns itself inside, and gets at least what it asks for.
+        let least = child.measure(gtk::Orientation::Vertical, -1).0;
+        let button = panel
+            .and_then(|panel| panel.button.upgrade())
+            .and_then(|button| button.compute_bounds(overlay))
+            .map(|bounds| bounds.center().x() as i32);
+        let rtl = overlay.direction() == gtk::TextDirection::Rtl;
+        let (left, width) = button.map_or((0, overlay.width()), |button| {
+            span_to_button(overlay.width(), layout.width, button, rtl)
+        });
+        Some(gtk::gdk::Rectangle::new(
+            left,
+            layout.top,
+            width,
+            (overlay.height() - layout.top - layout.bottom).max(least),
+        ))
+    });
+}
+
 impl VideoShell {
     /// Where the floating panels sit in the window at its current size.
     fn panel_layout_now(&self) -> PanelLayout {
-        // The header bar itself: in the gradient look its box also holds
-        // 80 px of fade.
-        let header = self
-            .osd
-            .header_revealer
-            .child()
-            .and_then(|b| b.first_child())
-            .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
-        panel_layout(
-            self.main_overlay.width(),
-            self.main_overlay.height(),
-            header,
-            super::osd::controls_bar_height(&self.osd.controls_revealer, &self.settings),
+        layout_between_bars(
+            &self.main_overlay,
+            &self.osd.header_revealer,
+            &self.osd.controls_revealer,
+            &self.settings,
         )
-    }
-
-    /// The top and bottom margins of a panel between the header and the
-    /// controls.
-    pub(super) fn panel_edges(&self) -> (i32, i32) {
-        let layout = self.panel_layout_now();
-        (layout.top, layout.bottom)
-    }
-
-    fn panel_mpv(&self) -> Option<Arc<MpvBackend>> {
-        self.mpv.borrow().clone()
     }
 
     /// Open (or switch) the panel at `page`; `direct` when a shortcut, chip or
@@ -412,35 +453,52 @@ impl VideoShell {
         direct: bool,
         sender: &ComponentSender<Self>,
     ) {
-        let Some(mpv) = self.panel_mpv() else {
+        let mpv = self.mpv.borrow().clone();
+        if mpv.is_none() && page.is_of_video() {
+            self.report_missing_engine();
             return;
-        };
+        }
         let panel = self.panel.clone();
-        // Asked again for the page it shows (the TV button, a shortcut): it
-        // closes, as a toggle does.
+        // Asked again for the page it shows: it closes, as a toggle does.
         if direct && panel.is_open() && panel.page.get() == page {
-            self.close_panel(sender);
+            self.close_panel();
             return;
         }
         // The chip says what the home page's "Changed" lists.
-        self.refresh_adjustments(sender);
-        let (halign, valign) = page.corner();
+        self.refresh_adjustments();
+        let layout = self.panel_layout_now();
+        let (halign, corner) = page.corner();
+        let button = page
+            .button()
+            .and_then(|id| self.osd_buttons.shown(id))
+            .inspect(|button| panel.button.set(Some(button)));
+        if button.is_none() {
+            panel.button.set(None);
+        }
+        let valign = match button {
+            Some(button) if button.is_ancestor(&self.osd.controls_revealer) => gtk::Align::End,
+            Some(_) => gtk::Align::Start,
+            None => corner,
+        };
         if !panel.is_open() || (panel.revealer.halign(), panel.card.valign()) != (halign, valign) {
-            let layout = self.panel_layout_now();
             panel.columns.set(layout.columns);
-            // The revealer spans the room between header and controls; the
-            // card hangs at its top or rests on its bottom, never past it.
-            panel.revealer.set_margin_top(layout.top);
-            panel.revealer.set_margin_bottom(layout.bottom);
+            // The card hangs at the top of the room between header and controls
+            // or rests on its bottom, never past it.
             panel.revealer.set_halign(halign);
             let on_left = halign == gtk::Align::Start;
-            panel.revealer.set_margin_start(if on_left { 8 } else { 0 });
-            panel.revealer.set_margin_end(if on_left { 0 } else { 8 });
+            panel
+                .revealer
+                .set_margin_start(if on_left { EDGE_GAP } else { 0 });
+            panel
+                .revealer
+                .set_margin_end(if on_left { 0 } else { EDGE_GAP });
             panel.card.set_valign(valign);
-            panel.revealer.set_transition_type(match page {
-                PanelPage::Tv => gtk::RevealerTransitionType::SlideUp,
-                PanelPage::Recent => gtk::RevealerTransitionType::SlideRight,
-                _ => gtk::RevealerTransitionType::SlideLeft,
+            panel.revealer.set_transition_type(if on_left {
+                gtk::RevealerTransitionType::SlideRight
+            } else if valign == gtk::Align::End {
+                gtk::RevealerTransitionType::SlideUp
+            } else {
+                gtk::RevealerTransitionType::SlideLeft
             });
             if layout.compact {
                 panel.card.add_css_class("compact");
@@ -449,21 +507,29 @@ impl VideoShell {
             }
         }
         // One width for every page, so the card does not jump at Back.
-        panel.card.set_width_request(self.panel_layout_now().width);
-        let content = match page {
-            PanelPage::Home => self.home_page(&mpv, sender),
-            PanelPage::Hdr => media_adjust::build_hdr_section(&mpv, &self.video_transform),
-            PanelPage::Picture => media_adjust::build_picture_section(&mpv, self.video_still()),
-            PanelPage::Framing => media_adjust::build_framing_section(&mpv, &self.video_transform),
-            PanelPage::Effects => self.effects_page(&mpv),
-            PanelPage::Chapters => chapters_page(&mpv, sender),
-            PanelPage::SleepTimer => self.sleep_timer_page(sender),
-            PanelPage::Tv => self.tv_page(),
-            PanelPage::Recent => recent_page(panel.columns.get(), sender),
+        panel.card.set_width_request(layout.width);
+        let content = match (page, mpv.as_ref()) {
+            (PanelPage::Home, mpv) => self.home_page(mpv.map(AsRef::as_ref), sender),
+            (PanelPage::SleepTimer, _) => self.sleep_timer_page(sender),
+            (PanelPage::Recent, _) => recent_page(&self.settings, sender),
+            (PanelPage::Hdr, Some(mpv)) => {
+                media_adjust::build_hdr_section(mpv, &self.video_transform)
+            }
+            (PanelPage::Picture, Some(mpv)) => media_adjust::build_picture_section(
+                mpv,
+                super::dialogs::video_still(&self.main_overlay, super::dialogs::TILE_STILL),
+            ),
+            (PanelPage::Framing, Some(mpv)) => {
+                let changed: Rc<dyn Fn()> =
+                    Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments));
+                media_adjust::build_framing_section(mpv, &self.video_transform, &changed)
+            }
+            (PanelPage::Effects, Some(mpv)) => {
+                crate::video::ui::filters::effects_page(mpv, &self.settings).upcast()
+            }
+            (PanelPage::Chapters, Some(mpv)) => chapters_page(mpv, sender),
+            (_, None) => return,
         };
-        if page != PanelPage::Effects {
-            panel.effects.take();
-        }
         // A page left while a level was moving must not leave the card aside.
         panel.card.remove_css_class("peek");
         let wrapper = page_box();
@@ -503,29 +569,27 @@ impl VideoShell {
     }
 
     /// Tell assistive technology whether the main menu button's panel is
-    /// open; the TV and Recent pages open from their own buttons.
+    /// open; the Recent page opens from its own button.
     fn show_menu_expanded(&self) {
-        let open = self.panel.is_open()
-            && !matches!(self.panel.page.get(), PanelPage::Tv | PanelPage::Recent);
-        if let Some(menu) = self.header_buttons.menu() {
+        let open = self.panel.is_open() && self.panel.page.get() != PanelPage::Recent;
+        if let Some(menu) = self.osd_buttons.menu() {
             menu.update_state(&[gtk::accessible::State::Expanded(Some(open))]);
         }
     }
 
-    pub(super) fn close_panel(&mut self, sender: &ComponentSender<Self>) {
+    pub(super) fn close_panel(&mut self) {
         if !self.panel.is_open() {
             return;
         }
         self.panel.revealer.set_reveal_child(false);
         self.show_menu_expanded();
         self.panel.scroller.set_child(None::<&gtk::Widget>);
-        self.panel.effects.take();
         self.last_reset = None;
-        self.refresh_adjustments(sender);
+        self.refresh_adjustments();
         // The keyboard goes back to the main menu button, or, for a section
-        // opened on its own (a shortcut, the TV button), where it was.
+        // opened on its own (a shortcut), where it was.
         let menu = self
-            .header_buttons
+            .osd_buttons
             .menu()
             .filter(|_| !self.panel.direct.get())
             .filter(|menu| menu.grab_focus());
@@ -543,6 +607,28 @@ impl VideoShell {
         }
     }
 
+    /// Read the adjustments again for a new file, and redraw the open page
+    /// when what it shows belongs to one file.
+    pub(super) fn refresh_panel_of_file(&self) {
+        let page = match self.panel.page.get() {
+            page @ (PanelPage::Hdr | PanelPage::Framing) => Some(page),
+            PanelPage::Chapters => {
+                let mpv = self.mpv.borrow();
+                let chapters = mpv.as_ref().map_or(0, |mpv| mpv.get_chapter_count());
+                Some(if chapters > 0 {
+                    PanelPage::Chapters
+                } else {
+                    PanelPage::Home
+                })
+            }
+            _ => None,
+        };
+        super::send_to_shell(match page.filter(|_| self.panel.is_open()) {
+            Some(page) => VideoShellInput::PanelNavigate(page),
+            None => VideoShellInput::RefreshAdjustments,
+        });
+    }
+
     pub(super) fn panel_back(&mut self, escape: bool, sender: &ComponentSender<Self>) {
         let parent = self.panel.page.get().parent();
         match parent {
@@ -550,281 +636,16 @@ impl VideoShell {
                 self.panel.back_from.set(Some(self.panel.page.get()));
                 self.show_panel(page, false, sender);
             }
-            _ => self.close_panel(sender),
+            _ => self.close_panel(),
         }
     }
 
     pub(super) fn toggle_panel(&mut self, sender: &ComponentSender<Self>) {
         if self.panel.is_open() {
-            self.close_panel(sender);
+            self.close_panel();
         } else {
             self.show_panel(PanelPage::Home, false, sender);
         }
-    }
-
-    fn home_page(&self, mpv: &MpvBackend, sender: &ComponentSender<Self>) -> gtk::Widget {
-        // What the chip counts, read by `show_panel` just before.
-        let adjustments = &self.adjustments;
-        let block = |icon, name: String, page| {
-            let changes: Vec<&Adjustment> = adjustments
-                .iter()
-                .filter(|a| page_of(a) == Some(page))
-                .collect();
-            let (state, changed) = changes_summary(&changes)
-                .map_or_else(|| (i18n("Normal"), false), |text| (text, true));
-            Block {
-                icon,
-                name,
-                state,
-                changed,
-                target: BlockTarget::Page(page),
-            }
-        };
-        let hdr = block("weather-clear-symbolic", i18n("HDR"), PanelPage::Hdr);
-        let hdr = Block {
-            // Say which reading is in use even when it is the automatic one.
-            state: if hdr.changed {
-                hdr.state
-            } else {
-                media_adjust::source_color_names()[0].clone()
-            },
-            ..hdr
-        };
-        let mut blocks = vec![
-            hdr,
-            block(
-                "image-x-generic-symbolic",
-                i18n("Picture"),
-                PanelPage::Picture,
-            ),
-            block(
-                "zoom-in-symbolic",
-                i18n("Zoom and Position"),
-                PanelPage::Framing,
-            ),
-            block(
-                "applications-graphics-symbolic",
-                i18n("Effects and Filters"),
-                PanelPage::Effects,
-            ),
-        ];
-        let chapters = mpv.get_chapter_count();
-        if chapters > 0 {
-            blocks.push(Block {
-                icon: "view-list-bullet-symbolic",
-                name: i18n("Chapters"),
-                state: i18n("{current} of {total}")
-                    .replace("{current}", &(mpv.get_current_chapter() + 1).to_string())
-                    .replace("{total}", &chapters.to_string()),
-                changed: false,
-                target: BlockTarget::Page(PanelPage::Chapters),
-            });
-        }
-        let timer = self
-            .sleep_timer
-            .is_armed()
-            .then(|| Adjustment::SleepTimer(self.sleep_timer.remaining_secs()));
-        blocks.push(Block {
-            icon: "alarm-symbolic",
-            name: i18n("Stop After…"),
-            state: timer
-                .as_ref()
-                .map_or_else(|| i18n("Off"), Adjustment::label),
-            changed: timer.is_some(),
-            target: BlockTarget::Page(PanelPage::SleepTimer),
-        });
-        if self
-            .win_actions
-            .lookup_action("ytdl-quality")
-            .is_some_and(|action| action.is_enabled())
-        {
-            blocks.push(Block {
-                icon: "network-wireless-symbolic",
-                name: i18n("Online Quality"),
-                state: i18n("Choose"),
-                changed: false,
-                target: BlockTarget::Action("win.ytdl-quality"),
-            });
-        }
-
-        blocks.push(Block {
-            icon: "dialog-information-symbolic",
-            name: i18n("About This Video"),
-            state: mpv
-                .video_source_size()
-                .map_or_else(String::new, |(width, height)| format!("{width} × {height}")),
-            changed: false,
-            target: BlockTarget::Action("win.media-info"),
-        });
-
-        let grid = gtk::Grid::builder()
-            .column_spacing(8)
-            .row_spacing(8)
-            .column_homogeneous(true)
-            .build();
-        let mut pages = Vec::new();
-        for (index, block) in blocks.into_iter().enumerate() {
-            let columns = self.panel.columns.get();
-            let column = i32::try_from(index % columns).unwrap_or(0);
-            let row = i32::try_from(index / columns).unwrap_or(0);
-            let page = match block.target {
-                BlockTarget::Page(page) => Some(page),
-                BlockTarget::Action(_) => None,
-            };
-            let button = block_button(block, sender);
-            if let Some(page) = page {
-                pages.push((page, button.downgrade()));
-            }
-            grid.attach(&button, column, row, 1, 1);
-        }
-        self.panel.blocks.replace(pages);
-
-        let page = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(12)
-            .build();
-        page.append(&grid);
-        if !adjustments.is_empty() {
-            page.prepend(&Self::changes_group(adjustments, sender));
-        }
-        if let Some(undone) = self.last_reset.clone() {
-            let undo = gtk::Button::builder()
-                .label(i18n("Undo"))
-                .tooltip_text(i18n("Put back what was just set to normal"))
-                .css_classes(["adjustment-reset"])
-                .halign(gtk::Align::Center)
-                .build();
-            let sender = sender.clone();
-            undo.connect_clicked(move |_| {
-                let _ = sender
-                    .input_sender()
-                    .send(VideoShellInput::RestoreAdjustments(undone.clone()));
-            });
-            page.append(&undo);
-        }
-
-        // The player's own settings: one compact row of links, so the
-        // video's blocks stay the first thing seen.
-        let app = gtk::Grid::builder()
-            .column_spacing(6)
-            .row_spacing(6)
-            .column_homogeneous(true)
-            .build();
-        let per_row = 3;
-        for (index, (icon, label, action)) in [
-            (
-                "preferences-system-symbolic",
-                i18n("Preferences"),
-                "win.preferences",
-            ),
-            (
-                "input-keyboard-symbolic",
-                i18n("Shortcuts"),
-                "win.keyboard-shortcuts",
-            ),
-            ("help-about-symbolic", i18n("About"), "app.about"),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let content = gtk::Box::builder()
-                .spacing(6)
-                .halign(gtk::Align::Center)
-                .build();
-            content.append(&gtk::Image::from_icon_name(icon));
-            content.append(
-                &gtk::Label::builder()
-                    .label(&label)
-                    .ellipsize(gtk::pango::EllipsizeMode::End)
-                    .build(),
-            );
-            let link = gtk::Button::builder()
-                .child(&content)
-                .css_classes(["flat", "settings-link"])
-                .build();
-            big_gtk_kit::tooltip::name_control(&link, &label);
-            let sender = sender.clone();
-            link.connect_clicked(move |link| {
-                let _ = link.activate_action(action, None);
-                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
-            });
-            let column = i32::try_from(index % per_row).unwrap_or(0);
-            let row = i32::try_from(index / per_row).unwrap_or(0);
-            app.attach(&link, column, row, 1, 1);
-        }
-        page.append(&app);
-        page.upcast()
-    }
-
-    /// "Changed": every adjustment by name; a row opens its section, its
-    /// undo arrow undoes it, and "Back to Normal" in the heading undoes them
-    /// all.
-    fn changes_group(adjustments: &[Adjustment], sender: &ComponentSender<Self>) -> gtk::Widget {
-        let changes = group(&i18n("Changed"), None);
-        for adjustment in adjustments {
-            let label = adjustment.label();
-            let row = adw::ActionRow::builder().title(&label).build();
-            if adjustment.is_kept() {
-                row.set_subtitle(&i18n("Kept for every video"));
-            }
-            if let Some(action) = adjustment.section_action() {
-                row.set_activatable(true);
-                big_gtk_kit::list::offer_activation(&row);
-                row.connect_activated(move |row| {
-                    let _ = row.activate_action(action, None);
-                });
-            }
-            let undo = tooltip::icon_button(
-                "edit-undo-symbolic",
-                &i18n("Back to Normal"),
-                &["flat", "circular"],
-            );
-            undo.set_valign(gtk::Align::Center);
-            undo.update_property(&[gtk::accessible::Property::Label(
-                &i18n("Undo: {setting}").replace("{setting}", &label),
-            )]);
-            let sender = sender.clone();
-            let adjustment = adjustment.clone();
-            undo.connect_clicked(move |_| {
-                let _ = sender.input_sender().send(match &adjustment {
-                    Adjustment::SleepTimer(_) => VideoShellInput::SleepTimerCancel,
-                    other => VideoShellInput::ResetAdjustments(vec![other.clone()]),
-                });
-            });
-            row.add_suffix(&undo);
-            changes.add(&row);
-        }
-        if adjustments
-            .iter()
-            .any(|a| !matches!(a, Adjustment::SleepTimer(_)))
-        {
-            let reset = gtk::Button::builder()
-                .label(i18n("Back to Normal"))
-                .tooltip_text(i18n("Undo every change to the picture and sound"))
-                .css_classes(["flat"])
-                .valign(gtk::Align::Center)
-                .build();
-            let sender = sender.clone();
-            reset.connect_clicked(move |_| {
-                let _ = sender
-                    .input_sender()
-                    .send(VideoShellInput::ResetAllAdjustments);
-            });
-            changes.set_header_suffix(Some(&reset));
-        }
-        changes.upcast()
-    }
-
-    fn effects_page(&self, mpv: &Arc<MpvBackend>) -> gtk::Widget {
-        let controller = VideoFiltersDialog::builder()
-            .launch(VideoFiltersDialogInit {
-                mpv: Arc::clone(mpv),
-                settings: self.settings.clone(),
-            })
-            .detach();
-        let widget: gtk::Widget = controller.widget().clone().upcast();
-        self.panel.effects.replace(Some(controller));
-        widget
     }
 
     fn sleep_timer_page(&self, sender: &ComponentSender<Self>) -> gtk::Widget {
@@ -858,99 +679,6 @@ impl VideoShell {
     }
 }
 
-fn block_button(block: Block, sender: &ComponentSender<VideoShell>) -> gtk::Button {
-    let content = gtk::Box::builder().spacing(10).build();
-    content.append(
-        &gtk::Image::builder()
-            .icon_name(block.icon)
-            .pixel_size(22)
-            .valign(gtk::Align::Center)
-            .build(),
-    );
-    let texts = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(2)
-        .valign(gtk::Align::Center)
-        .build();
-    content.append(&texts);
-    texts.append(
-        &gtk::Label::builder()
-            .label(&block.name)
-            .xalign(0.0)
-            .css_classes(["heading"])
-            .build(),
-    );
-    let state = if block.changed {
-        format!("● {}", block.state)
-    } else {
-        block.state.clone()
-    };
-    let state_label = gtk::Label::builder()
-        .label(&state)
-        .xalign(0.0)
-        .wrap(true)
-        .lines(2)
-        .ellipsize(gtk::pango::EllipsizeMode::End)
-        .css_classes(["block-state"])
-        .build();
-    if block.changed {
-        state_label.add_css_class("block-changed");
-    }
-    texts.append(&state_label);
-    let button = gtk::Button::builder()
-        .child(&content)
-        .css_classes(["settings-block"])
-        .build();
-    button.update_property(&[gtk::accessible::Property::Label(&format!(
-        "{}: {}",
-        block.name, block.state
-    ))]);
-    let sender = sender.clone();
-    match block.target {
-        BlockTarget::Page(page) => {
-            button.connect_clicked(move |_| {
-                let _ = sender
-                    .input_sender()
-                    .send(VideoShellInput::PanelNavigate(page));
-            });
-        }
-        BlockTarget::Action(action) => {
-            button.connect_clicked(move |button| {
-                let _ = button.activate_action(action, None);
-                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
-            });
-        }
-    }
-    button
-}
-
-fn chapters_page(mpv: &MpvBackend, sender: &ComponentSender<VideoShell>) -> gtk::Widget {
-    let chapters = group(&i18n("Jump to a Chapter"), None);
-    let current = mpv.get_current_chapter();
-    for (index, (time, title)) in (0_i64..).zip(mpv.chapters()) {
-        let row = adw::ActionRow::builder()
-            .title(title)
-            .subtitle(big_media_components::time::playback_time(time))
-            .activatable(true)
-            .build();
-        if index == current {
-            row.add_prefix(&gtk::Image::from_icon_name("media-playback-start-symbolic"));
-        }
-        let sender = sender.clone();
-        big_gtk_kit::list::offer_activation(&row);
-        row.connect_activated(move |_| {
-            let _ = sender
-                .input_sender()
-                .send(VideoShellInput::SetChapter(index));
-            let _ = sender
-                .input_sender()
-                .send(VideoShellInput::PanelNavigate(PanelPage::Chapters));
-        });
-        chapters.add(&row);
-    }
-    chapters.upcast()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -964,7 +692,20 @@ mod tests {
     }
 
     #[test]
-    fn short_window_keeps_the_controls_clear() {
+    fn card_stands_at_its_button() {
+        // 440 wide with 8 around it, centered on 1492 of 2560.
+        assert_eq!(span_to_button(2560, 440, 1492, false), (0, 1720));
+        assert_eq!(span_to_button(2560, 440, 1068, true), (840, 1720));
+        // Near an edge it stops there.
+        assert_eq!(span_to_button(1100, 440, 1045, false), (0, 1100));
+        assert_eq!(span_to_button(1100, 440, 40, false), (0, 456));
+        assert_eq!(span_to_button(1100, 440, 55, true), (0, 1100));
+        assert_eq!(span_to_button(1100, 440, 1060, true), (644, 456));
+        assert_eq!(span_to_button(300, 284, 150, false), (0, 300));
+    }
+
+    #[test]
+    fn short_window_keeps_controls_clear() {
         let layout = panel_layout(640, 400, 46, 110);
         assert_eq!((layout.top, layout.bottom), (50, 116));
         assert!(layout.compact);

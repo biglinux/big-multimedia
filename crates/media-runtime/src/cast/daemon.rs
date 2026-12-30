@@ -83,7 +83,7 @@ impl PlaybackStart {
 
     /// Plays from `seconds` with the sound the TV last reported, full and
     /// unmuted when it reported none.
-    pub fn with_tv_sound(seconds: f64, tv: Option<&State>, height: u32) -> Self {
+    pub(super) fn with_tv_sound(seconds: f64, tv: Option<&State>, height: u32) -> Self {
         Self {
             seconds,
             volume: tv.and_then(|state| state.volume).unwrap_or(1.0),
@@ -227,8 +227,8 @@ fn tv_reads_subtitle_file(path: &str) -> bool {
 
 /// The player's subtitle look, for a TV to draw subtitles as the player
 /// does: BigNetScreen's `subtitle_style`, keyed as its `sub-*` settings.
-pub fn tv_subtitle_style(settings: &crate::settings::Settings) -> glib::Variant {
-    use crate::settings::keys;
+pub fn tv_subtitle_style(settings: &big_media_data::settings::Settings) -> glib::Variant {
+    use big_media_data::settings::keys;
     let style = glib::VariantDict::new(None);
     style.insert("font", settings.get_string(keys::SUB_FONT));
     style.insert("size", settings.get_int(keys::SUBTITLE_FONT_SIZE));
@@ -276,7 +276,6 @@ pub struct Receiver {
     pub id: String,
     pub name: String,
     pub protocol: String,
-    pub state: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -301,13 +300,13 @@ pub struct State {
 impl State {
     /// The last report before the session closed was within the item's last
     /// 3 seconds: it played to its end rather than being stopped.
-    pub fn reached_end(&self) -> bool {
+    pub(super) fn reached_end(&self) -> bool {
         self.duration > 0.0 && self.position >= self.duration - 3.0
     }
 }
 
 #[derive(Clone)]
-pub struct Client {
+pub(super) struct Client {
     proxy: gio::DBusProxy,
     daemon_owner: String,
     /// The daemon has `StartPlayerWithTracks`.
@@ -317,7 +316,7 @@ pub struct Client {
 fn invalid_reply() -> glib::Error {
     glib::Error::new(
         gio::IOErrorEnum::InvalidData,
-        &crate::i18n::i18n("BigNetScreen returned an incompatible reply"),
+        &big_media_data::i18n::i18n("BigNetScreen returned an incompatible reply"),
     )
 }
 
@@ -374,7 +373,7 @@ impl Client {
             _ => {
                 return Err(glib::Error::new(
                     gio::IOErrorEnum::NotSupported,
-                    &crate::i18n::i18n("Update BigNetScreen to use player controls"),
+                    &big_media_data::i18n::i18n("Update BigNetScreen to use player controls"),
                 ));
             }
         };
@@ -383,7 +382,7 @@ impl Client {
             .ok_or_else(|| {
                 glib::Error::new(
                     gio::IOErrorEnum::NotConnected,
-                    &crate::i18n::i18n("BigNetScreen is unavailable"),
+                    &big_media_data::i18n::i18n("BigNetScreen is unavailable"),
                 )
             })?
             .to_string();
@@ -396,30 +395,22 @@ impl Client {
 
     /// Whether [`Self::start`] reaches the TV with the tracks; an older
     /// daemon plays the first audio track and no subtitle.
-    pub fn sends_tracks(&self) -> bool {
+    pub(super) fn sends_tracks(&self) -> bool {
         self.sends_tracks
     }
 
-    /// Cache notifications run on the main context that created the client.
-    /// Disconnect the returned handlers when the consuming view closes.
-    pub fn connect_changed(&self, changed: impl Fn() + 'static) -> [glib::SignalHandlerId; 2] {
+    /// Call `changed` on the main context that created the client whenever the
+    /// daemon's properties or its presence on the bus change.
+    pub(super) fn connect_changed(&self, changed: impl Fn() + 'static) {
         let changed = std::rc::Rc::new(changed);
         let properties = changed.clone();
-        [
-            self.proxy
-                .connect_local("g-properties-changed", false, move |_| {
-                    properties();
-                    None
-                }),
-            self.proxy
-                .connect_notify_local(Some("g-name-owner"), move |_, _| changed()),
-        ]
-    }
-
-    pub fn disconnect(&self, handlers: [glib::SignalHandlerId; 2]) {
-        for handler in handlers {
-            self.proxy.disconnect(handler);
-        }
+        self.proxy
+            .connect_local("g-properties-changed", false, move |_| {
+                properties();
+                None
+            });
+        self.proxy
+            .connect_notify_local(Some("g-name-owner"), move |_, _| changed());
     }
 
     /// Whether the daemon this client reached still runs; it exits when idle.
@@ -436,7 +427,7 @@ impl Client {
         if !self.alive() {
             return Err(glib::Error::new(
                 gio::IOErrorEnum::NotConnected,
-                &crate::i18n::i18n("BigNetScreen disconnected"),
+                &big_media_data::i18n::i18n("BigNetScreen disconnected"),
             ));
         }
         let property = |name| self.proxy.cached_property(name).ok_or_else(invalid_reply);
@@ -458,7 +449,6 @@ impl Client {
                 id: v.0,
                 name: v.1,
                 protocol: v.2,
-                state: v.5,
             })
             .collect();
         let (status, _, _, mut detail) = property("Status")?
@@ -531,7 +521,7 @@ impl Client {
     /// # Errors
     ///
     /// The daemon cannot be reached or refuses the call.
-    pub async fn rescan(&self) -> Result<(), glib::Error> {
+    pub(super) async fn rescan(&self) -> Result<(), glib::Error> {
         self.call("Rescan", None).await.map(|_| ())
     }
 
@@ -541,7 +531,7 @@ impl Client {
     /// # Errors
     ///
     /// The daemon cannot be reached or refuses the call.
-    pub async fn keep_alive(&self) -> Result<(), glib::Error> {
+    pub(super) async fn keep_alive(&self) -> Result<(), glib::Error> {
         self.call("KeepAlive", None).await.map(|_| ())
     }
 
@@ -564,7 +554,7 @@ impl Client {
         if paths.is_empty() || paths.len() > 1000 {
             return Err(glib::Error::new(
                 gio::IOErrorEnum::InvalidArgument,
-                &crate::i18n::i18n("Select between 1 and 1000 files"),
+                &big_media_data::i18n::i18n("Select between 1 and 1000 files"),
             ));
         }
         let method = if self.sends_tracks {
@@ -594,7 +584,7 @@ impl Client {
     /// # Errors
     ///
     /// The daemon refuses the call or answers out of form.
-    pub async fn start_url(
+    pub(super) async fn start_url(
         &self,
         receiver: &str,
         uri: &str,
@@ -652,10 +642,10 @@ mod tests {
         }
     }
 
-    /// Oracle: BigNetScreen's `StartPlayerWithTracks` contract, which counts places
+    /// BigNetScreen's `StartPlayerWithTracks` contract, which counts places
     /// among the file's own tracks of each type.
     #[test]
-    fn tracks_sent_are_the_ones_playing() {
+    fn tracks_sent_are_ones_playing() {
         // mpv numbers each type's tracks from 1 and marks a second subtitle
         // selected too.
         let track = |track_type: &str, id: i64, selected: bool, file: &str| TrackMetadata {
@@ -714,13 +704,13 @@ mod tests {
         );
     }
 
-    /// Oracle: the signatures of BigNetScreen's `StartPlayer` and
+    /// The signatures of BigNetScreen's `StartPlayer` and
     /// `StartPlayerWithTracks` (`dbus.rs`).
     #[test]
     fn tracks_only_to_track_daemons() {
         let paths = ["/films/film.mkv".to_string()];
         let tracks = TvTracks::default();
-        let style = tv_subtitle_style(&crate::settings::Settings::memory_only());
+        let style = tv_subtitle_style(&big_media_data::settings::Settings::memory_only());
         let with = start_player_args(
             "tv",
             &paths,
@@ -732,12 +722,12 @@ mod tests {
         assert_eq!(without.type_().as_str(), "(sas(dbdbu))");
     }
 
-    /// Oracle: the keys and value types BigNetScreen's `SubtitleStyle::set`
+    /// The keys and value types BigNetScreen's `SubtitleStyle::set`
     /// takes, and the player's "Classic" defaults.
     #[test]
-    fn subtitle_style_keys_match_the_daemon() {
+    fn subtitle_style_keys_match_daemon() {
         let style = glib::VariantDict::new(Some(&tv_subtitle_style(
-            &crate::settings::Settings::memory_only(),
+            &big_media_data::settings::Settings::memory_only(),
         )));
         let read = |key: &str| style.lookup_value(key, None).unwrap().to_string();
         assert_eq!(read("size"), "36");

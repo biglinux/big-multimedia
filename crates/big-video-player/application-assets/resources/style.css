@@ -1,48 +1,67 @@
-/* Structural: headerbar padding/shadow only: colors come from apply_appearance() */
-.osd-header {
+/* The spinner reads over a bright picture too. */
+.waiting-disc {
+  padding: 16px;
+  border-radius: 9999px;
+  color: white;
+  background-color: rgb(0 0 0 / 60%);
+}
+
+/* Structural: base reset for OSD buttons: sizing comes from Appearance::apply() */
+.osd-btn {
+  border: none;
+  box-shadow: none;
+  margin: 0;
+  transition: background 150ms ease-in-out, color 150ms ease-in-out;
+}
+
+/* The bar's icons stand on discs, play on a larger one that leads. A face tells
+   by its own width whether its name shows, so the least width is the disc's. */
+.osd-controls {
+  --disc: 44px;
+  --disc-icon: 22px;
+  --disc-radius: 22px;
+  --play-disc: 60px;
+  --play-icon: 28px;
+}
+.osd-controls .osd-btn {
+  min-width: 0;
+  min-height: 0;
+  /* Play is taller than the others: their icons stand in line with its middle. */
+  padding: calc((var(--play-disc) - var(--disc)) / 2) 0 0;
+}
+.osd-controls .osd-btn > buttonface > image {
+  min-width: var(--disc);
+  min-height: var(--disc);
+  border-radius: var(--disc-radius);
+  -gtk-icon-size: var(--disc-icon);
+  transition: background 150ms ease-in-out;
+}
+.osd-controls .osd-btn-play {
   padding: 0;
 }
-.osd-header headerbar {
-  background: transparent;
-  box-shadow: none;
-  border: none;
-  padding-top: 0;
-  padding-bottom: 0;
+.osd-controls .osd-btn-play > buttonface > image {
+  min-width: var(--play-disc);
+  min-height: var(--play-disc);
+  border-radius: 9999px;
+  -gtk-icon-size: var(--play-icon);
+}
+.osd-controls .osd-value-label {
+  font-weight: 500;
 }
 
-/* Structural: padding only: background/radius/margin come from apply_appearance() */
-.osd-controls {
-  padding: 8px 16px 12px 16px;
-}
-
-/* Structural: base reset for OSD buttons: sizing comes from apply_appearance() */
-.osd-btn,
-.osd-btn > button {
-  border: none;
-  box-shadow: none;
-  margin: 0;
-  transition: background 150ms ease-in-out, color 150ms ease-in-out;
-}
-menubutton.osd-btn {
-  background: none;
-  border: none;
-  box-shadow: none;
-  margin: 0;
-}
-
-/* Play button: larger than regular buttons */
-.osd-btn-play,
-.osd-btn-play > button {
-  min-width: 48px;
-  min-height: 48px;
-  -gtk-icon-size: 24px;
-  transition: background 150ms ease-in-out, color 150ms ease-in-out;
-}
-
-/* Structural: font settings: color comes from apply_appearance() */
+/* Structural: font settings: color comes from Appearance::apply() */
 .time-label {
   font-size: 0.95rem;
+  font-weight: normal;
   font-variant-numeric: tabular-nums;
+}
+.time-now {
+  font-weight: bold;
+}
+.time-label-clickable {
+  min-width: 0;
+  min-height: 24px;
+  padding: 0 4px;
 }
 
 /* The elapsed-time label doubles as the "Go to Time" trigger. */
@@ -70,115 +89,159 @@ menubutton.osd-btn {
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0,0,0,0.4);
 }
-/* Edit mode: the parts on the thumbnail strip in the accent color, or in
-   the destructive one when saving removes them; the handles are the edges. */
-part-strip {
-  border-radius: 6px;
-  background-color: alpha(black, 0.35);
+/* The cutting screen's tray. */
+.cut-tray {
+  padding: 8px 10px 4px;
 }
-part-strip > part {
-  border-top: 2px solid var(--accent-bg-color);
-  border-bottom: 2px solid var(--accent-bg-color);
+.cut-tray button {
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 999px;
 }
-part-strip > part.selected {
-  box-shadow: inset 0 0 0 2px var(--accent-bg-color);
+.cut-tray button.circular {
+  min-width: 36px;
+  min-height: 36px;
 }
-part-strip > handle {
-  min-width: 12px;
-  border-radius: 4px;
-  background-color: alpha(var(--accent-bg-color), 0.55);
+.cut-tray button.mark-button {
+  min-width: 116px;
+  min-height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background-color: var(--window-fg-color);
+  color: var(--window-bg-color);
 }
-part-strip > handle.selected {
-  background-color: var(--accent-bg-color);
+.cut-tray button.mark-button:hover {
+  background-color: alpha(var(--window-fg-color), 0.88);
 }
-part-strip.remove > part {
-  background-color: alpha(var(--destructive-bg-color), 0.3);
-  border-color: var(--destructive-bg-color);
+.cut-tray button.cut-play {
+  min-width: 44px;
+  min-height: 44px;
 }
-part-strip.remove > part.selected {
-  box-shadow: inset 0 0 0 2px var(--destructive-bg-color);
+.cut-says {
+  padding: 12px;
+  border-radius: 12px;
+  background-color: var(--card-bg-color);
 }
-part-strip.remove > handle {
-  background-color: alpha(var(--destructive-bg-color), 0.55);
+.cut-says.cannot-copy {
+  background-color: alpha(var(--warning-bg-color), 0.2);
 }
-part-strip.remove > handle.selected {
-  background-color: var(--destructive-bg-color);
+
+/* The editor's window. */
+.two-lines {
+  /* The second line comes with the first change: the picture stays in place. */
+  min-height: 2.9em;
 }
-part-strip > handle:focus-visible {
-  outline: 2px solid var(--accent-color);
-  outline-offset: 1px;
+.picture-stage {
+  padding: 8px;
+  background-color: var(--window-bg-color);
 }
-.tool-rail {
-  padding: 4px;
+/* Covers the corners of the picture in the color of the stage: a clip would
+   keep the video from going straight to the screen. */
+.picture-corners {
+  border-radius: 12px;
+  box-shadow: 0 0 0 6px var(--window-bg-color);
 }
-/* Cutting: New Cut, Cut Silences and the count of cuts share one tint so
-   the eye finds them together; pressed or working, they fill with it. */
-button.cut-button {
-  background-color: alpha(var(--accent-bg-color), 0.3);
-  box-shadow: inset 0 0 0 1px var(--accent-bg-color);
+/* Its text color veils what the crop leaves out. */
+crop-frame {
+  color: color-mix(in srgb, var(--window-bg-color) 62%, transparent);
 }
-button.cut-button:hover {
-  background-color: alpha(var(--accent-bg-color), 0.42);
+crop-frame > .edge {
+  outline: 2px solid var(--accent-bg-color);
 }
-button.cut-button image {
-  color: var(--accent-color);
+/* Inside, since it may lie on the edge of the picture. */
+box-layer > .edge {
+  outline: 2px solid var(--accent-bg-color);
+  outline-offset: -2px;
 }
-button.cut-button:checked {
-  background-color: var(--accent-bg-color);
-  color: var(--accent-fg-color);
+/* What is under it shows while the box looks for its place. */
+box-layer.hiding > .edge.held {
+  background-color: rgb(0 0 0 / 40%);
 }
-button.cut-button:checked image {
-  color: inherit;
-}
-/* The cut being marked runs from its start to the playhead. */
-part-strip > part.pending {
-  background-color: alpha(var(--accent-bg-color), 0.3);
-  border-left: 2px solid var(--accent-bg-color);
-}
-/* A cut's number, on the strip and in the Cuts card. */
-.cut-number {
-  min-width: 16px;
-  margin: 3px;
+box-layer > .corner,
+crop-frame > .corner {
   border-radius: 999px;
   background-color: var(--accent-bg-color);
-  color: var(--accent-fg-color);
+  box-shadow: 0 0 0 2px white;
 }
-part-strip.remove .cut-number,
-.cut-list > row.remove .cut-number {
-  background-color: var(--destructive-bg-color);
-  color: var(--destructive-fg-color);
-}
-.cut-list > row.selected {
-  box-shadow: inset 4px 0 var(--accent-bg-color);
-}
-.cut-list > row.remove.selected {
-  box-shadow: inset 4px 0 var(--destructive-bg-color);
+title-layer > .edge {
+  border-radius: 6px;
+  outline: 2px solid var(--accent-bg-color);
 }
 
-/* Sidebar resizable drag handle */
-.sidebar-drag-handle {
-  background: alpha(@borders, 0.3);
-  min-width: 6px;
+/* The row of photos and videos. */
+.film-transport {
+  padding: 4px 12px;
 }
-.sidebar-drag-handle:hover {
-  background: alpha(@accent_bg_color, 0.5);
+.clip-cards {
+  padding: 4px 12px 12px;
 }
-
-/* Fullscreen header stays transparent */
-.fullscreen .osd-header headerbar {
-  background: transparent;
-  box-shadow: none;
-  border: none;
+.clip-card {
+  padding: 4px;
+  font-weight: normal;
 }
-
-/* Info overlay */
-.info-overlay {
-  background: rgba(0,0,0,0.75);
-  color: #ffffff;
-  font-family: monospace;
-  font-size: 0.875rem;
-  padding: 12px 16px;
-  border-radius: 8px;
+.clip-card:checked {
+  background: none;
+}
+.clip-card:checked shot {
+  box-shadow: 0 0 0 3px var(--accent-bg-color);
+}
+.near-row {
+  padding: 4px 12px 12px;
+}
+timeline,
+laid-strip {
+  color: var(--accent-bg-color);
+}
+laid-strip {
+  /* The border of the graph under it. */
+  margin: 0 1px;
+}
+timeline:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+.clip-name {
+  padding: 0 8px;
+  border-radius: 999px;
+  background-color: var(--popover-bg-color);
+  color: var(--popover-fg-color);
+}
+.laid-name {
+  color: var(--window-fg-color);
+}
+.song-bar {
+  margin: 0 12px 12px;
+  font-weight: normal;
+}
+.kept-edit {
+  padding: 0;
+  font-weight: normal;
+}
+.kept-edit shot {
+  border-radius: 0;
+}
+.kept-words {
+  padding: 8px 12px 12px;
+}
+.clip-badge {
+  margin: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: var(--popover-bg-color);
+  color: var(--popover-fg-color);
+}
+.parts-head {
+  padding: 8px 12px 0;
+}
+.shape {
+  min-width: 112px;
+}
+.shape-outline {
+  border: 2px solid currentColor;
+  border-radius: 4px;
+}
+.shape-outline.recorded {
+  border-style: dashed;
 }
 
 /* Chapter marks on seek bar */
@@ -198,6 +261,8 @@ part-strip.remove .cut-number,
   box-shadow: none;
 }
 .seek-preview-thumb {
+  /* Beside a picture of another shape, as around the video itself. */
+  background: black;
   border-radius: 4px;
 }
 .seek-preview-time {
@@ -207,14 +272,14 @@ part-strip.remove .cut-number,
   padding: 2px 4px;
 }
 
-/* Value labels next to volume/speed buttons: color comes from apply_appearance() */
+/* The names of the bar's buttons: color comes from Appearance::apply() */
 .osd-value-label {
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
 }
 
-/* Playlist current item highlight (list view): clearly the playing track:
-   accent tint, a left accent bar, and bold accent text. */
+/* Playlist current item highlight (list view): accent tint, a left accent bar
+   and bold text. */
 .playlist-current {
   background: alpha(@accent_bg_color, 0.18);
   border-radius: 6px;
@@ -227,7 +292,6 @@ part-strip.remove .cut-number,
    accent-tinted row or card read at 3:1. The bar or frame, the play mark
    and the tint say which one plays. */
 .settings-panel .playlist-current label,
-.settings-panel .playlist-current label.accent,
 .settings-panel .playlist-card-active label {
   color: @window_fg_color;
 }
@@ -297,12 +361,11 @@ part-strip.remove .cut-number,
 .playlist-card-active:hover {
   background: alpha(@accent_bg_color, 0.24);
 }
-/* Playing card: accent-bordered thumbnail + bold accent title. */
+/* Playing card: accent-bordered thumbnail + bold title. */
 .playlist-card-active .playlist-thumb-frame {
   box-shadow: inset 0 0 0 2px @accent_bg_color;
 }
 .playlist-card-active label {
-  color: @accent_bg_color;
   font-weight: bold;
 }
 /* The centered play badge on the playing card: a filled accent circle. */
@@ -377,51 +440,6 @@ progressbar.queue-watched > trough > progress {
   border-radius: 6px;
 }
 
-/* ── Welcome screen: minimal design ── */
-.welcome-container {
-  padding: 48px 40px;
-}
-
-.welcome-subtitle {
-  font-size: 1.1rem;
-  color: rgba(255,255,255,0.85);
-  margin-bottom: 4px;
-}
-
-.welcome-btn {
-  min-height: 36px;
-  padding: 0 24px;
-  font-size: 0.95rem;
-  font-weight: 500;
-  border-radius: 12px;
-}
-
-.welcome-btn-primary {
-  background: rgba(255,255,255,0.13);
-  color: rgba(255,255,255,0.95);
-  border: 1px solid rgba(255,255,255,0.18);
-}
-.welcome-btn-primary:hover {
-  background: rgba(255,255,255,0.22);
-  color: #ffffff;
-  border: 1px solid rgba(255,255,255,0.30);
-}
-
-/* Now Playing (music mode) */
-.now-playing {
-  padding: 32px 24px;
-}
-
-/* Play button pulse animation (toggle class briefly) */
-@keyframes play-pulse {
-  0%   { transform: scale(1.0); }
-  50%  { transform: scale(1.15); }
-  100% { transform: scale(1.0); }
-}
-.play-pulse {
-  animation: play-pulse 200ms ease-in-out;
-}
-
 /* ── Idle / Music-mode decorative background ── */
 .idle-bg {
   background-color: #0e0e18;
@@ -434,8 +452,16 @@ progressbar.queue-watched > trough > progress {
 }
 
 /* Keep keyboard location visible over both light and dark video content. */
-.osd-btn:focus-visible,
-.osd-btn > button:focus-visible {
+.osd-btn:focus-visible {
+  outline: 2px solid @accent_color;
+  /* Inside: the bars end where their buttons do. */
+  outline-offset: -2px;
+}
+/* Around the disc, clear of its own color. */
+.osd-controls .osd-btn:focus-visible {
+  outline: none;
+}
+.osd-controls .osd-btn:focus-visible > buttonface > image {
   outline: 2px solid @accent_color;
   outline-offset: 2px;
 }
@@ -450,14 +476,14 @@ progressbar.queue-watched > trough > progress {
 subtitle-preview {
   border-radius: var(--r-card, 12px);
 }
-.style-tile {
+.choice-tile {
   padding: 0;
   background: none;
 }
-.style-tile subtitle-preview {
+.choice-tile .tile-scene {
   border-radius: var(--r-ctl, 9px);
 }
-.style-tile:checked subtitle-preview {
+.choice-tile:checked .tile-scene {
   box-shadow: 0 0 0 2px var(--window-bg-color), 0 0 0 4px var(--accent-bg-color);
 }
 .tile-check {
@@ -508,19 +534,9 @@ dialog.track-options.peek .sync-card {
 }
 
 /* ── Settings panel pages ── */
-.look-tile {
-  padding: 0;
-  background: none;
-}
-.look-scene {
-  border-radius: var(--r-ctl, 9px);
-}
-.look-tile:checked .look-scene {
-  box-shadow: 0 0 0 2px @window_bg_color, 0 0 0 4px var(--accent-bg-color);
-}
 /* Each tile shows the frame as its look would: close to mpv's equalizer. */
 .look-vivid {
-  filter: saturate(1.35) contrast(1.1);
+  filter: saturate(1.25) contrast(1.1);
 }
 .look-cinema {
   filter: saturate(0.85) contrast(1.15) brightness(0.95);
@@ -530,7 +546,7 @@ dialog.track-options.peek .sync-card {
 }
 
 /* The theme marks a focused slider with a hairline the keyboard user misses. */
-scale:focus-visible > trough > slider {
+window:not(.big-video-converter) scale:focus-visible > trough > slider {
   outline: 2px solid @accent_color;
   outline-offset: 2px;
 }

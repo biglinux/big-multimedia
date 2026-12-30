@@ -6,7 +6,7 @@
 use adw::prelude::*;
 use relm4::gtk;
 
-/// The action row every list row starts from, with escaped `title` and `subtitle`.
+/// The action row every list row starts from, with `title` and `subtitle` as plain text.
 /// The prefix icon is decorative: the title names the row.
 pub(crate) fn action_row(
     title: &str,
@@ -14,9 +14,9 @@ pub(crate) fn action_row(
     prefix_icon_name: Option<&str>,
     prefix_icon_pixel_size: Option<i32>,
 ) -> adw::ActionRow {
-    let mut builder = adw::ActionRow::builder().title(title);
+    let mut builder = adw::ActionRow::builder().title(plain(title));
     if let Some(subtitle) = subtitle {
-        builder = builder.subtitle(subtitle);
+        builder = builder.subtitle(plain(subtitle));
     }
     let row = builder.build();
 
@@ -31,18 +31,10 @@ pub(crate) fn action_row(
     row
 }
 
-#[must_use]
-pub(crate) fn row_text(text: &str, allow_markup: bool) -> String {
-    if allow_markup {
-        text.to_string()
-    } else {
-        gtk::glib::markup_escape_text(text).into()
-    }
-}
-
-#[must_use]
-pub(crate) fn action_label_or_title(label: &Option<String>, title: &str) -> String {
-    label.clone().unwrap_or_else(|| title.to_owned())
+/// `text` as a row shows it: an `AdwActionRow` reads its title and subtitle as
+/// Pango markup, and shows nothing for a name with `&` or `<` in it.
+pub(crate) fn plain(text: &str) -> gtk::glib::GString {
+    gtk::glib::markup_escape_text(text)
 }
 
 #[cfg(test)]
@@ -50,21 +42,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn row_text_escapes_markup_by_default() {
-        assert_eq!(row_text("<b>Audio</b>", false), "&lt;b&gt;Audio&lt;/b&gt;");
-    }
-
-    #[test]
-    fn row_text_allows_markup_explicitly() {
-        assert_eq!(row_text("<b>Audio</b>", true), "<b>Audio</b>");
-    }
-
-    #[test]
-    fn action_label_falls_back_to_raw_title() {
-        assert_eq!(action_label_or_title(&None, "<b>Audio</b>"), "<b>Audio</b>");
-        assert_eq!(
-            action_label_or_title(&Some("Open audio".to_owned()), "Audio"),
-            "Open audio"
-        );
+    fn plain_text_escapes_markup() {
+        assert_eq!(plain("<b>A&B</b>"), "&lt;b&gt;A&amp;B&lt;/b&gt;");
     }
 }

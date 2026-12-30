@@ -10,7 +10,7 @@ screenshot	знімок екрана	catalog
 provider	провайдер	catalog
 keyring	в’язка ключів	gnome-keyring, libsecret (catalog apostrophe ’)
 unlock	розблокувати	gtk40, gnome-keyring
-Preferences	Параметри	catalog
+Settings	Налаштування	catalog
 Advanced	Додатково	catalog
 Audio Output	Виведення звуку	catalog
 Video Output	Виведення відео	catalog

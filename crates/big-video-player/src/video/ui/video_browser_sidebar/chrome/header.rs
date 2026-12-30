@@ -1,47 +1,40 @@
+//! The buttons over the list: adding files, choosing a folder, list or grid,
+//! and the options menu.
+
 use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_gtk_kit::tooltip;
-use big_media_widgets::layout::sidebar_header::{BigSidebarHeader, BigSidebarHeaderSpec};
+use big_media_data::i18n::i18n;
+use big_media_data::settings::keys;
+use big_media_runtime::media::playlist;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use gtk::{gio, glib};
 
 use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput};
 use super::menu_actions::install_menu_actions;
-use crate::i18n::i18n;
-use crate::media::playlist;
-use crate::settings::keys;
 use crate::video::ui::preferences::general::{LOOP_MODE_VALUES, loop_mode_labels};
 
-/// Mode-specific header: in Files, a "load folder" button + a files options menu
-/// (subfolders / sort); in Playlist, an "add files" button + a playlist options
-/// menu (shuffle / repeat / save / load / clear). Both keep the list/grid
-/// toggle. The Files ⇄ Playlist switch itself lives in the main window header.
-pub(crate) fn build_header(state: &Rc<BrowserState>) {
+/// The buttons of the active tab, for the end of its search's row: in Files,
+/// "load folder", selecting, the view and the folder's options (subfolders,
+/// sort); in Playlist, "add files" and the playlist's options (shuffle, repeat,
+/// save, load, clear).
+pub(crate) fn build_tools(state: &Rc<BrowserState>) -> gtk::Box {
     let mode = state.mode.get();
-    let title = if mode == SidebarMode::Files {
-        i18n("Files")
-    } else {
-        i18n("Playlist")
-    };
-    let sidebar_header = BigSidebarHeader::new(BigSidebarHeaderSpec::new(title).css_class("flat"));
-    // A card floating over the video: the window's own buttons are not
-    // this header's to show (its close would quit the player).
-    sidebar_header.root().set_show_start_title_buttons(false);
-    sidebar_header.root().set_show_end_title_buttons(false);
+    let tools = gtk::Box::builder().spacing(2).build();
 
     // Selecting, the view and the sort act on an open folder; the places
     // page has none.
     let browsing = mode == SidebarMode::Playlist || state.folder.borrow().is_some();
     if mode == SidebarMode::Files {
         let folder_button =
-            tooltip::icon_button("folder-open-symbolic", &i18n("Load folder…"), &[]);
+            tooltip::icon_button("folder-open-symbolic", &i18n("Load Folder…"), &["flat"]);
         folder_button.connect_clicked({
             let state = state.clone();
             move |_| pick_folder(&state)
         });
-        sidebar_header.pack_start(&folder_button);
+        tools.append(&folder_button);
     }
     if mode == SidebarMode::Files && browsing {
         // Triage multi-select toggle (creator workflow).
@@ -55,39 +48,45 @@ pub(crate) fn build_header(state: &Rc<BrowserState>) {
             let state = state.clone();
             move |button| state.set_select_mode(button.is_active())
         });
-        sidebar_header.pack_start(&select_mode_button);
+        tools.append(&select_mode_button);
     } else if mode == SidebarMode::Playlist {
-        let add_files_button = tooltip::icon_button("list-add-symbolic", &i18n("Add files…"), &[]);
+        let add_files_button =
+            tooltip::icon_button("list-add-symbolic", &i18n("Add Files…"), &["flat"]);
         add_files_button.connect_clicked({
             let state = state.clone();
             move |_| add_files(&state)
         });
-        sidebar_header.pack_start(&add_files_button);
+        tools.append(&add_files_button);
     }
 
-    // pack_end is right-to-left → menu rightmost, view toggle to its left.
-    if browsing {
-        sidebar_header.pack_end(&build_options_menu(state, mode));
-    }
     // The list/grid toggle only makes sense for the Files browser; the Playlist
     // is always a compact ordered queue.
     if mode == SidebarMode::Files && browsing {
-        sidebar_header.pack_end(&build_view_toggle(state));
+        tools.append(&build_view_toggle(state));
     }
+    if browsing {
+        tools.append(&build_options_menu(state, mode));
+    }
+    tools
+}
 
+/// The tab's buttons on a row of their own, where there is no list to search.
+pub(crate) fn build_tools_row(state: &Rc<BrowserState>) {
     if let Some(panel) = state.container() {
-        panel.append(sidebar_header.root());
+        let tools = build_tools(state);
+        tools.set_halign(gtk::Align::End);
+        tools.set_margin_end(8);
+        panel.append(&tools);
     }
 }
 
-/// List ⇄ grid view toggle (the one frequently-used, self-evident control kept
-/// out of the overflow menu).
+/// The button that changes between list and grid.
 fn build_view_toggle(state: &Rc<BrowserState>) -> gtk::Button {
     let is_grid = state.is_grid_view();
     let (icon, label) = if is_grid {
-        ("view-list-symbolic", i18n("Show as list"))
+        ("view-list-symbolic", i18n("Show as List"))
     } else {
-        ("view-grid-symbolic", i18n("Show as grid"))
+        ("view-grid-symbolic", i18n("Show as Grid"))
     };
     let view_toggle_button = tooltip::icon_button(icon, &label, &["flat"]);
     view_toggle_button.connect_clicked({
@@ -109,13 +108,13 @@ pub(crate) fn pick_folder(state: &Rc<BrowserState>) {
     };
     let state = state.clone();
     file_dialog::present(
-        Some(window.upcast_ref::<gtk::Window>()),
+        Some(&window),
         FileRequest::select_folder().titled(i18n("Choose Video Folder")),
         move |answer| {
             let Some(folder) = file_dialog::local_path(answer) else {
                 return;
             };
-            state.mode.set(SidebarMode::Files);
+            state.turn_to(SidebarMode::Files);
             state.navigate_to_folder(&big_media_engines::url::path_text(&folder));
         },
     );
@@ -129,7 +128,7 @@ pub(crate) fn add_files(state: &Rc<BrowserState>) {
     };
     let state = state.clone();
     file_dialog::present_multiple(
-        Some(window.upcast_ref::<gtk::Window>()),
+        Some(&window),
         FileRequest::open_files()
             .titled(i18n("Add Video Files"))
             .offering_suffixes(i18n("Video files"), playlist::VIDEO_EXTENSIONS),
@@ -142,9 +141,6 @@ pub(crate) fn add_files(state: &Rc<BrowserState>) {
                 .into_iter()
                 .map(|p| big_media_engines::url::path_text(&p).into_owned())
                 .collect();
-            if added.is_empty() {
-                return;
-            }
             let _ = state
                 .sender
                 .output(VideoBrowserSidebarOutput::Enqueue(added));

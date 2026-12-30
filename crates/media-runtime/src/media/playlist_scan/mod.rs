@@ -8,9 +8,14 @@ mod tests;
 mod trash;
 
 pub use crate::media::iptv::IptvChannel;
-pub use big_media_components::media::files::{is_audio_file, is_media_file, is_video_file};
 pub use big_media_components::playlist_order::sort_paths;
-pub use display::{breadcrumb_segments, folder_display_name};
-pub use playlist_io::{M3U_EXTENSIONS, is_playlist_file, parse_playlist_file, write_m3u};
-pub use scan::{list_subfolders, scan_folder_flat, scan_folder_recursive};
-pub use trash::{restore_from_trash, trash_file};
+pub use big_media_engines::media_files::{is_audio_file, is_media_file, is_video_file};
+pub use display::breadcrumb_segments;
+pub use playlist_io::{
+    M3U_EXTENSIONS, PlaylistItem, fetch_playlist, is_playlist_address, is_playlist_file,
+    parse_playlist_file, write_m3u,
+};
+pub use scan::{
+    Gathered, each_file, gather, list_subfolders, scan_folder_flat, scan_folder_recursive,
+};
+pub use trash::{restore_from_trash, take_away, trash_file};

@@ -6,7 +6,7 @@
 
 use std::sync::OnceLock;
 
-use crate::player::mpv_backend::gl_proc_address::gl_function;
+use big_media_runtime::player::mpv_backend::gl_proc_address::gl_function;
 
 /// `GL_FRAMEBUFFER_BINDING` enum value (queried to find the bound FBO).
 pub const GL_FRAMEBUFFER_BINDING: u32 = 0x8CA6;

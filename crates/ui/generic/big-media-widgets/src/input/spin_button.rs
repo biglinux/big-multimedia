@@ -1,22 +1,71 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! An action row with an accessible spin-button suffix, and the spin button
-//! itself. big-gtk-kit's `input::spin_row` builds an `AdwSpinRow`.
+//! An action row with an accessible spin-button suffix, the spin button
+//! itself, and how a number field reads what a person types. big-gtk-kit's
+//! `input::spin_row` builds an `AdwSpinRow`.
 
 use adw::prelude::*;
 use relm4::gtk;
 
-use super::preference_cards::{BigSpinRange, finite_or};
+use crate::list::row_core::plain;
 
 const DEFAULT_WIDTH_CHARS: i32 = 7;
+
+/// Bounds and steps of a numeric spin input.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BigSpinRange {
+    /// Lowest legal value.
+    pub min: f64,
+    /// Highest legal value (inclusive).
+    pub max: f64,
+    /// Increment when pressing the spin arrows or arrow keys.
+    pub step: f64,
+    /// Increment when pressing PageUp/PageDown.
+    pub page_step: f64,
+}
+
+impl BigSpinRange {
+    /// Construct a spin range with explicit bounds and step increments.
+    #[must_use]
+    pub const fn new(min: f64, max: f64, step: f64, page_step: f64) -> Self {
+        Self {
+            min,
+            max,
+            step,
+            page_step,
+        }
+    }
+
+    /// This range made safe for a `gtk::Adjustment`: a non-finite `min` reads
+    /// as 0 and `max` as `min`, `max` is at least `min`, the step is positive
+    /// and a page is at least one step.
+    #[must_use]
+    pub fn resolved(self) -> Self {
+        let min = finite_or(self.min, 0.0);
+        let max = finite_or(self.max, min).max(min);
+        let step = finite_or(self.step, 1.0).abs().max(f64::EPSILON);
+        let page_step = finite_or(self.page_step, step * 10.0).abs().max(step);
+        Self {
+            min,
+            max,
+            step,
+            page_step,
+        }
+    }
+}
+
+/// `value`, or `fallback` when it is NaN or infinite.
+fn finite_or(value: f64, fallback: f64) -> f64 {
+    if value.is_finite() { value } else { fallback }
+}
 
 /// Data needed to build a spin row.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BigSpinRowSpec {
-    /// Title.
+    /// Title, shown as plain text; it also names the number.
     pub title: String,
-    /// Subtitle.
+    /// Subtitle, shown as plain text; it also describes the number.
     pub subtitle: Option<String>,
     /// Current value.
     pub value: f64,
@@ -29,7 +78,7 @@ pub struct BigSpinRowSpec {
 }
 
 impl BigSpinRowSpec {
-    /// Creates a new instance.
+    /// A row of whole numbers starting at `value`.
     #[must_use]
     pub fn new(title: impl Into<String>, value: f64, range: BigSpinRange) -> Self {
         Self {
@@ -42,75 +91,26 @@ impl BigSpinRowSpec {
         }
     }
 
-    /// Configure the `subtitle` setting and return the updated builder.
-    ///
-    /// The supplied `subtitle` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigSpinRowSpec`].
+    /// Add a subtitle.
     #[must_use]
     pub fn subtitle(mut self, subtitle: impl Into<String>) -> Self {
         self.subtitle = Some(subtitle.into());
         self
     }
 
-    /// Configure the `digits` setting and return the updated builder.
-    ///
-    /// The supplied `digits` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigSpinRowSpec`].
+    /// Show and accept `digits` decimals.
     #[must_use]
     pub fn digits(mut self, digits: u32) -> Self {
         self.digits = digits;
         self
     }
 
-    /// Configure the `width_chars` setting and return the updated builder.
-    ///
-    /// The supplied `width_chars` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigSpinRowSpec`].
+    /// Make the number field `width_chars` wide.
     #[must_use]
     pub fn width_chars(mut self, width_chars: i32) -> Self {
         self.width_chars = width_chars;
         self
     }
-
-    /// Resolve the spec into its display-free runtime form.
-    #[must_use]
-    pub fn resolved(&self) -> BigSpinRowResolved {
-        let BigSpinRange {
-            min,
-            max,
-            step,
-            page_step,
-        } = self.range.resolved();
-
-        BigSpinRowResolved {
-            value: finite_or(self.value, min).clamp(min, max),
-            min,
-            max,
-            step,
-            page_step,
-            digits: self.digits,
-            width_chars: self.width_chars.max(1),
-        }
-    }
-}
-
-/// Pure spin row contract. Safe for no-display tests.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct BigSpinRowResolved {
-    /// Current value.
-    pub value: f64,
-    /// Lowest legal value.
-    pub min: f64,
-    /// Highest legal value.
-    pub max: f64,
-    /// Step increment.
-    pub step: f64,
-    /// Page increment.
-    pub page_step: f64,
-    /// Decimal digits.
-    pub digits: u32,
-    /// Spin button width in characters.
-    pub width_chars: i32,
 }
 
 /// Built action row plus direct handle for app wiring.
@@ -121,7 +121,7 @@ pub struct BigSpinRow {
 }
 
 impl BigSpinRow {
-    /// Creates a new instance.
+    /// Build the row of `spec`.
     #[must_use]
     pub fn new(spec: BigSpinRowSpec) -> Self {
         let spin = accessible_spin_button(
@@ -136,9 +136,9 @@ impl BigSpinRow {
             spin.update_property(&[gtk::accessible::Property::Description(subtitle)]);
         }
 
-        let mut row_builder = adw::ActionRow::builder().title(&spec.title);
+        let mut row_builder = adw::ActionRow::builder().title(plain(&spec.title));
         if let Some(subtitle) = spec.subtitle.as_deref() {
-            row_builder = row_builder.subtitle(subtitle);
+            row_builder = row_builder.subtitle(plain(subtitle));
         }
         let row = row_builder.build();
         row.add_suffix(&spin);
@@ -147,33 +147,48 @@ impl BigSpinRow {
         Self { row, spin }
     }
 
-    /// Return a reference to the `row` exposed by this [`BigSpinRow`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
+    /// The row.
     #[must_use]
     pub fn row(&self) -> &adw::ActionRow {
         &self.row
     }
 
-    /// Return a reference to the `spin` exposed by this [`BigSpinRow`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
+    /// The spin button at its end.
     #[must_use]
     pub fn spin(&self) -> &gtk::SpinButton {
         &self.spin
     }
 
-    /// Consume `self` and yield the underlying parts.
+    /// The row and its spin button, taken out of the wrapper.
     #[must_use]
     pub fn into_parts(self) -> (adw::ActionRow, gtk::SpinButton) {
         (self.row, self.spin)
     }
 }
 
-/// A numeric spin button over `range`, resolved as [`BigSpinRange::resolved`],
-/// starting at `value` clamped into it and named `label` for screen readers.
+/// Let a person type a number in `row` with either a point or a comma, and
+/// keep the current value when what they type is not in the row's range.
+pub fn read_typed_numbers(row: &adw::SpinRow) {
+    row.set_update_policy(gtk::SpinButtonUpdatePolicy::IfValid);
+    row.connect_input(|row| Some(typed_number(&row.text(), row.digits()).ok_or(())));
+}
+
+/// `text` as a number of at most `digits` decimals, with either a point or a
+/// comma before them and an optional percent sign. GTK's own reading follows
+/// the C numeric locale the players run with, which refuses the comma.
+fn typed_number(text: &str, digits: u32) -> Option<f64> {
+    let number: f64 = text
+        .trim_matches(|c: char| c == '%' || c.is_whitespace())
+        .replace(',', ".")
+        .parse()
+        .ok()?;
+    let scale = 10_f64.powi(digits.cast_signed());
+    number.is_finite().then(|| (number * scale).round() / scale)
+}
+
+/// A spin button over `range`, resolved as [`BigSpinRange::resolved`], starting
+/// at `value` clamped into it and named `label` for screen readers. Typed text
+/// that is not a number of the range leaves the value as it was.
 #[must_use]
 pub fn accessible_spin_button(
     label: &str,
@@ -198,9 +213,10 @@ pub fn accessible_spin_button(
     let spin = gtk::SpinButton::builder()
         .adjustment(&adjustment)
         .digits(digits)
-        .numeric(true)
+        .update_policy(gtk::SpinButtonUpdatePolicy::IfValid)
         .width_chars(width_chars.max(1))
         .build();
+    spin.connect_input(|spin| Some(typed_number(&spin.text(), spin.digits()).ok_or(())));
     spin.update_property(&[gtk::accessible::Property::Label(label)]);
     spin
 }
@@ -210,32 +226,73 @@ mod tests {
     use super::*;
 
     #[test]
-    fn resolved_clamps_value_and_width() {
-        let resolved = BigSpinRowSpec::new(
-            "Maximum devices",
-            50.0,
-            BigSpinRange::new(1.0, 20.0, 1.0, 10.0),
-        )
-        .width_chars(0)
-        .resolved();
+    fn unusable_range_becomes_safe() {
+        let range = BigSpinRange::new(f64::NAN, f64::INFINITY, 0.0, f64::NAN).resolved();
 
-        assert_eq!(resolved.value, 20.0);
-        assert_eq!(resolved.width_chars, 1);
+        assert_eq!((range.min, range.max), (0.0, 0.0));
+        assert!(range.step > 0.0);
+        assert!(range.page_step >= range.step);
     }
 
     #[test]
-    fn resolved_normalizes_invalid_numbers() {
-        let resolved = BigSpinRowSpec::new(
-            "Frame rate",
-            f64::NAN,
-            BigSpinRange::new(f64::NAN, f64::NAN, 0.0, f64::NAN),
-        )
-        .resolved();
+    fn typed_number_reads_either_separator() {
+        for (text, digits, expected) in [
+            ("1,5", 2, Some(1.5)),
+            (" 1.5 ", 2, Some(1.5)),
+            ("-2,25", 2, Some(-2.25)),
+            ("10,5", 0, Some(11.0)),
+            ("150%", 0, Some(150.0)),
+            ("150 %", 0, Some(150.0)),
+            ("%150", 0, Some(150.0)),
+            ("1.234,5", 1, None),
+            ("", 0, None),
+            ("%", 0, None),
+            ("loud", 0, None),
+            ("nan", 1, None),
+            ("inf", 1, None),
+        ] {
+            assert_eq!(typed_number(text, digits), expected, "{text:?}");
+        }
+    }
 
-        assert_eq!(resolved.value, 0.0);
-        assert_eq!(resolved.min, 0.0);
-        assert_eq!(resolved.max, 0.0);
-        assert!(resolved.step > 0.0);
-        assert!(resolved.page_step >= resolved.step);
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn row_shows_markup_characters() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let range = BigSpinRange::new(0.0, 10.0, 1.0, 5.0);
+        let row = BigSpinRow::new(BigSpinRowSpec::new("Cut & <Paste>", 1.0, range));
+        let shown = big_gtk_kit::widget_tree::subtree(row.row())
+            .filter_map(|widget| widget.downcast::<gtk::Label>().ok())
+            .any(|label| label.text() == "Cut & <Paste>");
+        assert!(shown);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn unreadable_text_keeps_value() {
+        gtk::init().expect("isolated GTK session");
+        let range = BigSpinRange::new(0.0, 600.0, 0.1, 5.0);
+        let spin = accessible_spin_button("Start", range, 5.0, 2, 7);
+        // The caller writes the interface language's separator.
+        spin.connect_output(|spin| {
+            spin.set_text(&format!("{:.2}", spin.value()).replace('.', ","));
+            gtk::glib::Propagation::Stop
+        });
+        spin.set_value(7.25);
+        assert_eq!(spin.text(), "7,25");
+        for (typed, value) in [
+            ("1,5", 1.5),
+            ("2.5", 2.5),
+            ("", 2.5),
+            ("abc", 2.5),
+            ("601", 2.5),
+            ("-1", 2.5),
+        ] {
+            spin.set_text(typed);
+            spin.update();
+            assert_eq!(spin.value(), value, "{typed:?}");
+        }
+        assert_eq!(spin.text(), "2,50");
     }
 }

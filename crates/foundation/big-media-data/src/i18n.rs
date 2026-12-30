@@ -1,3 +1,10 @@
+//! Translated texts, and the names of languages and countries.
+
+use std::ffi::OsString;
+#[cfg(not(miri))]
+use std::os::unix::ffi::OsStringExt;
+use std::path::PathBuf;
+
 #[cfg(not(miri))]
 use gettextrs::{gettext, ngettext, pgettext};
 
@@ -25,6 +32,22 @@ pub fn pi18n(context: &str, msgid: &str) -> String {
     #[cfg(not(miri))]
     {
         pgettext(context, msgid)
+    }
+}
+
+/// The domain of this program's texts and the folder of its catalogs, for a
+/// program it starts; `None` before they are set.
+#[must_use]
+pub fn catalogs() -> Option<(OsString, PathBuf)> {
+    #[cfg(miri)]
+    {
+        None
+    }
+    #[cfg(not(miri))]
+    {
+        let domain = gettextrs::getters::current_textdomain().ok()?;
+        let folder = gettextrs::getters::domain_directory(domain.clone()).ok()?;
+        Some((OsString::from_vec(domain), folder))
     }
 }
 
@@ -82,7 +105,7 @@ const ISO_639_DOMAIN: &str = "iso_639-3";
 /// Languages media tracks commonly carry: iso-codes' English name, the
 /// two-letter code, and the three-letter codes (terminology, then
 /// bibliographic where it differs).
-const TRACK_LANGUAGES: [(&str, &str, &str, &str); 44] = [
+const TRACK_LANGUAGES: [(&str, &str, &str, &str); 70] = [
     ("Portuguese", "pt", "por", ""),
     ("English", "en", "eng", ""),
     ("Spanish", "es", "spa", ""),
@@ -127,11 +150,38 @@ const TRACK_LANGUAGES: [(&str, &str, &str, &str); 44] = [
     ("Bengali", "bn", "ben", ""),
     ("Tamil", "ta", "tam", ""),
     ("Icelandic", "is", "isl", "ice"),
+    ("Modern Greek (1453-)", "el", "ell", "gre"),
+    ("Malay (macrolanguage)", "ms", "msa", "may"),
+    ("Filipino", "", "fil", ""),
+    ("Telugu", "te", "tel", ""),
+    ("Malayalam", "ml", "mal", ""),
+    ("Kannada", "kn", "kan", ""),
+    ("Marathi", "mr", "mar", ""),
+    ("Gujarati", "gu", "guj", ""),
+    ("Panjabi", "pa", "pan", ""),
+    ("Urdu", "ur", "urd", ""),
+    ("Armenian", "hy", "hye", "arm"),
+    ("Georgian", "ka", "kat", "geo"),
+    ("Macedonian", "mk", "mkd", "mac"),
+    ("Albanian", "sq", "sqi", "alb"),
+    ("Bosnian", "bs", "bos", ""),
+    ("Belarusian", "be", "bel", ""),
+    ("Kazakh", "kk", "kaz", ""),
+    ("Azerbaijani", "az", "aze", ""),
+    ("Mongolian", "mn", "mon", ""),
+    ("Khmer", "km", "khm", ""),
+    ("Lao", "lo", "lao", ""),
+    ("Burmese", "my", "mya", "bur"),
+    ("Afrikaans", "af", "afr", ""),
+    ("Irish", "ga", "gle", ""),
+    ("Welsh", "cy", "cym", "wel"),
+    ("Latin", "la", "lat", ""),
 ];
 
 /// The language a track's tag names (`pt`, `por`, `pt-BR`, `ger`), in the
 /// person's language through the iso-codes catalog; a region follows in
-/// parentheses. `None` for a tag outside `TRACK_LANGUAGES`.
+/// parentheses. A tag outside `TRACK_LANGUAGES` comes back as it is; `None` for
+/// an empty one or `und`, undetermined.
 #[must_use]
 pub fn language_name(tag: &str) -> Option<String> {
     let (base, region) = match tag.split_once(['-', '_']) {
@@ -139,16 +189,25 @@ pub fn language_name(tag: &str) -> Option<String> {
         None => (tag, None),
     };
     let base = base.to_ascii_lowercase();
-    let (english, ..) = TRACK_LANGUAGES.iter().find(|(_, two, three, old)| {
-        !base.is_empty() && [*two, *three, *old].contains(&base.as_str())
-    })?;
+    if base.is_empty() || base == "und" {
+        return None;
+    }
+    let Some((english, ..)) = TRACK_LANGUAGES
+        .iter()
+        .find(|(_, two, three, old)| [*two, *three, *old].contains(&base.as_str()))
+    else {
+        return Some(tag.to_owned());
+    };
     #[cfg(not(miri))]
     let name = gettextrs::dgettext(ISO_639_DOMAIN, *english);
     #[cfg(miri)]
     let name = (*english).to_owned();
+    // iso-codes adds what tells apart codes no one meets in a track:
+    // "Modern Greek (1453-)", "Malay (macrolanguage)".
+    let name = name.split(" (").next().unwrap_or(&name);
     Some(match region.filter(|region| !region.is_empty()) {
         Some(region) => format!("{name} ({})", region.to_ascii_uppercase()),
-        None => name,
+        None => name.to_owned(),
     })
 }
 
@@ -176,6 +235,8 @@ mod tests {
         assert_eq!(language_name("ENG").as_deref(), Some("English"));
         assert_eq!(language_name("pt-BR").as_deref(), Some("Portuguese (BR)"));
         assert_eq!(language_name("pt_br").as_deref(), Some("Portuguese (BR)"));
+        assert_eq!(language_name("may").as_deref(), Some("Malay"));
+        assert_eq!(language_name("qaa").as_deref(), Some("qaa"));
         assert_eq!(language_name("und"), None);
         assert_eq!(language_name(""), None);
     }

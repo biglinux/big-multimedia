@@ -13,7 +13,7 @@ provider	leverandør	catalog: IPTV Provider
 password	passord	catalog: Password; gnome-keyring
 keyring	nøkkelring	gnome-keyring, libsecret
 playback engine	avspillingsmotor	new
-Preferences	Innstillinger	catalog
+Settings	Innstillinger	catalog
 Advanced	Avansert	catalog
 mpv Options	mpv-valg	catalog
 Video Output	Videoutgang	catalog

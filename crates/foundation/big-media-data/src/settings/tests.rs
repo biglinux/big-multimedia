@@ -10,7 +10,7 @@ fn color_source_default_is_gtk_default() {
 }
 
 #[test]
-fn video_colors_are_the_video_players_default() {
+fn video_colors_are_video_players_default() {
     let defaults = Settings::defaults();
     assert_eq!(
         defaults.get("ui-color-source").map(String::as_str),
@@ -121,15 +121,86 @@ fn saves_keep_another_process_keys() {
     let _ = std::fs::remove_file(path.with_file_name(format!("{name}.lock")));
 }
 
+/// One bad line refuses the whole file, which stays as it was found.
 #[test]
-fn memory_only_never_confirms_saves() {
-    let settings = Settings::memory_only();
+fn refused_settings_file_stays_untouched() {
+    let dir = tempfile::tempdir().unwrap();
+    for (index, refused) in [
+        &b"hwdec=vaapi\nnot a settings line\n"[..],
+        b"hwdec=vaapi\nvolume=loud\n",
+        b"hwdec=vaapi\nhwdec=auto\n",
+        b"hwdec=vaapi\nsub-font=\xff\n",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let path = dir.path().join(format!("{index}.conf"));
+        std::fs::write(&path, refused).unwrap();
+        let settings = Settings::from_path(path.clone());
+        assert_eq!(settings.save_status().phase, SavePhase::Failed, "{index}");
+        assert_eq!(settings.refused_file().as_ref(), Some(&path), "{index}");
+        assert_eq!(settings.get_string(keys::HWDEC), "auto-safe", "{index}");
+        settings.put_double(keys::VOLUME, 42.0);
+        assert!(settings.try_flush().is_err(), "{index}");
+        assert_eq!(std::fs::read(&path).unwrap(), refused, "{index}");
+        assert!(Settings::refused_unsaved().is_some(), "{index}");
+    }
+}
+
+/// Guards: a save is refused while another process
+/// writes the file.
+#[test]
+fn locked_settings_are_left_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.conf");
+    let settings = Settings::from_path(path.clone());
+    let other = big_os_kit::storage::BigStorageFileLock::try_acquire(&path).unwrap();
+    settings.put_double(keys::VOLUME, 42.0);
     assert!(settings.try_flush().is_err());
-    assert_eq!(settings.save_status().phase, SavePhase::Failed);
+    assert!(!path.exists());
+    drop(other);
+    settings.try_flush().unwrap();
+    assert!(path.exists());
+}
+
+/// A settings file kept with other dotfiles is reached through a link, whose
+/// file may not exist yet.
+#[test]
+fn linked_settings_save_to_their_file() {
+    let dir = tempfile::tempdir().unwrap();
+    for (name, existing) in [("kept", true), ("new", false)] {
+        let target = dir.path().join(name);
+        let link = dir.path().join(format!("{name}.conf"));
+        if existing {
+            std::fs::write(&target, b"hwdec=vaapi\n").unwrap();
+        }
+        std::os::unix::fs::symlink(name, &link).unwrap();
+        let settings = Settings::from_path(link.clone());
+        settings.put_double(keys::VOLUME, 42.0);
+        settings.try_flush().unwrap();
+        assert!(link.is_symlink(), "{name}");
+        let saved = super::store::parse(&std::fs::read(&target).unwrap()).unwrap();
+        assert_eq!(
+            saved.get("volume").map(String::as_str),
+            Some("42"),
+            "{name}"
+        );
+        let kept = saved.get("hwdec").map(String::as_str);
+        assert_eq!(kept == Some("vaapi"), existing, "{name}");
+    }
 }
 
 #[test]
-fn defaults_pass_the_schema() {
+fn memory_only_never_confirms_saves() {
+    let settings = Settings::memory_only();
+    settings.put_double(keys::VOLUME, 42.0);
+    assert!(settings.try_flush().is_err());
+    assert_eq!(settings.save_status().phase, SavePhase::Failed);
+    assert!(Settings::any_unsaved());
+}
+
+#[test]
+fn defaults_pass_schema() {
     for (key, value) in Settings::defaults() {
         assert!(schema::valid(&key, &value), "{key}={value}");
     }
@@ -146,7 +217,7 @@ fn catalog_names_each_key_once() {
 
 /// The key tables of docs/settings.md state each key's type and default.
 #[test]
-fn settings_doc_lists_the_catalog() {
+fn settings_doc_lists_catalog() {
     let doc = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../../docs/settings.md"
@@ -299,6 +370,8 @@ fn schema_types_tray_icon_and_render_mode() {
         ("tray-icon", "false", true),
         ("tray-icon", "yes", false),
         ("playlist-reorder-hint-seen", "yes", false),
+        ("ui-bar-names", "beside", true),
+        ("ui-bar-names", "above", false),
         ("render-mode", "auto", true),
         ("render-mode", "gl", true),
         ("render-mode", "sw", true),
@@ -306,6 +379,29 @@ fn schema_types_tray_icon_and_render_mode() {
     ] {
         assert_eq!(schema::valid(key, value), valid, "{key}={value}");
     }
+}
+
+#[test]
+fn former_bars_keep_their_look_and_layout() {
+    let kept = |file: &str| {
+        let parsed = store::parse(file.as_bytes()).unwrap();
+        ["ui-look", "ui-bar-layout", "ui-bar-names"].map(|key| parsed.get(key).cloned())
+    };
+    assert_eq!(Settings::defaults()["ui-look"], "floating");
+    assert_eq!(Settings::defaults()["ui-bar-layout"], "modern");
+    assert_eq!(kept(""), [None, None, None]);
+    let former = ["bars", "classic", "levels"].map(|value| Some(value.to_owned()));
+    assert_eq!(kept("ui-color-source=custom\n"), former);
+    // Chosen since: the file already knows the look.
+    let look = Some("floating".to_owned());
+    assert_eq!(
+        kept("ui-color-source=gradient\nui-look=floating\n"),
+        [look, None, None]
+    );
+
+    let left = "ui-zone-bottom-left=volume,speed,voice";
+    let parsed = store::parse(format!("ui-color-source=gradient\n{left}\n").as_bytes()).unwrap();
+    assert_eq!(parsed["ui-zone-bottom-left"], "volume,speed,voice");
 }
 
 #[test]
@@ -366,7 +462,6 @@ fn requested_flush_reaches_disk() {
     let _ = std::fs::remove_file(&path);
     let settings = Settings::from_path(path.clone());
     settings.put_double(keys::VOLUME, 42.0);
-    assert!(Settings::any_unsaved());
     settings.request_flush().unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while settings.save_status().phase != SavePhase::Saved {

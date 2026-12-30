@@ -9,8 +9,6 @@ description = "Display-free media helpers (file types, play queue) for BigLinux 
 repository.workspace = true
 authors.workspace = true
 readme = "README.md"
-keywords = ["media", "queue", "biglinux"]
-categories = ["multimedia", "parser-implementations"]
 
 [dependencies]
 # `serde_json` is only the Radio-Browser JSON feed parser's; gated so the crate

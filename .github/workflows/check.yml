@@ -1,0 +1,102 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  sources:
+    name: Format, rules, texts and licenses
+    runs-on: ubuntu-24.04
+    # GTK 4.24 and libadwaita 1.10 are newer than what Ubuntu has. The image is
+    # pinned, and the first step upgrades it to the current packages.
+    container: archlinux@sha256:0324bd70c1c4b19f8fbaf4e3e288445ca85fda2b511567e8696e6c395e6c6917
+    timeout-minutes: 15
+    steps:
+      - name: Install the tools
+        run: >-
+          pacman -Syu --noconfirm --needed git rustup ast-grep typos cargo-deny
+          gettext desktop-file-utils appstream
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Project rules
+        run: ast-grep scan --error
+      - name: Spelling
+        run: typos
+      - name: Lock file of the fuzz targets
+        run: cargo metadata --locked --format-version 1 --manifest-path fuzz/Cargo.toml >/dev/null
+      - name: Translations
+        run: |
+          for catalog in crates/media-runtime/po/*.po; do
+            msgfmt --check -o /dev/null "$catalog"
+          done
+          crates/media-runtime/po/regen-pot.sh
+          git diff --exit-code -I '^"POT-Creation-Date' -- crates/media-runtime/po
+      - name: Menu entries and store pages
+        run: |
+          desktop-file-validate crates/*/resources/applications/*.desktop
+          for page in crates/*/resources/metainfo/*.xml; do
+            appstreamcli validate --no-net "$page"
+          done
+      # Last: a new advisory fails here without any change of ours.
+      - name: Licenses and advisories of the dependencies
+        run: cargo deny check
+
+  programs:
+    name: Clippy, tests and documentation
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux@sha256:0324bd70c1c4b19f8fbaf4e3e288445ca85fda2b511567e8696e6c395e6c6917
+      # GTK reads each picture in a sandbox of its own, which a plain
+      # container may not open. An init collects the processes whose parent a
+      # test kills.
+      options: --privileged --init
+    timeout-minutes: 90
+    steps:
+      - name: Install the build dependencies
+        run: >-
+          pacman -Syu --noconfirm --needed git base-devel rustup cargo-nextest
+          gtk4 libadwaita mpv sqlite ffmpeg gettext
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - name: Clippy
+        run: |
+          cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+          cargo clippy -p big-audio-player --all-targets --locked -- -D warnings
+      # The tests that open windows or play sound are ignored here:
+      # docs/testing.md says how to run them.
+      # The image comes without a machine id, and root's right to read any
+      # file hides the refusals some tests expect. Without that right it may
+      # not write in the home folder, which belongs to another account.
+      - name: Tests
+        env:
+          XDG_CACHE_HOME: /tmp/cache
+        run: |
+          systemd-machine-id-setup
+          setpriv --bounding-set=-dac_override,-dac_read_search cargo nextest run --workspace --locked --no-fail-fast
+          cargo test --workspace --doc --locked
+      - name: Documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --no-deps --document-private-items --locked

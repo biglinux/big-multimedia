@@ -2,11 +2,11 @@
 
 use std::rc::Rc;
 
+use big_media_data::i18n::i18n;
 use gtk::prelude::*;
 
 use super::receiver_line;
 use crate::cast::daemon::State;
-use crate::i18n::i18n;
 
 /// What plays and where, for the card: the player may show something else.
 fn card_line(state: &State) -> String {
@@ -73,10 +73,22 @@ pub struct TvCard {
     /// "Show This One on the TV" and "Play the TV's Here": offered while
     /// released, when the player holds something other than what the TV
     /// plays.
-    swap: Option<gtk::Box>,
+    swap: Option<adw::WrapBox>,
     /// "Watch Here Too" or "Listen Here Too", or "Only on the TV" while the
     /// player follows the TV.
     here: Option<(gtk::Button, PlaysHere)>,
+}
+
+/// A row of buttons that goes on in a second one where it does not fit.
+fn button_box(strip: bool) -> adw::WrapBox {
+    adw::WrapBox::builder()
+        .child_spacing(8)
+        .line_spacing(6)
+        .align(if strip { 1.0 } else { 0.5 })
+        .halign(gtk::Align::Center)
+        .valign(gtk::Align::Center)
+        .margin_top(if strip { 0 } else { 6 })
+        .build()
 }
 
 impl TvCard {
@@ -113,7 +125,7 @@ impl TvCard {
             .justify(justify)
             .build();
         let detail = gtk::Label::builder()
-            .css_classes(["dim-label"])
+            .css_classes(["dimmed"])
             .wrap(true)
             .xalign(if strip { 0.0 } else { 0.5 })
             .justify(justify)
@@ -148,23 +160,13 @@ impl TvCard {
                 .css_classes(["pill"])
                 .build();
             on_click(&follow_button, TvCardAction::Follow);
-            let swap = gtk::Box::builder()
-                .spacing(8)
-                .halign(gtk::Align::Center)
-                .valign(gtk::Align::Center)
-                .margin_top(if strip { 0 } else { 6 })
-                .visible(false)
-                .build();
+            let swap = button_box(strip);
+            swap.set_visible(false);
             swap.append(&replace_button);
             swap.append(&follow_button);
             swap
         });
-        let buttons = gtk::Box::builder()
-            .spacing(8)
-            .halign(gtk::Align::Center)
-            .valign(gtk::Align::Center)
-            .margin_top(if strip { 0 } else { 6 })
-            .build();
+        let buttons = button_box(strip);
         let here = here.map(|plays| {
             let button = gtk::Button::builder().css_classes(["pill"]).build();
             on_click(&button, TvCardAction::Here);
@@ -196,7 +198,7 @@ impl TvCard {
             inner.append(&icon);
             inner.append(&words);
             if let Some(swap) = &swap {
-                inner.append(swap);
+                buttons.prepend(swap);
             }
             inner.append(&buttons);
             inner

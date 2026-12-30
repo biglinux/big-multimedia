@@ -1,8 +1,10 @@
-use big_media_components::playback::cut_timeline::CutTimeline;
-use big_player_ui::cut_timeline::wire_cut_timeline_interaction;
-use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+
+use big_media_components::playback::cut_timeline::CutTimeline;
+use big_player_ui::cut_list::Cut;
+use big_player_ui::cut_timeline::wire_cut_timeline_interaction;
+use gtk::prelude::*;
 
 #[test]
 #[ignore = "requires an isolated GTK session"]
@@ -17,7 +19,7 @@ fn timeline_finalizes_with_its_controllers() {
     for size in [0, 5, 25] {
         let finalized = Rc::new(Cell::new(0));
         for _ in 0..25 {
-            let area = CutTimeline::new("Cut timeline");
+            let area = CutTimeline::new("Segment timeline");
             // SAFETY: this test owns the key and never reads or replaces its data.
             // Qdata is released at finalization, unlike dispose notifications.
             unsafe {
@@ -28,7 +30,11 @@ fn timeline_finalizes_with_its_controllers() {
             }
             let segments = Rc::new(RefCell::new(
                 (0..size)
-                    .map(|id| (id, id as f64, id as f64 + 0.5))
+                    .map(|id| Cut {
+                        id,
+                        start: id as f64,
+                        end: id as f64 + 0.5,
+                    })
                     .collect(),
             ));
             wire_cut_timeline_interaction(

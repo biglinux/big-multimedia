@@ -1,5 +1,5 @@
-//! Persistent app settings: GTK-free key/value store on disk plus typed key
-//! catalog.
+//! The settings of a program: [`Settings`] reads and saves `settings.conf`, and
+//! [`keys`] lists every key with its type, default and limits.
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -22,7 +22,6 @@ struct Inner {
     changed: HashSet<String>,
     load_error: Option<String>,
     revision: u64,
-    persisted_revision: u64,
     save_queued: bool,
     phase: store::SavePhase,
     save_error: Option<String>,

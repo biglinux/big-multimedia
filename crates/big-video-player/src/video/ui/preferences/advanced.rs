@@ -1,13 +1,13 @@
 //! Advanced page: technical mpv options for people who know what they need.
 //! The defaults suit almost everyone, and the page says so up front.
 
-use adw::prelude::*;
-use big_gtk_kit::file_dialog::FileRequest;
 use std::sync::Arc;
 
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
-use crate::settings::{Settings, keys};
+use adw::prelude::*;
+use big_gtk_kit::file_dialog::FileRequest;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::{LEAST_TARGET_PEAK, MpvBackend};
 
 use super::{
     PathRowSpec, add_combo_row, add_entry_row, add_index_combo_row, add_spin_double_row,
@@ -82,7 +82,7 @@ fn hdr_group(
         settings,
         live(mpv, MpvBackend::set_hdr_compute_peak),
     );
-    add_spin_int_row(
+    let peak = add_spin_int_row(
         &group,
         &i18n("Screen Peak Brightness"),
         &i18n("In nits; 0 detects it automatically"),
@@ -93,6 +93,13 @@ fn hdr_group(
         settings,
         live(mpv, MpvBackend::set_target_peak),
     );
+    // Nothing lies between detecting it and the least mpv takes.
+    peak.connect_value_notify(|row| {
+        let least = LEAST_TARGET_PEAK as f64;
+        if row.value() > 0.0 && row.value() < least {
+            row.set_value(least);
+        }
+    });
     add_combo_row(
         &group,
         &i18n("Out-of-Range Colors"),
@@ -322,12 +329,12 @@ fn custom_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Pref
         keys::GLSL_SHADERS,
         settings,
         {
-            // Replacing the list drops the dialog's upscalers; put them back.
+            // Replacing the list drops the effects page's upscalers; put them back.
             let mpv = mpv.cloned();
             let settings = settings.clone();
             move |shaders: &str| {
                 if let Some(mpv) = &mpv {
-                    mpv.set_glsl_shaders(shaders);
+                    mpv.set_custom_shaders(shaders);
                     crate::video::ui::filters::apply_saved_enhancement(mpv, &settings);
                 }
             }
@@ -340,7 +347,7 @@ fn mpv_options_group(settings: &Settings) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title(i18n("mpv Options"))
         .description(i18n(
-            "Extra key=value options, separated by commas. They take effect after reopening the player.",
+            "Extra key=value options, separated by commas. Put a value that has a comma between quotes. They take effect after reopening the player.",
         ))
         .build();
     add_entry_row(
@@ -362,9 +369,8 @@ fn add_applied_entry_row(
     key: keys::StringKey,
     settings: &Settings,
     apply: impl Fn(&str) + 'static,
-) -> adw::EntryRow {
+) {
     let row = add_entry_row(group, title, "", key, settings, |_| {});
     row.set_show_apply_button(true);
     row.connect_apply(move |row| apply(&row.text()));
-    row
 }

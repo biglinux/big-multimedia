@@ -1,37 +1,45 @@
-//! Observable, coalesced background saves for small private state documents.
-//! Callers provide the exact bytes they loaded; comparison and publication occur
-//! under one cooperating-writer lock. This is not a user-document overwrite API.
-//! Saves are atomic but not fsynced: losing the last seconds of player state to
-//! a power cut is acceptable, a sync per edit is not.
-use big_os_kit::{file_io, storage};
+//! A small file of the program saved in the background, such as the TV
+//! favorites.
+//!
+//! A [`Document`] remembers the bytes it was loaded from and compares them
+//! before each save, so a change another program made is not lost. Changes made
+//! while a save runs go out together in the next. A save is atomic and is not
+//! forced to the disk: losing the last seconds of player state in a power cut
+//! is acceptable, a wait at every change is not.
+
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
-/// Per-document allocation/read limit. Larger user documents need their own policy.
+use big_os_kit::{file_io, storage};
+
+/// The largest document read or written.
 pub const MAX_BYTES: usize = 1024 * 1024;
-/// Acknowledged phase, never inferred from merely submitting a task.
+
+/// How far the save of a document is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
-    /// The latest local generation is written (the kernel flushes it later).
+    /// The latest change is in the file.
     Saved,
-    /// An admitted or superseding save is pending.
+    /// A save waits for its turn.
     Pending,
-    /// A transaction is running outside the UI thread.
+    /// The file is being written.
     Saving,
-    /// Save failed or the loaded document was invalid; edits remain in memory.
+    /// The save failed or the file read was invalid; the changes stay in memory.
     Failed,
 }
-/// Snapshot for presentation. It contains no paths, document bytes or credentials.
+
+/// What a window may tell about the save, without the path or the contents.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Status {
-    /// Current state of persistence.
+    /// How far the save is.
     pub phase: Phase,
-    /// Latest locally edited generation.
+    /// Number of the latest change.
     pub revision: u64,
-    /// Last generation written to the file.
+    /// Number of the last change written to the file.
     pub saved_revision: u64,
 }
+
 struct State {
     expected: Option<Vec<u8>>,
     desired: Option<Vec<u8>>,
@@ -42,13 +50,15 @@ struct State {
     invalid_update: bool,
     phase: Phase,
 }
+
 /// Combines this process's change with another process's save, for a
 /// document two windows may edit: `(base, ours, theirs)`, where `base` is what
 /// this process's state derives from, `ours` the state to save and `theirs`
 /// the file as the save finds it (`None`: no file). `None` refuses the save.
 pub type Merge = fn(Option<&[u8]>, &[u8], Option<&[u8]>) -> Option<Vec<u8>>;
 
-/// Shared persistence owner. Workers retain it until completion, independent of widgets.
+/// A document and its saves. A running save keeps it alive after the window is
+/// gone.
 #[derive(Clone)]
 pub struct Document {
     path: Arc<Path>,
@@ -136,7 +146,8 @@ impl Document {
         }
         value
     }
-    /// Current acknowledged state, with no blocking disk work.
+
+    /// How far the save is, without touching the disk.
     pub fn status(&self) -> Status {
         let s = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         Status {
@@ -145,8 +156,9 @@ impl Document {
             saved_revision: s.saved_revision,
         }
     }
-    /// Record validated bytes and admit an asynchronous save. Newer edits replace
-    /// only the pending bytes, never the currently running transaction's snapshot.
+
+    /// Take `bytes` as the document and queue its save. A save that already runs
+    /// writes what it began with, and one more follows.
     ///
     /// # Errors
     ///
@@ -223,10 +235,8 @@ impl Document {
             return result;
         }
         let owner = self.clone();
-        let admitted = crate::background::submit(move || {
-            let result =
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| owner.transaction()));
-            let success = matches!(result, Ok(Ok(())));
+        let queued = crate::background::submit(move || {
+            let success = owner.transaction().is_ok();
             let again = {
                 let mut s = owner.state.lock().unwrap_or_else(PoisonError::into_inner);
                 s.queued = false;
@@ -242,7 +252,7 @@ impl Document {
                 let _ = owner.retry();
             }
         });
-        if admitted.is_err() {
+        if queued.is_err() {
             {
                 let mut s = self.state.lock().unwrap_or_else(PoisonError::into_inner);
                 s.queued = false;
@@ -250,8 +260,9 @@ impl Document {
             }
             crate::background::changed();
         }
-        admitted
+        queued
     }
+
     fn transaction(&self) -> io::Result<()> {
         let (expected, desired, revision) = {
             let mut s = self.state.lock().unwrap_or_else(PoisonError::into_inner);
@@ -285,8 +296,8 @@ impl Document {
             storage::atomic_write_private(&self.path, &bytes)?;
             // `expected` is what this process's state derives from: after a
             // merge the file also holds the other process's change, and the
-            // next save merges again. Publication state only, not desired
-            // values that may have changed during I/O; never held around a syscall.
+            // next save merges again. `desired` may have changed meanwhile
+            // and stays as it is.
             self.state
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)
@@ -329,7 +340,7 @@ mod tests {
         ));
     }
     #[test]
-    fn newer_generations_survive_an_inflight_save() {
+    fn newer_generations_survive_inflight_save() {
         let p = path("prefs.json");
         let doc = Document::reviewed(p.clone(), None);
         for n in 0..100 {
@@ -413,7 +424,7 @@ mod tests {
         std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
     }
     #[test]
-    fn status_changes_without_a_job_wake_watchers() {
+    fn status_changes_without_job_wake_watchers() {
         let p = path("prefs.json");
         let doc = Document::reviewed(p.clone(), Some(b"same".to_vec()));
         let (heard, phases) = std::sync::mpsc::channel();
@@ -448,6 +459,75 @@ mod tests {
         assert!(doc.replace(Vec::new()).is_err());
         drain(&doc);
         assert_eq!(std::fs::read(&p).unwrap(), b"corrupt");
+
+        std::fs::write(&p, vec![b'x'; MAX_BYTES + 1]).unwrap();
+        let (oversized, doc) = Document::load(p.clone(), decode);
+        assert!(oversized.is_empty());
+        assert_eq!(doc.status().phase, Phase::Failed);
+        assert!(doc.replace(b"new".to_vec()).is_err());
+
+        std::fs::remove_file(&p).unwrap();
+        std::fs::create_dir(&p).unwrap();
+        let (unreadable, doc) = Document::load(p.clone(), decode);
+        assert!(unreadable.is_empty());
+        assert_eq!(doc.status().phase, Phase::Failed);
+        assert!(doc.replace(b"new".to_vec()).is_err());
+        std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
+    }
+    #[test]
+    fn oversized_document_is_refused() {
+        let p = path("prefs.json");
+        let doc = Document::reviewed(p.clone(), Some(vec![b'x'; MAX_BYTES + 1]));
+        assert_eq!(doc.status().phase, Phase::Failed);
+
+        let doc = Document::reviewed(p.clone(), None);
+        assert!(doc.replace(vec![b'x'; MAX_BYTES + 1]).is_err());
+        assert_eq!(doc.status().phase, Phase::Failed);
+        assert!(!p.exists());
+        doc.replace(vec![b'x'; MAX_BYTES]).unwrap();
+        drain(&doc);
+        assert_eq!(doc.status().phase, Phase::Saved);
+        std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
+    }
+    #[test]
+    fn rejected_update_blocks_retry() {
+        let p = path("prefs.json");
+        let doc = Document::reviewed(p.clone(), None);
+        doc.reject_update();
+        assert!(any_unsaved());
+        assert!(doc.retry().is_err());
+        assert_eq!(doc.status().phase, Phase::Failed);
+        doc.replace(b"valid".to_vec()).unwrap();
+        drain(&doc);
+        assert_eq!(std::fs::read(&p).unwrap(), b"valid");
+        std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
+    }
+    #[test]
+    fn refused_merge_leaves_file() {
+        let p = path("prefs.txt");
+        let doc = Document::reviewed(p.clone(), None).merging(|_, _, _| None);
+        std::fs::write(&p, b"theirs").unwrap();
+        doc.replace(b"ours".to_vec()).unwrap();
+        drain(&doc);
+        assert_eq!(doc.status().phase, Phase::Failed);
+        assert!(any_unsaved());
+        assert_eq!(std::fs::read(&p).unwrap(), b"theirs");
+        std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
+    }
+    /// Guards: a save never runs beside another process's.
+    #[test]
+    fn locked_document_is_left_alone() {
+        let p = path("prefs.json");
+        let doc = Document::reviewed(p.clone(), None);
+        let other = storage::BigStorageFileLock::try_acquire(&p).unwrap();
+        doc.replace(b"ours".to_vec()).unwrap();
+        drain(&doc);
+        assert_eq!(doc.status().phase, Phase::Failed);
+        assert!(!p.exists());
+        drop(other);
+        doc.retry().unwrap();
+        drain(&doc);
+        assert_eq!(std::fs::read(&p).unwrap(), b"ours");
         std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
     }
     #[test]

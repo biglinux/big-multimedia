@@ -1,9 +1,8 @@
 # big-media-widgets
 
-Relm4/libadwaita widgets shared by `big-audio-player` and `big-video-player`
-beyond big-gtk-kit's `big-relm4-components`, which holds the shared tooltip
-buttons, dialog pages, preference groups, entry and spin rows, popover menus
-and detail rows these build on.
+Relm4 and libadwaita widgets that `big-audio-player` and `big-video-player`
+share. They build on `big-relm4-components` of big-gtk-kit, which holds the
+simpler ones: tooltip buttons, dialog pages, preference groups, rows and menus.
 
 The crate wraps libadwaita through Relm4/gtk-rs. It does not copy or vendor
 libadwaita implementation code, CSS, screenshots, icons, or demo assets.
@@ -14,11 +13,11 @@ GTK/libadwaita widget already solves it.
 
 - `display`: the sleep timer dialog.
 - `feedback`: context and hover popovers.
-- `input`: slider, dropdown rows, the spin button row, shortcut
-  capture/dialog, and the zone-layout editor.
-- `layout`: media window chrome and sidebar, dialogs, flat action popovers,
-  toolbar panes, zone applier.
-- `list`: `AdwActionRow` derivatives.
+- `input`: button content, dropdown and spin rows, shortcut capture and its
+  dialog, and the zone-layout editor.
+- `layout`: media window chrome, dialogs, flat action popovers, menu sections,
+  zone applier.
+- `list`: `AdwActionRow` derivatives, and the focus of a list filled again.
 - `time`, `theme`, `i18n`: small shared helpers.
 
 ## Validate a change
@@ -28,7 +27,7 @@ cargo test --locked -p big-media-widgets
 ```
 
 The `#[ignore]`d widget tests need an isolated Wayland session;
-[CONTRIBUTING](../../../../CONTRIBUTING.md#build-and-check) shows how to run them.
+[Testing](../../../../docs/testing.md) shows how to run them.
 
 ## License
 

@@ -13,7 +13,7 @@ provider	szolgáltató	catalog: IPTV Provider
 password	jelszó	catalog: Password; gnome-keyring
 keyring	kulcstartó	gnome-keyring, libsecret
 playback engine	lejátszómotor	new
-Preferences	Beállítások	catalog
+Settings	Beállítások	catalog
 Advanced	Speciális	catalog
 mpv Options	mpv beállítások	catalog
 Video Output	Videókimenet	catalog

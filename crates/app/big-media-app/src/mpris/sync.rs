@@ -1,12 +1,15 @@
-use super::{
-    properties::{CHANGING, player_property},
-    signals::{emit_launcher_entry, emit_properties_changed},
-    types::{PlaybackStatus, PlayerState, StateCallback},
-};
-use gtk::{gio, glib};
+//! Sends the desktop what changed since the last time, and nothing when only
+//! the time moved on.
+
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
+
+use gtk::{gio, glib};
+
+use super::properties::{CHANGING, player_property};
+use super::signals::{emit_launcher_entry, emit_properties_changed};
+use super::types::{PlaybackStatus, PlayerState, StateCallback};
 
 /// Sends the player's changes as D-Bus signals.
 pub(super) struct Publisher {
@@ -15,12 +18,14 @@ pub(super) struct Publisher {
     pub(super) desktop_uri: String,
     pub(super) taskbar: Rc<Cell<bool>>,
     previous: RefCell<Option<PlayerState>>,
+    /// Whether the length last sent was longer than the one before, for the
+    /// same track: it may be a stream whose length keeps growing.
+    lengthening: Cell<bool>,
     /// The launcher progress last sent; `None` until the first is sent.
     #[expect(clippy::option_option, reason = "the progress sent is itself optional")]
     sent_launcher: Cell<Option<Option<f64>>>,
-    /// The once-a-second tick, only while playing: it publishes every change
-    /// then, the taskbar progress included, so a player sending ten position
-    /// updates a second does not compare the whole state ten times.
+    /// The once-a-second tick, only while playing: it publishes what moves by
+    /// itself, the taskbar progress and the growing length of a live stream.
     pub(super) tick: RefCell<Option<glib::SourceId>>,
 }
 
@@ -37,6 +42,7 @@ impl Publisher {
             desktop_uri,
             taskbar,
             previous: RefCell::new(None),
+            lengthening: Cell::new(false),
             sent_launcher: Cell::new(None),
             tick: RefCell::new(None),
         }
@@ -72,14 +78,39 @@ impl Publisher {
                 launcher.unwrap_or(0.0),
             );
         }
+        self.lengthening.set(previous.as_ref().is_some_and(|old| {
+            old.track_id == next.track_id
+                && old.duration_secs > 0.0
+                && next.duration_secs > old.duration_secs
+        }));
         let playing = next.status == PlaybackStatus::Playing;
         *previous = Some(next);
         playing
     }
 
-    /// Publishes now, then once a second while playing.
+    /// Whether nothing differs from what was last sent but what the tick
+    /// sends.
+    fn only_advanced(&self) -> bool {
+        let mut next = (self.state)();
+        self.previous.borrow().as_ref().is_some_and(|sent| {
+            next.position_secs = sent.position_secs;
+            if self.lengthening.get() && next.duration_secs > sent.duration_secs {
+                next.duration_secs = sent.duration_secs;
+            }
+            next == *sent
+        })
+    }
+
+    /// Publishes a change now, and what moves by itself once a second while
+    /// playing.
     pub(super) fn sync(self: &Rc<Self>) {
-        if self.tick.borrow().is_some() || !self.publish() {
+        if self.tick.borrow().is_some() {
+            if !self.only_advanced() {
+                self.publish();
+            }
+            return;
+        }
+        if !self.publish() {
             return;
         }
         let publisher = Rc::downgrade(self);

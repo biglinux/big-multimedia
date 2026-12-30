@@ -1,0 +1,24 @@
+[Desktop Entry]
+Name=Big Video Converter
+GenericName=Video Converter
+Comment=Convert videos and make them smaller
+TryExec=big-video-converter-gui
+Exec=big-video-converter-gui %F
+Icon=big-video-converter
+StartupWMClass=br.com.biglinux.converter
+StartupNotify=true
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;AudioVideoEditing;
+Keywords=video;converter;editor;edit;cut;join;mkv;mp4;compress;ffmpeg;
+X-GNOME-UsesNotifications=true
+MimeType=video/mp4;video/matroska;video/x-matroska;video/webm;video/quicktime;video/vnd.avi;video/x-msvideo;video/x-ms-wmv;video/mpeg;video/x-m4v;video/mp2t;video/x-flv;video/3gpp;video/ogg;
+Actions=Edit;SoftwareRender;
+
+[Desktop Action Edit]
+Name=Video Editor
+Exec=big-video-converter-gui --edit
+
+[Desktop Action SoftwareRender]
+Name=Software Render
+Exec=SoftwareRender big-video-converter-gui %F

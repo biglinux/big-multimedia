@@ -1,21 +1,26 @@
-//! "Active adjustments": every change from the normal picture and sound,
-//! named in words. A small pill beside the header's settings button says
-//! one is on (like the "No sound" pill), without covering the video; the
-//! settings panel lists them, each with its ×, and "Back to Normal".
+//! What differs from the normal picture and sound, in words. A small sign
+//! beside the settings button says that something does, and the settings panel
+//! lists it with an undo arrow for each.
 //!
-//! mpv (and, for the equalizer, `Settings`) stays the source of truth: the
-//! list is re-read from it whenever the controls appear or a dialog closes.
+//! The list is read from mpv, and the equalizer from the settings, each time
+//! the controls appear or a dialog closes.
+
+use big_media_runtime::player::mpv_backend::filters::{vf_entries, vf_label};
 
 use super::*;
 use crate::video::ui::media_adjust::{CropMargins, source_color_names};
 
 /// `vf` labels that are no effect of their own: flip, source colors and
-/// temperature have their own chips, and the YUV filter follows the effects.
-const OWNED_VF_LABELS: [&str; 4] = [
+/// temperature have their own chips, the YUV filter follows the effects, and
+/// covers and the color table are the editor's.
+const OWNED_VF_LABELS: [&str; 7] = [
+    MpvBackend::COVERS_VF_LABEL,
     MpvBackend::FLIP_VF_LABEL,
     MpvBackend::SOURCE_COLORS_VF_LABEL,
     MpvBackend::YUV_OUT_VF_LABEL,
-    crate::video::ui::filters::TEMPERATURE_VF_LABEL,
+    MpvBackend::TEMPERATURE_VF_LABEL,
+    MpvBackend::TABLE_VF_LABEL,
+    MpvBackend::TURN_VF_LABEL,
 ];
 
 /// One change from normal, holding the value it replaced so undoing the
@@ -47,7 +52,12 @@ pub enum Adjustment {
         bands: String,
         preset: String,
     },
-    /// `vf` entries from the filters dialog, as `get_vf` lists them.
+    /// mpv's `sharpen`.
+    Sharpness(f64),
+    /// mpv's `deband` against the picture quality setting, which turns it on
+    /// by itself at its highest.
+    SmoothGradients(bool),
+    /// `vf` entries from the Effects page, as `get_vf` lists them.
     VideoEffects(Vec<String>),
     /// The saved enlargement of a small video.
     ImageEnhancement(String),
@@ -61,7 +71,7 @@ fn changed(value: f64) -> bool {
 }
 
 /// Every adjustment currently away from normal, in the order the chips show.
-pub(super) fn detect(
+pub(in crate::video::ui) fn detect(
     mpv: &MpvBackend,
     settings: &Settings,
     transform: &media_adjust::VideoTransformState,
@@ -82,9 +92,9 @@ pub(super) fn detect(
         found.push(Adjustment::Picture(picture));
     }
     let vf = mpv.get_vf();
-    if let Some(entry) = crate::video::ui::filters::vf_entries(&vf)
+    if let Some(entry) = vf_entries(&vf)
         .into_iter()
-        .find(|entry| vf_label(entry) == Some(crate::video::ui::filters::TEMPERATURE_VF_LABEL))
+        .find(|entry| vf_label(entry) == Some(MpvBackend::TEMPERATURE_VF_LABEL))
     {
         found.push(Adjustment::Temperature(entry.to_owned()));
     }
@@ -131,7 +141,15 @@ pub(super) fn detect(
             preset: settings.get_string(keys::EQ_PRESET),
         });
     }
-    let effects: Vec<String> = crate::video::ui::filters::vf_entries(&vf)
+    let sharpen = mpv.sharpen();
+    if changed(sharpen) {
+        found.push(Adjustment::Sharpness(sharpen));
+    }
+    let deband = mpv.deband();
+    if deband != profile_debands(settings) {
+        found.push(Adjustment::SmoothGradients(deband));
+    }
+    let effects: Vec<String> = vf_entries(&vf)
         .into_iter()
         .filter(|entry| vf_label(entry).is_some_and(|label| !OWNED_VF_LABELS.contains(&label)))
         .map(str::to_owned)
@@ -146,8 +164,25 @@ pub(super) fn detect(
     found
 }
 
-fn vf_label(entry: &str) -> Option<&str> {
-    entry.strip_prefix('@')?.split(':').next()
+/// The names of the sound changes only the player makes: neither converter
+/// takes them, so a saved file is without them. `volume` is mpv's percent.
+pub(super) fn player_only_sound(noise_reduced: bool, evened: bool, volume: f64) -> Vec<String> {
+    let mut names = Vec::new();
+    if noise_reduced {
+        names.push(i18n("Background noise reduced"));
+    }
+    if evened {
+        names.push(i18n("Even volume"));
+    }
+    let percent = volume.round();
+    if percent > 100.0 {
+        names.push(i18n("Volume at {percent}%").replace("{percent}", &format!("{percent:.0}")));
+    }
+    names
+}
+
+fn profile_debands(settings: &Settings) -> bool {
+    MpvBackend::profile_debands(&settings.get_string(keys::RENDER_PROFILE))
 }
 
 fn seconds(value: f64) -> String {
@@ -215,6 +250,9 @@ impl Adjustment {
                     })
                     .map_or_else(|| i18n("by hand"), i18n),
             ),
+            Self::Sharpness(_) => i18n("Sharpness"),
+            Self::SmoothGradients(true) => i18n("Smooth Gradients"),
+            Self::SmoothGradients(false) => i18n("Smooth Gradients off"),
             Self::VideoEffects(_) => i18n("Video effects on"),
             Self::ImageEnhancement(_) => i18n("Picture enhanced"),
             Self::SleepTimer(secs) => {
@@ -246,14 +284,17 @@ impl Adjustment {
             Self::SubtitleDelay(_) => Some("win.subtitle-sync"),
             Self::AudioDelay(_) => Some("win.audio-sync"),
             Self::Equalizer { .. } => Some("win.audio-options"),
-            Self::VideoEffects(_) | Self::ImageEnhancement(_) => Some("win.filters"),
+            Self::Sharpness(_)
+            | Self::SmoothGradients(_)
+            | Self::VideoEffects(_)
+            | Self::ImageEnhancement(_) => Some("win.filters"),
             Self::SleepTimer(_) => Some("win.sleep-timer"),
         }
     }
 
     /// Put this setting back to normal (`normal`) or to the value it held.
     /// The sleep timer is the shell's; it is cancelled there.
-    pub(super) fn apply(
+    pub(in crate::video::ui) fn apply(
         &self,
         normal: bool,
         mpv: &MpvBackend,
@@ -277,7 +318,10 @@ impl Adjustment {
                 mpv.set_video_zoom(if normal { 0.0 } else { *zoom });
                 mpv.set_panscan(if normal { 0.0 } else { *panscan });
             }
-            Self::Rotation(degrees) => mpv.set_video_rotate(if normal { 0 } else { *degrees }),
+            Self::Rotation(degrees) => {
+                mpv.set_video_rotate(if normal { 0 } else { *degrees });
+                transform.apply_crop(mpv);
+            }
             Self::Flip {
                 horizontal,
                 vertical,
@@ -304,11 +348,17 @@ impl Adjustment {
             }
             Self::Temperature(entry) => {
                 if normal {
-                    mpv.vf_remove(crate::video::ui::filters::TEMPERATURE_VF_LABEL);
+                    mpv.vf_remove(MpvBackend::TEMPERATURE_VF_LABEL);
                 } else {
                     mpv.vf_add_entry(entry);
                 }
             }
+            Self::Sharpness(value) => mpv.set_sharpen(if normal { 0.0 } else { *value }),
+            Self::SmoothGradients(on) => mpv.set_deband(if normal {
+                profile_debands(settings)
+            } else {
+                *on
+            }),
             Self::VideoEffects(entries) => {
                 for entry in entries {
                     if normal {
@@ -334,7 +384,7 @@ impl Adjustment {
 
 impl VideoShell {
     /// Re-read the adjustments and update the header pill.
-    pub(super) fn refresh_adjustments(&mut self, _sender: &ComponentSender<Self>) {
+    pub(super) fn refresh_adjustments(&mut self) {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
@@ -362,6 +412,7 @@ impl VideoShell {
             self.hdr_hint.set_visible(false);
         }
         self.adjustments = found;
+        self.show_new_look();
     }
 
     pub(super) fn apply_adjustments(&self, adjustments: &[Adjustment], normal: bool) {
@@ -384,7 +435,7 @@ impl VideoShell {
         }
         self.apply_adjustments(&adjustments, true);
         self.last_reset = Some(adjustments);
-        self.refresh_adjustments(sender);
+        self.refresh_adjustments();
         self.refresh_panel_home(sender);
     }
 
@@ -395,7 +446,7 @@ impl VideoShell {
     ) {
         self.apply_adjustments(adjustments, false);
         self.last_reset = None;
-        self.refresh_adjustments(sender);
+        self.refresh_adjustments();
         self.refresh_panel_home(sender);
     }
 
@@ -424,8 +475,7 @@ impl VideoShell {
 
 #[cfg(test)]
 mod tests {
-    use super::{Adjustment, vf_label};
-    use crate::video::ui::filters::vf_entries;
+    use super::{Adjustment, MpvBackend, player_only_sound, vf_entries, vf_label};
 
     /// Below the 6500 K daylight white is warmer, above it cooler.
     #[test]
@@ -438,6 +488,29 @@ mod tests {
         assert_eq!(warm.label(), "Warmer picture");
         assert_eq!(cool.label(), "Cooler picture");
         assert_eq!(warm.section_action(), Some("win.show-image-adjust"));
+    }
+
+    /// The highest picture quality turns smooth gradients on by itself, so
+    /// there on is normal.
+    #[test]
+    fn smooth_gradients_follow_picture_quality() {
+        assert_eq!(
+            MpvBackend::RENDER_PROFILES.map(MpvBackend::profile_debands),
+            [false, false, true]
+        );
+        assert_eq!(
+            Adjustment::SmoothGradients(false).label(),
+            "Smooth Gradients off"
+        );
+    }
+
+    #[test]
+    fn player_only_sound_is_named() {
+        assert_eq!(player_only_sound(false, false, 100.4), Vec::<String>::new());
+        assert_eq!(
+            player_only_sound(true, true, 130.0),
+            ["Background noise reduced", "Even volume", "Volume at 130%"]
+        );
     }
 
     #[test]

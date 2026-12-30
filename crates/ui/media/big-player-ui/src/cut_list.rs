@@ -1,6 +1,5 @@
-//! The cuts both players mark in trim mode, and the stepping of "Play only
-//! marked cuts" over them. No GTK; each trim bar renders a [`CutList`] and the
-//! host shell seeks where [`play_only_cuts_seek`] says.
+//! The segments marked in either player, and going from one to the next when
+//! only they play. [`play_only_cuts_seek`] says where the window must seek.
 
 /// The shortest cut, in milliseconds: anything shorter would end within
 /// the play-only-cuts tolerance of its start and never play.
@@ -24,7 +23,7 @@ pub struct Cut {
 
 /// Marked cuts plus the first mark of the next one. The cuts are kept sorted,
 /// with overlapping or touching ones merged into the earlier cut.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct CutList {
     duration: f64,
     pending: Option<f64>,
@@ -141,7 +140,7 @@ pub fn cut_span(a: f64, b: f64) -> Option<(f64, f64)> {
     (milliseconds >= MIN_CUT_MILLISECONDS).then_some((start, end))
 }
 
-/// Where "Play only marked cuts" seeks from `position`: the next cut's start at
+/// Where "Play only the marked segments" seeks from `position`: the next cut's start at
 /// the end of a cut or between cuts, the first cut's start after the last one,
 /// and `None` while playing inside a cut. `ranges` are sorted and disjoint, as
 /// [`CutList::ranges`] returns them.

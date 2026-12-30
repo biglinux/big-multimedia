@@ -1,0 +1,293 @@
+//! Removing the sources of a job, only when nothing in them would be lost.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::io;
+use std::path::{Path, PathBuf};
+
+use big_media_data::i18n::i18n;
+
+use crate::batch::Original;
+use crate::media::Identity;
+
+/// What a converted entry took from its source.
+pub(crate) struct Read {
+    /// The source as it was when it was opened.
+    pub(crate) identity: Identity,
+    pub(crate) stream: u32,
+    /// Audio tracks in the source.
+    pub(crate) tracks: usize,
+    /// What the outputs do not have of the source, as a reason to keep it.
+    pub(crate) loss: Option<String>,
+    pub(crate) outputs: Vec<PathBuf>,
+}
+
+/// Remove each source whose every entry was converted, and all of it. `reads`
+/// has one item for each of `entries`, the paths they were read from, and
+/// `None` for one that failed. Tells the converted ones what became of their
+/// source.
+pub(crate) fn remove_originals(
+    entries: &[impl AsRef<Path>],
+    reads: &[Option<Read>],
+    permanently: bool,
+    remove: &dyn Fn(&Path) -> io::Result<()>,
+) -> Vec<Option<Original>> {
+    let mut originals = vec![None; entries.len()];
+    for (path, indexes) in &sources(entries) {
+        let original = remove_original((path, indexes), entries, reads, permanently, remove);
+        for &index in indexes {
+            if matches!(reads.get(index), Some(Some(_))) {
+                originals[index] = Some(original.clone());
+            }
+        }
+    }
+    originals
+}
+
+/// Each source, and the places of the `entries` made from it. One file can be
+/// in the queue through a link as well.
+fn sources(entries: &[impl AsRef<Path>]) -> BTreeMap<PathBuf, Vec<usize>> {
+    let mut sources = BTreeMap::<PathBuf, Vec<usize>>::new();
+    for (index, path) in entries.iter().map(AsRef::as_ref).enumerate() {
+        sources
+            .entry(path.canonicalize().unwrap_or_else(|_| path.to_owned()))
+            .or_default()
+            .push(index);
+    }
+    sources
+}
+
+/// [`remove_originals`] for one of the [`sources`] of `entries`.
+fn remove_original(
+    (path, indexes): (&Path, &[usize]),
+    entries: &[impl AsRef<Path>],
+    reads: &[Option<Read>],
+    permanently: bool,
+    remove: &dyn Fn(&Path) -> io::Result<()>,
+) -> Original {
+    let paths = indexes
+        .iter()
+        .filter_map(|&index| Some(entries.get(index)?.as_ref()));
+    let reads = indexes.iter().filter_map(|&index| reads.get(index));
+    let kept = reason_to_keep(path, paths, reads).or_else(|| {
+        let error = remove(path).err()?;
+        log::warn!("original kept: {error}");
+        Some(if permanently {
+            i18n("The original could not be deleted and was kept.")
+        } else {
+            i18n("The original could not be moved to the Trash and was kept.")
+        })
+    });
+    Original {
+        is_kept: kept.is_some(),
+        message: kept.unwrap_or_else(|| {
+            if permanently {
+                i18n("The original was deleted.")
+            } else {
+                i18n("The original was moved to the Trash.")
+            }
+        }),
+    }
+}
+
+/// Why the source at `path`, in the queue as `paths`, has to stay.
+fn reason_to_keep<'a>(
+    path: &Path,
+    mut paths: impl Iterator<Item = &'a Path>,
+    reads: impl Iterator<Item = &'a Option<Read>>,
+) -> Option<String> {
+    let Some(reads) = reads.map(Option::as_ref).collect::<Option<Vec<_>>>() else {
+        return Some(i18n(
+            "Another entry made from this original was not converted, so the original was kept.",
+        ));
+    };
+    let converted: BTreeSet<u32> = reads.iter().map(|read| read.stream).collect();
+    if reads.iter().any(|read| converted.len() < read.tracks) {
+        return Some(i18n(
+            "Not every audio track of this video was converted in this run, so the original was kept.",
+        ));
+    }
+    if let Some(loss) = reads.iter().find_map(|read| read.loss.clone()) {
+        return Some(loss);
+    }
+    if paths.any(Path::is_symlink) {
+        return Some(i18n(
+            "The original is a link and was kept; its target is not moved.",
+        ));
+    }
+    let Some(current) = Identity::of(path)
+        .ok()
+        .filter(|current| reads.iter().all(|read| read.identity == *current))
+    else {
+        return Some(i18n(
+            "The original changed after it was converted and was kept.",
+        ));
+    };
+    let is_sound = |read: &&Read| {
+        let holds = |output: &PathBuf| {
+            Identity::of(output)
+                .is_ok_and(|output| output.has_content() && !output.is_file(current))
+        };
+        !read.outputs.is_empty() && read.outputs.iter().all(holds)
+    };
+    if !reads.iter().all(is_sound) {
+        return Some(i18n(
+            "The converted file could not be verified, so the original was kept.",
+        ));
+    }
+    None
+}
+
+#[cfg(test)]
+#[cfg(not(miri))]
+mod tests {
+    use super::*;
+    use std::cell::RefCell;
+
+    struct Case {
+        folder: tempfile::TempDir,
+        entries: Vec<PathBuf>,
+        reads: Vec<Option<Read>>,
+    }
+
+    impl Case {
+        /// `tracks` entries of one source, each converted whole.
+        fn new(tracks: u32) -> Self {
+            let folder = tempfile::tempdir().unwrap();
+            let source = folder.path().join("source.mka");
+            let output = folder.path().join("output.flac");
+            std::fs::write(&source, "sound").unwrap();
+            std::fs::write(&output, "converted").unwrap();
+            let read = |stream| {
+                Some(Read {
+                    identity: Identity::of(&source).unwrap(),
+                    stream,
+                    tracks: tracks as usize,
+                    loss: None,
+                    outputs: vec![output.clone()],
+                })
+            };
+            Self {
+                entries: vec![source.clone(); tracks as usize],
+                reads: (0..tracks).map(read).collect(),
+                folder,
+            }
+        }
+
+        fn first(&mut self) -> &mut Read {
+            self.reads[0].as_mut().unwrap()
+        }
+
+        /// The paths removed, and what the first converted entry is told.
+        fn run(&self) -> (usize, String) {
+            let removed = RefCell::new(Vec::new());
+            let originals = remove_originals(&self.entries, &self.reads, false, &|path| {
+                removed.borrow_mut().push(path.to_owned());
+                Ok(())
+            });
+            for (original, read) in originals.iter().zip(&self.reads) {
+                assert_eq!(original.is_some(), read.is_some());
+            }
+            let told = originals.into_iter().flatten().next().unwrap();
+            let removed = removed.into_inner().len();
+            assert_eq!(told.is_kept, removed == 0);
+            (removed, told.message)
+        }
+
+        fn assert_kept(&self, because: &str) {
+            let (removed, message) = self.run();
+            assert_eq!(removed, 0);
+            assert!(message.contains(because), "{message}");
+        }
+    }
+
+    #[test]
+    fn source_converted_whole_is_removed_once() {
+        assert_eq!(Case::new(1).run().0, 1);
+        assert_eq!(Case::new(2).run().0, 1);
+    }
+
+    #[test]
+    fn failed_entry_keeps_source() {
+        let mut case = Case::new(2);
+        case.reads[1] = None;
+        case.assert_kept("was not converted");
+    }
+
+    #[test]
+    fn track_left_out_keeps_source() {
+        let mut case = Case::new(2);
+        case.entries.pop();
+        case.reads.pop();
+        case.assert_kept("Not every audio track");
+        // The same track twice is still one track.
+        let mut case = Case::new(2);
+        case.first().stream = 1;
+        case.assert_kept("Not every audio track");
+    }
+
+    #[test]
+    fn part_keeps_source() {
+        let mut case = Case::new(2);
+        case.first().loss = Some("only part".into());
+        case.assert_kept("only part");
+    }
+
+    #[test]
+    fn link_and_its_target_are_kept() {
+        let mut case = Case::new(1);
+        let link = case.folder.path().join("link.mka");
+        std::os::unix::fs::symlink(&case.entries[0], &link).unwrap();
+        case.entries[0] = link;
+        case.assert_kept("is a link");
+    }
+
+    #[test]
+    fn failure_through_linked_folder_keeps_source() {
+        let mut case = Case::new(1);
+        let linked = case.folder.path().join("linked");
+        std::os::unix::fs::symlink(case.folder.path(), &linked).unwrap();
+        case.entries.push(linked.join("source.mka"));
+        case.reads.push(None);
+        case.assert_kept("was not converted");
+    }
+
+    #[test]
+    fn source_changed_since_is_kept() {
+        let case = Case::new(1);
+        std::fs::write(&case.entries[0], "another sound").unwrap();
+        case.assert_kept("changed after");
+        std::fs::remove_file(&case.entries[0]).unwrap();
+        case.assert_kept("changed after");
+    }
+
+    #[test]
+    fn source_without_sound_output_is_kept() {
+        let mut case = Case::new(2);
+        case.first().outputs.clear();
+        case.assert_kept("could not be verified");
+
+        let case = Case::new(1);
+        std::fs::write(case.folder.path().join("output.flac"), "").unwrap();
+        case.assert_kept("could not be verified");
+        std::fs::remove_file(case.folder.path().join("output.flac")).unwrap();
+        case.assert_kept("could not be verified");
+
+        let mut case = Case::new(1);
+        let source = case.entries[0].clone();
+        let same = case.folder.path().join("same.mka");
+        std::fs::hard_link(&source, &same).unwrap();
+        case.first().outputs = vec![same];
+        case.assert_kept("could not be verified");
+    }
+
+    #[test]
+    fn refused_removal_is_told() {
+        let case = Case::new(1);
+        let refuse = |_: &Path| Err(io::Error::other("no Trash on this device"));
+        for (permanently, words) in [(false, "to the Trash and was kept"), (true, "be deleted")] {
+            let originals = remove_originals(&case.entries, &case.reads, permanently, &refuse);
+            let original = originals[0].as_ref().unwrap();
+            assert!(original.is_kept && original.message.contains(words));
+        }
+    }
+}

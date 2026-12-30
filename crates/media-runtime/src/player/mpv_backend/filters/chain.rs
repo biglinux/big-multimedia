@@ -1,35 +1,29 @@
-use big_audio_effects::noise_reduction::{NoiseModel, lavfi_chain};
+//! Builds mpv's audio filters from the equalizer, noise reduction and volume
+//! settings.
+
+use big_audio_effects::noise_reduction::{VoiceGate, lavfi_chain};
+use big_audio_effects::{LOUDNORM_STREAMING, equalizer};
 
 use crate::player::mpv_backend::AudioEffects;
 
-/// EBU R128 streaming target (-16 LUFS, TP=-1.5). Use for live playback effects.
-/// loudnorm outputs at 192 kHz, its true-peak rate: the resampler brings the
-/// stream back to the rate the sound server runs at.
-const LOUDNORM_STREAMING: &str = "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000";
-
 /// Build the lavfi audio filter chain string from AudioEffects.
 /// Returns individual filter entries, joined with `,` into one lavfi graph.
-pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
+pub(super) fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
     let mut filters = Vec::new();
 
     if fx.nr_strength > 0.0 {
         // A missing plugin would fail the whole graph, silencing playback.
-        let model = NoiseModel::from_i32_or_default(fx.nr_model);
-        if model.plugin_available() {
+        if fx.nr_model.plugin_available() {
             filters.push(lavfi_chain(
-                model,
+                fx.nr_model,
                 fx.nr_strength,
                 fx.nr_mono,
-                fx.nr_voice_only,
+                fx.nr_voice_only.map(VoiceGate::lowering),
             ));
         }
     }
 
-    for &(freq, gain) in fx.eq_bands {
-        if gain.abs() > 0.1 {
-            filters.push(format!("equalizer=f={freq}:t=o:w=1.0:g={gain}"));
-        }
-    }
+    filters.extend(equalizer::lavfi_filters(&fx.eq_points));
 
     // Last, so the denoiser taking out music and noise or an equalizer boost
     // leaves the loudness heard where it was.
@@ -43,15 +37,18 @@ pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES;
+    use big_audio_effects::noise_reduction::NoiseModel;
+    use proptest::prelude::*;
 
-    fn effects(normalize: bool, nr_strength: f64, eq_bands: &[(f64, f64)]) -> AudioEffects<'_> {
+    fn effects(normalize: bool, nr_strength: f64, eq_points: [f64; 10]) -> AudioEffects {
         AudioEffects {
             normalize,
             nr_strength,
-            nr_model: NoiseModel::DpdfNet2.index() as i32,
+            nr_model: NoiseModel::DpdfNet2,
             nr_mono: false,
             nr_voice_only: None,
-            eq_bands,
+            eq_points,
         }
     }
 
@@ -60,7 +57,7 @@ mod tests {
     /// delay and the 24000-sample lead-in.
     #[test]
     fn noise_reduction_requires_installed_chain() {
-        let chain = build_audio_filter_chain(&effects(false, 0.5, &[]));
+        let chain = build_audio_filter_chain(&effects(false, 0.5, [0.0; 10]));
         if NoiseModel::DpdfNet2.plugin_available() {
             assert_eq!(
                 chain,
@@ -81,30 +78,98 @@ mod tests {
     #[test]
     fn no_effects_build_empty_chain() {
         assert_eq!(
-            build_audio_filter_chain(&effects(false, 0.0, &[])),
+            build_audio_filter_chain(&effects(false, 0.0, [0.0; 10])),
             Vec::<String>::new()
         );
     }
 
     #[test]
     fn normalize_adds_loudnorm() {
-        let chain = build_audio_filter_chain(&effects(true, 0.0, &[]));
+        let chain = build_audio_filter_chain(&effects(true, 0.0, [0.0; 10]));
         assert_eq!(chain.len(), 1);
         assert!(chain[0].contains("loudnorm"));
     }
 
     #[test]
-    fn loudnorm_follows_the_other_effects() {
-        let chain = build_audio_filter_chain(&effects(true, 0.5, &[(100.0, 3.0)]));
+    fn loudnorm_follows_other_effects() {
+        let chain = build_audio_filter_chain(&effects(true, 0.5, [3.0; 10]));
         assert_eq!(chain.last().map(String::as_str), Some(LOUDNORM_STREAMING));
     }
 
     #[test]
-    fn eq_skips_flat_bands() {
-        let bands = [(100.0, 3.0), (1000.0, -2.0), (5000.0, 0.05)];
-        let chain = build_audio_filter_chain(&effects(false, 0.0, &bands));
-        assert_eq!(chain.len(), 2);
-        assert!(chain[0].contains("f=100"));
-        assert!(chain[1].contains("f=1000"));
+    fn flat_bands_add_no_filter() {
+        let mut points = [0.0; 10];
+        points[0] = -6.0;
+        let chain = build_audio_filter_chain(&effects(false, 0.0, points));
+        let chain = chain.join(",");
+        assert!(chain.contains("equalizer=f=31:"), "{chain}");
+        assert!(!chain.contains("f=1000:"), "{chain}");
+    }
+
+    #[test]
+    fn equalizer_runs_in_floating_point() {
+        let chain = build_audio_filter_chain(&effects(false, 0.0, [3.0; 10]));
+        assert_eq!(chain[0], "aformat=sample_fmts=fltp");
+    }
+
+    /// Level of a tone of `frequency` after FFmpeg ran `chain` on it, in dB
+    /// over the tone's own.
+    fn level_through(chain: &str, frequency: f64) -> f64 {
+        let output = std::process::Command::new("ffmpeg")
+            .args(["-loglevel", "error", "-f", "lavfi", "-i"])
+            .arg(format!(
+                "aevalsrc=0.1*sin(2*PI*{frequency}*t):s=48000:d=1.5"
+            ))
+            .args(["-af", chain, "-ss", "0.5", "-f", "f64le", "-"])
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        let samples = output.stdout.as_chunks::<8>().0;
+        let power: f64 = samples
+            .iter()
+            .map(|bytes| f64::from_le_bytes(*bytes).powi(2))
+            .sum::<f64>()
+            / samples.len() as f64;
+        10.0 * (power / 0.005).log10()
+    }
+
+    #[test]
+    #[cfg_attr(miri, ignore)]
+    fn sound_follows_drawn_curve() {
+        let treble = [0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 5.0, 6.0, 6.0];
+        let zigzag = std::array::from_fn(|band| if band % 2 == 0 { 12.0 } else { -12.0 });
+        for (points, highest) in [(treble, 6.0), (zigzag, 12.0)] {
+            let chain = build_audio_filter_chain(&effects(false, 0.0, points)).join(",");
+            for (point, frequency) in points.into_iter().zip(EQ_BAND_FREQUENCIES) {
+                let level = level_through(&chain, frequency);
+                assert!(level < 0.05, "{level} dB louder at {frequency} Hz");
+                let off = level - (point - highest);
+                assert!(off.abs() < 1.0, "{off} dB off at {frequency} Hz");
+            }
+        }
+    }
+
+    proptest! {
+        #[test]
+        #[cfg_attr(miri, ignore)]
+        fn any_curve_joins_into_one_graph(
+            normalize in any::<bool>(),
+            points in proptest::array::uniform10(-12.0_f64..=12.0),
+        ) {
+            let chain = build_audio_filter_chain(&effects(normalize, 0.0, points));
+            prop_assert!(chain.iter().all(|filter| !filter.is_empty()));
+            let graph = format!(",{},", chain.join(","));
+            prop_assert!(chain.is_empty() || !graph.contains(",,"), "{graph}");
+            prop_assert!(!graph.contains("[]") && !graph.contains("()"), "{graph}");
+        }
+
+        #[test]
+        #[cfg_attr(miri, ignore)]
+        fn inaudible_bands_build_empty_chain(
+            points in proptest::array::uniform10(-0.03_f64..=0.03),
+        ) {
+            let chain = build_audio_filter_chain(&effects(false, 0.0, points));
+            prop_assert!(chain.is_empty(), "{chain:?}");
+        }
     }
 }

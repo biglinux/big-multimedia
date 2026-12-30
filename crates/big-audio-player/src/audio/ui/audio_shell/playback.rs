@@ -1,3 +1,6 @@
+//! The playback controls: play, seek, volume, speed and voice, and the lyrics
+//! of the song that plays.
+
 use super::*;
 
 impl AudioShell {
@@ -7,7 +10,18 @@ impl AudioShell {
             self.tv.seek_by(seconds);
         } else if let Some(mpv) = &self.mpv {
             mpv.seek(seconds);
+            let mpv = Arc::downgrade(mpv);
+            self.key_answer.say_rested(&self.view_stack, move |_| {
+                Some(time::playback_time(mpv.upgrade()?.get_position()))
+            });
         }
+    }
+
+    /// Tell a screen reader what a key made of the queue's order: the bar's
+    /// buttons show it and do not have the focus.
+    pub(super) fn say_queue_order(&self, order: String) {
+        self.key_answer
+            .say_rested(&self.view_stack, move |_| Some(order));
     }
 
     pub(super) fn handle_playback(
@@ -21,17 +35,19 @@ impl AudioShell {
             return;
         }
         match out {
+            // It plays by itself on the TV once that has it.
+            AudioPlaybackBarOutput::TogglePlay if self.tv.switching() => {}
             AudioPlaybackBarOutput::TogglePlay => {
                 self.handle_mpris_command(MprisCommand::PlayPause, sender);
             }
             AudioPlaybackBarOutput::Next => {
-                if self.step_forward() {
+                if !self.mix_to_next() && self.skip_forward() {
                     self.play_current();
                     self.sync_current_to_panels();
                 }
             }
             AudioPlaybackBarOutput::Previous => {
-                if self.queue.previous().is_some() {
+                if self.step_backward() {
                     self.play_current();
                     self.sync_current_to_panels();
                 }
@@ -43,8 +59,9 @@ impl AudioShell {
                     mpv.seek_absolute(pct / 100.0 * self.duration_secs);
                 }
             }
-            AudioPlaybackBarOutput::SegmentEdgeAdjusted { id, start, end } => {
-                self.adjust_trim_segment(id, start, end);
+            AudioPlaybackBarOutput::SegmentEdgeAdjusted(cut) => {
+                self.trim
+                    .emit(TrimBarInput::SetSegmentTimes(cut.id, cut.start, cut.end));
             }
             AudioPlaybackBarOutput::VolumeChanged(vol) => {
                 if let Some(mpv) = &self.mpv {
@@ -71,14 +88,10 @@ impl AudioShell {
                     RepeatMode::All => RepeatMode::One,
                     RepeatMode::One => RepeatMode::None,
                 };
-                self.queue.set_repeat(next);
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetRepeat(next));
+                self.set_repeat(next);
             }
             AudioPlaybackBarOutput::ToggleShuffle(active) => {
-                self.queue.set_shuffle(active);
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetShuffleActive(active));
+                self.set_shuffle(active);
             }
             AudioPlaybackBarOutput::ShowTrimExport => {
                 let _ = sender.input_sender().send(AudioShellInput::ShowTrimExport);
@@ -104,7 +117,6 @@ impl AudioShell {
                     self.fetch_lyrics_for_current(sender);
                 }
             }
-            // Voice-enhancement panel is wired with the equalizer subsystem.
             AudioPlaybackBarOutput::VoiceChanged(pct) => {
                 big_media_runtime::audio_effects::handle_voice_strength_changed(
                     &self.settings,
@@ -122,43 +134,33 @@ impl AudioShell {
         if !self.lyrics_visible {
             return;
         }
-        let file_path = self.current_file.clone();
-        if file_path.is_empty() {
+        let Some(track) = self
+            .loaded_track()
+            .filter(|track| track.file_path == self.current_file)
+            .cloned()
+        else {
             self.lyrics
                 .emit(LyricsPanelInput::SetState(LyricsState::Empty));
-            return;
-        }
-        let Some(db) = self.deferred_reader() else {
-            self.lyrics
-                .emit(LyricsPanelInput::SetState(if self.queue_ready {
-                    LyricsState::Empty
-                } else {
-                    LyricsState::Loading
-                }));
             return;
         };
         self.lyrics
             .emit(LyricsPanelInput::SetState(LyricsState::Loading));
         let r#gen = self.now_playing_gen;
+        // An episode is no song a lyrics service knows.
+        let online = track.id >= 0 && self.settings.get_bool(keys::ONLINE_COVERS_AND_LYRICS);
         let input = sender.input_sender().clone();
-        glib::spawn_future_local(async move {
-            let text = match gio::spawn_blocking(move || {
-                lyrics_fetch_engine::fetch_lyrics_blocking(&db, &file_path)
-            })
-            .await
-            {
-                Ok(Ok(text)) => text,
-                Ok(Err(error)) => {
-                    log::warn!("lyrics lookup could not read the library: {error}");
-                    let _ = input.send(AudioShellInput::Notify(i18n(
-                        "The library could not be read, so lyrics were not searched online.",
-                    )));
-                    None
-                }
-                Err(_) => None,
-            };
-            let _ = input.send(AudioShellInput::LyricsResolved { r#gen, text });
-        });
+        spawn_blocking_result(
+            move || {
+                lyrics_fetch_engine::fetch_lyrics_blocking(
+                    &track,
+                    online,
+                    big_media_data::library::lrclib::fetch_lyrics_with_fallback,
+                )
+            },
+            move |text| {
+                let _ = input.send(AudioShellInput::LyricsResolved { r#gen, text });
+            },
+        );
     }
 }
 
@@ -166,7 +168,7 @@ impl AudioShell {
 pub(super) fn transport_labels() -> BigAudioTransportLabels {
     BigAudioTransportLabels {
         seek: i18n("Seek position"),
-        cut_timeline: i18n("Cut timeline"),
+        cut_timeline: i18n("Segment timeline"),
         play: i18n("Play"),
         pause: i18n("Pause"),
         previous: i18n("Previous"),
@@ -195,12 +197,9 @@ fn set_volume_unmuted(mpv: &MpvBackend, volume: f64) -> AudioPlaybackBarInput {
     volume_indicator(volume, false)
 }
 
-/// The transport's volume readout and icon for `volume` percent.
+/// The transport's volume readout, icon and mute button for `volume` percent.
 pub(super) fn volume_indicator(volume: f64, muted: bool) -> AudioPlaybackBarInput {
-    AudioPlaybackBarInput::SetVolumeIndicator {
-        label: big_media_components::player_chrome::volume_readout(volume, muted),
-        icon: volume_icon_name(volume, muted).to_string(),
-    }
+    AudioPlaybackBarInput::SetVolumeIndicator { volume, muted }
 }
 
 #[cfg(test)]
@@ -212,16 +211,13 @@ mod tests {
         let (tx, _rx) = async_channel::unbounded();
         let mpv = MpvBackend::new_audio_only_with_output(tx, "null").expect("mpv on null output");
         mpv.set_mute(true);
-        let AudioPlaybackBarInput::SetVolumeIndicator { label, icon } =
+        let AudioPlaybackBarInput::SetVolumeIndicator { volume, muted } =
             set_volume_unmuted(&mpv, 40.0)
         else {
             panic!("expected the volume indicator");
         };
         assert!(!mpv.get_mute());
         assert_eq!(mpv.get_volume(), 40.0);
-        assert_eq!(
-            (label.as_str(), icon.as_str()),
-            ("40%", "audio-volume-medium-symbolic")
-        );
+        assert_eq!((volume, muted), (40.0, false));
     }
 }

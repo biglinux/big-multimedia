@@ -1,24 +1,23 @@
-//! GPU picture controls for the filters dialog: the sharpening and gradient
+//! GPU picture controls of the effects page: the sharpening and gradient
 //! smoothing mpv renders, and the one shader set that enlarges a video smaller
 //! than its window (FSR, RAVU or Anime4K), with whether it acts at the size
 //! the picture has now.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_media_convert::PictureEffect;
+use big_media_data::config;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_runtime::player::mpv_backend::{MpvBackend, shader_gen};
 use big_player_ui::preference_rows::add_combo_row;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use super::filter_specs::SHARPNESS;
 use super::vf_row::{filter_expander, level_row, wire_filter_expander};
-use crate::config;
-use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
-use crate::player::mpv_backend::shader_gen::{self, ShaderParam};
-use crate::settings::{Settings, keys};
-use big_media_runtime::converter_handoff::JobEffect;
 
 /// mpv's `sharpen` at 100% strength.
 const SHARPEN_AT_FULL: f64 = 4.4;
@@ -53,7 +52,7 @@ pub(super) fn build_sharpness_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
         let adjustment = row.adjustment.downgrade();
         move || {
             if let Some(adjustment) = adjustment.upgrade() {
-                mpv.set_sharpen(adjustment.value() / 100.0 * SHARPEN_AT_FULL);
+                mpv.set_sharpen(sharpen_at(adjustment.value()));
             }
         }
     };
@@ -66,24 +65,27 @@ pub(super) fn build_sharpness_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
     expander
 }
 
-/// The page's GPU effects that are on, as Big Video Converter names them in
-/// a job: smooth gradients first, as mpv debands the source, and sharpness
-/// last, as mpv sharpens after scaling.
-pub(crate) fn job_shader_effects(mpv: &MpvBackend) -> (Option<JobEffect>, Option<JobEffect>) {
-    let deband = mpv.deband().then_some(JobEffect {
-        id: "smooth_gradients",
-        level: None,
-    });
+/// mpv's `sharpen` at `percent` of the strength.
+pub(crate) fn sharpen_at(percent: f64) -> f64 {
+    percent / 100.0 * SHARPEN_AT_FULL
+}
+
+/// Smooth gradients and sharpness.
+pub(crate) type ShaderEffects = (Option<PictureEffect>, Option<PictureEffect>);
+
+/// The page's GPU effects the person turned on, as a new video takes them:
+/// smooth gradients first, as mpv debands the source, and sharpness last, as
+/// mpv sharpens after scaling. The deband `profile`, the saved picture quality,
+/// brings is no change to the video: sent, it would make the converter remake
+/// one it could copy.
+pub(crate) fn shader_effects(mpv: &MpvBackend, profile: &str) -> ShaderEffects {
+    let chosen = mpv.deband() && !MpvBackend::profile_debands(profile);
     let sharpen = mpv.sharpen();
-    let sharpness = (sharpen > 0.001).then(|| JobEffect {
-        id: "sharpness",
-        level: Some(
-            (sharpen / SHARPEN_AT_FULL * 100.0)
-                .round()
-                .clamp(10.0, 100.0),
-        ),
+    let sharpness = (sharpen > 0.001).then(|| {
+        let percent = (sharpen / SHARPEN_AT_FULL * 100.0).round();
+        PictureEffect::Sharpness(percent.clamp(10.0, 100.0))
     });
-    (deband, sharpness)
+    (chosen.then_some(PictureEffect::SmoothGradients), sharpness)
 }
 
 /// Smooth gradients: mpv's GPU deband.
@@ -150,7 +152,7 @@ impl Upscaler {
         match self {
             Self::Off => true,
             Self::Fsr => Path::new(config::SHADERS_DIR).is_dir(),
-            Self::Ravu => shader_gen::neural_shaders_available(),
+            Self::Ravu => shader_gen::ravu_dir().is_dir(),
             Self::Anime => shader_gen::anime4k_dir().is_dir(),
         }
     }
@@ -176,26 +178,16 @@ impl Upscaler {
     }
 
     /// The shaders it puts on the picture, in order.
-    fn shaders(self) -> Vec<String> {
+    fn shaders(self) -> Vec<PathBuf> {
         match self {
             Self::Off => Vec::new(),
-            // At full sharpening, the strength asked for these upscalers.
-            Self::Fsr => vec![shader_gen::shader_path(
-                "FSR.glsl",
-                &[ShaderParam {
-                    define_name: "SHARPNESS",
-                    value: 0.0,
-                    precision: 2,
-                }],
-            )],
-            Self::Ravu => shader_gen::neural_upscaler_path("ravu-r4")
-                .into_iter()
-                .collect(),
+            Self::Fsr => vec![shader_gen::fsr_shader()],
+            Self::Ravu => shader_gen::ravu_shader().into_iter().collect(),
             Self::Anime => {
                 let dir = shader_gen::anime4k_dir();
-                shader_gen::anime4k_preset_shaders("a")
+                shader_gen::ANIME4K_SHADERS
                     .iter()
-                    .filter_map(|name| dir.join(name).to_str().map(str::to_owned))
+                    .map(|name| dir.join(name))
                     .collect()
             }
         }
@@ -204,23 +196,18 @@ impl Upscaler {
 
 /// Take every enlargement shader off the picture and put `upscaler`'s on.
 fn apply_upscaler(mpv: &MpvBackend, upscaler: Upscaler) {
-    let anime4k = shader_gen::anime4k_dir();
-    let ravu = shader_gen::ravu_dir();
     // Only these files of the system directory: a prefix of the whole
     // directory would also take a person's own shaders kept beside them.
-    let template = Path::new(config::SHADERS_DIR).join("FSR.glsl");
-    let generated = shader_gen::user_shaders_dir();
-    let prefixes = [
-        Some(anime4k.as_path()),
-        Some(ravu.as_path()),
-        Some(template.as_path()),
-        generated.as_deref(),
+    let shipped = [
+        shader_gen::anime4k_dir(),
+        shader_gen::ravu_dir(),
+        shader_gen::fsr_shader(),
     ];
-    for prefix in prefixes.into_iter().flatten().filter_map(Path::to_str) {
+    for prefix in shipped.iter().filter_map(|path| path.to_str()) {
         mpv.glsl_shader_remove_prefix(prefix);
     }
     for shader in upscaler.shaders() {
-        mpv.glsl_shader_append(&shader);
+        mpv.glsl_shader_append(&shader.to_string_lossy());
     }
 }
 
@@ -334,7 +321,7 @@ pub(super) fn build_upscaler_group(
     group
 }
 
-/// The enlargement the dialog saved, empty when off or not installed.
+/// The enlargement the page saved, empty when off or not installed.
 pub(crate) fn saved_enhancement(settings: &Settings) -> String {
     Upscaler::saved(settings).id().to_owned()
 }
@@ -345,7 +332,7 @@ pub(crate) fn put_enhancement(settings: &Settings, id: &str) {
 }
 
 /// Put the saved enlargement on the picture: it outlives the session, so the
-/// shaders must too (the dialog shows it as on).
+/// shaders must too (the page shows it as on).
 pub(crate) fn apply_saved_enhancement(mpv: &MpvBackend, settings: &Settings) {
     apply_upscaler(mpv, Upscaler::saved(settings));
 }
@@ -353,6 +340,18 @@ pub(crate) fn apply_saved_enhancement(mpv: &MpvBackend, settings: &Settings) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn new_video_leaves_out_profile_deband() {
+        let (sender, _events) = async_channel::unbounded();
+        let mpv = MpvBackend::new_audio_only_with_output(sender, "").unwrap();
+        mpv.set_deband(true);
+        assert!(shader_effects(&mpv, "high-quality").0.is_none());
+        assert_eq!(
+            shader_effects(&mpv, "balanced").0,
+            Some(PictureEffect::SmoothGradients)
+        );
+    }
 
     /// Factors from each shader's `WHEN` line: FSR acts above 1× in area,
     /// RAVU above √2 per side, Anime4K above 1.2 per side.

@@ -14,7 +14,7 @@ provider	veita	catalog: IPTV Provider
 password	lykilorð	catalog: Password; gnome-keyring
 keyring	lyklakippa	gnome-keyring
 playback engine	spilunarvél	new
-Preferences	Kjörstillingar	catalog
+Settings	Stillingar	catalog
 Advanced	Ítarlegt	catalog
 mpv Options	mpv-valkostir	catalog
 Video Output	Myndúttak	catalog

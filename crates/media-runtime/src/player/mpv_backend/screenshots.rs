@@ -1,15 +1,14 @@
-//! Screenshot resources belong to the backend, never to a notice timer.
-//! Timeout withdraws publication and requests cancellation. Resources stay owned
-//! until COMMAND_REPLY or until mpv_terminate_destroy has joined native writers.
-use big_media_data::staging::{CommitOutcome, StagedFile};
+//! Screenshots. mpv may still be writing after the wait for it ended, so the
+//! backend keeps what a screenshot uses until mpv answers or is gone.
+
 use std::collections::HashMap;
 use std::io::{self, Read};
 use std::path::PathBuf;
-use std::sync::{
-    Arc, Mutex,
-    atomic::{AtomicBool, Ordering},
-};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+
+use big_media_data::staging::{CommitOutcome, StagedFile};
 
 const LIMIT: usize = 8;
 const TIMEOUT: Duration = Duration::from_secs(10);
@@ -38,6 +37,7 @@ pub enum ScreenshotRequestError {
     /// mpv refused the command; the text says why.
     Rejected(String),
 }
+
 struct Request {
     stage: StagedFile,
     target: PathBuf,
@@ -73,13 +73,8 @@ impl Screenshots {
         if state.requests.len() >= LIMIT {
             return Err(ScreenshotRequestError::Busy);
         }
-        let id = loop {
-            let id = state.next;
-            state.next = state.next.wrapping_add(1).max(1);
-            if id != 0 && !state.requests.contains_key(&id) {
-                break id;
-            }
-        };
+        let id = state.next;
+        state.next += 1;
         state.requests.insert(
             id,
             Request {
@@ -92,7 +87,7 @@ impl Screenshots {
         );
         Ok(id)
     }
-    // Called only when mpv rejected enqueueing, so no native writer exists.
+    // mpv refused the command, so nothing writes the file.
     pub(super) fn rejected(&self, id: u64) {
         self.0
             .lock()
@@ -126,8 +121,8 @@ impl Screenshots {
             .requests
             .is_empty()
     }
-    /// COMMAND_REPLY is the terminal receipt. Remove ownership only here, after
-    /// native completion; a prior timeout never deletes a live writer's output.
+    /// mpv answered (`COMMAND_REPLY`), so it no longer writes the file and the
+    /// request can go, also one whose time ran out before.
     pub(super) fn complete(&self, id: u64, error: i32) -> Option<ScreenshotResult> {
         let request = self
             .0

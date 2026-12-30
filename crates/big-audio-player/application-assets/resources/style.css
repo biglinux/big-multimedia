@@ -1,4 +1,5 @@
-/* Big Audio Player */
+/* Big Audio Player. Its windows only: the converter's shares the program, and with
+   it this sheet, so a rule for a bare element leaves that window out. */
 
 /* ─── Global ─── */
 /* Backgrounds read libadwaita's variables, not the fixed named colors:
@@ -10,12 +11,12 @@ window.background {
 
 /* Secondary text at 75% instead of Adwaita's 55%, which reads at about 3.2:1
    on the light window color; high contrast restores libadwaita's 90%. */
-window {
+window:not(.big-audio-converter) {
     --dim-opacity: 75%;
 }
 
 @media (prefers-contrast: more) {
-    window {
+    window:not(.big-audio-converter) {
         --dim-opacity: 90%;
     }
 }
@@ -32,34 +33,8 @@ itemheader > button:hover > box {
 }
 
 /* ─── Header Bar ─── */
-headerbar {
+window:not(.big-audio-converter) headerbar {
     min-height: 40px;
-}
-
-/* Content headerbar without a bottom shadow */
-#content_header {
-    border-bottom: 1px solid alpha(@window_fg_color, 0.06);
-}
-
-/* ViewSwitcher tabs: pill-shaped, elastic sizing */
-viewswitcher > button {
-    border-radius: 8px;
-    padding: 4px 4px;
-    min-height: 24px;
-    min-width: 0;
-    margin: 2px 1px;
-    font-weight: 400;
-    font-size: 0.85em;
-    opacity: 1.0;
-    transition: background-color 200ms ease;
-}
-
-viewswitcher > button > box {
-    min-width: 0;
-}
-
-viewswitcher > button label {
-    min-width: 0;
 }
 
 /* Custom tab bar: compact icon+label toggle buttons */
@@ -74,12 +49,10 @@ viewswitcher > button label {
     min-width: 0;
     margin: 2px 1px;
     font-size: 0.85em;
-    opacity: 1.0;
     transition: background-color 200ms ease;
 }
 
 .tab-btn:checked {
-    opacity: 1.0;
     background: alpha(@accent_bg_color, 0.15);
 }
 
@@ -94,17 +67,6 @@ viewswitcher > button label {
 
 .tab-btn image {
     min-width: 0;
-}
-
-viewswitcher > button:checked {
-    font-weight: 700;
-    opacity: 1.0;
-    background: alpha(@accent_bg_color, 0.12);
-}
-
-viewswitcher > button:hover:not(:checked) {
-    opacity: 0.9;
-    background: alpha(@window_fg_color, 0.04);
 }
 
 /* ─── Sidebar ─── */
@@ -164,17 +126,6 @@ viewswitcher > button:hover:not(:checked) {
 
 .sidebar-pane .media-list-row.radio-now-playing {
     background: alpha(@accent_bg_color, 0.14);
-}
-
-/* Now Playing sidebar bottom: hover effect */
-#sidebar_now_playing {
-    border-radius: 8px;
-    transition: background-color 200ms ease;
-    border-top: 1px solid alpha(@window_fg_color, 0.06);
-}
-
-#sidebar_now_playing:hover {
-    background: alpha(@accent_bg_color, 0.06);
 }
 
 /* ─── Playback bar ─── */
@@ -249,7 +200,8 @@ viewswitcher > button:hover:not(:checked) {
     font-weight: 500;
     line-height: 1.7;
     color: alpha(@window_fg_color, 0.88);
-    letter-spacing: 0.2px;
+    /* No letter-spacing: GTK measures a wrapped label without it, so the
+       longest line would break in two. */
 }
 
 .lyrics-scroll {
@@ -301,24 +253,24 @@ viewswitcher > button:hover:not(:checked) {
 }
 
 /* ─── Vertical Popover Scales (volume, speed, voice) ─── */
-popover scale.vertical trough {
+window:not(.big-audio-converter) popover scale.vertical trough {
     min-width: 6px;
     border-radius: 3px;
 }
 
-popover scale.vertical highlight {
+window:not(.big-audio-converter) popover scale.vertical highlight {
     min-width: 6px;
     border-radius: 3px;
 }
 
-popover scale.vertical slider {
+window:not(.big-audio-converter) popover scale.vertical slider {
     min-width: 16px;
     min-height: 16px;
     border-radius: 50%;
 }
 
 /* Speed scale: no custom trough color, use accent */
-popover scale.vertical:not(.volume-scale):not(.voice-scale) highlight {
+window:not(.big-audio-converter) popover scale.vertical:not(.volume-scale):not(.voice-scale) highlight {
     background: @accent_bg_color;
 }
 
@@ -351,19 +303,16 @@ popover scale.vertical:not(.volume-scale):not(.voice-scale) highlight {
 }
 
 /* ─── Empty state pages ─── */
-statuspage {
+window:not(.big-audio-converter) statuspage {
     margin: 48px;
 }
 
-statuspage .icon {
+window:not(.big-audio-converter) statuspage .icon {
     color: alpha(@window_fg_color, 0.15);
 }
 
-/* ─── Focus ─── */
-/* Use libadwaita defaults: no global override needed */
-
 /* ─── GtkPaned separator: minimal ─── */
-paned > separator {
+window:not(.big-audio-converter) paned > separator {
     min-width: 1px;
     background-color: alpha(@window_fg_color, 0.06);
 }
@@ -401,7 +350,7 @@ paned > separator {
         border-top: 2px solid @window_fg_color;
     }
 
-    paned > separator {
+    window:not(.big-audio-converter) paned > separator {
         min-width: 2px;
         background-color: @window_fg_color;
     }
@@ -409,11 +358,6 @@ paned > separator {
     .sidebar-separator {
         min-height: 2px;
         background-color: @window_fg_color;
-    }
-
-    *:focus-visible {
-        outline: 3px solid @accent_bg_color;
-        outline-offset: 2px;
     }
 }
 
@@ -441,7 +385,6 @@ paned > separator {
     border-radius: 3px;
 }
 
-/* Tab labels remain readable; selection is expressed by background and weight. */
 .tab-btn:focus-visible {
     outline: 2px solid @accent_color;
     outline-offset: 2px;
@@ -464,7 +407,7 @@ paned > separator {
 }
 
 /* The theme marks a focused slider with a hairline the keyboard user misses. */
-scale:focus-visible > trough > slider {
+window:not(.big-audio-converter) scale:focus-visible > trough > slider {
   outline: 2px solid @accent_color;
   outline-offset: 2px;
 }

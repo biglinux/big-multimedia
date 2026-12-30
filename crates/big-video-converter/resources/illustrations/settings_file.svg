@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80">
+  <!-- Settings -->
+  <line x1="12" y1="24" x2="46" y2="24" stroke="#999" stroke-width="1.5"/>
+  <line x1="12" y1="40" x2="46" y2="40" stroke="#999" stroke-width="1.5"/>
+  <line x1="12" y1="56" x2="46" y2="56" stroke="#999" stroke-width="1.5"/>
+  <circle cx="36" cy="24" r="4" fill="#3584e4"/>
+  <circle cx="20" cy="40" r="4" fill="#3584e4"/>
+  <circle cx="29" cy="56" r="4" fill="#3584e4"/>
+  <!-- Out to the file and back -->
+  <path d="M54,34 H70 M66,30 L70,34 L66,38" fill="none" stroke="#26a269" stroke-width="1.5"/>
+  <path d="M70,46 H54 M58,42 L54,46 L58,50" fill="none" stroke="#26a269" stroke-width="1.5"/>
+  <!-- File -->
+  <path d="M78,14 H97 L108,25 V66 H78 Z M97,14 V25 H108" fill="none" stroke="#999" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M84,36 H102 M84,45 H102 M84,54 H95" fill="none" stroke="#999" stroke-width="1.5"/>
+</svg>

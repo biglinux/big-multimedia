@@ -1,10 +1,6 @@
 use std::path::Path;
 
-use crate::i18n::i18n;
-
-pub fn folder_display_name(path: &str) -> String {
-    big_media_app::files::folder_display_name(path)
-}
+use big_media_data::i18n::i18n;
 
 /// Returns `(display_name, full_path)` per ancestor up to `~` or `/`; up to
 /// `/` when no absolute home folder is known.

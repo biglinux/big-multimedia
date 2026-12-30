@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+ <defs><path id="s" d="M2 5.5L8.67 3.5L15.33 5.5L22 3.5L22 18.5L15.33 20.5L8.67 18.5L2 20.5Z"/><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ec5f8a"/><stop offset="1" stop-color="#b8295f"/></linearGradient><path id="k" d="M2 5.5L8.67 3.5L8.67 18.5L2 20.5ZM15.33 5.5L22 3.5L22 18.5L15.33 20.5Z"/><path id="h" d="M2.88 6.1h.9v.9h-.9ZM2.88 18.2h.9v.9h-.9ZM4.88 5.5h.9v.9h-.9ZM4.88 17.6h.9v.9h-.9ZM6.89 4.9h.9v.9h-.9ZM6.89 17h.9v.9h-.9ZM9.55 4.9h.9v.9h-.9ZM9.55 17h.9v.9h-.9ZM11.55 5.5h.9v.9h-.9ZM11.55 17.6h.9v.9h-.9ZM13.55 6.1h.9v.9h-.9ZM13.55 18.2h.9v.9h-.9ZM16.21 6.1h.9v.9h-.9ZM16.21 18.2h.9v.9h-.9ZM18.21 5.5h.9v.9h-.9ZM18.21 17.6h.9v.9h-.9ZM20.22 4.9h.9v.9h-.9ZM20.22 17h.9v.9h-.9Z"/><path id="p" d="M10.6 9.4V14.6L14.6 12Z"/></defs>
+ <use xlink:href="#s" transform="translate(0 -.5)" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".5"/>
+ <use xlink:href="#s" transform="translate(0 .5)" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".5"/>
+ <use xlink:href="#s" transform="translate(0 .5)" fill="#6e0a33"/>
+ <use xlink:href="#s" transform="translate(0 -.5)" fill="#f491b0"/>
+ <use xlink:href="#s" fill="url(#f)"/>
+ <use xlink:href="#k" fill="#000" opacity=".18"/>
+ <use xlink:href="#h" fill="#fff" opacity=".85"/>
+ <g transform="translate(0 .4)" opacity=".18"><use xlink:href="#p" fill="#6e0a33"/></g>
+ <use xlink:href="#p" fill="#fff"/>
+</svg>

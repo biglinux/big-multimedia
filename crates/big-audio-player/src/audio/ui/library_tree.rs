@@ -1,34 +1,9 @@
-//! Left-pane library tree for the `LibraryPanel` (push-model).
+//! The tree of the library: artists, albums and songs.
 //!
-//! A `gtk::ListView` over a `gtk::TreeListModel` whose root is a
-//! `gio::ListStore` of [`BrowserNode`](crate::audio::browser_node::BrowserNode). The shell runs the full group+preload
-//! query once and pushes the ENTIRE tree as pure (non-GTK) [`LibraryTreeSnapshot`](crate::audio::ui::library_tree::LibraryTreeSnapshot)
-//! via `SetLibraryTree`; the `TreeListModel` create-func then builds each child
-//! `gio::ListStore` synchronously from the preloaded [`LibraryTreeNode`](crate::audio::ui::library_tree::LibraryTreeNode)
-//! children (never a DB hit on expand; atomic preload is the generation guard).
-//!
-//! Row activation emits `LibraryPanelOutput::NodeSelected`; the shell resolves
-//! the node into tracks and queues them. Letter dividers are inserted when a
-//! group level has more than ten real entries (`model::group_divider_letter`).
-//! Per-row gestures are recycled-safe (signal id stashed on bind, disconnected on
-//! unbind); the tree data changes via `splice`, never a full view rebuild.
-
-#[cfg(test)]
-use std::cell::RefCell;
-#[cfg(test)]
-use std::collections::HashMap;
-#[cfg(test)]
-use std::rc::Rc;
-
-#[cfg(test)]
-use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
-#[cfg(test)]
-use crate::db::models::Track;
-#[cfg(test)]
-use crate::i18n::i18n;
-
-#[cfg(test)]
-use super::library_panel::LibraryPanelOutput;
+//! The window reads the library once and sends all of it as a
+//! `LibraryTreeSnapshot`. The rows under a group are made when it is first
+//! opened, without another read. A level with more than ten entries gets a
+//! divider for each letter.
 
 mod interaction;
 mod model;
@@ -37,53 +12,31 @@ mod presentation;
 mod presentation_tests;
 mod view;
 
-#[cfg(test)]
-use gtk::{gio, prelude::*};
-#[cfg(test)]
-use interaction::{
-    LibraryTreeContextTarget, LibraryTreeSelection, library_panel_node_selected_output,
-    library_tree_context_target, library_tree_selection, selected_leaf_drag_paths,
-};
+pub use interaction::LibraryTreeSelection;
 pub(super) use model::LibraryTreeHandle;
-#[cfg(test)]
-use model::{
-    ChildStores, DIVIDER_THRESHOLD, LeafTracks, build_node, child_store, child_store_key,
-    group_divider_letter, to_browser_node,
-};
 pub(crate) use model::{LibraryTreeNode, LibraryTreeSnapshot};
-#[cfg(test)]
-use presentation::{
-    FileLeafPresentation, LibraryTreeAvatarPresentation, file_leaf_presentation,
-    library_tree_row_presentation,
-};
 pub(super) use view::build_library_tree;
-
-/// What a tree node shows, read back from the `BrowserNode` built for it.
-#[cfg(test)]
-#[derive(Debug, Clone, PartialEq)]
-struct BrowserNodeContract {
-    kind: BrowserNodeKind,
-    label: String,
-    key: String,
-    secondary: String,
-    track_count: i32,
-}
-
-#[cfg(test)]
-fn browser_node_contract_for_tree_node(node: &LibraryTreeNode) -> BrowserNodeContract {
-    let built = to_browser_node(node);
-    BrowserNodeContract {
-        kind: built.kind(),
-        label: built.label(),
-        key: built.key(),
-        secondary: built.secondary(),
-        track_count: built.track_count(),
-    }
-}
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::rc::Rc;
+
+    use gtk::{gio, glib, prelude::*};
+
+    use super::interaction::{
+        acted_on, chosen_songs, library_tree_selection, selected_leaf_drag_paths,
+    };
+    use super::model::{
+        ChildStores, DIVIDER_THRESHOLD, LeafTracks, build_node, child_store, child_store_key,
+        group_divider_letter, to_browser_node,
+    };
+    use super::presentation::file_leaf_presentation;
     use super::*;
+    use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
+    use big_media_data::db::models::Track;
+    use big_media_data::i18n::i18n;
 
     fn library_tree_node(
         kind: BrowserNodeKind,
@@ -114,129 +67,6 @@ mod tests {
         assert_eq!(group_divider_letter("Éclair"), 'É');
         assert_eq!(group_divider_letter("9 Lives"), '#');
         assert_eq!(group_divider_letter(""), '#');
-    }
-
-    #[test]
-    fn cache_key_matches_legacy_format() {
-        let node = LibraryTreeNode {
-            kind: BrowserNodeKind::Artist,
-            key: "Radiohead".to_string(),
-            ..Default::default()
-        };
-        let cache_key = format!("{}:{}", node.kind as u32, node.key);
-        assert_eq!(cache_key, "1:Radiohead");
-    }
-
-    #[test]
-    fn browser_node_covers_core_kinds() {
-        let mut track = Track::new_external_path("/music/song.flac");
-        track.duration_secs = 61.0;
-        let various_artists_label = i18n("Various Artists");
-        let cases = [
-            (
-                library_tree_node(BrowserNodeKind::All, "All songs", "", 12, ""),
-                BrowserNodeContract {
-                    kind: BrowserNodeKind::All,
-                    label: "All songs".to_string(),
-                    key: String::new(),
-                    secondary: String::new(),
-                    track_count: 12,
-                },
-            ),
-            (
-                library_tree_node(BrowserNodeKind::Album, "Debut", "album-key", 9, "Alice"),
-                BrowserNodeContract {
-                    kind: BrowserNodeKind::Album,
-                    label: "Debut".to_string(),
-                    key: "album-key".to_string(),
-                    secondary: "Alice".to_string(),
-                    track_count: 9,
-                },
-            ),
-            (
-                library_tree_node(BrowserNodeKind::Year, "ignored", "1997", 6, ""),
-                BrowserNodeContract {
-                    kind: BrowserNodeKind::Year,
-                    label: "1997".to_string(),
-                    key: "1997".to_string(),
-                    secondary: String::new(),
-                    track_count: 6,
-                },
-            ),
-            (
-                library_tree_node(
-                    BrowserNodeKind::VariousArtists,
-                    "ignored",
-                    "various-key",
-                    5,
-                    "",
-                ),
-                BrowserNodeContract {
-                    kind: BrowserNodeKind::VariousArtists,
-                    label: various_artists_label,
-                    key: "various-key".to_string(),
-                    secondary: String::new(),
-                    track_count: 5,
-                },
-            ),
-            (
-                LibraryTreeNode {
-                    kind: BrowserNodeKind::File,
-                    label: "Song".to_string(),
-                    key: "/music/song.flac".to_string(),
-                    track: Some(track),
-                    ..Default::default()
-                },
-                BrowserNodeContract {
-                    kind: BrowserNodeKind::File,
-                    label: "Song".to_string(),
-                    key: "/music/song.flac".to_string(),
-                    secondary: big_media_components::time::playback_time(61.0),
-                    track_count: 0,
-                },
-            ),
-        ];
-
-        for (source_node, expected_contract) in cases {
-            assert_eq!(
-                browser_node_contract_for_tree_node(&source_node),
-                expected_contract
-            );
-        }
-    }
-
-    #[test]
-    fn browser_node_keeps_raw_year_key() {
-        let invalid_year_node =
-            library_tree_node(BrowserNodeKind::Year, "ignored", "unknown", 2, "");
-        assert_eq!(
-            browser_node_contract_for_tree_node(&invalid_year_node),
-            BrowserNodeContract {
-                kind: BrowserNodeKind::Year,
-                label: String::new(),
-                key: "unknown".to_string(),
-                secondary: String::new(),
-                track_count: 2,
-            }
-        );
-        let zero_year_node = library_tree_node(BrowserNodeKind::Year, "ignored", "0", 1, "");
-        assert_eq!(
-            browser_node_contract_for_tree_node(&zero_year_node).label,
-            String::new()
-        );
-
-        let file_node = LibraryTreeNode {
-            kind: BrowserNodeKind::File,
-            label: "Song".to_string(),
-            key: "/music/song.flac".to_string(),
-            secondary: "Album\t1:01\tArtist\thash".to_string(),
-            track: Some(Track::new_external_path("/music/song.flac")),
-            ..Default::default()
-        };
-        assert_eq!(
-            browser_node_contract_for_tree_node(&file_node).secondary,
-            "Album\t1:01\tArtist\thash"
-        );
     }
 
     #[cfg(not(miri))]
@@ -342,39 +172,67 @@ mod tests {
         assert_eq!(browser_node.label(), "");
         assert_eq!(browser_node.key(), "unknown");
         assert_eq!(browser_node.track_count(), 2);
+
+        let year_zero = library_tree_node(BrowserNodeKind::Year, "ignored", "0", 1, "");
+        assert_eq!(to_browser_node(&year_zero).label(), "");
     }
 
     #[cfg(not(miri))]
     #[test]
-    fn file_node_shows_duration_and_override() {
-        let mut track = Track::new_external_path("/music/song.flac");
-        track.duration_secs = 61.0;
-        let source_node = LibraryTreeNode {
-            kind: BrowserNodeKind::File,
-            label: "Song".to_string(),
-            key: "/music/song.flac".to_string(),
-            track: Some(track),
-            ..Default::default()
-        };
-        let browser_node = to_browser_node(&source_node);
+    fn untagged_group_keeps_its_name_and_empty_key() {
+        for kind in [BrowserNodeKind::Artist, BrowserNodeKind::Year] {
+            let shown = to_browser_node(&library_tree_node(kind, "Unknown", "", 1, ""));
+            assert_eq!(
+                (shown.label().as_str(), shown.key().as_str()),
+                ("Unknown", "")
+            );
+        }
+    }
 
-        assert_eq!(browser_node.kind(), BrowserNodeKind::File);
-        assert_eq!(browser_node.label(), "Song");
-        assert_eq!(browser_node.key(), "/music/song.flac");
-        assert_eq!(
-            browser_node.secondary(),
-            big_media_components::time::playback_time(61.0)
-        );
-
-        let source_node_with_secondary = LibraryTreeNode {
-            secondary: "Album\t1:01\tArtist\thash".to_string(),
-            ..source_node
+    /// The view keeps the drawing of an item by the item's address, so a row
+    /// whose song has other tags is drawn again only as another item.
+    #[cfg(not(miri))]
+    #[test]
+    fn refreshed_song_is_another_item() {
+        let handle = LibraryTreeHandle {
+            root_store: gio::ListStore::new::<BrowserNode>(),
+            child_stores: Rc::default(),
+            leaf_tracks: Rc::default(),
+            view: glib::WeakRef::new(),
         };
-        let browser_node_with_secondary = to_browser_node(&source_node_with_secondary);
-        assert_eq!(
-            browser_node_with_secondary.secondary(),
-            "Album\t1:01\tArtist\thash"
-        );
+        let path = "/music/song.flac";
+        let show = |artist: &str| {
+            let mut track = Track::new_external_path(path);
+            track.artist = Some(artist.to_string());
+            let song = LibraryTreeNode {
+                track: Some(track),
+                ..library_tree_node(BrowserNodeKind::File, "Song", path, 0, "")
+            };
+            let album = LibraryTreeNode {
+                children: vec![song.clone()],
+                ..library_tree_node(BrowserNodeKind::Album, "Debut", "Debut", 1, "")
+            };
+            handle.set_tree(LibraryTreeSnapshot {
+                level0: vec![album, song],
+            });
+            let album = child_browser_node(&handle.root_store, 0).expect("album");
+            let songs = child_store(
+                &child_store_key(&album),
+                &mut handle.child_stores.borrow_mut(),
+                &mut handle.leaf_tracks.borrow_mut(),
+            );
+            let nested = child_browser_node(&songs.expect("songs"), 0).expect("nested song");
+            let root = child_browser_node(&handle.root_store, 1).expect("song");
+            let shown = file_leaf_presentation(&handle.leaf_tracks.borrow()[path]);
+            ([album, nested, root], shown.artist_label)
+        };
+        let (old, _) = show("Alice");
+        let (new, artist) = show("Bob");
+        assert_eq!(artist.as_deref(), Some("Bob"));
+        for (old, new) in old.iter().zip(&new) {
+            assert_eq!(child_store_key(old), child_store_key(new));
+            assert_ne!(old, new);
+        }
     }
 
     #[cfg(not(miri))]
@@ -400,82 +258,45 @@ mod tests {
     #[test]
     fn selection_skips_dividers() {
         let divider_node = BrowserNode::divider("C");
-        assert_eq!(library_tree_selection(&divider_node, 2), None);
+        assert_eq!(library_tree_selection(&divider_node), None);
 
         let album_node = BrowserNode::album("Debut", "Alice", 8);
         assert_eq!(
-            library_tree_selection(&album_node, 3),
+            library_tree_selection(&album_node),
             Some(LibraryTreeSelection {
-                kind: BrowserNodeKind::Album as u32,
+                kind: BrowserNodeKind::Album,
                 key: "Debut".to_string(),
                 secondary: "Alice".to_string(),
-                depth: 3,
             })
         );
     }
 
     #[test]
-    fn node_selected_output_preserves_tree_selection_payload() {
-        let output = library_panel_node_selected_output(&LibraryTreeSelection {
-            kind: BrowserNodeKind::Album as u32,
-            key: "Debut".to_string(),
-            secondary: "Alice".to_string(),
-            depth: 3,
-        });
-
-        let LibraryPanelOutput::NodeSelected {
-            kind,
-            key,
-            secondary,
-            depth,
-        } = output
-        else {
-            panic!("expected node selection output");
-        };
-        assert_eq!(kind, BrowserNodeKind::Album as u32);
-        assert_eq!(key, "Debut");
-        assert_eq!(secondary, "Alice");
-        assert_eq!(depth, 3);
+    fn action_covers_selection_it_is_in() {
+        assert_eq!(acted_on(4, vec![1, 4, 6]), [1, 4, 6]);
+        assert_eq!(acted_on(2, vec![1, 4, 6]), [2]);
     }
 
-    #[cfg(not(miri))]
     #[test]
-    fn context_target_distinguishes_inert_files_and_groups() {
-        let divider_node = BrowserNode::divider("D");
-        let registered_file_node = BrowserNode::file_node("Ready", "/music/ready.flac");
-        let missing_file_node = BrowserNode::file_node("Missing", "/music/missing.flac");
-        let genre_node = BrowserNode::genre("Jazz", 5);
-        let mut registered_leaf_tracks = HashMap::new();
-        registered_leaf_tracks.insert(
-            "/music/ready.flac".to_string(),
-            Track::new_external_path("/music/ready.flac"),
-        );
-
-        assert_eq!(
-            library_tree_context_target(&divider_node, 0, &registered_leaf_tracks),
-            LibraryTreeContextTarget::Inert
-        );
-        assert_eq!(
-            library_tree_context_target(&missing_file_node, 1, &registered_leaf_tracks),
-            LibraryTreeContextTarget::Inert
-        );
-        assert_eq!(
-            library_tree_context_target(&registered_file_node, 1, &registered_leaf_tracks),
-            LibraryTreeContextTarget::FileLeaf {
-                file_path: "/music/ready.flac".to_string(),
-            }
-        );
-        assert_eq!(
-            library_tree_context_target(&genre_node, 2, &registered_leaf_tracks),
-            LibraryTreeContextTarget::Group {
-                selection: LibraryTreeSelection {
-                    kind: BrowserNodeKind::Genre as u32,
-                    key: "Jazz".to_string(),
-                    secondary: String::new(),
-                    depth: 2,
-                },
-            }
-        );
+    fn song_actions_need_songs_only() {
+        let node = |kind, key: &str| LibraryTreeSelection {
+            kind,
+            key: key.to_string(),
+            secondary: String::new(),
+        };
+        let (first, second) = ("/music/a.flac", "/music/b.flac");
+        let registered = [first, second]
+            .map(|path| (path.to_string(), Track::new_external_path(path)))
+            .into();
+        let songs = [first, second].map(|path| node(BrowserNodeKind::File, path));
+        let paths = |nodes: &[LibraryTreeSelection]| {
+            chosen_songs(nodes, &registered)
+                .map(|songs| songs.into_iter().map(|t| t.file_path).collect::<Vec<_>>())
+        };
+        assert_eq!(paths(&songs), Some(vec![first.into(), second.into()]));
+        let [song, _] = songs;
+        assert_eq!(paths(&[song, node(BrowserNodeKind::Album, first)]), None);
+        assert_eq!(paths(&[node(BrowserNodeKind::File, "/gone.flac")]), None);
     }
 
     #[cfg(not(miri))]
@@ -639,6 +460,7 @@ mod tests {
             root_store,
             child_stores,
             leaf_tracks,
+            view: gtk::glib::WeakRef::new(),
         };
         let track = Track::new_external_path("/music/track.flac");
         let tree_snapshot = LibraryTreeSnapshot {

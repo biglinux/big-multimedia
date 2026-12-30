@@ -8,9 +8,8 @@ test_tool = "nextest"
 # `cfg(all(test, not(miri)))`, which cargo-mutants does not read as test-only.
 exclude_globs = ["**/tests.rs"]
 
-# Mutation debt is tracked for production behavior. Helpers compiled only inside
-# `#[cfg(test)] mod tests` are fixtures, not shipped logic, and mutating them
-# creates false debt that does not represent application behavior.
+# Fixtures of the tests, and code that only a window reaches: no test that runs
+# without a display can notice a change in it.
 exclude_re = [
     "tests::",
     # Window construction needs a live GTK application/content widget.
@@ -33,24 +32,14 @@ exclude_re = [
     # GTK accelerator installation mutates a live application. Resolved action
     # names and single-key filtering are unit-tested.
     'crates/big-audio-player/src/audio/app\.rs:.*replace install_audio_accels with \(\)',
-    # The Music page and the dialog are live GTK/libadwaita, and the actions
-    # call a live MpvBackend through libmpv. No display-free test reaches them.
+    # The Music page is live GTK/libadwaita: no display-free test reaches it.
     'crates/big-audio-player/src/audio/preferences\.rs:.*replace create_music_page -> adw::PreferencesPage with Default::default\(\)',
-    'crates/big-audio-player/src/audio/preferences\.rs:.*replace show_audio_preferences with \(\)',
-    'crates/big-audio-player/src/audio/preferences\.rs:.*replace audio_preference_actions -> Option<PlayerAudioPreferenceActions> with None',
-    'crates/big-audio-player/src/audio/preferences\.rs:.*replace apply_player_audio_effects with \(\)',
-    # Appearance dialog/page construction is live GTK/libadwaita. Window
-    # geometry keys and Effects-page toggle metadata are tested as specs.
-    'crates/big-audio-player/src/audio/appearance/dialogs\.rs:.*replace show_audio_appearance_dialog with \(\)',
-    'crates/big-audio-player/src/audio/appearance/dialogs\.rs:.*replace create_effects_page -> adw::PreferencesPage with Default::default\(\)',
     # LibraryPanel methods below mutate live GTK/Relm4 state: recycled title-row
     # widgets, ScrolledWindow child attachment, Stack construction, and message
     # dispatch through live component fields. Store splicing, track-id export,
     # current-track matching, empty/detail state selection, and stale editor
     # clearing are covered by display-free library_panel tests; these wrappers
     # need a live window.
-    'crates/big-audio-player/src/audio/ui/library_panel\.rs:.*replace LibraryPanel::refresh_detail_empty_state with \(\)',
-    'crates/big-audio-player/src/audio/ui/library_panel\.rs:.*replace == with != in LibraryPanel::refresh_detail_empty_state',
     'crates/big-audio-player/src/audio/ui/library_panel\.rs:.*replace <impl Component for LibraryPanel>::init_root -> Self::Root with Default::default\(\)',
     'crates/big-audio-player/src/audio/ui/library_panel\.rs:.*replace <impl Component for LibraryPanel>::update with \(\)',
     # Tag editor construction and event wiring are live GTK/libadwaita dialog
@@ -59,7 +48,6 @@ exclude_re = [
     # are covered by display-free library_tag_editor tests.
     'crates/big-audio-player/src/audio/ui/library_tag_editor\.rs:.*replace TagEditorHandle::apply_musicbrainz_result -> bool with false',
     'crates/big-audio-player/src/audio/ui/library_tag_editor\.rs:.*replace show_tag_editor -> Option<TagEditorHandle> with None',
-    'crates/big-audio-player/src/audio/ui/library_tag_editor\.rs:.*replace EditRows::collect -> TagEditFields with Default::default\(\)',
     'crates/big-audio-player/src/audio/ui/library_tag_editor\.rs:.*replace build_sidebar_page -> adw::NavigationPage with Default::default\(\)',
     'crates/big-audio-player/src/audio/ui/library_tag_editor\.rs:.*replace build_art_box -> gtk::Box with Default::default\(\)',
     'crates/big-audio-player/src/audio/ui/library_tag_editor\.rs:.*replace append_read_only_metadata_rows with \(\)',
@@ -69,11 +57,6 @@ exclude_re = [
     'crates/big-audio-player/src/audio/ui/library_tag_editor\.rs:.*replace wire_save with \(\)',
     'crates/big-audio-player/src/audio/ui/library_tag_editor\.rs:.*replace maybe_add_musicbrainz_lookup -> Option<TagEditorHandle> with None',
     'crates/big-audio-player/src/audio/ui/library_tag_editor\.rs:.*replace apply_musicbrainz_result with \(\)',
-    # Detail interactions build live GTK drag/click controllers and popovers.
-    # Selection decisions, context index bounds, and visual-track collection
-    # from injected model items are covered by display-free tests.
-    'crates/big-audio-player/src/audio/ui/library_detail_interactions\.rs:.*replace gather_visual_tracks -> Vec<Track> with vec!\[\]',
-    'crates/big-audio-player/src/audio/ui/library_detail_interactions\.rs:.*replace show_detail_context_menu with \(\)',
     # Add-to-playlist and new-playlist dialogs are live GTK/libadwaita
     # surfaces. Picker chrome, row labels, entry chrome, focus selection, and
     # playlist-name normalization are covered by display-free tests.
@@ -93,27 +76,23 @@ exclude_re = [
     # library_tree tests.
     'crates/big-audio-player/src/audio/ui/library_tree/view\.rs:.*replace wire_activation with \(\)',
     'crates/big-audio-player/src/audio/ui/library_tree/view\.rs:.*replace wire_context_menu with \(\)',
-    'crates/big-audio-player/src/audio/ui/library_tree/view\.rs:.*replace add_leaf_menu_items with \(\)',
-    # Playlist chrome builders and action wiring are live GTK/libadwaita
+    # Queue chrome builders and action wiring are live GTK/libadwaita
     # surfaces. Menu action names, flat menu shape, playlist-name normalization,
     # open-files emission, and welcome-tip presentation specs are tested without
-    # a display in playlist_chrome.
-    'crates/big-audio-player/src/audio/ui/playlist_chrome\.rs:.*replace build_toolbar -> \(adw::HeaderBar, gtk::Label\) with \(Default::default\(\), Default::default\(\)\)',
-    'crates/big-audio-player/src/audio/ui/playlist_chrome\.rs:.*replace install_queue_menu_actions with \(\)',
-    'crates/big-audio-player/src/audio/ui/playlist_chrome\.rs:.*replace prompt_queue_playlist_name with \(\)',
-    'crates/big-audio-player/src/audio/ui/playlist_chrome\.rs:.*delete - in prompt_queue_playlist_name',
-    'crates/big-audio-player/src/audio/ui/playlist_chrome\.rs:.*replace build_drop_hint -> adw::StatusPage with Default::default\(\)',
-    'crates/big-audio-player/src/audio/ui/playlist_chrome\.rs:.*replace build_welcome -> gtk::Box with Default::default\(\)',
-    # Playlist interaction wiring crosses live GTK DropTarget/DragSource,
+    # a display in queue_chrome.
+    'crates/big-audio-player/src/audio/ui/queue_chrome\.rs:.*replace build_toolbar -> ',
+    'crates/big-audio-player/src/audio/ui/queue_chrome\.rs:.*replace install_queue_menu_actions -> ',
+    'crates/big-audio-player/src/audio/ui/queue_chrome\.rs:.*replace build_welcome -> ',
+    # Queue interaction wiring crosses live GTK DropTarget/DragSource,
     # EventControllerKey, SortListModel, Bitset selection, context popovers, and
     # delete confirmation dialogs. Delete-key matching, reorder payload
     # validation, sort commit emptiness, visual-to-store identity mapping,
     # context labels, downloadable episode filtering, and delete text are
-    # covered by display-free playlist_interactions tests.
-    'crates/big-audio-player/src/audio/ui/playlist_interactions\.rs:.*replace wire_delete_key with \(\)',
-    'crates/big-audio-player/src/audio/ui/playlist_interactions\.rs:.*delete ! in wire_delete_key',
-    'crates/big-audio-player/src/audio/ui/playlist_interactions\.rs:.*replace show_track_context_menu with \(\)',
-    'crates/big-audio-player/src/audio/ui/playlist_interactions\.rs:.*replace show_delete_confirm with \(\)',
+    # covered by display-free queue_interactions tests.
+    'crates/big-audio-player/src/audio/ui/queue_interactions\.rs:.*replace wire_delete_key with \(\)',
+    'crates/big-audio-player/src/audio/ui/queue_interactions\.rs:.*delete ! in wire_delete_key',
+    'crates/big-audio-player/src/audio/ui/queue_interactions\.rs:.*replace show_track_context_menu with \(\)',
+    'crates/big-audio-player/src/audio/ui/queue_interactions\.rs:.*replace show_delete_confirm with \(\)',
     # Playlist library dialog wrappers construct and wire live GTK/libadwaita
     # windows, sidebar groups, rows, suffix buttons, entry dialogs, and
     # destructive confirmation dialogs. Window/list/action/row/name-prompt and
@@ -128,35 +107,31 @@ exclude_re = [
     'crates/big-audio-player/src/audio/ui/playlist_library_dialog\.rs:.*replace build_playlist_row -> adw::ActionRow with Default::default\(\)',
     'crates/big-audio-player/src/audio/ui/playlist_library_dialog\.rs:.*replace suffix_button -> gtk::Button with Default::default\(\)',
     'crates/big-audio-player/src/audio/ui/playlist_library_dialog\.rs:.*replace confirm_delete with \(\)',
-    # PlaylistPanel methods bridge tested queue contracts into live GIO stores,
+    # QueuePanel methods bridge tested queue contracts into live GIO stores,
     # GTK labels/images/scrolling, reusable ToolbarView roots, and Relm4 update
     # dispatch. Object wrapping, current-identity matching, scroll targets,
     # insert/remove bounds, empty-placeholder decisions, and header labels are
-    # covered by display-free playlist_panel tests.
-    'crates/big-audio-player/src/audio/ui/playlist_panel\.rs:.*replace PlaylistPanel::to_objects -> Vec<glib::Object> with vec!\[\]',
-    'crates/big-audio-player/src/audio/ui/playlist_panel\.rs:.*replace PlaylistPanel::scroll_to with \(\)',
-    'crates/big-audio-player/src/audio/ui/playlist_panel\.rs:.*replace PlaylistPanel::update_header with \(\)',
-    'crates/big-audio-player/src/audio/ui/playlist_panel\.rs:.*replace PlaylistPanel::refresh_empty_state with \(\)',
-    'crates/big-audio-player/src/audio/ui/playlist_panel\.rs:.*replace == with != in PlaylistPanel::refresh_empty_state',
-    'crates/big-audio-player/src/audio/ui/playlist_panel\.rs:.*replace != with == in PlaylistPanel::refresh_empty_state',
-    'crates/big-audio-player/src/audio/ui/playlist_panel\.rs:.*replace <impl Component for PlaylistPanel>::init_root -> Self::Root with Default::default\(\)',
-    'crates/big-audio-player/src/audio/ui/playlist_panel\.rs:.*replace <impl Component for PlaylistPanel>::update with \(\)',
+    # covered by display-free queue_panel tests.
+    'crates/big-audio-player/src/audio/ui/queue_panel\.rs:.*replace QueuePanel::scroll_to with \(\)',
+    'crates/big-audio-player/src/audio/ui/queue_panel\.rs:.*replace QueuePanel::update_header with \(\)',
+    'crates/big-audio-player/src/audio/ui/queue_panel\.rs:.*replace QueuePanel::refresh_empty_state with \(\)',
+    'crates/big-audio-player/src/audio/ui/queue_panel\.rs:.*replace == with != in QueuePanel::refresh_empty_state',
+    'crates/big-audio-player/src/audio/ui/queue_panel\.rs:.*replace != with == in QueuePanel::refresh_empty_state',
+    'crates/big-audio-player/src/audio/ui/queue_panel\.rs:.*replace <impl Component for QueuePanel>::init_root -> Self::Root with Default::default\(\)',
+    'crates/big-audio-player/src/audio/ui/queue_panel\.rs:.*replace <impl Component for QueuePanel>::update with \(\)',
     # Library IO launches live file pickers and GTK/libadwaita folder dialogs.
     # Home-path abbreviation is covered by display-free tests; the rest needs a
     # live window.
-    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace export_detail_m3u8 with \(\)',
-    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace import_playlist with \(\)',
-    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace save_tracks_as_playlist with \(\)',
-    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace show_manage_folders with \(\)',
-    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace build_folders_card -> gtk::Box with Default::default\(\)',
-    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace build_folders_list -> gtk::ListBox with Default::default\(\)',
-    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace build_folder_buttons -> gtk::Box with Default::default\(\)',
+    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace show_manage_folders -> ',
+    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace build_folders_card -> ',
+    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace build_folders_list -> ',
+    'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace build_folder_buttons -> ',
     'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace build_remove_button -> gtk::Button with Default::default\(\)',
     'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace build_intro_label -> gtk::Label with Default::default\(\)',
     'crates/big-audio-player/src/audio/ui/library_io\.rs:.*replace build_tips_card -> gtk::Box with Default::default\(\)',
     # The remaining audio shell source methods are live orchestration:
     # asynchronous DB queries, mpv stream control, Relm4 messages, GIO blocking
-    # workers, GTK toasts/dialogs, and tab/queue state bridges. The pure
+    # workers, GTK dialogs, and tab/queue state bridges. The pure
     # recording path/content contracts are tested in this module, episode ids
     # and the queue stash/restore in queue_state; the live behavior needs a
     # live window and session bus.
@@ -176,10 +151,6 @@ exclude_re = [
     'crates/big-audio-player/src/audio/ui/audio_shell/sources\.rs:.*replace AudioShell::load_radio_stations with \(\)',
     'crates/big-audio-player/src/audio/ui/audio_shell/sources\.rs:.*replace present_recording_saved_dialog with \(\)',
     'crates/big-audio-player/src/audio/ui/audio_shell/sources\.rs:.*replace recording_saved_field -> gtk::Box with Default::default\(\)',
-    # TagEditorHandle::apply_musicbrainz_result upgrades live weak GTK rows and
-    # mutates widgets. The all-widget boolean contract and fill-plan behavior
-    # are display-free tested; stale weak refs are covered separately.
-    'crates/big-audio-player/src/audio/ui/library_tag_editor\.rs:.*delete ! in TagEditorHandle::apply_musicbrainz_result',
     # VideoShell component/playback methods are live GTK/Relm4/mpv/session
     # orchestration. Display-free tests cover menu action contracts, open-file
     # resolution, argv handling, and shared launcher behavior; rendered shell
@@ -189,29 +160,25 @@ exclude_re = [
     'crates/big-video-player/src/video/ui/video_shell/component\.rs:.*replace <impl Component for VideoShell>::update with \(\)',
     'crates/big-video-player/src/video/ui/video_shell/component\.rs:.*delete ! in <impl Component for VideoShell>::update',
     'crates/big-video-player/src/video/ui/video_shell/component\.rs:.*replace <impl Drop for VideoShell>::drop with \(\)',
-    'crates/big-video-player/src/video/ui/video_shell/component\.rs:.*replace build_open_menu_model -> gio::Menu with Default::default\(\)',
     'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::on_player_event with \(\)',
     'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*delete match arm .* in VideoShell::on_player_event',
     'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*delete ! in VideoShell::on_player_event',
     'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::refresh_now_playing with \(\)',
     'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*delete ! in VideoShell::refresh_now_playing',
-    'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::open_files with \(\)',
-    'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::apply_open with \(\)',
-    'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::load_playlist with \(\)',
+    'crates/big-video-player/src/video/ui/video_shell/opening\.rs:.*replace VideoShell::open_files with \(\)',
+    'crates/big-video-player/src/video/ui/video_shell/opening\.rs:.*replace VideoShell::apply_open with \(\)',
+    'crates/big-video-player/src/video/ui/video_shell/opening\.rs:.*replace VideoShell::load_playlist with \(\)',
     'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::hide_welcome_screen with \(\)',
-    'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::on_playlist with \(\)',
-    'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::send_to_converter with \(\)',
-    'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::trash_files with \(\)',
-    'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::enqueue_paths with \(\)',
-    'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::remove_playlist_entry with \(\)',
-    'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::on_iptv with \(\)',
+    'crates/big-video-player/src/video/ui/video_shell/playlist_edits\.rs:.*replace VideoShell::on_playlist with \(\)',
+    'crates/big-video-player/src/video/ui/video_shell/playlist_edits\.rs:.*replace VideoShell::trash_files with \(\)',
+    'crates/big-video-player/src/video/ui/video_shell/playlist_edits\.rs:.*replace VideoShell::enqueue_paths with \(\)',
+    'crates/big-video-player/src/video/ui/video_shell/playlist_edits\.rs:.*replace VideoShell::remove_playlist_entry with \(\)',
+    'crates/big-video-player/src/video/ui/video_shell/opening\.rs:.*replace VideoShell::on_iptv with \(\)',
     'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*replace VideoShell::on_controls with \(\)',
-    'crates/big-video-player/src/video/ui/video_shell/playback\.rs:.*delete ! in VideoShell::on_controls',
     # Video control layout methods mutate live GTK boxes/buttons/popovers and
     # settings-backed visibility. Canonical control names, aliases, export menu
     # actions, and volume-icon thresholds are tested as pure contracts here.
-    'crates/big-video-player/src/video/ui/video_controls_bar/zones\.rs:.*replace ButtonLayoutWidgets::apply_settings with \(\)',
     'crates/big-video-player/src/video/ui/video_controls_bar/zones\.rs:.*build_start_box',
-    'crates/big-video-player/src/video/ui/video_controls_bar/zones\.rs:.*replace build_center_box -> \(gtk::Box, gtk::Button, gtk::Button, gtk::Button\) with \(Default::default\(\), Default::default\(\), Default::default\(\), Default::default\(\)\)',
-    'crates/big-video-player/src/video/ui/video_controls_bar/zones\.rs:.*replace osd_button -> gtk::Button with Default::default\(\)',
+    'crates/big-video-player/src/video/ui/video_controls_bar/zones\.rs:.*replace build_center_box -> ',
+    'crates/big-video-player/src/video/ui/video_controls_bar/zones\.rs:.*replace osd_button -> ',
 ]

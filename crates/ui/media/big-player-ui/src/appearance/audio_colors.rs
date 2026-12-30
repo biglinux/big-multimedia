@@ -1,18 +1,18 @@
 //! The audio player's Appearance page.
 
+use std::rc::Rc;
+
 use adw::prelude::*;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 use big_media_widgets::theme;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
-use crate::preference_rows::add_switch_row;
-use std::rc::Rc;
-
 use super::color_palette_controls::{
     CustomColorKeys, add_custom_color_group, color_source_group, color_source_row,
     save_color_source, transparency_row,
 };
+use crate::preference_rows::add_switch_row;
 
 /// Build the audio player's Appearance page.
 pub fn create_audio_colors_page(
@@ -84,10 +84,10 @@ pub fn create_audio_colors_page(
         settings,
         on_changed,
         CustomColorKeys {
-            background: "audio-ui-bg-color",
-            font: "audio-ui-font-color",
-            icon: "audio-ui-icon-color",
-            dialog: "audio-ui-dialog-color",
+            background: keys::AUDIO_UI_BG_COLOR,
+            font: keys::AUDIO_UI_FONT_COLOR,
+            icon: keys::AUDIO_UI_ICON_COLOR,
+            dialog: keys::AUDIO_UI_DIALOG_COLOR,
         },
         &current_source,
     );

@@ -10,7 +10,7 @@ screenshot	snímek obrazovky	catalog
 provider	poskytovatel	catalog
 keyring	klíčenka	gnome-keyring, libsecret
 unlock	odemknout	gtk40, gnome-keyring
-Preferences	Předvolby	catalog
+Settings	Nastavení	catalog
 Audio Output	Zvukový výstup	catalog
 mpv Options	Volby mpv	catalog
 sidebar	postranní panel	catalog, nautilus

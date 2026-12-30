@@ -3,13 +3,11 @@
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
+use big_media_data::config;
+use big_media_data::i18n::{gettext_noop, i18n};
 use gtk::{gio, glib};
 
-use crate::audio::ui::audio_shell::AudioShellInput;
-use crate::config;
-use crate::i18n::{gettext_noop, i18n};
-use crate::settings::keys;
-use big_player_ui::playback_bar::AudioPlaybackBarOutput;
+use crate::audio::ui::audio_shell::{AudioShellInput, send_to_shell, shortcut_message};
 
 const AUDIO_ABOUT_COMMENTS: &str = gettext_noop(
     "Lyrics: LRCLIB · lyrics.ovh\n\
@@ -31,6 +29,14 @@ pub(crate) fn open_paths_message(paths: Vec<String>) -> Option<AudioShellInput> 
         None
     } else {
         Some(AudioShellInput::OpenPaths(paths))
+    }
+}
+
+/// Show the player with `files`, or as it is without any.
+fn open_in_player(app: &gtk::Application, files: &[gio::File]) {
+    big_media_runtime::app::present_for_open(app);
+    if let Some(message) = open_files_message(files) {
+        send_to_shell(message);
     }
 }
 
@@ -65,17 +71,6 @@ const DOCK_CONTROLS: &[(&str, &str, &str)] = &[
         gettext_noop("Go back to the previous track in the running player"),
     ),
 ];
-
-/// The shell message behind one dock control action.
-fn dock_control_message(action: &str) -> Option<AudioShellInput> {
-    let command = match action {
-        "play-pause" => AudioPlaybackBarOutput::TogglePlay,
-        "next-track" => AudioPlaybackBarOutput::Next,
-        "prev-track" => AudioPlaybackBarOutput::Previous,
-        _ => return None,
-    };
-    Some(AudioShellInput::Playback(command))
-}
 
 fn audio_about_dialog_config() -> big_media_runtime::app::AboutDialogConfig {
     big_media_runtime::app::AboutDialogConfig {
@@ -123,18 +118,31 @@ mod imp {
     impl ObjectImpl for Application {}
 
     impl ApplicationImpl for Application {
-        // No `activate` override: the default emits the `activate` signal that
-        // relm4's `RelmApp::run` connects to (it creates the AudioShell window
-        // at startup and shows it on activate). Overriding without chaining
-        // would suppress that signal and the window would never appear.
+        // No `activate` override: the default emits the signal whose handler
+        // opens the window.
 
         fn open(&self, files: &[gio::File], _hint: &str) {
-            // Show the relm4-managed window, then deliver opened files through
-            // the shell's thread-local broker.
-            big_media_runtime::app::present_for_open(self.obj().upcast_ref());
-            if let Some(message) = open_files_message(files) {
-                crate::audio::ui::audio_shell::send_to_shell(message);
+            open_in_player(self.obj().upcast_ref(), files);
+        }
+
+        /// Runs in the first process for every later one too: the name in the
+        /// command line, not this process's own, says which window it asks for.
+        fn command_line(&self, line: &gio::ApplicationCommandLine) -> glib::ExitCode {
+            let app = self.obj();
+            let arguments = line.arguments();
+            if arguments
+                .first()
+                .is_some_and(|program| big_audio_converter::is_named(program))
+            {
+                return big_audio_converter::answer(app.upcast_ref(), line);
             }
+            let files: Vec<_> = arguments
+                .iter()
+                .skip(1)
+                .map(|argument| line.create_file_for_arg(argument))
+                .collect();
+            open_in_player(app.upcast_ref(), &files);
+            glib::ExitCode::SUCCESS
         }
 
         /// `--play-pause`, `--next` and `--previous` from the dock menu: with
@@ -165,12 +173,7 @@ mod imp {
 
         fn startup(&self) {
             self.parent_startup();
-            let settings = crate::settings::Settings::for_audio();
-            big_media_runtime::app::player_startup(
-                &settings,
-                keys::AUDIO_UI_COLOR_SOURCE,
-                keys::AUDIO_UI_BG_COLOR,
-            );
+            big_media_runtime::app::player_startup();
 
             let app = self.obj();
             Self::setup_actions(&app);
@@ -186,11 +189,18 @@ mod imp {
             big_media_runtime::app::install_app_actions(app, audio_about_dialog_config());
             for (_, action, _) in DOCK_CONTROLS {
                 let control = gio::SimpleAction::new(action, None);
-                control.connect_activate(|action, _| {
-                    if let Some(message) = dock_control_message(&action.name()) {
-                        crate::audio::ui::audio_shell::send_to_shell(message);
+                control.connect_activate(glib::clone!(
+                    #[weak]
+                    app,
+                    move |action, _| {
+                        // Only the converter may be open.
+                        if big_media_runtime::app::open_player_window().is_none() {
+                            app.activate();
+                        } else if let Some(message) = shortcut_message(&action.name()) {
+                            send_to_shell(message);
+                        }
                     }
-                });
+                ));
                 app.add_action(&control);
             }
             let reset = gio::SimpleAction::new(
@@ -210,7 +220,7 @@ mod imp {
                     };
                     // The restart replaces this process: queued saves finish
                     // first, and a quit the person cancels resets nothing.
-                    big_media_runtime::settings::saving::after_writes(move || {
+                    big_media_runtime::saving::after_writes(move || {
                         app.imp().reset_choice.replace(Some(choice));
                         app.quit();
                     });
@@ -235,8 +245,19 @@ impl Application {
     pub fn new() -> Self {
         let app: Self = glib::Object::builder()
             .property("application-id", config::audio::APP_ID)
-            .property("flags", gio::ApplicationFlags::HANDLES_OPEN)
+            .property("version", config::APP_VERSION)
+            .property(
+                "flags",
+                gio::ApplicationFlags::HANDLES_OPEN | gio::ApplicationFlags::HANDLES_COMMAND_LINE,
+            )
             .build();
+        if std::env::args_os()
+            .next()
+            .is_some_and(|program| big_audio_converter::is_named(&program))
+        {
+            big_audio_converter::add_options(&app);
+            return app;
+        }
         for (option, _, description) in DOCK_CONTROLS {
             app.add_main_option(
                 option,
@@ -260,12 +281,13 @@ impl Application {
     }
 }
 
-/// Install the audio player's configured GTK accelerators on the supplied app.
+/// Install the audio player's configured GTK accelerators on the supplied app,
+/// which menu labels follow; again after each rebind.
 ///
 /// Standalone startup calls this through [`Application`]; `big-host` modules
 /// call it during embed boot because they reuse the host `gtk::Application`.
 pub(crate) fn install_audio_accels(app: &gtk::Application) {
-    use crate::settings::{Settings, keys};
+    use big_media_data::settings::{Settings, keys};
 
     let custom_str = Settings::for_audio().get_string(keys::CUSTOM_KEYBINDINGS);
 
@@ -282,7 +304,7 @@ mod tests {
 
     #[test]
     fn about_icon_matches_installed_icon() {
-        let icon = crate::config::audio::ICON_NAME;
+        let icon = big_media_data::config::audio::ICON_NAME;
         let desktop =
             include_str!("../../resources/applications/br.com.biglinux.AudioPlayer.desktop");
         assert!(desktop.lines().any(|line| line == format!("Icon={icon}")));
@@ -305,10 +327,7 @@ mod tests {
                 .iter()
                 .find(|(known, _, _)| *known == option)
                 .unwrap_or_else(|| panic!("--{option} is not an option of the player"));
-            assert!(
-                dock_control_message(action).is_some(),
-                "{action} does nothing"
-            );
+            assert!(shortcut_message(action).is_some(), "{action} does nothing");
         }
     }
 
@@ -356,8 +375,8 @@ mod tests {
     fn about_dialog_names_app_and_credits() {
         let config = audio_about_dialog_config();
 
-        assert_eq!(config.app_name, crate::config::audio::APP_NAME);
-        assert_eq!(config.app_icon, crate::config::audio::ICON_NAME);
+        assert_eq!(config.app_name, big_media_data::config::audio::APP_NAME);
+        assert_eq!(config.app_icon, big_media_data::config::audio::ICON_NAME);
         assert!(config.comments.contains("MusicBrainz"));
         assert_eq!(AUDIO_ABOUT_CREDIT_SECTION_HEADING, "Data Sources");
         assert!(

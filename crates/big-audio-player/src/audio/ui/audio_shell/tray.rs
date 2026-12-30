@@ -1,7 +1,8 @@
 //! System tray icon, shown only when Preferences asks for it.
 
-use super::*;
 use big_media_app::tray::{Tray, TrayCallback, TrayCommand, TrayMenuItem, TraySpec};
+
+use super::*;
 
 const SHOW: &str = "show";
 const PLAY_PAUSE: &str = "play-pause";
@@ -20,9 +21,9 @@ fn play_pause_item(playing: bool) -> TrayMenuItem {
 
 fn tray_spec(playing: bool) -> TraySpec {
     TraySpec {
-        id: crate::config::audio::CONFIG_DIR.to_owned(),
-        title: crate::config::audio::APP_NAME.to_owned(),
-        icon_name: crate::config::audio::TRAY_ICON_NAME.to_owned(),
+        id: big_media_data::config::audio::CONFIG_DIR.to_owned(),
+        title: big_media_data::config::audio::APP_NAME.to_owned(),
+        icon_name: big_media_data::config::audio::TRAY_ICON_NAME.to_owned(),
         items: vec![
             TrayMenuItem::action(SHOW, i18n("Show Big Audio Player")),
             TrayMenuItem::Separator,
@@ -40,21 +41,13 @@ thread_local! {
     /// While the icon is on: whether a tray host shows it.
     static TRAY_SHOWN: std::cell::RefCell<Option<std::rc::Rc<std::cell::Cell<bool>>>> =
         const { std::cell::RefCell::new(None) };
-    /// The person asked to quit: the close that follows ends the player.
-    static QUITTING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Whether closing the window should hide it to the tray instead: the icon
 /// is on, a tray host shows it (without one the window could not come back),
-/// and no quit was asked for.
-pub(crate) fn close_hides_window() -> bool {
-    !QUITTING.get()
-        && TRAY_SHOWN.with_borrow(|shown| shown.as_ref().is_some_and(|shown| shown.get()))
-}
-
-/// The next close ends the player even with the tray icon on.
-pub(super) fn mark_quitting() {
-    QUITTING.set(true);
+/// and the person is not `quitting`.
+pub(crate) fn close_hides_window(quitting: bool) -> bool {
+    !quitting && TRAY_SHOWN.with_borrow(|shown| shown.as_ref().is_some_and(|shown| shown.get()))
 }
 
 /// The tray icon, when the setting is on; its menu offers Pause while
@@ -153,17 +146,16 @@ mod tests {
 
     #[test]
     fn close_hides_only_to_shown_tray() {
-        assert!(!close_hides_window(), "no icon: close ends the player");
+        assert!(!close_hides_window(false), "no icon: close ends the player");
         let shown = std::rc::Rc::new(std::cell::Cell::new(false));
         TRAY_SHOWN.set(Some(shown.clone()));
         assert!(
-            !close_hides_window(),
+            !close_hides_window(false),
             "no tray host: the window could not come back"
         );
         shown.set(true);
-        assert!(close_hides_window());
-        mark_quitting();
-        assert!(!close_hides_window(), "Quit ends the player");
+        assert!(close_hides_window(false));
+        assert!(!close_hides_window(true), "Quit ends the player");
     }
 
     #[test]
@@ -180,7 +172,7 @@ mod tests {
 
     #[test]
     fn tray_icon_installs_as_symbolic() {
-        let icon = crate::config::audio::TRAY_ICON_NAME;
+        let icon = big_media_data::config::audio::TRAY_ICON_NAME;
         assert!(
             icon.ends_with("-symbolic"),
             "the panel recolors only symbolic icons"
@@ -189,7 +181,7 @@ mod tests {
         // panels that prefer symbolic icons (XFCE's dock).
         assert_ne!(
             icon,
-            format!("{}-symbolic", crate::config::audio::ICON_NAME),
+            format!("{}-symbolic", big_media_data::config::audio::ICON_NAME),
             "the tray icon must not be the app icon's symbolic variant"
         );
         let svg = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))

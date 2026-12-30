@@ -1,10 +1,9 @@
-//! Video player UI: mpv-backed video playback with DMA-BUF rendering,
-//! Chromecast support, subtitle management, and appearance customization.
-//! The UI lives in [`ui`]; `keybindings` and `redaction` are engine-free
-//! helpers reused by the Relm4 components.
+//! The video player: its command line and start (`app`), its shortcuts
+//! (`keybindings`), addresses without their passwords for the log
+//! (`redaction`), where each file stopped (`resume`) and its windows ([`ui`]).
 
 pub mod app;
 pub mod keybindings;
 pub mod redaction;
-/// App-local Relm4 glue for the video player (the live UI).
+mod resume;
 pub mod ui;

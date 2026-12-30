@@ -15,17 +15,7 @@
 /// Wrap a user token as a quoted FTS5 phrase.
 ///
 /// Doubles any internal `"` so the resulting string is parser-safe.
-///
-/// # Examples
-///
-/// ```no_run
-/// use big_media_data::db::fts::fts_phrase;
-/// assert_eq!(fts_phrase("ab"), "\"ab\"");
-/// assert_eq!(fts_phrase("a\"b"), "\"a\"\"b\"");
-/// assert_eq!(fts_phrase("DROP TABLE"), "\"DROP TABLE\"");
-/// ```
-#[must_use]
-pub fn fts_phrase(token: &str) -> String {
+fn fts_phrase(token: &str) -> String {
     let mut out = String::with_capacity(token.len() + 2);
     out.push('"');
     for c in token.chars() {
@@ -47,22 +37,7 @@ pub fn fts_phrase(token: &str) -> String {
 /// - Returns an empty string when the input is whitespace-only; the
 ///   caller must skip the filter in that case to avoid an FTS5 syntax
 ///   error.
-///
-/// # Examples
-///
-/// ```no_run
-/// use big_media_data::db::fts::fts_match_query;
-/// assert_eq!(fts_match_query(""), "");
-/// assert_eq!(fts_match_query("   "), "");
-/// assert_eq!(fts_match_query("foo bar"), "\"foo\"* \"bar\"*");
-/// // Hostile input is neutralized by phrase-quoting.
-/// assert_eq!(
-///     fts_match_query("a\"b OR c"),
-///     "\"a\"\"b\"* \"OR\"* \"c\"*"
-/// );
-/// ```
-#[must_use]
-pub fn fts_match_query(filter_text: &str) -> String {
+pub(super) fn fts_match_query(filter_text: &str) -> String {
     filter_text
         .split_whitespace()
         .map(|token| {

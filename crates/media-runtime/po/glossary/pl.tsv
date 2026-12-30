@@ -14,7 +14,7 @@ provider	dostawca	catalog
 channel	kanał	catalog
 keyring	baza kluczy	gnome-keyring, libsecret
 unlock	odblokuj	gtk40, gnome-keyring
-Preferences	Preferencje	catalog
+Settings	Ustawienia	catalog
 Advanced	Zaawansowane	catalog
 Audio Output	Wyjście dźwięku	catalog
 Video Output	Wyjście wideo	catalog

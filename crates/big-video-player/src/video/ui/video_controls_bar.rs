@@ -1,56 +1,49 @@
-//! App-local OSD controls bar.
+//! The bar under the video: the seek bar over a row of buttons.
 //!
-//! Layout:
-//!   • seek row: position label · seek scale · duration label
-//!   • center box:
-//!       START  = volume / speed / voice hover popovers (shared builders)
-//!       CENTER = previous · play/pause · next
-//!       END    = edit toggle · subtitle and audio-track popover buttons · TV ·
-//!                fullscreen
+//! At the start are volume, voice, speed and the audio track; in the middle
+//! previous, play and next, which never show a name; at the end cut, TV,
+//! subtitles and full screen. `zones` builds them, `tracks` fills the two track
+//! menus and `seek_preview` shows the picture under the pointer. A person may
+//! move the buttons: `video_shell/osd_buttons.rs`.
 //!
-//! In edit mode the shell's edit bar takes the seek row's place.
-//!
-//! Push-model Component: buttons/scrub emit typed `VideoControlsBarOutput`
-//! intents; the shell owns mpv/settings and pushes display state back via
-//! `VideoControlsBarInput`. The volume/speed/voice popovers drive mpv
-//! directly through callbacks captured at build time (the shell hands the bar a
-//! live `mpv` accessor on `FileLoaded`).
+//! A button sends a `VideoControlsBarOutput` and the window sends back what
+//! to show. Volume, speed and voice change mpv themselves, so that the sound
+//! follows the pointer.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 
 use adw::prelude::*;
+use big_media_components::seek_bar;
+use big_media_data::i18n::{i18n, pi18n};
+use big_media_data::settings::Settings;
+use big_media_runtime::player::mpv_backend::{MpvBackend, TrackMetadata};
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use big_media_components::playback::audio_transport::time_label_chars;
-use big_media_components::playback::set_play_pause;
-
-use crate::i18n::i18n;
-use crate::player::mpv_backend::{MpvBackend, TrackMetadata};
-use crate::player::thumbnail::{ThumbnailGenerator, ThumbnailResult};
-use crate::settings::Settings;
-mod seek_preview;
+use crate::video::ui::appearance::layout::BarLayout;
+use crate::video::ui::marking::pictures::Changed;
+pub(crate) mod named_buttons;
+pub(in crate::video::ui) mod seek_preview;
 mod signals;
 mod tracks;
 
 mod zones;
 
-use seek_preview::{
-    build_seek_preview, wire_neighbor_preview, wire_seek_hover, wire_thumb_consumer,
-};
+use named_buttons::{ButtonFace, ButtonRow};
+use seek_preview::{SeekPreview, wire_neighbor_preview, wire_seek_hover};
 use signals::wire_signals;
-pub(crate) use zones::read_zones;
 use zones::{
-    ButtonLayoutWidgets, StartBoxWidgets, build_center_box, build_end_box, build_start_box,
+    CenterBoxWidgets, StartBoxWidgets, build_center_box, build_end_box, build_start_box,
+    follow_fullscreen,
 };
 
-/// Characters each time label keeps at least, the width of "0:00:00".
+/// Characters each time label keeps while the duration is unknown, the width
+/// of "0:00:00".
 const TIME_CHARS: u32 = 7;
 
-/// The rows' distance from the window's sides: libadwaita's header bar
-/// padding, so the bar's first and last buttons line up with the header's.
-const SIDE_INSET: i32 = 6;
+/// The rows' distance from the bar's sides.
+const SIDE_INSET: i32 = 8;
 
 /// Shared, interior-mutable handle to the live mpv backend (set by the shell
 /// once the surface realizes; `None` before that). The popover callbacks read
@@ -65,15 +58,14 @@ pub struct VideoControlsBarInit {
     pub mpv: MpvSlot,
     /// While a TV plays this player's session, volume and mute drive it.
     pub tv: Rc<big_media_runtime::cast::tv::TvLink>,
-    /// The edit bar, shown in place of the seek row in edit mode.
-    pub edit_content: gtk::Widget,
+    /// What takes the place of both rows on the cutting screen.
+    pub cut_content: gtk::Widget,
 }
 
 /// Display state pushed into the bar by the shell.
 #[derive(Debug)]
 pub enum VideoControlsBarInput {
-    /// A file is open (shows the seek row, transport and per-file menus) or
-    /// not (the welcome screen).
+    /// A file is open (shows the bar) or not (the welcome screen).
     SetHasMedia(bool),
     /// Reflect the paused state on the play button icon.
     SetPaused(bool),
@@ -94,12 +86,13 @@ pub enum VideoControlsBarInput {
     /// Set the path of the loaded media (so the hover preview can render a
     /// thumbnail frame); `None` clears it (e.g. a remote stream).
     SetCurrentFile(Option<String>),
-    /// Edit mode on or off: the edit bar or the seek row, and the Edit button
-    /// pressed or not.
-    SetEditMode(bool),
-    /// Give the keyboard focus to the Edit button, where leaving edit mode
-    /// returns a focus it hid.
-    FocusEditButton,
+    /// The cutting screen on or off: its content, or the seek row and buttons.
+    SetCutting(bool),
+    /// How the player shows the video, for the picture over the seek bar.
+    SetChanged(Option<Changed>),
+    /// Give the keyboard focus to the Cut button, where leaving the cutting
+    /// screen returns a focus it hid.
+    FocusCutButton,
     /// Mirror an external mixer volume change (pavucontrol etc.) onto the volume
     /// slider + readout, without pushing the value back to the sound server.
     SetVolume(f64),
@@ -116,7 +109,7 @@ pub enum VideoControlsBarInput {
     ShowPcVolume(Option<(f64, bool)>),
 }
 
-/// User intents emitted by the bar for the shell to act on.
+/// What the bar asks the window for.
 #[derive(Debug)]
 pub enum VideoControlsBarOutput {
     /// Play/pause toggled.
@@ -129,23 +122,101 @@ pub enum VideoControlsBarOutput {
     SeekChanged(f64),
     /// Fullscreen button clicked.
     ToggleFullscreen,
-    /// The elapsed-time button was activated → open the "Go to Time" dialog.
+    /// The time was pressed, which opens "Go to Time".
     GotoTimeClicked,
 }
 
 /// How long after the user moves the seek bar position ticks leave it.
 const USER_SEEK_HOLD: std::time::Duration = std::time::Duration::from_millis(400);
 
-/// App-local OSD controls bar.
+/// The Cut button's id among the bar's buttons.
+pub(crate) const CUT: &str = "cut";
+
+/// The bar's start, center and end zones and what goes in them, by id.
+#[derive(Clone)]
+pub(crate) struct BarButtons {
+    pub(crate) zones: [gtk::Box; 3],
+    pub(crate) controls: [(&'static str, gtk::Widget); 11],
+    pub(crate) rows: BarRows,
+}
+
+/// What the bar's two layouts draw differently, beside the buttons' places.
+#[derive(Clone)]
+pub(crate) struct BarRows {
+    bar: gtk::Box,
+    buttons: ButtonRow,
+    seek_row: gtk::Box,
+    /// The position and the duration at the seek row's end.
+    times: gtk::Box,
+    position: gtk::Button,
+    /// Between the position and the duration.
+    slash: gtk::Label,
+}
+
+impl BarRows {
+    /// Put the times at the end of `seek_row`.
+    pub(crate) fn new(
+        bar: &gtk::Box,
+        seek_row: &gtk::Box,
+        buttons: &ButtonRow,
+        position: &gtk::Button,
+        duration: &gtk::Label,
+    ) -> Self {
+        let slash = gtk::Label::builder()
+            .label("/")
+            .margin_end(4)
+            .css_classes(["time-label"])
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build();
+        let times = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        times.append(position);
+        times.append(&slash);
+        times.append(duration);
+        seek_row.append(&times);
+        Self {
+            bar: bar.clone(),
+            buttons: buttons.clone(),
+            seek_row: seek_row.clone(),
+            times,
+            position: position.clone(),
+            slash,
+        }
+    }
+
+    pub(crate) fn set_layout(&self, layout: BarLayout) {
+        let is_classic = layout == BarLayout::Classic;
+        self.buttons.set_spread(is_classic);
+        self.slash.set_visible(!is_classic);
+        // The classic seek bar runs between the two times.
+        let (from, to) = if is_classic {
+            (&self.times, &self.seek_row)
+        } else {
+            (&self.seek_row, &self.times)
+        };
+        if self.position.parent().as_ref() == Some(from.upcast_ref()) {
+            from.remove(&self.position);
+            to.prepend(&self.position);
+        }
+        if is_classic {
+            self.bar.add_css_class("classic-bar");
+        } else {
+            self.bar.remove_css_class("classic-bar");
+        }
+    }
+}
+
+/// The bar under the video.
 pub struct VideoControlsBar {
     position_label: gtk::Inscription,
     duration_label: gtk::Label,
     seek_bar: gtk::Scale,
     play_button: gtk::Button,
+    play_face: ButtonFace,
     subtitle_menu_button: gtk::Button,
     subtitle_menu_popover: gtk::Popover,
     audio_track_menu_button: gtk::Button,
     audio_track_menu_popover: gtk::Popover,
+    tv_popover: gtk::Popover,
     /// Volume slider + button (bottom-left) and the guard that mirrors external
     /// mixer changes onto them without echoing back to the sound server.
     volume: zones::VolumeControl,
@@ -160,21 +231,22 @@ pub struct VideoControlsBar {
     /// When the user last moved the seek bar: position ticks leave it alone
     /// for a moment, or a drag would jump back under the pointer.
     user_seek_at: Rc<Cell<Option<std::time::Instant>>>,
-    /// For re-applying the button layout when a file opens.
-    settings: Settings,
     /// Live mpv handle shared with the popover callbacks (for track menus).
     mpv: MpvSlot,
     /// The hover popovers (volume / speed / voice) built in the start box.
     hover_popovers: Vec<gtk::Popover>,
-    /// Bottom OSD button-zone handles used by the Appearance dialog's live
-    /// layout editor.
-    button_layout: ButtonLayoutWidgets,
-    /// The seek row, or the edit bar in edit mode; hidden without a file.
-    top_stack: gtk::Stack,
-    /// Pressed in edit mode; a click asks the shell, which says back.
-    edit_button: gtk::ToggleButton,
-    /// Set while the shell's answer is shown, so it is not asked again.
-    edit_button_syncing: Rc<Cell<bool>>,
+    /// The zones and buttons the shell's `OsdButtons` places.
+    bar_buttons: BarButtons,
+    /// What the person sees as the bar, once a file is open. The component's
+    /// root is as wide as the window; this is as wide as its buttons while it
+    /// floats.
+    bar: gtk::Box,
+    /// Hidden on the cutting screen.
+    seek_row: gtk::Box,
+    button_row: ButtonRow,
+    has_media: bool,
+    is_cutting: Rc<Cell<bool>>,
+    cut_button: gtk::Button,
     /// Media duration in seconds (hover-preview time + chapter-mark fractions).
     duration_secs: Rc<Cell<f64>>,
     /// Chapter list (`time_secs`, `title`): seek-bar marks + hover chapter name.
@@ -182,18 +254,13 @@ pub struct VideoControlsBar {
     /// Path of the loaded local file, for the hover preview; `None` for a
     /// stream, whose ffmpeg seek is too slow to thumbnail.
     current_file: Rc<RefCell<Option<String>>>,
-    /// Hover-preview thumbnail generator (ffmpeg-backed, on a worker thread).
-    /// Kept alive for the bar's lifetime; dropping it stops the worker.
-    thumb_gen: Rc<ThumbnailGenerator>,
-    preview_popover: gtk::Popover,
+    preview: Rc<SeekPreview>,
 }
 
 impl Drop for VideoControlsBar {
     fn drop(&mut self) {
         // GtkStack disposes pages before Widget::destroy; the preview is not a page.
-        if self.preview_popover.parent().is_some() {
-            self.preview_popover.unparent();
-        }
+        self.preview.detach();
     }
 }
 
@@ -202,13 +269,14 @@ impl Component for VideoControlsBar {
     type Input = VideoControlsBarInput;
     type Output = VideoControlsBarOutput;
     type CommandOutput = ();
-    type Root = gtk::Box;
+    type Root = adw::BreakpointBin;
     type Widgets = ();
 
     fn init_root() -> Self::Root {
-        let root = gtk::Box::new(gtk::Orientation::Vertical, 4);
-        root.add_css_class("osd-controls");
-        root
+        adw::BreakpointBin::builder()
+            .width_request(320)
+            .height_request(36)
+            .build()
     }
 
     fn init(
@@ -216,6 +284,10 @@ impl Component for VideoControlsBar {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
+        let bar = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        bar.add_css_class("osd-controls");
+        root.set_child(Some(&bar));
+
         let suppress_seek = Rc::new(std::cell::Cell::new(false));
         let user_seek_at: Rc<Cell<Option<std::time::Instant>>> = Rc::default();
 
@@ -223,15 +295,12 @@ impl Component for VideoControlsBar {
         let chapters: Rc<RefCell<Vec<(f64, String)>>> = Rc::new(RefCell::new(Vec::new()));
         let current_file: Rc<RefCell<Option<String>>> = Rc::default();
 
-        // Hover-preview thumbnail worker (ffmpeg-backed). Results stream back on
-        // an async channel and paint the preview image while it is visible.
-        let (thumb_tx, thumb_rx) = async_channel::bounded::<ThumbnailResult>(1);
-        let thumb_gen = Rc::new(ThumbnailGenerator::new(thumb_tx));
-
-        // Seek row: position, scale, duration.
+        // Seek row: scale, position / duration.
         let seek_row = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
-            .spacing(8)
+            .spacing(4)
+            .margin_start(SIDE_INSET)
+            .margin_end(SIDE_INSET)
             .build();
 
         // An inscription: its text never resizes the window (see the audio
@@ -241,7 +310,7 @@ impl Component for VideoControlsBar {
             .min_chars(TIME_CHARS)
             .nat_chars(TIME_CHARS)
             .xalign(1.0)
-            .css_classes(["time-label"])
+            .css_classes(["time-label", "time-now"])
             .build();
         let position_button = gtk::Button::builder()
             .child(&position_label)
@@ -257,8 +326,6 @@ impl Component for VideoControlsBar {
                 let _ = sender.output(VideoControlsBarOutput::GotoTimeClicked);
             });
         }
-        seek_row.append(&position_button);
-
         let seek_adj = gtk::Adjustment::new(0.0, 0.0, 1.0, 0.01, 0.1, 0.0);
         let seek_bar = big_gtk_kit::slider::build(
             gtk::Scale::builder()
@@ -268,49 +335,26 @@ impl Component for VideoControlsBar {
                 .css_classes(["seek-scale"]),
         );
         seek_bar.update_property(&[gtk::accessible::Property::Label(&i18n("Seek position"))]);
+        seek_bar::tell_time(&seek_bar, &duration_secs);
 
         seek_row.append(&seek_bar);
 
         let duration_label = gtk::Label::builder()
             .label("0:00")
-            .width_chars(TIME_CHARS.cast_signed())
-            .xalign(0.0)
             .css_classes(["time-label"])
             .build();
-        seek_row.append(&duration_label);
-        let top_stack = gtk::Stack::builder()
-            .margin_start(SIDE_INSET)
-            .margin_end(SIDE_INSET)
-            // Each row's own width: a homogeneous stack would hold the seek row
-            // to the edit row's, wider than a narrow window.
-            .hhomogeneous(false)
-            .vhomogeneous(false)
-            .interpolate_size(true)
-            .transition_type(gtk::StackTransitionType::Crossfade)
-            .build();
-        top_stack.add_named(&seek_row, Some("seek"));
-        top_stack.add_named(&init.edit_content, Some("edit"));
-        top_stack.set_visible_child_name("seek");
-        root.append(&top_stack);
+        bar.append(&seek_row);
 
         // Hover preview: thumbnail frame, time and chapter at the cursor.
-        let (preview_popover, preview_thumb, preview_label) =
-            build_seek_preview(seek_bar.upcast_ref());
+        let preview = Rc::new(SeekPreview::new(seek_bar.upcast_ref(), false));
         wire_seek_hover(
             seek_bar.upcast_ref(),
-            &preview_popover,
-            &preview_thumb,
-            &preview_label,
+            &preview,
             &duration_secs,
             &chapters,
             &current_file,
-            &thumb_gen,
             &init.settings,
         );
-        wire_thumb_consumer(thumb_rx, &preview_thumb, &thumb_gen);
-
-        // Center box.
-        let center = gtk::CenterBox::new();
 
         let StartBoxWidgets {
             start_box,
@@ -320,70 +364,76 @@ impl Component for VideoControlsBar {
             speed_scale,
             speed_suppress,
             hover_popovers,
-            readout_labels,
             volume,
             pc_volume,
         } = build_start_box(&init.settings, &init.mpv, &init.tv);
-        center.set_start_widget(Some(&start_box));
 
-        let (controls_center, previous_button, play_button, next_button) = build_center_box();
+        let CenterBoxWidgets {
+            center_box,
+            previous_button,
+            play_button,
+            play_face,
+            next_button,
+        } = build_center_box();
         wire_neighbor_preview(&previous_button, &init.mpv, -1);
         wire_neighbor_preview(&next_button, &init.mpv, 1);
-        center.set_center_widget(Some(&controls_center));
 
         let end_widgets = build_end_box();
-        let edit_button_syncing = Rc::new(Cell::new(false));
-        end_widgets.edit_button.connect_toggled({
-            let syncing = edit_button_syncing.clone();
-            move |button| {
-                if syncing.get() {
-                    return;
-                }
-                syncing.set(true);
-                button.set_active(!button.is_active());
-                syncing.set(false);
-                let _ = button.activate_action("win.edit", None);
-            }
-        });
-        center.set_end_widget(Some(&end_widgets.end_box));
-        let button_layout = ButtonLayoutWidgets {
-            start_zone: start_box,
-            center_zone: controls_center,
-            end_zone: end_widgets.end_box,
-            volume_box: volume_zone,
-            speed_box,
-            voice_box,
-            previous_button: previous_button.clone(),
-            play_button: play_button.clone(),
-            next_button: next_button.clone(),
-            edit_button: end_widgets.edit_button.clone(),
-            subtitle_menu_button: end_widgets.subtitle_menu_button.clone(),
-            audio_track_menu_button: end_widgets.audio_track_menu_button.clone(),
-            tv_button: end_widgets.tv_button.clone(),
-            fullscreen_button: end_widgets.fullscreen_button.clone(),
-            has_media: Rc::new(std::cell::Cell::new(false)),
+        let zones = [start_box, center_box, end_widgets.end_box];
+        let button_row = ButtonRow::new(zones.clone());
+        let bar_buttons = BarButtons {
+            zones,
+            controls: [
+                ("volume", volume_zone.upcast::<gtk::Widget>()),
+                ("speed", speed_box.upcast()),
+                ("voice", voice_box.upcast()),
+                ("prev", previous_button.clone().upcast()),
+                ("play", play_button.clone().upcast()),
+                ("next", next_button.clone().upcast()),
+                (CUT, end_widgets.cut_button.clone().upcast()),
+                (
+                    "subtitle",
+                    end_widgets.subtitle_menu_button.clone().upcast(),
+                ),
+                (
+                    "audio-track",
+                    end_widgets.audio_track_menu_button.clone().upcast(),
+                ),
+                ("tv", end_widgets.tv_button.clone().upcast()),
+                ("fullscreen", end_widgets.fullscreen_button.clone().upcast()),
+            ],
+            rows: BarRows::new(
+                &bar,
+                &seek_row,
+                &button_row,
+                &position_button,
+                &duration_label,
+            ),
         };
 
-        // Responsive OSD: below a narrow width, hide the value readouts (volume %,
-        // speed, voice level) so the end-zone buttons never spill off the edge;
-        // the icons and controls stay usable in a small window.
-        let responsive = adw::BreakpointBin::builder()
-            .width_request(320)
-            .height_request(36)
-            .margin_start(SIDE_INSET)
-            .margin_end(SIDE_INSET)
-            .child(&center)
-            .build();
-        let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+        follow_fullscreen(
+            &root,
+            &button_row,
+            &end_widgets.fullscreen_button,
+            &end_widgets.fullscreen_face,
+        );
+        button_row.set_margin_start(SIDE_INSET);
+        button_row.set_margin_end(SIDE_INSET);
+        // The largest custom buttons do not fit below this width: the
+        // stylesheet caps them under the class.
+        let capped = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
             adw::BreakpointConditionLengthType::MaxWidth,
-            700.0,
-            adw::LengthUnit::Sp,
+            960.0,
+            adw::LengthUnit::Px,
         ));
-        for label in &readout_labels {
-            breakpoint.add_setter(label, "visible", Some(&false.to_value()));
-        }
-        big_gtk_kit::breakpoint::add(&responsive, breakpoint);
-        root.append(&responsive);
+        capped.add_setter(
+            &button_row,
+            "css-classes",
+            Some(&["narrow-controls"].to_value()),
+        );
+        big_gtk_kit::breakpoint::add(&root, capped);
+        bar.append(&button_row);
+        bar.append(&init.cut_content);
 
         wire_signals(
             &sender,
@@ -397,18 +447,22 @@ impl Component for VideoControlsBar {
         );
 
         let model = Self {
-            top_stack,
-            edit_button: end_widgets.edit_button,
-            edit_button_syncing,
-            settings: init.settings.clone(),
+            bar,
+            seek_row,
+            button_row,
+            has_media: false,
+            is_cutting: Rc::default(),
+            cut_button: end_widgets.cut_button,
             position_label,
             duration_label,
             seek_bar,
             play_button,
+            play_face,
             subtitle_menu_button: end_widgets.subtitle_menu_button,
             subtitle_menu_popover: end_widgets.subtitle_menu_popover,
             audio_track_menu_button: end_widgets.audio_track_menu_button,
             audio_track_menu_popover: end_widgets.audio_track_menu_popover,
+            tv_popover: end_widgets.tv_popover,
             volume,
             pc_volume,
             speed_scale,
@@ -417,30 +471,57 @@ impl Component for VideoControlsBar {
             user_seek_at,
             mpv: init.mpv,
             hover_popovers,
-            button_layout,
+            bar_buttons,
             duration_secs,
             chapters,
             current_file,
-            thumb_gen,
-            preview_popover,
+            preview,
         };
-        model.set_has_media(false);
+        model.show_rows();
+        // The look gives and takes the bar's classes.
+        model.bar.connect_css_classes_notify({
+            let is_cutting = Rc::downgrade(&model.is_cutting);
+            move |bar| {
+                if let Some(is_cutting) = is_cutting.upgrade() {
+                    fit(bar, is_cutting.get());
+                }
+            }
+        });
 
         ComponentParts { model, widgets: () }
     }
 
     fn update(&mut self, message: Self::Input, _sender: ComponentSender<Self>, _root: &Self::Root) {
         match message {
-            VideoControlsBarInput::SetHasMedia(on) => self.set_has_media(on),
+            VideoControlsBarInput::SetHasMedia(on) => {
+                self.has_media = on;
+                self.show_rows();
+            }
+            VideoControlsBarInput::SetCutting(on) => {
+                self.is_cutting.set(on);
+                self.show_rows();
+                fit(&self.bar, on);
+            }
             VideoControlsBarInput::SetPaused(paused) => {
-                set_play_pause(&self.play_button, paused, &i18n("Play"), &i18n("Pause"));
+                let (icon, action) = if paused {
+                    ("media-playback-start-symbolic", i18n("Play"))
+                } else {
+                    ("media-playback-pause-symbolic", i18n("Pause"))
+                };
+                self.play_face.set_icon(icon);
+                big_gtk_kit::tooltip::name_control(&self.play_button, &action);
             }
             VideoControlsBarInput::SetPosition(text) => self.position_label.set_text(Some(&text)),
             VideoControlsBarInput::SetDuration(text) => {
-                let chars = time_label_chars(&text).max(TIME_CHARS);
+                // A live stream has no duration, and its position grows.
+                let is_known = text.contains(|digit| matches!(digit, '1'..='9'));
+                let chars = if is_known {
+                    u32::try_from(text.chars().count()).unwrap_or(TIME_CHARS)
+                } else {
+                    TIME_CHARS
+                };
                 self.position_label.set_min_chars(chars);
                 self.position_label.set_nat_chars(chars);
-                self.duration_label.set_width_chars(chars.cast_signed());
                 self.duration_label.set_label(&text);
             }
             VideoControlsBarInput::SetSeekFraction(value) => {
@@ -461,25 +542,19 @@ impl Component for VideoControlsBar {
             VideoControlsBarInput::SetTracks(tracks) => self.populate_track_menus(&tracks),
             VideoControlsBarInput::SetDurationSecs(secs) => {
                 self.duration_secs.set(secs);
+                seek_bar::set_key_steps(&self.seek_bar, secs);
                 self.render_chapter_marks();
             }
-            VideoControlsBarInput::SetEditMode(on) => {
-                self.top_stack
-                    .set_visible_child_name(if on { "edit" } else { "seek" });
-                self.edit_button_syncing.set(true);
-                self.edit_button.set_active(on);
-                self.edit_button_syncing.set(false);
-            }
-            VideoControlsBarInput::FocusEditButton => {
-                self.edit_button.grab_focus();
+            VideoControlsBarInput::FocusCutButton => {
+                self.cut_button.grab_focus();
             }
             VideoControlsBarInput::SetChapters(chapters) => {
                 self.chapters.replace(chapters);
                 self.render_chapter_marks();
             }
+            VideoControlsBarInput::SetChanged(changed) => self.preview.show_changed(changed),
             VideoControlsBarInput::SetCurrentFile(path) => {
-                self.thumb_gen.invalidate();
-                self.preview_popover.popdown();
+                self.preview.forget();
                 self.current_file.replace(path);
             }
             VideoControlsBarInput::SetVolume(volume) => {
@@ -531,7 +606,24 @@ impl Component for VideoControlsBar {
     }
 }
 
+/// Floating, the bar is as wide as its buttons and stands in the middle; across
+/// the window it fills it, as the cutting screen and the classic layout, whose
+/// buttons stand at its ends, always do.
+fn fit(bar: &gtk::Box, is_cutting: bool) {
+    let floats = bar.has_css_class("big-float-dock") && !bar.has_css_class("classic-bar");
+    bar.set_halign(if floats && !is_cutting {
+        gtk::Align::Center
+    } else {
+        gtk::Align::Fill
+    });
+}
+
 impl VideoControlsBar {
+    /// The bar itself, inside the component's root.
+    pub fn bar(&self) -> &gtk::Box {
+        &self.bar
+    }
+
     /// Every popover of the bar: the hover ones (volume, speed, voice) and
     /// [`Self::menu_popovers`]. Long-lived (built once), safe to clone.
     pub fn popovers(&self) -> Vec<gtk::Popover> {
@@ -546,33 +638,34 @@ impl VideoControlsBar {
     }
 
     /// The menus a click opens.
-    pub fn menu_popovers(&self) -> [gtk::Popover; 2] {
+    pub fn menu_popovers(&self) -> [gtk::Popover; 3] {
         [
             self.subtitle_menu_popover.clone(),
             self.audio_track_menu_popover.clone(),
+            self.tv_popover.clone(),
         ]
     }
 
-    /// The Edit button, which edit mode's buttons fly out of.
-    pub(crate) fn edit_button(&self) -> gtk::Widget {
-        self.edit_button.clone().upcast()
+    /// The card "Watch on TV" opens, empty until the shell gives it a page.
+    pub(crate) fn tv_popover(&self) -> &gtk::Popover {
+        &self.tv_popover
     }
 
-    pub(crate) fn button_layout(&self) -> ButtonLayoutWidgets {
-        self.button_layout.clone()
+    /// Show `page` in the open TV card.
+    pub(crate) fn set_tv_page(&self, page: &gtk::Widget) {
+        tracks::set_tv_page(&self.tv_popover, page);
     }
 
-    pub(crate) fn apply_button_layout(&self, settings: &Settings) {
-        self.button_layout.apply_settings(settings);
+    fn show_rows(&self) {
+        let is_cutting = self.is_cutting.get();
+        self.bar.set_visible(self.has_media || is_cutting);
+        self.seek_row.set_visible(!is_cutting);
+        self.button_row.set_visible(!is_cutting);
     }
 
-    /// Show what acts on the open file only while one is: the seek row, the
-    /// transport and the per-file menus. Volume, speed, voice and fullscreen
-    /// stay, as they hold for the next file too.
-    fn set_has_media(&self, on: bool) {
-        self.top_stack.set_visible(on);
-        self.button_layout.has_media.set(on);
-        self.apply_button_layout(&self.settings);
+    /// The bar's zones and buttons, for the shell to place.
+    pub(crate) fn buttons(&self) -> BarButtons {
+        self.bar_buttons.clone()
     }
 
     /// Redraw the seek-bar chapter marks. The scale runs `0.0..=1.0`, so each

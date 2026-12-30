@@ -1,19 +1,20 @@
 //! Native container duration parsers (MP4/MOV, Matroska/WebM).
-//! Avoids spawning ffprobe for fast duration lookup.
+//! For a file ffprobe names no duration of.
 
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 
-/// `None` for unsupported formats or parse failures; the caller falls back to ffprobe.
+/// `None` for unsupported formats or parse failures.
 pub(crate) fn fast_read_duration(path: &str) -> Option<f64> {
-    let ext = big_media_components::media::files::extension(path)?;
+    let ext = big_media_engines::media_files::extension(path)?;
     let read_duration: fn(&mut File, u64) -> Option<f64> = match ext.as_str() {
         "mp4" | "m4v" | "mov" | "3gp" => mp4_duration,
         "mkv" | "webm" => mkv_duration,
         _ => return None,
     };
     // A plain file only: a pipe named like a video would never answer.
-    let mut file = big_os_kit::file_io::open_regular(path.as_ref()).ok()?;
+    let mut file =
+        big_os_kit::file_io::open_regular(&big_media_engines::url::media_path(path)).ok()?;
     let file_size = file.metadata().ok()?.len();
     read_duration(&mut file, file_size)
 }
@@ -65,6 +66,10 @@ fn read_atom_header(
     })
 }
 
+/// Atoms looked at in one container. A real file has a few dozen, and a damaged
+/// one can be made of nothing but 8-byte atoms.
+const MAX_ATOMS: usize = 1024;
+
 fn find_atom(
     f: &mut (impl Read + Seek),
     start: u64,
@@ -72,7 +77,8 @@ fn find_atom(
     target: [u8; 4],
 ) -> Option<AtomHeader> {
     let mut pos = start;
-    while let Some(atom) = read_atom_header(f, pos, end) {
+    for _ in 0..MAX_ATOMS {
+        let atom = read_atom_header(f, pos, end)?;
         if atom.atom_type == target {
             return Some(atom);
         }
@@ -84,51 +90,32 @@ fn find_atom(
 /// v0: 32-bit fields → timescale at +12. v1: 64-bit duration → timescale at +20.
 fn parse_mvhd_duration(f: &mut (impl Read + Seek), mvhd_payload_offset: u64) -> Option<f64> {
     f.seek(SeekFrom::Start(mvhd_payload_offset)).ok()?;
-    let mut version_buf = [0_u8; 1];
-    f.read_exact(&mut version_buf).ok()?;
-    match version_buf[0] {
-        0 => read_mvhd_payload(f, mvhd_payload_offset + 12, 4),
-        1 => read_mvhd_payload(f, mvhd_payload_offset + 20, 8),
-        _ => None,
-    }
-}
-
-fn read_mvhd_payload(
-    f: &mut (impl Read + Seek),
-    timescale_offset: u64,
-    duration_bytes: u64,
-) -> Option<f64> {
-    f.seek(SeekFrom::Start(timescale_offset)).ok()?;
-    let mut ts_buf = [0_u8; 4];
-    f.read_exact(&mut ts_buf).ok()?;
-    let timescale = f64::from(u32::from_be_bytes(ts_buf));
+    let [version] = read_array(f)?;
     // An all-ones duration is the format's "unknown".
-    let duration = match duration_bytes {
-        4 => {
-            let mut buf = [0_u8; 4];
-            f.read_exact(&mut buf).ok()?;
-            match u32::from_be_bytes(buf) {
-                u32::MAX => return None,
-                ticks => f64::from(ticks),
-            }
+    let (timescale, duration) = match version {
+        0 => {
+            f.seek(SeekFrom::Start(mvhd_payload_offset + 12)).ok()?;
+            let timescale = u32::from_be_bytes(read_array(f)?);
+            let ticks = u32::from_be_bytes(read_array(f)?);
+            (timescale, (ticks != u32::MAX).then_some(f64::from(ticks))?)
         }
-        8 => {
-            let mut buf = [0_u8; 8];
-            f.read_exact(&mut buf).ok()?;
-            match u64::from_be_bytes(buf) {
-                u64::MAX => return None,
-                ticks => ticks as f64,
-            }
+        1 => {
+            f.seek(SeekFrom::Start(mvhd_payload_offset + 20)).ok()?;
+            let timescale = u32::from_be_bytes(read_array(f)?);
+            let ticks = u64::from_be_bytes(read_array(f)?);
+            (timescale, (ticks != u64::MAX).then_some(ticks as f64)?)
         }
         _ => return None,
     };
     // A fragmented MP4 leaves the movie duration 0 and puts the length in
-    // its fragments: unknown here, not zero, so the slower probe finds it.
-    if timescale > 0.0 && duration > 0.0 {
-        Some(duration / timescale)
-    } else {
-        None
-    }
+    // its fragments: unknown here, not zero.
+    (timescale > 0 && duration > 0.0).then(|| duration / f64::from(timescale))
+}
+
+fn read_array<const N: usize>(f: &mut impl Read) -> Option<[u8; N]> {
+    let mut bytes = [0; N];
+    f.read_exact(&mut bytes).ok()?;
+    Some(bytes)
 }
 
 fn mp4_duration(f: &mut (impl Read + Seek), file_size: u64) -> Option<f64> {
@@ -149,77 +136,57 @@ const DEFAULT_TIMESTAMP_SCALE: u64 = 1_000_000;
 /// Real files store Info near the start; cap to 1 MiB against pathological inputs.
 const MATROSKA_METADATA_SEARCH_LIMIT_BYTES: u64 = 1_048_576;
 
-fn ebml_read_vint(f: &mut impl Read) -> Option<(u64, u8)> {
-    let mut first = [0_u8; 1];
-    f.read_exact(&mut first).ok()?;
-    let b = first[0];
-    if b == 0 {
+pub(super) fn ebml_read_vint(f: &mut impl Read) -> Option<u64> {
+    let [first] = read_array(f)?;
+    if first == 0 {
         return None;
     }
-    let len = b.leading_zeros() as u8 + 1;
-    if len > 8 {
-        return None;
-    }
-    let mask = if len < 8 { 0xFF_u8 >> len } else { 0_u8 };
-    let mut val = u64::from(b & mask);
-    for _ in 1..len {
-        let mut next = [0_u8; 1];
-        f.read_exact(&mut next).ok()?;
-        val = (val << 8) | u64::from(next[0]);
-    }
-    Some((val, len))
+    let length = first.leading_zeros() + 1;
+    // The marker bit is not part of the value.
+    let value = u64::from(first) & (0xFF >> length);
+    append_bytes(f, value, length - 1)
 }
 
-fn ebml_read_id(f: &mut impl Read) -> Option<(u32, u8)> {
-    let mut first = [0_u8; 1];
-    f.read_exact(&mut first).ok()?;
-    let b = first[0];
-    if b == 0 {
+pub(super) fn ebml_read_id(f: &mut impl Read) -> Option<u32> {
+    let [first] = read_array(f)?;
+    let length = first.leading_zeros() + 1;
+    if length > 4 {
         return None;
     }
-    let len = b.leading_zeros() as u8 + 1;
-    if len > 4 {
-        return None;
+    let id = append_bytes(f, u64::from(first), length - 1)?;
+    u32::try_from(id).ok()
+}
+
+/// `value` followed by the next `count` bytes of `f`, big-endian.
+fn append_bytes(f: &mut impl Read, mut value: u64, count: u32) -> Option<u64> {
+    for _ in 0..count {
+        let [byte] = read_array(f)?;
+        value = (value << 8) | u64::from(byte);
     }
-    let mut val = u32::from(b);
-    for _ in 1..len {
-        let mut next = [0_u8; 1];
-        f.read_exact(&mut next).ok()?;
-        val = (val << 8) | u32::from(next[0]);
-    }
-    Some((val, len))
+    Some(value)
 }
 
 /// On success the cursor sits on the first byte of Segment contents.
-fn seek_to_matroska_segment_payload(f: &mut (impl Read + Seek)) -> Option<()> {
-    let (header_id, _) = ebml_read_id(f)?;
+pub(super) fn seek_to_matroska_segment_payload(f: &mut (impl Read + Seek)) -> Option<()> {
+    let header_id = ebml_read_id(f)?;
     if header_id != EBML_HEADER_ID {
         return None;
     }
-    let (header_size, _) = ebml_read_vint(f)?;
+    let header_size = ebml_read_vint(f)?;
     f.seek(SeekFrom::Current(header_size as i64)).ok()?;
 
-    let (seg_id, _) = ebml_read_id(f)?;
+    let seg_id = ebml_read_id(f)?;
     if seg_id != SEGMENT_ID {
         return None;
     }
-    let (_seg_size, _) = ebml_read_vint(f)?;
-    Some(())
+    ebml_read_vint(f).map(|_size| ())
 }
 
 /// Other sizes → `None`.
 fn read_ebml_float(f: &mut impl Read, size: u64) -> Option<f64> {
     match size {
-        4 => {
-            let mut buf = [0_u8; 4];
-            f.read_exact(&mut buf).ok()?;
-            Some(f64::from(f32::from_be_bytes(buf)))
-        }
-        8 => {
-            let mut buf = [0_u8; 8];
-            f.read_exact(&mut buf).ok()?;
-            Some(f64::from_be_bytes(buf))
-        }
+        4 => Some(f64::from(f32::from_be_bytes(read_array(f)?))),
+        8 => Some(f64::from_be_bytes(read_array(f)?)),
         _ => None,
     }
 }
@@ -242,8 +209,8 @@ fn parse_matroska_metadata_children(
     let mut duration: Option<f64> = None;
     let mut timestamp_scale = DEFAULT_TIMESTAMP_SCALE;
     while f.stream_position().ok()? < matroska_metadata_end {
-        let (child_id, _) = ebml_read_id(f)?;
-        let (child_size, _) = ebml_read_vint(f)?;
+        let child_id = ebml_read_id(f)?;
+        let child_size = ebml_read_vint(f)?;
         let child_payload_pos = f.stream_position().ok()?;
         match child_id {
             TIMESTAMP_SCALE_ID => {
@@ -265,8 +232,8 @@ fn parse_matroska_metadata_children(
 fn find_matroska_metadata_and_parse(f: &mut (impl Read + Seek), limit: u64) -> Option<(f64, u64)> {
     while f.stream_position().ok()? < limit {
         let pos_before = f.stream_position().ok()?;
-        let (eid, _) = ebml_read_id(f)?;
-        let (esize, _) = ebml_read_vint(f)?;
+        let eid = ebml_read_id(f)?;
+        let esize = ebml_read_vint(f)?;
         let element_payload_pos = f.stream_position().ok()?;
 
         if eid == MATROSKA_METADATA_ELEMENT_ID {
@@ -317,6 +284,23 @@ mod tests {
         let path = dir.path().join(name);
         std::fs::write(&path, bytes).unwrap();
         (dir, path.to_str().unwrap().to_owned())
+    }
+
+    /// A `moov` past the cap stands for the walk of a damaged file, which would
+    /// go on to its end.
+    #[test]
+    fn atom_walk_is_bounded() {
+        let minimal = |count: usize| {
+            let mut bytes = [0, 0, 0, 8, b'f', b'r', b'e', b'e'].repeat(count);
+            bytes.extend([0, 0, 0, 8, b'm', b'o', b'o', b'v']);
+            bytes
+        };
+        for (count, found) in [(MAX_ATOMS - 1, true), (MAX_ATOMS, false)] {
+            let bytes = minimal(count);
+            let end = bytes.len() as u64;
+            let atom = find_atom(&mut std::io::Cursor::new(bytes), 0, end, *b"moov");
+            assert_eq!(atom.is_some(), found);
+        }
     }
 
     #[test]

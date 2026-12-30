@@ -4,18 +4,21 @@
 //! spawning); move and rename are filesystem ops done here, followed by a
 //! folder re-scan. All act on the current `selection` (batch) or a single path.
 
-use big_gtk_kit::tooltip;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_gtk_kit::tooltip;
+use big_media_app::files::file_name;
+use big_media_data::i18n::{i18n, ni18n};
 use big_media_data::staging::StagedFile;
+use big_media_engines::media_files::extension;
+use big_media_runtime::media::playlist;
 use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
 use big_os_kit::file_io::rename_no_replace;
 
-use super::{BrowserState, VideoBrowserSidebarOutput};
-use crate::i18n::{i18n, ni18n};
+use super::{BrowserState, Refocus, SidebarMode, VideoBrowserSidebarOutput};
 
 /// "{n} selected" label text for the batch bar.
 pub(super) fn selection_count_text(n: usize) -> String {
@@ -39,7 +42,7 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
     let count_label = gtk::Label::builder()
         .label(selection_count_text(count))
         .halign(gtk::Align::Start)
-        .css_classes(["dim-label", "caption"])
+        .css_classes(["dimmed", "caption"])
         .build();
     bar.append(&count_label);
     state.select_count_label.replace(Some(count_label));
@@ -51,7 +54,7 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
     actions.append(&batch_button(
         state,
         "camera-video-symbolic",
-        &i18n("Send to converter"),
+        &i18n("Convert Videos"),
         |state, sel| {
             let _ = state
                 .sender
@@ -60,8 +63,8 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
     ));
     actions.append(&batch_button(
         state,
-        "folder-move-symbolic",
-        &i18n("Move to folder…"),
+        "folder-drag-accept-symbolic",
+        &i18n("Move to Folder…"),
         move_to_folder,
     ));
     actions.append(&batch_button(
@@ -136,7 +139,7 @@ pub(super) fn move_to_folder(state: &Rc<BrowserState>, paths: Vec<String>) {
     };
     let state = state.clone();
     file_dialog::present(
-        Some(window.upcast_ref::<gtk::Window>()),
+        Some(&window),
         FileRequest::select_folder().titled(i18n("Move to Folder")),
         move |answer| {
             let Some(dest) = file_dialog::local_path(answer) else {
@@ -184,10 +187,9 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
     let Some(parent) = old.parent().map(Path::to_path_buf) else {
         return;
     };
-    let current_name = old
-        .file_name()
-        .map_or_default(|n| n.to_string_lossy().into_owned());
+    let current_name = file_name(&old);
 
+    let selected = name_without_extension(&current_name);
     let spec = BigNamePromptSpec {
         title: i18n("Rename"),
         description: Some(i18n("Choose a new file name.")),
@@ -201,7 +203,11 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
     prompt_name_with_reply(
         Some(window.upcast_ref()),
         &spec,
-        accepted_rename_name,
+        selected,
+        {
+            let old = old.clone();
+            move |input| accepted_rename_name(input, &old)
+        },
         move |new_name, reply| {
             let state = state.clone();
             let old = old.clone();
@@ -225,6 +231,10 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
                                 big_media_engines::url::path_text(&old).into_owned(),
                                 big_media_engines::url::path_text(&dest).into_owned(),
                             );
+                            // The prompt has the keyboard until it closes.
+                            state
+                                .refocus
+                                .replace(Some(Refocus::File(renamed.1.clone())));
                             let _ = state
                                 .sender
                                 .output(VideoBrowserSidebarOutput::Renamed(vec![renamed]));
@@ -248,12 +258,38 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
     );
 }
 
-fn accepted_rename_name(input: &str) -> Option<String> {
+/// The new name typed for `old`, `None` when no file can have it. A name with
+/// no media extension keeps the old one: without it the file would leave the
+/// panel.
+fn accepted_rename_name(input: &str, old: &Path) -> Option<String> {
     let name = input.trim();
     if name.is_empty() || name == "." || name == ".." || name.contains('/') || name.contains('\0') {
         return None;
     }
-    Some(name.to_string())
+    let is_media = |name: &Path| {
+        extension(name).is_some_and(|known| {
+            [playlist::VIDEO_EXTENSIONS, playlist::AUDIO_EXTENSIONS]
+                .iter()
+                .any(|kind| kind.contains(&known.as_str()))
+        })
+    };
+    // In the file's own case.
+    let kept = old
+        .extension()
+        .filter(|_| is_media(old) && !is_media(Path::new(name)));
+    Some(kept.map_or_else(
+        || name.to_string(),
+        |extension| format!("{name}.{}", extension.display()),
+    ))
+}
+
+/// How many characters of `name` come before its extension.
+fn name_without_extension(name: &str) -> i32 {
+    let stem = Path::new(name)
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .unwrap_or(name);
+    i32::try_from(stem.chars().count()).unwrap_or(-1)
 }
 
 /// Move `src` into `dest_dir`, keeping its name and never replacing a file
@@ -328,12 +364,15 @@ fn notify_move_failures(state: &Rc<BrowserState>, moved: usize, failed: usize) {
 }
 
 impl BrowserState {
-    /// Re-scan the browsed folder after a filesystem change (move / rename).
+    /// Read the browsed folder again after a change of its files (move, rename,
+    /// trash) or of the settings, and let the next search and count read the
+    /// disk.
     pub(super) fn refresh_current_folder(self: &Rc<Self>) {
+        self.forget_library();
         let folder = self.folder.borrow().clone();
         if let Some(folder) = folder {
             self.navigate_to_folder(&folder);
-        } else {
+        } else if self.mode.get() == SidebarMode::Files {
             self.rebuild();
         }
     }
@@ -342,15 +381,11 @@ impl BrowserState {
 #[cfg(test)]
 mod tests {
     use std::io::Write;
-    use std::path::{Path, PathBuf};
+    use std::path::Path;
 
-    use super::{accepted_rename_name, move_by_copy, move_file, move_no_replace};
-
-    fn test_directory(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("bvp-{name}-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        dir
-    }
+    use super::{
+        accepted_rename_name, move_by_copy, move_file, move_no_replace, name_without_extension,
+    };
 
     fn entry_names(dir: &Path) -> Vec<String> {
         let mut names: Vec<String> = std::fs::read_dir(dir)
@@ -365,7 +400,8 @@ mod tests {
     /// a FIFO, so the copy is held open while the destination is inspected.
     #[test]
     fn cross_device_move_hides_partial_copies() {
-        let dir = test_directory("cross-device");
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
         let (src, dest) = (dir.join("in.mp4"), dir.join("out").join("in.mp4"));
         std::fs::create_dir(dir.join("out")).unwrap();
         let fifo = std::ffi::CString::new(src.as_os_str().as_encoded_bytes()).unwrap();
@@ -386,12 +422,12 @@ mod tests {
         assert_eq!(std::fs::read(&dest).unwrap(), b"video");
         assert!(!src.exists());
         assert_eq!(entry_names(&dir.join("out")), ["in.mp4"]);
-        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
     fn cross_device_move_carries_empty_files() {
-        let dir = test_directory("cross-device-empty");
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
         let (src, dest) = (dir.join("in.mp4"), dir.join("out").join("in.mp4"));
         std::fs::create_dir(dir.join("out")).unwrap();
         std::fs::write(&src, b"").unwrap();
@@ -412,12 +448,12 @@ mod tests {
         );
         assert!(!src.exists());
         assert_eq!(entry_names(&dir.join("out")), ["in.mp4"]);
-        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
-    fn cross_device_move_keeps_an_existing_destination() {
-        let dir = test_directory("cross-device-taken");
+    fn cross_device_move_keeps_existing_destination() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
         let (src, dest) = (dir.join("in.mp4"), dir.join("out").join("in.mp4"));
         std::fs::create_dir(dir.join("out")).unwrap();
         std::fs::write(&src, b"new").unwrap();
@@ -427,14 +463,14 @@ mod tests {
         assert_eq!(std::fs::read(&src).unwrap(), b"new");
         assert_eq!(std::fs::read(&dest).unwrap(), b"kept");
         assert_eq!(entry_names(&dir.join("out")), ["in.mp4"]);
-        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
     fn rename_and_move_keep_existing_files() {
-        let dir = std::env::temp_dir().join(format!("bvp-noreplace-{}", std::process::id()));
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
         let sub = dir.join("sub");
-        std::fs::create_dir_all(&sub).unwrap();
+        std::fs::create_dir(&sub).unwrap();
         let (a, b) = (dir.join("a.mp4"), dir.join("b.mp4"));
         std::fs::write(&a, b"a").unwrap();
         std::fs::write(&b, b"b").unwrap();
@@ -448,21 +484,72 @@ mod tests {
 
         move_no_replace(&a, &dir.join("c.mp4")).unwrap();
         assert!(!a.exists());
-        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// The name is taken while the copy runs, held open by a FIFO source.
+    #[test]
+    fn failed_publish_keeps_source() {
+        let dir = tempfile::tempdir().unwrap();
+        let (src, dest) = (dir.path().join("a.mp4"), dir.path().join("b.mp4"));
+        let fifo = std::ffi::CString::new(src.as_os_str().as_encoded_bytes()).unwrap();
+        // SAFETY: `fifo` is a NUL-terminated path bound for the whole call.
+        assert_eq!(unsafe { libc::mkfifo(fifo.as_ptr(), 0o600) }, 0);
+        let mover = std::thread::spawn({
+            let (src, dest) = (src.clone(), dest.clone());
+            move || move_by_copy(&src, &dest)
+        });
+        let writer = std::fs::OpenOptions::new().write(true).open(&src).unwrap();
+        std::fs::write(&dest, b"kept").unwrap();
+        drop(writer);
+        let error = mover.join().unwrap().unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+        assert!(src.exists());
+        assert_eq!(std::fs::read(&dest).unwrap(), b"kept");
+        assert_eq!(entry_names(dir.path()), ["a.mp4", "b.mp4"]);
     }
 
     #[test]
     fn rename_name_accepts_trimmed_file_names() {
+        let old = Path::new("/v/Broken.mp4");
         assert_eq!(
-            accepted_rename_name("  renamed video.mp4  ").as_deref(),
+            accepted_rename_name("  renamed video.mp4  ", old).as_deref(),
             Some("renamed video.mp4")
         );
     }
 
+    /// Without its extension the file would leave the panel.
+    #[test]
+    fn rename_keeps_extension_not_typed() {
+        use std::os::unix::ffi::OsStrExt as _;
+        let old = Path::new("/v/Broken.MP4");
+        for (typed, name) in [
+            ("foo", "foo.MP4"),
+            ("Part 1.5", "Part 1.5.MP4"),
+            ("foo.mkv", "foo.mkv"),
+        ] {
+            assert_eq!(accepted_rename_name(typed, old).as_deref(), Some(name));
+        }
+        let song = Path::new("/v/song.mp3");
+        assert_eq!(
+            accepted_rename_name("foo", song).as_deref(),
+            Some("foo.mp3")
+        );
+        let latin1 = std::ffi::OsStr::from_bytes(b"/v/F\xe9rias.mp4");
+        assert_eq!(
+            accepted_rename_name("Férias", Path::new(latin1)).as_deref(),
+            Some("Férias.mp4")
+        );
+        let bare = Path::new("/v/recording");
+        assert_eq!(accepted_rename_name("foo", bare).as_deref(), Some("foo"));
+        assert_eq!(name_without_extension("Férias.mp4"), 6);
+        assert_eq!(name_without_extension("recording"), 9);
+    }
+
     #[test]
     fn rename_rejects_empty_and_traversal() {
+        let old = Path::new("/v/Broken.mp4");
         for input in ["", "   ", ".", "..", "nested/name.mp4", "bad\0name.mp4"] {
-            assert_eq!(accepted_rename_name(input), None);
+            assert_eq!(accepted_rename_name(input, old), None);
         }
     }
 }

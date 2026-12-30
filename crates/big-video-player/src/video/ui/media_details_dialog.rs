@@ -1,22 +1,14 @@
-//! App-local media-details dialog.
+//! The media details dialog: what mpv says of the playing file when it opens,
+//! in rows that can be copied, one by one or all at once.
 //!
-//! Reads the live mpv backend (general / metadata / video / audio / streaming /
-//! track sections) into copyable rows, with a "Copy All" header button. A free
-//! function rather than a Relm4 component: it builds and presents a transient
-//! `adw::Dialog` from a one-shot snapshot of mpv state and owns no further
-//! lifecycle (the shell calls it from a header/menu action).
-//!
-//! Reuse note: the shared `big_media_components::media::file_metadata_dialog`
-//! consumes an ffprobe JSON model, whereas the player wants the *live* mpv view
-//! (hwdec, cache %, selected tracks). Those differ, so this dialog stays
-//! app-local but reuses the shared dialog chrome, copyable-row + copy-all
-//! widgets, and the shared byte/time formatting helpers, not bespoke ones.
+//! The shared `big_media_components::media::file_metadata_dialog` reads a file
+//! with ffprobe; this one also tells how it plays (hardware decoding, cache,
+//! selected tracks).
 
 use std::sync::Arc;
 
 use adw::prelude::*;
 use big_media_components::audio::labels::bitrate_kbps_label_from_bps;
-use big_media_components::bytes::decimal_detailed;
 use big_media_components::time::duration_hms;
 use big_relm4_components::layout::{
     dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
@@ -24,14 +16,15 @@ use big_relm4_components::layout::{
 use big_relm4_components::list::copyable_detail_row::{
     BigCopyableDetailRow, BigCopyableDetailRowSpec, BigDetailLines, copy_all_button,
 };
+use big_relm4_components::text::file_size;
 
-use crate::i18n::{gettext_noop, i18n};
-use crate::player::mpv_backend::{MpvBackend, TrackMetadata, VideoParams};
+use big_media_data::i18n::{gettext_noop, i18n};
+use big_media_runtime::player::mpv_backend::{MpvBackend, TrackMetadata, VideoParams};
 
 /// Build one copyable detail row and register it for "Copy All".
 fn media_detail_row(title: &str, value: &str, lines: &BigDetailLines) -> adw::ActionRow {
     BigCopyableDetailRow::new(
-        BigCopyableDetailRowSpec::new(title, value, i18n("Copy")),
+        BigCopyableDetailRowSpec::new(title, value, i18n("Copy"), i18n("Copied")),
         Some(lines),
     )
     .into_row()
@@ -107,7 +100,7 @@ fn build_general_group(
                 {
                     group.add(&media_detail_row(
                         &i18n("File Size"),
-                        &decimal_detailed(size),
+                        &file_size(size),
                         &lines,
                     ));
                 }
@@ -146,10 +139,7 @@ fn build_metadata_group(
     lines: &BigDetailLines,
 ) -> Option<adw::PreferencesGroup> {
     let metadata = mpv.get_metadata();
-    if metadata.is_empty() {
-        return None;
-    }
-    let group = BigPreferencesGroupSpec::new(i18n("Metadata")).build();
+    let mut group = None;
     for (key, label) in [
         ("artist", gettext_noop("Artist")),
         ("album", gettext_noop("Album")),
@@ -158,10 +148,12 @@ fn build_metadata_group(
         ("track", gettext_noop("Track")),
     ] {
         if let Some(value) = metadata.get(key).filter(|v| !v.is_empty()) {
-            group.add(&media_detail_row(&i18n(label), value, lines));
+            group
+                .get_or_insert_with(|| BigPreferencesGroupSpec::new(i18n("Metadata")).build())
+                .add(&media_detail_row(&i18n(label), value, lines));
         }
     }
-    Some(group)
+    group
 }
 
 fn build_video_group(
@@ -181,7 +173,7 @@ fn build_video_group(
             lines,
         ));
     }
-    let fps = mpv.estimated_fps();
+    let fps = mpv.container_fps();
     if fps > 0.0 {
         group.add(&media_detail_row(
             &i18n("Frame Rate"),
@@ -198,7 +190,7 @@ fn build_video_group(
         ));
     }
     let hwdec = mpv.hwdec_current();
-    let decoder = if hwdec.is_empty() {
+    let decoder = if hwdec.is_empty() || hwdec == "no" {
         i18n("Software")
     } else {
         hwdec

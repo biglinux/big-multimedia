@@ -8,7 +8,7 @@ use relm4::gtk;
 
 use big_gtk_kit::tooltip;
 
-use super::row_core::{action_label_or_title, action_row, row_text};
+use super::row_core::action_row;
 
 const DEFAULT_TRAILING_ICON: &str = "go-next-symbolic";
 
@@ -16,24 +16,22 @@ const DEFAULT_TRAILING_ICON: &str = "go-next-symbolic";
 #[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigNavigationRowSpec {
-    /// Title.
+    /// Title, shown as plain text.
     pub title: String,
-    /// Subtitle.
+    /// Subtitle, shown as plain text.
     pub subtitle: Option<String>,
-    /// Prefix icon name.
+    /// Decorative icon before the title.
     pub prefix_icon_name: Option<String>,
-    /// Prefix icon pixel size.
+    /// Size of that icon, in place of its natural one.
     pub prefix_icon_pixel_size: Option<i32>,
-    /// Trailing icon name.
+    /// Icon of the button at the end.
     pub trailing_icon_name: String,
-    /// Action label.
+    /// Name of that button, in place of the title.
     pub action_label: Option<String>,
-    /// Allow markup.
-    pub allow_markup: bool,
 }
 
 impl BigNavigationRowSpec {
-    /// Creates a new instance.
+    /// A row with a title and the arrow that says it opens something.
     #[must_use]
     pub fn new(title: impl Into<String>) -> Self {
         Self {
@@ -43,82 +41,29 @@ impl BigNavigationRowSpec {
             prefix_icon_pixel_size: None,
             trailing_icon_name: DEFAULT_TRAILING_ICON.to_string(),
             action_label: None,
-            allow_markup: false,
         }
     }
 
-    /// Configure the `subtitle` setting and return the updated builder.
-    ///
-    /// The supplied `subtitle` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigNavigationRowSpec`].
+    /// Add a subtitle.
     #[must_use]
     pub fn subtitle(mut self, subtitle: impl Into<String>) -> Self {
         self.subtitle = Some(subtitle.into());
         self
     }
 
-    /// Configure the `prefix_icon_name` setting and return the updated builder.
-    ///
-    /// The supplied `icon_name` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigNavigationRowSpec`].
+    /// Add an icon before the title.
     #[must_use]
     pub fn prefix_icon_name(mut self, icon_name: impl Into<String>) -> Self {
         self.prefix_icon_name = Some(icon_name.into());
         self
     }
 
-    /// Configure the `action_label` setting and return the updated builder.
-    ///
-    /// The supplied `label` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigNavigationRowSpec`].
+    /// Name the button at the end after what it does.
     #[must_use]
     pub fn action_label(mut self, label: impl Into<String>) -> Self {
         self.action_label = Some(label.into());
         self
     }
-
-    /// Allow libadwaita markup in title/subtitle.
-    ///
-    /// Default is plain text; strings are escaped before they reach the row.
-    #[must_use]
-    pub fn allow_markup(mut self) -> Self {
-        self.allow_markup = true;
-        self
-    }
-
-    /// Resolve the spec into its display-free runtime form.
-    #[must_use]
-    pub fn resolved(&self) -> BigNavigationRowResolved {
-        BigNavigationRowResolved {
-            title: row_text(&self.title, self.allow_markup),
-            subtitle: self
-                .subtitle
-                .as_ref()
-                .map(|subtitle| row_text(subtitle, self.allow_markup)),
-            prefix_icon_name: self.prefix_icon_name.clone(),
-            prefix_icon_pixel_size: self.prefix_icon_pixel_size,
-            trailing_icon_name: self.trailing_icon_name.clone(),
-            action_label: action_label_or_title(&self.action_label, &self.title),
-        }
-    }
-}
-
-/// Pure resolved row contract. Safe to test without GTK/display.
-#[non_exhaustive]
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BigNavigationRowResolved {
-    /// Title.
-    pub title: String,
-    /// Subtitle.
-    pub subtitle: Option<String>,
-    /// Prefix icon name.
-    pub prefix_icon_name: Option<String>,
-    /// Prefix icon pixel size.
-    pub prefix_icon_pixel_size: Option<i32>,
-    /// Trailing icon name.
-    pub trailing_icon_name: String,
-    /// Action label.
-    pub action_label: String,
 }
 
 /// Built navigation row plus explicit action button.
@@ -129,24 +74,25 @@ pub struct BigNavigationRow {
 }
 
 impl BigNavigationRow {
-    /// Creates a new instance.
+    /// Build the row of `spec`.
     #[must_use]
     pub fn new(spec: BigNavigationRowSpec) -> Self {
-        let resolved = spec.resolved();
         let root = action_row(
-            &resolved.title,
-            resolved.subtitle.as_deref(),
-            resolved.prefix_icon_name.as_deref(),
-            resolved.prefix_icon_pixel_size,
+            &spec.title,
+            spec.subtitle.as_deref(),
+            spec.prefix_icon_name.as_deref(),
+            spec.prefix_icon_pixel_size,
         );
         root.set_activatable(true);
         big_gtk_kit::list::offer_activation(&root);
 
         let action_button = tooltip::icon_button(
-            resolved.trailing_icon_name.as_str(),
-            &resolved.action_label,
+            &spec.trailing_icon_name,
+            spec.action_label.as_deref().unwrap_or(&spec.title),
             &["flat", "circular"],
         );
+        // The row does the same with the keyboard, in one stop.
+        action_button.set_focusable(false);
         let root_weak = root.downgrade();
         action_button.connect_clicked(move |_| {
             if let Some(root) = root_weak.upgrade() {
@@ -161,22 +107,19 @@ impl BigNavigationRow {
         }
     }
 
-    /// Return a reference to the `root` exposed by this [`BigNavigationRow`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
+    /// The row.
     #[must_use]
     pub fn root(&self) -> &adw::ActionRow {
         &self.root
     }
 
-    /// Consume `self` and yield the underlying parts.
+    /// The row and its button, taken out of the wrapper.
     #[must_use]
     pub fn into_parts(self) -> (adw::ActionRow, gtk::Button) {
         (self.root, self.action_button)
     }
 
-    /// Consume `self` and yield the underlying root.
+    /// The row, taken out of the wrapper.
     #[must_use]
     pub fn into_root(self) -> adw::ActionRow {
         self.root
@@ -188,47 +131,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn spec_defaults_to_go_next_row() {
-        let spec = BigNavigationRowSpec::new("Audio Settings");
+    #[ignore = "requires an isolated GTK session"]
+    fn button_is_named_after_its_action() {
+        adw::init().expect("isolated GTK session");
+        // The kit sets the tooltip and the name a screen reader says as one.
+        let name = |spec| BigNavigationRow::new(spec).into_parts().1.tooltip_text();
 
-        assert_eq!(spec.title, "Audio Settings");
-        assert_eq!(spec.subtitle, None);
-        assert_eq!(spec.prefix_icon_name, None);
-        assert_eq!(spec.prefix_icon_pixel_size, None);
-        assert_eq!(spec.trailing_icon_name, "go-next-symbolic");
-        assert_eq!(spec.action_label, None);
-        assert!(!spec.allow_markup);
-    }
-
-    #[test]
-    fn resolved_defaults_action_label_to_raw_title() {
-        let resolved = BigNavigationRowSpec::new("<b>Audio</b>").resolved();
-
-        assert_eq!(resolved.title, "&lt;b&gt;Audio&lt;/b&gt;");
-        assert_eq!(resolved.action_label, "<b>Audio</b>");
-    }
-
-    #[test]
-    fn resolved_escapes_markup_by_default() {
-        let resolved = BigNavigationRowSpec::new("<b>Audio</b>")
-            .subtitle("<i>Noise</i>")
-            .resolved();
-
-        assert_eq!(resolved.title, "&lt;b&gt;Audio&lt;/b&gt;");
-        assert_eq!(
-            resolved.subtitle.as_deref(),
-            Some("&lt;i&gt;Noise&lt;/i&gt;")
-        );
-    }
-
-    #[test]
-    fn resolved_can_allow_markup_explicitly() {
-        let resolved = BigNavigationRowSpec::new("<b>Audio</b>")
-            .subtitle("<i>Noise</i>")
-            .allow_markup()
-            .resolved();
-
-        assert_eq!(resolved.title, "<b>Audio</b>");
-        assert_eq!(resolved.subtitle.as_deref(), Some("<i>Noise</i>"));
+        let row = BigNavigationRowSpec::new("Rock & Roll");
+        assert_eq!(name(row.clone()).as_deref(), Some("Rock & Roll"));
+        assert_eq!(name(row.action_label("Load")).as_deref(), Some("Load"));
     }
 }

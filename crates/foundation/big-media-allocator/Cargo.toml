@@ -9,8 +9,6 @@ license.workspace = true
 description = "jemalloc as the C allocator of the BigLinux media players"
 repository.workspace = true
 authors.workspace = true
-keywords = ["allocator", "jemalloc", "biglinux"]
-categories = ["memory-management"]
 # Names the metadata build.rs hands to the players' build scripts; links no library.
 links = "big_media_allocator"
 
