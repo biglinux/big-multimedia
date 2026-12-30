@@ -79,7 +79,7 @@ impl MpvBackend {
     }
 
     /// Whether the picture needs what mpv leaves out when it draws in memory:
-    /// the controls of [`GL_ONLY`], a turned frame, or colors past those of a
+    /// the controls of `GL_ONLY`, a turned frame, or colors past those of a
     /// common screen.
     #[must_use]
     pub fn needs_gl(&self) -> bool {
