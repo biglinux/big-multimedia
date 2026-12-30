@@ -1,23 +1,28 @@
 //! Stateless widget builders for [`RadioPanel`]: toolbar,
-//! empty-state, loading skeleton, per-row action buttons and the add-station
-//! dialog.
+//! empty-state, loading skeleton, per-row action buttons + now-playing
+//! indicator, async favicon loader, and the add-station dialog.
+//! All `pub(super)`, called from the `Component` impl and the row builders.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_gtk_kit::tooltip;
-use big_media_data::db::models::RadioStation;
-use big_media_data::i18n::i18n;
-use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
-use big_relm4_components::input::entry_row;
-use big_relm4_components::layout::dialog_page::{BigDialogPage, focus_when_shown};
-use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use relm4::ComponentSender;
 
-use super::{RadioPanel, RadioPanelInput, TAG_EXPLORE, TAG_SAVED};
+use big_gtk_kit::tooltip;
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
+use big_relm4_components::input::entry_row;
+use big_relm4_components::layout::{
+    dialog_page::{BigDialogPage, focus_when_shown},
+    preferences::BigPreferencesGroupSpec,
+};
+
 use crate::media_list::MediaRow;
+use big_media_data::db::models::RadioStation;
+use big_media_data::i18n::i18n;
+
+use super::{RadioPanel, RadioPanelInput, TAG_EXPLORE, TAG_SAVED};
 
 /// Per-row buttons, rebuilt on each visible bind: delete or add, and record on
 /// the playing station's row. Each names its station, as a screen reader reaches it alone.
@@ -82,7 +87,7 @@ fn build_add_button(
             name: row.title.clone(),
             url: row.id.clone(),
             favicon: row.favicon.clone(),
-            group_name: String::new(),
+            group_name: row.group.clone(),
         };
         add.connect_clicked(move |button| {
             let _ = s
@@ -185,7 +190,6 @@ pub(super) fn build_skeleton() -> gtk::Box {
 /// Build the toolbar (search + genre dropdown + add button).
 pub(super) fn build_toolbar() -> (gtk::Box, gtk::SearchEntry, gtk::DropDown, gtk::Button) {
     let toolbar = gtk::Box::builder()
-        .css_classes(["panel-toolbar"])
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
         .margin_start(8)
@@ -217,7 +221,7 @@ pub(super) fn build_toolbar() -> (gtk::Box, gtk::SearchEntry, gtk::DropDown, gtk
 
     let add_button = tooltip::icon_button(
         "list-add-symbolic",
-        &i18n("Add Station Manually"),
+        &i18n("Add station manually"),
         &["flat"],
     );
     filter_row.append(&add_button);
@@ -280,7 +284,7 @@ pub(super) fn build_empty_state(sender: &ComponentSender<RadioPanel>) -> gtk::Bo
         &gtk::Image::builder()
             .icon_name(super::RADIO_ICON)
             .pixel_size(64)
-            .css_classes(["dimmed"])
+            .css_classes(["dim-label"])
             .build(),
     );
     empty_state.append(
@@ -401,7 +405,15 @@ pub(super) fn present_add_dialog(root: &gtk::Box, sender: &ComponentSender<Radio
         ) else {
             return;
         };
-        let _ = s.input_sender().send(RadioPanelInput::AddStation(station));
+        let _ = s
+            .input_sender()
+            .send(RadioPanelInput::AddStation(RadioStation {
+                id: 0,
+                name: station.name,
+                url: station.url,
+                favicon: String::new(),
+                group_name: String::new(),
+            }));
         if let Some(dialog) = dialog_weak.upgrade() {
             dialog.close();
         }
@@ -411,7 +423,13 @@ pub(super) fn present_add_dialog(root: &gtk::Box, sender: &ComponentSender<Radio
     dialog.present();
 }
 
-fn accepted_radio_station_form(name: &str, url: &str) -> Option<RadioStation> {
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct RadioStationForm {
+    name: String,
+    url: String,
+}
+
+fn accepted_radio_station_form(name: &str, url: &str) -> Option<RadioStationForm> {
     let name = name.trim();
     let url = url.trim();
     if name.is_empty() {
@@ -420,12 +438,9 @@ fn accepted_radio_station_form(name: &str, url: &str) -> Option<RadioStation> {
     if !big_media_engines::url::is_http_url(url) {
         return None;
     }
-    Some(RadioStation {
-        id: 0,
+    Some(RadioStationForm {
         name: name.to_owned(),
         url: url.to_owned(),
-        favicon: String::new(),
-        group_name: String::new(),
     })
 }
 
@@ -471,7 +486,7 @@ fn sync_add_station_accept_button(
 
 #[cfg(test)]
 mod tests {
-    use super::{RadioStation, accepted_radio_station_form};
+    use super::{RadioStationForm, accepted_radio_station_form};
 
     #[test]
     fn station_form_trims_valid_input() {
@@ -480,12 +495,9 @@ mod tests {
                 "  Night Radio  ",
                 "  https://stream.example.test/live.mp3  "
             ),
-            Some(RadioStation {
-                id: 0,
+            Some(RadioStationForm {
                 name: "Night Radio".into(),
                 url: "https://stream.example.test/live.mp3".into(),
-                favicon: String::new(),
-                group_name: String::new(),
             })
         );
     }

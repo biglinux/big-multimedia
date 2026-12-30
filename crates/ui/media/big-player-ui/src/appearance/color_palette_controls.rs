@@ -1,16 +1,15 @@
 //! Rows the audio and video players' Appearance pages share.
 
-use std::rc::Rc;
-
 use adw::prelude::*;
-use big_media_components::player_chrome::percent_text;
 use big_media_data::i18n::{gettext_noop, i18n};
 use big_media_data::settings::Settings;
-use big_media_data::settings::keys::StringKey;
-use big_media_widgets::theme::{self, opaque_rgba, parse_hex_color};
+use big_media_widgets::theme::{self, parse_hex_to_rgba};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
 use gtk::gdk;
+use std::rc::Rc;
+
+use big_media_components::player_chrome::percent_text;
 
 pub(super) struct ColorPreset {
     pub(super) bg: &'static str,
@@ -134,7 +133,7 @@ pub(super) fn color_source_row(
 pub(super) fn save_color_source(
     dropdown: &adw::ComboRow,
     values: &[&'static str],
-    key: StringKey,
+    key: big_media_data::settings::keys::StringKey,
     settings: &Settings,
     custom_group: adw::PreferencesGroup,
     on_changed: &Rc<dyn Fn()>,
@@ -244,10 +243,10 @@ fn opacity_of_transparency(percent: f64) -> f64 {
 }
 
 pub(super) struct CustomColorKeys {
-    pub(super) background: StringKey,
-    pub(super) font: StringKey,
-    pub(super) icon: StringKey,
-    pub(super) dialog: StringKey,
+    pub(super) background: &'static str,
+    pub(super) font: &'static str,
+    pub(super) icon: &'static str,
+    pub(super) dialog: &'static str,
 }
 
 pub(super) fn add_custom_color_group(
@@ -299,16 +298,10 @@ pub(super) fn add_custom_color_group(
             return;
         }
         if let Some(preset) = PRESETS.get(idx - 1) {
-            for (button, color) in [
-                (&bg_button, preset.bg),
-                (&fg_button, preset.font),
-                (&icon_button, preset.icon),
-                (&dialog_button, preset.dialog),
-            ] {
-                if let Some(color) = parse_hex_color(color) {
-                    button.set_rgba(&opaque_rgba(color));
-                }
-            }
+            bg_button.set_rgba(&parse_hex_to_rgba(preset.bg));
+            fg_button.set_rgba(&parse_hex_to_rgba(preset.font));
+            icon_button.set_rgba(&parse_hex_to_rgba(preset.icon));
+            dialog_button.set_rgba(&parse_hex_to_rgba(preset.dialog));
         }
     });
 
@@ -327,7 +320,7 @@ fn rgba_to_hex(rgba: gdk::RGBA) -> String {
 fn add_color_row(
     group: &adw::PreferencesGroup,
     title: &str,
-    key: StringKey,
+    key: &str,
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
 ) -> gtk::ColorDialogButton {
@@ -335,14 +328,15 @@ fn add_color_row(
         .valign(gtk::Align::Center)
         .build();
     button.set_dialog(&gtk::ColorDialog::new());
-    button.set_rgba(&opaque_rgba(super::saved_color(settings, key)));
+    button.set_rgba(&parse_hex_to_rgba(&settings.string(key)));
     let row_builder = BigButtonStripRow::new(BigButtonStripRowSpec::new(title));
     row_builder.append(&button);
     row_builder.root().set_activatable_widget(Some(&button));
     let settings = settings.clone();
+    let key = key.to_string();
     let on_changed = on_changed.clone();
     button.connect_rgba_notify(move |button| {
-        let _ = settings.put_string(key, &rgba_to_hex(button.rgba()));
+        let _ = settings.set_string(&key, &rgba_to_hex(button.rgba()));
         on_changed();
     });
     let row = row_builder.into_root();

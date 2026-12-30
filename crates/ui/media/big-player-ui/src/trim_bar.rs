@@ -1,16 +1,17 @@
-//! The bar that marks segments of a song in the audio player: Mark, Clear,
-//! playing only what is marked, a button for each segment, Export and Exit.
+//! The audio player's trim controls: Mark, Clear, Play only the cuts, the
+//! cut chips (or the hint), Export and Exit.
 //!
-//! It knows the marks and nothing else. The window plays, seeks and exports.
-
-use std::collections::HashMap;
+//! The component owns only trim UI state: mark pairs, selected cut ranges,
+//! and small edit/delete chips. Playback, seeking, mpv, and export stay in the
+//! host shell.
 
 use adw::prelude::*;
+use relm4::{Component, ComponentParts, ComponentSender};
+
 use big_gtk_kit::tooltip;
 use big_media_components::time;
 use big_media_data::i18n::i18n;
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
-use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::cut_list::{Cut, CutList};
 
@@ -41,17 +42,17 @@ impl TrimBarLabels {
         Self {
             mark: i18n("Mark"),
             mark_tooltip,
-            clear_cuts: i18n("Clear All Segments"),
-            play_only_marked_cuts: i18n("Play only the marked segments"),
-            cut_start_template: i18n("Segment start: {t}. Mark the other end"),
-            mark_more_cuts_or_export: i18n("Mark more segments or export"),
+            clear_cuts: i18n("Clear all cuts"),
+            play_only_marked_cuts: i18n("Play only the marked cuts"),
+            cut_start_template: i18n("Cut start: {t}. Mark the other end"),
+            mark_more_cuts_or_export: i18n("Mark more cuts or export"),
             mark_hint,
             export: i18n("Export"),
-            export_tooltip: i18n("Export the marked segments"),
-            exit_trim_mode: i18n("Exit Trim Mode"),
-            edit_cut_times: i18n("Edit Segment Times"),
-            edit_cut: i18n("Edit Segment"),
-            remove_this_cut: i18n("Remove This Segment"),
+            export_tooltip: i18n("Export the marked cuts"),
+            exit_trim_mode: i18n("Exit trim mode"),
+            edit_cut_times: i18n("Edit cut times"),
+            edit_cut: i18n("Edit Cut"),
+            remove_this_cut: i18n("Remove this cut"),
         }
     }
 }
@@ -68,9 +69,6 @@ pub struct TrimBarInit {
 /// Messages into [`TrimBar`].
 #[derive(Debug)]
 pub enum TrimBarInput {
-    /// Show the cuts of this file and keep those of the one it replaces for
-    /// when it is shown again.
-    ShowFile(String),
     /// Set current media duration.
     SetDuration(f64),
     /// Set live playhead time.
@@ -85,7 +83,7 @@ pub enum TrimBarInput {
     SetSegmentTimes(u64, f64, f64),
     /// Export current ranges.
     RequestExport,
-    /// Release "Play only the marked segments" (trim mode left).
+    /// Release "Play only the marked cuts" (trim mode left).
     StopPlaySelection,
 }
 
@@ -94,8 +92,8 @@ pub enum TrimBarInput {
 pub enum TrimBarOutput {
     /// Cut state changed; repaint the shared timeline.
     SegmentsChanged {
-        /// The cuts, sorted and disjoint.
-        segments: Vec<Cut>,
+        /// `(id, start, end)` per cut, sorted and disjoint.
+        segments: Vec<(u64, f64, f64)>,
         /// Pending first mark.
         pending: Option<f64>,
     },
@@ -108,7 +106,7 @@ pub enum TrimBarOutput {
         /// Segment end.
         end: f64,
     },
-    /// "Play only the marked segments" toggled.
+    /// Play only marked cuts toggled.
     PlaySelection(bool),
     /// Export clicked.
     ExportRequested {
@@ -122,11 +120,7 @@ pub enum TrimBarOutput {
 /// Relm4 trim controls row.
 pub struct TrimBar {
     labels: TrimBarLabels,
-    /// The file `cuts` belong to.
-    file: String,
     cuts: CutList,
-    /// The marks of the files shown before, lost when the program ends.
-    other_files: HashMap<String, CutList>,
     playhead: f64,
     segments_strip: gtk::Box,
     segments_scroll: gtk::ScrolledWindow,
@@ -137,19 +131,6 @@ pub struct TrimBar {
 }
 
 impl TrimBar {
-    fn show_file(&mut self, file: String) {
-        if file == self.file {
-            return;
-        }
-        let cuts = self.other_files.remove(&file).unwrap_or_default();
-        let left = std::mem::replace(&mut self.cuts, cuts);
-        let left_file = std::mem::replace(&mut self.file, file);
-        if !left.cuts().is_empty() || left.pending().is_some() {
-            self.other_files.insert(left_file, left);
-        }
-        self.play_selection_button.set_active(false);
-    }
-
     fn refresh(&self, sender: &ComponentSender<Self>) {
         while let Some(child) = self.segments_strip.first_child() {
             self.segments_strip.remove(&child);
@@ -182,7 +163,10 @@ impl TrimBar {
         self.export_button.set_sensitive(has_segments);
 
         let _ = sender.output(TrimBarOutput::SegmentsChanged {
-            segments: cuts.to_vec(),
+            segments: cuts
+                .iter()
+                .map(|cut| (cut.id, cut.start, cut.end))
+                .collect(),
             pending,
         });
     }
@@ -251,12 +235,12 @@ impl Component for TrimBar {
         ));
 
         let count_label = gtk::Label::builder()
-            .css_classes(["dimmed", "caption"])
+            .css_classes(["dim-label", "caption"])
             .visible(false)
             .build();
         let hint_label = gtk::Label::builder()
             .label(&labels.mark_hint)
-            .css_classes(["dimmed", "caption"])
+            .css_classes(["dim-label", "caption"])
             .ellipsize(gtk::pango::EllipsizeMode::End)
             .xalign(0.0)
             .hexpand(true)
@@ -314,9 +298,7 @@ impl Component for TrimBar {
 
         let model = Self {
             labels,
-            file: String::new(),
             cuts: CutList::default(),
-            other_files: HashMap::new(),
             playhead: 0.0,
             segments_strip,
             segments_scroll,
@@ -332,7 +314,6 @@ impl Component for TrimBar {
 
     fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, _root: &Self::Root) {
         match message {
-            TrimBarInput::ShowFile(file) => self.show_file(file),
             TrimBarInput::SetDuration(duration) => {
                 self.cuts.set_duration(duration);
             }

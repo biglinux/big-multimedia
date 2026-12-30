@@ -4,7 +4,11 @@
 //! [`MediaListView`](crate::media_list), with no per-row widget build.
 
 use adw::prelude::*;
-use big_media_components::text::search_text;
+use gtk::{gio, glib};
+use relm4::ComponentSender;
+
+use crate::favicon_cache::fetch_favicon_bytes;
+use crate::media_list::{MediaRow, RowImage};
 use big_media_data::db::models::RadioStation;
 use big_media_data::i18n::{country_name, i18n};
 use big_media_data::radio::api::{
@@ -12,18 +16,13 @@ use big_media_data::radio::api::{
     fetch_top_stations, search_radio_browser_api, settings_servers_raw,
 };
 use big_media_data::settings::Settings;
-use gtk::{gio, glib};
-use relm4::ComponentSender;
 
 use super::{RadioPanel, RadioPanelInput, TAG_EXPLORE, TAG_SAVED};
-use crate::favicon_cache::fetch_favicon_bytes;
-use crate::media_list::{MediaRow, RowImage};
 
 /// Leading-image pixel size for a station row.
 const ICON_PX: i32 = 24;
 
 /// Internal kinds for the generation-counter-guarded async query.
-#[derive(Clone)]
 pub(super) enum QueryKind {
     Name(String),
     Tag(String),
@@ -45,21 +44,7 @@ impl RadioPanel {
             })
     }
 
-    /// The query of the genre the menu shows.
-    pub(super) fn genre_query(&self) -> QueryKind {
-        self.genre
-            .clone()
-            .map_or(QueryKind::Popular, QueryKind::Tag)
-    }
-
-    /// Replace the Explore section with the stations of the genre the menu
-    /// shows; the list of another query does not stay under its name.
-    pub(super) fn browse(&mut self, sender: &ComponentSender<Self>) {
-        self.explore_data.clear();
-        self.start_query(self.genre_query(), sender);
-    }
-
-    /// Search on a worker thread; the answers to older searches are dropped.
+    /// Bump the generation counter and spawn the off-thread query.
     pub(super) fn start_query(&mut self, kind: QueryKind, sender: &ComponentSender<Self>) {
         let has_cached = !self.explore_data.is_empty();
         let popular = matches!(kind, QueryKind::Popular);
@@ -68,8 +53,6 @@ impl RadioPanel {
         if matches!(kind, QueryKind::Name(_)) || !has_cached {
             self.show_loading();
         }
-        self.notice.hide();
-        self.query = kind.clone();
         self.search_gen = self.search_gen.wrapping_add(1);
         let generation = self.search_gen;
 
@@ -112,27 +95,11 @@ impl RadioPanel {
         self.skeleton.set_visible(false);
     }
 
-    /// Say that the directory has nothing for the last query.
-    pub(super) fn show_no_match(&self) {
-        let description = match &self.query {
-            QueryKind::Name(name) => i18n(
-                "No station in the directory matches “{}”. Check the spelling or try another name.",
-            )
-            .replace("{}", name),
-            QueryKind::Tag(_) | QueryKind::Popular => {
-                i18n("The station directory has no station of this genre.")
-            }
-        };
-        self.notice
-            .show_empty(&i18n("No Stations Found"), &description);
-    }
-
-    /// Say that the last query got no answer, and offer it again.
-    pub(super) fn show_unreachable(&self) {
-        self.notice.show_failed(
-            &i18n("Could Not Load Stations"),
-            &i18n("The station directory did not answer. Check your connection, then try again."),
-        );
+    /// Network failure: keep any cached content and let the
+    /// empty-state (with its Explore/retry button) show when there is nothing.
+    pub(super) fn show_connection_error(&self) {
+        self.hide_loading();
+        self.rebuild_list();
     }
 
     /// Build the combined section list: My Stations (filtered + grouped) then
@@ -140,15 +107,15 @@ impl RadioPanel {
     pub(super) fn build_rows(&self) -> Vec<MediaRow> {
         let mut rows = Vec::new();
 
-        let wanted = search_text(&self.filter);
+        let filter_lower = self.filter.to_lowercase();
         let filtered: Vec<&RadioStation> = if self.filter.is_empty() {
             self.stations.iter().collect()
         } else {
             self.stations
                 .iter()
                 .filter(|s| {
-                    search_text(&s.name).contains(&wanted)
-                        || search_text(&s.group_name).contains(&wanted)
+                    s.name.to_lowercase().contains(&filter_lower)
+                        || s.group_name.to_lowercase().contains(&filter_lower)
                 })
                 .collect()
         };
@@ -196,6 +163,7 @@ fn station_row(station: &RadioStation) -> MediaRow {
         image: station_image(&station.favicon, &station.name),
         header: None,
         favicon: station.favicon.clone(),
+        group: station.group_name.clone(),
         tag: TAG_SAVED,
     }
 }
@@ -216,6 +184,7 @@ fn explore_row(name: &str, url: &str, country: &str, tags: &str, favicon: &str) 
         image: station_image(favicon, name),
         header: None,
         favicon: favicon.to_string(),
+        group: String::new(),
         tag: TAG_EXPLORE,
     }
 }
@@ -253,7 +222,7 @@ fn station_image(favicon: &str, name: &str) -> RowImage {
 mod tests {
     use super::tags_label;
 
-    /// The `GENRES` table; tags outside it are free words left out.
+    /// Oracle: the `GENRES` table; tags outside it are free words left out.
     #[test]
     fn tags_name_known_genres() {
         assert_eq!(tags_label("adult,classic hits,flashback"), "Flashback");

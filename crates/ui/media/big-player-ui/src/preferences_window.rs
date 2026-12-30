@@ -34,7 +34,7 @@ pub fn show_preferences_window(
     categories: Vec<PreferencesCategory>,
     start: &adw::PreferencesPage,
 ) -> adw::Window {
-    let title = i18n("Settings");
+    let title = i18n("Preferences");
     let (width, height) = saved_size(settings, size_keys, default_size);
     let window = secondary_window(|builder| {
         builder
@@ -76,7 +76,7 @@ pub fn show_preferences_window(
     if let Some(row) = list.row_at_index(i32::try_from(start_index).unwrap_or(0)) {
         list.select_row(Some(&row));
     }
-    big_gtk_kit::split_view::set_show_content(layout.root(), true);
+    layout.root().set_show_content(true);
 
     window.present();
     window
@@ -135,7 +135,7 @@ fn install_categories(
             return;
         };
         let folded = split.is_collapsed();
-        big_gtk_kit::split_view::set_show_content(&split, true);
+        split.set_show_content(true);
         // Folded, the page replaces the list: the focus goes along with it.
         if folded {
             let stack_ref = stack_ref.clone();

@@ -1,30 +1,32 @@
-//! The podcasts tab: subscriptions, a search and adding an address.
+//! Relm4 podcast tab: subscriptions list, RSS search/discovery, add-feed
+//! dialog.
 //!
-//! One [`MediaListView`](crate::media_list) shows subscriptions and results, so
-//! only the rows on screen have widgets and only their pictures are fetched.
-//! Files and network run on worker threads. A missing podcast name is asked for
-//! once. Choosing a podcast sends `PodcastPanelOutput::LoadFeed`.
+//! Rendering: one virtualized [`MediaListView`](crate::media_list) carries both
+//! sections (Subscriptions + Search Results) as a single recycling `ListView`,
+//! so only the ~visible rows become widgets and only their artwork is fetched
+//! (in `bind`, off-thread, cached). Disk reads/writes (subscriptions + the
+//! title cache) run off the GTK thread; missing feed titles resolve once in the
+//! background and re-render, instead of one fetch per row at build time.
+//!
+//! Push-model: subscription CRUD, podcast search (network) and feed-title
+//! fetches are internal; selecting a feed emits `PodcastPanelOutput::LoadFeed`.
 
+use big_gtk_kit::tooltip;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_gtk_kit::tooltip;
-use big_media_components::player_chrome::spawn_blocking_result;
-use big_media_data::i18n::{i18n, ni18n};
-use big_media_data::library::podcast::{
-    FeedError, PodcastSearchResult, Subscriptions, cache_feed_title, fetch_feed, load_feed,
-    load_subscriptions, load_title_cache, search_podcasts,
-};
-use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
-use big_os_kit::http_client::RequestHeaders;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use crate::favicon_cache::cached_image;
 use crate::media_list::{MediaListView, MediaRow, RowImage};
-use crate::search_notice::SearchNotice;
+use big_media_data::i18n::i18n;
+use big_media_data::library::podcast::{
+    PodcastSearchResult, Subscriptions, cache_feed_title, fetch_feed, load_subscriptions,
+    load_title_cache, search_podcasts,
+};
+use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
 
 /// Artwork pixel size for a podcast row.
 const ICON_PX: i32 = 40;
@@ -36,46 +38,29 @@ const TAG_SEARCH: u32 = 2;
 /// Messages accepted by [`PodcastPanel`].
 #[derive(Debug)]
 pub enum PodcastPanelInput {
-    /// Read the subscriptions and the names of the podcasts from the disk.
+    /// (Re)load the subscription list + title cache from disk (off-thread).
     RefreshFeeds,
     /// Disk load finished: subscriptions + cached titles.
     FeedsLoaded {
         /// Subscribed feed URLs, or why they could not be read.
         subscriptions: Result<Subscriptions, String>,
-        /// The name of the podcast at each address.
+        /// Cached feed-url → title map.
         titles: HashMap<String, String>,
     },
     /// Select a feed: highlight it and ask the shell to load it.
     ActivateFeed(String),
     /// Run a podcast search for `query`.
     Search(String),
-    /// A search finished; the answer to one replaced or cleared is dropped.
-    SearchFinished {
-        /// Generation this answer belongs to.
-        generation: u32,
-        /// Podcasts found, or `None` when the directory did not answer.
-        results: Option<Vec<PodcastSearchResult>>,
-    },
-    /// Run the last search again after it failed.
-    TryAgain,
+    /// Render fetched search results.
+    ShowSearchResults(Vec<PodcastSearchResult>),
+    /// Search request failed (network).
+    SearchFailed,
     /// Hide the search section (query cleared).
     ClearSearch,
-    /// Add a podcast and save the list.
-    Subscribe {
-        /// Feed URL.
-        url: String,
-        /// The title it carries, when its feed was read already.
-        title: Option<String>,
-    },
-    /// Remove a podcast and save the list.
+    /// Subscribe to a feed URL (save off-thread + refresh).
+    Subscribe(String),
+    /// Unsubscribe from a feed URL (save off-thread + refresh).
     Unsubscribe(String),
-    /// Subscribe again to a feed at the place it had in the list.
-    Resubscribe {
-        /// Feed URL.
-        url: String,
-        /// Its place among the subscriptions.
-        position: usize,
-    },
     /// Feed-title fetch finished for a subscribed URL.
     FeedTitleResolved {
         /// Feed URL.
@@ -83,33 +68,17 @@ pub enum PodcastPanelInput {
         /// Resolved title, or `None` when the feed could not be fetched.
         title: Option<String>,
     },
-    /// The feed at `url` loaded for playing, and names itself `title`.
-    FeedLoaded {
-        /// Feed URL.
-        url: String,
-        /// The title it carries.
-        title: String,
-    },
     /// Open the "add RSS feed" dialog.
     AddFeedDialog,
 }
 
-/// What the podcasts tab asks the window for.
+/// Intents emitted by the podcast panel.
 #[derive(Debug)]
 pub enum PodcastPanelOutput {
     /// Load this feed (shell switches to podcast mode and rebuilds the queue).
     LoadFeed(String),
-    /// Tell the person about a problem with the subscriptions.
+    /// Tell the person something (a search or subscription problem).
     Notify(String),
-    /// A feed left the subscriptions; [`PodcastPanelInput::Resubscribe`] undoes it.
-    Unsubscribed {
-        /// Feed URL.
-        url: String,
-        /// The place it had among the subscriptions.
-        position: usize,
-        /// Its title, or the URL while that is not known.
-        title: String,
-    },
 }
 
 /// Relm4 podcast tab component.
@@ -118,14 +87,10 @@ pub struct PodcastPanel {
     scroll: gtk::ScrolledWindow,
     search_spinner: adw::Spinner,
     status: adw::StatusPage,
-    notice: SearchNotice,
     /// `None` until the first read finishes; edits are refused until it succeeds.
     subscriptions: Option<Result<Subscriptions, String>>,
     titles: HashMap<String, String>,
     search_results: Vec<PodcastSearchResult>,
-    /// Text of the last search.
-    query: String,
-    search_gen: u32,
     /// Subscribed URLs, shared into the row-suffix builder so the search
     /// "subscribe" button reflects the current set at bind time.
     subscribed: Rc<RefCell<HashSet<String>>>,
@@ -180,7 +145,6 @@ impl Component for PodcastPanel {
         });
 
         let toolbar = gtk::Box::builder()
-            .css_classes(["panel-toolbar"])
             .orientation(gtk::Orientation::Horizontal)
             .spacing(4)
             .margin_start(8)
@@ -202,12 +166,6 @@ impl Component for PodcastPanel {
             .build();
         root.append(&search_spinner);
 
-        let s = sender.input_sender().clone();
-        let notice = SearchNotice::new(move || {
-            let _ = s.send(PodcastPanelInput::TryAgain);
-        });
-        root.append(&notice.root);
-
         let status = adw::StatusPage::builder()
             .icon_name("microphone-sensitivity-high-symbolic")
             .title(i18n("No Podcasts"))
@@ -221,10 +179,10 @@ impl Component for PodcastPanel {
         let list = MediaListView::new(
             {
                 let sender = sender.clone();
-                move |row| {
+                move |url| {
                     let _ = sender
                         .input_sender()
-                        .send(PodcastPanelInput::ActivateFeed(row.id.clone()));
+                        .send(PodcastPanelInput::ActivateFeed(url.to_owned()));
                 }
             },
             row_suffix_builder(&sender, &subscribed),
@@ -245,12 +203,9 @@ impl Component for PodcastPanel {
                 scroll,
                 search_spinner,
                 status,
-                notice,
                 subscriptions: None,
                 titles: HashMap::new(),
                 search_results: Vec::new(),
-                query: String::new(),
-                search_gen: 0,
                 subscribed,
                 pending_title_fetches: HashSet::new(),
                 failed_title_fetches: HashSet::new(),
@@ -310,40 +265,24 @@ impl Component for PodcastPanel {
                 let _ = sender.output(PodcastPanelOutput::LoadFeed(url));
             }
             PodcastPanelInput::Search(query) => self.start_search(query, &sender),
-            PodcastPanelInput::TryAgain => self.start_search(self.query.clone(), &sender),
-            PodcastPanelInput::SearchFinished {
-                generation,
-                results,
-            } => {
-                if generation != self.search_gen {
-                    return;
-                }
+            PodcastPanelInput::ShowSearchResults(results) => {
                 self.search_spinner.set_visible(false);
-                match &results {
-                    Some(found) if !found.is_empty() => {}
-                    Some(_) => self.notice.show_empty(
-                        &i18n("No Podcasts Found"),
-                        &i18n("No podcast matches “{}”. Check the spelling or try another name.")
-                            .replace("{}", &self.query),
-                    ),
-                    None => self.notice.show_failed(
-                        &i18n("Could Not Search Podcasts"),
-                        &i18n(
-                            "The podcast directory did not answer. Check your connection, then try again.",
-                        ),
-                    ),
-                }
-                self.search_results = results.unwrap_or_default();
+                self.status.set_visible(false);
+                self.search_results = results;
                 self.rebuild_list();
             }
-            PodcastPanelInput::ClearSearch => {
-                self.search_gen = self.search_gen.wrapping_add(1);
+            PodcastPanelInput::SearchFailed => {
                 self.search_spinner.set_visible(false);
-                self.notice.hide();
+                let _ = sender.output(PodcastPanelOutput::Notify(i18n(
+                    "Connection error; try again",
+                )));
+            }
+            PodcastPanelInput::ClearSearch => {
+                self.search_spinner.set_visible(false);
                 self.search_results.clear();
                 self.rebuild_list();
             }
-            PodcastPanelInput::Subscribe { url, title } => {
+            PodcastPanelInput::Subscribe(url) => {
                 let Some(subscriptions) = self.editable_subscriptions(&sender) else {
                     return;
                 };
@@ -351,30 +290,19 @@ impl Component for PodcastPanel {
                     let _ = sender.output(PodcastPanelOutput::Notify(i18n("Already subscribed")));
                     return;
                 }
-                let position = subscriptions.urls.len();
-                if let Some(title) = title {
-                    self.titles.insert(url.clone(), title);
-                }
-                self.insert_subscription(url, position, &sender);
-            }
-            PodcastPanelInput::Resubscribe { url, position } => {
-                self.insert_subscription(url, position, &sender);
+                subscriptions.urls.push(url.clone());
+                persist_subscriptions(subscriptions, &sender);
+                self.failed_title_fetches.remove(&url);
+                self.sync_subscribed();
+                self.rebuild_list();
+                self.resolve_missing_titles(&sender);
             }
             PodcastPanelInput::Unsubscribe(url) => {
                 let Some(subscriptions) = self.editable_subscriptions(&sender) else {
                     return;
                 };
-                let Some(position) = subscriptions.urls.iter().position(|u| u == &url) else {
-                    return;
-                };
-                subscriptions.urls.remove(position);
+                subscriptions.urls.retain(|u| u != &url);
                 persist_subscriptions(subscriptions, &sender);
-                let title = self.titles.get(&url).unwrap_or(&url).clone();
-                let _ = sender.output(PodcastPanelOutput::Unsubscribed {
-                    url: url.clone(),
-                    position,
-                    title,
-                });
                 self.pending_title_fetches.remove(&url);
                 self.failed_title_fetches.remove(&url);
                 self.sync_subscribed();
@@ -393,13 +321,6 @@ impl Component for PodcastPanel {
                     self.failed_title_fetches.insert(url);
                 }
                 self.rebuild_list();
-            }
-            PodcastPanelInput::FeedLoaded { url, title } => {
-                if self.failed_title_fetches.remove(&url) {
-                    self.titles.insert(url.clone(), title.clone());
-                    self.rebuild_list();
-                    gio::spawn_blocking(move || cache_feed_title(&url, &title));
-                }
             }
             PodcastPanelInput::AddFeedDialog => present_add_feed_dialog(root, &sender),
         }
@@ -425,28 +346,6 @@ impl PodcastPanel {
         None
     }
 
-    /// Subscribe to a feed not in the list yet, at `position` or the end.
-    fn insert_subscription(
-        &mut self,
-        url: String,
-        position: usize,
-        sender: &ComponentSender<Self>,
-    ) {
-        let Some(subscriptions) = self.editable_subscriptions(sender) else {
-            return;
-        };
-        if subscriptions.urls.contains(&url) {
-            return;
-        }
-        let position = position.min(subscriptions.urls.len());
-        subscriptions.urls.insert(position, url.clone());
-        persist_subscriptions(subscriptions, sender);
-        self.failed_title_fetches.remove(&url);
-        self.sync_subscribed();
-        self.rebuild_list();
-        self.resolve_missing_titles(sender);
-    }
-
     fn sync_subscribed(&self) {
         let mut set = self.subscribed.borrow_mut();
         set.clear();
@@ -454,23 +353,26 @@ impl PodcastPanel {
     }
 
     /// Start an async podcast search, toggling the spinner.
-    fn start_search(&mut self, query: String, sender: &ComponentSender<Self>) {
+    fn start_search(&self, query: String, sender: &ComponentSender<Self>) {
         self.status.set_visible(false);
-        self.notice.hide();
         self.search_spinner.set_visible(true);
-        self.query.clone_from(&query);
-        self.search_gen = self.search_gen.wrapping_add(1);
-        let generation = self.search_gen;
 
         let s = sender.clone();
         glib::spawn_future_local(async move {
-            let results = gio::spawn_blocking(move || search_podcasts(&query))
+            let q = query.clone();
+            let results = gio::spawn_blocking(move || search_podcasts(&q))
                 .await
                 .unwrap_or(None);
-            let _ = s.input_sender().send(PodcastPanelInput::SearchFinished {
-                generation,
-                results,
-            });
+            match results {
+                Some(r) => {
+                    let _ = s
+                        .input_sender()
+                        .send(PodcastPanelInput::ShowSearchResults(r));
+                }
+                None => {
+                    let _ = s.input_sender().send(PodcastPanelInput::SearchFailed);
+                }
+            }
         });
     }
 
@@ -497,6 +399,7 @@ impl PodcastPanel {
                     },
                     header: None,
                     favicon: String::new(),
+                    group: String::new(),
                     tag: TAG_SUB,
                 });
             }
@@ -513,13 +416,13 @@ impl PodcastPanel {
         self.list.set_items(rows);
         self.list.set_now_playing(&self.active_feed);
         self.scroll.set_visible(has_content);
-        self.status.set_visible(
-            !has_content && !self.search_spinner.get_visible() && !self.notice.root.get_visible(),
-        );
+        self.status
+            .set_visible(!has_content && !self.search_spinner.is_visible());
     }
 
-    /// Ask once for the name of each podcast that has none yet, on a worker
-    /// thread.
+    /// Resolve titles for subscriptions missing from the cache, off-thread and
+    /// ONCE (not one fetch per row at build): each fetch caches its title and
+    /// re-renders. Bounded by the number of uncached subs (the user's own list).
     fn resolve_missing_titles(&mut self, sender: &ComponentSender<Self>) {
         let missing = title_fetch_candidates(
             self.subs(),
@@ -548,7 +451,7 @@ impl PodcastPanel {
     }
 }
 
-/// Queue a save of the list, and tell when it cannot be queued.
+/// Admit a save of the edited list; saves run one at a time and the latest wins.
 fn persist_subscriptions(subscriptions: &Subscriptions, sender: &ComponentSender<PodcastPanel>) {
     if let Err(error) = subscriptions.save() {
         log::warn!("Podcast subscriptions not saved: {error}");
@@ -612,7 +515,11 @@ fn search_row(result: &PodcastSearchResult) -> MediaRow {
             initials: result.title.clone(),
             size: ICON_PX,
             fetch: std::sync::Arc::new(|url: &str| {
-                cached_image(url, None, &RequestHeaders::default(), 1024 * 1024)
+                use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
+                let timeout = std::time::Duration::from_secs(15);
+                let response =
+                    http_get_bytes_capped(url, &RequestHeaders::default(), 1024 * 1024, timeout);
+                response.ok().filter(|r| r.status == 200).map(|r| r.bytes)
             }),
         }
     };
@@ -623,6 +530,7 @@ fn search_row(result: &PodcastSearchResult) -> MediaRow {
         image,
         header: None,
         favicon: String::new(),
+        group: String::new(),
         tag: TAG_SEARCH,
     }
 }
@@ -644,7 +552,7 @@ fn row_suffix_builder(
             );
             remove.set_valign(gtk::Align::Center);
             remove.update_property(&[gtk::accessible::Property::Label(&i18n(
-                "Unsubscribe from Podcast",
+                "Unsubscribe from podcast",
             ))]);
             let s = sender.clone();
             let url = row.id.clone();
@@ -666,16 +574,15 @@ fn row_suffix_builder(
             sub.set_valign(gtk::Align::Center);
             sub.set_sensitive(!already);
             sub.update_property(&[gtk::accessible::Property::Label(&i18n(
-                "Subscribe to Podcast",
+                "Subscribe to podcast",
             ))]);
             if !already {
                 let s = sender.clone();
                 let feed_url = row.id.clone();
                 sub.connect_clicked(move |button| {
-                    let _ = s.input_sender().send(PodcastPanelInput::Subscribe {
-                        url: feed_url.clone(),
-                        title: None,
-                    });
+                    let _ = s
+                        .input_sender()
+                        .send(PodcastPanelInput::Subscribe(feed_url.clone()));
                     button.set_sensitive(false);
                     button.set_icon_name("object-select-symbolic");
                 });
@@ -688,22 +595,21 @@ fn row_suffix_builder(
 
 /// Format the "author · genre · N episodes" subtitle for a search result.
 fn search_result_subtitle(result: &PodcastSearchResult) -> String {
-    let count = result.episode_count;
-    let episodes = ni18n("{count} episode", "{count} episodes", u64::from(count))
-        .replace("{count}", &count.to_string());
-    let mut parts = Vec::new();
-    if !result.author.is_empty() {
-        parts.push(result.author.as_str());
-        if !result.genre.is_empty() {
-            parts.push(&result.genre);
-        }
+    let episodes = i18n("episodes");
+    if !result.author.is_empty() && !result.genre.is_empty() {
+        format!(
+            "{} · {} · {} {episodes}",
+            result.author, result.genre, result.episode_count
+        )
+    } else if !result.author.is_empty() {
+        format!("{} · {} {episodes}", result.author, result.episode_count)
+    } else {
+        format!("{} {episodes}", result.episode_count)
     }
-    parts.push(&episodes);
-    parts.join(" · ")
 }
 
-/// Present the "add RSS feed" dialog parented to the panel's toplevel window.
-/// It subscribes only to an address that answers with a feed.
+/// Present the "add RSS feed" dialog parented to the panel's toplevel window;
+/// a valid subscribe response routes to [`PodcastPanelInput::Subscribe`].
 fn present_add_feed_dialog(root: &gtk::Box, sender: &ComponentSender<PodcastPanel>) {
     let Some(window) = root.root().and_downcast::<gtk::Window>() else {
         return;
@@ -719,43 +625,15 @@ fn present_add_feed_dialog(root: &gtk::Box, sender: &ComponentSender<PodcastPane
         content_height: 260,
     };
     let s = sender.clone();
-    prompt_name_with_reply(
+    prompt_name(
         Some(window.upcast_ref()),
         &spec,
-        -1,
         accepted_podcast_feed_url,
-        move |url, reply| {
-            let s = s.clone();
-            let request_url = url.clone();
-            spawn_blocking_result(
-                move || {
-                    let feed = load_feed(&request_url)?;
-                    cache_feed_title(&request_url, &feed.title);
-                    Ok(feed.title)
-                },
-                move |title| match title {
-                    Ok(title) if reply.is_awaited() => {
-                        reply.close();
-                        let _ = s.input_sender().send(PodcastPanelInput::Subscribe {
-                            url,
-                            title: Some(title),
-                        });
-                    }
-                    Ok(_) => {}
-                    Err(error) => reply.refuse(&refused_feed_text(error)),
-                },
-            );
+        move |url| {
+            let _ = s.input_sender().send(PodcastPanelInput::Subscribe(url));
+            true
         },
     );
-}
-
-/// Why an address was not subscribed to, short enough for the entry's title.
-fn refused_feed_text(error: FeedError) -> String {
-    match error {
-        FeedError::Unreachable => i18n("This address did not answer"),
-        FeedError::TooLarge => i18n("The podcast at this address is too large"),
-        FeedError::Unreadable => i18n("There is no podcast at this address"),
-    }
 }
 
 fn accepted_podcast_feed_url(url: &str) -> Option<String> {
@@ -835,55 +713,5 @@ mod tests {
             &subs,
             "https://example.test/removed.xml"
         ));
-    }
-
-    #[test]
-    #[ignore = "requires an isolated GTK session and home"]
-    fn podcast_search_says_why_it_lists_nothing() {
-        use super::{PodcastPanel, PodcastPanelInput};
-        use adw::prelude::*;
-        use relm4::{Component, ComponentController};
-
-        gtk::init().unwrap();
-        adw::init().unwrap();
-        let app = adw::Application::builder()
-            .application_id("br.com.biglinux.PodcastSearchTest")
-            .build();
-        app.register(gtk::gio::Cancellable::NONE).unwrap();
-        let _relm = relm4::RelmApp::<()>::from_app(app);
-        let panel = PodcastPanel::builder().launch(()).detach();
-        let context = gtk::glib::MainContext::default();
-        let settle = || {
-            while context.pending() {
-                context.iteration(false);
-            }
-        };
-        let shown = || {
-            let model = panel.model();
-            (model.notice.root.get_visible(), model.status.get_visible())
-        };
-        for results in [Some(Vec::new()), None] {
-            panel.emit(PodcastPanelInput::Search("zzz".into()));
-            settle();
-            assert_eq!(shown(), (false, false), "while it searches");
-            let generation = panel.model().search_gen;
-            let answer = PodcastPanelInput::SearchFinished {
-                generation,
-                results,
-            };
-            panel.emit(answer);
-            settle();
-            assert_eq!(shown(), (true, false));
-        }
-        panel.emit(PodcastPanelInput::Search("zzz".into()));
-        settle();
-        let generation = panel.model().search_gen;
-        panel.emit(PodcastPanelInput::ClearSearch);
-        panel.emit(PodcastPanelInput::SearchFinished {
-            generation,
-            results: None,
-        });
-        settle();
-        assert_eq!(shown(), (false, true), "a late answer to a cleared search");
     }
 }

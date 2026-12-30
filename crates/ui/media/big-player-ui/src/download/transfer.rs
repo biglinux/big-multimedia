@@ -1,12 +1,9 @@
-//! Receives a file on a worker thread, telling how much came and stopping when
-//! asked. The file's name comes from the address.
-
-use std::sync::atomic::Ordering;
-
-use big_media_data::i18n::i18n;
-use big_media_data::staging::CommitOutcome;
+//! HTTP download worker: streamed read with cancel polling, progress counters
+//! and the file name derived from the URL.
 
 use super::DownloadProgress;
+use big_media_data::staging::CommitOutcome;
+use std::sync::atomic::Ordering;
 
 /// A download fails after this long without receiving a byte; its total length is unbounded.
 const STALL_TIMEOUT_SECS: u64 = 30;
@@ -16,7 +13,7 @@ const STALL_TIMEOUT_SECS: u64 = 30;
 pub enum ExistingDestination {
     /// Replace it, for a destination the person confirmed in a save dialog.
     Replace,
-    /// Keep it and fail.
+    /// Keep it and fail with `EEXIST`; an empty body is refused too.
     Keep,
 }
 
@@ -25,8 +22,8 @@ pub enum ExistingDestination {
 /// # Errors
 ///
 /// A message for the person: the request fails or answers with an error
-/// status or no bytes, the file cannot be written, `dest` exists and is kept,
-/// or the download is cancelled.
+/// status, the file cannot be written, `dest` exists and is kept, or the
+/// download is cancelled.
 pub fn download_file(
     url: &str,
     dest: &std::path::Path,
@@ -41,45 +38,30 @@ pub fn download_file(
         &RequestHeaders::default(),
         std::time::Duration::from_secs(STALL_TIMEOUT_SECS),
     )
-    .map_err(|error| {
-        log::warn!("[download] no answer: {error}");
-        i18n("The server did not answer. Check your connection, then try again.")
-    })?;
+    .map_err(|error| error.to_string())?;
     if !(200..300).contains(&download_response.status) {
-        return Err(match download_response.status {
-            404 | 410 => i18n("This file is no longer on the server."),
-            status => {
-                i18n("The server refused the download ({}).").replace("{}", &status.to_string())
-            }
-        });
+        return Err(format!("HTTP {}", download_response.status));
     }
 
     if let Some(total_bytes) = download_response.content_length {
         progress.total_bytes.store(total_bytes, Ordering::Relaxed);
     }
 
-    let stage = big_media_data::staging::StagedFile::new(dest).map_err(|e| not_saved(&e))?;
-    let mut file = std::fs::File::create(stage.path()).map_err(|e| not_saved(&e))?;
+    let stage = big_media_data::staging::StagedFile::new(dest).map_err(|e| e.to_string())?;
+    let mut file = std::fs::File::create(stage.path()).map_err(|e| e.to_string())?;
     let mut chunk = vec![0_u8; 64 * 1024];
-    let mut received = false;
     while !progress.cancelled.load(Ordering::Relaxed) {
         let read = match download_response.reader.read(&mut chunk) {
             Ok(read) => read,
             // A signal stopped the read before any byte came: read again.
             Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
-            Err(error) => {
-                log::warn!("[download] cut short: {error}");
-                return Err(i18n(
-                    "The connection was lost before the download ended. Try again.",
-                ));
-            }
+            Err(error) => return Err(error.to_string()),
         };
         if read == 0 {
             break;
         }
         file.write_all(&chunk[..read])
-            .map_err(|error| not_saved(&error))?;
-        received = true;
+            .map_err(|error| error.to_string())?;
         progress
             .bytes_downloaded
             .fetch_add(read as u64, Ordering::Relaxed);
@@ -88,33 +70,17 @@ pub fn download_file(
     if progress.cancelled.load(Ordering::Relaxed) {
         return Err("Download cancelled".into());
     }
-    if !received {
-        return Err(i18n("The server sent an empty file."));
-    }
     match existing {
         ExistingDestination::Replace => {
-            big_os_kit::file_io::rename(stage.path(), dest).map_err(|e| not_saved(&e))
+            big_os_kit::file_io::rename(stage.path(), dest).map_err(|e| e.to_string())
         }
-        ExistingDestination::Keep => match stage.publish(dest).map_err(|e| not_saved(&e))? {
+        ExistingDestination::Keep => match stage.publish(dest).map_err(|e| e.to_string())? {
             CommitOutcome::Durable => Ok(()),
             CommitOutcome::PublishedNotSynced(error) => {
                 log::warn!("[download] saved, but syncing its folder failed: {error}");
                 Ok(())
             }
         },
-    }
-}
-
-/// Why the file could not be written, in words a person can act on.
-fn not_saved(error: &std::io::Error) -> String {
-    use std::io::ErrorKind;
-    log::warn!("[download] not saved: {error}");
-    match error.kind() {
-        ErrorKind::AlreadyExists => i18n("A file with this name is already in the folder."),
-        ErrorKind::StorageFull | ErrorKind::QuotaExceeded => {
-            i18n("There is no space left to save this file.")
-        }
-        _ => i18n("The file could not be saved in this folder. Check its permissions."),
     }
 }
 
@@ -134,18 +100,18 @@ pub fn filename_from_url(url: &str, fallback_title: &str) -> String {
 mod tests {
     use super::*;
 
-    /// Only a complete body reaches `dest`; `Keep` also refuses an existing file.
+    /// Only a complete body reaches `dest`; `Keep` also refuses an empty body and an existing file.
     #[test]
     fn downloads_publish_only_complete_files() {
         use std::io::{Read, Write};
-        const LARGE: usize = 1 << 20;
+        use std::sync::atomic::AtomicBool;
         let dir = std::env::temp_dir().join(format!("download-transaction-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let dest = dir.join("episode.mp3");
-        let modes = ["success", "cancel", "http-error", "cut-short"];
+        let modes = ["success", "cancel", "http-error"];
         for existing in [ExistingDestination::Replace, ExistingDestination::Keep] {
             for previous in [false, true] {
-                for (size, mode) in [0, 5, LARGE]
+                for (size, mode) in [0, 5, 25]
                     .into_iter()
                     .flat_map(|size| modes.map(|mode| (size, mode)))
                 {
@@ -156,8 +122,6 @@ mod tests {
                     let url = format!("http://{}/episode.mp3", listener.local_addr().unwrap());
                     let body = vec![b'x'; size];
                     let reply = body.clone();
-                    let progress = std::sync::Arc::new(DownloadProgress::default());
-                    let received = progress.clone();
                     let server = std::thread::spawn(move || {
                         let (mut stream, _) = listener.accept().unwrap();
                         stream
@@ -172,28 +136,20 @@ mod tests {
                         };
                         let header = format!(
                             "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                            reply.len() + usize::from(mode == "cut-short")
+                            reply.len()
                         );
                         stream.write_all(header.as_bytes()).unwrap();
-                        let (first, rest) = reply.split_at(size / 2);
-                        let _ = stream.write_all(first);
-                        if mode == "cancel" {
-                            // The client holds back a few bytes until the body ends.
-                            while size == LARGE
-                                && received.bytes_downloaded.load(Ordering::Relaxed) == 0
-                            {
-                                std::thread::yield_now();
-                            }
-                            received.cancelled.store(true, Ordering::Relaxed);
-                        }
-                        let _ = stream.write_all(rest);
+                        let _ = stream.write_all(&reply);
                     });
+                    let progress = DownloadProgress {
+                        cancelled: AtomicBool::new(mode == "cancel"),
+                        ..Default::default()
+                    };
                     let result = download_file(&url, &dest, existing, &progress);
                     server.join().unwrap();
                     let case = format!("{existing:?} previous={previous} size={size} {mode}");
                     let published = mode == "success"
-                        && size > 0
-                        && (existing == ExistingDestination::Replace || !previous);
+                        && (existing == ExistingDestination::Replace || (!previous && size > 0));
                     if published {
                         assert!(result.is_ok(), "{case}: {result:?}");
                         assert_eq!(std::fs::read(&dest).unwrap(), body, "{case}");

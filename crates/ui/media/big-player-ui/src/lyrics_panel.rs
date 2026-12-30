@@ -1,10 +1,14 @@
-//! The lyrics panel: the lyrics, a wait or nothing. The window finds the lyrics
-//! and moves the divider when `LyricsPanelOutput::ExpandToggled` asks for it.
+//! Relm4 lyrics panel: header with an expand toggle plus a three-state
+//! content stack (lyrics / loading / empty).
+//!
+//! Push-model: the on-demand fetch (db + LRCLIB, threaded) and the paned
+//! reparenting live in the shell; this component only renders the state it is
+//! told to show and emits `LyricsPanelOutput::ExpandToggled` so the shell can
+//! resize the lyrics/playlist split. Manual `impl Component` idiom.
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
-use gtk::glib::translate::IntoGlib;
-use gtk::{gdk, pango};
+use gtk::pango;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use big_media_data::i18n::i18n;
@@ -41,7 +45,7 @@ pub enum LyricsPanelInput {
     SetText(String),
 }
 
-/// What the lyrics panel asks the window for.
+/// Intents emitted by the lyrics panel.
 #[derive(Debug)]
 pub enum LyricsPanelOutput {
     /// Expand toggle flipped; `true` means "show only lyrics".
@@ -51,7 +55,6 @@ pub enum LyricsPanelOutput {
 /// Relm4 lyrics panel component.
 pub struct LyricsPanel {
     content_stack: gtk::Stack,
-    lyrics_scroll: gtk::ScrolledWindow,
     lyrics_label: gtk::Label,
 }
 
@@ -78,7 +81,12 @@ impl Component for LyricsPanel {
         root.append(&build_separator());
 
         let lyrics_label = build_lyrics_label();
-        let lyrics_scroll = build_lyrics_scroll(&lyrics_label);
+        let lyrics_scroll = gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .vexpand(true)
+            .child(&lyrics_label)
+            .build();
+        lyrics_scroll.add_css_class("lyrics-scroll");
 
         let content_stack = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::Crossfade)
@@ -97,7 +105,6 @@ impl Component for LyricsPanel {
         ComponentParts {
             model: Self {
                 content_stack,
-                lyrics_scroll,
                 lyrics_label,
             },
             widgets: (),
@@ -111,10 +118,7 @@ impl Component for LyricsPanel {
                     .set_visible_child_name(state.child_name());
             }
             LyricsPanelInput::SetText(text) => {
-                if self.lyrics_label.label() != text {
-                    self.lyrics_label.set_label(&text);
-                    self.lyrics_scroll.vadjustment().set_value(0.0);
-                }
+                self.lyrics_label.set_label(&text);
                 self.content_stack
                     .set_visible_child_name(LyricsState::Lyrics.child_name());
             }
@@ -150,7 +154,7 @@ fn build_header(sender: &ComponentSender<LyricsPanel>) -> gtk::Box {
 
     let expand_button = tooltip::icon_toggle_button(
         "view-fullscreen-symbolic",
-        &i18n("Show Only Lyrics"),
+        &i18n("Show only lyrics"),
         false,
         &["flat", "circular"],
     );
@@ -158,9 +162,9 @@ fn build_header(sender: &ComponentSender<LyricsPanel>) -> gtk::Box {
     expand_button.connect_toggled(move |button| {
         let active = button.is_active();
         let (icon, label) = if active {
-            ("view-restore-symbolic", i18n("Show Playlist"))
+            ("view-restore-symbolic", i18n("Show playlist"))
         } else {
-            ("view-fullscreen-symbolic", i18n("Show Only Lyrics"))
+            ("view-fullscreen-symbolic", i18n("Show only lyrics"))
         };
         button.set_icon_name(icon);
         big_gtk_kit::tooltip::name_control(button, &label);
@@ -176,38 +180,6 @@ fn build_separator() -> gtk::Separator {
     let sep = gtk::Separator::new(gtk::Orientation::Horizontal);
     sep.add_css_class("lyrics-separator");
     sep
-}
-
-/// Scroll `lyrics_label`, by the arrows and Page keys too while it has the
-/// focus: a label leaves them to its parents, where they would move the focus.
-/// Focusing it, as a click does, leaves the scroll where it is.
-fn build_lyrics_scroll(lyrics_label: &gtk::Label) -> gtk::ScrolledWindow {
-    let viewport = gtk::Viewport::builder()
-        .scroll_to_focus(false)
-        .child(lyrics_label)
-        .build();
-    let scroll = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .vexpand(true)
-        .child(&viewport)
-        .build();
-    scroll.add_css_class("lyrics-scroll");
-
-    let keys = gtk::ShortcutController::new();
-    for (key, step) in [
-        (gdk::Key::Up, gtk::ScrollType::StepBackward),
-        (gdk::Key::Down, gtk::ScrollType::StepForward),
-        (gdk::Key::Page_Up, gtk::ScrollType::PageBackward),
-        (gdk::Key::Page_Down, gtk::ScrollType::PageForward),
-    ] {
-        keys.add_shortcut(gtk::Shortcut::with_arguments(
-            Some(gtk::KeyvalTrigger::new(key, gdk::ModifierType::empty())),
-            Some(gtk::SignalAction::new("scroll-child")),
-            &(step.into_glib(), false).to_variant(),
-        ));
-    }
-    scroll.add_controller(keys);
-    scroll
 }
 
 /// Build the selectable, centered lyrics text label.
@@ -247,7 +219,7 @@ fn build_loading_box() -> gtk::Box {
     spinner_box.append(&spinner);
     let spinner_label = gtk::Label::builder()
         .label(i18n("Searching for lyrics…"))
-        .css_classes(["dimmed", "caption"])
+        .css_classes(["dim-label", "caption"])
         .build();
     spinner_box.append(&spinner_label);
     spinner_box
@@ -273,7 +245,7 @@ fn build_empty_box() -> gtk::Box {
 
     let empty_label = gtk::Label::builder()
         .label(i18n("No lyrics found"))
-        .css_classes(["lyrics-empty-label", "dimmed"])
+        .css_classes(["lyrics-empty-label", "dim-label"])
         .build();
     empty_box.append(&empty_label);
     empty_box
