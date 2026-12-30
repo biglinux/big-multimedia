@@ -1,9 +1,9 @@
 //! The queue's track list: one drawn `ItemView`.
 //!
-//! A `GtkColumnView` of 5 000 tracks kept 2 903 widgets alive and cost
-//! +10 MiB; the drawn view keeps 44 and +1.6 MiB. The columns, their words,
-//! their order and what a press on a heading means live here; the panel says
-//! how the playing track is known and what a drag or a drop carries.
+//! Drawn because `GtkColumnView` keeps thousands of widgets alive for a long
+//! queue. The columns, their words, their order and what a press on a heading
+//! means live here; the panel says how the playing track is known and what a
+//! drag or a drop carries.
 
 use std::cell::{Cell, RefCell};
 use std::cmp::Ordering;
@@ -260,6 +260,22 @@ impl Columns {
         };
         self.sort = Some((column, direction));
         self.sort
+    }
+
+    /// Forget the heading `tracks` are sorted by unless they still are. True
+    /// when it was forgotten.
+    fn drop_stale_sort(&mut self, tracks: &[Track]) -> bool {
+        let is_stale = self.sort.is_some_and(|(column, way)| {
+            let wrong = match way {
+                gtk::SortType::Descending => Ordering::Less,
+                _ => Ordering::Greater,
+            };
+            !tracks.is_sorted_by(|a, b| column.compare(a, b) != wrong)
+        });
+        if is_stale {
+            self.sort = None;
+        }
+        is_stale
     }
 
     /// The layout the settings keep: `key=width` for each column, in order,
@@ -583,6 +599,14 @@ impl TrackList {
         show_columns(&self.view, &self.columns.borrow());
     }
 
+    /// The queue holds `tracks`: a heading they are no longer sorted by loses
+    /// its arrow.
+    pub(super) fn follow_order(&self, tracks: &[Track]) {
+        if self.columns.borrow_mut().drop_stale_sort(tracks) {
+            show_columns(&self.view, &self.columns.borrow());
+        }
+    }
+
     /// Restore a saved layout without saving it back.
     pub(super) fn apply_layout(&self, spec: &str) {
         self.columns.borrow_mut().apply_layout(spec);
@@ -740,6 +764,23 @@ mod tests {
     }
 
     #[test]
+    fn reordered_queue_loses_sort() {
+        let mut columns = Columns::queue();
+        let (a, b) = (track("a", 0), track("b", 0));
+        columns.sort_by(Column::Title);
+        assert!(!columns.drop_stale_sort(&[a.clone(), a.clone(), b.clone()]));
+        assert!(columns.drop_stale_sort(&[b.clone(), a.clone()]));
+        assert_eq!(
+            columns.sort_by(Column::Title),
+            Some((Column::Title, gtk::SortType::Ascending)),
+            "the next press starts over"
+        );
+        columns.sort_by(Column::Title);
+        assert!(!columns.drop_stale_sort(&[b.clone(), a.clone()]));
+        assert!(columns.drop_stale_sort(&[a, b]));
+    }
+
+    #[test]
     fn titles_ignore_case_ratings_numeric() {
         assert_eq!(
             Column::Title.compare(&track("abc", 0), &track("ABD", 0)),
@@ -784,7 +825,7 @@ mod tests {
         order.filter(|column| columns.shown(*column)).collect()
     }
 
-    /// Guards: persisted format: the columns shown and their order.
+    /// Guards: the columns shown and their order.
     #[test]
     fn saved_layout_restores_order_and_hidden() {
         let mut columns = Columns::queue();
@@ -814,7 +855,7 @@ mod tests {
         assert_eq!(shown(&restored).len(), Column::ALL.len());
     }
 
-    /// Guards: persisted format: values of earlier and later versions load.
+    /// Guards: values of earlier and later versions load.
     #[test]
     fn foreign_layouts_keep_every_column() {
         let default = shown(&Columns::queue());

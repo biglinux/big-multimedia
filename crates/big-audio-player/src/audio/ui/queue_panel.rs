@@ -788,6 +788,7 @@ impl Component for QueuePanel {
                 };
                 let before = path_of(&self.current_track_identity.borrow());
                 self.show_tracks(&tracks);
+                self.list.follow_order(&tracks);
                 let current = current_idx.and_then(|i| self.store.item(i as u32));
                 let moved_on = path_of(&current) != before;
                 *self.current_track_identity.borrow_mut() = current;
@@ -982,7 +983,7 @@ mod tests {
         );
     }
 
-    /// Guards: regression: after a Delete the next song is selected, not the
+    /// Guards: after a Delete the next song is selected, not the
     /// playing one, which a second Delete would remove.
     #[cfg(not(miri))]
     #[test]
