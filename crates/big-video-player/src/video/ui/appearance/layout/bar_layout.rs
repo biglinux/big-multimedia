@@ -116,7 +116,7 @@ mod tests {
         layout.replace_other(settings);
     }
 
-    /// The places are those of version 26.12.13.
+    /// The places are those of the versions before 2.2.0.
     #[test]
     fn layouts_swap_their_own_places() {
         let settings = Settings::memory_only();

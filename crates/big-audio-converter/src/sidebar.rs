@@ -582,7 +582,7 @@ mod tests {
 
     use super::*;
 
-    /// Guards: regression: a click on a row cut by the edge closed its card as
+    /// Guards: a click on a row cut by the edge closed its card as
     /// the row scrolled into view.
     #[test]
     #[ignore = "requires an isolated GTK session"]

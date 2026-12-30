@@ -1,7 +1,7 @@
-# big-multimedia: media players workspace (audio + video).
+# big-multimedia: the BigLinux audio and video players, with their converters.
 #
-# The two player binaries sit on top of the media engine (big-media-runtime)
-# and the shared component crates, all members of this workspace.
+# The two players sit on top of the media engine (big-media-runtime), the
+# converters on top of big-media-convert, and all on the shared component crates.
 # The component crates keep their upstream MIT license (see
 # [workspace.package]); the aggregate repo LICENSE is GPL-3.0-or-later because
 # the players link the GPL engine.

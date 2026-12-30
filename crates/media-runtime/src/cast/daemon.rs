@@ -642,7 +642,7 @@ mod tests {
         }
     }
 
-    /// Oracle: BigNetScreen's `StartPlayerWithTracks` contract, which counts places
+    /// BigNetScreen's `StartPlayerWithTracks` contract, which counts places
     /// among the file's own tracks of each type.
     #[test]
     fn tracks_sent_are_ones_playing() {
@@ -704,7 +704,7 @@ mod tests {
         );
     }
 
-    /// Oracle: the signatures of BigNetScreen's `StartPlayer` and
+    /// The signatures of BigNetScreen's `StartPlayer` and
     /// `StartPlayerWithTracks` (`dbus.rs`).
     #[test]
     fn tracks_only_to_track_daemons() {
@@ -722,7 +722,7 @@ mod tests {
         assert_eq!(without.type_().as_str(), "(sas(dbdbu))");
     }
 
-    /// Oracle: the keys and value types BigNetScreen's `SubtitleStyle::set`
+    /// The keys and value types BigNetScreen's `SubtitleStyle::set`
     /// takes, and the player's "Classic" defaults.
     #[test]
     fn subtitle_style_keys_match_daemon() {

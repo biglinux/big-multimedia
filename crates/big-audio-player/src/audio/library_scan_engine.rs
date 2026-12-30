@@ -574,7 +574,7 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: persisted data: a changed file keeps what the person gave the
+    /// Guards: a changed file keeps what the person gave the
     /// song, and an unchanged one is not read.
     #[test]
     fn rescan_reads_changed_files_only() -> std::result::Result<(), Box<dyn std::error::Error>> {
@@ -668,7 +668,7 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: regression: the library keeps a name in an older encoding, as a
+    /// Guards: the library keeps a name in an older encoding, as a
     /// `file://` URI, and the rest of the scan goes on.
     #[test]
     fn older_encoding_name_is_imported() -> std::result::Result<(), Box<dyn std::error::Error>> {
@@ -732,7 +732,7 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: regression: the limit is on a folder's name, not on its
+    /// Guards: the limit is on a folder's name, not on its
     /// percent-encoded text, which is up to three times as long.
     #[test]
     fn encoded_watch_folder_within_limit() -> std::result::Result<(), Box<dyn std::error::Error>> {
@@ -795,7 +795,7 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: regression: a folder removed while a scan runs stays removed.
+    /// Guards: a folder removed while a scan runs stays removed.
     #[test]
     fn removed_folder_stays_removed() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let db = memory_library_db()?;
@@ -809,7 +809,7 @@ mod tests {
         Ok(())
     }
 
-    /// Guards: regression: a folder the person may not read is not reported as
+    /// Guards: a folder the person may not read is not reported as
     /// one on a drive to connect.
     #[test]
     fn locked_folder_is_told_from_missing() -> std::result::Result<(), Box<dyn std::error::Error>> {

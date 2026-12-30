@@ -8,8 +8,6 @@ description = "GTK-free conversion engine for BigLinux media converters: FFmpeg 
 repository.workspace = true
 authors.workspace = true
 rust-version.workspace = true
-keywords = ["biglinux", "media", "ffmpeg", "converter"]
-categories = ["multimedia::audio"]
 
 [dependencies]
 big-audio-effects.workspace = true

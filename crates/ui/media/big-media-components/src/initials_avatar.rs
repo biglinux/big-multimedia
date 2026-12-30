@@ -193,7 +193,7 @@ mod tests {
         assert_eq!(extract_initials("\u{fb03}x"), "\u{fb03}");
     }
 
-    /// Oracle: the contrast ratio and relative luminance of WCAG 2.
+    /// The contrast ratio and relative luminance of WCAG 2.
     #[test]
     fn white_letters_read_on_every_hue() {
         let linear = |channel: f64| {

@@ -49,7 +49,7 @@ elements, after `--` where the tool accepts it.
 - Strings from the cast daemon are validated against the expected D-Bus types
   and escaped before they reach markup.
 - SQL goes through parameterized queries in `big-media-data`, whose
-  `tests/sql_injection.rs` is the regression test.
+  `tests/sql_injection.rs` tries to break them.
 
 ## Tests
 

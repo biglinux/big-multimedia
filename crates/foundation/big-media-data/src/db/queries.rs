@@ -572,7 +572,7 @@ mod tests {
         assert_eq!(insert_track(&conn, &retagged).unwrap(), first);
     }
 
-    /// Guards: concurrency: a commit refused after `RETURNING` gave the
+    /// Guards: a commit refused after `RETURNING` gave the
     /// id is reported, not lost.
     #[test]
     #[cfg(feature = "library")]

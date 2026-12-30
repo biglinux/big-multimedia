@@ -540,7 +540,7 @@ fn close_keeps_position_forgets_finished() {
     );
 }
 
-/// Guards: regression: a finished song replaced by another keeps no saved place.
+/// Guards: a finished song replaced by another keeps no saved place.
 #[test]
 fn next_file_forgets_finished() {
     let temp = tempfile::tempdir().unwrap();
@@ -654,7 +654,7 @@ fn song_starts_from_its_beginning() {
     assert!(backend.get_property_f64("time-pos") < 0.5);
 }
 
-/// Guards: recovery: a position saved at a file's end is not resumed.
+/// Guards: a position saved at a file's end is not resumed.
 #[test]
 fn resume_at_end_starts_over() {
     let temp = tempfile::tempdir().unwrap();
@@ -692,7 +692,7 @@ fn resume_at_end_starts_over() {
     assert!(!backend.get_property_bool("eof-reached"));
 }
 
-/// Guards: regression: a `start` the person set holds with resume off.
+/// Guards: a `start` the person set holds with resume off.
 #[test]
 fn start_kept_without_resume() {
     let temp = tempfile::tempdir().unwrap();
@@ -717,7 +717,7 @@ fn start_kept_without_resume() {
     });
 }
 
-/// Guards: regression: a name that is not UTF-8 is read back as a path, a
+/// Guards: a name that is not UTF-8 is read back as a path, a
 /// playlist entry and a title.
 #[test]
 fn current_file_names_legacy_encoding() {

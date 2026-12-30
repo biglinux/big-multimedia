@@ -130,7 +130,7 @@ mod tests {
         assert_eq!(imported.reaching_out(), [""; 0]);
     }
 
-    /// Guards: security refusal: a file from someone else.
+    /// Guards: a file from someone else brings only what is known.
     #[test]
     fn foreign_file_is_refused() {
         let with = |more: &str| {

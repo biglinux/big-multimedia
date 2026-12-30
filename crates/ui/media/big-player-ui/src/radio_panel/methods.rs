@@ -253,7 +253,7 @@ fn station_image(favicon: &str, name: &str) -> RowImage {
 mod tests {
     use super::tags_label;
 
-    /// Oracle: the `GENRES` table; tags outside it are free words left out.
+    /// The `GENRES` table; tags outside it are free words left out.
     #[test]
     fn tags_name_known_genres() {
         assert_eq!(tags_label("adult,classic hits,flashback"), "Flashback");

@@ -50,7 +50,7 @@ fn rating_line_fills_current_stars() {
     assert_eq!(rating_stars(0)[2].1, "3 of 5 stars");
 }
 
-/// Guards: regression: the same star again takes a rating back, and a track
+/// Guards: the same star again takes a rating back, and a track
 /// outside the library has none.
 #[cfg(not(miri))]
 #[test]

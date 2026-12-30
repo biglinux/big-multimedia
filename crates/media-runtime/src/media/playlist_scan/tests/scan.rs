@@ -22,7 +22,7 @@ fn list_subfolders_returns_visible_directories_only() {
     assert!(dirs[0].ends_with("albums"));
 }
 
-/// Guards: regression: a name that is not UTF-8 is listed as an address that
+/// Guards: a name that is not UTF-8 is listed as an address that
 /// opens its file.
 #[test]
 fn recursive_scan_names_files_on_disk() {

@@ -1,6 +1,5 @@
-//! Hover-scrub previews for grid cards (creator triage): moving the pointer
-//! across a card's thumbnail scrubs through frames sampled along the clip, so a
-//! reviewer can judge content without opening the file.
+//! Previews in the grid: moving the pointer across a card shows frames taken
+//! along the video.
 //!
 //! Frames are generated lazily on first hover (a handful of evenly-spaced ffmpeg
 //! grabs, cached to disk), decoded into in-memory textures once, then swapped on

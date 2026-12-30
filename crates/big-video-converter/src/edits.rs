@@ -458,7 +458,7 @@ mod tests {
         assert_eq!((then.equalizer, then.volume), ([3.0; 10], 1.5));
     }
 
-    /// Guards: persisted format: edits kept before there was a volume, a title,
+    /// Guards: edits kept before there was a volume, a title,
     /// a cover or something on top.
     #[test]
     fn older_edits_are_read() {

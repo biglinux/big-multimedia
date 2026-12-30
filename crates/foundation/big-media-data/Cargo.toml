@@ -8,8 +8,6 @@ description = "GTK-free data services for BigLinux media apps (SQLite library, s
 repository.workspace = true
 authors.workspace = true
 rust-version.workspace = true
-keywords = ["biglinux", "media", "library", "sqlite", "settings"]
-categories = ["multimedia", "database"]
 autobins = false
 
 [lib]

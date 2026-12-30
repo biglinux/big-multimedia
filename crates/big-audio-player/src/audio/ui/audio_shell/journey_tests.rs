@@ -246,7 +246,7 @@ fn ways_to_leave_a_station(other: &str, song: &str) -> Vec<(&'static str, Vec<Au
     ]
 }
 
-/// Guards: regression: what plays after a recording leaves its file alone.
+/// Guards: what plays after a recording leaves its file alone.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn recording_survives_what_plays_next() {
@@ -284,7 +284,7 @@ fn recording_survives_what_plays_next() {
     }
 }
 
-/// Guards: regression: a recording is saved to its last byte as the window closes.
+/// Guards: a recording is saved to its last byte as the window closes.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn recording_is_saved_whole_as_window_closes() {
@@ -298,7 +298,7 @@ fn recording_is_saved_whole_as_window_closes() {
     assert!(!saved.is_multiple_of(256 * 1024), "{saved} bytes saved");
 }
 
-/// Guards: regression: an AAC station is not recorded to a file named `.mp3`,
+/// Guards: an AAC station is not recorded to a file named `.mp3`,
 /// which mpv refuses to write.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -420,7 +420,7 @@ fn failed_recording_says_so() {
     assert_eq!(recordings(), kept);
 }
 
-/// Guards: regression: the marked cuts outlive the end of the song and a move
+/// Guards: the marked cuts outlive the end of the song and a move
 /// to another.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -509,7 +509,7 @@ fn adding_songs_keeps_paused_one() {
     }
 }
 
-/// Guards: regression: the entry that takes a removed song's place is not the
+/// Guards: the entry that takes a removed song's place is not the
 /// playing one: the title stays, and Next plays it.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -555,7 +555,7 @@ fn removed_song_plays_on() {
     });
 }
 
-/// Guards: regression: new stars stay through the queue's next change.
+/// Guards: new stars stay through the queue's next change.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn rating_stays_after_queue_changes() {
@@ -588,7 +588,7 @@ fn rating_stays_after_queue_changes() {
     assert_eq!(ratings(), [0, 4]);
 }
 
-/// Guards: regression: Undo keeps the tags an edit wrote.
+/// Guards: Undo keeps the tags an edit wrote.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn written_tags_reach_every_entry() {
@@ -631,7 +631,7 @@ fn written_tags_reach_every_entry() {
     assert_eq!(set_aside, ["Outro"]);
 }
 
-/// Guards: regression: songs and episodes each have their own Undo.
+/// Guards: songs and episodes each have their own Undo.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn undo_keeps_songs_and_episodes_apart() {
@@ -668,7 +668,7 @@ fn undo_keeps_songs_and_episodes_apart() {
     assert_eq!(queued(), [first.as_str()]);
 }
 
-/// Guards: regression: Next leaves a song that repeats.
+/// Guards: Next leaves a song that repeats.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn next_leaves_repeating_song() {
@@ -705,7 +705,7 @@ fn next_leaves_repeating_song() {
     assert!(journey.shell(|shell| shell.queue.repeat() == RepeatMode::One));
 }
 
-/// Guards: regression: the desktop's media controls show neither a cover nor a
+/// Guards: the desktop's media controls show neither a cover nor a
 /// length while a station plays.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -725,7 +725,7 @@ fn station_has_no_cover_or_length() {
     assert_eq!(published().duration_secs, 0.0);
 }
 
-/// Guards: regression: a library song opened from the Files tab is queued with
+/// Guards: a library song opened from the Files tab is queued with
 /// its id, which its rating and play count go by.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -773,7 +773,7 @@ fn wait_dialog(journey: &Journey, what: &str, open: bool) {
     settle(Duration::from_millis(600));
 }
 
-/// Guards: regression: the scan window opens again once closed, so a running
+/// Guards: the scan window opens again once closed, so a running
 /// scan can be cancelled.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -810,7 +810,7 @@ fn closed_scan_window_opens_again() {
     assert_eq!(running.problems().count, 1);
 }
 
-/// Guards: recovery: a file played while the library could not be opened joins
+/// Guards: a file played while the library could not be opened joins
 /// the saved queue that Retry reads.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -855,7 +855,7 @@ fn retried_library_keeps_saved_queue() {
     assert_eq!(journey.shell(queued), [kept]);
 }
 
-/// Guards: regression: a queue is saved as a playlist by what the library holds
+/// Guards: a queue is saved as a playlist by what the library holds
 /// at that moment: a folder added since counts, a record gone since does not.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -890,7 +890,7 @@ fn queue_saves_songs_library_holds() {
     assert_eq!(saved, Some(vec![added]));
 }
 
-/// Guards: persisted data: a folder added while a scan runs is kept when the
+/// Guards: a folder added while a scan runs is kept when the
 /// player closes before the scan ends.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -956,7 +956,7 @@ fn volume_popover_follows_mute() {
     journey.wait("the sound back", |_| has_button(&bar, "Mute"));
 }
 
-/// Guards: regression: a file another program opens joins the queue, and a
+/// Guards: a file another program opens joins the queue, and a
 /// missing one is called missing by its own name.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -1026,7 +1026,7 @@ fn opened_playlist_address_adds_its_entries() {
     assert!(journey.shell(queued).ends_with(&songs));
 }
 
-/// Guards: regression: a queued file that a scan then imports has its rating
+/// Guards: a queued file that a scan then imports has its rating
 /// and playlists at once.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
@@ -1066,7 +1066,7 @@ fn scanned_song_is_queued_one() {
     assert_eq!(queued(), [(0, 0)]);
 }
 
-/// Guards: recovery: a saved queue that cannot be read is given up only when
+/// Guards: a saved queue that cannot be read is given up only when
 /// the person agrees.
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]

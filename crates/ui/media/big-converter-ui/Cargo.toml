@@ -8,8 +8,6 @@ license.workspace = true
 description = "What the windows of the BigLinux audio and video converters share"
 repository.workspace = true
 authors.workspace = true
-keywords = ["gtk4", "ffmpeg", "converter", "biglinux", "ui"]
-categories = ["gui", "multimedia"]
 
 [dependencies]
 adw.workspace = true

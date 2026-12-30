@@ -116,7 +116,7 @@ own language's rule; pt_BR capitalizes only the first word.
 
 | Word | Means |
 |---|---|
-| segment | a stretch of a recording a person marked. The screen, the command line and new code say segment; `Cut` and `parts` are its older names, kept in types and saved files |
+| segment | a stretch of a recording a person marked. The screen, the command line and new code say segment; some types and saved files say `Cut` or `parts` |
 | part | one of the files a long video is split into |
 | queue | what plays now, in the audio player; the files to convert, in a converter |
 | playlist | a saved list of songs or videos; in the video player, also the list that plays |

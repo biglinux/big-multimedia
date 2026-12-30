@@ -9,8 +9,6 @@ description = "Desktop integration of the BigLinux media players: actions, MPRIS
 repository.workspace = true
 authors.workspace = true
 readme = "README.md"
-keywords = ["gtk4", "libadwaita", "desktop", "biglinux", "app"]
-categories = ["gui"]
 
 [dependencies]
 adw.workspace = true

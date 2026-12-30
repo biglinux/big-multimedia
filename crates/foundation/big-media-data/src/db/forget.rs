@@ -216,7 +216,7 @@ mod tests {
         assert!(!library_contents(&conn).expect("read").library);
     }
 
-    /// Guards: persisted format: the legacy queue survives a library reset.
+    /// Guards: the legacy queue survives a library reset.
     #[test]
     fn library_reset_keeps_legacy_queue() {
         let mut conn = library_with_everything();
@@ -245,7 +245,7 @@ mod tests {
         assert_eq!(session.music.current, Some(0));
     }
 
-    /// Guards: persisted format: a music queue the person emptied stays empty
+    /// Guards: a music queue the person emptied stays empty
     /// through a library reset, whatever the legacy table still holds.
     #[test]
     fn library_reset_keeps_emptied_queue() {

@@ -1010,7 +1010,7 @@ mod podcast_queue_tests {
         assert_eq!(podcasts.current, Some(1));
     }
 
-    /// Guards: regression: a song queued while an episode plays starts when
+    /// Guards: a song queued while an episode plays starts when
     /// the episode ends, and MPRIS names the episode until then.
     #[test]
     fn queued_song_follows_playing_episode() {

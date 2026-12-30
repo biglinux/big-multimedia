@@ -4,7 +4,7 @@ use super::super::cache::{MAX_CACHE_ENTRIES, cached, meta_cache_json, parse_meta
 use super::super::probe::parse_ffprobe;
 use crate::media::playlist::VideoMeta;
 
-/// Oracle: cache files with absent fields for unknown values and with nulls,
+/// Cache files with absent fields for unknown values and with nulls,
 /// both written by released versions, plus an entry of the wrong type and
 /// one of a file ffprobe failed on.
 #[test]
@@ -53,7 +53,7 @@ fn unchanged_file_is_remembered() {
     }
 }
 
-/// Guards: persisted format: last uses survive a restart, and a file ffprobe
+/// Guards: last uses survive a restart, and a file ffprobe
 /// could not read does not, so a later start tries it again.
 #[test]
 fn full_cache_drops_least_used() {

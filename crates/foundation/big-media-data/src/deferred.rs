@@ -514,7 +514,7 @@ mod tests {
         assert_eq!(std::fs::read(&p).unwrap(), b"theirs");
         std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
     }
-    /// Guards: concurrency: a save never runs beside another process's.
+    /// Guards: a save never runs beside another process's.
     #[test]
     fn locked_document_is_left_alone() {
         let p = path("prefs.json");

@@ -1056,7 +1056,7 @@ mod tests {
         }
     }
 
-    /// Oracle: the registered types of what a TV refuses under another name.
+    /// The registered types of what a TV refuses under another name.
     #[test]
     fn stream_type_is_announced() {
         let rows = [

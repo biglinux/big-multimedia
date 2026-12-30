@@ -308,11 +308,9 @@ impl BigSleepTimerActivePage {
     }
 }
 
-/// Wire the setup page's "Start" button with an explicit close action.
-///
-/// Use this variant for dialog surfaces that are not `gtk::Window`, such as
-/// `adw::Dialog`.
-pub fn connect_sleep_timer_start_with_close<W>(
+/// Have the setup page's "Start" button start the timer and then call
+/// `close_dialog`.
+pub fn connect_sleep_timer_start<W>(
     setup_page: &BigSleepTimerSetupPage,
     window: &W,
     start_timer: impl Fn(&W, u32, String) + 'static,
@@ -428,7 +426,7 @@ mod tests {
                     );
                 }
                 let calls = calls.clone();
-                connect_sleep_timer_start_with_close(
+                connect_sleep_timer_start(
                     &setup,
                     &owner,
                     move |_, minutes, action| {

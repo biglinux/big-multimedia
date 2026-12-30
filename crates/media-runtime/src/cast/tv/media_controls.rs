@@ -228,7 +228,7 @@ mod tests {
         }
     }
 
-    /// Oracle: the MPRIS2 Player interface.
+    /// The MPRIS2 Player interface.
     #[test]
     fn commands_reach_tv() {
         let (playing, paused) = (on_tv(false), on_tv(true));

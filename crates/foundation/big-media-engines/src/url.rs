@@ -747,7 +747,7 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    /// Guards: persisted format: a name in an older encoding comes back byte
+    /// Guards: a name in an older encoding comes back byte
     /// for byte, so the file it names still opens.
     #[test]
     fn path_text_reads_back() {

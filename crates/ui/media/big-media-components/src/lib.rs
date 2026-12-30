@@ -9,7 +9,7 @@
 //! - Text: [`time`], [`track_labels`], [`playlist_order`], [`mpv_color`].
 //! - Files and their tags: [`media`], [`ffmpeg`].
 //! - Widgets and dialogs: [`audio`], [`playback`], [`surface`],
-//!   [`preference_rows`], [`initials_avatar`], [`key_answer`], and the volume,
+//!   [`preference_rows`], [`initials_avatar`], [`key_answer`], [`seek_bar`], and the volume,
 //!   speed and voice cards in [`player_chrome`].
 //! - Translation: [`text`] and [`install_media_components_translator`].
 //!
@@ -31,7 +31,6 @@
 
 /// Audio labels and equalizer settings parsing.
 pub mod audio;
-/// Human-readable byte-size formatting.
 /// FFmpeg codec label helpers.
 pub mod ffmpeg;
 /// Initials-based avatar widgets and color helpers.

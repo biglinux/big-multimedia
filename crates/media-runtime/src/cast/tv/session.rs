@@ -237,7 +237,7 @@ mod tests {
         }
     }
 
-    /// Oracle: the card's documented journeys; an item ends within its last
+    /// The card's documented journeys; an item ends within its last
     /// 3 seconds ([`State::reached_end`]).
     #[test]
     fn report_reads_as_change() {

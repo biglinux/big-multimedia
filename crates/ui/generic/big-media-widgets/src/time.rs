@@ -204,7 +204,7 @@ mod tests {
         assert_eq!(parse_playback_time("   "), None);
     }
 
-    /// Oracle: `playback_time` is the inverse for whole seconds up to 100 hours.
+    /// `playback_time` is the inverse for whole seconds up to 100 hours.
     #[test]
     fn parse_inverts_playback_time() {
         for secs in 0..360_000_u32 {

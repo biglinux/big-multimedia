@@ -1,7 +1,7 @@
 [package]
 name = "big-media-widgets"
 version = "0.1.0"
-publish = false  # consumed by sibling apps via path dep, not crates.io
+publish = false
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -9,8 +9,6 @@ description = "Relm4/libadwaita widgets of the BigLinux media players"
 repository.workspace = true
 authors.workspace = true
 readme = "README.md"
-keywords = ["relm4", "gtk4", "libadwaita", "components", "biglinux"]
-categories = ["gui"]
 
 [dependencies]
 big-gtk-kit = { workspace = true }

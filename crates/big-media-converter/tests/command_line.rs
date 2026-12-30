@@ -99,7 +99,7 @@ fn status_tells_what_went_wrong() {
     assert_eq!(names(folder.path()), before);
 }
 
-/// Guards: subprocess: which FFmpeg a person chose is the one that runs.
+/// Guards: which FFmpeg a person chose is the one that runs.
 #[test]
 fn ffmpeg_chosen_is_one_used() {
     let folder = tempfile::tempdir().unwrap();

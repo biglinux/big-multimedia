@@ -559,7 +559,7 @@ mod tests {
         }
     }
 
-    /// Guards: regression: a time past a video's last keyframe has a frame.
+    /// Guards: a time past a video's last keyframe has a frame.
     #[test]
     fn strip_frame_past_last_keyframe() {
         let dir = tempfile::tempdir().expect("strip fixtures");

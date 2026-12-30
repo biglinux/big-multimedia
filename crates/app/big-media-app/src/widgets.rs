@@ -171,7 +171,7 @@ mod tests {
         );
     }
 
-    /// Guards: regression: Dolphin drags a name in an older encoding with U+FFFD
+    /// Guards: Dolphin drags a name in an older encoding with U+FFFD
     /// in place of its bytes, which names no file.
     #[test]
     #[cfg_attr(miri, ignore)]

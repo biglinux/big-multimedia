@@ -392,7 +392,7 @@ fn start_page(
     close: impl Fn() + 'static,
 ) -> adw::PreferencesPage {
     use big_media_widgets::display::sleep_timer::{
-        BigSleepTimerSetupPage, BigSleepTimerSetupSpec, connect_sleep_timer_start_with_close,
+        BigSleepTimerSetupPage, BigSleepTimerSetupSpec, connect_sleep_timer_start,
     };
     let (saved_minutes, saved_action) = load_sleep_timer_preferences(settings);
     #[expect(
@@ -411,7 +411,7 @@ fn start_page(
         minutes_art,
         action_art,
     );
-    connect_sleep_timer_start_with_close(
+    connect_sleep_timer_start(
         &page,
         anchor.upcast_ref(),
         move |_, minutes, action| start(minutes, action),

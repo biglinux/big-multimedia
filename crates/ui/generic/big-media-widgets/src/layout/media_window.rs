@@ -37,9 +37,9 @@ pub fn create_media_root() -> gtk::Box {
 
 /// A message for the person in a banner that takes its own row in the layout:
 /// it moves the content aside instead of covering it. One at a time; asking
-/// again for the one already up changes nothing. It stays until closed or
-/// replaced: a row that went away by itself would move the controls under the
-/// pointer.
+/// again for the one already up changes nothing. It stays until closed,
+/// replaced or withdrawn by its owner: a row that went away by itself would move
+/// the controls under the pointer.
 #[derive(Clone)]
 pub struct MediaNotice {
     banner: adw::Banner,

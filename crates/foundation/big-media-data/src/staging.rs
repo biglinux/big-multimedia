@@ -473,7 +473,7 @@ mod tests {
         assert!(!target.exists());
         fs::remove_dir_all(dir).unwrap();
     }
-    /// Guards: recovery: a copy that fails after creating the target takes it
+    /// Guards: a copy that fails after creating the target takes it
     /// away again. A folder opens like a file and refuses the first read.
     #[test]
     fn failed_copy_removes_partial_target() {

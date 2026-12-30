@@ -216,7 +216,7 @@ pub(super) fn set_player_property(
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// Oracle: MPRIS positions are non-negative microseconds in an i64.
+    /// MPRIS positions are non-negative microseconds in an i64.
     #[test]
     fn seconds_become_whole_microseconds() {
         assert_eq!(micros(1.5), 1_500_000);
@@ -251,7 +251,7 @@ mod tests {
             Ok(None)
         );
     }
-    /// Oracle: the MPRIS spec. A negative volume means 0.0, a rate of 0.0 means
+    /// As the MPRIS spec says, a negative volume means 0.0, a rate of 0.0 means
     /// Pause, and a rate outside MinimumRate..MaximumRate (0.25..4.0) is refused.
     #[test]
     fn volume_and_rate_writes_are_bounded() {
@@ -302,7 +302,7 @@ mod tests {
         assert_eq!(*sent.lock().unwrap(), [C::SetShuffle(true)]);
     }
 
-    /// Oracle: the MPRIS spec's three LoopStatus values, case-sensitive.
+    /// The MPRIS spec's three LoopStatus values, case-sensitive.
     #[test]
     fn loop_status_writes_take_only_mpris_values() {
         let sent = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -388,7 +388,7 @@ mod tests {
         assert!(!CHANGING.contains(&"CanControl"));
     }
 
-    /// Oracle: the MPRIS Player interface. A method the state cannot honor is
+    /// The MPRIS Player interface. A method the state cannot honor is
     /// accepted and ignored; arguments on an argument-less method are refused.
     #[test]
     fn methods_follow_capabilities() {
@@ -443,7 +443,7 @@ mod tests {
         );
     }
 
-    /// Oracle: the MPRIS spec's property names, value types and units.
+    /// The MPRIS spec's property names, value types and units.
     #[test]
     fn properties_report_state() {
         let state = PlayerState {

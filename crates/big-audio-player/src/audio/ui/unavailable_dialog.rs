@@ -455,7 +455,7 @@ mod tests {
         big_gtk_kit::widget_tree::descendants(root).find(wanted)
     }
 
-    /// Guards: security refusal: Cancel removes nothing, and a record whose
+    /// Guards: Cancel removes nothing, and a record whose
     /// place is not simply empty is never removed with the missing ones.
     #[test]
     #[ignore = "requires an isolated GTK session"]

@@ -711,7 +711,7 @@ mod tests {
         assert_eq!(import_text(Ok(none)), nothing);
     }
 
-    /// Guards: regression: a playlist is saved by what the library holds, not
+    /// Guards: a playlist is saved by what the library holds, not
     /// by the ids the queue remembers, and a station names no folder to add.
     #[test]
     fn songs_are_listed_by_their_file() {

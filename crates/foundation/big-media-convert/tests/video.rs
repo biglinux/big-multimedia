@@ -592,7 +592,7 @@ fn preset_reaches_encoder() {
     assert!(has("crf=40.0"), "as typed");
 }
 
-/// Guards: recovery: the original outlives files that hold a small part of it.
+/// Guards: the original outlives files that hold a small part of it.
 #[test]
 fn subtitles_come_out_alone() {
     let folder = tempfile::tempdir().unwrap();
@@ -2157,7 +2157,7 @@ fn light_and_colors_change_as_player_shows() {
     }
 }
 
-/// Oracle: red in the numbers of BT.709, by which players show a video of this
+/// Red in the numbers of BT.709, by which players show a video of this
 /// size that names no colors.
 #[test]
 fn untagged_colors_follow_players() {

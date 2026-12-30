@@ -127,7 +127,7 @@ mod tests {
         assert_eq!(urls.stored_url(PLAYED), STORED);
     }
 
-    /// Oracle: mpv opened `a`, the person renamed it twice, and only another
+    /// mpv opened `a`, the person renamed it twice, and only another
     /// file playing lets mpv take the last name.
     #[test]
     fn renamed_file_plays_on_under_its_old_name() {

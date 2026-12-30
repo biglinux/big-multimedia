@@ -580,7 +580,7 @@ fn originals_leave_when_person_says_so() {
     window.emit(Input::SkipsTrash(false));
 }
 
-/// Guards: recovery: what a person changes while videos are converted keeps
+/// Guards: what a person changes while videos are converted keeps
 /// its files, in this window or another.
 #[test]
 #[ignore = "requires an isolated GTK session"]

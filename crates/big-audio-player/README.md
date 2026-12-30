@@ -62,7 +62,8 @@ Keyboard Shortcuts, in the main menu, lists every shortcut and changes it.
   lyrics, the player sends its artist, album and title to MusicBrainz, LRCLIB
   and lyrics.ovh; Find Covers and Lyrics Online, in Settings, turns that
   off.
-- **Listening**: gapless playback, ReplayGain, an equalizer, playback speed
+- **Listening**: gapless playback or an adjustable crossfade,
+  ReplayGain, an equalizer, playback speed
   that keeps voices at their natural pitch, and a sleep timer.
 - **Desktop integration**: MPRIS for media keys and the desktop's player
   controls, and playback on a TV.

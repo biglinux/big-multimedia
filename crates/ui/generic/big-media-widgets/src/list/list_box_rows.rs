@@ -61,7 +61,7 @@ fn given_name(row: &gtk::ListBoxRow) -> Option<glib::GString> {
 mod tests {
     use super::*;
 
-    /// Guards: regression: the focus went nowhere, and Escape with it, after a
+    /// Guards: the focus went nowhere, and Escape with it, after a
     /// dialog over the list had changed it.
     #[test]
     #[ignore = "requires an isolated GTK session"]

@@ -410,7 +410,7 @@ mod tests {
         window.destroy();
     }
 
-    /// Guards: regression: a scan's end leaves the list where the person
+    /// Guards: a scan's end leaves the list where the person
     /// scrolled it.
     #[test]
     #[ignore = "requires an isolated GTK session"]

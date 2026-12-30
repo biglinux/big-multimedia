@@ -413,7 +413,7 @@ fn add_song_menu_items(
 mod tests {
     use super::*;
 
-    /// Guards: regression: a cover that cannot be decoded is read once, not on
+    /// Guards: a cover that cannot be decoded is read once, not on
     /// every draw.
     #[test]
     fn broken_cover_is_read_once() {

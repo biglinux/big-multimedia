@@ -197,7 +197,7 @@ pub struct RadioStation {
 mod tests {
     use super::*;
 
-    /// Oracle: a real queue held one song from five albums, which a person
+    /// A real queue held one song from five albums, which a person
     /// calls duplicates; files with no title are different songs.
     #[test]
     fn same_song_is_one_entry() {

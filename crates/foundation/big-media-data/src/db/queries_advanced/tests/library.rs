@@ -54,8 +54,7 @@ fn integer_year_column_filters_by_string_param() {
     insert_year_track(&conn, 2, "Alice", 2000, 320);
     insert_year_track(&conn, 3, "Bob", 2010, 256);
 
-    // Regression: filtering the INTEGER `year` column with the string key the
-    // library tree passes must match (int-vs-text affinity bug).
+    // `year` is an INTEGER column; the library tree passes its key as text.
     let yr2000 = get_library_tracks(&conn, &[("year", "2000")], "", None).unwrap();
     assert_eq!(yr2000.len(), 2);
     let yr2010 = get_library_tracks(&conn, &[("year", "2010")], "", None).unwrap();

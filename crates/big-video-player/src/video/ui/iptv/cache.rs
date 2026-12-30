@@ -131,7 +131,7 @@ mod tests {
             assert!(is_cache_file_name(OsStr::new(name)), "{name}");
             assert!(!name.contains("password"), "{name}");
         }
-        // Oracle: `printf %s abc | sha256sum`.
+        // `printf %s abc | sha256sum`.
         assert_eq!(
             file_name("abc").unwrap(),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.m3u"

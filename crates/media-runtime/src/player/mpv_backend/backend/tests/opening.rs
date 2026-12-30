@@ -135,7 +135,7 @@ fn write_ordered_film(film: &Path) {
     std::fs::write(film, bytes).unwrap();
 }
 
-/// Guards: security refusal: a file with a song's or a film's name leads to no
+/// Guards: a file with a song's or a film's name leads to no
 /// address, whatever list it holds, and starts no yt-dlp.
 #[test]
 fn disguised_list_leads_nowhere() {
@@ -172,7 +172,7 @@ fn disguised_list_leads_nowhere() {
     assert!(!ran.exists());
 }
 
-/// Guards: security refusal: the song after one from an address is not opened
+/// Guards: the song after one from an address is not opened
 /// ahead with what that address may follow.
 #[test]
 fn disguised_list_after_stream_leads_nowhere() {
@@ -193,7 +193,7 @@ fn disguised_list_after_stream_leads_nowhere() {
     }
 }
 
-/// Guards: security refusal: a subtitle beside a film in parts, or added to a
+/// Guards: a subtitle beside a film in parts, or added to a
 /// stream, leads to no address. A real one is read in both.
 #[test]
 fn disguised_subtitle_leads_nowhere() {

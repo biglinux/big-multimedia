@@ -341,7 +341,7 @@ mod tests {
         );
     }
 
-    /// Guards: recovery: an edit made while the saved queue is unread waits,
+    /// Guards: an edit made while the saved queue is unread waits,
     /// and Retry reads that queue first.
     #[test]
     fn unread_queue_is_never_replaced() {

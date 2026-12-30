@@ -289,7 +289,7 @@ mod tests {
         );
     }
 
-    /// Guards: regression: a text file entered the library as a song of no
+    /// Guards: a text file entered the library as a song of no
     /// length.
     #[test]
     #[cfg_attr(miri, ignore)]

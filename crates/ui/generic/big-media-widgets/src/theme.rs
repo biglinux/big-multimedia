@@ -280,7 +280,7 @@ mod tests {
         assert!(css.contains("--sidebar-bg-color: rgb(41,41,41);"));
     }
 
-    /// Oracle: WCAG 2 relative luminance against the 0.179 midpoint.
+    /// WCAG 2 relative luminance against the 0.179 midpoint.
     #[test]
     fn presets_read_as_their_scheme() {
         for dark in [(0x1C, 0x1C, 0x1C), (0x00, 0x2B, 0x36), (0x75, 0x75, 0x75)] {

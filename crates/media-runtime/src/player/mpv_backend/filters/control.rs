@@ -196,7 +196,7 @@ mod tests {
         assert_eq!(backend.get_vf(), "");
     }
 
-    /// Oracle: the order Big Video Converter's `docs/player-job.md` gives.
+    /// The order in which the converter applies them.
     #[test]
     fn filters_run_in_converter_order() {
         let (sender, _events) = async_channel::unbounded();

@@ -238,7 +238,7 @@ mod tests {
             proptest::prop_assert!(parse_m3u_content(&text).entries.len() <= text.lines().count());
         }
 
-        // Oracle: the playlist rendered from the channels in the documented
+        // The playlist rendered from the channels in the documented
         // `#EXTINF` shape lists them back, with a `tvg-id` the model drops. An
         // address as a name is not kept: `unnamed_channels_hide_login`.
         #[test]

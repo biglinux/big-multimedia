@@ -634,7 +634,7 @@ mod tests {
         assert_eq!(queue.current().unwrap().id, 2);
     }
 
-    /// Guards: regression: the playing copy must stay, or the queue points
+    /// Guards: the playing copy must stay, or the queue points
     /// at another file than the one playing.
     #[test]
     fn remove_duplicates_keeps_playing_copy() {

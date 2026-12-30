@@ -188,7 +188,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `ui-bar-layout` | `modern`, `classic` | `modern` | How the bottom bar draws its buttons: on discs together in the middle, or as plain icons with the side groups at the bar's ends, as in version 26.12.13. Settings also moves the buttons and their names to the places of the one chosen, unless they were arranged by hand. A file from before `ui-look` keeps the classic one. |
+| `ui-bar-layout` | `modern`, `classic` | `modern` | How the bottom bar draws its buttons: on discs together in the middle, or as plain icons with the side groups at the bar's ends, as before version 2.2.0. Settings also moves the buttons and their names to the places of the one chosen, unless they were arranged by hand. A file from before `ui-look` keeps the classic one. |
 | `ui-bar-names` | `under`, `beside`, `levels`, `icons` | `under` | Where the bottom bar writes its buttons' names: under or beside the icon, only the levels of volume and speed and the word Voice beside theirs, or not at all. Where one does not fit, none shows; previous, play and next never have one. |
 | `ui-bg-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
 | `ui-bg-opacity` | number | `0.90` |  |

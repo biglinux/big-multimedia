@@ -147,7 +147,7 @@ fn refused_settings_file_stays_untouched() {
     }
 }
 
-/// Guards: concurrency: a save is refused while another process
+/// Guards: a save is refused while another process
 /// writes the file.
 #[test]
 fn locked_settings_are_left_alone() {

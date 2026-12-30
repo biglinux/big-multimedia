@@ -1102,7 +1102,7 @@ mod tests {
         assert_eq!(parsed("-ss 60  -t '30'").to_string(), "-ss 60 -t 30");
     }
 
-    /// Guards: security refusal: nothing but options FFmpeg takes for these runs.
+    /// Guards: nothing but options FFmpeg takes for these runs.
     #[test]
     fn what_is_no_option_is_refused() {
         for text in [
@@ -1182,7 +1182,7 @@ mod tests {
         assert!(parsed("-ss 5 -t 1").stretch(None).is_ok());
     }
 
-    /// Guards: security refusal: imported options that reach files are told of.
+    /// Guards: imported options that reach files are told of.
     #[test]
     fn settings_that_reach_files_are_found() {
         for text in [

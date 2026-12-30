@@ -336,7 +336,7 @@ fn hls_stream_stays_one_entry() {
     assert_eq!(addresses(&list), [address]);
 }
 
-/// Oracle: the extended M3U and PLS formats as Winamp wrote them.
+/// The extended M3U and PLS formats as Winamp wrote them.
 #[test]
 fn lists_name_their_entries() {
     let named = |address: &str, title: Option<&str>, seconds| PlaylistItem {

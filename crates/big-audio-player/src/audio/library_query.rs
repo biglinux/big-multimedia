@@ -530,9 +530,7 @@ mod tests {
         assert_eq!(genre.len(), 1);
         assert_eq!(genre[0].file_path, "/m/b1.flac");
 
-        // `year` is an INTEGER column; the node key arrives as text. This
-        // exercises the `Year` column arm end-to-end (regression for the
-        // int-vs-text affinity fix in big-media-data).
+        // `year` is an INTEGER column; the node key arrives as text.
         let year = query_tracks_for_node(&conn, BrowserNodeKind::Year, "2020", "", "", None, &g)?;
         assert_eq!(year.len(), 2);
         let none = query_tracks_for_node(&conn, BrowserNodeKind::Year, "1999", "", "", None, &g)?;

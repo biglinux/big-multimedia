@@ -9,8 +9,6 @@ description = "Reusable audio effect contracts for BigLinux Rust applications"
 repository.workspace = true
 authors.workspace = true
 readme = "README.md"
-keywords = ["audio", "equalizer", "ladspa", "dsp", "biglinux"]
-categories = ["multimedia::audio"]
 
 [dependencies]
 serde.workspace = true

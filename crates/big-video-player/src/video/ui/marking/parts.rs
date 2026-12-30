@@ -283,7 +283,7 @@ mod tests {
         assert_eq!(parts.selected(), None);
     }
 
-    /// Oracle: hand-computed complements of the parts within the length.
+    /// Hand-computed complements of the parts within the length.
     #[test]
     fn remove_keeps_what_lies_between() {
         let marked = [(0.0, 10.0), (20.0, 30.0), (30.1, 40.0)];
