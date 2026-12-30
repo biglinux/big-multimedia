@@ -3,9 +3,8 @@
 
 //! Media file type detection shared by players, converters, and scanners.
 //!
-//! Detection is extension-based for speed; the only file-content sniff is
-//! [`is_mpeg_ts`](crate::media_files::is_mpeg_ts), used to disambiguate `.ts`
-//! (TypeScript) from MPEG-TS.
+//! Detection is extension-based for speed; only a `.ts` file is read, to tell
+//! MPEG-TS from TypeScript.
 
 use std::path::Path;
 
@@ -79,8 +78,7 @@ pub fn is_playlist_file(path: &str) -> bool {
 ///
 /// MPEG transport streams emit a `0x47` sync byte every 188 bytes. Reading
 /// up to 564 bytes is enough to catch the first three sync points.
-#[must_use]
-pub fn is_mpeg_ts(path: &str) -> bool {
+fn is_mpeg_ts(path: &str) -> bool {
     use std::io::Read;
 
     // A plain file only: a pipe named like a video would never answer.

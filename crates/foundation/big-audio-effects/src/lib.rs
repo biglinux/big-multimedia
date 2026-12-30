@@ -36,3 +36,8 @@
 /// Canonical 10-band equalizer frequencies and labels.
 pub mod equalizer;
 pub mod noise_reduction;
+
+/// The filter that brings what a player plays to -16 LUFS as it goes, true
+/// peaks under -1.5 dB. loudnorm gives out 192 kHz, its true-peak rate: the
+/// resampler brings the stream back to the rate the sound server runs at.
+pub const LOUDNORM_STREAMING: &str = "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000";
