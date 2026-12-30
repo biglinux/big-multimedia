@@ -67,9 +67,11 @@ pub(super) fn wire_menu_dismissal(root: &gtk::Box, popovers: &[gtk::Popover]) {
 
 /// Clicking a control must not leave the keyboard focus on it: Space would
 /// then press that button again instead of pausing. Keyboard users still
-/// reach every control with Tab.
-pub(super) fn keep_focus_off_clicks(widget: &gtk::Widget) {
+/// reach every control with Tab. A text field keeps it: it is clicked to type.
+pub fn keep_focus_off_clicks(widget: &gtk::Widget) {
     for current in big_gtk_kit::widget_tree::subtree(widget) {
-        current.set_focus_on_click(false);
+        if !current.is::<gtk::Editable>() {
+            current.set_focus_on_click(false);
+        }
     }
 }
