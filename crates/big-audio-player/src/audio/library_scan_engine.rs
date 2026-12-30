@@ -637,17 +637,24 @@ mod tests {
     fn failed_walk_keeps_found_songs() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let db = memory_library_db()?;
         let scan_dir = tempfile::tempdir()?;
-        // Two chains of folders within the limit, joined into one beyond it. A
-        // song on each side of a folder precedes it in either listing order.
+        // Two chains of folders within the limit, joined into one beyond it.
+        // Some disks list by a hash of the name: names that differ at each
+        // level put a song before the folder in one of them.
         let mut ends = Vec::new();
         for chain in ["scan", "tail"] {
             let mut folder = scan_dir.path().join(chain);
-            for _ in 0..10 {
+            for level in 0..10 {
                 fs::create_dir(&folder)?;
-                fs::write(folder.join("a.wav"), silent_wav_file_bytes(800))?;
-                let next = folder.join("d".repeat(240));
+                fs::write(
+                    folder.join(format!("a{level}.wav")),
+                    silent_wav_file_bytes(800),
+                )?;
+                let next = folder.join(format!("{level}{}", "d".repeat(239)));
                 fs::create_dir(&next)?;
-                fs::write(folder.join("z.wav"), silent_wav_file_bytes(800))?;
+                fs::write(
+                    folder.join(format!("z{level}.wav")),
+                    silent_wav_file_bytes(800),
+                )?;
                 folder = next.join("in");
             }
             ends.push(folder);
