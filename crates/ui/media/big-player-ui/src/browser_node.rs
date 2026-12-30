@@ -1,14 +1,13 @@
-//! `BigMediaBrowserNode`: generic GObject node type for a media library /
-//! file-browser tree. Covers folder/file/divider plus the music-library
-//! flavors (artist/album/genre/year/station/playlist). Reusable by any media
-//! app; the constructors are convenience factories, not a fixed taxonomy.
+//! `BrowserNode`: a row of the library tree or of the folder browser, as the
+//! GObject a list model holds: a folder, a file, a letter divider, or an artist,
+//! album, genre, year, station or playlist.
 
-use gtk::glib;
-use gtk::prelude::*;
-use gtk::subclass::prelude::*;
 use std::cell::{Cell, RefCell};
 
 use big_media_data::i18n::i18n;
+use gtk::glib;
+use gtk::prelude::*;
+use gtk::subclass::prelude::*;
 
 /// Category of a [`BrowserNode`]: what the row represents in the library/file tree.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, glib::Enum)]
@@ -27,20 +26,16 @@ pub enum BrowserNodeKind {
     Year = 4,
     /// A filesystem folder.
     Folder = 5,
-    /// A radio station.
-    Station = 6,
-    /// A user playlist.
-    Playlist = 7,
-    /// A rule-based (smart) playlist.
-    SmartPlaylist = 8,
     /// A single media file / track.
-    File = 9,
+    File = 6,
     /// A non-selectable alphabetical divider row.
-    Divider = 10,
+    Divider = 7,
     /// The "Various Artists" compilation grouping.
-    VariousArtists = 11,
+    VariousArtists = 8,
     /// An audio-format grouping (MP3, FLAC, …).
-    Format = 12,
+    Format = 9,
+    /// The way up from the folder a file browser shows.
+    ParentFolder = 10,
 }
 
 mod imp {
@@ -196,6 +191,18 @@ impl BrowserNode {
         )
     }
 
+    /// The way up; `key` is the path of the folder above.
+    pub fn parent_folder(path: &str) -> Self {
+        Self::with_fields(
+            BrowserNodeKind::ParentFolder,
+            i18n("Parent folder"),
+            "go-up-symbolic",
+            path,
+            "",
+            0,
+        )
+    }
+
     /// Plain file node; `key` is the file path.
     pub fn file_node(name: &str, path: &str) -> Self {
         Self::with_fields(
@@ -204,19 +211,6 @@ impl BrowserNode {
             "audio-x-generic-symbolic",
             path,
             "",
-            0,
-        )
-    }
-
-    /// Track node (a [`BrowserNodeKind::File`]) whose `secondary` line shows
-    /// what the caller says of it (its duration, or album and artist).
-    pub fn track_node(title: &str, path: &str, secondary: String) -> Self {
-        Self::with_fields(
-            BrowserNodeKind::File,
-            title,
-            "audio-x-generic-symbolic",
-            path,
-            secondary,
             0,
         )
     }

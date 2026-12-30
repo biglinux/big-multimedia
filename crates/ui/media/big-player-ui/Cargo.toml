@@ -8,14 +8,11 @@ license.workspace = true
 description = "Reusable Relm4 player-UI panels for BigLinux media players (engine-free: data + components only)"
 repository.workspace = true
 authors.workspace = true
-keywords = ["gtk4", "relm4", "media-player", "biglinux", "ui"]
-categories = ["gui", "multimedia"]
 
 [features]
 default = []
 # The panels only the audio player mounts (podcast, radio, lyrics, downloads,
-# file browser, transport bar). The video player needs six modules and none of
-# these.
+# file browser, transport bar, trim bar).
 audio-panels = ["big-media-data/db", "big-media-data/library", "big-media-data/radio"]
 
 [dependencies]
@@ -30,16 +27,18 @@ big-media-components.workspace = true
 big-media-app.workspace = true
 big-os-kit = { workspace = true, features = ["http-client"] }
 big-media-engines.workspace = true
-# GTK-free data + parser leaves (now a sibling brc crate).
 big-media-data = { workspace = true, default-features = false }
 # Bounded favicon-texture cache (gdk::Texture).
-lru = "0.19"
+lru.workspace = true
 # Explore/favicon disk-cache JSON (de)serialization.
-serde_json = "1"
-# XDG cache dir for the favicon disk cache.
+serde_json.workspace = true
 
 [dev-dependencies]
-tempfile = "3"
+tempfile.workspace = true
+
+[[test]]
+name = "timeline_lifetime"
+required-features = ["audio-panels"]
 
 [lints]
 workspace = true
