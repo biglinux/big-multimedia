@@ -15,8 +15,7 @@ the installed LADSPA plugins: mpv's `af` chain loads them by these names.
 
 - `noise_reduction`: LADSPA plugin paths, control-port ordering and
   noise-reduction model identifiers.
-- `equalizer`: the canonical 10-band equalizer center frequencies and labels, and
-  the filter gains that follow a drawn curve.
+- `equalizer`: the canonical 10-band equalizer center frequencies and labels.
 
 ## Validate a change
 
