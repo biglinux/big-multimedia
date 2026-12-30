@@ -17,7 +17,7 @@ pub struct BigContextPopover {
 }
 
 impl BigContextPopover {
-    /// Creates a new instance.
+    /// An empty popover, with an arrow to its parent when `has_arrow`.
     #[must_use]
     pub fn new(has_arrow: bool) -> Self {
         let content = gtk::Box::builder()
@@ -103,7 +103,7 @@ impl BigContextPopover {
             .margin_start(10)
             .margin_end(10)
             .build();
-        name.add_css_class("dim-label");
+        name.add_css_class("dimmed");
         row.append(&name);
         let on_choice = std::rc::Rc::new(on_choice);
         for (index, (icon, accessible)) in choices.iter().enumerate() {
@@ -139,11 +139,12 @@ impl BigContextPopover {
 }
 
 /// Open `widget`'s context menu on a right-click or a touch long-press:
-/// `open` gets the widget and the point inside it. Both gestures claim their
-/// sequence, so the press does not also select, activate or drag.
+/// `open` gets the widget and the point inside it, and returns whether the
+/// press was for it: the gesture then claims its sequence, so the press does
+/// not also select, activate or drag.
 pub fn open_context_menu_on_pointer(
     widget: &impl IsA<gtk::Widget>,
-    open: impl Fn(&gtk::Widget, f64, f64) + 'static,
+    open: impl Fn(&gtk::Widget, f64, f64) -> bool + 'static,
 ) {
     let open = std::rc::Rc::new(open);
     let click = gtk::GestureClick::new();
@@ -151,9 +152,8 @@ pub fn open_context_menu_on_pointer(
     click.connect_pressed({
         let open = open.clone();
         move |gesture, _, x, y| {
-            gesture.set_state(gtk::EventSequenceState::Claimed);
-            if let Some(widget) = gesture.widget() {
-                open(&widget, x, y);
+            if gesture.widget().is_some_and(|widget| open(&widget, x, y)) {
+                gesture.set_state(gtk::EventSequenceState::Claimed);
             }
         }
     });
@@ -162,9 +162,8 @@ pub fn open_context_menu_on_pointer(
     let long_press = gtk::GestureLongPress::new();
     long_press.set_touch_only(true);
     long_press.connect_pressed(move |gesture, x, y| {
-        gesture.set_state(gtk::EventSequenceState::Claimed);
-        if let Some(widget) = gesture.widget() {
-            open(&widget, x, y);
+        if gesture.widget().is_some_and(|widget| open(&widget, x, y)) {
+            gesture.set_state(gtk::EventSequenceState::Claimed);
         }
     });
     widget.add_controller(long_press);

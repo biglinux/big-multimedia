@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 //! The players' flat action popovers: an icon button that opens the rows of
-//! big-gtk-kit's `hamburger_menu::build_flat_action_popover`, and the same items
-//! as a `GMenuModel`.
+//! big-gtk-kit's `hamburger_menu::build_flat_action_popover`.
+
+use std::cell::Cell;
+use std::rc::Rc;
 
 use relm4::gtk;
-use relm4::gtk::gio;
+use relm4::gtk::glib;
 use relm4::gtk::prelude::*;
 
 const ACTION_POPOVER_QDATA_KEY: &str = "big-action-popover";
@@ -88,16 +90,6 @@ impl BigHamburgerMenuSpec {
     }
 }
 
-/// Build a flat native `GMenuModel` from ordered action items.
-#[must_use]
-pub fn build_flat_menu_model(items: &[BigMenuActionItem]) -> gio::Menu {
-    let menu = gio::Menu::new();
-    for item in items {
-        menu.append(Some(&item.label), Some(&item.action));
-    }
-    menu
-}
-
 /// Build an AT-SPI-actionable button that opens a flat action popover.
 #[must_use]
 pub fn build_flat_action_popover_button(spec: &BigHamburgerMenuSpec) -> BigActionPopoverButton {
@@ -111,8 +103,26 @@ pub fn build_flat_action_popover_button(spec: &BigHamburgerMenuSpec) -> BigActio
     root.set_valign(gtk::Align::Center);
     root.append(&button);
     let popover = build_flat_action_popover(&button, &spec.items);
+    return_focus_on_choice(&button, &popover);
     attach_popover_to_button_with_parent(&root, &button, &popover);
     BigActionPopoverButton { root, popover }
+}
+
+/// Give the keyboard back to `button`, which opens the menu, before a row's
+/// action opens a dialog, which returns it to who had it.
+fn return_focus_on_choice(button: &gtk::Button, popover: &gtk::Popover) {
+    let Some(rows) = popover.child() else {
+        return;
+    };
+    for row in big_gtk_kit::widget_tree::children(&rows).filter_map(|row| row.downcast().ok()) {
+        let row: gtk::Button = row;
+        let button = button.downgrade();
+        row.connect_clicked(move |_| {
+            if let Some(button) = button.upgrade() {
+                button.grab_focus();
+            }
+        });
+    }
 }
 
 /// Parent `popover` to `button` and open it when the button is activated.
@@ -120,7 +130,8 @@ pub fn attach_popover_to_button(button: &gtk::Button, popover: &gtk::Popover) {
     attach_popover_to_button_with_parent(button, button, popover);
 }
 
-/// Parent `popover` to a layout-managed root and open it from `button`.
+/// Parent `popover` to a layout-managed root and open it from `button`, which
+/// gets the keyboard back when Escape closes it.
 pub fn attach_popover_to_button_with_parent(
     popover_parent: &impl IsA<gtk::Widget>,
     button: &gtk::Button,
@@ -135,10 +146,7 @@ pub fn attach_popover_to_button_with_parent(
             .as_ref()
             .set_data(ACTION_POPOVER_QDATA_KEY, popover.clone());
     }
-    big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown(
-        popover_parent.as_ref(),
-        popover,
-    );
+    big_gtk_kit::popover::unparent_on_parent_teardown(popover_parent, popover);
     {
         let popover = popover.clone();
         button.connect_clicked(move |_| {
@@ -149,11 +157,77 @@ pub fn attach_popover_to_button_with_parent(
             }
         });
     }
+    return_focus_on_escape(button, popover);
+}
+
+fn return_focus_on_escape(button: &gtk::Button, popover: &gtk::Popover) {
+    let dismissed = Rc::new(Cell::new(false));
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    keys.connect_key_pressed({
+        let dismissed = Rc::clone(&dismissed);
+        move |_, key, _, _| {
+            dismissed.set(key == gtk::gdk::Key::Escape);
+            glib::Propagation::Proceed
+        }
+    });
+    popover.add_controller(keys);
+    let button = button.downgrade();
+    popover.connect_closed(move |_| {
+        if !dismissed.take() {
+            return;
+        }
+        // GTK moves the focus itself after this signal.
+        let button = button.clone();
+        glib::idle_add_local_once(move || {
+            if let Some(button) = button.upgrade() {
+                button.grab_focus();
+            }
+        });
+    });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use relm4::gtk::gio;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn chosen_row_runs_its_action_and_returns_focus() {
+        gtk::init().unwrap();
+        let window = gtk::Window::new();
+        let ran = Rc::new(Cell::new(false));
+        let action = gio::SimpleAction::new("open", None);
+        action.connect_activate({
+            let ran = ran.clone();
+            move |_, _| ran.set(true)
+        });
+        let group = gio::SimpleActionGroup::new();
+        group.add_action(&action);
+        window.insert_action_group("test", Some(&group));
+        let item = BigMenuActionItem::new("Open", "test.open");
+        let menu =
+            build_flat_action_popover_button(&BigHamburgerMenuSpec::new("Menu").items([item]));
+        window.set_child(Some(&menu.root));
+        window.present();
+        let context = glib::MainContext::default();
+        while !window.is_mapped() {
+            context.iteration(true);
+        }
+        menu.popover.popup();
+        let row = menu.popover.child().unwrap().first_child();
+        row.and_downcast::<gtk::Button>().unwrap().emit_clicked();
+        while !ran.get() {
+            context.iteration(true);
+        }
+        assert_eq!(
+            gtk::prelude::GtkWindowExt::focus(&window),
+            menu.root.first_child(),
+            "the button that opened the menu"
+        );
+        window.destroy();
+    }
 
     #[test]
     fn hamburger_spec_defaults_to_open_menu_icon() {

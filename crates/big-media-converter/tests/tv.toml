@@ -1,0 +1,23 @@
+format = 1
+
+[preset]
+name = "TV"
+
+[video]
+codec = "h265"
+quality = "high"
+
+[audio]
+channels = 6
+
+[subtitles]
+mode = "embedded"
+
+[container]
+format = "mkv"
+
+[size]
+target = "fat32"
+
+[ffmpeg]
+output_options = "-g 30"

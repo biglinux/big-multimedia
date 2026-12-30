@@ -1,151 +1,75 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! Plain BigLinux detail row.
+//! Row that says something and does nothing.
 
-use super::row_core::{action_row, row_text};
+use super::row_core::action_row;
 
-/// Inputs for building a non-action detail row.
+/// Inputs for building a detail row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigDetailRowSpec {
-    /// Title.
+    /// Title, shown as plain text.
     pub title: String,
-    /// Subtitle.
+    /// Subtitle, shown as plain text.
     pub subtitle: Option<String>,
-    /// Prefix icon name.
+    /// Decorative icon before the title.
     pub prefix_icon_name: Option<String>,
-    /// Allow markup.
-    pub allow_markup: bool,
 }
 
 impl BigDetailRowSpec {
-    /// Creates a new instance.
+    /// A row with a title alone.
     #[must_use]
     pub fn new(title: impl Into<String>) -> Self {
         Self {
             title: title.into(),
             subtitle: None,
             prefix_icon_name: None,
-            allow_markup: false,
         }
     }
 
-    /// Configure the `subtitle` setting and return the updated builder.
-    ///
-    /// The supplied `subtitle` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigDetailRowSpec`].
+    /// Add a subtitle.
     #[must_use]
     pub fn subtitle(mut self, subtitle: impl Into<String>) -> Self {
         self.subtitle = Some(subtitle.into());
         self
     }
 
-    /// Configure the `prefix_icon_name` setting and return the updated builder.
-    ///
-    /// The supplied `icon_name` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigDetailRowSpec`].
+    /// Add an icon before the title.
     #[must_use]
     pub fn prefix_icon_name(mut self, icon_name: impl Into<String>) -> Self {
         self.prefix_icon_name = Some(icon_name.into());
         self
     }
-
-    /// Resolve the spec into its display-free runtime form.
-    #[must_use]
-    pub fn resolved(&self) -> BigDetailRowResolved {
-        BigDetailRowResolved {
-            title: row_text(&self.title, self.allow_markup),
-            subtitle: self
-                .subtitle
-                .as_ref()
-                .map(|subtitle| row_text(subtitle, self.allow_markup)),
-            prefix_icon_name: self.prefix_icon_name.clone(),
-        }
-    }
 }
 
-/// Pure resolved row contract. Safe to test without GTK/display.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BigDetailRowResolved {
-    /// Title.
-    pub title: String,
-    /// Subtitle.
-    pub subtitle: Option<String>,
-    /// Prefix icon name.
-    pub prefix_icon_name: Option<String>,
-}
-
-/// Built non-action row.
+/// Built detail row.
 #[derive(Debug, Clone)]
 pub struct BigDetailRow {
     root: adw::ActionRow,
 }
 
 impl BigDetailRow {
-    /// Creates a new instance.
+    /// Build the row of `spec`.
     #[must_use]
     pub fn new(spec: BigDetailRowSpec) -> Self {
-        let resolved = spec.resolved();
         let root = action_row(
-            &resolved.title,
-            resolved.subtitle.as_deref(),
-            resolved.prefix_icon_name.as_deref(),
+            &spec.title,
+            spec.subtitle.as_deref(),
+            spec.prefix_icon_name.as_deref(),
             None,
         );
         Self { root }
     }
 
-    /// Return a reference to the `root` exposed by this [`BigDetailRow`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
+    /// The row.
     #[must_use]
     pub fn root(&self) -> &adw::ActionRow {
         &self.root
     }
 
-    /// Consume `self` and yield the underlying root.
+    /// The row, taken out of the wrapper.
     #[must_use]
     pub fn into_root(self) -> adw::ActionRow {
         self.root
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn spec_defaults_to_plain_detail_row() {
-        let spec = BigDetailRowSpec::new("Codec");
-
-        assert_eq!(spec.title, "Codec");
-        assert_eq!(spec.subtitle, None);
-        assert_eq!(spec.prefix_icon_name, None);
-        assert!(!spec.allow_markup);
-    }
-
-    #[test]
-    fn resolved_escapes_markup_by_default() {
-        let resolved = BigDetailRowSpec::new("<b>Codec</b>")
-            .subtitle("<i>H.264</i>")
-            .resolved();
-
-        assert_eq!(resolved.title, "&lt;b&gt;Codec&lt;/b&gt;");
-        assert_eq!(
-            resolved.subtitle.as_deref(),
-            Some("&lt;i&gt;H.264&lt;/i&gt;")
-        );
-    }
-
-    #[test]
-    fn spec_builder_records_prefix_icon() {
-        let spec =
-            BigDetailRowSpec::new("Missing shaders").prefix_icon_name("dialog-warning-symbolic");
-
-        assert_eq!(
-            spec.prefix_icon_name.as_deref(),
-            Some("dialog-warning-symbolic")
-        );
     }
 }
