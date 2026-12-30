@@ -4,20 +4,22 @@ publish = false
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
-description = "GTK-free data services for BigLinux media apps (SQLite library, settings store, radio/podcast clients, downloads)"
+description = "GTK-free data services for BigLinux media apps (SQLite library, settings store, radio/podcast clients)"
 repository.workspace = true
 authors.workspace = true
 rust-version.workspace = true
-keywords = ["biglinux", "media", "library", "sqlite", "settings"]
-categories = ["multimedia", "database"]
 autobins = false
 
 [lib]
 name = "big_media_data"
 path = "src/lib.rs"
 
+[[test]]
+name = "sql_injection"
+required-features = ["db"]
+
 [dependencies]
-big-os-kit = { workspace = true, features = ["http-client"] }
+big-os-kit = { workspace = true, features = ["http-client", "text-fold"] }
 # Pure parsers (Radio-Browser feed, media file-type knowledge, URL policy): a
 # GTK-free leaf.
 big-media-engines = { workspace = true }
@@ -26,11 +28,13 @@ rustix = { workspace = true, features = ["fs", "process"] }
 
 serde_json.workspace = true
 thiserror = "2"
-log = "0.4"
+log.workspace = true
 # SQLite music library (system libsqlite3, never bundled).
-rusqlite = { version = "0.43.0", default-features = false, optional = true }
-# Same-directory temporary files for ffmpeg metadata rewrites.
-tempfile = { version = "3", optional = true }
+rusqlite = { workspace = true, optional = true }
+# Same-directory temporary files for tag rewrites.
+tempfile = { workspace = true, optional = true }
+# Edits a song's tags without touching the ones it does not know.
+lofty = { version = "0.26", default-features = false, optional = true }
 # Fast .gitignore-aware filesystem traversal (library/media scanning).
 ignore = { version = "0.4", optional = true }
 # Lightweight XML parsing (podcast/RSS, MusicBrainz, IPTV).
@@ -38,13 +42,14 @@ roxmltree = { version = "0.21", optional = true }
 # Radio-Browser server discovery.
 dns-lookup = { version = "4", optional = true }
 # gettext translation (GTK-free string lookup).
-gettext-rs = { version = "0.9", features = ["gettext-system"] }
+gettext-rs.workspace = true
 
 [features]
 default = ["db", "library", "radio"]
-db = ["dep:rusqlite"]
+db = ["dep:rusqlite", "library"]
 library = [
     "dep:tempfile",
+    "dep:lofty",
     "dep:ignore",
     "dep:roxmltree",
 ]
@@ -52,10 +57,6 @@ radio = [
     "big-media-engines/radio-browser",
     "dep:dns-lookup",
 ]
-
-[package.metadata.cargo-machete]
-# `gettext-rs` is imported as `gettextrs`, which cargo-machete cannot match.
-ignored = ["gettext-rs", "big-media-engines"]
 
 [lints]
 workspace = true

@@ -1,49 +1,37 @@
 [default]
 locale = "en-us"
-# Translated text: AppStream elements with xml:lang and desktop Key[lang]= lines.
 extend-ignore-re = [
-    '<[a-z]+ xml:lang="[^"]+">.*',
-    '(?m)^[A-Za-z-]+\[[A-Za-z_@]+\]=.*$',
+    # A backdrop in the desktop's wallpaper settings.
+    '"colour"',
 ]
 extend-ignore-identifiers-re = [
-    # GTK / libadwaita / Relm4 acronyms
-    "Adw",
-    "adw",
     # gtk::AccessibleRelation::LabelledBy keeps GTK's British spelling.
     "LabelledBy",
-    # libmpv / FFmpeg domain words
-    "mpv",
-    "vaapi",
-    "nvenc",
-    "qsv",
-    # MIME-class playlist formats
-    "m3u",
-    "pls",
-    "cue",
-    # MPRIS D-Bus
-    "mpris",
+    # An FFmpeg filter.
+    "anull",
 ]
 
 [default.extend-words]
-# Portuguese / locale tokens in user-facing strings + doc comments.
-Controle = "Controle"
-Progresso = "Progresso"
-componentes = "componentes"
-controles = "controles"
-conver = "conver"
-Converte = "Converte"
 # Framework / crate / domain terms.
 relm = "relm"
 Relm = "Relm"
-flate = "flate"
+trak = "trak"   # A box of MP4 files.
+stik = "stik"   # The media kind of an MP4 tag.
+cll = "cll"   # Content light level of HDR10.
 unparented = "unparented"   # GTK: widget removed from its parent.
 # ISO 639-2 language codes in the track language table.
 fre = "fre"
 tha = "tha"
+wel = "wel"
 seeked = "seeked"           # MPRIS spec "Seeked" D-Bus signal.
 caf = "caf"                 # Percent-encoded "café" in tests.
 zink = "zink"               # Mesa's OpenGL driver over Vulkan.
 ABD = "ABD"                 # Sort-order test input.
+Ba = "Ba"                   # Row-order test input.
+# Frames of an ID3v2 tag.
+TYE = "TYE"
+TPE = "TPE"
+TPOS = "TPOS"
 
 [files]
 extend-exclude = [
@@ -55,7 +43,6 @@ extend-exclude = [
     # Translation glossaries: target-language terms.
     "**/po/glossary/*.tsv",
     "crates/media-runtime/data/shaders/**",
-    "build-locale/**",
     "*.mo",
     "*.svg",
     "Cargo.lock",

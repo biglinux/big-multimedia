@@ -1,21 +1,10 @@
-//! Unified error type for this crate.
-//!
-//! Single `Error` enum with `thiserror`-generated `Display` impls gives
-//! every fallible API in the crate an explicit kind and context. The
-//! `#[from]` conversions let propagation with `?` work for the common
-//! low-level error sources (I/O, SQLite, JSON, parsing, UTF-8).
-//!
-//! Display strings of every variant are user-visible: they may end up
-//! in notices via `to_string()`, so they read as full English sentences
-//! prefixed with the kind so callers can grep logs.
+//! The error type of this crate. Its texts start with the kind of error, and
+//! notices may show them.
 
 use thiserror::Error;
 
 /// Crate-wide error type. Covers every fallible boundary the crate
 /// reaches: filesystem, SQLite, JSON, subprocesses and mpv.
-///
-/// `#[non_exhaustive]` keeps adding new variants from being a semver
-/// break; consumers must use a wildcard arm.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum Error {
@@ -36,17 +25,9 @@ pub enum Error {
     #[error("utf-8 (borrowed): {0}")]
     Utf8(#[from] std::str::Utf8Error),
 
-    /// Owned UTF-8 conversion failure (`String::from_utf8`).
-    #[error("utf-8 (owned): {0}")]
-    FromUtf8(#[from] std::string::FromUtf8Error),
-
     /// Integer parse failure (numeric tokens from text formats).
     #[error("parse int: {0}")]
     ParseInt(#[from] std::num::ParseIntError),
-
-    /// Float parse failure (duration / framerate numbers).
-    #[error("parse float: {0}")]
-    ParseFloat(#[from] std::num::ParseFloatError),
 
     /// mpv backend textual error. mpv's C API returns short strings,
     /// kept verbatim.

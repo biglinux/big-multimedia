@@ -178,7 +178,14 @@ catalog! {
     /// Videos, Downloads and the home folder.
     VIDEO_LIBRARY_FOLDERS: StringKey("video-library-folders") = "";
 
+    // Editor
+    /// The photos and videos of a video are along their time, not on cards.
+    EDITOR_LOOKS_CLOSER: BoolKey("editor-looks-closer") = "false";
+
     // UI appearance (video); the chrome takes its colors from the video.
+    /// The controls over the video: islands apart from the window's edges, or
+    /// bars along them.
+    UI_LOOK: StringKey("ui-look") = "floating", one of ["floating", "bars"];
     UI_COLOR_SOURCE: StringKey("ui-color-source") = "gradient";
     UI_BG_COLOR: StringKey("ui-bg-color") = "#2A2A30";
     UI_BG_OPACITY: DoubleKey("ui-bg-opacity") = "0.90";
@@ -194,6 +201,10 @@ catalog! {
     UI_CONTROLS_PADDING_BOTTOM: IntKey("ui-controls-padding-bottom") = "0";
     UI_CONTROLS_PADDING_LEFT: IntKey("ui-controls-padding-left") = "0";
     UI_CONTROLS_PADDING_RIGHT: IntKey("ui-controls-padding-right") = "0";
+    /// How the bottom bar draws and spreads its buttons.
+    UI_BAR_LAYOUT: StringKey("ui-bar-layout") = "modern", one of ["modern", "classic"];
+    /// Where the bottom bar writes its buttons' names.
+    UI_BAR_NAMES: StringKey("ui-bar-names") = "under", one of ["under", "beside", "levels", "icons"];
     UI_BUTTON_CUSTOM: BoolKey("ui-button-custom") = "false";
     UI_BUTTON_SIZE: IntKey("ui-button-size") = "36";
     UI_BUTTON_RADIUS: IntKey("ui-button-radius") = "18";
@@ -210,16 +221,16 @@ catalog! {
     UI_SHOW_AUDIO_TRACK: BoolKey("ui-show-audio-track") = "true";
     UI_SHOW_TV: BoolKey("ui-show-tv") = "true";
     UI_SHOW_FULLSCREEN: BoolKey("ui-show-fullscreen") = "true";
-    UI_SHOW_PIN: BoolKey("ui-show-pin") = "true";
+    UI_SHOW_PIN: BoolKey("ui-show-pin") = "false";
     UI_SHOW_OPEN: BoolKey("ui-show-open") = "true";
     UI_SHOW_PLAYLIST: BoolKey("ui-show-playlist") = "true";
     UI_SHOW_MENU: BoolKey("ui-show-menu") = "true";
     UI_ZONE_TOP_LEFT: StringKey("ui-zone-top-left") = "pin,open,playlist";
     UI_ZONE_TOP_RIGHT: StringKey("ui-zone-top-right") = "menu";
-    UI_ZONE_BOTTOM_LEFT: StringKey("ui-zone-bottom-left") = "volume,speed,voice";
+    UI_ZONE_BOTTOM_LEFT: StringKey("ui-zone-bottom-left") = "volume,audio-track,voice,speed";
     UI_ZONE_BOTTOM_CENTER: StringKey("ui-zone-bottom-center") = "prev,play,next";
     UI_ZONE_BOTTOM_RIGHT: StringKey("ui-zone-bottom-right") =
-        "subtitle,audio-track,tv,fullscreen";
+        "tv,subtitle,fullscreen";
 
     // Audio-specific appearance
     AUDIO_UI_COLOR_SOURCE: StringKey("audio-ui-color-source") = "gtk-default";
@@ -234,6 +245,9 @@ catalog! {
     REPLAYGAIN: StringKey("replaygain") = "track";
     REPLAYGAIN_PREAMP: DoubleKey("replaygain-preamp") = "0.0";
     GAPLESS_AUDIO: BoolKey("gapless-audio") = "false";
+    /// Seconds the end of a song plays over the start of the next, up to 12;
+    /// 0 mixes none.
+    CROSSFADE_SECONDS: IntKey("crossfade-seconds") = "0";
     AUDIO_VOLUME: IntKey("audio-volume") = "100";
 
     // High-contrast text mode
@@ -243,12 +257,16 @@ catalog! {
     SLEEP_TIMER_ACTION: StringKey("sleep-timer-action") = "pause";
     SLEEP_TIMER_MINUTES: IntKey("sleep-timer-minutes") = "30";
 
-    // "Play on a TV": the frame height a decoded file is sent at, 0 = its own
+    // "Watch on TV": the frame height a decoded file is sent at, 0 = its own
     TV_RESOLUTION: IntKey("tv-resolution") = "0", one of ["0", "720", "1080", "1440", "2160"];
 
     // Library
     LIBRARY_GROUPING: StringKey("library-grouping") = "";
     PLAYLIST_COLUMN_WIDTHS: StringKey("playlist-column-widths") = "";
+
+    /// Look up a missing cover and missing lyrics on the internet, by the
+    /// song's artist, album and title.
+    ONLINE_COVERS_AND_LYRICS: BoolKey("online-covers-and-lyrics") = "true";
 
     // Desktop integration
     TASKBAR_PROGRESS: BoolKey("taskbar-progress") = "true";

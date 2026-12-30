@@ -119,3 +119,21 @@ pub fn container_duration(data: &[u8]) {
         assert!(seconds.is_finite() && seconds > 0.0, "duration {seconds}");
     }
 }
+
+/// Ordered chapters are found whatever the edition holds before them, and
+/// any other start of a Matroska file gets an answer.
+pub fn ordered_chapters(data: &[u8]) {
+    let orders = big_media_runtime::media::fuzz_may_order_chapters;
+    orders(data);
+    let ordered_flag = [0x45, 0xDD, 0x81, 1];
+    let size = u32::try_from(data.len() + ordered_flag.len()).expect("an input of libFuzzer");
+    let film = [
+        &[0x1A, 0x45, 0xDF, 0xA3, 0x80][..],
+        &[0x18, 0x53, 0x80, 0x67, 0xFF],
+        &[0x10, 0x43, 0xA7, 0x70],
+        &(0x1000_0000 | size).to_be_bytes(),
+        data,
+        &ordered_flag,
+    ];
+    assert!(orders(&film.concat()), "ordered chapters missed");
+}

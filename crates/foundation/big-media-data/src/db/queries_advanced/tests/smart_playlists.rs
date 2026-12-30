@@ -34,7 +34,6 @@ fn insert_full(
     .unwrap();
 }
 
-/// Run the rule engine and return the matched titles in result order.
 #[test]
 fn most_played_empty() {
     let conn = setup_db();
@@ -93,4 +92,19 @@ fn recently_added_orders_by_date_desc() {
         .map(|t| t.title.clone().unwrap_or_default())
         .collect();
     assert_eq!(titles, ["New", "Old"]);
+}
+
+#[test]
+fn counted_play_leaves_never_played() {
+    let conn = setup_db();
+    insert_full(&conn, 1, "Heard", "A", "", 0, 0, 100);
+    insert_full(&conn, 2, "Fresh", "A", "", 0, 0, 100);
+    for path in ["/1.mp3", "/1.mp3", "/not in the library.mp3"] {
+        crate::db::queries::count_play(&conn, path).unwrap();
+    }
+    let most = get_most_played(&conn, 10).unwrap();
+    let never = get_never_played(&conn, 10).unwrap();
+    assert_eq!((most.len(), most[0].play_count), (1, 2));
+    assert!(most[0].last_played.is_some());
+    assert_eq!((never.len(), never[0].title.as_deref()), (1, Some("Fresh")));
 }

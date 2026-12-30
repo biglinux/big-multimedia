@@ -248,7 +248,7 @@ mod tests {
     }
 
     #[test]
-    fn versioned_steps_upgrade_an_old_database_once() {
+    fn versioned_steps_upgrade_old_database_once() {
         // What a database created before versioning looked like: the full
         // baseline, the old redundant index, and no recorded version.
         let conn = memory_db();
