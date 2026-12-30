@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=KonqPopupMenu/Plugin
+MimeType=video/mp4;video/matroska;video/x-matroska;video/webm;video/quicktime;video/vnd.avi;video/x-msvideo;video/x-ms-wmv;video/mpeg;video/x-m4v;video/mp2t;video/x-flv;video/3gpp;video/ogg;
+Actions=ConvertVideo;
+X-KDE-Priority=TopLevel
+X-KDE-StartupNotify=true
+Icon=big-video-converter
+
+[Desktop Action ConvertVideo]
+Icon=big-video-converter
+Name=Convert Video
+Exec=big-video-converter-gui %F

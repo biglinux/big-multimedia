@@ -1,4 +1,4 @@
-//! Shared audio preferences page for the audio and video players.
+//! The Audio page of the settings, in both players.
 
 use std::rc::Rc;
 
@@ -168,7 +168,6 @@ fn add_volume_max_row(
         row.set_text(&percent_text(row.value()));
         true
     });
-    row.connect_input(|row| Some(percent_value(&row.text()).ok_or(())));
 }
 
 fn language_group(
@@ -229,32 +228,4 @@ fn output_group(
         },
     );
     group
-}
-
-/// The number in `text`, a percentage typed with or without its sign on
-/// either side.
-fn percent_value(text: &str) -> Option<f64> {
-    text.trim_matches(|c: char| c == '%' || c.is_whitespace())
-        .parse()
-        .ok()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::percent_value;
-
-    #[test]
-    fn percent_value_ignores_its_sign() {
-        for (text, expected) in [
-            ("150%", Some(150.0)),
-            ("150 %", Some(150.0)),
-            ("%150", Some(150.0)),
-            (" 120 ", Some(120.0)),
-            ("", None),
-            ("%", None),
-            ("loud", None),
-        ] {
-            assert_eq!(percent_value(text), expected, "{text:?}");
-        }
-    }
 }

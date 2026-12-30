@@ -1,32 +1,25 @@
-//! Relm4 radio tab: saved "My Stations" list, Radio Browser search/explore,
-//! genre filter, add-station dialog.
+//! The radio tab: saved stations, the Radio Browser directory by search or
+//! genre, and adding a station.
 //!
-//! Rendering: one virtualized [`MediaListView`](crate::media_list) carries both
-//! sections (My Stations + Explore) as a single recycling `ListView`, so only
-//! the ~visible rows become widgets and only their favicons are fetched (in
-//! `bind`, off-thread, cached). Replacing the data is a model swap, not a widget
-//! rebuild; a track change rebinds only the realized rows. The old
-//! build-all `ListBox` + per-row favicon fetch storm is gone.
-//!
-//! Push-model: API search/discovery (off-thread) + explore disk cache are
-//! internal. Streaming + the now-playing panel are SHELL concerns: a row
-//! activation emits `RadioPanelOutput::PlayStation`. Station persistence is the
-//! shell's DB (emit Save/DeleteStation, RequestStations; receive
-//! RefreshStations). Manual `impl Component` idiom; mirrors `podcast_panel.rs`.
+//! One [`MediaListView`](crate::media_list) shows saved and found stations, so
+//! only the rows on screen have widgets and only their icons are fetched. The
+//! panel searches by itself. Playing a station and saving it are the window's:
+//! `RadioPanelOutput`.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_data::db::models::RadioStation;
+use big_media_data::i18n::gettext_noop;
+use big_media_data::radio::RadioExploreEntry;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::favicon_cache::{load_explore_cache, save_explore_cache};
 use crate::media_list::MediaListView;
-use big_media_data::db::models::RadioStation;
-use big_media_data::i18n::gettext_noop;
-use big_media_data::radio::RadioExploreEntry;
+use crate::search_notice::SearchNotice;
 
 /// The radio icon, shipped in the audio resources (`icons/scalable/actions`)
 /// so it is symbolic and takes the palette's text color in every icon theme.
@@ -112,11 +105,13 @@ pub enum RadioPanelInput {
     SearchQueryChanged(String),
     /// Run the actual search after the debounce elapsed (internal route).
     RunSearch(String),
-    /// Genre dropdown selection (None = All Genres → popular).
+    /// A genre was chosen; `None` shows the most popular stations.
     GenreSelected(Option<String>),
-    /// Load popular/explore stations.
+    /// Load the stations of the genre the menu shows, popular ones for none.
     LoadPopular,
-    /// A station/explore row was activated → emit PlayStation.
+    /// Run the last query again after it failed.
+    TryAgain,
+    /// A station was chosen, to play.
     PlayClicked(String),
     /// Delete a saved station by its stream URL (resolves the DB id internally).
     DeleteStationByUrl(String),
@@ -130,7 +125,7 @@ pub enum RadioPanelInput {
     RecordingChanged(bool),
 }
 
-/// Intents emitted by the radio panel for the shell.
+/// What the radio tab asks the window for.
 #[derive(Debug)]
 pub enum RadioPanelOutput {
     /// Play a stream (shell loads mpv, shows now-playing panel, sets is_stream).
@@ -170,12 +165,17 @@ pub struct RadioPanel {
     empty_state: gtk::Box,
     spinner: adw::Spinner,
     skeleton: gtk::Box,
+    notice: SearchNotice,
     stations: Vec<RadioStation>,
     explore_data: Vec<RadioExploreEntry>,
     /// Saved stream URLs, shared into the row-suffix builder so the Explore
     /// "add" button reflects the current saved set at bind time.
     saved_urls: Rc<RefCell<HashSet<String>>>,
     filter: String,
+    /// Tag of the genre the menu shows.
+    genre: Option<String>,
+    /// The last query started; the Explore section and the notice are its answer.
+    query: QueryKind,
     search_gen: u32,
     search_debounce: big_gtk_kit::timer::OnceTimer,
     /// The stream playing now; empty while a file plays. Its row alone offers
@@ -226,6 +226,10 @@ impl Component for RadioPanel {
             .visible(false)
             .build();
         let skeleton = widgets::build_skeleton();
+        let s = sender.input_sender().clone();
+        let notice = SearchNotice::new(move || {
+            let _ = s.send(RadioPanelInput::TryAgain);
+        });
         // Scrolls so a short window can hold these states, and hides while none
         // of them shows: an empty scrolled window still takes its scrollbar's height.
         let states = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -238,6 +242,7 @@ impl Component for RadioPanel {
             empty_state.upcast_ref::<gtk::Widget>(),
             spinner.upcast_ref(),
             skeleton.upcast_ref(),
+            notice.root.upcast_ref(),
         ] {
             states.append(state);
             let states_scroll = states_scroll.downgrade();
@@ -258,10 +263,10 @@ impl Component for RadioPanel {
         let list = MediaListView::new(
             {
                 let sender = sender.clone();
-                move |url| {
+                move |row| {
                     let _ = sender
                         .input_sender()
-                        .send(RadioPanelInput::PlayClicked(url.to_owned()));
+                        .send(RadioPanelInput::PlayClicked(row.id.clone()));
                 }
             },
             widgets::row_suffix_builder(&sender, &saved_urls, &playing_stream, &recording),
@@ -304,10 +309,13 @@ impl Component for RadioPanel {
                 empty_state,
                 spinner,
                 skeleton,
+                notice,
                 stations: Vec::new(),
                 explore_data: Vec::new(),
                 saved_urls,
                 filter: String::new(),
+                genre: None,
+                query: QueryKind::Popular,
                 search_gen: 0,
                 search_debounce: big_gtk_kit::timer::OnceTimer::new(),
                 playing_stream,
@@ -340,15 +348,29 @@ impl Component for RadioPanel {
                 match results {
                     Some(r) if !r.is_empty() => {
                         self.explore_data.clone_from(&r);
-                        gio::spawn_blocking(move || save_explore_cache(&r));
+                        if popular {
+                            gio::spawn_blocking(move || save_explore_cache(&r));
+                        }
                         self.rebuild_list();
                     }
-                    Some(_) if popular => {}
+                    // None are popular here: those of the last session stay.
+                    Some(_) if popular => self.rebuild_list(),
                     Some(_) => {
                         self.explore_data.clear();
+                        self.show_no_match();
                         self.rebuild_list();
                     }
-                    None => self.show_connection_error(),
+                    None => {
+                        // Popular stations saved by the last session are still
+                        // popular stations; any other list answered another query.
+                        if !popular {
+                            self.explore_data.clear();
+                        }
+                        if self.explore_data.is_empty() {
+                            self.show_unreachable();
+                        }
+                        self.rebuild_list();
+                    }
                 }
             }
             RadioPanelInput::NowPlayingChanged { url, is_stream } => {
@@ -364,12 +386,15 @@ impl Component for RadioPanel {
                 self.search_debounce.cancel();
                 self.filter.clone_from(&query);
                 if query.is_empty() {
-                    self.search_gen = self.search_gen.wrapping_add(1);
-                    self.explore_data.clear();
+                    if matches!(self.query, QueryKind::Name(_)) {
+                        self.browse(&sender);
+                    }
                     self.rebuild_list();
+                    self.list.scroll_to_top();
                     return;
                 }
                 self.rebuild_list();
+                self.list.scroll_to_top();
                 let s = sender.input_sender().clone();
                 self.search_debounce
                     .arm(std::time::Duration::from_millis(500), move || {
@@ -379,11 +404,13 @@ impl Component for RadioPanel {
             RadioPanelInput::RunSearch(query) => {
                 self.start_query(QueryKind::Name(query), &sender);
             }
-            RadioPanelInput::GenreSelected(genre) => match genre {
-                Some(tag) => self.start_query(QueryKind::Tag(tag), &sender),
-                None => self.start_query(QueryKind::Popular, &sender),
-            },
-            RadioPanelInput::LoadPopular => self.start_query(QueryKind::Popular, &sender),
+            RadioPanelInput::GenreSelected(genre) => {
+                self.genre = genre;
+                self.browse(&sender);
+                self.rebuild_list();
+            }
+            RadioPanelInput::LoadPopular => self.start_query(self.genre_query(), &sender),
+            RadioPanelInput::TryAgain => self.start_query(self.query.clone(), &sender),
             RadioPanelInput::PlayClicked(url) => {
                 let (name, favicon) = self.station(&url);
                 let _ = sender.output(RadioPanelOutput::PlayStation { url, name, favicon });
@@ -435,11 +462,12 @@ impl RadioPanel {
         self.list.set_items(rows);
         self.list.set_now_playing(&self.playing_stream.borrow());
 
-        let loading = self.spinner.is_visible();
+        let loading = self.spinner.get_visible();
         self.empty_state.set_visible(
             self.stations.is_empty()
                 && self.filter.is_empty()
                 && self.explore_data.is_empty()
+                && !self.notice.root.get_visible()
                 && !loading,
         );
         self.scroll.set_visible(has_content);
@@ -535,5 +563,83 @@ mod lifetime_tests {
             !search.is_pending(),
             "radio debounce survived its component"
         );
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn radio_lists_only_what_was_asked() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let app = adw::Application::builder()
+            .application_id("br.com.biglinux.RadioQueryTest")
+            .build();
+        app.register(gio::Cancellable::NONE).unwrap();
+        let _relm = relm4::RelmApp::<()>::from_app(app);
+        let panel = RadioPanel::builder().launch(()).detach();
+        let context = glib::MainContext::default();
+        let settle = || {
+            while context.pending() {
+                context.iteration(false);
+            }
+        };
+        let answer = |results: Option<&[&str]>| {
+            settle();
+            let (generation, popular) = {
+                let model = panel.model();
+                (model.search_gen, matches!(model.query, QueryKind::Popular))
+            };
+            panel.emit(RadioPanelInput::SearchFinished {
+                generation,
+                popular,
+                results: results.map(|names| {
+                    let station = |name: &&str| {
+                        let url = format!("http://radio.test/{name}");
+                        (
+                            (*name).to_owned(),
+                            url,
+                            String::new(),
+                            String::new(),
+                            String::new(),
+                        )
+                    };
+                    names.iter().map(station).collect()
+                }),
+            });
+            settle();
+        };
+        let explored = || -> Vec<String> {
+            let model = panel.model();
+            model.explore_data.iter().map(|e| e.0.clone()).collect()
+        };
+        let notice = || panel.model().notice.root.get_visible();
+        let loading = || panel.model().skeleton.get_visible();
+
+        panel.emit(RadioPanelInput::GenreSelected(Some("rock".into())));
+        answer(Some(&["Rock One"]));
+        assert_eq!(explored(), ["Rock One"]);
+
+        panel.emit(RadioPanelInput::SearchQueryChanged("zzz".into()));
+        panel.emit(RadioPanelInput::RunSearch("zzz".into()));
+        answer(Some(&[]));
+        assert!(notice() && !loading(), "a search without a match says so");
+
+        panel.emit(RadioPanelInput::RunSearch("zzz".into()));
+        settle();
+        assert!(loading() && !notice());
+        panel.emit(RadioPanelInput::SearchQueryChanged(String::new()));
+        settle();
+        assert!(matches!(&panel.model().query, QueryKind::Tag(tag) if tag == "rock"));
+        answer(Some(&["Rock Two"]));
+        assert_eq!(explored(), ["Rock Two"]);
+        assert!(!loading() && !notice());
+
+        panel.emit(RadioPanelInput::GenreSelected(Some("pop".into())));
+        answer(None);
+        assert!(explored().is_empty(), "rock stations under the pop genre");
+        assert!(notice() && !loading());
+        panel.emit(RadioPanelInput::TryAgain);
+        answer(Some(&["Pop One"]));
+        assert_eq!(explored(), ["Pop One"]);
+        assert!(!notice());
     }
 }
