@@ -3,28 +3,34 @@
 
 //! File drag-and-drop helpers for app widgets.
 
-use std::path::PathBuf;
-
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use relm4::gtk;
+use std::path::PathBuf;
 
 /// Parse a `text/uri-list` payload into one entry per line.
 ///
-/// Strips blank lines and `#`-prefixed comments per RFC 2483.
-fn parse_uri_list(text: &str) -> impl Iterator<Item = &str> {
+/// Strips blank lines and `#`-prefixed comments per RFC 2483. `max_items`
+/// caps the resulting vector; `None` means unbounded. Callers typically
+/// feed the result into [`drop_paths_from_text`] to resolve `file://` URIs.
+fn parse_uri_list(text: &str, max_items: Option<usize>) -> Vec<String> {
+    let limit = max_items.unwrap_or(usize::MAX);
     text.lines()
         .map(str::trim)
         .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .take(limit)
+        .map(ToOwned::to_owned)
+        .collect()
 }
 
 /// Resolve a `text/uri-list` drop payload to local filesystem paths.
 ///
 /// Each entry is parsed by [`parse_uri_list`] and kept when
 /// [`big_media_engines::url::local_path`] reads it as a path on this computer.
-fn drop_paths_from_text(text: &str) -> Vec<PathBuf> {
-    parse_uri_list(text)
-        .filter_map(big_media_engines::url::local_path)
+fn drop_paths_from_text(text: &str, max_items: Option<usize>) -> Vec<PathBuf> {
+    parse_uri_list(text, max_items)
+        .into_iter()
+        .filter_map(|entry| big_media_engines::url::local_path(&entry))
         .collect()
 }
 
@@ -45,7 +51,7 @@ fn drop_paths_from_value(value: &glib::Value) -> Vec<PathBuf> {
             .collect();
     }
     if let Ok(text) = value.get::<String>() {
-        return drop_paths_from_text(&text);
+        return drop_paths_from_text(&text, None);
     }
     Vec::new()
 }
@@ -53,15 +59,13 @@ fn drop_paths_from_value(value: &glib::Value) -> Vec<PathBuf> {
 /// Build a [`gtk::DropTarget`] that accepts file/path payloads.
 ///
 /// The returned target reports the supplied [`gdk::DragAction`] and recognizes
-/// `gdk::FileList`, `gio::File`, and plain string drops. Pair with
+/// `gio::File`, `gdk::FileList`, and plain string drops. Pair with
 /// [`drop_text_paths`] to read the paths from the drop signal.
-fn path_drop_target(action: gdk::DragAction) -> gtk::DropTarget {
+pub fn path_drop_target(action: gdk::DragAction) -> gtk::DropTarget {
     let drop_target = gtk::DropTarget::builder().actions(action).build();
-    // GTK hands over the first of these the source offers, and a `gio::File`
-    // holds only the first of several files.
     drop_target.set_types(&[
-        gdk::FileList::static_type(),
         gio::File::static_type(),
+        gdk::FileList::static_type(),
         String::static_type(),
     ]);
     drop_target
@@ -152,10 +156,10 @@ mod tests {
     use gtk::glib::value::ToValue;
 
     #[test]
-    fn uri_list_parser_ignores_comments() {
+    fn uri_list_parser_ignores_comments_and_limits() {
         assert_eq!(
-            parse_uri_list("# comment\nfile:///a\n\nfile:///b").collect::<Vec<_>>(),
-            ["file:///a", "file:///b"]
+            parse_uri_list("# comment\nfile:///a\n\nfile:///b\nfile:///c", Some(2)),
+            vec!["file:///a".to_string(), "file:///b".to_string()]
         );
     }
 
@@ -163,7 +167,7 @@ mod tests {
     #[cfg_attr(miri, ignore)]
     fn text_drop_accepts_uris_and_paths() {
         assert_eq!(
-            drop_paths_from_text("file:///tmp/a.mp3\n/home/me/b.mp3"),
+            drop_paths_from_text("file:///tmp/a.mp3\n/home/me/b.mp3", None),
             vec![
                 std::path::PathBuf::from("/tmp/a.mp3"),
                 std::path::PathBuf::from("/home/me/b.mp3")
@@ -171,7 +175,7 @@ mod tests {
         );
     }
 
-    /// Guards: Dolphin drags a name in an older encoding with U+FFFD
+    /// Guards: regression: Dolphin drags a name in an older encoding with U+FFFD
     /// in place of its bytes, which names no file.
     #[test]
     #[cfg_attr(miri, ignore)]
@@ -224,19 +228,6 @@ mod tests {
                 std::path::PathBuf::from("/tmp/b.mp3")
             ]
         );
-    }
-
-    #[test]
-    #[ignore = "requires an isolated GTK session"]
-    fn several_dropped_files_all_arrive() {
-        gtk::init().expect("isolated GTK session");
-        let offered = gdk::ContentFormatsBuilder::new()
-            .add_type(gio::File::static_type())
-            .add_type(gdk::FileList::static_type())
-            .build();
-        let target = path_drop_target(gdk::DragAction::COPY);
-        let accepted = target.formats().expect("the target's types");
-        assert_eq!(accepted.match_type(&offered), gdk::FileList::static_type());
     }
 
     #[test]

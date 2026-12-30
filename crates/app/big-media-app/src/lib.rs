@@ -6,22 +6,24 @@
 
 //! GTK/libadwaita app helpers shared by `big-audio-player` and `big-video-player`.
 //!
+//! GTK-free pieces live in `big-media-app-core` and are re-exported here so
+//! `big_media_app::<module>::…` paths work for both.
+//!
 //! - [`actions`]: application and window action contracts.
+//! - [`containment`]: panic containment for Relm4 `update()` bodies and raw glib callbacks.
 //! - [`desktop`]: desktop integration: action installers, file manager, power actions.
-//! - [`files`]: file-name sanitizing and display names.
 //! - [`keybindings`]: keyboard shortcut parsing, overrides and accelerator labels.
 //! - [`mpris`]: MPRIS D-Bus service for media players.
-//! - [`recent_files`]: recent-files tracking, persisted between sessions.
 //! - [`tray`]: system tray icon (StatusNotifierItem) with a menu.
 //! - [`widgets`]: file drag-and-drop helpers.
-//! - [`zone_layout`]: which controls sit in which zone of a bar.
 
 pub mod actions;
+pub mod containment;
 pub mod desktop;
-pub mod files;
 pub mod keybindings;
 pub mod mpris;
-pub mod recent_files;
 pub mod tray;
 pub mod widgets;
-pub mod zone_layout;
+
+#[doc(inline)]
+pub use big_media_app_core::{files, recent_files, zone_layout};

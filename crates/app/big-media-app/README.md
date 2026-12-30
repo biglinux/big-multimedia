@@ -1,22 +1,20 @@
 # big-media-app
 
 GTK/libadwaita app helpers shared by `big-audio-player` and `big-video-player`.
-File pickers come from big-gtk-kit's `big_gtk_kit::file_dialog`.
+GTK-free pieces live in `big-media-app-core` and are re-exported here; file
+pickers come from big-gtk-kit's `big_gtk_kit::file_dialog`.
 
 ## Modules
 
 - `actions`, `desktop`: GIO action/accelerator installers, file manager and
   power actions.
-- `files`: file-name sanitizing and display names.
-- `keybindings`: `ShortcutDef` tables, the parser of the `custom-keybindings`
-  setting (`parse_custom`, `serialize_custom`) and accelerator labels.
+- `containment`: panic containment for Relm4 `update()` bodies and glib
+  callbacks.
+- `keybindings`: shortcut parsing, overrides and accelerator labels.
 - `mpris`: MPRIS2 D-Bus service.
-- `recent_files::RecentStore`: the recent-files list kept between sessions.
 - `tray`: system tray icon (StatusNotifierItem) with a menu.
 - `widgets`: file drag-and-drop helpers.
-- `zone_layout`: `ZoneLayoutSpec` (which controls exist and how the bars are
-  laid out) and `ZoneLayout` (the controls in each zone, in order, and the
-  hidden ones).
+- Re-exported: `files`, `recent_files`, `zone_layout`.
 
 ## Validate a change
 
@@ -24,8 +22,8 @@ File pickers come from big-gtk-kit's `big_gtk_kit::file_dialog`.
 cargo test --locked -p big-media-app
 ```
 
-The `#[ignore]`d tray and media key tests need a session bus of their own;
-[Testing](../../../docs/testing.md#tray-and-media-keys) gives the command.
+The `#[ignore]`d tray test needs a session bus of its own;
+[CONTRIBUTING](../../../CONTRIBUTING.md#build-and-check) gives the command.
 
 ## License
 

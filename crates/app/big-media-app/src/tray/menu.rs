@@ -4,11 +4,10 @@
 //! The `com.canonical.dbusmenu` layout of a flat tray menu. Item `n` of the
 //! spec has menu id `n + 1`; id 0 is the root that holds them all.
 
-use std::collections::HashMap;
-
 use glib::Variant;
 use glib::variant::ToVariant;
 use gtk::glib;
+use std::collections::HashMap;
 
 use super::TrayMenuItem;
 

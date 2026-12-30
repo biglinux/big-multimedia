@@ -1,16 +1,33 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! A sidebar beside its content, each with its header bar:
-//! `adw::NavigationSplitView` put together once.
+//! Reusable `adw::NavigationSplitView` scaffold: the framework base for every
+//! sidebar layout (the same shape as GNOME Settings / Files).
 //!
-//! The caller wraps a body in a `ScrolledWindow` when it needs to scroll. The
-//! sidebar's header is flat, so that it shows the sidebar's own color and no
-//! line under it. It has no title unless
-//! [`BigSidebarDialog::set_sidebar_header`] gives it one.
+//! It owns the otherwise-repetitive, GTK-direct assembly (split + a
+//! `NavigationPage` / `ToolbarView` / `HeaderBar` per pane) so callers never
+//! hand-build it. Both panes take an arbitrary body widget (the caller wraps it
+//! in a `ScrolledWindow` if it needs to scroll; the scaffold never force-wraps,
+//! so an already-scrolling body like an `adw::ViewStack` of scrollers is not
+//! double-wrapped).
 //!
-//! [`BigSidebarDialog::new`] builds it to be placed anywhere, and
-//! [`BigSidebarDialog::install`] makes it the content of a window.
+//! The sidebar pane's header is always *flat and seamless*: the split auto-tints
+//! the sidebar background, and a flat header is transparent so it shows that
+//! same tint, blending into the body below (no bottom border, no color step;
+//! this removes the "1px line under the sidebar header" and keeps the
+//! header from showing the lighter `headerbar` background). It carries no title
+//! by default; drop a title widget (plain title text, a primary action button,
+//! or a title/search stack) via [`BigSidebarDialog::set_sidebar_header`].
+//!
+//! Two entry points: [`BigSidebarDialog::new`] builds the split for embedding
+//! (exposed via [`BigSidebarDialog::root`]); [`BigSidebarDialog::install`] is the
+//! convenience that also sets it as a window's content + title.
+//!
+//! ```ignore
+//! let layout = BigSidebarDialog::install(&window, &BigSidebarDialogSpec::new("Title"));
+//! layout.set_sidebar(&my_sidebar_box);
+//! layout.set_content(&my_content_box);
+//! ```
 
 use adw::prelude::*;
 use relm4::gtk;

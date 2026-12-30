@@ -10,12 +10,11 @@
 
 mod menu;
 
-use std::cell::{OnceCell, RefCell};
-use std::rc::Rc;
-
 use glib::variant::{ObjectPath, ToVariant};
 use gtk::{gio, glib};
 use log::{debug, info, warn};
+use std::cell::{OnceCell, RefCell};
+use std::rc::Rc;
 
 const ITEM_PATH: &str = "/StatusNotifierItem";
 const MENU_PATH: &str = "/MenuBar";
@@ -516,7 +515,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn clicking_entry_sends_its_action() {
+    fn clicking_an_entry_sends_its_action() {
         let mut clicked = Vec::new();
         let items = spec().items;
         let mut click = |id: i32, event: &str| {
@@ -531,7 +530,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn menu_replies_match_declared_signatures() {
+    fn menu_replies_match_the_declared_signatures() {
         let items = spec().items;
         let menu_interface = interface(MENU_XML).unwrap();
         // The out arguments of menu.xml.
@@ -576,10 +575,7 @@ pub(crate) mod tests {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         while !done() {
             assert!(std::time::Instant::now() < deadline, "timed out");
-            // What `done` asks the bus about can change with nothing to iterate.
-            if !context.iteration(false) {
-                std::thread::sleep(std::time::Duration::from_millis(2));
-            }
+            context.iteration(true);
         }
     }
 

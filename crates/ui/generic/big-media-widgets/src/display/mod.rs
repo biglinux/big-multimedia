@@ -1,3 +1,3 @@
-//! Pages that show a state.
+//! Display components from the libadwaita widget gallery.
 
 pub mod sleep_timer;

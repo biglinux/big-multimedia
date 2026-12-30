@@ -1,15 +1,11 @@
-//! What the desktop may read and ask over MPRIS, and the command each request
-//! becomes.
-
-use glib::Variant;
-use glib::variant::{ObjectPath, ToVariant};
-use gtk::{gio, glib};
-
 use super::metadata::build_metadata;
 use super::types::{
     CommandCallback, LoopStatus, MprisCommand as C, PlaybackStatus, PlayerState, StateCallback,
     micros, rate, volume,
 };
+use glib::Variant;
+use glib::variant::{ObjectPath, ToVariant};
+use gtk::{gio, glib};
 
 pub(super) const CHANGING: &[&str] = &[
     "PlaybackStatus",
@@ -216,7 +212,7 @@ pub(super) fn set_player_property(
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// MPRIS positions are non-negative microseconds in an i64.
+    /// Oracle: MPRIS positions are non-negative microseconds in an i64.
     #[test]
     fn seconds_become_whole_microseconds() {
         assert_eq!(micros(1.5), 1_500_000);
@@ -251,7 +247,7 @@ mod tests {
             Ok(None)
         );
     }
-    /// As the MPRIS spec says, a negative volume means 0.0, a rate of 0.0 means
+    /// Oracle: the MPRIS spec. A negative volume means 0.0, a rate of 0.0 means
     /// Pause, and a rate outside MinimumRate..MaximumRate (0.25..4.0) is refused.
     #[test]
     fn volume_and_rate_writes_are_bounded() {
@@ -302,7 +298,7 @@ mod tests {
         assert_eq!(*sent.lock().unwrap(), [C::SetShuffle(true)]);
     }
 
-    /// The MPRIS spec's three LoopStatus values, case-sensitive.
+    /// Oracle: the MPRIS spec's three LoopStatus values, case-sensitive.
     #[test]
     fn loop_status_writes_take_only_mpris_values() {
         let sent = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -363,7 +359,7 @@ mod tests {
     }
 
     #[test]
-    fn unknown_method_is_error() {
+    fn unknown_method_is_an_error() {
         let state = PlayerState::default();
         assert_eq!(
             method_command("Bogus", &().to_variant(), &state),
@@ -388,7 +384,7 @@ mod tests {
         assert!(!CHANGING.contains(&"CanControl"));
     }
 
-    /// The MPRIS Player interface. A method the state cannot honor is
+    /// Oracle: the MPRIS Player interface. A method the state cannot honor is
     /// accepted and ignored; arguments on an argument-less method are refused.
     #[test]
     fn methods_follow_capabilities() {
@@ -443,7 +439,7 @@ mod tests {
         );
     }
 
-    /// The MPRIS spec's property names, value types and units.
+    /// Oracle: the MPRIS spec's property names, value types and units.
     #[test]
     fn properties_report_state() {
         let state = PlayerState {
@@ -485,7 +481,7 @@ mod tests {
     }
 
     #[test]
-    fn root_properties_name_player() {
+    fn root_properties_name_the_player() {
         let read = |prop: &str, desktop: &str| get_root_property(prop, desktop).unwrap();
         let identity = |desktop: &str| read("Identity", desktop).get::<String>().unwrap();
         assert_eq!(

@@ -13,7 +13,7 @@
 //!   of hidden controls.
 //!
 //! Persistence belongs to the app: the video player maps a [`ZoneLayout`] to its
-//! `ui-zone-*` / `ui-show-*` settings keys.
+//! `ui-zone-*` / `ui-show-*` GSettings keys.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -35,7 +35,7 @@ impl ZonePlacement {
 
     /// The stable lowercase token used in [`slot_key`].
     #[must_use]
-    fn as_key_str(self) -> &'static str {
+    pub fn as_key_str(self) -> &'static str {
         match self {
             Self::Start => "start",
             Self::Center => "center",
@@ -64,6 +64,9 @@ pub struct ZoneControl {
     pub label: String,
     /// Symbolic icon name shown in the miniature.
     pub icon: String,
+    /// An icon shown before `icon`, for a control that is two buttons in the
+    /// bar which move together (Files and Playlist).
+    pub companion_icon: Option<String>,
     /// `"<bar>:<placement>"` slot this control lands in when otherwise unplaced.
     pub default_slot: String,
 }
@@ -82,8 +85,16 @@ impl ZoneControl {
             id: id.into(),
             label: label.into(),
             icon: icon.into(),
+            companion_icon: None,
             default_slot: default_slot.into(),
         }
+    }
+
+    /// Show `icon` before the control's own, as its first button.
+    #[must_use]
+    pub fn with_companion_icon(mut self, icon: impl Into<String>) -> Self {
+        self.companion_icon = Some(icon.into());
+        self
     }
 }
 
@@ -208,8 +219,8 @@ impl ZoneLayout {
             .map_or(&[], Vec::as_slice)
     }
 
-    /// The `(bar, placement)` zone as a comma-separated string, the form
-    /// the video player's settings hold.
+    /// The `(bar, placement)` zone as a comma-separated string (the form
+    /// gsettings-backed apps like the video player store).
     #[must_use]
     pub fn zone_csv(&self, bar_id: &str, placement: ZonePlacement) -> String {
         self.zone(bar_id, placement).join(",")
@@ -346,7 +357,7 @@ mod tests {
     }
 
     #[test]
-    fn zone_csv_round_trips() {
+    fn from_csv_round_trips_to_zone_csv() {
         let spec = spec();
         let layout = ZoneLayout::from_csv_zones(&spec, |bar, placement| match (bar, placement) {
             ("bar", ZonePlacement::Start) => "volume".to_string(),
@@ -360,7 +371,7 @@ mod tests {
     }
 
     #[test]
-    fn repeated_control_stays_in_first_zone() {
+    fn normalized_dedups_a_control_to_first_zone() {
         let spec = spec();
         let mut layout = ZoneLayout::default();
         // "play" appears in two zones; only the first in render order survives.

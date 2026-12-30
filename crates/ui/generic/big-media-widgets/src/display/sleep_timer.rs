@@ -5,8 +5,7 @@
 
 use adw::prelude::*;
 use relm4::gtk;
-
-use crate::time::countdown_mm_ss;
+use std::{cell::Cell, rc::Rc};
 
 const DEFAULT_MINUTES: i32 = 30;
 const MIN_MINUTES: f64 = 1.0;
@@ -14,26 +13,26 @@ const MAX_MINUTES: f64 = 480.0;
 const STEP_MINUTES: f64 = 5.0;
 const PAGE_STEP_MINUTES: f64 = 15.0;
 
-/// Id of the action that pauses playback.
-const BIG_SLEEP_ACTION_PAUSE: &str = "pause";
-/// Id of the action that closes the player.
+/// BIG SLEEP ACTION PAUSE constant.
+pub const BIG_SLEEP_ACTION_PAUSE: &str = "pause";
+/// BIG SLEEP ACTION QUIT constant.
 pub const BIG_SLEEP_ACTION_QUIT: &str = "quit";
-/// Id of the action that suspends the computer.
+/// BIG SLEEP ACTION SUSPEND constant.
 pub const BIG_SLEEP_ACTION_SUSPEND: &str = "suspend";
-/// Id of the action that turns the computer off.
+/// BIG SLEEP ACTION POWEROFF constant.
 pub const BIG_SLEEP_ACTION_POWEROFF: &str = "poweroff";
 
 /// Action shown in the sleep timer action combo.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigSleepTimerAction {
-    /// One of the `BIG_SLEEP_ACTION_*` ids.
+    /// Id.
     pub id: String,
-    /// Name of the action, as listed.
+    /// Label.
     pub label: String,
 }
 
 impl BigSleepTimerAction {
-    /// The action `id`, listed as `label`.
+    /// Creates a new instance.
     #[must_use]
     pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
         Self {
@@ -43,7 +42,7 @@ impl BigSleepTimerAction {
     }
 }
 
-/// What a player can do when the time is up, under the given labels.
+/// Collect the `standard sleep timer actions` entries derived from the supplied inputs.
 #[must_use]
 pub fn standard_sleep_timer_actions(
     pause_label: impl Into<String>,
@@ -62,39 +61,73 @@ pub fn standard_sleep_timer_actions(
 /// Text used by the sleep timer setup page.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigSleepTimerSetupLabels {
-    /// Title of the group with the minutes.
+    /// Duration group.
     pub duration_group: String,
-    /// Name of the minutes.
+    /// Minutes title.
     pub minutes_title: String,
-    /// Title of the group with the action.
+    /// Action group.
     pub action_group: String,
-    /// Name of the action choice.
+    /// Action title.
     pub action_title: String,
-    /// Label of the button that starts the timer.
+    /// Start button.
     pub start_button: String,
 }
 
 /// Text used by the active timer page.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigSleepTimerActiveLabels {
-    /// Title of the page.
+    /// Title.
     pub title: String,
-    /// Label of the button that ends the timer.
+    /// Cancel button.
     pub cancel_button: String,
 }
 
 /// Data needed to build the setup page.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigSleepTimerSetupSpec {
-    /// The words of the page.
+    /// Labels.
     pub labels: BigSleepTimerSetupLabels,
-    /// The actions to choose from.
+    /// Actions.
     pub actions: Vec<BigSleepTimerAction>,
-    /// Minutes to start from; 0 or less reads as the default.
+    /// Saved minutes.
     pub saved_minutes: i32,
-    /// Action selected at first, or the first of `actions` when it is not one.
+    /// Saved action id.
     pub saved_action_id: String,
-    /// Pixel size of the icon at the top.
+    /// Icon size.
+    pub icon_size: i32,
+}
+
+impl BigSleepTimerSetupSpec {
+    /// Resolve the spec into its display-free runtime form.
+    #[must_use]
+    pub fn resolved(&self) -> BigSleepTimerSetupResolved {
+        let minutes = if self.saved_minutes > 0 {
+            self.saved_minutes
+        } else {
+            DEFAULT_MINUTES
+        };
+        let selected_action = self
+            .actions
+            .iter()
+            .position(|action| action.id == self.saved_action_id)
+            .unwrap_or(0) as u32;
+
+        BigSleepTimerSetupResolved {
+            minutes,
+            selected_action,
+            icon_size: self.icon_size.max(1),
+        }
+    }
+}
+
+/// Pure setup contract. Safe for no-display tests.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BigSleepTimerSetupResolved {
+    /// Minutes.
+    pub minutes: i32,
+    /// Selected action.
+    pub selected_action: u32,
+    /// Icon size.
     pub icon_size: i32,
 }
 
@@ -109,8 +142,7 @@ pub struct BigSleepTimerSetupPage {
 }
 
 impl BigSleepTimerSetupPage {
-    /// Build the page of `spec`, with the pictures the player puts at its top
-    /// and before each row.
+    /// Creates a new instance.
     #[must_use]
     pub fn new(
         spec: BigSleepTimerSetupSpec,
@@ -118,21 +150,12 @@ impl BigSleepTimerSetupPage {
         spin_prefix: Option<gtk::Widget>,
         action_prefix: Option<gtk::Widget>,
     ) -> Self {
-        let minutes = if spec.saved_minutes > 0 {
-            spec.saved_minutes
-        } else {
-            DEFAULT_MINUTES
-        };
-        let selected_action = spec
-            .actions
-            .iter()
-            .position(|action| action.id == spec.saved_action_id)
-            .unwrap_or(0) as u32;
+        let resolved = spec.resolved();
         let page = adw::PreferencesPage::new();
 
         // The page is named where it opens; the rows' names say the rest.
         if header_icon.is_some() {
-            page.add(&header_group(header_icon, spec.icon_size, None));
+            page.add(&header_group(header_icon, resolved.icon_size, None, None));
         }
 
         let timer_group = adw::PreferencesGroup::builder()
@@ -141,7 +164,7 @@ impl BigSleepTimerSetupPage {
         let spin = big_relm4_components::input::spin_row::builder()
             .title(&spec.labels.minutes_title)
             .adjustment(&gtk::Adjustment::new(
-                f64::from(minutes),
+                f64::from(resolved.minutes),
                 MIN_MINUTES,
                 MAX_MINUTES,
                 STEP_MINUTES,
@@ -149,7 +172,6 @@ impl BigSleepTimerSetupPage {
                 0.0,
             ))
             .build();
-        crate::input::spin_button::read_typed_numbers(&spin);
         if let Some(prefix) = spin_prefix {
             spin.add_prefix(&prefix);
         }
@@ -173,7 +195,7 @@ impl BigSleepTimerSetupPage {
         if let Some(prefix) = action_prefix {
             action_combo.add_prefix(&prefix);
         }
-        action_combo.set_selected(selected_action);
+        action_combo.set_selected(resolved.selected_action);
         action_group.add(&action_combo);
         page.add(&action_group);
 
@@ -196,19 +218,25 @@ impl BigSleepTimerSetupPage {
         }
     }
 
-    /// The row of the minutes.
+    /// Return a reference to the `spin` exposed by this [`BigSleepTimerSetupPage`].
+    ///
+    /// Useful when callers need to bind signals, query state, or compose the
+    /// widget into a larger surface without taking ownership.
     #[must_use]
     pub fn spin(&self) -> &adw::SpinRow {
         &self.spin
     }
 
-    /// The button that starts the timer.
+    /// Return a reference to the `start button` exposed by this [`BigSleepTimerSetupPage`].
+    ///
+    /// Useful when callers need to bind signals, query state, or compose the
+    /// widget into a larger surface without taking ownership.
     #[must_use]
     pub fn start_button(&self) -> &gtk::Button {
         &self.start_button
     }
 
-    /// The page, taken out of the wrapper.
+    /// Consume `self` and yield the underlying page.
     #[must_use]
     pub fn into_page(self) -> adw::PreferencesPage {
         self.page
@@ -218,11 +246,11 @@ impl BigSleepTimerSetupPage {
 /// Data needed to build the active timer page.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigSleepTimerActiveSpec {
-    /// The words of the page.
+    /// Labels.
     pub labels: BigSleepTimerActiveLabels,
-    /// Seconds the count starts from.
+    /// Remaining seconds.
     pub remaining_seconds: u32,
-    /// Pixel size of the icon at the top.
+    /// Icon size.
     pub icon_size: i32,
 }
 
@@ -235,19 +263,20 @@ pub struct BigSleepTimerActivePage {
 }
 
 impl BigSleepTimerActivePage {
-    /// Build the page of `spec`, with the player's picture at its top.
+    /// Creates a new instance.
     #[must_use]
     pub fn new(spec: BigSleepTimerActiveSpec, header_icon: Option<gtk::Widget>) -> Self {
         let page = adw::PreferencesPage::new();
         let countdown = gtk::Label::builder()
-            .label(countdown_mm_ss(spec.remaining_seconds))
+            .label(format_duration(spec.remaining_seconds))
             .css_classes(vec!["title-1".to_string()])
             .build();
 
         page.add(&header_group(
             header_icon,
-            spec.icon_size,
+            spec.icon_size.max(1),
             Some(&spec.labels.title),
+            None,
         ));
 
         let header_box = gtk::Box::builder()
@@ -277,40 +306,48 @@ impl BigSleepTimerActivePage {
     }
 
     /// Animate the countdown label down to 0 from `remaining_seconds`,
-    /// ticking once per second, and run `ended` there. The timer stops when
-    /// the label is dropped or the count reaches 0.
-    pub fn start_preview_countdown(&self, mut remaining_seconds: u32, ended: impl Fn() + 'static) {
+    /// ticking once per second. The timer auto-stops when the label is
+    /// dropped or the count reaches 0.
+    pub fn start_preview_countdown(&self, remaining_seconds: u32) {
+        let remaining = Rc::new(Cell::new(remaining_seconds));
         let label_weak = self.countdown.downgrade();
+        let remaining_ref = Rc::clone(&remaining);
         gtk::glib::timeout_add_seconds_local(1, move || {
             let Some(label) = label_weak.upgrade() else {
                 return gtk::glib::ControlFlow::Break;
             };
-            remaining_seconds = remaining_seconds.saturating_sub(1);
-            label.set_label(&countdown_mm_ss(remaining_seconds));
-            if remaining_seconds == 0 {
-                ended();
+            let current = remaining_ref.get();
+            if current == 0 {
                 return gtk::glib::ControlFlow::Break;
             }
+            let next = current.saturating_sub(1);
+            remaining_ref.set(next);
+            label.set_label(&format_duration(next));
             gtk::glib::ControlFlow::Continue
         });
     }
 
-    /// The button that ends the timer.
+    /// Return a reference to the `cancel button` exposed by this [`BigSleepTimerActivePage`].
+    ///
+    /// Useful when callers need to bind signals, query state, or compose the
+    /// widget into a larger surface without taking ownership.
     #[must_use]
     pub fn cancel_button(&self) -> &gtk::Button {
         &self.cancel_button
     }
 
-    /// The page, taken out of the wrapper.
+    /// Consume `self` and yield the underlying page.
     #[must_use]
     pub fn into_page(self) -> adw::PreferencesPage {
         self.page
     }
 }
 
-/// Have the setup page's "Start" button start the timer and then call
-/// `close_dialog`.
-pub fn connect_sleep_timer_start<W>(
+/// Wire the setup page's "Start" button with an explicit close action.
+///
+/// Use this variant for dialog surfaces that are not `gtk::Window`, such as
+/// `adw::Dialog`.
+pub fn connect_sleep_timer_start_with_close<W>(
     setup_page: &BigSleepTimerSetupPage,
     window: &W,
     start_timer: impl Fn(&W, u32, String) + 'static,
@@ -326,8 +363,6 @@ pub fn connect_sleep_timer_start<W>(
         if let (Some(window), Some(spin), Some(combo)) =
             (window_ref.upgrade(), spin.upgrade(), combo.upgrade())
         {
-            // Digits still being typed count too.
-            spin.update();
             let minutes = spin.value() as u32;
             let action = actions
                 .get(combo.selected() as usize)
@@ -339,10 +374,15 @@ pub fn connect_sleep_timer_start<W>(
     });
 }
 
+/// Format `seconds` as `MM:SS` (zero-padded), used by the countdown
+/// label.
+pub use crate::time::countdown_mm_ss as format_duration;
+
 fn header_group(
     icon: Option<gtk::Widget>,
     icon_size: i32,
     title: Option<&str>,
+    description: Option<&str>,
 ) -> adw::PreferencesGroup {
     let header_group = adw::PreferencesGroup::new();
     let header_box = gtk::Box::builder()
@@ -354,18 +394,31 @@ fn header_group(
         .build();
 
     if let Some(icon) = icon {
-        if let Some(image) = icon.downcast_ref::<gtk::Image>() {
+        if let Ok(image) = icon.clone().downcast::<gtk::Image>() {
             image.set_pixel_size(icon_size);
+            header_box.append(&image);
+        } else {
+            header_box.append(&icon);
         }
-        header_box.append(&icon);
     }
 
     if let Some(title) = title {
         let title_label = gtk::Label::builder()
             .label(title)
-            .css_classes(["title-2"])
+            .css_classes(vec!["title-2".to_string()])
             .build();
         header_box.append(&title_label);
+    }
+
+    if let Some(description) = description {
+        let desc = gtk::Label::builder()
+            .label(description)
+            .css_classes(vec!["caption".to_string()])
+            .wrap(true)
+            .justify(gtk::Justification::Center)
+            .max_width_chars(50)
+            .build();
+        header_box.append(&desc);
     }
 
     header_group.add(&header_box);
@@ -375,7 +428,6 @@ fn header_group(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{cell::Cell, rc::Rc};
 
     fn labels() -> BigSleepTimerSetupLabels {
         BigSleepTimerSetupLabels {
@@ -426,7 +478,7 @@ mod tests {
                     );
                 }
                 let calls = calls.clone();
-                connect_sleep_timer_start(
+                connect_sleep_timer_start_with_close(
                     &setup,
                     &owner,
                     move |_, minutes, action| {
@@ -442,6 +494,49 @@ mod tests {
         }
         assert_eq!(calls.get(), 75);
         assert_eq!(finalized.get(), 75, "start handler retained its own page");
+    }
+
+    #[test]
+    fn format_duration_uses_minute_second_pairs() {
+        assert_eq!(format_duration(0), "00:00");
+        assert_eq!(format_duration(65), "01:05");
+    }
+
+    #[test]
+    fn setup_resolved_defaults_invalid_minutes() {
+        let spec = BigSleepTimerSetupSpec {
+            labels: labels(),
+            actions: vec![BigSleepTimerAction::new("pause", "Pause")],
+            saved_minutes: 0,
+            saved_action_id: "missing".into(),
+            icon_size: 0,
+        };
+
+        assert_eq!(
+            spec.resolved(),
+            BigSleepTimerSetupResolved {
+                minutes: DEFAULT_MINUTES,
+                selected_action: 0,
+                icon_size: 1,
+            }
+        );
+    }
+
+    #[test]
+    fn setup_resolved_selects_matching_action() {
+        let spec = BigSleepTimerSetupSpec {
+            labels: labels(),
+            actions: vec![
+                BigSleepTimerAction::new("pause", "Pause"),
+                BigSleepTimerAction::new("quit", "Quit"),
+            ],
+            saved_minutes: 45,
+            saved_action_id: "quit".into(),
+            icon_size: 64,
+        };
+
+        assert_eq!(spec.resolved().selected_action, 1);
+        assert_eq!(spec.resolved().minutes, 45);
     }
 
     #[test]

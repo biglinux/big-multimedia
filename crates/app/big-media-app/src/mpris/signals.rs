@@ -1,6 +1,3 @@
-//! The signals that tell the desktop of a change, and of the progress on the
-//! task bar's icon.
-
 use glib::variant::ToVariant;
 use gtk::{gio, glib};
 

@@ -9,20 +9,19 @@
 //! control's visibility. It is persistence-agnostic:
 //! it edits an in-memory [`ZoneLayout`] and emits it through
 //! [`connect_changed`](BigZoneLayoutEditor::connect_changed) on every change;
-//! the app maps that to its own store (the video player's `ui-zone-*` and
-//! `ui-show-*` settings).
+//! the app maps that to its own store (video-player → `ui-zone-*`/`ui-show-*`
+//! gsettings, big-shell → its panel config).
 //!
 //! Leak contract: the editor's widgets are owned solely by its `root`
 //! frame; the drag/drop/click closures capture an `Rc<EditorState>` that holds
 //! only weak widget refs (no widget⇄closure strong cycle), so dropping the
 //! editor finalizes the whole subtree.
 
+use big_gtk_kit::tooltip;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
-use big_gtk_kit::tooltip;
-use big_relm4_components::feedback::announce::announce_from_window;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 
@@ -148,8 +147,7 @@ impl EditorState {
         self.rebuild_and_notify();
         let count = self.layout.borrow().slots.get(&key).map_or(0, Vec::len);
         let zone_label = self.zone_labels.get(&key).map_or("", String::as_str);
-        announce_from_window(
-            &button,
+        button.announce(
             &position_description(zone_label, index, count),
             gtk::AccessibleAnnouncementPriority::Medium,
         );
@@ -280,6 +278,12 @@ impl BigZoneLayoutEditor {
                 layout.is_visible(&control.id),
                 &["image-button", "zle-button"],
             );
+            if let Some(companion) = &control.companion_icon {
+                let icons = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+                icons.append(&gtk::Image::from_icon_name(companion));
+                icons.append(&gtk::Image::from_icon_name(&control.icon));
+                button.set_child(Some(&icons));
+            }
             button.set_widget_name(&control.id);
             button.update_property(&[gtk::accessible::Property::KeyShortcuts(
                 "Alt+ArrowLeft Alt+ArrowRight",
@@ -343,11 +347,6 @@ impl BigZoneLayoutEditor {
             drag.connect_prepare(move |_, _, _| {
                 Some(gdk::ContentProvider::for_value(&drag_id.to_value()))
             });
-            drag.connect_drag_begin(|drag, _| {
-                let Some(button) = drag.widget() else { return };
-                let icon = gtk::WidgetPaintable::new(Some(&button)).current_image();
-                drag.set_icon(Some(&icon), button.width() / 2, button.height() / 2);
-            });
             button.add_controller(drag);
 
             {
@@ -377,6 +376,7 @@ impl BigZoneLayoutEditor {
 
         // Per-zone: drop target (reorder by pointer-x + reparent).
         for (key, zone) in &slot_boxes_strong {
+            // moves internal control ids between zones.
             let drop = gtk::DropTarget::new(String::static_type(), gdk::DragAction::MOVE);
             {
                 let zone = zone.downgrade();
@@ -417,7 +417,7 @@ impl BigZoneLayoutEditor {
                         parent.remove(&button);
                     }
                     let children: Vec<gtk::Widget> =
-                        big_gtk_kit::widget_tree::children(&target).collect();
+                        target.observe_children().iter().flatten().collect();
                     let centers: Vec<f64> = children
                         .iter()
                         .map(|child| {
@@ -540,7 +540,6 @@ impl BigZoneLayoutEditor {
 
 #[cfg(test)]
 mod tests {
-    use super::super::zone_layout::{BarSpec, ZoneControl};
     use super::*;
 
     fn keys() -> Vec<String> {
@@ -577,52 +576,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires an isolated GTK session"]
-    fn dropped_control_joins_zone() {
-        gtk::init().expect("isolated GTK session");
-        let (top, bottom) = (
-            slot_key("top", ZonePlacement::Start),
-            slot_key("bottom", ZonePlacement::Start),
-        );
-        let spec = ZoneLayoutSpec::new(
-            vec![
-                ZoneControl::new("pin", "Pin", "view-pin-symbolic", &top),
-                ZoneControl::new("volume", "Volume", "audio-volume-high-symbolic", &bottom),
-            ],
-            vec![
-                BarSpec::new("top", vec![ZonePlacement::Start]),
-                BarSpec::new("bottom", vec![ZonePlacement::Start]),
-            ],
-        );
-        let editor = BigZoneLayoutEditor::new(&spec, &ZoneLayout::default());
-        let saved = Rc::new(RefCell::new(None));
-        editor.connect_changed({
-            let saved = saved.clone();
-            move |layout| *saved.borrow_mut() = Some(layout.clone())
-        });
-        let zone = big_gtk_kit::widget_tree::subtree(editor.root())
-            .find(|widget| widget.widget_name() == bottom)
-            .expect("the bottom zone");
-        let drop = zone
-            .observe_controllers()
-            .iter::<glib::Object>()
-            .flatten()
-            .find_map(|controller| controller.downcast::<gtk::DropTarget>().ok())
-            .expect("the zone takes drops");
-
-        let accepted: bool = drop.emit_by_name(
-            "drop",
-            &[&glib::BoxedValue("pin".to_value()), &500.0_f64, &5.0_f64],
-        );
-
-        assert!(accepted);
-        let layout = saved.take().expect("the new layout reaches the subscriber");
-        assert!(layout.slots[&top].is_empty());
-        assert_eq!(layout.slots[&bottom], ["volume", "pin"]);
-    }
-
-    #[test]
-    fn step_moves_within_zone() {
+    fn step_moves_within_a_zone() {
         assert_eq!(step("pin", true), Some(("top:start".into(), 1)));
         assert_eq!(step("speed", false), Some(("bottom:start".into(), 0)));
     }

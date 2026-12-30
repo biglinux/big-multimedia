@@ -12,16 +12,16 @@ const DEFAULT_MARGIN: i32 = 12;
 /// Labels and style for a two-action dialog footer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigDialogFooterSpec {
-    /// Label of the button that closes the dialog.
+    /// Cancel label.
     pub cancel_label: String,
-    /// Label of the button that does what the dialog is for.
+    /// Accept label.
     pub accept_label: String,
-    /// Style classes of that button.
+    /// Accept css classes.
     pub accept_css_classes: Vec<String>,
 }
 
 impl BigDialogFooterSpec {
-    /// A footer whose accept button is the suggested one.
+    /// Creates a new instance.
     #[must_use]
     pub fn new(cancel_label: impl Into<String>, accept_label: impl Into<String>) -> Self {
         Self {
@@ -31,7 +31,7 @@ impl BigDialogFooterSpec {
         }
     }
 
-    /// Style the accept button with `css_classes` instead.
+    /// Builder: sets accept css classes.
     #[must_use]
     pub fn with_accept_css_classes(mut self, css_classes: &[&str]) -> Self {
         self.accept_css_classes = css_classes
@@ -51,7 +51,7 @@ pub struct BigDialogFooter {
 }
 
 impl BigDialogFooter {
-    /// Build the footer of `spec`.
+    /// Creates a new instance.
     #[must_use]
     pub fn new(spec: &BigDialogFooterSpec) -> Self {
         let root = gtk::Box::new(gtk::Orientation::Horizontal, DEFAULT_SPACING);
@@ -77,22 +77,22 @@ impl BigDialogFooter {
         }
     }
 
-    /// The footer, to place under the dialog's content.
+    /// Return a reference to the `root` exposed by this [`BigDialogFooter`].
+    ///
+    /// Useful when callers need to bind signals, query state, or compose the
+    /// widget into a larger surface without taking ownership.
     #[must_use]
     pub fn root(&self) -> &gtk::Box {
         &self.root
     }
 
-    /// The button that does what the dialog is for.
+    /// Return a reference to the `accept button` exposed by this [`BigDialogFooter`].
+    ///
+    /// Useful when callers need to bind signals, query state, or compose the
+    /// widget into a larger surface without taking ownership.
     #[must_use]
     pub fn accept_button(&self) -> &gtk::Button {
         &self.accept
-    }
-
-    /// The Cancel button, for a dialog that opens with the focus on it.
-    #[must_use]
-    pub fn cancel_button(&self) -> &gtk::Button {
-        &self.cancel
     }
 
     /// Close `dialog` when Cancel is clicked. The button lives in the dialog,

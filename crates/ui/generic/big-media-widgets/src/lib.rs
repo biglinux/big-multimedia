@@ -4,13 +4,12 @@
 //! # Module map
 //!
 //! - [`display`]: the sleep timer dialog.
-//! - [`feedback`]: context and hover popovers.
+//! - [`feedback`]: popovers and the custom tooltip.
 //! - [`i18n`]: component-owned user-visible strings.
-//! - [`input`]: buttons, dropdown and spin rows, shortcut capture and the zone-layout
-//!   editor.
-//! - [`layout`]: media window chrome, dialogs and menus.
+//! - [`input`]: sliders, dropdown rows, shortcut capture and the zone-layout editor.
+//! - [`layout`]: media window chrome, dialogs, menus and toolbar panes.
 //! - [`list`]: `AdwActionRow` derivatives.
-//! - [`time`]: duration formatting, and the stretch of time a strip shows.
+//! - [`time`]: duration formatting.
 //! - [`theme`]: theme helpers shared by both players.
 
 #![deny(missing_docs)]

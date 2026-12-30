@@ -7,12 +7,6 @@
 //! controls. All formatters tolerate `NaN`, infinities, and negative input by
 //! returning a stable placeholder instead of panicking.
 
-use std::time::Duration;
-
-use crate::i18n::t;
-
-pub mod view;
-
 /// Format `total_secs` for a media library row, e.g. `"1h 05min"`, `"5 min"`
 /// or `"40 s"`.
 ///
@@ -34,26 +28,12 @@ pub fn duration_hm(total_secs: f64) -> String {
     let hours = total_mins / 60;
     let mins = total_mins % 60;
     if hours > 0 {
-        t("{hours}h {minutes}min")
-            .replace("{hours}", &hours.to_string())
-            .replace("{minutes}", &format!("{mins:02}"))
+        format!("{hours}h {mins:02}min")
     } else if mins > 0 {
-        t("{minutes} min").replace("{minutes}", &mins.to_string())
+        format!("{mins} min")
     } else {
-        let seconds = total_secs.max(0.0) as u64;
-        t("{seconds} s").replace("{seconds}", &seconds.to_string())
+        format!("{} s", total_secs.max(0.0) as u64)
     }
-}
-
-/// How long some work still takes, in words. Counts minutes up, so that it
-/// never ends later than told.
-#[must_use]
-pub fn time_left(left: Duration) -> String {
-    let minutes = left.as_secs().div_ceil(60);
-    if minutes <= 1 {
-        return t("Less than a minute left");
-    }
-    t("About {time} left").replace("{time}", &duration_hm(minutes as f64 * 60.0))
 }
 
 /// Format `total_secs` as `H:MM:SS` or `M:SS`; returns an empty string for invalid input.
@@ -76,28 +56,15 @@ pub fn playback_time(secs: f64) -> String {
     hms(secs as u64)
 }
 
-/// [`playback_time`] with hundredths of a second, rounded: `M:SS.cc` or
-/// `H:MM:SS.cc`.
-#[must_use]
-pub fn playback_time_hundredths(secs: f64) -> String {
-    let hundredths = if secs.is_finite() {
-        (secs.max(0.0) * 100.0).round() as u64
-    } else {
-        0
-    };
-    format!("{}.{:02}", hms(hundredths / 100), hundredths % 100)
-}
-
 /// Parse a user-entered time string into seconds.
 ///
-/// Accepts plain seconds (`"123.5"`), `M:SS` form (`"2:30"`) and `H:MM:SS`
-/// form (`"1:02:03"`), with decimals after a point or a comma. Negative plain
-/// seconds clamp to zero. Clock fields take digits only, with seconds (and
-/// minutes after hours) below 60; non-finite numbers and any other shape
-/// return [`None`].
+/// Accepts plain decimal seconds (`"123.5"`), `M:SS` form (`"2:30"`), and
+/// `H:MM:SS` form (`"1:02:03"`). Negative plain seconds clamp to zero. Clock
+/// fields take digits only, with seconds (and minutes after hours) below 60;
+/// non-finite numbers and any other shape return [`None`].
 #[must_use]
 pub fn parse_playback_time(input: &str) -> Option<f64> {
-    let input = &input.trim().replace(',', ".");
+    let input = input.trim();
     if input.is_empty() {
         return None;
     }
@@ -169,14 +136,6 @@ mod tests {
     }
 
     #[test]
-    fn time_left_counts_minutes_up() {
-        let told = |seconds| time_left(Duration::from_secs(seconds));
-        assert_eq!(told(60), "Less than a minute left");
-        assert_eq!(told(61), "About 2 min left");
-        assert_eq!(told(3601), "About 1h 01min left");
-    }
-
-    #[test]
     fn duration_hms_hides_invalid_values() {
         assert_eq!(duration_hms(0.0), "");
         assert_eq!(duration_hms(185.0), "3:05");
@@ -204,7 +163,7 @@ mod tests {
         assert_eq!(parse_playback_time("   "), None);
     }
 
-    /// `playback_time` is the inverse for whole seconds up to 100 hours.
+    /// Oracle: `playback_time` is the inverse for whole seconds up to 100 hours.
     #[test]
     fn parse_inverts_playback_time() {
         for secs in 0..360_000_u32 {
@@ -214,30 +173,10 @@ mod tests {
     }
 
     #[test]
-    fn hundredths_read_back() {
-        for (secs, text) in [
-            (0.0, "0:00.00"),
-            (9.25, "0:09.25"),
-            (59.996, "1:00.00"),
-            (39259.16, "10:54:19.16"),
-            (-1.0, "0:00.00"),
-            (f64::NAN, "0:00.00"),
-        ] {
-            assert_eq!(playback_time_hundredths(secs), text);
-        }
-        for hundredths in (0..4_000_000_u32).step_by(7) {
-            let secs = f64::from(hundredths) / 100.0;
-            let text = playback_time_hundredths(secs).replace('.', ",");
-            let parsed = parse_playback_time(&text).unwrap();
-            assert!((parsed - secs).abs() < 1e-9, "{text} -> {parsed}");
-        }
-    }
-
-    #[test]
     fn rejects_malformed_times() {
         for input in [
-            "1.234,5", "inf", "-inf", "1e400", "NaN", "1:99", "1.5:30", "1:60:00", "-1:30",
-            "1:-30", "1:3e1", "1::30", ":30", "1:60",
+            "inf", "-inf", "1e400", "NaN", "1:99", "1.5:30", "1:60:00", "-1:30", "1:-30", "1:3e1",
+            "1::30", ":30", "1:60",
         ] {
             assert_eq!(parse_playback_time(input), None, "{input}");
         }

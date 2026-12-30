@@ -5,10 +5,12 @@ publish = false  # consumed by sibling apps via path dep, not crates.io
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Desktop integration of the BigLinux media players: actions, MPRIS, the tray, shortcuts, recent files and file drops"
+description = "Desktop integration of the BigLinux media players: actions, MPRIS, the tray, shortcuts and file drops"
 repository.workspace = true
 authors.workspace = true
 readme = "README.md"
+keywords = ["gtk4", "libadwaita", "desktop", "biglinux", "app"]
+categories = ["gui"]
 
 [dependencies]
 adw.workspace = true
@@ -18,10 +20,12 @@ relm4.workspace = true
 log.workspace = true
 big-os-kit.workspace = true
 big-media-engines.workspace = true
-serde_json.workspace = true
+# Display-free contracts (specs, discovery-free helpers). Every module here is
+# re-exported so `big_media_app::<module>::…` paths stay unchanged.
+big-media-app-core.workspace = true
 
 [dev-dependencies]
-tempfile.workspace = true
+tempfile = "3"
 
 [lints]
 workspace = true

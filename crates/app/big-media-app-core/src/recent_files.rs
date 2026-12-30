@@ -3,10 +3,9 @@
 
 //! Recent-file JSONL store shared by desktop apps.
 
-use std::fs;
-use std::path::{Path, PathBuf};
-
 use serde_json::json;
+use std::fs;
+use std::path::PathBuf;
 
 /// Single entry inside a recent collection.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,7 +34,8 @@ impl RecentStore {
     }
 
     /// History file for `kind`; the empty kind maps to `recent.jsonl`.
-    fn path_for_kind(&self, kind: &str) -> PathBuf {
+    #[must_use]
+    pub fn path_for_kind(&self, kind: &str) -> PathBuf {
         let filename = if kind.is_empty() {
             "recent.jsonl".to_string()
         } else {
@@ -44,28 +44,27 @@ impl RecentStore {
         self.state_dir.join(filename)
     }
 
-    /// The entries of `kind`, newest first; none when its history cannot be
-    /// read. Reads the disk: call it on a worker.
+    /// Worker-oriented bounded read. Use try_load when distinguishing corruption
+    /// from absence matters; mutation paths always propagate read errors.
     #[must_use]
     pub fn load(&self, kind: &str) -> Vec<RecentEntry> {
         self.try_load(kind).unwrap_or_default()
     }
-
-    /// [`Self::load`], or why the history could not be read.
-    fn try_load(&self, kind: &str) -> Result<Vec<RecentEntry>, String> {
-        self.parse(&self.read(kind)?)
-    }
-
-    /// The history of `kind` as it is on disk, empty without one.
-    fn read(&self, kind: &str) -> Result<Vec<u8>, String> {
+    /// Bounded regular-file read with explicit errors; never erase malformed history.
+    ///
+    /// # Errors
+    ///
+    /// `kind` is not a plain name, or the history cannot be read, is not UTF-8,
+    /// holds a line that does not parse or exceeds 10 000 entries.
+    pub fn try_load(&self, kind: &str) -> Result<Vec<RecentEntry>, String> {
         self.validate(kind)?;
-        big_os_kit::file_io::read_bounded_if_exists(&self.path_for_kind(kind), 1024 * 1024)
-            .map(Option::unwrap_or_default)
-            .map_err(|_| "Could not read recent history".into())
-    }
-
-    fn parse(&self, bytes: &[u8]) -> Result<Vec<RecentEntry>, String> {
-        let text = std::str::from_utf8(bytes).map_err(|_| "Recent history is not UTF-8")?;
+        let Some(bytes) =
+            big_os_kit::file_io::read_bounded_if_exists(&self.path_for_kind(kind), 1024 * 1024)
+                .map_err(|_| "Could not read recent history")?
+        else {
+            return Ok(Vec::new());
+        };
+        let text = std::str::from_utf8(&bytes).map_err(|_| "Recent history is not UTF-8")?;
         let mut entries = Vec::new();
         for line in text.lines().filter(|l| !l.trim().is_empty()) {
             entries.push(parse_recent_line(line).ok_or("Invalid recent history")?);
@@ -77,7 +76,6 @@ impl RecentStore {
         entries.truncate(self.max_entries);
         Ok(entries)
     }
-
     fn validate(&self, kind: &str) -> Result<(), String> {
         if !self.state_dir.is_absolute()
             || kind.len() > 64
@@ -92,8 +90,7 @@ impl RecentStore {
 
     /// Move `file_path` to the top of the `kind` history, dropping the oldest
     /// entries past the limit. Only existing local files are recorded: streams,
-    /// disc URIs and vanished paths do not canonicalize and are skipped. A
-    /// damaged history is kept under another name and a new one begins.
+    /// disc URIs and vanished paths do not canonicalize and are skipped.
     ///
     /// # Errors
     ///
@@ -109,15 +106,7 @@ impl RecentStore {
         let path = self.path_for_kind(kind);
         let _lock = big_os_kit::storage::BigStorageFileLock::try_acquire(&path)
             .map_err(|_| "Recent history busy")?;
-        let mut entries = match self.parse(&self.read(kind)?) {
-            Ok(entries) => entries,
-            Err(error) => {
-                log::warn!("{} is set aside: {error}", path.display());
-                big_os_kit::file_io::rename(&path, set_aside(&path))
-                    .map_err(|_| "Could not set the damaged recent history aside")?;
-                Vec::new()
-            }
-        };
+        let mut entries = self.try_load(kind)?;
         entries.retain(|entry| entry.path != canonical);
         entries.insert(
             0,
@@ -127,65 +116,37 @@ impl RecentStore {
             },
         );
         entries.truncate(self.max_entries);
-        save(&path, &entries)
+        let content = entries
+            .iter()
+            .map(|entry| json!({"path": entry.path, "ts": entry.timestamp}).to_string())
+            .collect::<Vec<_>>()
+            .join("\n");
+        if content.len() > 1024 * 1024 {
+            return Err("Recent history exceeds limit".into());
+        }
+        big_os_kit::storage::atomic_write_private(&path, content.as_bytes())
+            .map_err(|_| "Recent history save failed".into())
     }
 
-    /// Take `file_path`, as [`Self::load`] gives it, off the `kind` history.
-    ///
-    /// # Errors
-    ///
-    /// `kind` is not a plain name, the history is busy or cannot be read, or
-    /// the save fails.
-    pub fn remove(&self, file_path: &str, kind: &str) -> Result<(), String> {
-        self.validate(kind)?;
-        let path = self.path_for_kind(kind);
-        let _lock = big_os_kit::storage::BigStorageFileLock::try_acquire(&path)
-            .map_err(|_| "Recent history busy")?;
-        let mut entries = self.try_load(kind)?;
-        entries.retain(|entry| entry.path != file_path);
-        save(&path, &entries)
-    }
-
-    /// Empty the `kind` history, and delete the damaged one set aside.
+    /// Empty the `kind` history.
     ///
     /// # Errors
     ///
     /// `kind` is not a plain name, the folder cannot be created, the history is
-    /// busy, the damaged one cannot be deleted, or the save fails.
+    /// busy, or the save fails.
     pub fn clear(&self, kind: &str) -> Result<(), String> {
         self.validate(kind)?;
         fs::create_dir_all(&self.state_dir).map_err(|_| "Could not create recent directory")?;
         let path = self.path_for_kind(kind);
         let _lock = big_os_kit::storage::BigStorageFileLock::try_acquire(&path)
             .map_err(|_| "Recent history busy")?;
-        match fs::remove_file(set_aside(&path)) {
-            Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
-                return Err("Could not delete the damaged recent history".into());
-            }
-            _ => {}
-        }
         big_os_kit::storage::atomic_write_private(&path, b"")
             .map_err(|_| "Recent history clear failed".into())
     }
 }
 
-/// Where the damaged history at `path` is kept.
-fn set_aside(path: &Path) -> PathBuf {
-    path.with_extension("invalid.jsonl")
-}
-
-fn save(path: &Path, entries: &[RecentEntry]) -> Result<(), String> {
-    let content = entries
-        .iter()
-        .map(|entry| json!({"path": entry.path, "ts": entry.timestamp}).to_string())
-        .collect::<Vec<_>>()
-        .join("\n");
-    if content.len() > 1024 * 1024 {
-        return Err("Recent history exceeds limit".into());
-    }
-    big_os_kit::storage::atomic_write_private(path, content.as_bytes())
-        .map_err(|_| "Recent history save failed".into())
-}
+/// Basename of `path` for a recent-file row label.
+pub use crate::files::folder_display_name as display_name;
 
 fn parse_recent_line(line: &str) -> Option<RecentEntry> {
     let value: serde_json::Value = serde_json::from_str(line).ok()?;
@@ -232,42 +193,6 @@ mod tests {
         let paths: Vec<_> = store.load("video").into_iter().map(|e| e.path).collect();
         assert_eq!(paths, [name(&c), name(&a)]);
         assert!(store.load("audio").is_empty());
-
-        let _ = fs::remove_dir_all(state_directory);
-    }
-
-    #[test]
-    fn damaged_history_set_aside() {
-        let state_directory = temp_state_dir("recent-damaged");
-        let store = RecentStore::new(&state_directory, 5);
-        let file = state_directory.join("new.mkv");
-        fs::write(&file, b"").unwrap();
-        fs::write(store.path_for_kind("video"), "damaged").unwrap();
-        store.add(file.to_str().unwrap(), "video", 1).unwrap();
-        assert_eq!(store.load("video").len(), 1);
-        let aside = state_directory.join("recent-video.invalid.jsonl");
-        assert_eq!(fs::read(&aside).unwrap(), b"damaged");
-        store.clear("video").unwrap();
-        assert!(!aside.exists(), "it names files the person opened");
-
-        let _ = fs::remove_dir_all(state_directory);
-    }
-
-    #[test]
-    fn removed_file_leaves_others() {
-        let state_directory = temp_state_dir("recent-remove");
-        let store = RecentStore::new(&state_directory, 5);
-        let history = r#"{"path":"/v/gone.mkv","ts":2}
-{"path":"/v/kept.mkv","ts":1}"#;
-        fs::write(store.path_for_kind("video"), history).unwrap();
-        store.remove("/v/gone.mkv", "video").unwrap();
-        store.remove("/v/never.mkv", "video").unwrap();
-        let kept = store.try_load("video").unwrap();
-        assert_eq!(kept.len(), 1);
-        assert_eq!(
-            (kept[0].path.as_str(), kept[0].timestamp),
-            ("/v/kept.mkv", 1)
-        );
 
         let _ = fs::remove_dir_all(state_directory);
     }

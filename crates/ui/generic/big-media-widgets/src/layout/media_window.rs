@@ -1,28 +1,227 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! What the windows of the two players share: a floating `AdwHeaderBar` with its
-//! own window controls, a bottom bar, and the banner that tells the person
-//! something.
+//! Shared immersive chrome and notice policy for media apps (audio player,
+//! video player, webcam, image viewer): a real `AdwHeaderBar` (top) with an
+//! accessible primary menu, a bottom control bar, and an optional resizable
+//! sidebar shell.
 //!
-//! The player owns the `gtk::Overlay` and its media surface: an
-//! `AdwToolbarView` around the video player's `GtkGraphicsOffload` subsurface
-//! would present it at about 1 fps. Auto-hide is driven by
+//! Design: the app owns its media `gtk::Overlay`, mpv/camera/image surface, and
+//! any clipped offload surface. The framework owns the repeatable shell policy:
+//! root creation, the notice banner, header, primary menu, bottom revealer,
+//! and sidebar split/resize policy. This keeps each app's media plumbing
+//! untouched (e.g. the video player's `GtkGraphicsOffload` subsurface, which an
+//! `AdwToolbarView` would throttle to ~1 fps) while shared shell mechanics are
+//! not re-derived.
+//!
+//! The app supplies the header's primary button (a menu, a settings panel):
+//! the chrome only places it before the window controls.
+//! App actions go in the header slots and the bottom bar; auto-hide is driven by
 //! `big_gtk_kit::immersion::BigMediaImmersionController`.
 
-use std::cell::RefCell;
+use adw::prelude::*;
+use relm4::gtk;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use adw::prelude::*;
-use big_gtk_kit::timer::OnceTimer;
-use relm4::gtk;
+#[path = "media_window/sidebar.rs"]
+mod sidebar;
 
-/// Add `layer` over what `overlay` holds, out of its size request. A media
-/// surface is clipped to the overlay (`clip`); floating UI is not.
-pub fn add_media_layer(overlay: &gtk::Overlay, layer: &impl IsA<gtk::Widget>, clip: bool) {
-    overlay.add_overlay(layer);
-    overlay.set_clip_overlay(layer, clip);
-    overlay.set_measure_overlay(layer, false);
+pub use sidebar::{BigMediaSidebarShell, BigMediaSidebarSpec};
+
+/// Overlay policy for one media scene layer.
+///
+/// Media apps repeatedly need the same GTK overlay bookkeeping: the video,
+/// camera, or image surface must be clipped to the scene and must not affect
+/// layout measurement, while floating UI such as spinners, welcome panels, and
+/// OSD chrome should be stacked in a predictable order. This display-free spec
+/// keeps that policy testable before a rendered GTK smoke.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BigMediaOverlayLayerSpec {
+    should_clip_layer: bool,
+    should_measure_layer: bool,
+}
+
+impl BigMediaOverlayLayerSpec {
+    /// Layer policy for the primary media surface.
+    ///
+    /// Use for mpv/GLArea/camera/image widgets that should be clipped to the
+    /// media scene and ignored by the overlay's size request.
+    #[must_use]
+    pub const fn clipped_media() -> Self {
+        Self {
+            should_clip_layer: true,
+            should_measure_layer: false,
+        }
+    }
+
+    /// Layer policy for floating UI that should not influence layout size.
+    ///
+    /// Use for OSD controls, buffering spinners, pointer hit regions, or other
+    /// overlays whose position is controlled by their own alignment.
+    #[must_use]
+    pub const fn floating_overlay() -> Self {
+        Self {
+            should_clip_layer: false,
+            should_measure_layer: false,
+        }
+    }
+
+    /// Whether GTK should clip this layer to the overlay allocation.
+    #[must_use]
+    pub const fn should_clip_layer(self) -> bool {
+        self.should_clip_layer
+    }
+
+    /// Whether GTK should include this layer in the overlay's size request.
+    #[must_use]
+    pub const fn should_measure_layer(self) -> bool {
+        self.should_measure_layer
+    }
+}
+
+/// Semantic role for one media overlay child.
+///
+/// The role names the user's visible layer purpose and carries the shared
+/// clip/measurement policy. Consumers should add role layers in stacking order:
+/// media surfaces first, then empty/welcome panels, then transient status
+/// overlays, then chrome via [`BigMediaChromePlacement`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BigMediaOverlayLayerRole {
+    /// Primary mpv, GLArea, camera preview, or image viewport surface.
+    PrimaryMediaSurface,
+    /// Fallback renderer used when the primary surface cannot be realized.
+    FallbackMediaSurface,
+    /// Empty-state or first-run surface shown before media is active.
+    WelcomeOverlay,
+    /// Transient status UI such as buffering, loading, or progress overlays.
+    StatusOverlay,
+}
+
+impl BigMediaOverlayLayerRole {
+    /// Clip and measurement policy for this layer role.
+    #[must_use]
+    pub const fn layer_spec(self) -> BigMediaOverlayLayerSpec {
+        match self {
+            Self::PrimaryMediaSurface | Self::FallbackMediaSurface => {
+                BigMediaOverlayLayerSpec::clipped_media()
+            }
+            Self::WelcomeOverlay | Self::StatusOverlay => {
+                BigMediaOverlayLayerSpec::floating_overlay()
+            }
+        }
+    }
+
+    /// Relative order used by consumers when assembling a media scene.
+    #[must_use]
+    pub const fn stacking_order(self) -> u8 {
+        match self {
+            Self::PrimaryMediaSurface | Self::FallbackMediaSurface => 10,
+            Self::WelcomeOverlay => 30,
+            Self::StatusOverlay => 40,
+        }
+    }
+}
+
+/// Which part of [`BigMediaChrome`] to add at the current overlay position.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BigMediaChromePlacement {
+    /// Add the header revealer only.
+    Header,
+    /// Add the bottom revealer only.
+    Bottom,
+    /// Add the header revealer and then the bottom revealer.
+    HeaderThenBottom,
+}
+
+/// Shared `GtkOverlay` stack for full-bleed media scenes.
+///
+/// The app still owns its renderer widgets and domain state. This wrapper owns
+/// only the repeatable GTK policy around the scene: one background child plus
+/// ordered overlay layers with explicit clip/measurement behavior.
+#[derive(Debug, Clone)]
+pub struct BigMediaOverlayStack {
+    overlay: gtk::Overlay,
+    last_semantic_layer_order: Rc<Cell<u8>>,
+}
+
+impl BigMediaOverlayStack {
+    /// Create a media overlay stack around the background widget.
+    #[must_use]
+    pub fn new(background: &impl IsA<gtk::Widget>) -> Self {
+        let overlay = gtk::Overlay::builder()
+            .hexpand(true)
+            .vexpand(true)
+            .child(background)
+            .build();
+        Self {
+            overlay,
+            last_semantic_layer_order: Rc::new(Cell::new(0)),
+        }
+    }
+
+    /// The assembled `GtkOverlay`.
+    #[must_use]
+    pub fn overlay(&self) -> &gtk::Overlay {
+        &self.overlay
+    }
+
+    /// Add a layer using an explicit clip/measurement policy.
+    pub fn add_layer(&self, layer: &impl IsA<gtk::Widget>, layer_spec: BigMediaOverlayLayerSpec) {
+        self.overlay.add_overlay(layer);
+        self.overlay
+            .set_clip_overlay(layer, layer_spec.should_clip_layer());
+        self.overlay
+            .set_measure_overlay(layer, layer_spec.should_measure_layer());
+    }
+
+    /// Add a layer using the shared semantic role policy.
+    pub fn add_layer_with_role(
+        &self,
+        layer: &impl IsA<gtk::Widget>,
+        layer_role: BigMediaOverlayLayerRole,
+    ) {
+        let previous_order = self.last_semantic_layer_order.get();
+        let next_order = layer_role.stacking_order();
+        debug_assert!(
+            next_order >= previous_order,
+            "media overlay layer {layer_role:?} was added after a later layer order {previous_order}"
+        );
+        self.last_semantic_layer_order
+            .set(previous_order.max(next_order));
+        self.add_layer(layer, layer_role.layer_spec());
+    }
+
+    /// Add the primary media surface for the scene.
+    pub fn add_primary_media_surface(&self, surface: &impl IsA<gtk::Widget>) {
+        self.add_layer_with_role(surface, BigMediaOverlayLayerRole::PrimaryMediaSurface);
+    }
+
+    /// Add a fallback media surface for GL-less or software-rendered sessions.
+    pub fn add_fallback_media_surface(&self, surface: &impl IsA<gtk::Widget>) {
+        self.add_layer_with_role(surface, BigMediaOverlayLayerRole::FallbackMediaSurface);
+    }
+
+    /// Add an empty-state or welcome overlay.
+    pub fn add_welcome_overlay(&self, overlay: &impl IsA<gtk::Widget>) {
+        self.add_layer_with_role(overlay, BigMediaOverlayLayerRole::WelcomeOverlay);
+    }
+
+    /// Add transient status UI such as buffering or loading state.
+    pub fn add_status_overlay(&self, overlay: &impl IsA<gtk::Widget>) {
+        self.add_layer_with_role(overlay, BigMediaOverlayLayerRole::StatusOverlay);
+    }
+
+    /// Install media chrome at the current overlay position.
+    pub fn install_chrome(&self, chrome: &BigMediaChrome, placement: BigMediaChromePlacement) {
+        match placement {
+            BigMediaChromePlacement::Header => chrome.install_header_into(&self.overlay),
+            BigMediaChromePlacement::Bottom => chrome.install_bottom_into(&self.overlay),
+            BigMediaChromePlacement::HeaderThenBottom => chrome.install_into(&self.overlay),
+        }
+    }
 }
 
 /// Create the shared media root: a vertical box the shell mounts its content
@@ -36,19 +235,15 @@ pub fn create_media_root() -> gtk::Box {
 }
 
 /// A message for the person in a banner that takes its own row in the layout:
-/// it moves the content aside instead of covering it. One at a time; asking
-/// again for the one already up changes nothing. It stays until closed,
-/// replaced or withdrawn by its owner: a row that went away by itself would move
-/// the controls under the pointer.
+/// it moves the content aside instead of covering it, as a toast covered the
+/// controls and stacked up by the dozen. One at a time; asking again for the
+/// one already up changes nothing. It stays until closed or replaced: a row
+/// that went away by itself would move the controls under the pointer.
 #[derive(Clone)]
 pub struct MediaNotice {
     banner: adw::Banner,
     action: Rc<RefCell<Option<Box<dyn FnOnce()>>>>,
-    leaving: OnceTimer,
 }
-
-/// Long enough to read a notice that need not stay.
-const READING_SECONDS: u32 = 10;
 
 impl Default for MediaNotice {
     fn default() -> Self {
@@ -63,7 +258,6 @@ impl MediaNotice {
         let notice = Self {
             banner: plain_banner(),
             action: Rc::default(),
-            leaving: OnceTimer::new(),
         };
         let action = notice.action.clone();
         notice.banner.connect_button_clicked(move |banner| {
@@ -91,29 +285,7 @@ impl MediaNotice {
         self.present(message, label, Some(Box::new(action)));
     }
 
-    /// Hide the notice if it still shows `message`: what it announced ended.
-    pub fn withdraw(&self, message: &str) {
-        if self.banner.title() == message {
-            self.banner.set_revealed(false);
-        }
-    }
-
-    /// Hide the notice in some seconds if it still shows `message`: it matters
-    /// no more, but may have appeared just now.
-    pub fn withdraw_soon(&self, message: &str) {
-        if !self.banner.is_revealed() || self.banner.title() != message {
-            return;
-        }
-        let banner = self.banner.downgrade();
-        self.leaving.arm_seconds(READING_SECONDS, move || {
-            if let Some(banner) = banner.upgrade() {
-                banner.set_revealed(false);
-            }
-        });
-    }
-
     fn present(&self, message: &str, label: &str, action: Option<Box<dyn FnOnce()>>) {
-        self.leaving.cancel();
         *self.action.borrow_mut() = action;
         if !(self.banner.is_revealed() && self.banner.title() == message) {
             self.banner.set_title(message);
@@ -203,9 +375,9 @@ fn update_maximize_restore_button(
 }
 
 /// Shared floating chrome (top `AdwHeaderBar` + bottom bar, each in a `Revealer`)
-/// for media-viewer apps. Build it, fill the header slots and the bottom child,
-/// then install each bar into the app's `gtk::Overlay` after the media
-/// surfaces, so that it stacks on top.
+/// for media-viewer apps. Build it, fill the header slots + bottom child, then
+/// [`install_into`](Self::install_into) the app's `gtk::Overlay` (after the app
+/// has added its media surfaces, so the bars stack on top).
 #[derive(Debug, Clone)]
 pub struct BigMediaChrome {
     header: adw::HeaderBar,
@@ -237,32 +409,15 @@ impl BigMediaChrome {
                 window.minimize();
             }
         });
-        let close_button = media_window_control_button("window-close-symbolic");
-        close_button.connect_clicked(|button| {
-            if let Some(window) = window_for_control(button) {
-                window.close();
-            }
-        });
         let maximize_restore_button = media_window_control_button(WINDOW_MAXIMIZE_ICON);
         let maximize_restore_labels = MaximizeRestoreLabels::default();
         maximize_restore_button.connect_root_notify({
             let labels = maximize_restore_labels.clone();
-            let others = [&minimize_button, &close_button].map(ObjectExt::downgrade);
             move |button| {
                 let Some(window) = window_for_control(button) else {
                     return;
                 };
                 update_maximize_restore_button(button, is_enlarged(&window), &labels);
-                // Over a whole screen the way back is enough.
-                for other in &others {
-                    if let Some(other) = other.upgrade() {
-                        window
-                            .bind_property("fullscreened", &other, "visible")
-                            .invert_boolean()
-                            .sync_create()
-                            .build();
-                    }
-                }
                 for property in ["maximized", "fullscreened"] {
                     let button = button.downgrade();
                     let labels = labels.clone();
@@ -285,6 +440,12 @@ impl BigMediaChrome {
                 window.unmaximize();
             } else {
                 window.maximize();
+            }
+        });
+        let close_button = media_window_control_button("window-close-symbolic");
+        close_button.connect_clicked(|button| {
+            if let Some(window) = window_for_control(button) {
+                window.close();
             }
         });
         let window_controls = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -351,13 +512,22 @@ impl BigMediaChrome {
         self.window_controls.set_visible(true);
     }
 
-    /// Add the header bar over what `overlay` holds.
+    /// Add both bars to the app's overlay as top overlays. Call after the app
+    /// has added media surfaces so the chrome stays on top.
+    pub fn install_into(&self, overlay: &gtk::Overlay) {
+        self.install_header_into(overlay);
+        self.install_bottom_into(overlay);
+    }
+
+    /// Add only the header bar to the app's overlay. Use this when the app needs
+    /// explicit overlay stacking order for OSD, welcome, buffering, or sidebars.
     pub fn install_header_into(&self, overlay: &gtk::Overlay) {
         overlay.add_overlay(&self.header_revealer);
         overlay.set_measure_overlay(&self.header_revealer, false);
     }
 
-    /// Add the bottom bar over what `overlay` holds.
+    /// Add only the bottom bar to the app's overlay. Use this when the app needs
+    /// explicit overlay stacking order for OSD, welcome, buffering, or sidebars.
     pub fn install_bottom_into(&self, overlay: &gtk::Overlay) {
         overlay.add_overlay(&self.bottom_revealer);
         overlay.set_measure_overlay(&self.bottom_revealer, false);
@@ -416,19 +586,60 @@ mod tests {
         assert_eq!(selectable, [message]);
     }
 
+    use super::{BigMediaChromePlacement, BigMediaOverlayLayerRole};
+
     #[test]
-    #[ignore = "requires an isolated GTK session"]
-    fn only_timed_notices_leave() {
-        gtk::init().expect("isolated GTK session");
-        adw::init().expect("libadwaita");
-        let notice = super::MediaNotice::new();
-        let is_leaving = || notice.leaving.is_pending();
-        notice.show("one");
-        notice.withdraw_soon("another");
-        assert!(!is_leaving());
-        notice.withdraw_soon("one");
-        assert!(is_leaving());
-        notice.show("two");
-        assert!(!is_leaving(), "a new notice stays");
+    fn overlay_layer_roles_follow_policy() {
+        for role in [
+            BigMediaOverlayLayerRole::PrimaryMediaSurface,
+            BigMediaOverlayLayerRole::FallbackMediaSurface,
+        ] {
+            assert!(
+                role.layer_spec().should_clip_layer(),
+                "{role:?} should clip to the media scene"
+            );
+            assert!(
+                !role.layer_spec().should_measure_layer(),
+                "{role:?} should not influence overlay measurement"
+            );
+            assert_eq!(role.stacking_order(), 10);
+        }
+
+        for role in [
+            BigMediaOverlayLayerRole::WelcomeOverlay,
+            BigMediaOverlayLayerRole::StatusOverlay,
+        ] {
+            assert!(
+                !role.layer_spec().should_clip_layer(),
+                "{role:?} should float over the media scene"
+            );
+            assert!(
+                !role.layer_spec().should_measure_layer(),
+                "{role:?} should not influence overlay measurement"
+            );
+        }
+
+        assert!(
+            BigMediaOverlayLayerRole::PrimaryMediaSurface.stacking_order()
+                < BigMediaOverlayLayerRole::WelcomeOverlay.stacking_order()
+        );
+        assert!(
+            BigMediaOverlayLayerRole::WelcomeOverlay.stacking_order()
+                < BigMediaOverlayLayerRole::StatusOverlay.stacking_order()
+        );
+    }
+
+    #[test]
+    fn chrome_placements_name_mount_points() {
+        let header_placement = BigMediaChromePlacement::Header;
+        assert!(matches!(header_placement, BigMediaChromePlacement::Header));
+        assert_ne!(
+            BigMediaChromePlacement::Header,
+            BigMediaChromePlacement::Bottom
+        );
+        assert_eq!(
+            format!("{:?}", BigMediaChromePlacement::HeaderThenBottom),
+            "HeaderThenBottom"
+        );
     }
 }

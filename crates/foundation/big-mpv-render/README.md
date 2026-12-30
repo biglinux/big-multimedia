@@ -1,7 +1,7 @@
 # big-mpv-render
 
-The mpv options behind each picture quality the video player offers, as tables
-`big-media-runtime` applies. It depends on neither GTK nor mpv.
+mpv render-path policy and render-profile property tables used by
+`big-media-runtime`. Pure data and pure functions: no GTK or mpv dependency.
 
 ## Validate a change
 

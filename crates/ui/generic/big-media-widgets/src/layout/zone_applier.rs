@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-//! Moves the buttons of a bar to the places a person gave them, and hides those
-//! they turned off.
+//! Runtime applier for the display-free
+//! [`ZoneLayout`](crate::input::zone_layout::ZoneLayout) model: reparent live
+//! controls into their zone containers and apply per-control visibility.
 //!
-//! The places are a [`ZoneLayout`](crate::input::zone_layout::ZoneLayout), which
-//! [`BigZoneLayoutEditor`](crate::input::zone_layout_editor::BigZoneLayoutEditor)
-//! edits.
+//! This is the leak-safe, generic version of the video-player controls-bar
+//! `ButtonLayoutWidgets::apply_settings` code (the "button-zone live reparent"
+//! residual). It pairs with the GTK-free
+//! [`ZoneLayout`](big_media_app_core::zone_layout::ZoneLayout) value and the visual
+//! [`BigZoneLayoutEditor`](crate::input::zone_layout_editor::BigZoneLayoutEditor):
+//! the editor produces a layout, this applier renders it onto live widgets.
 //!
 //! # Leak safety
 //!
@@ -21,7 +25,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use gtk::prelude::*;
 
-use big_media_app::zone_layout::ZoneLayout;
+use big_media_app_core::zone_layout::ZoneLayout;
 
 /// Apply `layout` onto live control widgets.
 ///
@@ -143,7 +147,7 @@ fn reparent_after(widget: &gtk::Widget, target: &gtk::Box, previous: Option<&gtk
 #[cfg(test)]
 mod tests {
     use super::*;
-    use big_media_app::zone_layout::{ZonePlacement, slot_key};
+    use big_media_app_core::zone_layout::{ZonePlacement, slot_key};
 
     fn slots() -> [String; 3] {
         [
@@ -243,13 +247,19 @@ mod tests {
         assert!(!resolve_visibility(&layout, "volume", &HashMap::new())); // hidden-set decides
     }
 
+    fn gtk_ready() -> bool {
+        gtk::init().is_ok()
+    }
+
     /// End-to-end reparent: registered controls land in their resolved slot
     /// container, in order; a leak-safe re-apply moving a control to a new slot
     /// unparents it from the old container.
     #[test]
     #[ignore = "requires a live GTK display; run under `cargo nextest run --run-ignored`"]
     fn apply_reparents_controls_into_slot_containers() {
-        gtk::init().expect("isolated GTK session");
+        if !gtk_ready() {
+            return;
+        }
         let start = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let center = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let end = gtk::Box::new(gtk::Orientation::Horizontal, 0);

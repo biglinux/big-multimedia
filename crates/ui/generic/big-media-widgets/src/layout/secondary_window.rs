@@ -1,7 +1,6 @@
 //! Windows a player opens beside its main one.
 
-use adw::prelude::*;
-use relm4::{adw, gtk};
+use relm4::adw;
 
 /// A window a player opens beside its main one (shortcuts, equalizer, a
 /// library): `configure` sets its title, size and modality. Escape closes it,
@@ -16,31 +15,15 @@ pub fn secondary_window(
     window
 }
 
-/// Bring forward the window over `parent` whose widget name is `name`, and
-/// answer whether there was one: two of a kind would each save its own copy of
-/// what they edit.
-pub fn present_open(parent: &impl IsA<gtk::Window>, name: &str) -> bool {
-    let open = gtk::Window::list_toplevels()
-        .into_iter()
-        .filter_map(|toplevel| toplevel.downcast::<gtk::Window>().ok())
-        .find(|window| {
-            window.widget_name() == name
-                && window.transient_for().as_ref() == Some(parent.upcast_ref())
-        });
-    if let Some(window) = &open {
-        window.present();
-    }
-    open.is_some()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use relm4::gtk::glib;
+    use adw::prelude::*;
+    use relm4::gtk::{self, glib};
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn escape_closes_window() {
+    fn escape_closes_the_window() {
         gtk::init().expect("isolated GTK session");
         adw::init().expect("libadwaita");
         let window = secondary_window(|builder| builder.title("Equalizer"));

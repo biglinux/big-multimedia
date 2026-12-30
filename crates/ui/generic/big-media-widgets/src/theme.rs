@@ -3,26 +3,18 @@
 
 //! Shared libadwaita color-scheme, CSS, and custom palette helpers.
 
-use relm4::gtk::{self, prelude::*};
+use relm4::gtk;
 
-/// Text at full strength where libadwaita dims it, for high contrast.
+/// HIGH CONTRAST CSS constant.
 pub const HIGH_CONTRAST_CSS: &str = "\
 window { --dim-opacity: 100%; }
+.dim-label { opacity: 1.0; }
 .subtitle { opacity: 1.0; }
 .caption { opacity: 1.0; }
 row.property > box.header > box.title > .subtitle { opacity: 1.0; color: @window_fg_color; }
 list.navigation-sidebar row label.subtitle { opacity: 1.0; }
 headerbar .subtitle { opacity: 1.0; }
 ";
-
-/// Give `widget` the style class `class`, or take it away.
-pub fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, is_on: bool) {
-    if is_on {
-        widget.add_css_class(class);
-    } else {
-        widget.remove_css_class(class);
-    }
-}
 
 /// Color palette value used across BigLinux apps.
 pub struct ColorPalette {
@@ -163,7 +155,7 @@ pub struct CssSlot(gtk::CssProvider);
 impl CssSlot {
     /// Register an empty slot at `priority` on `owner`'s display for `owner`'s lifetime.
     #[must_use]
-    pub fn new(owner: &impl IsA<gtk::Widget>, priority: u32) -> Self {
+    pub fn new(owner: &impl gtk::prelude::IsA<gtk::Widget>, priority: u32) -> Self {
         let provider = big_gtk_kit::css::provider();
         big_gtk_kit::css::add_provider_for_widget_lifetime(owner, &provider, priority);
         Self(provider)
@@ -175,21 +167,34 @@ impl CssSlot {
     }
 }
 
-/// Decode a `#RRGGBB` or `RRGGBB` hex string into an `(R, G, B)` tuple, or
-/// `None` for any other text; the shorthand `#RGB` form is not expanded.
+/// Decode a `#RRGGBB` or `RRGGBB` hex string into an `(R, G, B)` tuple.
+///
+/// The leading `#` is optional. Strings shorter than 6 hex digits, or with
+/// non-hex characters, fall back to the BigLinux placeholder `(42, 42, 48)`
+/// so callers always receive a renderable triple. The shorthand `#RGB`
+/// form is **not** expanded.
 #[must_use]
-pub fn parse_hex_color(hex_str: &str) -> Option<(u8, u8, u8)> {
-    let hex = hex_str.strip_prefix('#').unwrap_or(hex_str);
-    if hex.len() != 6 || !hex.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        return None;
+pub fn parse_hex_color(hex_str: &str) -> (u8, u8, u8) {
+    let hex = hex_str.trim_start_matches('#');
+    // ASCII only: byte slicing inside a multi-byte character would panic.
+    if hex.len() >= 6 && hex.is_ascii() {
+        (
+            u8::from_str_radix(&hex[0..2], 16).unwrap_or(42),
+            u8::from_str_radix(&hex[2..4], 16).unwrap_or(42),
+            u8::from_str_radix(&hex[4..6], 16).unwrap_or(48),
+        )
+    } else {
+        (42, 42, 48)
     }
-    let channel = |at: usize| u8::from_str_radix(&hex[at..at + 2], 16).ok();
-    Some((channel(0)?, channel(2)?, channel(4)?))
 }
 
-/// An `(R, G, B)` color as an opaque [`gtk::gdk::RGBA`].
+/// Decode a hex color string into an opaque [`gtk::gdk::RGBA`].
+///
+/// Delegates to [`parse_hex_color`], divides each channel by 255, and sets
+/// alpha to `1.0`. Inherits the same malformed-input fallback.
 #[must_use]
-pub fn opaque_rgba((r, g, b): (u8, u8, u8)) -> gtk::gdk::RGBA {
+pub fn parse_hex_to_rgba(hex_str: &str) -> gtk::gdk::RGBA {
+    let (r, g, b) = parse_hex_color(hex_str);
     gtk::gdk::RGBA::new(
         f32::from(r) / 255.0,
         f32::from(g) / 255.0,
@@ -201,6 +206,7 @@ pub fn opaque_rgba((r, g, b): (u8, u8, u8)) -> gtk::gdk::RGBA {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use gtk::prelude::*;
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
@@ -238,30 +244,21 @@ mod tests {
 
     #[test]
     fn parse_hex_color_accepts_hash_and_plain() {
-        assert_eq!(parse_hex_color("#FF8000"), Some((255, 128, 0)));
-        assert_eq!(parse_hex_color("00FF80"), Some((0, 255, 128)));
+        assert_eq!(parse_hex_color("#FF8000"), (255, 128, 0));
+        assert_eq!(parse_hex_color("00FF80"), (0, 255, 128));
     }
 
     #[test]
     fn rgba_channels_scale_to_unit() {
-        let rgba = opaque_rgba((0xFF, 0x33, 0x66));
+        let rgba = parse_hex_to_rgba("#FF3366");
         assert_eq!((rgba.red(), rgba.green(), rgba.blue()), (1.0, 0.2, 0.4));
         assert_eq!(rgba.alpha(), 1.0);
     }
 
     #[test]
-    fn parse_hex_color_refuses_other_text() {
-        for text in [
-            "#FFF",
-            "",
-            "white",
-            "#GG0000",
-            "#+1+2+3",
-            "ééé",
-            "#FF800080",
-        ] {
-            assert_eq!(parse_hex_color(text), None, "{text}");
-        }
+    fn parse_hex_color_uses_visible_fallback() {
+        assert_eq!(parse_hex_color("#FFF"), (42, 42, 48));
+        assert_eq!(parse_hex_color(""), (42, 42, 48));
     }
 
     #[test]
@@ -280,7 +277,7 @@ mod tests {
         assert!(css.contains("--sidebar-bg-color: rgb(41,41,41);"));
     }
 
-    /// WCAG 2 relative luminance against the 0.179 midpoint.
+    /// Oracle: WCAG 2 relative luminance against the 0.179 midpoint.
     #[test]
     fn presets_read_as_their_scheme() {
         for dark in [(0x1C, 0x1C, 0x1C), (0x00, 0x2B, 0x36), (0x75, 0x75, 0x75)] {
