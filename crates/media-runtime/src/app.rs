@@ -9,9 +9,7 @@ use std::thread::LocalKey;
 use gtk::gio;
 use gtk::glib;
 
-use crate::config;
-use crate::settings::{self, keys};
-use crate::theming;
+use big_media_data::config;
 
 /// Set an environment variable only when it is currently unset.
 fn set_default_env(name: &str, value: &str) {
@@ -31,18 +29,40 @@ fn set_bootstrap_env(name: &str, value: &str) {
     }
 }
 
-/// Render with GTK's GL renderer and keep GDK from opening Vulkan.
+/// Settle, before any driver loads, how the GPU that draws also decodes.
+///
+/// CUDA holds the card at its highest clocks while it decodes unless told not
+/// to. A session's `LIBVA_DRIVER_NAME=nvidia` would load NVIDIA's VA-API
+/// wrapper on a Mesa card, and NVIDIA cards decode through NVDEC here.
+pub fn prepare_hardware_decoding() {
+    set_default_env("CUDA_DISABLE_PERF_BOOST", "1");
+    if std::env::var_os("LIBVA_DRIVER_NAME").is_some_and(|driver| driver == "nvidia") {
+        // SAFETY: callers run this from main() before any other thread starts.
+        unsafe {
+            std::env::remove_var("LIBVA_DRIVER_NAME");
+        }
+    }
+}
+
+/// Render with GTK's GL renderer and keep GDK from opening Vulkan. Where no
+/// [graphics card draws](crate::graphics_card::draws), Cairo costs the
+/// processor less than GL does.
 ///
 /// GDK creates a Vulkan instance to probe dmabuf formats even when GSK renders
 /// with GL, and on NVIDIA that instance alone holds tens of MiB. GL imports
 /// dmabufs through EGL instead, so nothing is lost. `force` overrides a `GSK_RENDERER`
 /// the session exported; otherwise it is respected, and Vulkan stays available
 /// if that is the renderer it asked for.
-pub fn use_gl_renderer(force: bool) {
-    if force {
-        set_bootstrap_env("GSK_RENDERER", "opengl");
+pub fn choose_renderer(force: bool) {
+    let renderer = if crate::graphics_card::draws() {
+        "opengl"
     } else {
-        set_default_env("GSK_RENDERER", "opengl");
+        "cairo"
+    };
+    if force {
+        set_bootstrap_env("GSK_RENDERER", renderer);
+    } else {
+        set_default_env("GSK_RENDERER", renderer);
     }
     if std::env::var("GSK_RENDERER").is_ok_and(|renderer| renderer == "vulkan") {
         return;
@@ -82,7 +102,53 @@ pub fn player_window(
         .build();
     window.add_css_class(css_class);
     ignore_repeated_pointer_motion(&window);
+    PLAYER_WINDOW.with(|open| open.set(Some(window.upcast_ref())));
     window
+}
+
+thread_local! {
+    /// The window [`player_window`] made last.
+    static PLAYER_WINDOW: glib::WeakRef<gtk::Window> = glib::WeakRef::new();
+}
+
+/// The player's window while it is open, hidden in the tray or not. The active
+/// window may be the converter's, which shares the application.
+#[must_use]
+pub fn open_player_window() -> Option<gtk::Window> {
+    use gtk::prelude::*;
+
+    PLAYER_WINDOW
+        .with(glib::WeakRef::upgrade)
+        .filter(|window| window.application().is_some())
+}
+
+/// Have the desktop take `window` for a window of the program whose desktop
+/// entry is `app_id`, with its icon and its place in the task bar, instead of
+/// one of the application's. Outside Wayland it stays the application's.
+pub fn name_window(window: &impl glib::object::IsA<gtk::Window>, app_id: &'static std::ffi::CStr) {
+    use glib::translate::{FromGlib, ToGlibPtr};
+    use gtk::prelude::*;
+
+    window.as_ref().connect_map(move |window| {
+        let Some(surface) = window.surface() else {
+            return;
+        };
+        // SAFETY: a type getter without arguments.
+        let wayland_toplevel =
+            unsafe { glib::Type::from_glib(gdk_wayland_sys::gdk_wayland_toplevel_get_type()) };
+        if !surface.type_().is_a(wayland_toplevel) {
+            return;
+        }
+        let surface: *mut gdk::ffi::GdkSurface = surface.to_glib_none().0;
+        // SAFETY: the type check above makes this a GdkWaylandToplevel, and GDK
+        // copies the text.
+        unsafe {
+            gdk_wayland_sys::gdk_wayland_toplevel_set_application_id(
+                surface.cast(),
+                app_id.as_ptr(),
+            );
+        }
+    });
 }
 
 /// Drop pointer motion that repeats the last position in `window`.
@@ -93,7 +159,7 @@ pub fn player_window(
 /// overlay scrollbar then fades in and out: the window redraws continuously
 /// while music plays. Hover itself is set by crossing events, which GTK computes before this
 /// capture-phase controller sees the motion, so nothing stops following it.
-pub fn ignore_repeated_pointer_motion(window: &impl glib::object::IsA<gtk::Window>) {
+fn ignore_repeated_pointer_motion(window: &impl glib::object::IsA<gtk::Window>) {
     use gtk::prelude::*;
 
     let last = std::cell::Cell::new(None::<(f64, f64)>);
@@ -198,7 +264,7 @@ pub fn init_process_locale() {
 /// strings through it, and register the player's GResource bundles.
 pub fn boot_player(resource_bundles: &[&'static [u8]]) {
     bind_text_domain();
-    big_media_components::install_media_components_translator(crate::i18n::i18n);
+    big_media_components::install_media_components_translator(big_media_data::i18n::i18n);
     for bundle in resource_bundles {
         register_resource_bytes(bundle);
     }
@@ -216,34 +282,66 @@ pub fn register_resource_bytes(resource_bytes: &'static [u8]) {
 }
 
 /// What a player's `GApplication::startup` does after the parent's: GTK
-/// workarounds, the window controls without the app icon, and the color
-/// scheme its `color_source_key` and `bg_key` settings ask for.
-pub fn player_startup(
-    settings: &settings::Settings,
-    color_source_key: keys::StringKey,
-    bg_key: keys::StringKey,
-) {
+/// workarounds, and the window controls without the app icon.
+pub fn player_startup() {
     big_gtk_kit::install();
     strip_decoration_icon();
-    theming::apply_color_scheme(settings, &settings.get_string(color_source_key), bg_key);
+}
+
+/// End `window`. The last one of its program goes once what is being written
+/// is; with others open the program goes on, and with it the writing.
+pub fn close_after_writes(window: &impl glib::object::IsA<gtk::Window>) {
+    use gtk::prelude::*;
+    let window = window.as_ref().clone();
+    let is_last = window.application().is_none_or(|app| {
+        app.windows()
+            .iter()
+            .all(|other| *other == window || other.transient_for().is_some())
+    });
+    if is_last {
+        crate::saving::after_writes(move || window.destroy());
+    } else {
+        window.destroy();
+    }
 }
 
 /// Open the player's window on `app`'s first activation; a later one, as from
-/// a second launch, presents that window instead. `open` builds and presents
-/// the window and returns what keeps its content alive.
+/// a second launch, presents that window instead. `open` builds the window and
+/// returns it with what keeps its content alive, which is dropped once the
+/// window is gone: another window can keep the program running.
 pub fn open_window_once<K: 'static>(
     app: &impl glib::object::IsA<gtk::Application>,
-    open: impl Fn(&gtk::Application) -> K + 'static,
+    open: impl Fn(&gtk::Application) -> (adw::ApplicationWindow, K) + 'static,
 ) {
     use gtk::prelude::*;
-    let content: RefCell<Option<K>> = RefCell::new(None);
+    let content = Rc::new(RefCell::new(None::<(glib::WeakRef<gtk::Window>, K)>));
     app.upcast_ref::<gtk::Application>()
         .connect_activate(move |app| {
-            if let Some(window) = app.active_window() {
+            if let Some(window) = open_player_window() {
                 window.present();
                 return;
             }
-            content.replace(Some(open(app)));
+            let (window, kept) = open(app);
+            window.connect_unrealize({
+                let content = Rc::downgrade(&content);
+                move |window| {
+                    let (content, ended) = (
+                        content.clone(),
+                        window.upcast_ref::<gtk::Window>().downgrade(),
+                    );
+                    glib::idle_add_local_once(move || {
+                        let Some(content) = content.upgrade() else {
+                            return;
+                        };
+                        let kept = content
+                            .borrow_mut()
+                            .take_if(|(window, _)| window.upgrade() == ended.upgrade());
+                        drop(kept);
+                    });
+                }
+            });
+            window.present();
+            content.replace(Some((window.upcast_ref::<gtk::Window>().downgrade(), kept)));
         });
 }
 
@@ -256,7 +354,7 @@ pub fn open_window_once<K: 'static>(
 /// builds and shows it.
 pub fn present_for_open(app: &gtk::Application) {
     use gtk::prelude::*;
-    match app.active_window() {
+    match open_player_window() {
         Some(window) => window.present(),
         None => app.activate(),
     }
@@ -402,8 +500,23 @@ pub struct AboutDialogConfig {
     pub credits: Option<(&'static str, &'static [&'static str])>,
 }
 
+/// Show `message` in `notice`, under what it already shows, so that no problem
+/// found while the player starts hides another.
+pub fn show_start_problem(
+    notice: &big_media_widgets::layout::media_window::MediaNotice,
+    message: &str,
+) {
+    let banner = notice.widget();
+    let shown = banner.title();
+    if !banner.is_revealed() {
+        notice.show(message);
+    } else if !shown.contains(message) {
+        notice.show(&format!("{shown}\n{message}"));
+    }
+}
+
 /// Add a player's application actions: `app.about`, which presents `about`
-/// over the active window, and `app.quit`.
+/// over the active window, and `app.quit`, which closes the player's window.
 pub fn install_app_actions(
     app: &impl glib::object::IsA<gtk::Application>,
     about: AboutDialogConfig,
@@ -411,32 +524,36 @@ pub fn install_app_actions(
     use adw::prelude::*;
 
     let app = app.upcast_ref::<gtk::Application>();
-    let entry = gio::ActionEntry::builder("about")
+    let about = gio::ActionEntry::builder("about")
         .activate(move |app: &gtk::Application, _, _| {
             if let Some(window) = app.active_window() {
-                build_about_dialog(&about).present(Some(&window));
+                about_dialog(&about).present(Some(&window));
             }
         })
         .build();
-    big_media_app::desktop::install_quit_action(app);
-    app.add_action_entries([entry]);
+    let quit = gio::ActionEntry::builder("quit")
+        .activate(|app: &gtk::Application, _, _| crate::saving::quit(app))
+        .build();
+    app.add_action_entries([about, quit]);
 }
 
-fn build_about_dialog(about: &AboutDialogConfig) -> adw::AboutDialog {
+/// The About dialog of the program `about` describes.
+#[must_use]
+pub fn about_dialog(about: &AboutDialogConfig) -> adw::AboutDialog {
     let mut builder = adw::AboutDialog::builder()
         .application_name(about.app_name)
         .application_icon(about.app_icon)
         .developer_name("BigLinux")
-        .version(crate::config::APP_VERSION)
+        .version(big_media_data::config::APP_VERSION)
         .website("https://biglinux.com.br")
         .license_type(gtk::License::Gpl30);
 
     if !about.comments.is_empty() {
-        builder = builder.comments(crate::i18n::i18n(about.comments));
+        builder = builder.comments(big_media_data::i18n::i18n(about.comments));
     }
     let dialog = builder.build();
     if let Some((heading, lines)) = about.credits {
-        dialog.add_credit_section(Some(&crate::i18n::i18n(heading)), lines);
+        dialog.add_credit_section(Some(&big_media_data::i18n::i18n(heading)), lines);
     }
     dialog
 }
@@ -466,6 +583,36 @@ mod tests {
         assert_eq!(slot.sender(), Some("newer"));
         slot.clear(newer);
         assert_eq!(slot.sender(), None);
+    }
+
+    #[test]
+    fn application_actions_are_installed() {
+        use gtk::prelude::*;
+
+        let app = gtk::Application::new(
+            Some("br.com.biglinux.ActionsTest"),
+            gio::ApplicationFlags::default(),
+        );
+        let about = AboutDialogConfig {
+            app_name: "Player",
+            app_icon: "player",
+            comments: "",
+            credits: None,
+        };
+        install_app_actions(&app, about);
+        assert!(app.lookup_action("quit").is_some());
+        assert!(app.lookup_action("about").is_some());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn start_problems_show_together() {
+        adw::init().unwrap();
+        let notice = big_media_widgets::layout::media_window::MediaNotice::new();
+        for problem in ["no engine", "refused settings", "no engine"] {
+            show_start_problem(&notice, problem);
+        }
+        assert_eq!(notice.widget().title(), "no engine\nrefused settings");
     }
 
     #[test]

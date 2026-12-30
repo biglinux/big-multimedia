@@ -1,26 +1,35 @@
-//! `MpvBackend`: mpv ownership, background event loop, lifecycle.
-//! Per-mode initialization options live in `init_options`.
+//! [`MpvBackend`]: mpv from its start to its end, and the thread that reads its
+//! events. `init_options` has the options it starts with.
 
 mod client;
 mod init_options;
+mod opening;
 mod volume;
 
-pub(in crate::player::mpv_backend) use client::MpvClient;
-pub use client::MpvError;
-use client::MpvEvent;
 use log::{debug, info};
-use std::collections::HashMap;
+
+use client::MpvEvent;
+
+pub use client::MpvError;
+pub(in crate::player::mpv_backend) use client::{MpvClient, queue_command};
+#[cfg(feature = "video")]
+pub(in crate::player::mpv_backend) use opening::REFERENCES;
 use std::ffi::c_void;
+#[cfg(feature = "video")]
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use super::queued_loads::QueuedLoads;
+use super::song_mix::SongMix;
 use super::{EndReason, PlayerEvent, TrackMetadata};
+use crate::media::references::{References, references_of};
 use init_options::{
     AUDIO_WATCH_LATER_OPTIONS, VIDEO_WATCH_LATER_OPTIONS, apply_audio_only_options,
-    apply_audio_output, apply_custom_options, apply_playback_options, apply_video_options,
-    apply_watch_later, parse_custom_options,
+    apply_audio_output, apply_custom_options, apply_playback_options, apply_preview_options,
+    apply_video_options, apply_watch_later, parse_custom_options,
 };
 
 /// Last-seen property values of the event loop, plus events produced while
@@ -34,6 +43,9 @@ struct PollState {
     last_buffering: Option<bool>,
     last_eof: bool,
     last_title: String,
+    opening: opening::Opening,
+    /// mpv waits at this hook to be told what the file it opens may follow.
+    about_to_open: Option<u64>,
     last_volume: Option<f64>,
     last_mute: Option<bool>,
     volume_changed: bool,
@@ -42,6 +54,8 @@ struct PollState {
     seek_pending: bool,
     /// An observed playback property may have changed since the last read.
     state_changed: bool,
+    /// A property of [`CHANGED_PROPERTIES`] changed since the last pass.
+    video_changed: bool,
     /// A file is loaded and reports a playback position.
     has_position: bool,
     /// No file is loaded (`idle-active`).
@@ -56,6 +70,7 @@ impl PollState {
         self.last_pos = -1.0;
         self.last_dur = -1.0;
         self.last_eof = false;
+        self.last_title.clear();
         self.seek_pending = false;
         self.state_changed = true;
     }
@@ -73,12 +88,51 @@ const PLAYBACK_PROPERTIES: u64 = 1;
 /// `observe_property` group of the chosen audio and subtitle tracks, which
 /// the track list reports.
 const TRACK_PROPERTIES: u64 = 2;
+/// `observe_property` group of what `MpvBackend::follow_changes` reports.
+const CHANGED_PROPERTIES: u64 = 3;
+/// `observe_property` group of what `MpvBackend::drawing_changes` tells of.
+#[cfg(feature = "video")]
+const DRAWING_PROPERTIES: u64 = 4;
+
+/// Reply id of a playlist entry of [`QueuedLoads`].
+pub(in crate::player::mpv_backend) const QUEUED_LOAD: u64 = u64::MAX;
+
+/// The `keep-open` mode the player asked for, and whether the cutting screen holds
+/// every file at its end instead.
+pub(in crate::player::mpv_backend) struct KeepOpen {
+    pub(in crate::player::mpv_backend) mode: String,
+    pub(in crate::player::mpv_backend) held: bool,
+}
+
+/// What the event loop tells the place that draws the picture.
+#[cfg(feature = "video")]
+#[derive(Default)]
+pub(in crate::player::mpv_backend) struct Drawing {
+    /// Given by [`MpvBackend::drawing_changes`].
+    changed: OnceLock<async_channel::Sender<()>>,
+    /// A picture of the open file has been on screen, so what mpv says of its
+    /// output is of this file.
+    pub(in crate::player::mpv_backend) is_shown: AtomicBool,
+}
+
+#[cfg(feature = "video")]
+impl Drawing {
+    fn tell(&self) {
+        if let Some(changed) = self.changed.get() {
+            // Full means that one is still to be read.
+            let _ = changed.try_send(());
+        }
+    }
+}
 
 pub struct MpvBackend {
-    pub(in crate::player::mpv_backend) hwdec_before_filters: Mutex<Option<String>>,
-    /// The render context draws with a software GL, so the CPU decodes.
     #[cfg(feature = "video")]
-    pub(in crate::player::mpv_backend) software_gl: AtomicBool,
+    pub(in crate::player::mpv_backend) hwdec_before_filters: Mutex<Option<String>>,
+    /// What `auto-safe` means once the render context names the GPU that draws.
+    #[cfg(feature = "video")]
+    pub(in crate::player::mpv_backend) drawing_gpu_decoders: OnceLock<&'static str>,
+    #[cfg(feature = "video")]
+    pub(in crate::player::mpv_backend) drawing: Arc<Drawing>,
     /// Locked mpv client. Drop uses mpv_terminate_destroy instead of plain
     /// mpv_destroy so libmpv internal threads are joined before teardown.
     pub(in crate::player::mpv_backend) mpv: Arc<Mutex<MpvClient>>,
@@ -92,6 +146,9 @@ pub struct MpvBackend {
     /// spurious EndFile(0) events that cause unwanted queue advance.
     pub(in crate::player::mpv_backend) loading: Arc<AtomicBool>,
     pub(in crate::player::mpv_backend) audio_only: bool,
+    /// Whether the file being opened resumes however short it is, unlike a song.
+    pub(in crate::player::mpv_backend) short_file_resumes: Arc<AtomicBool>,
+    pub(in crate::player::mpv_backend) keep_open: Mutex<KeepOpen>,
     pub(in crate::player::mpv_backend) screenshots: Arc<super::screenshots::Screenshots>,
     event_thread: Option<std::thread::JoinHandle<()>>,
     event_sender: async_channel::Sender<PlayerEvent>,
@@ -103,6 +160,8 @@ pub struct MpvBackend {
     /// the expensive ao-reload when clearing an already-empty chain.
     pub(in crate::player::mpv_backend) has_af: AtomicBool,
     pub(in crate::player::mpv_backend) stream_volume: volume::VolumeControl,
+    pub(in crate::player::mpv_backend) song_mix: Arc<SongMix>,
+    pub(in crate::player::mpv_backend) queued_loads: Arc<QueuedLoads>,
     /// The person's subtitle distance from the bottom, in mpv's scaled pixels.
     #[cfg(feature = "video")]
     pub(in crate::player::mpv_backend) sub_margin_base: std::sync::atomic::AtomicI64,
@@ -152,7 +211,7 @@ impl MpvBackend {
             apply_playback_options(init)?;
             apply_watch_later(
                 init,
-                crate::config::video::WATCH_LATER_RELATIVE,
+                big_media_data::config::video::WATCH_LATER_RELATIVE,
                 VIDEO_WATCH_LATER_OPTIONS,
             )?;
             apply_custom_options(init, &custom_opts);
@@ -182,7 +241,7 @@ impl MpvBackend {
             apply_audio_output(init, audio_output);
             apply_watch_later(
                 init,
-                crate::config::audio::WATCH_LATER_RELATIVE,
+                big_media_data::config::audio::WATCH_LATER_RELATIVE,
                 AUDIO_WATCH_LATER_OPTIONS,
             )?;
             Ok(())
@@ -197,12 +256,55 @@ impl MpvBackend {
         ))
     }
 
+    /// Create an audio engine to hear files before they are converted. `heard`
+    /// gets its events on the calling thread, which runs the main loop.
+    ///
+    /// # Errors
+    ///
+    /// mpv cannot be created or refuses an option.
+    pub fn new_preview(heard: impl Fn(PlayerEvent) + 'static) -> Result<Self, MpvError> {
+        let mpv = MpvClient::with_initializer(apply_preview_options)?;
+        let (sender, events) = async_channel::bounded(64);
+        gtk::glib::spawn_future_local(async move {
+            while let Ok(event) = events.recv().await {
+                heard(event);
+            }
+        });
+        Ok(Self::start(
+            mpv,
+            sender,
+            "mpv-preview",
+            "MpvBackend initialized (preview)",
+            true,
+            |_| References::Refused,
+        ))
+    }
+
     fn finish_mpv_init(
         mpv: MpvClient,
         sender: async_channel::Sender<PlayerEvent>,
         thread_name: &str,
         init_log: &str,
         audio_only: bool,
+    ) -> Self {
+        Self::start(
+            mpv,
+            sender,
+            thread_name,
+            init_log,
+            audio_only,
+            references_of,
+        )
+    }
+
+    /// `references` says what a target mpv is about to open may follow.
+    fn start(
+        mpv: MpvClient,
+        sender: async_channel::Sender<PlayerEvent>,
+        thread_name: &str,
+        init_log: &str,
+        audio_only: bool,
+        references: fn(&str) -> References,
     ) -> Self {
         let volume_properties = [
             "current-ao",
@@ -238,8 +340,13 @@ impl MpvBackend {
                 log::error!("Cannot observe {property}: {error}");
             }
         }
-        if let Err(error) = mpv.add_hook("on_preloaded") {
-            log::error!("Cannot check resume positions as files open: {error}");
+        for (hook, stage) in [
+            ("on_load", opening::ON_LOAD),
+            ("on_preloaded", opening::ON_PRELOADED),
+        ] {
+            if let Err(error) = mpv.add_hook(hook, stage) {
+                log::error!("Cannot follow files as they open, at {hook}: {error}");
+            }
         }
         let raw_mpv_handle = mpv.raw_handle();
         let (wake_sender, wake) = std::sync::mpsc::sync_channel(1);
@@ -257,15 +364,26 @@ impl MpvBackend {
         let mpv = Arc::new(Mutex::new(mpv));
         let running = Arc::new(AtomicBool::new(true));
         let loading = Arc::new(AtomicBool::new(false));
+        let short_file_resumes = Arc::new(AtomicBool::new(true));
         let stream_volume = volume::VolumeControl::new();
         let screenshots = Arc::new(super::screenshots::Screenshots::new());
+        let song_mix = Arc::<SongMix>::default();
+        let queued_loads = Arc::<QueuedLoads>::default();
+        #[cfg(feature = "video")]
+        let drawing = Arc::<Drawing>::default();
         let event_loop = EventLoop {
             mpv: mpv.clone(),
             running: running.clone(),
             loading: loading.clone(),
+            short_file_resumes: short_file_resumes.clone(),
             sender: sender.clone(),
             volume: stream_volume.clone(),
             screenshots: screenshots.clone(),
+            song_mix: song_mix.clone(),
+            queued_loads: queued_loads.clone(),
+            #[cfg(feature = "video")]
+            drawing: drawing.clone(),
+            references,
             wake,
         };
         let event_thread = std::thread::Builder::new()
@@ -280,15 +398,25 @@ impl MpvBackend {
             running,
             loading,
             audio_only,
+            short_file_resumes,
+            keep_open: Mutex::new(KeepOpen {
+                mode: "yes".to_string(),
+                held: false,
+            }),
             screenshots,
             event_thread: Some(event_thread),
             event_sender: sender,
             wakeup,
             has_af: AtomicBool::new(false),
+            #[cfg(feature = "video")]
             hwdec_before_filters: Mutex::new(None),
             #[cfg(feature = "video")]
-            software_gl: AtomicBool::new(false),
+            drawing_gpu_decoders: OnceLock::new(),
+            #[cfg(feature = "video")]
+            drawing,
             stream_volume,
+            song_mix,
+            queued_loads,
             #[cfg(feature = "video")]
             sub_margin_base: std::sync::atomic::AtomicI64::new(0),
             #[cfg(feature = "video")]
@@ -335,8 +463,7 @@ impl MpvBackend {
                 .get_property::<String>(&format!("{prefix}/external"))
                 .is_ok_and(|value| value == "yes");
             let external_filename = if external {
-                mpv.get_property::<String>(&format!("{prefix}/external-filename"))
-                    .unwrap_or_default()
+                file_name(mpv, &format!("{prefix}/external-filename")).unwrap_or_default()
             } else {
                 String::new()
             };
@@ -370,7 +497,7 @@ impl MpvBackend {
 
     fn get_chapters_locked(mpv: &MpvClient) -> Result<Vec<(f64, String)>, MpvError> {
         let count = mpv.get_property::<i64>("chapter-list/count")?;
-        let prefix = crate::i18n::i18n("Chapter");
+        let prefix = big_media_data::i18n::i18n("Chapter");
         let mut chapters = Vec::new();
         for i in 0..count {
             let time = mpv
@@ -420,9 +547,15 @@ struct EventLoop {
     mpv: Arc<Mutex<MpvClient>>,
     running: Arc<AtomicBool>,
     loading: Arc<AtomicBool>,
+    short_file_resumes: Arc<AtomicBool>,
     sender: async_channel::Sender<PlayerEvent>,
     volume: volume::VolumeControl,
     screenshots: Arc<super::screenshots::Screenshots>,
+    song_mix: Arc<SongMix>,
+    queued_loads: Arc<QueuedLoads>,
+    #[cfg(feature = "video")]
+    drawing: Arc<Drawing>,
+    references: fn(&str) -> References,
     /// Signaled by mpv's wakeup callback and by `MpvBackend::wake_event_loop`.
     wake: Receiver<()>,
 }
@@ -450,20 +583,23 @@ impl EventLoop {
                 unsafe {
                     mpv_sys::mpv_abort_async_command(handle, id);
                 }
-                events.push(PlayerEvent::ScreenshotTimedOut { id });
+                events.push(PlayerEvent::ScreenshotTimedOut);
             }
             let drained = {
                 let mut guard = self
                     .mpv
                     .lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner);
-                let drained = drain_event_queue(&mut guard, &self.loading, &mut poll, &mut events);
+                let drained = self.drain_event_queue(&mut guard, &mut poll, &mut events);
                 poll_properties(&guard, &self.loading, &mut poll, &mut events);
                 self.sync_volume(&guard, &mut poll, &mut events);
                 drained
             };
             if !self.deliver(&mut events) {
                 return;
+            }
+            if let Some(hook) = poll.about_to_open.take() {
+                self.let_file_open(hook, &mut poll.opening);
             }
             let playing = poll.playing();
             if drained && !playing && !self.screenshots.has_requests() {
@@ -490,6 +626,22 @@ impl EventLoop {
         debug!("MPV event loop exited");
     }
 
+    /// Say what the file mpv is about to open may follow, and let it go on.
+    /// The file is read without the mpv mutex: a slow drive must not hold the
+    /// window that waits for it.
+    fn let_file_open(&self, hook: u64, opening: &mut opening::Opening) {
+        let mpv = || {
+            self.mpv
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+        };
+        let target = file_name(&mpv(), "path");
+        let references = target.map_or(References::Refused, |target| (self.references)(&target));
+        let mpv = mpv();
+        opening.starts(&mpv, references);
+        go_on(&mpv, hook);
+    }
+
     fn sync_volume(&self, mpv: &MpvClient, poll: &mut PollState, events: &mut Vec<PlayerEvent>) {
         let Some((volume, mute)) = self.volume.sync(
             mpv,
@@ -512,9 +664,9 @@ impl EventLoop {
         }
     }
 
-    /// Hand the pass's events to the UI. Called without the mpv mutex: a UI
-    /// handler may need it before it can drain the bounded channel. Returns
-    /// `false` once the loop must stop.
+    /// Send the events to the window. Called without the mpv lock, which the
+    /// window may need before it can make room in the channel. Returns `false`
+    /// once the loop must stop.
     fn deliver(&self, events: &mut Vec<PlayerEvent>) -> bool {
         for event in events.drain(..) {
             let mut event = match event {
@@ -522,7 +674,7 @@ impl EventLoop {
                     let Some(result) = self.screenshots.complete(id, error) else {
                         continue;
                     };
-                    PlayerEvent::ScreenshotFinished { id, result }
+                    PlayerEvent::ScreenshotFinished(result)
                 }
                 other => other,
             };
@@ -541,110 +693,158 @@ impl EventLoop {
         }
         true
     }
-}
 
-/// Collect owned events under the mpv lock, without sending or waiting.
-/// A bounded batch prevents an event burst monopolizing the client mutex.
-/// Returns whether mpv's queue was emptied: only then does mpv call the
-/// wakeup callback for the next event.
-fn drain_event_queue(
-    mpv: &mut MpvClient,
-    loading: &AtomicBool,
-    poll: &mut PollState,
-    events: &mut Vec<PlayerEvent>,
-) -> bool {
-    for _ in 0..64 {
-        let Some(event) = next_event(mpv, loading, poll) else {
-            return true;
-        };
-        let shutdown = matches!(&event, PlayerEvent::Shutdown);
-        events.push(event);
-        if shutdown {
-            break;
+    /// Take up to 64 events under the mpv lock, without sending or waiting, so
+    /// that many at once do not hold the lock. Returns whether mpv's queue was
+    /// emptied: only then does mpv call the wakeup callback for the next event.
+    fn drain_event_queue(
+        &self,
+        mpv: &mut MpvClient,
+        poll: &mut PollState,
+        events: &mut Vec<PlayerEvent>,
+    ) -> bool {
+        for _ in 0..64 {
+            let Some(event) = self.next_event(mpv, poll) else {
+                return true;
+            };
+            let shutdown = matches!(&event, PlayerEvent::Shutdown);
+            events.push(event);
+            if shutdown {
+                break;
+            }
         }
+        false
     }
-    false
-}
 
-/// Pull the next event worth reporting; `None` once mpv's queue is empty.
-/// Lifecycle events update `loading` and `poll` on the way.
-fn next_event(
-    mpv: &mut MpvClient,
-    loading: &AtomicBool,
-    poll: &mut PollState,
-) -> Option<PlayerEvent> {
-    loop {
-        let event = match mpv.wait_event(0.0)? {
-            Ok(event) => event,
-            Err(MpvError::Raw(_)) => continue,
-            Err(_) => return None,
-        };
-        match event {
-            MpvEvent::AudioReconfig => {
-                poll.volume_changed = true;
-                poll.audio_reconfigured = true;
-            }
-            MpvEvent::PropertyChange(VOLUME_PROPERTIES) => poll.volume_changed = true,
-            // Between two files the list is empty, and FileLoaded reports the
-            // next one. A list read later in the same pass replaces the one
-            // FileLoaded left pending, so the newest arrives last.
-            MpvEvent::PropertyChange(TRACK_PROPERTIES) => {
-                if let Ok(tracks) = MpvBackend::get_track_list_locked(mpv)
-                    && !tracks.is_empty()
-                {
-                    poll.pending
-                        .retain(|event| !matches!(event, PlayerEvent::TracksChanged(_)));
-                    poll.pending.push(PlayerEvent::TracksChanged(tracks));
+    /// Pull the next event worth reporting; `None` once mpv's queue is empty.
+    /// Lifecycle events update `loading` and `poll` on the way.
+    fn next_event(&self, mpv: &mut MpvClient, poll: &mut PollState) -> Option<PlayerEvent> {
+        loop {
+            let event = match mpv.wait_event(0.0)? {
+                Ok(event) => event,
+                Err(MpvError::Raw(_)) => continue,
+                Err(_) => return None,
+            };
+            match event {
+                MpvEvent::AudioReconfig => {
+                    poll.volume_changed = true;
+                    poll.audio_reconfigured = true;
+                    self.song_mix.output_changed(mpv);
                 }
-            }
-            MpvEvent::PropertyChange(_) => poll.state_changed = true,
-            MpvEvent::Seek => poll.seek_pending = true,
-            MpvEvent::PlaybackRestart => {
-                if std::mem::take(&mut poll.seek_pending)
-                    && let Ok(position) = mpv.get_property::<f64>("time-pos")
-                    && position.is_finite()
-                    && position >= 0.0
-                {
-                    return Some(PlayerEvent::Seeked(position));
+                #[cfg(feature = "video")]
+                MpvEvent::VideoReconfig => self.drawing.tell(),
+                MpvEvent::PropertyChange(VOLUME_PROPERTIES) => poll.volume_changed = true,
+                // Between two files the list is empty, and FileLoaded reports the
+                // next one. A list read later in the same pass replaces the one
+                // FileLoaded left pending, so the newest arrives last.
+                MpvEvent::PropertyChange(TRACK_PROPERTIES) => {
+                    if let Ok(tracks) = MpvBackend::get_track_list_locked(mpv)
+                        && !tracks.is_empty()
+                    {
+                        poll.pending
+                            .retain(|event| !matches!(event, PlayerEvent::TracksChanged(_)));
+                        poll.pending.push(PlayerEvent::TracksChanged(tracks));
+                    }
                 }
-            }
-            MpvEvent::FileLoaded => {
-                loading.store(false, Ordering::Relaxed);
-                poll.reset_on_load();
-                let title = media_title(mpv).unwrap_or_default();
-                if let Ok(tracks) = MpvBackend::get_track_list_locked(mpv) {
-                    poll.pending.push(PlayerEvent::TracksChanged(tracks));
+                MpvEvent::PropertyChange(CHANGED_PROPERTIES) => poll.video_changed = true,
+                #[cfg(feature = "video")]
+                MpvEvent::PropertyChange(DRAWING_PROPERTIES) => self.drawing.tell(),
+                MpvEvent::PropertyChange(_) => poll.state_changed = true,
+                MpvEvent::Seek => poll.seek_pending = true,
+                MpvEvent::PlaybackRestart => {
+                    #[cfg(feature = "video")]
+                    {
+                        self.drawing.is_shown.store(true, Ordering::Relaxed);
+                        self.drawing.tell();
+                    }
+                    self.song_mix.playback_started(mpv);
+                    if std::mem::take(&mut poll.seek_pending)
+                        && let Ok(position) = mpv.get_property::<f64>("time-pos")
+                        && position.is_finite()
+                        && position >= 0.0
+                    {
+                        return Some(PlayerEvent::Seeked(position));
+                    }
                 }
-                if let Ok(chapters) = MpvBackend::get_chapters_locked(mpv) {
-                    poll.pending.push(PlayerEvent::ChaptersChanged(chapters));
+                MpvEvent::FileLoaded => {
+                    self.loading.store(false, Ordering::Relaxed);
+                    poll.reset_on_load();
+                    if let Ok(tracks) = MpvBackend::get_track_list_locked(mpv) {
+                        poll.pending.push(PlayerEvent::TracksChanged(tracks));
+                    }
+                    if let Ok(chapters) = MpvBackend::get_chapters_locked(mpv) {
+                        poll.pending.push(PlayerEvent::ChaptersChanged(chapters));
+                    }
+                    return Some(PlayerEvent::FileLoaded);
                 }
-                return Some(PlayerEvent::FileLoaded(title));
-            }
-            MpvEvent::EndFile(reason) => {
-                poll.seek_pending = false;
-                poll.last_eof = true;
-                return Some(PlayerEvent::EndFile(reason));
-            }
-            MpvEvent::Shutdown => return Some(PlayerEvent::Shutdown),
-            MpvEvent::Hook { id } => {
-                start_over_if_resumed_at_end(mpv);
-                if let Err(error) = mpv.continue_hook(id) {
-                    log::error!("Cannot let a file go on opening: {error}");
-                }
-            }
-            MpvEvent::CommandReply { id: 0, error } => {
-                if error < 0 {
-                    log::error!(
-                        "Asynchronous playback command failed: {}",
-                        MpvError::Raw(error)
+                MpvEvent::EndFile(reason) => {
+                    #[cfg(feature = "video")]
+                    self.drawing.is_shown.store(false, Ordering::Relaxed);
+                    poll.seek_pending = false;
+                    poll.last_eof = true;
+                    let next = self
+                        .song_mix
+                        .next_path()
+                        .filter(|_| reason == EndReason::Eof);
+                    return Some(
+                        next.map_or(PlayerEvent::EndFile(reason), PlayerEvent::MixingInto),
                     );
                 }
+                MpvEvent::Shutdown => return Some(PlayerEvent::Shutdown),
+                MpvEvent::Hook {
+                    id,
+                    stage: opening::ON_LOAD,
+                } => poll.about_to_open = Some(id),
+                MpvEvent::Hook { id, .. } => {
+                    self.song_mix.file_opens(mpv);
+                    start_over_unless_resumable(
+                        mpv,
+                        self.short_file_resumes.load(Ordering::Relaxed),
+                    );
+                    if poll.opening.opened(mpv, id) {
+                        go_on(mpv, id);
+                    }
+                }
+                MpvEvent::CommandReply {
+                    id: opening::NEIGHBORS,
+                    ..
+                } => {
+                    if let Some(hook) = poll.opening.neighbors_read() {
+                        go_on(mpv, hook);
+                    }
+                }
+                MpvEvent::CommandReply {
+                    id: QUEUED_LOAD,
+                    error,
+                } => {
+                    if error < 0 {
+                        log::error!("mpv refused a playlist entry: {}", MpvError::Raw(error));
+                    }
+                    self.queued_loads.answered(|arguments| {
+                        mpv.command_async(QUEUED_LOAD, "loadfile", arguments)
+                    });
+                }
+                MpvEvent::CommandReply { id: 0, error } => {
+                    if error < 0 {
+                        log::error!(
+                            "Asynchronous playback command failed: {}",
+                            MpvError::Raw(error)
+                        );
+                    }
+                }
+                MpvEvent::CommandReply { id, error } => {
+                    return Some(PlayerEvent::AsyncCommandReply { id, error });
+                }
+                MpvEvent::Other => {}
             }
-            MpvEvent::CommandReply { id, error } => {
-                return Some(PlayerEvent::AsyncCommandReply { id, error });
-            }
-            MpvEvent::Other => {}
         }
+    }
+}
+
+/// Let mpv go on past `hook` with the file it opens.
+fn go_on(mpv: &MpvClient, hook: u64) {
+    if let Err(error) = mpv.continue_hook(hook) {
+        log::error!("Cannot let a file go on opening: {error}");
     }
 }
 
@@ -657,6 +857,9 @@ fn poll_properties(
     events: &mut Vec<PlayerEvent>,
 ) {
     events.append(&mut poll.pending);
+    if std::mem::take(&mut poll.video_changed) {
+        events.push(PlayerEvent::VideoChanged);
+    }
     let position = mpv.get_property::<f64>("time-pos");
     poll.has_position = position.is_ok();
     if let Ok(pos) = position
@@ -706,13 +909,12 @@ fn poll_properties(
         && !title.is_empty()
         && title != poll.last_title
     {
-        poll.last_title.clone_from(&title);
-        let mut meta = HashMap::new();
-        meta.insert("title".to_string(), title);
-        if let Ok(artist) = mpv.get_property::<String>("metadata/by-key/artist") {
-            meta.insert("artist".to_string(), artist);
-        }
-        events.push(PlayerEvent::MetadataChanged(meta));
+        poll.last_title = title;
+        let song = ["icy-title", "title"].iter().find_map(|key| {
+            text_property(mpv, &format!("metadata/by-key/{key}"))
+                .filter(|song| !song.trim().is_empty())
+        });
+        events.push(PlayerEvent::MetadataChanged(song));
     }
     if let Ok(buffering) = mpv.get_property::<bool>("paused-for-cache")
         && poll.last_buffering != Some(buffering)
@@ -723,6 +925,47 @@ fn poll_properties(
 }
 
 impl MpvBackend {
+    /// Report, as [`PlayerEvent::VideoChanged`], the first picture decoded and
+    /// every change to its light, colors and filters.
+    #[cfg(feature = "video")]
+    pub fn follow_changes(&self) {
+        self.with_mpv(|mpv| {
+            for property in [
+                "contrast",
+                "brightness",
+                "gamma",
+                "saturation",
+                "hue",
+                "vf",
+                "sharpen",
+                "deband",
+                "video-dec-params",
+            ] {
+                if let Err(error) = mpv.observe_property(property, CHANGED_PROPERTIES) {
+                    log::error!("Cannot observe {property}: {error}");
+                }
+            }
+        });
+    }
+
+    /// Hears, once now, at each file's first picture and at each change, that
+    /// [`Self::needs_gl`] may answer otherwise. For the one place that draws
+    /// the picture: a second call hears nothing.
+    #[cfg(feature = "video")]
+    pub fn drawing_changes(&self) -> async_channel::Receiver<()> {
+        let (changed, changes) = async_channel::bounded(1);
+        if self.drawing.changed.set(changed).is_ok() {
+            self.with_mpv(|mpv| {
+                for property in super::properties_rendering::GL_ONLY {
+                    if let Err(error) = mpv.observe_property(property, DRAWING_PROPERTIES) {
+                        log::error!("Cannot observe {property}: {error}");
+                    }
+                }
+            });
+        }
+        changes
+    }
+
     /// When resume is on, save the loaded file's position now and stop mpv
     /// from saving again on quit. mpv's own save runs only at teardown, after
     /// a stop has already unloaded the file, and would keep a finished file's
@@ -736,7 +979,8 @@ impl MpvBackend {
             {
                 return;
             }
-            let command = if resume_would_end_at_once(mpv) {
+            let short_resumes = self.short_file_resumes.load(Ordering::Relaxed);
+            let command = if forgets_position(mpv, short_resumes) {
                 "delete-watch-later-config"
             } else {
                 "write-watch-later-config"
@@ -747,11 +991,19 @@ impl MpvBackend {
     }
 }
 
-/// Start the opening file from its beginning when its saved position is at
-/// its end, where it would end at once. Runs at `on_preloaded`, after mpv set
-/// the resume `start` and before it seeks there. With resume off, `start` is
-/// the person's own and stays.
-fn start_over_if_resumed_at_end(mpv: &MpvClient) {
+/// A shorter file is a song, heard from its start.
+pub const SONG_SECONDS: f64 = 20.0 * 60.0;
+
+/// Whether the loaded file is a song. A length mpv does not know counts as one.
+fn is_song(mpv: &MpvClient, short_file_resumes: bool) -> bool {
+    !short_file_resumes && mpv.get_property::<f64>("duration").unwrap_or(0.0) < SONG_SECONDS
+}
+
+/// Start the opening file from its beginning when it is a song, or when its
+/// saved position is at its end, where it would end at once. Runs at
+/// `on_preloaded`, after mpv set the resume `start` and before it seeks there.
+/// With resume off, `start` is the person's own and stays.
+fn start_over_unless_resumable(mpv: &MpvClient, short_file_resumes: bool) {
     if !mpv.get_property::<bool>("resume-playback").unwrap_or(false) {
         return;
     }
@@ -759,10 +1011,13 @@ fn start_over_if_resumed_at_end(mpv: &MpvClient) {
         .get_property::<String>("file-local-options/start")
         .ok()
         .and_then(|start| start.parse::<f64>().ok());
-    if let (Some(start), Ok(duration)) = (start, mpv.get_property::<f64>("duration"))
-        && duration > 0.0
-        && start >= duration - 1.0
-    {
+    let Some(start) = start else {
+        return;
+    };
+    let at_end = mpv
+        .get_property::<f64>("duration")
+        .is_ok_and(|duration| duration > 0.0 && start >= duration - 1.0);
+    if at_end || is_song(mpv, short_file_resumes) {
         mpv.set_property_logged("file-local-options/start", "none");
     }
 }
@@ -778,16 +1033,25 @@ pub(in crate::player::mpv_backend) fn file_name(mpv: &MpvClient, property: &str)
 /// mpv's `media-title`: the file name when the file has no title, which need
 /// not be UTF-8.
 pub(in crate::player::mpv_backend) fn media_title(mpv: &MpvClient) -> Option<String> {
-    let title = mpv.get_property::<std::ffi::OsString>("media-title").ok()?;
-    Some(title.to_string_lossy().into_owned())
+    text_property(mpv, "media-title")
 }
 
-/// Resume is on and the loaded file is at its end, so a position saved now
-/// would reopen it there and end it at once.
-pub(in crate::player::mpv_backend) fn resume_would_end_at_once(mpv: &MpvClient) -> bool {
+/// A property whose bytes come from the media and need not be UTF-8.
+fn text_property(mpv: &MpvClient, property: &str) -> Option<String> {
+    let text = mpv.get_property::<std::ffi::OsString>(property).ok()?;
+    Some(text.to_string_lossy().into_owned())
+}
+
+/// Resume is on and the loaded file has no position worth keeping: it is a
+/// song, or at its end, where it would reopen and end at once.
+pub(in crate::player::mpv_backend) fn forgets_position(
+    mpv: &MpvClient,
+    short_file_resumes: bool,
+) -> bool {
     mpv.get_property::<bool>("save-position-on-quit")
         .unwrap_or(false)
-        && mpv.get_property::<bool>("eof-reached").unwrap_or(false)
+        && (mpv.get_property::<bool>("eof-reached").unwrap_or(false)
+            || is_song(mpv, short_file_resumes))
 }
 
 impl Drop for MpvBackend {

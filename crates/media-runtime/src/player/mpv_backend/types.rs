@@ -1,16 +1,17 @@
-use std::collections::HashMap;
+//! What mpv tells the players: tracks, tags, events, and why a file ended.
 
 /// Parameters for building the audio filter chain.
-pub struct AudioEffects<'a> {
+pub struct AudioEffects {
     pub normalize: bool,
     /// Voice noise reduction strength; 0 turns it off.
     pub nr_strength: f64,
-    pub nr_model: i32,
+    pub nr_model: big_audio_effects::noise_reduction::NoiseModel,
     /// Mix to mono before the denoiser.
     pub nr_mono: bool,
     /// Keep only speech, at this voice sensitivity (1 to 5).
     pub nr_voice_only: Option<u8>,
-    pub eq_bands: &'a [(f64, f64)],
+    /// Level in dB wanted at each equalizer band.
+    pub eq_points: [f64; 10],
 }
 
 #[derive(Debug, Clone)]
@@ -78,11 +79,8 @@ impl TrackStream {
 /// Live audio information from MPV (for music mode display).
 #[derive(Debug, Clone, Default)]
 pub struct AudioMetadata {
-    pub codec: String,
     pub sample_rate: i64,
     pub channels: String,
-    pub channel_count: i64,
-    pub bitrate: i64,
     pub format: String,
 }
 
@@ -96,31 +94,33 @@ pub enum PlayerEvent {
     RateChanged(f64),
     VolumeChanged(f64),
     MuteChanged(bool),
-    FileLoaded(String),
+    FileLoaded,
     EndFile(EndReason),
+    /// The song that played ended in this one, which mpv is opening by itself;
+    /// stands in for the [`Self::EndFile`] of the first.
+    MixingInto(String),
     /// The track list, after a file loads, a track is added, or another audio
     /// or subtitle track is chosen.
     TracksChanged(Vec<TrackMetadata>),
     ChaptersChanged(Vec<(f64, String)>),
-    MetadataChanged(HashMap<String, String>),
+    /// The media title changed. The song a radio station says is playing, apart
+    /// from its address or name.
+    MetadataChanged(Option<String>),
     /// Buffering state change: true when mpv is paused waiting for cache data
     /// (radio streams / slow network). Derived from `paused-for-cache` property.
     Buffering(bool),
     /// mpv has no file left to play (`idle-active` became true): the
     /// playlist ended, or playback was stopped.
     Idle,
+    /// What [`super::MpvBackend::follow_changes`] follows changed.
+    VideoChanged,
     /// Internal native receipt, consumed by the backend before UI delivery.
     AsyncCommandReply {
         id: u64,
         error: i32,
     },
-    ScreenshotFinished {
-        id: u64,
-        result: super::ScreenshotResult,
-    },
-    ScreenshotTimedOut {
-        id: u64,
-    },
+    ScreenshotFinished(super::ScreenshotResult),
+    ScreenshotTimedOut,
     Shutdown,
 }
 
@@ -146,7 +146,7 @@ pub enum EndReason {
 impl EndReason {
     /// What to tell the person when the audio output, not the file, failed.
     pub fn audio_output_failed_notice() -> String {
-        crate::i18n::i18n(
+        big_media_data::i18n::i18n(
             "Sound could not start on the audio output. Check that your speakers or headphones are connected, or choose another Audio Output in Settings and reopen the player.",
         )
     }
@@ -204,7 +204,7 @@ pub enum AudioCacheProfile {
 
 impl AudioCacheProfile {
     #[must_use]
-    pub fn forward_bytes(self) -> &'static str {
+    pub(super) fn forward_bytes(self) -> &'static str {
         match self {
             Self::Music => "30MiB",
             Self::Podcast => "8MiB",
@@ -213,7 +213,7 @@ impl AudioCacheProfile {
     }
 
     #[must_use]
-    pub fn back_bytes(self) -> &'static str {
+    pub(super) fn back_bytes(self) -> &'static str {
         match self {
             Self::Music => "10MiB",
             Self::Podcast => "2MiB",

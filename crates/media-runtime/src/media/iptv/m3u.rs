@@ -13,9 +13,11 @@
 
 use std::path::Path;
 
+use big_media_engines::media_files::{is_media_file, is_playlist_file};
+
 use super::channel::IptvChannel;
 
-/// Most entries kept from one playlist: a 64 MiB list of bare lines would
+/// Most entries kept from one playlist: a 64 MB list of bare lines would
 /// otherwise become tens of millions of entries and several gigabytes.
 pub const MAX_PLAYLIST_ENTRIES: usize = 100_000;
 
@@ -44,7 +46,7 @@ impl<T> Default for PlaylistEntries<T> {
 /// named entries the player does not open.
 #[must_use]
 pub fn left_out_notice(truncated: bool, skipped: usize) -> Option<String> {
-    use crate::i18n::{i18n, ni18n};
+    use big_media_data::i18n::{i18n, ni18n};
     let mut notice = Vec::new();
     if truncated {
         notice.push(
@@ -55,8 +57,8 @@ pub fn left_out_notice(truncated: bool, skipped: usize) -> Option<String> {
     if skipped > 0 {
         notice.push(
             ni18n(
-                "{} entry was skipped because it is not a supported stream or file.",
-                "{} entries were skipped because they are not supported streams or files.",
+                "{} entry was skipped: its file was not found or its format is not supported.",
+                "{} entries were skipped: their files were not found or their formats are not supported.",
                 skipped as u64,
             )
             .replace("{}", &skipped.to_string()),
@@ -113,8 +115,8 @@ pub fn parse_m3u_content(content: &str) -> PlaylistEntries<IptvChannel> {
             };
         } else if !line.is_empty() && !line.starts_with('#') {
             let mut ch = std::mem::take(&mut pending);
-            if ch.name.is_empty() {
-                ch.name = line.to_string();
+            if ch.name.is_empty() || ch.name.contains("://") {
+                ch.name = unnamed_channel(line);
             }
             ch.url = line.to_string();
             if !channels.push(ch) {
@@ -128,7 +130,7 @@ pub fn parse_m3u_content(content: &str) -> PlaylistEntries<IptvChannel> {
 
 /// Largest playlist file read from disk. IPTV provider lists run to tens of
 /// megabytes; anything bigger is refused instead of loaded into memory.
-pub const MAX_PLAYLIST_BYTES: u64 = 64 * 1024 * 1024;
+pub const MAX_PLAYLIST_BYTES: u64 = 64_000_000;
 
 /// Playlist text from its bytes: UTF-8, or else Latin-1, the encoding of
 /// older `.m3u` lists, where every byte is a character.
@@ -180,7 +182,7 @@ fn extract_attr(line: &str, attr: &str) -> Option<String> {
 
 /// The name after the first comma outside the quoted attributes: a name may
 /// hold commas of its own ("Globo, SP"), and an attribute value too.
-fn extract_display_name(line: &str) -> String {
+pub(crate) fn extract_display_name(line: &str) -> String {
     let mut quoted = false;
     for (pos, character) in line.char_indices() {
         match character {
@@ -189,7 +191,39 @@ fn extract_display_name(line: &str) -> String {
             _ => {}
         }
     }
-    String::new()
+    if !quoted {
+        return String::new();
+    }
+    // A stray quote hides every comma after it.
+    line.rsplit_once("\",")
+        .map_or_default(|(_, name)| name.trim().to_string())
+}
+
+/// What a channel without a name is called: the file its address names, or else
+/// the server. Any other part of the address may be the account's login, and the
+/// name reaches the window title and other programs.
+fn unnamed_channel(url: &str) -> String {
+    let Some((_, address)) = url.split_once("://") else {
+        return url.to_string();
+    };
+    let ends = ['?', '#', '|', ';'];
+    let (before, after) = address
+        .find(ends)
+        .map_or((address, ""), |at| address.split_at(at));
+    // A login may hold those characters too: the server follows the last `@`.
+    let address = match after.rsplit_once('@') {
+        Some((_, rest)) if !before.contains('/') => rest.split(ends).next().unwrap_or_default(),
+        _ => before.rsplit_once('@').map_or(before, |(_, rest)| rest),
+    };
+    let (server, path) = address.split_once('/').unwrap_or((address, ""));
+    let folders: Vec<&str> = path.split('/').collect();
+    match folders[..] {
+        // A panel's address that ends at the login.
+        ["live", _, file] if !is_media_file(file) && !is_playlist_file(file) => server,
+        [.., file] if file.contains('.') => file,
+        _ => server,
+    }
+    .to_string()
 }
 
 #[cfg(test)]
@@ -204,8 +238,9 @@ mod tests {
             proptest::prop_assert!(parse_m3u_content(&text).entries.len() <= text.lines().count());
         }
 
-        // Oracle: the playlist rendered from the channels in the documented
-        // `#EXTINF` shape lists them back, with a `tvg-id` the model drops.
+        // The playlist rendered from the channels in the documented
+        // `#EXTINF` shape lists them back, with a `tvg-id` the model drops. An
+        // address as a name is not kept: `unnamed_channels_hide_login`.
         #[test]
         fn rendered_channels_parse_back(
             channels in proptest::collection::vec(
@@ -222,6 +257,7 @@ mod tests {
             let mut playlist = String::from("#EXTM3U\n");
             let mut expected = Vec::new();
             for (id, group, logo, name, url) in channels {
+                proptest::prop_assume!(!name.contains("://"));
                 playlist.push_str(&format!(
                     "#EXTINF:-1 tvg-id=\"{id}\" tvg-logo=\"{logo}\" group-title=\"{group}\",{name}\n{url}\n"
                 ));
@@ -230,6 +266,54 @@ mod tests {
             let parsed = parse_m3u_content(&playlist);
             proptest::prop_assert_eq!(parsed.entries, expected);
             proptest::prop_assert!(!parsed.truncated);
+        }
+    }
+
+    #[test]
+    fn stray_quote_keeps_name_and_hides_login() {
+        let list = "#EXTINF:-1 tvg-name=\"TV 24\"\" group-title=\"News\",Canal 24\nhttp://srv/live/ana/pw/24.ts\n\
+                    http://ana:pw@srv/live/ana/pw/25.ts?token=pw\nhttp://ana:pw@srv\n/films/a.mkv\n";
+        let names: Vec<String> = parse_m3u_content(list)
+            .entries
+            .into_iter()
+            .map(|channel| channel.name)
+            .collect();
+        assert_eq!(names, ["Canal 24", "25.ts", "srv", "/films/a.mkv"]);
+    }
+
+    #[test]
+    fn unnamed_channels_hide_login() {
+        for (list, name) in [
+            ("http://srv/live/ana/pw/", "srv"),
+            ("http://srv/live/ana/pw", "srv"),
+            (
+                "http://srv/live/ana/pw/24.ts|User-Agent=x&Referer=http://h/ana/pw",
+                "24.ts",
+            ),
+            ("http://ana:p/w@srv", "srv"),
+            ("http://ana:p;w@srv/1.ts", "1.ts"),
+            ("http://ana:p#w@srv/1.ts", "1.ts"),
+            ("http://srv/live/ana/p.w", "srv"),
+            ("http://srv/live/sports/ch1.m3u8", "ch1.m3u8"),
+            ("http://srv/live.php;user=ana;pw=x", "live.php"),
+            (
+                "#EXTINF:-1,http://ana:pw@srv/7.ts\nhttp://ana:pw@srv/7.ts",
+                "7.ts",
+            ),
+            (
+                "#EXTINF:-1 group-title=\"News, Sports\"\nhttp://srv/7.ts",
+                "7.ts",
+            ),
+            (
+                "#EXTINF:-1 tvg-logo=\"http://srv/l?u=ana,pw=x\"\nhttp://srv/7.ts",
+                "7.ts",
+            ),
+            (
+                "#EXTINF:-1 tvg-name=\"G\"\" group-title=\"TV\",Globo, SP\nhttp://srv/7.ts",
+                "Globo, SP",
+            ),
+        ] {
+            assert_eq!(parse_m3u_content(list).entries[0].name, name, "{list}");
         }
     }
 
@@ -366,11 +450,11 @@ http://cnn.example.com
     }
 
     #[test]
-    fn url_without_extinf_uses_url_as_name() {
+    fn url_without_extinf_is_named_by_its_server() {
         let input = "http://stream.example.com/live\n";
         let channels = parse_m3u_content(input).entries;
         assert_eq!(channels.len(), 1);
-        assert_eq!(channels[0].name, "http://stream.example.com/live");
+        assert_eq!(channels[0].name, "stream.example.com");
     }
 
     #[test]
@@ -465,7 +549,7 @@ http://nogroup.example.com
     }
 
     #[test]
-    fn entries_past_the_cap_are_dropped() {
+    fn entries_past_cap_are_dropped() {
         let at_cap = "http://a/\n".repeat(100_000);
         let parsed = parse_m3u_content(&at_cap);
         assert_eq!((parsed.entries.len(), parsed.truncated), (100_000, false));

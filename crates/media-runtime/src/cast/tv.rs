@@ -1,6 +1,6 @@
-//! "Play on a TV": what both players show to send what they are playing to a
-//! Chromecast or a DLNA TV. Discovery, streaming and conversion belong to the
-//! BigNetScreen daemon ([`crate::cast::daemon`]).
+//! "Watch on TV" and "Listen on a TV": what the players show to send what
+//! they are playing to a Chromecast or a DLNA TV. Discovery, streaming and
+//! conversion belong to the BigNetScreen daemon ([`crate::cast::daemon`]).
 //!
 //! [`TvLink`] is a player's one connection to it, shared by everything that
 //! needs to know whether a TV is playing what this player sent: the page that
@@ -8,24 +8,25 @@
 //! a dialog in the audio player, [`present_tv_dialog`]), the card over the
 //! video, and the transport controls, which drive the TV while it plays.
 
-use big_gtk_kit::tooltip;
-use big_media_components::playback::set_play_pause;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
+use big_media_components::playback::set_play_pause;
+use big_media_data::i18n::i18n;
+use big_media_data::settings::{Settings, keys};
+use big_media_widgets::time::playback_time;
 use gtk::glib;
 
-use big_media_widgets::time::playback_time;
-
 use crate::cast::daemon::{Client, PlaybackStart, Receiver, State, TvTracks};
-use crate::i18n::i18n;
-use crate::settings::{Settings, keys};
 
 mod card;
+mod media_controls;
 mod session;
 pub use card::{PlaysHere, TvCard, TvCardAction};
+pub use media_controls::{TvCommand, TvPlayback};
 pub use session::{TvChange, TvSession, keep_in_step};
 
 /// While the page is on screen, well inside the daemon's 3-minute idle exit.
@@ -43,6 +44,9 @@ pub struct TvMedia {
     pub source: String,
     pub title: String,
     pub audio: bool,
+    /// What mpv says the file is in, empty before it loads one: a TV refuses
+    /// a stream announced as another kind.
+    pub format: String,
     pub start: PlaybackStart,
     /// A local file's tracks; a stream plays its own.
     pub tracks: TvTracks,
@@ -75,6 +79,8 @@ pub struct TvLink {
     /// Moving the TV to another item: the old session ends before the new
     /// one starts, and that gap is not the TV being stopped.
     switching: Cell<bool>,
+    /// What the person chose while the TV was moving to an earlier choice.
+    next: RefCell<Option<(String, TvMedia)>>,
     /// A failure nobody was waiting for (a switch), until someone shows it.
     failure: RefCell<Option<String>>,
     /// "Use the Player": the TV plays on and the controls are the player's.
@@ -106,11 +112,10 @@ impl TvLink {
         }
         let link = Rc::downgrade(self);
         glib::spawn_future_local(async move {
-            let installed = Client::available().await.unwrap_or(false);
-            let result = if installed {
-                Some(Client::connect().await)
-            } else {
-                None
+            let result = match Client::available().await {
+                Ok(true) => Some(Client::connect().await),
+                Ok(false) => None,
+                Err(error) => Some(Err(error)),
             };
             let Some(link) = link.upgrade() else {
                 return;
@@ -132,7 +137,7 @@ impl TvLink {
                 Some(Ok(client)) => {
                     let weak = Rc::downgrade(&link);
                     // Held for the player's life: the link is the player's.
-                    let _ = client.connect_changed(move || {
+                    client.connect_changed(move || {
                         if let Some(link) = weak.upgrade() {
                             link.notify();
                         }
@@ -270,6 +275,13 @@ impl TvLink {
         }
     }
 
+    /// Pause what this player sent, also after "Use the Player".
+    pub fn pause(self: &Rc<Self>) {
+        if self.playing().is_some_and(|state| !state.paused) {
+            self.control("pause", 0.0);
+        }
+    }
+
     pub fn stop(self: &Rc<Self>) {
         self.control("stop", 0.0);
     }
@@ -313,7 +325,7 @@ impl TvLink {
         glib::spawn_future_local(async move {
             let result = client.control(&state.session_id, command, value).await;
             if let (Err(error), Some(link)) = (result, link.upgrade()) {
-                link.failure.replace(Some(error.message().to_string()));
+                link.failure.replace(Some(failure_text(&error)));
                 link.notify();
             }
         });
@@ -321,25 +333,27 @@ impl TvLink {
 
     /// Start `media` on `receiver`.
     async fn start(&self, receiver: &str, media: &TvMedia) -> Result<(), glib::Error> {
+        let stream = big_media_engines::url::is_http_url(&media.source);
+        // The daemon would take it for a file and repeat it, login included.
+        if !stream && big_media_engines::url::is_stream_uri(&media.source) {
+            return Err(glib::Error::new(
+                gtk::gio::IOErrorEnum::NotSupported,
+                &i18n("A TV cannot play this kind of stream."),
+            ));
+        }
         let client = self.client().ok_or_else(|| {
             glib::Error::new(
                 gtk::gio::IOErrorEnum::NotConnected,
                 &i18n("BigNetScreen is unavailable"),
             )
         })?;
-        let stream = big_media_engines::url::is_http_url(&media.source);
         if stream {
-            let content_type = if media.audio {
-                "audio/mpeg"
-            } else {
-                "video/mp4"
-            };
             client
                 .start_url(
                     receiver,
                     &media.source,
-                    content_type,
-                    &media.title,
+                    content_type(&media.format, media.audio),
+                    &announced_title(&media.title),
                     media.audio,
                     media.start,
                 )
@@ -363,17 +377,19 @@ impl TvLink {
     }
 
     /// Whether a start succeeded since the last call.
-    pub fn take_started(&self) -> bool {
+    fn take_started(&self) -> bool {
         self.started.take()
     }
 
     /// Play `media` on `receiver` in place of whatever this player had there:
-    /// the player went to the next or previous item, or the last one ended.
-    pub fn switch_to(self: &Rc<Self>, receiver: String, media: TvMedia) {
+    /// the player went to another item, or the last one ended. During a switch
+    /// it waits its turn, and the last one asked for is the one that plays.
+    fn switch_to(self: &Rc<Self>, receiver: String, media: TvMedia) {
         let Some(client) = self.client() else {
             return;
         };
         if self.switching.replace(true) {
+            self.next.replace(Some((receiver, media)));
             return;
         }
         let playing = self.playing();
@@ -396,8 +412,42 @@ impl TvLink {
                 link.failure.replace(Some(failure_text(&error)));
             }
             link.switching.set(false);
-            link.notify();
+            match link.next.take() {
+                Some((receiver, media)) => link.switch_to(receiver, media),
+                None => link.notify(),
+            }
         });
+    }
+}
+
+/// Longest title the daemon takes, in bytes.
+const MAX_TITLE_BYTES: usize = 1024;
+
+/// `title` as the daemon takes it: without control characters, and cut.
+fn announced_title(title: &str) -> String {
+    let mut title = title.replace(char::is_control, " ");
+    title.truncate(title.floor_char_boundary(MAX_TITLE_BYTES));
+    title
+}
+
+/// The type a stream is announced with, from mpv's name of its container; what
+/// has none keeps the type most streams of its kind have.
+fn content_type(format: &str, audio: bool) -> &'static str {
+    match (format, audio) {
+        ("hls", _) => "application/x-mpegURL",
+        ("dash", _) => "application/dash+xml",
+        ("mpegts", _) => "video/mp2t",
+        ("aac", _) => "audio/aac",
+        ("ogg", true) => "audio/ogg",
+        ("ogg", false) => "video/ogg",
+        ("flac", _) => "audio/flac",
+        ("wav", _) => "audio/wav",
+        (format, true) if format.contains("mp4") => "audio/mp4",
+        (format, false) if format.contains("matroska") || format.contains("webm") => {
+            "video/x-matroska"
+        }
+        (_, true) => "audio/mpeg",
+        (_, false) => "video/mp4",
     }
 }
 
@@ -454,6 +504,18 @@ fn protocol_name(protocol: &str) -> String {
 
 /// Words for the daemon's errors that a viewer can act on.
 fn failure_text(error: &glib::Error) -> String {
+    if matches!(
+        error.kind::<gio::DBusError>(),
+        Some(
+            gio::DBusError::NameHasNoOwner
+                | gio::DBusError::ServiceUnknown
+                | gio::DBusError::NoReply
+        )
+    ) {
+        return i18n("BigNetScreen stopped answering. Choose the TV again.");
+    }
+    let mut error = error.clone();
+    gio::DBusError::strip_remote_error(&mut error);
     let message = error.message();
     if message.contains("not a format") {
         i18n("This TV cannot play this file.")
@@ -467,7 +529,7 @@ fn failure_text(error: &glib::Error) -> String {
 }
 
 /// The frame height chosen on the page; 0 keeps the video's own.
-pub fn saved_height(settings: &Settings) -> u32 {
+fn saved_height(settings: &Settings) -> u32 {
     u32::try_from(settings.get_int(keys::TV_RESOLUTION)).unwrap_or(0)
 }
 
@@ -532,7 +594,7 @@ pub fn tv_page(
     now.add(&now_row);
     root.append(&now);
 
-    let rescan = tooltip::icon_button("view-refresh-symbolic", &i18n("Search again"), &["flat"]);
+    let rescan = tooltip::icon_button("view-refresh-symbolic", &i18n("Search Again"), &["flat"]);
     rescan.set_valign(gtk::Align::Center);
     let tvs = adw::PreferencesGroup::builder()
         .title(i18n("TVs on This Network"))
@@ -964,5 +1026,52 @@ mod tests {
         assert_eq!(seek_target(&state(true, 600.0), 30.0), Some(30.0));
         assert_eq!(seek_target(&state(true, 600.0), -5.0), Some(0.0));
         assert_eq!(seek_target(&state(true, 600.0), 900.0), Some(600.0));
+    }
+
+    #[test]
+    fn stream_tv_cannot_play_is_refused() {
+        for (source, expected) in [
+            (
+                "rtsp://ana:s3cret@camera/live",
+                gtk::gio::IOErrorEnum::NotSupported,
+            ),
+            // Past the refusal: no daemon is connected.
+            ("http://tv.test/live", gtk::gio::IOErrorEnum::NotConnected),
+            ("/videos/film.mkv", gtk::gio::IOErrorEnum::NotConnected),
+        ] {
+            let media = TvMedia {
+                source: source.into(),
+                title: String::new(),
+                audio: false,
+                format: String::new(),
+                start: PlaybackStart::default(),
+                tracks: TvTracks::default(),
+                subtitle_style: ().to_variant(),
+            };
+            let error = glib::MainContext::new()
+                .block_on(TvLink::new().start("tv", &media))
+                .unwrap_err();
+            assert!(error.matches(expected), "{source}: {error}");
+            assert!(!error.message().contains("s3cret"));
+        }
+    }
+
+    /// The registered types of what a TV refuses under another name.
+    #[test]
+    fn stream_type_is_announced() {
+        let rows = [
+            ("hls", false, "application/x-mpegURL"),
+            ("hls", true, "application/x-mpegURL"),
+            ("mpegts", false, "video/mp2t"),
+            ("mov,mp4,m4a,3gp,3g2,mj2", false, "video/mp4"),
+            ("mov,mp4,m4a,3gp,3g2,mj2", true, "audio/mp4"),
+            ("matroska,webm", false, "video/x-matroska"),
+            ("aac", true, "audio/aac"),
+            ("mp3", true, "audio/mpeg"),
+            ("", false, "video/mp4"),
+        ];
+        for (format, audio, expected) in rows {
+            assert_eq!(content_type(format, audio), expected, "{format} {audio}");
+        }
     }
 }
