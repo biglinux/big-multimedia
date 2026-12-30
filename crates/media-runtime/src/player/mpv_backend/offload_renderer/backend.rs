@@ -12,43 +12,53 @@ const DISABLE_GRAPHICS_OFFLOAD: &str = "BIG_MEDIA_DISABLE_GRAPHICS_OFFLOAD";
 /// to measure the refusal.
 pub(super) const FORCE_GRAPHICS_OFFLOAD: &str = "BIG_MEDIA_FORCE_GRAPHICS_OFFLOAD";
 
+/// The renderer big-compositor's session was started with.
+const COMPOSITOR_RENDERER: &str = "BIG_COMPOSITOR_RENDERER";
+
+/// big-compositor composing with Pixman, its session without graphics
+/// acceleration: an offloaded frame gets no plane there and costs the
+/// compositor more than the GL area costs the player.
+const SOFTWARE_COMPOSITOR: &str = "2d";
+
 pub enum VideoBackend {
     /// GdkDmabufTexture/GdkGLTexture + GraphicsOffload (Wayland subsurface when available).
     Offload(Box<OffloadRenderer>),
     /// GtkGLArea fallback.
     GlArea,
-    /// Memory mpv draws on, where the processor would do OpenGL's work: a frame
-    /// costs it a third of what it costs through a GL area.
-    Software,
 }
 
 impl VideoBackend {
-    /// Offload where the card allows it, else a GL area; memory where no card
-    /// draws.
+    /// Tries offload first (best on Wayland, harmless on X11), falls back to GLArea.
     pub fn detect(display: &gdk::Display) -> Self {
         let forced = std::env::var(FORCE_GRAPHICS_OFFLOAD).is_ok_and(|v| truthy(&v));
         let disabled = std::env::var(DISABLE_GRAPHICS_OFFLOAD).is_ok_and(|v| truthy(&v));
-        let card_draws = crate::graphics_card::draws();
-        if !offload_requested(forced, disabled, card_draws) {
-            if disabled {
-                info!("Using GLArea video backend: {DISABLE_GRAPHICS_OFFLOAD} is set");
-                return Self::GlArea;
-            }
-            info!("Using software video backend: no graphics card draws");
-            return Self::Software;
+        let software_compositor = std::env::var(COMPOSITOR_RENDERER)
+            .is_ok_and(|renderer| renderer == SOFTWARE_COMPOSITOR);
+        if !offload_requested(forced, disabled, software_compositor) {
+            let reason = if disabled {
+                format!("{DISABLE_GRAPHICS_OFFLOAD} is set")
+            } else {
+                format!(
+                    "big-compositor composes in software \
+                     ({COMPOSITOR_RENDERER}={SOFTWARE_COMPOSITOR})"
+                )
+            };
+            info!("Using GLArea video backend: {reason}");
+            return Self::GlArea;
         }
 
-        let renderer = match OffloadRenderer::try_new(display, forced) {
-            Ok(renderer) => renderer,
-            Err(instead) => return instead,
-        };
-        let mode = if renderer.has_egl_dmabuf() {
-            "DMA-BUF + GraphicsOffload"
-        } else {
-            "GdkGLTexture + GraphicsOffload"
-        };
-        info!("Using offload video backend ({mode})");
-        Self::Offload(Box::new(renderer))
+        if let Some(renderer) = OffloadRenderer::try_new(display, forced) {
+            let mode = if renderer.has_egl_dmabuf() {
+                "DMA-BUF + GraphicsOffload"
+            } else {
+                "GdkGLTexture + GraphicsOffload"
+            };
+            info!("Using offload video backend ({mode})");
+            return Self::Offload(Box::new(renderer));
+        }
+
+        info!("Using GLArea video backend (fallback)");
+        Self::GlArea
     }
 
     pub fn is_offload(&self) -> bool {
@@ -57,10 +67,10 @@ impl VideoBackend {
 }
 
 /// Whether the environment lets the player try offload before it knows the GL
-/// driver: unless opted out or where no card draws, both of which `forced`
-/// overrides.
-fn offload_requested(forced: bool, disabled: bool, card_draws: bool) -> bool {
-    forced || (card_draws && !disabled)
+/// driver: unless opted out or in big-compositor's software session, both of
+/// which `forced` overrides.
+fn offload_requested(forced: bool, disabled: bool, software_compositor: bool) -> bool {
+    forced || !(disabled || software_compositor)
 }
 
 /// `1`, `true`, `yes` or `on`, in any case and surrounded by spaces.
@@ -75,20 +85,20 @@ fn truthy(value: &str) -> bool {
 mod tests {
     #[test]
     fn force_overrides_environment_refusals() {
-        for (forced, disabled, card_draws, requested) in [
-            (false, false, true, true),
-            (false, true, true, false),
-            (false, false, false, false),
+        for (forced, disabled, software_compositor, requested) in [
+            (false, false, false, true),
             (false, true, false, false),
-            (true, false, true, true),
-            (true, true, true, true),
+            (false, false, true, false),
+            (false, true, true, false),
             (true, false, false, true),
             (true, true, false, true),
+            (true, false, true, true),
+            (true, true, true, true),
         ] {
             assert_eq!(
-                super::offload_requested(forced, disabled, card_draws),
+                super::offload_requested(forced, disabled, software_compositor),
                 requested,
-                "forced {forced}, opted out {disabled}, card draws {card_draws}"
+                "forced {forced}, opted out {disabled}, software compositor {software_compositor}"
             );
         }
     }

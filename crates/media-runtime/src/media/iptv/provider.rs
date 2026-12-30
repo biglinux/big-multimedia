@@ -14,9 +14,11 @@
 use std::io;
 use std::path::PathBuf;
 
+use super::keyring::Vault;
 use serde::{Deserialize, Serialize};
 
-use super::keyring::Vault;
+/// Keyring scope of the provider secrets.
+pub const SECRET_SCOPE: &str = super::keyring::IPTV_SCOPE;
 
 /// Source kinds understood by the IPTV subsystem.
 ///
@@ -93,10 +95,10 @@ pub struct IptvProvider {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub referer: String,
     /// User-set ordering for the management dialog. Smaller = earlier.
-    /// Deserializes to 0 if absent; reassigned on every save.
+    /// Deserialises to 0 if absent; reassigned on every save.
     #[serde(default)]
     pub order: u32,
-    /// Keyring item holding the Xtream password or the
+    /// Keyring item, in [`SECRET_SCOPE`], holding the Xtream password or the
     /// M3U URL with its credentials.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub secret_id: String,
@@ -120,42 +122,8 @@ impl IptvProvider {
     /// then repeat: such a list is neither cached nor starred.
     #[must_use]
     pub fn lists_secret_urls(&self) -> bool {
-        match &self.source {
-            IptvKind::M3uUrl { .. } => {
-                !self.secret_id.is_empty() || self.plaintext_secret().is_some()
-            }
-            IptvKind::Xtream { .. } => self.server_has_login(),
-            IptvKind::M3uLocal { .. } => false,
-        }
-    }
-
-    /// Whether an Xtream server address carries a login of its own, which
-    /// neither the keyring nor the password field holds.
-    #[must_use]
-    pub fn server_has_login(&self) -> bool {
-        let IptvKind::Xtream { server, .. } = &self.source else {
-            return false;
-        };
-        // Any fragment counts as redacted, and none is a login.
-        let address = server.split('#').next().unwrap_or_default();
-        big_media_engines::url::redact_url(address) != address
-    }
-
-    /// Whether the list address shows `***` for a login no keyring item holds,
-    /// so the list can never be fetched.
-    #[must_use]
-    pub fn lost_its_login(&self) -> bool {
-        self.secret_id.is_empty()
-            && matches!(&self.source, IptvKind::M3uUrl { url } if url.contains("***"))
-    }
-
-    /// Whether `other` is this entry unedited; its place in the list may differ.
-    #[must_use]
-    pub fn same_entry(&self, other: &Self) -> bool {
-        Self {
-            order: other.order,
-            ..self.clone()
-        } == *other
+        matches!(self.source, IptvKind::M3uUrl { .. })
+            && (!self.secret_id.is_empty() || self.plaintext_secret().is_some())
     }
 
     /// Move the plain-text secret into `vault` under a fresh item and keep
@@ -170,7 +138,7 @@ impl IptvProvider {
             return Ok(());
         };
         let id = big_os_kit::random::random_hex_id()?;
-        vault.store(&id, secret.as_bytes())?;
+        vault.store(SECRET_SCOPE, &id, secret.as_bytes())?;
         match &mut self.source {
             IptvKind::Xtream { password, .. } => password.clear(),
             IptvKind::M3uUrl { url } => *url = big_media_engines::url::redact_url(url),
@@ -190,7 +158,7 @@ impl IptvProvider {
         if self.secret_id.is_empty() {
             return Ok(source);
         }
-        let secret = String::from_utf8(vault.lookup(&self.secret_id)?)
+        let secret = String::from_utf8(vault.lookup(SECRET_SCOPE, &self.secret_id)?)
             .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "keyring item is not text"))?;
         match &mut source {
             IptvKind::Xtream { password, .. } => *password = secret,
@@ -238,25 +206,22 @@ impl IptvProviderStore {
     /// Location only: no directories are created on the GUI thread.
     pub fn config_path() -> PathBuf {
         big_os_kit::settings::config_home_checked().map_or_default(|p| {
-            p.join(big_media_data::config::video::CONFIG_DIR)
+            p.join(crate::config::video::CONFIG_DIR)
                 .join("iptv-providers.toml")
         })
     }
 
-    /// Read the providers. A file that cannot be read is never written over, so
-    /// what it holds is not lost.
+    /// Read bounded state. Corruption is retained as a blocked writer, never
+    /// interpreted as permission to replace the original with an empty store.
     #[must_use]
     pub fn load() -> Self {
-        Self::load_from(Self::config_path())
-    }
-
-    fn load_from(path: PathBuf) -> Self {
-        let (mut store, writer) = big_media_data::deferred::Document::load(path, |bytes| {
-            let text = std::str::from_utf8(bytes).ok()?;
-            toml::from_str::<Self>(text)
-                .ok()
-                .filter(|store| store.providers.len() <= MAX_PROVIDERS)
-        });
+        let (mut store, writer) =
+            big_media_data::deferred::Document::load(Self::config_path(), |bytes| {
+                let text = std::str::from_utf8(bytes).ok()?;
+                toml::from_str::<Self>(text)
+                    .ok()
+                    .filter(|store| store.providers.len() <= MAX_PROVIDERS)
+            });
         store.persistence = Some(writer.merging(Self::merge_saved));
         store
     }
@@ -296,7 +261,7 @@ impl IptvProviderStore {
         }
         let mut store = Self {
             providers: merged,
-            ..Self::default()
+            persistence: None,
         };
         for (order, provider) in store.providers.iter_mut().enumerate() {
             provider.order = u32::try_from(order).ok()?;
@@ -304,7 +269,7 @@ impl IptvProviderStore {
         toml::to_string_pretty(&store).ok().map(String::into_bytes)
     }
 
-    /// Queue the save; [`Self::save_status`] tells when it reached the disk.
+    /// Save admission only. Acknowledged disk state is exposed by `save_status`.
     pub fn save(&mut self) {
         let writer = self.persistence.get_or_insert_with(|| {
             big_media_data::deferred::Document::reviewed(Self::config_path(), None)
@@ -319,7 +284,7 @@ impl IptvProviderStore {
             provider.order = i as u32;
         }
         let writer = writer.clone();
-        if let Ok(bytes) = toml::to_string_pretty(&*self) {
+        if let Ok(bytes) = self.file_text() {
             if writer.replace(bytes.into_bytes()).is_err() {
                 log::warn!("IPTV provider preferences not saved; inspect save status");
             }
@@ -328,7 +293,24 @@ impl IptvProviderStore {
             log::warn!("IPTV provider encoding failed");
         }
     }
-    /// The state of the last [`Self::save`].
+    /// What `save` writes. A secret still in plain text stays in memory until
+    /// the keyring holds it: an Xtream password is left out and a credentialed
+    /// M3U URL is written redacted.
+    fn file_text(&self) -> Result<String, toml::ser::Error> {
+        let mut providers = self.providers.clone();
+        for provider in &mut providers {
+            match &mut provider.source {
+                IptvKind::Xtream { password, .. } => password.clear(),
+                IptvKind::M3uUrl { url } => *url = big_media_engines::url::redact_url(url),
+                IptvKind::M3uLocal { .. } => {}
+            }
+        }
+        toml::to_string_pretty(&Self {
+            providers,
+            persistence: None,
+        })
+    }
+    /// Observable result; no credential bytes are exposed.
     pub fn save_status(&self) -> Option<big_media_data::deferred::Status> {
         self.persistence
             .as_ref()
@@ -402,7 +384,7 @@ mod tests {
     }
 
     #[test]
-    fn m3u_url_summary_is_url() {
+    fn m3u_url_summary_is_the_url() {
         let p = m3u_url_provider("Foo", "https://example.com/list.m3u");
         assert_eq!(p.source.summary(), "https://example.com/list.m3u");
     }
@@ -534,34 +516,36 @@ mod tests {
         assert_eq!(store.unprotected().len(), 0);
     }
 
-    /// Secret Service stand-in: items by id, or refusing every call
+    /// Secret Service stand-in: items by (scope, id), or refusing every call
     /// as a locked keyring does.
     #[derive(Default)]
     struct MemoryVault {
-        items: std::cell::RefCell<std::collections::BTreeMap<String, Vec<u8>>>,
+        items: std::cell::RefCell<std::collections::BTreeMap<(String, String), Vec<u8>>>,
         locked: bool,
     }
 
     impl Vault for MemoryVault {
-        fn store(&self, id: &str, value: &[u8]) -> io::Result<()> {
+        fn store(&self, scope: &str, id: &str, value: &[u8]) -> io::Result<()> {
             if self.locked {
                 return Err(io::Error::other("locked"));
             }
-            self.items.borrow_mut().insert(id.into(), value.to_vec());
+            self.items
+                .borrow_mut()
+                .insert((scope.into(), id.into()), value.to_vec());
             Ok(())
         }
-        fn lookup(&self, id: &str) -> io::Result<Vec<u8>> {
+        fn lookup(&self, scope: &str, id: &str) -> io::Result<Vec<u8>> {
             if self.locked {
                 return Err(io::Error::other("locked"));
             }
             self.items
                 .borrow()
-                .get(id)
+                .get(&(scope.into(), id.into()))
                 .cloned()
                 .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))
         }
-        fn clear(&self, id: &str) -> io::Result<()> {
-            self.items.borrow_mut().remove(id);
+        fn clear(&self, scope: &str, id: &str) -> io::Result<()> {
+            self.items.borrow_mut().remove(&(scope.into(), id.into()));
             Ok(())
         }
     }
@@ -586,72 +570,20 @@ mod tests {
         toml::to_string_pretty(&store).expect("serialize")
     }
 
-    /// The bytes on disk once `store`'s last save is over.
-    fn written(store: &IptvProviderStore, path: &std::path::Path) -> String {
-        use big_media_data::deferred::Phase;
-        let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
-        while matches!(
-            store.save_status().unwrap().phase,
-            Phase::Pending | Phase::Saving
-        ) {
-            assert!(std::time::Instant::now() < until, "the save never ended");
-            std::thread::sleep(std::time::Duration::from_millis(2));
-        }
-        std::fs::read_to_string(path).unwrap_or_default()
-    }
-
     #[test]
-    fn older_secrets_outlive_other_edits() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("iptv-providers.toml");
-        let list = "https://lists.example/get.php?username=ana&password=l1st";
-        let old = vec![xtream("s3cret"), m3u_url_provider("List", list)];
-        std::fs::write(&path, saved_text(old.clone())).unwrap();
-
-        let mut store = IptvProviderStore::load_from(path.clone());
-        store.add(m3u_url_provider("Free", "https://lists.example/free.m3u8"));
-        written(&store, &path);
-        let mut store = IptvProviderStore::load_from(path.clone());
-        let sources = |store: &IptvProviderStore| -> Vec<IptvKind> {
-            store.providers.iter().map(|p| p.source.clone()).collect()
+    fn plaintext_secrets_stay_out_of_file() {
+        let full = "https://lists.example/get.php?username=ana&password=s3cret&type=m3u";
+        let store = IptvProviderStore {
+            providers: vec![xtream("s3cret"), m3u_url_provider("List", full)],
+            ..IptvProviderStore::default()
         };
-        assert_eq!(
-            sources(&store)[..2],
-            [old[0].source.clone(), old[1].source.clone()]
-        );
-
-        // The keyring takes the first one only.
-        let mut protected = store.providers[0].clone();
-        protected.protect_secret(&MemoryVault::default()).unwrap();
-        store.update(0, protected);
-        let text = written(&store, &path);
+        let text = store.file_text().unwrap();
         assert!(!text.contains("s3cret"), "{text}");
-        assert!(text.contains(list), "{text}");
-    }
-
-    #[test]
-    fn provider_cap_blocks_every_path() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("iptv-providers.toml");
-        let many = |prefix: &str, count: usize| -> Vec<IptvProvider> {
-            (0..count)
-                .map(|n| m3u_url_provider(&format!("{prefix}{n}"), "https://h/free.m3u"))
-                .collect()
-        };
-        let full = saved_text(many("a", MAX_PROVIDERS));
-        std::fs::write(&path, &full).unwrap();
-        let mut store = IptvProviderStore::load_from(path.clone());
-        assert_eq!(store.providers.len(), MAX_PROVIDERS);
-        store.add(xtream(""));
-        assert_eq!(written(&store, &path), full);
-
-        std::fs::write(&path, saved_text(many("a", MAX_PROVIDERS + 1))).unwrap();
-        assert_eq!(IptvProviderStore::load_from(path).providers.len(), 0);
-
-        let one = saved_text(many("b", 1));
-        assert!(
-            IptvProviderStore::merge_saved(None, one.as_bytes(), Some(full.as_bytes())).is_none()
-        );
+        assert!(!text.contains("username=ana"), "{text}");
+        assert!(text.contains("lists.example/get.php"), "{text}");
+        // Memory keeps them until the keyring holds them.
+        assert_eq!(store.providers[0].plaintext_secret(), Some("s3cret"));
+        assert_eq!(store.providers[1].plaintext_secret(), Some(full));
     }
 
     #[test]
@@ -666,20 +598,15 @@ mod tests {
             secret_id: "item".into(),
             ..xtream("")
         };
-        let short = m3u_url_provider("List", "https://srv/playlist/ana/s3cret/m3u_plus");
-        let mut proxied = xtream("");
-        if let IptvKind::Xtream { server, .. } = &mut proxied.source {
-            *server = "http://ana:s3cret@srv".into();
-        }
-        let flags: Vec<bool> = [protected, plain, short, proxied, free, xtream_account]
+        let flags: Vec<bool> = [protected, plain, free, xtream_account]
             .iter()
             .map(IptvProvider::lists_secret_urls)
             .collect();
-        assert_eq!(flags, [true, true, true, true, false, false]);
+        assert_eq!(flags, [true, true, false, false]);
     }
 
     #[test]
-    fn xtream_password_moves_into_keyring() {
+    fn xtream_password_moves_into_the_keyring() {
         let vault = MemoryVault::default();
         let mut provider = xtream("s3cret");
         provider.protect_secret(&vault).unwrap();
@@ -691,7 +618,10 @@ mod tests {
         assert!(!text.contains("password"), "{text}");
         assert!(text.contains(&provider.secret_id), "{text}");
         let items = vault.items.borrow();
-        assert_eq!(items.get(&provider.secret_id), Some(&b"s3cret".to_vec()));
+        assert_eq!(
+            items.get(&(SECRET_SCOPE.into(), provider.secret_id.clone())),
+            Some(&b"s3cret".to_vec())
+        );
         drop(items);
         assert_eq!(
             provider.resolved_source(&vault).unwrap(),
@@ -718,7 +648,7 @@ mod tests {
     }
 
     #[test]
-    fn sources_without_credentials_stay_in_file() {
+    fn sources_without_credentials_stay_in_the_file() {
         let vault = MemoryVault::default();
         for mut provider in [
             m3u_url_provider("Free", "https://lists.example/free.m3u8"),
@@ -796,7 +726,7 @@ mod tests {
     }
 
     #[test]
-    fn protecting_skips_provider_edited_meanwhile() {
+    fn protecting_skips_a_provider_edited_meanwhile() {
         let mut store = IptvProviderStore {
             providers: vec![xtream("old")],
             ..IptvProviderStore::default()

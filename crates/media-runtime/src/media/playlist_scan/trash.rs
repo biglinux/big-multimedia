@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use gio::prelude::*;
 use glib::translate::ToGlibPtr;
 
-use big_media_data::error::{Error, Result};
+use crate::error::{Error, Result};
 
 const ORIGINAL_PATH: &CStr = c"trash::orig-path";
 
@@ -24,19 +24,6 @@ pub fn trash_file(path: &Path) -> Result<()> {
     )]
     let trashed = gio::File::for_path(path).trash(gio::Cancellable::NONE);
     trashed.map_err(|error| Error::internal(error.to_string()))
-}
-
-/// Take the file at `path` away: to the trash, or for good when `permanently`.
-///
-/// # Errors
-///
-/// The file cannot be moved or removed.
-pub fn take_away(path: &Path, permanently: bool) -> std::io::Result<()> {
-    if permanently {
-        std::fs::remove_file(path)
-    } else {
-        trash_file(path).map_err(std::io::Error::other)
-    }
 }
 
 /// Put back the item most recently trashed from `original_path`, refusing to

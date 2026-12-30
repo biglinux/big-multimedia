@@ -2,8 +2,6 @@
 //! rotate, flip, panscan, crop, deinterlace, sync, interpolation, HDR, tone mapping,
 //! shaders.
 
-use std::sync::atomic::Ordering;
-
 use super::MpvBackend;
 
 /// mpv's description of a video's frames, empty or 0 where it gives none.
@@ -19,9 +17,6 @@ pub struct VideoParams {
     pub width: f64,
 }
 
-/// The dimmest screen mpv takes, in nits.
-pub const LEAST_TARGET_PEAK: i64 = 10;
-
 impl MpvBackend {
     /// The frames the decoder produces (`video-dec-params`), as the file
     /// describes them.
@@ -29,8 +24,7 @@ impl MpvBackend {
         self.read_video_params("video-dec-params")
     }
 
-    /// The same with what the person told mpv of them (`video-params`), before
-    /// its filters.
+    /// The frames as mpv outputs them (`video-params`), after its filters.
     pub fn output_params(&self) -> VideoParams {
         self.read_video_params("video-params")
     }
@@ -50,22 +44,6 @@ impl MpvBackend {
                 width: m.get_property::<f64>(&format!("{prefix}/w")).unwrap_or(0.0),
             }
         })
-    }
-
-    /// The size of the decoded frames, and how many degrees clockwise the file
-    /// says to turn them; the person's own turn is not in it.
-    pub fn source_frame(&self) -> Option<(i64, i64, i64)> {
-        self.with_mpv(|m| {
-            let param = |key: &str| m.get_property::<i64>(&format!("video-dec-params/{key}"));
-            let (width, height) = (param("w").ok()?, param("h").ok()?);
-            Some((width, height, param("rotate").unwrap_or(0)))
-        })
-    }
-
-    /// How much wider than tall a pixel of the decoded frames is shown.
-    pub fn pixel_aspect(&self) -> f64 {
-        let aspect = self.with_mpv(|m| m.get_property::<f64>("video-dec-params/par"));
-        aspect.ok().filter(|aspect| *aspect > 0.0).unwrap_or(1.0)
     }
 
     /// The source video's size before scaling, when one is loaded.
@@ -93,13 +71,7 @@ impl MpvBackend {
         self.get_property_f64("estimated-vf-fps")
     }
 
-    /// Frames per second the file states, 0 when it states none.
-    pub fn container_fps(&self) -> f64 {
-        self.get_property_f64("container-fps")
-    }
-
-    /// The hardware decoder in use: `no` when decoding in software, empty
-    /// without a video.
+    /// The hardware decoder in use, empty when decoding in software.
     pub fn hwdec_current(&self) -> String {
         self.get_property_string("hwdec-current")
     }
@@ -151,10 +123,9 @@ impl MpvBackend {
         });
     }
 
-    /// Turn the picture of the file playing; the next one starts unturned.
     pub fn set_video_rotate(&self, degrees: i64) {
         self.with_mpv(|m| {
-            m.set_property_logged("file-local-options/video-rotate", degrees);
+            m.set_property_logged("video-rotate", degrees);
         });
     }
 
@@ -188,86 +159,18 @@ impl MpvBackend {
         self.with_mpv(|m| m.get_property::<f64>("panscan").unwrap_or(0.0))
     }
 
-    /// Whether nothing is cut off the picture on the screen, whatever
-    /// [`Self::set_video_crop`] asked for.
-    pub fn shows_all(&self) -> bool {
-        self.with_mpv(|m| {
-            let param = |key: &str| m.get_property::<i64>(&format!("video-out-params/{key}"));
-            matches!(
-                (param("w"), param("h"), param("crop-w"), param("crop-h")),
-                (Ok(width), Ok(height), Ok(shown_width), Ok(shown_height))
-                    if (width, height) == (shown_width, shown_height)
-            )
-        })
-    }
-
     pub fn video_crop(&self) -> String {
         self.get_property_string("video-crop")
     }
 
-    /// Crop the picture of the file playing; the next one starts whole.
     pub fn set_video_crop(&self, crop: &str) {
         self.with_mpv(|m| {
-            m.set_property_logged("file-local-options/video-crop", crop.to_string());
+            m.set_property_logged("video-crop", crop.to_string());
         });
     }
 
     pub fn deinterlace(&self) -> bool {
         self.get_property_bool("deinterlace")
-    }
-
-    /// The `vf` label of [`Self::turn_frames`].
-    pub const TURN_VF_LABEL: &str = "turn";
-
-    /// Turn the frames as the file and the person ask, for a picture drawn in
-    /// memory: mpv leaves the turn to the drawing, and only OpenGL's does it.
-    pub fn turn_frames(&self) {
-        let degrees = self.with_mpv(|m| m.get_property::<i64>("video-out-params/rotate"));
-        let Ok(degrees) = degrees else {
-            return;
-        };
-        let graph = match degrees {
-            90 => "transpose=clock",
-            180 => "hflip,vflip",
-            270 => "transpose=cclock",
-            _ => "",
-        };
-        let vf = self.get_vf();
-        let turned = super::filters::vf_entries(&vf)
-            .into_iter()
-            .find(|entry| super::filters::vf_label(entry) == Some(Self::TURN_VF_LABEL));
-        match turned {
-            None if graph.is_empty() => {}
-            Some(entry) if !graph.is_empty() && entry.contains(graph) => {}
-            Some(_) if graph.is_empty() => self.vf_remove(Self::TURN_VF_LABEL),
-            _ => self.vf_append(Self::TURN_VF_LABEL, graph),
-        }
-    }
-
-    /// Run `change`, which gives mpv another way to draw, and go on from the
-    /// same place. mpv leaves the video track with the drawing, and a file
-    /// with nothing else to play would be over.
-    pub fn keep_video_through(&self, change: impl FnOnce()) {
-        let track = self.get_property_string("vid");
-        let place = self.get_position();
-        let is_silent = matches!(self.get_property_string("aid").as_str(), "" | "no");
-        let keep_open = self.get_property_string("keep-open");
-        let was_loading = self.loading.swap(true, Ordering::Relaxed);
-        self.with_mpv(|m| {
-            m.set_property_logged("keep-open", "always");
-            m.set_property_logged("vid", "no");
-        });
-        change();
-        self.with_mpv(|m| {
-            m.set_property_logged("vid", track);
-            if is_silent && let Err(error) = m.command("seek", &[&place.to_string(), "absolute"]) {
-                log::warn!("Cannot go back to {place} s: {error}");
-            }
-            m.set_property_logged("keep-open", keep_open);
-        });
-        if !was_loading {
-            self.loading.store(false, Ordering::Relaxed);
-        }
     }
 
     pub fn set_deinterlace(&self, enable: bool) {
@@ -295,7 +198,6 @@ impl MpvBackend {
             let _ = m.command("vf", &["remove", &format!("@{label}")]);
             if !format.is_empty() {
                 let _ = m.command("vf", &["add", &format!("@{label}:{format}")]);
-                super::filters::order_video_filters(m);
             }
         });
     }
@@ -306,13 +208,12 @@ impl MpvBackend {
         });
     }
 
-    /// 0 is mpv's `auto`, which the option takes only as text; any other value
-    /// is at least [`LEAST_TARGET_PEAK`].
+    /// 0 is mpv's `auto`, which the option takes only as text.
     pub fn set_target_peak(&self, nits: i64) {
         let value = if nits == 0 {
             "auto".to_string()
         } else {
-            nits.max(LEAST_TARGET_PEAK).to_string()
+            nits.to_string()
         };
         self.with_mpv(|m| {
             m.set_property_logged("target-peak", value);
@@ -331,37 +232,21 @@ impl MpvBackend {
         });
     }
 
-    /// Show a high range video in the colors that `big_media_convert` gives it
-    /// for a standard screen. Of the curves mpv has, these come nearest to it
-    /// without a step in a smooth sky; a standard video shows as it is.
-    pub fn show_as_converted(&self) {
-        let (curve, peak) = match self.output_params().gamma.as_str() {
-            "pq" => ("bt.2390", 203),
-            "hlg" => ("hable", 150),
-            _ => ("auto", 0),
-        };
-        self.set_tone_mapping(curve);
-        self.set_target_peak(peak);
-        self.set_hdr_compute_peak(false);
-        self.set_gamut_mapping_mode("clip");
-    }
-
-    fn set_glsl_shaders(&self, shaders: &str) {
+    pub fn set_glsl_shaders(&self, shaders: &str) {
         log::info!("Setting glsl-shaders: {shaders:?}");
         self.with_mpv(|m| {
-            if let Err(error) = m.set_property("glsl-shaders", shaders.to_string()) {
-                log::error!("Failed to set glsl-shaders: {error}");
+            let result = m.set_property("glsl-shaders", shaders.to_string());
+            match result {
+                Ok(()) => {
+                    let actual = m.get_property::<String>("glsl-shaders").unwrap_or_default();
+                    log::info!("glsl-shaders confirmed: {actual:?}");
+                }
+                Err(e) => log::error!("Failed to set glsl-shaders: {e}"),
             }
         });
     }
 
-    /// Replace the shaders with the files a person listed, separated by
-    /// commas. mpv separates them by colons, which a list may also hold.
-    pub fn set_custom_shaders(&self, files: &str) {
-        self.set_glsl_shaders(&shader_list(files));
-    }
-
-    fn get_glsl_shaders(&self) -> String {
+    pub fn get_glsl_shaders(&self) -> String {
         self.with_mpv(|m| m.get_property::<String>("glsl-shaders").unwrap_or_default())
     }
 
@@ -379,15 +264,6 @@ impl MpvBackend {
         let new = shader_list_remove_prefix(&current, prefix);
         self.set_glsl_shaders(&new);
     }
-}
-
-fn shader_list(files: &str) -> String {
-    let files: Vec<&str> = files
-        .split(',')
-        .map(str::trim)
-        .filter(|file| !file.is_empty())
-        .collect();
-    files.join(":")
 }
 
 /// Append `path` to colon-separated list. No-op if already present.

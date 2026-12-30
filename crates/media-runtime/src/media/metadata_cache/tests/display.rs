@@ -1,4 +1,4 @@
-use crate::media::metadata_cache::meta_summary;
+use crate::media::metadata_cache::{meta_summary, resolution_label};
 use crate::media::playlist::VideoMeta;
 
 #[test]
@@ -51,4 +51,72 @@ fn meta_summary_multi_subs() {
         ..Default::default()
     };
     assert!(meta_summary(&meta).contains("3 subtitles"));
+}
+
+#[test]
+fn resolution_label_4k() {
+    let meta = VideoMeta {
+        resolution: Some("3840×2160".into()),
+        ..Default::default()
+    };
+    assert_eq!(resolution_label(&meta).unwrap(), "4K");
+}
+
+#[test]
+fn resolution_label_1080p() {
+    let meta = VideoMeta {
+        resolution: Some("1920x1080".into()),
+        ..Default::default()
+    };
+    assert_eq!(resolution_label(&meta).unwrap(), "1080p");
+}
+
+#[test]
+fn resolution_label_720p() {
+    let meta = VideoMeta {
+        resolution: Some("1280×720".into()),
+        ..Default::default()
+    };
+    assert_eq!(resolution_label(&meta).unwrap(), "720p");
+}
+
+#[test]
+fn resolution_label_480p() {
+    let meta = VideoMeta {
+        resolution: Some("854x480".into()),
+        ..Default::default()
+    };
+    assert_eq!(resolution_label(&meta).unwrap(), "480p");
+}
+
+#[test]
+fn resolution_label_small() {
+    let meta = VideoMeta {
+        resolution: Some("320x240".into()),
+        ..Default::default()
+    };
+    assert_eq!(resolution_label(&meta).unwrap(), "240p");
+}
+
+#[test]
+fn resolution_label_none_when_missing() {
+    assert!(resolution_label(&VideoMeta::default()).is_none());
+}
+
+#[test]
+fn resolution_label_none_for_malformed() {
+    let meta = VideoMeta {
+        resolution: Some("bad".into()),
+        ..Default::default()
+    };
+    assert!(resolution_label(&meta).is_none());
+}
+
+#[test]
+fn resolution_label_1440p() {
+    let meta = VideoMeta {
+        resolution: Some("2560x1440".into()),
+        ..Default::default()
+    };
+    assert_eq!(resolution_label(&meta).unwrap(), "1440p");
 }

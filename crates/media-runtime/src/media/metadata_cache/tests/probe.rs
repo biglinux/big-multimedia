@@ -1,4 +1,4 @@
-use super::super::probe::parse_ffprobe;
+use super::super::probe::{codec_display_name, parse_ffprobe};
 use crate::media::playlist::VideoMeta;
 
 fn parse(json: &str) -> VideoMeta {
@@ -84,4 +84,35 @@ fn parse_ffprobe_first_video_stream_wins() {
     let meta = parse(json);
     assert_eq!(meta.resolution.as_deref(), Some("1920×1080"));
     assert_eq!(meta.codec.as_deref(), Some("H.264"));
+}
+
+#[test]
+fn codec_display_known_names() {
+    assert_eq!(codec_display_name("h264"), "H.264");
+    assert_eq!(codec_display_name("hevc"), "H.265");
+    assert_eq!(codec_display_name("h265"), "H.265");
+    assert_eq!(codec_display_name("av1"), "AV1");
+    assert_eq!(codec_display_name("vp9"), "VP9");
+    assert_eq!(codec_display_name("vp8"), "VP8");
+    assert_eq!(codec_display_name("mpeg4"), "MPEG-4");
+    assert_eq!(codec_display_name("mpeg2video"), "MPEG-2");
+    assert_eq!(codec_display_name("prores"), "ProRes");
+    assert_eq!(codec_display_name("dnxhd"), "DNxHD");
+    assert_eq!(codec_display_name("theora"), "Theora");
+}
+
+#[test]
+fn codec_display_unknown_uppercased() {
+    assert_eq!(codec_display_name("rawvideo"), "RAWVIDEO");
+    assert_eq!(codec_display_name("flv1"), "FLV1");
+}
+
+#[test]
+fn codec_display_lib_prefixed() {
+    assert_eq!(codec_display_name("libx264"), "H.264");
+    assert_eq!(codec_display_name("libx265"), "H.265");
+    assert_eq!(codec_display_name("libaom-av1"), "AV1");
+    assert_eq!(codec_display_name("libsvtav1"), "AV1");
+    assert_eq!(codec_display_name("libvpx-vp9"), "VP9");
+    assert_eq!(codec_display_name("libvpx"), "VP8");
 }

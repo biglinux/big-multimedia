@@ -1,5 +1,5 @@
-//! The players' compiled GTK resources, and the illustration images built from
-//! them.
+//! Compiled GTK resources consumed by split application crates, and the
+//! illustration images built from them.
 
 use std::cell::RefCell;
 use std::collections::HashMap;

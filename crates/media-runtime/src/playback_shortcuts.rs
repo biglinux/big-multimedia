@@ -8,8 +8,8 @@ use std::collections::HashMap;
 use big_media_app::keybindings::{ShortcutDef, lookup_shortcut};
 use gtk::gdk;
 
-use big_media_data::i18n::gettext_noop;
-use big_media_data::settings::{Settings, keys};
+use crate::i18n::gettext_noop;
+use crate::settings::{Settings, keys};
 
 pub const PLAY_PAUSE: ShortcutDef = ShortcutDef {
     action: "play-pause",

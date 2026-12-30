@@ -1,11 +1,10 @@
-//! The pictures drawn without the graphics card, in three buffers used in turn.
-//! A buffer comes back when the last user of its `GBytes` lets it go, and is
-//! never drawn on before that.
+//! Immutable, pooled software frames. GTK-free; a GBytes owner returns a frame
+//! only after the final consumer releases it. Rendering never mutates a lease.
 
 use std::sync::{Arc, Mutex, Weak};
 
-/// The largest picture drawn this way.
-const MAX_FRAME_BYTES: usize = 64 * 1024 * 1024;
+/// Safety ceiling per compatibility-mode frame (three slots, excluding mpv/GDK).
+pub const MAX_FRAME_BYTES: usize = 64 * 1024 * 1024;
 const SLOT_COUNT: usize = 3;
 
 #[repr(C, align(64))]

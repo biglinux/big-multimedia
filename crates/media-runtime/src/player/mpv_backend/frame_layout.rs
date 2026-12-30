@@ -2,7 +2,7 @@
 
 /// Bytes in a packed BGR0 frame. Reject dimensions and products that cannot be
 /// represented by Rust slices (including on 32-bit hosts).
-pub(super) fn packed_layout(width: i32, height: i32) -> Option<(usize, usize)> {
+pub fn packed_layout(width: i32, height: i32) -> Option<(usize, usize)> {
     if width <= 0 || height <= 0 {
         return None;
     }
@@ -20,7 +20,7 @@ pub fn aligned_layout(width: i32, height: i32) -> Option<(usize, usize)> {
 }
 
 /// Padded rows are allowed, but never less than four bytes per pixel.
-pub(super) fn buffer_fits(width: i32, height: i32, stride: usize, available: usize) -> bool {
+pub fn buffer_fits(width: i32, height: i32, stride: usize, available: usize) -> bool {
     let Some((minimum_stride, _)) = packed_layout(width, height) else {
         return false;
     };
@@ -60,7 +60,7 @@ mod tests {
 }
 
 /// Aspect-preserving size ceiling for each of the three offload texture slots.
-pub(super) fn bounded_surface(width: i32, height: i32) -> Option<(i32, i32)> {
+pub fn bounded_surface(width: i32, height: i32) -> Option<(i32, i32)> {
     const MAX_EDGE: i32 = 4096;
     const MAX_PIXELS: f64 = 3840.0 * 2160.0;
     if width <= 0 || height <= 0 {

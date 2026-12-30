@@ -1,12 +1,14 @@
 //! App settings adapter for shared libadwaita theme helpers.
 
-pub use big_media_widgets::theme::HIGH_CONTRAST_CSS;
-use big_media_widgets::theme::{ColorPalette, build_adwaita_color_overrides};
-use big_player_ui::appearance::saved_color;
+pub use big_media_widgets::theme::{
+    ColorPalette, HIGH_CONTRAST_CSS, build_adwaita_color_overrides, parse_hex_color,
+    parse_hex_to_rgba,
+};
 
-/// The desktop theme's palette for the scheme in force, libadwaita's where the
-/// theme names no colors. A theme that pins only these variables, for one
-/// scheme, would leave light colors on a forced dark one.
+/// libadwaita's palette for the scheme in force. libadwaita derives these
+/// variables from named colors that follow the scheme; a desktop theme that
+/// pins the variables as user CSS (BigStyle writes the system's light ones)
+/// would leave light-theme colors on a forced dark scheme.
 const SCHEME_PALETTE_CSS: &str = "\
 :root {
   --window-bg-color: @window_bg_color;
@@ -48,23 +50,26 @@ const SCHEME_PALETTE_CSS: &str = "\
 /// Force the scheme `color_source` names; custom colors take the scheme their
 /// background (`bg_key`) reads as, so what they do not color follows it.
 pub fn apply_color_scheme(
-    settings: &big_media_data::settings::Settings,
+    settings: &crate::settings::Settings,
     color_source: &str,
-    bg_key: big_media_data::settings::keys::StringKey,
+    bg_key: crate::settings::keys::StringKey,
 ) {
-    big_media_widgets::theme::apply_color_scheme(color_source, saved_color(settings, bg_key));
+    big_media_widgets::theme::apply_color_scheme(
+        color_source,
+        parse_hex_color(&settings.get_string(bg_key)),
+    );
 }
 
-/// The palette CSS for `color_source`: the user's colors over the theme's
-/// palette for `"custom"`, the theme's own for a forced light or dark scheme,
+/// The palette CSS for `color_source`: the user's colors over libadwaita's
+/// palette for `"custom"`, libadwaita's own for a forced light or dark scheme,
 /// `None` to follow the system.
 pub fn build_palette_css(
-    settings: &big_media_data::settings::Settings,
+    settings: &crate::settings::Settings,
     color_source: &str,
-    bg_key: big_media_data::settings::keys::StringKey,
-    fg_key: big_media_data::settings::keys::StringKey,
-    icon_key: big_media_data::settings::keys::StringKey,
-    dialog_key: big_media_data::settings::keys::StringKey,
+    bg_key: crate::settings::keys::StringKey,
+    fg_key: crate::settings::keys::StringKey,
+    icon_key: crate::settings::keys::StringKey,
+    dialog_key: crate::settings::keys::StringKey,
 ) -> Option<String> {
     use big_media_widgets::theme::{
         COLOR_SOURCE_CUSTOM, COLOR_SOURCE_DARK, COLOR_SOURCE_GRADIENT, COLOR_SOURCE_LIGHT,
@@ -73,10 +78,10 @@ pub fn build_palette_css(
         COLOR_SOURCE_CUSTOM => Some(
             SCHEME_PALETTE_CSS.to_owned()
                 + &build_adwaita_color_overrides(&ColorPalette {
-                    bg: saved_color(settings, bg_key),
-                    fg: saved_color(settings, fg_key),
-                    icon: saved_color(settings, icon_key),
-                    dialog: saved_color(settings, dialog_key),
+                    bg: parse_hex_color(&settings.get_string(bg_key)),
+                    fg: parse_hex_color(&settings.get_string(fg_key)),
+                    icon: parse_hex_color(&settings.get_string(icon_key)),
+                    dialog: parse_hex_color(&settings.get_string(dialog_key)),
                 }),
         ),
         COLOR_SOURCE_LIGHT | COLOR_SOURCE_DARK | COLOR_SOURCE_GRADIENT => {
@@ -92,14 +97,14 @@ mod tests {
 
     #[test]
     fn system_colors_bring_no_palette() {
-        let settings = big_media_data::settings::Settings::memory_only();
+        let settings = crate::settings::Settings::memory_only();
         let result = build_palette_css(
             &settings,
             "gtk-default",
-            big_media_data::settings::keys::AUDIO_UI_BG_COLOR,
-            big_media_data::settings::keys::AUDIO_UI_FONT_COLOR,
-            big_media_data::settings::keys::AUDIO_UI_ICON_COLOR,
-            big_media_data::settings::keys::AUDIO_UI_DIALOG_COLOR,
+            crate::settings::keys::AUDIO_UI_BG_COLOR,
+            crate::settings::keys::AUDIO_UI_FONT_COLOR,
+            crate::settings::keys::AUDIO_UI_ICON_COLOR,
+            crate::settings::keys::AUDIO_UI_DIALOG_COLOR,
         );
         assert!(result.is_none());
     }

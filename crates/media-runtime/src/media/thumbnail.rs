@@ -1,26 +1,18 @@
 //! Thumbnail extraction (ffmpeg) with Freedesktop file-manager cache reuse.
 
-use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
-use std::sync::{Mutex, PoisonError};
 
-use big_media_data::disk_cache;
 use big_media_data::media_probe::input_protocols;
-use big_media_engines::media_files::{IMAGE_EXTENSIONS, extension};
 use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
-use gtk::gdk_pixbuf::Pixbuf;
 use gtk::glib;
 
 use big_image::{BigRgbaImage, pixbuf_to_rgba, rgba_to_texture};
 
-use super::metadata_cache::{self, acquire_slot, release_slot};
+use super::metadata_cache::{acquire_slot, meta_cache, release_slot};
 
 const MAX_THUMBS: u32 = 6;
-
-/// Most bytes of thumbnails kept from one run to the next, some thousands.
-const MAX_CACHE_BYTES: u64 = 128 * 1024 * 1024;
 
 static ACTIVE_THUMBS: AtomicU32 = AtomicU32::new(0);
 static PARTIAL_SEQ: AtomicU64 = AtomicU64::new(0);
@@ -31,21 +23,13 @@ fn thumbnail_cache_dir(cache_root: &Path) -> Option<PathBuf> {
     Some(dir)
 }
 
-/// Changes with what `card_frame_spec` draws, or caches keep serving pictures
-/// drawn otherwise.
-pub const CARD_FRAME_REVISION: &[u8] = b"2";
-
 /// `path + mtime` so renames or edits invalidate the cached thumb.
 fn thumb_hash(path: &str) -> String {
     let mtime =
         big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
     format!(
         "{:016x}",
-        big_os_kit::stable_hash::hash(&[
-            CARD_FRAME_REVISION,
-            path.as_bytes(),
-            &mtime.to_le_bytes(),
-        ])
+        big_os_kit::stable_hash::hash(&[path.as_bytes(), &mtime.to_le_bytes()])
     )
 }
 
@@ -53,46 +37,45 @@ fn thumb_hash(path: &str) -> String {
 /// Spec: `$XDG_CACHE_HOME/thumbnails/{size}/{md5(file URI)}.png`, the URI
 /// percent-encoded.
 fn find_freedesktop_thumbnail(cache_root: &Path, video_path: &str) -> Option<PathBuf> {
-    let video = big_media_engines::url::media_path(video_path);
-    let uri = glib::filename_to_uri(&video, None).ok()?;
+    let uri = glib::filename_to_uri(big_media_engines::url::media_path(video_path), None).ok()?;
     let checksum = glib::compute_checksum_for_string(glib::ChecksumType::Md5, &uri)?;
     let filename = format!("{checksum}.png");
     let base = cache_root.join("thumbnails");
 
-    let modified = big_os_kit::file_io::modified_secs(&video).unwrap_or(0);
     // `large` (256 px) covers the 240 px cards; bigger ones are only scaled
     // down, and `normal` (128 px) is the last resort.
     for subdir in ["large", "x-large", "xx-large", "normal"] {
         let path = base.join(subdir).join(&filename);
-        if path.is_file() && pictured_time(&path) == Some(modified) {
+        if path.is_file() {
             return Some(path);
         }
     }
     None
 }
 
-/// The modification time, in seconds, of the file a file manager's thumbnail
-/// was made from. A video replaced under the same name has another.
-fn pictured_time(thumbnail: &Path) -> Option<u64> {
-    Pixbuf::from_file(thumbnail)
-        .ok()?
-        .option("tEXt::Thumb::MTime")?
-        .parse()
-        .ok()
+fn duration_probe_spec(video_path: &str) -> BigSubprocessSpec {
+    BigSubprocessSpec::builder()
+        .program("ffprobe")
+        .args(input_protocols(video_path))
+        .args([
+            "-v",
+            "quiet",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "csv=p=0",
+            // A file name starting with `-` must not read as a flag.
+            "--",
+        ])
+        .arg(big_media_engines::url::media_path(video_path).as_os_str())
+        .build()
 }
 
-/// One frame of `video_path` at `seek_secs`, no smaller than a card, into `output`.
+/// One frame of `video_path` at `seek_secs`, scaled to a card, into `output`.
 fn card_frame_spec(video_path: &str, seek_secs: f64, output: &Path) -> BigSubprocessSpec {
-    let second = format!("{seek_secs:.2}");
-    // A photo has no place to seek to.
-    let seek: &[&str] = if seek_secs > 0.0 {
-        &["-ss", &second]
-    } else {
-        &[]
-    };
     BigSubprocessSpec::builder()
         .program("ffmpeg")
-        .args(seek)
+        .args(["-ss", &format!("{seek_secs:.2}")])
         .args(input_protocols(video_path))
         .arg("-i")
         .arg(big_media_engines::url::media_path(video_path).as_os_str())
@@ -102,8 +85,10 @@ fn card_frame_spec(video_path: &str, seek_secs: f64, output: &Path) -> BigSubpro
             "-update",
             "1",
             "-vf",
-            // Square pixels for anamorphic sources.
-            "scale=240:136:force_original_aspect_ratio=increase:force_divisible_by=2:reset_sar=1",
+            // Even box: 4:2:0 output rounds an odd pad height below the scaled
+            // frame and the filter fails. Square pixels for anamorphic sources.
+            "scale=240:136:force_original_aspect_ratio=decrease:force_divisible_by=2:reset_sar=1,\
+             pad=240:136:(ow-iw)/2:(oh-ih)/2",
             "-y",
             "--",
         ])
@@ -113,8 +98,8 @@ fn card_frame_spec(video_path: &str, seek_secs: f64, output: &Path) -> BigSubpro
         .build()
 }
 
-/// Renders one frame of `video_path` at `seek_secs`, whole and covering a 240x136
-/// card, into `target` through [`publish_converted`]. Blocking; returns whether
+/// Renders one frame of `video_path` at `seek_secs`, fitted into a 240x136 card,
+/// into `target` through [`publish_converted`]. Blocking; returns whether
 /// `target` was written. A network stream is never opened: an IPTV panel counts
 /// each card against the account.
 pub fn render_card_frame(video_path: &str, seek_secs: f64, target: &Path) -> bool {
@@ -160,39 +145,35 @@ fn publish_frame(rendered: bool, partial: &Path, target: &Path) -> bool {
     false
 }
 
-/// 30 % into the video, or ten seconds when it does not tell its duration.
+/// 30 % into the video; the cached duration saves an ffprobe.
 fn seek_position(video_path: &str) -> f64 {
-    let is_photo = extension(video_path)
-        .is_some_and(|extension| IMAGE_EXTENSIONS.contains(&extension.as_str()));
-    if is_photo {
-        return 0.0;
-    }
-    metadata_cache::duration(video_path).map_or(10.0, |duration| duration * 0.3)
-}
-
-/// Where the thumbnail of a video with this [`thumb_hash`] is kept; `None`
-/// without a private cache directory.
-fn cached_thumbnail(hash: &str) -> Option<PathBuf> {
-    let cache = thumbnail_cache_dir(&big_os_kit::settings::cache_home_checked()?)?;
-    Some(cache.join(format!("{hash}.png")))
+    let cached = meta_cache()
+        .lock()
+        .ok()
+        .and_then(|c| c.get(video_path).and_then(|e| e.meta.duration_secs));
+    let duration = cached.or_else(|| {
+        let output = duration_probe_spec(video_path).run().ok()?;
+        String::from_utf8_lossy(&output.stdout)
+            .trim()
+            .parse::<f64>()
+            .ok()
+    });
+    duration.map_or(10.0, |dur| dur * 0.3)
 }
 
 /// Synchronous; semaphore-gated to cap concurrent ffmpeg children. `None`
 /// without a private cache directory, and for a network stream, which
 /// [`render_card_frame`] does not open.
-fn get_or_generate_thumbnail(video_path: &str, hash: &str) -> Option<PathBuf> {
-    /// Videos ffmpeg could not picture, not tried again while unchanged.
-    static REFUSED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
-    let refused = || REFUSED.lock().unwrap_or_else(PoisonError::into_inner);
-
+fn get_or_generate_thumbnail(video_path: &str) -> Option<PathBuf> {
     if big_media_engines::url::is_stream_uri(video_path) {
         return None;
     }
     let cache_root = big_os_kit::settings::cache_home_checked()?;
     let cache = thumbnail_cache_dir(&cache_root)?;
+    let hash = thumb_hash(video_path);
     let thumb_path = cache.join(format!("{hash}.png"));
 
-    if disk_cache::mark_used(&thumb_path) {
+    if thumb_path.exists() {
         return Some(thumb_path);
     }
 
@@ -200,98 +181,75 @@ fn get_or_generate_thumbnail(video_path: &str, hash: &str) -> Option<PathBuf> {
         return Some(fd_thumb);
     }
 
-    if refused().contains(hash) {
-        return None;
-    }
-    disk_cache::trim_once(&cache, MAX_CACHE_BYTES);
     acquire_slot(&ACTIVE_THUMBS, MAX_THUMBS);
-    let position = seek_position(video_path);
-    // A video that does not tell how long it is may be over before.
-    let published = render_card_frame(video_path, position, &thumb_path)
-        || (position > 0.0 && render_card_frame(video_path, 0.0, &thumb_path));
+
+    let published = render_card_frame(video_path, seek_position(video_path), &thumb_path);
     release_slot(&ACTIVE_THUMBS);
-    if !published {
-        log::debug!("no thumbnail: ffmpeg made no picture of the video");
-        refused().insert(hash.to_owned());
-    }
     published.then_some(thumb_path)
 }
 
 const MAX_TEXTURE_CACHE: usize = 96;
 
-/// Longest edge a thumbnail is decoded to: the cards draw it 240 px wide, a
-/// vertical one twice as high, and a file-manager `xx-large` thumbnail decoded
-/// whole is 1024 px, ~2.4 MiB a card.
-const THUMB_DECODE_EDGE: i32 = 480;
+/// Longest edge a thumbnail is decoded to: the cards draw it 240 px wide, and a
+/// file-manager `xx-large` thumbnail decoded whole is 1024 px, ~2.4 MiB a card.
+const THUMB_DECODE_EDGE: i32 = 256;
 
 /// The thumbnail of `video_path` as a texture, made and decoded off the main
 /// loop; `None` when the video has none and ffmpeg cannot make one.
 pub async fn load_texture(video_path: String) -> Option<gtk::gdk::Texture> {
-    let (video_path, key) = gtk::gio::spawn_blocking(move || {
-        let key = thumb_hash(&video_path);
-        // A picture shown from memory counts as used on disk too.
-        if let Some(thumbnail) = cached_thumbnail(&key) {
-            let _ = disk_cache::mark_used(&thumbnail);
-        }
-        (video_path, key)
-    })
-    .await
-    .ok()?;
-    if let Some(texture) = cached_texture(&key) {
-        return Some(texture);
-    }
-    let (key, image) = gtk::gio::spawn_blocking(move || {
-        let image = load_thumbnail(&video_path, &key);
-        (key, image)
-    })
-    .await
-    .ok()?;
-    thumbnail_texture(key, &image?)
+    let (thumb, image) = gtk::gio::spawn_blocking(move || load_thumbnail(&video_path))
+        .await
+        .ok()
+        .flatten()?;
+    thumbnail_texture(thumb, image)
 }
 
-/// Worker side: the thumbnail of `video_path`, whose [`thumb_hash`] is `hash`,
-/// decoded no larger than the cards show it.
-fn load_thumbnail(video_path: &str, hash: &str) -> Option<BigRgbaImage> {
-    let thumb = get_or_generate_thumbnail(video_path, hash)?;
-    let (_, width, height) = Pixbuf::file_info(&thumb)?;
-    let pixbuf = if width.max(height) > THUMB_DECODE_EDGE {
-        Pixbuf::from_file_at_scale(&thumb, THUMB_DECODE_EDGE, THUMB_DECODE_EDGE, true)
-    } else {
-        Pixbuf::from_file(&thumb)
-    };
-    pixbuf_to_rgba(&pixbuf.ok()?)
+/// Worker side: the thumbnail file for `video_path`, decoded no larger than the
+/// cards show it.
+fn load_thumbnail(video_path: &str) -> Option<(PathBuf, BigRgbaImage)> {
+    let thumb = get_or_generate_thumbnail(video_path)?;
+    let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(
+        &thumb,
+        THUMB_DECODE_EDGE,
+        THUMB_DECODE_EDGE,
+        true,
+    )
+    .ok()?;
+    let image = pixbuf_to_rgba(&pixbuf)?;
+    Some((thumb, image))
 }
 
 thread_local! {
-    /// Main-thread cache of decoded thumbnail textures, keyed by [`thumb_hash`].
-    /// The renderer never reclaims the GL texture it uploads for a `GdkTexture`,
-    /// so each thumbnail has one, whichever view shows it.
+    /// Main-thread cache of decoded thumbnail textures, keyed by the thumbnail
+    /// file path (which already encodes the source path + mtime via `thumb_hash`,
+    /// so it self-invalidates on edit/rename). The playlist grid and queue views
+    /// rebuild on every file-open and re-bind the same handful of videos. Every
+    /// distinct `GdkTexture` costs a GSK GL-texture upload the renderer never
+    /// reclaims, so one canonical texture per thumb lets the renderer reuse its
+    /// cached GL texture and keeps memory flat across file-opens.
     static TEXTURE_CACHE: std::cell::RefCell<(
-        std::collections::HashMap<String, gtk::gdk::Texture>,
-        std::collections::VecDeque<String>,
+        std::collections::HashMap<PathBuf, gtk::gdk::Texture>,
+        std::collections::VecDeque<PathBuf>,
     )> = std::cell::RefCell::new((
         std::collections::HashMap::new(),
         std::collections::VecDeque::new(),
     ));
 }
 
-/// The texture cached for `key`. Every card showing the same thumbnail then
-/// feeds the renderer one `GdkTexture`: one GL upload, not one per bind.
-fn cached_texture(key: &str) -> Option<gtk::gdk::Texture> {
-    TEXTURE_CACHE.with_borrow(|(map, _)| map.get(key).cloned())
-}
-
-/// The one texture for `key`, built from `image` unless another card built it
-/// meanwhile. The oldest is dropped past [`MAX_TEXTURE_CACHE`].
-fn thumbnail_texture(key: String, image: &BigRgbaImage) -> Option<gtk::gdk::Texture> {
+/// Main-loop side of [`load_thumbnail`]: the one cached texture for
+/// `thumb_path`, built from `image` only on a miss. Every card showing the same
+/// thumb then feeds the renderer one identical `GdkTexture` (one GL upload, not
+/// one per bind). Bounded LRU so a long browse session cannot grow it without
+/// limit.
+fn thumbnail_texture(thumb_path: PathBuf, image: BigRgbaImage) -> Option<gtk::gdk::Texture> {
     TEXTURE_CACHE.with(|cell| {
         let (map, order) = &mut *cell.borrow_mut();
-        if let Some(existing) = map.get(&key) {
+        if let Some(existing) = map.get(&thumb_path) {
             return Some(existing.clone());
         }
-        let texture = rgba_to_texture(image)?;
-        map.insert(key.clone(), texture.clone());
-        order.push_back(key);
+        let texture = rgba_to_texture(&image)?;
+        map.insert(thumb_path.clone(), texture.clone());
+        order.push_back(thumb_path);
         while order.len() > MAX_TEXTURE_CACHE {
             if let Some(evicted) = order.pop_front() {
                 map.remove(&evicted);
@@ -311,14 +269,18 @@ mod tests {
             ("/videos/concat:a|b.mp4", "/videos/concat:a|b.mp4"),
             ("file:///videos/B%E4.mp4", "/videos/B\u{fffd}.mp4"),
         ] {
-            let spec = card_frame_spec(input, 1.0, Path::new("/cache/.x.png"));
-            let argv = spec.try_resolved().unwrap().argv;
-            let whitelist_at = argv
-                .windows(2)
-                .position(|pair| pair == ["-protocol_whitelist", "file,pipe"])
-                .unwrap_or(usize::MAX);
-            let input_at = argv.iter().position(|arg| arg == opened).unwrap();
-            assert!(whitelist_at < input_at, "{argv:?}");
+            for spec in [
+                duration_probe_spec(input),
+                card_frame_spec(input, 1.0, Path::new("/cache/.x.png")),
+            ] {
+                let argv = spec.try_resolved().unwrap().argv;
+                let whitelist_at = argv
+                    .windows(2)
+                    .position(|pair| pair == ["-protocol_whitelist", "file,pipe"])
+                    .unwrap_or(usize::MAX);
+                let input_at = argv.iter().position(|arg| arg == opened).unwrap();
+                assert!(whitelist_at < input_at, "{argv:?}");
+            }
         }
     }
 
@@ -337,30 +299,6 @@ mod tests {
         std::fs::write(&partial, b"whole").unwrap();
         assert!(publish_frame(true, &partial, &frame));
         assert_eq!(std::fs::read(&frame).unwrap(), b"whole");
-    }
-
-    /// Cards crop what is outside them, so no bars are drawn beside a picture.
-    #[test]
-    fn vertical_video_covers_its_card() {
-        let dir = tempfile::tempdir().unwrap();
-        let (video, frame) = (dir.path().join("v.mkv"), dir.path().join("0.png"));
-        let made = std::process::Command::new("ffmpeg")
-            .args(["-v", "error", "-f", "lavfi", "-i"])
-            .args(["color=red:size=90x160:duration=1", "-c:v", "ffv1"])
-            .arg(&video)
-            .status();
-        assert!(made.unwrap().success());
-        assert!(render_card_frame(video.to_str().unwrap(), 0.0, &frame));
-        let frame = pixbuf_to_rgba(&Pixbuf::from_file(&frame).unwrap()).unwrap();
-        assert_eq!((frame.width, frame.height), (240, 426));
-        assert!(
-            frame
-                .rgba
-                .as_chunks::<4>()
-                .0
-                .iter()
-                .all(|pixel| pixel[0] > 200)
-        );
     }
 
     /// The converters stand in for an ffmpeg run that writes part of its output
@@ -392,7 +330,7 @@ mod tests {
         let url = format!("http://{}/live/1.ts", listener.local_addr().unwrap());
         let dir = tempfile::tempdir().unwrap();
         assert!(crate::media::playlist::probe_metadata_cached(&url).is_none());
-        assert!(get_or_generate_thumbnail(&url, &thumb_hash(&url)).is_none());
+        assert!(get_or_generate_thumbnail(&url).is_none());
         assert!(!render_card_frame(&url, 1.0, &dir.path().join("0.jpg")));
         let connection = listener.accept().map(|_| ()).map_err(|error| error.kind());
         assert_eq!(connection, Err(std::io::ErrorKind::WouldBlock));
@@ -422,32 +360,21 @@ mod tests {
     }
 
     #[test]
-    fn freedesktop_thumbnail_pictures_this_file() {
+    fn freedesktop_thumbnail_uses_encoded_uri() {
         let cache = tempfile::tempdir().unwrap();
-        let videos = tempfile::tempdir().unwrap();
-        let video = videos.path().join("My Film ç.mkv");
-        std::fs::write(&video, b"video").unwrap();
-        let uri = format!("file://{}/My%20Film%20%C3%A7.mkv", videos.path().display());
-        let checksum = glib::compute_checksum_for_string(glib::ChecksumType::Md5, &uri).unwrap();
+        let video = "/videos/My Film ç.mkv";
+        let checksum = glib::compute_checksum_for_string(
+            glib::ChecksumType::Md5,
+            "file:///videos/My%20Film%20%C3%A7.mkv",
+        )
+        .unwrap();
         let large = cache.path().join("thumbnails/large");
         std::fs::create_dir_all(&large).unwrap();
-        let thumbnail = large.join(format!("{checksum}.png"));
-        let modified = big_os_kit::file_io::modified_secs(&video).unwrap();
-        let picture =
-            gtk::gdk_pixbuf::Pixbuf::new(gtk::gdk_pixbuf::Colorspace::Rgb, false, 8, 1, 1).unwrap();
-        for (pictured, found) in [(modified, true), (modified - 60, false)] {
-            picture
-                .savev(
-                    &thumbnail,
-                    "png",
-                    &[("tEXt::Thumb::MTime", pictured.to_string().as_str())],
-                )
-                .unwrap();
-            assert_eq!(
-                find_freedesktop_thumbnail(cache.path(), video.to_str().unwrap()),
-                found.then(|| thumbnail.clone())
-            );
-        }
+        std::fs::write(large.join(format!("{checksum}.png")), b"png").unwrap();
+        assert_eq!(
+            find_freedesktop_thumbnail(cache.path(), video),
+            Some(large.join(format!("{checksum}.png")))
+        );
     }
 
     #[test]

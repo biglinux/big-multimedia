@@ -14,19 +14,7 @@ struct UpdateCallback(Box<dyn Fn() + Send + Sync>);
 /// Makes the creation GL context current around every render/teardown call.
 type ContextScope = Box<dyn Fn(&mut dyn FnMut())>;
 
-use big_media_data::error::{Error, Result};
-
-const END_OF_PARAMS: mpv_sys::mpv_render_param = mpv_sys::mpv_render_param {
-    type_: 0,
-    data: std::ptr::null_mut(),
-};
-
-/// Client API 2.7 lets the program choose the renderer, and draws with
-/// `gpu-next` when it does not. Ours is `gpu`: `sharpen` and the picture
-/// profiles are written for it.
-const RENDERER_CHOICE_API: std::ffi::c_ulong = (2 << 16) | 7;
-/// `render.h` of client API 2.7; the bindings are older.
-const MPV_RENDER_PARAM_RENDERER: mpv_sys::mpv_render_param_type = 23;
+use crate::error::{Error, Result};
 
 pub struct FastRenderContext {
     render_context: *mut mpv_sys::mpv_render_context,
@@ -42,17 +30,29 @@ pub struct FastRenderContext {
 
 impl FastRenderContext {
     /// # Safety
-    /// `mpv` must be a valid, non-null mpv handle that outlives the returned
-    /// context. `wl_display`, when set, must stay valid for the render context.
-    /// The creation GL context must be current for every call and destruction
-    /// unless [`Self::set_context_scope`] makes it so.
+    /// `mpv` must be valid, non-null and outlive the returned context. The exact
+    /// creation GL context must be current for every call and destruction unless
+    /// the GTK integration installs a context scope before exposing this wrapper.
     ///
     /// # Errors
     ///
     /// mpv cannot create the OpenGL render context.
-    pub(super) unsafe fn new_with_wayland_display(
+    pub unsafe fn new(mpv: *mut mpv_sys::mpv_handle) -> Result<Self> {
+        // SAFETY: the caller upholds this function's contract.
+        unsafe { Self::new_with_wayland_display(mpv, None, false) }
+    }
+
+    /// # Safety
+    /// `mpv` must be a valid, non-null mpv handle that outlives the returned
+    /// context. `wl_display`, when set, must stay valid for the render context.
+    ///
+    /// # Errors
+    ///
+    /// mpv cannot create the OpenGL render context.
+    pub unsafe fn new_with_wayland_display(
         mpv: *mut mpv_sys::mpv_handle,
         wl_display: Option<*mut c_void>,
+        advanced_control: bool,
     ) -> Result<Self> {
         let init_params = mpv_sys::mpv_opengl_init_params {
             get_proc_address: Some(gl_proc_address_raw),
@@ -60,6 +60,9 @@ impl FastRenderContext {
         };
 
         let api_type = b"opengl\0";
+        // Advanced control imposes an update-on-every-callback obligation on
+        // the embedding application. It is not a shader/quality preset.
+        let mut advanced: i32 = i32::from(advanced_control);
         let mut params = [
             mpv_sys::mpv_render_param {
                 type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_API_TYPE,
@@ -69,25 +72,22 @@ impl FastRenderContext {
                 type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_OPENGL_INIT_PARAMS,
                 data: std::ptr::addr_of!(init_params) as *mut c_void,
             },
-            END_OF_PARAMS,
-            END_OF_PARAMS,
-            END_OF_PARAMS,
+            // Enable only for an integration that services all render updates.
+            mpv_sys::mpv_render_param {
+                type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_ADVANCED_CONTROL,
+                data: std::ptr::addr_of_mut!(advanced).cast(),
+            },
+            mpv_sys::mpv_render_param {
+                type_: wl_display.map_or(0, |_| {
+                    mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_WL_DISPLAY
+                }),
+                data: wl_display.unwrap_or(std::ptr::null_mut()),
+            },
+            mpv_sys::mpv_render_param {
+                type_: 0,
+                data: std::ptr::null_mut(),
+            },
         ];
-        let mut next = 2;
-        if let Some(display) = wl_display {
-            params[next] = mpv_sys::mpv_render_param {
-                type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_WL_DISPLAY,
-                data: display,
-            };
-            next += 1;
-        }
-        // SAFETY: a version query with no preconditions.
-        if unsafe { mpv_sys::mpv_client_api_version() } >= RENDERER_CHOICE_API {
-            params[next] = mpv_sys::mpv_render_param {
-                type_: MPV_RENDER_PARAM_RENDERER,
-                data: c"gpu".as_ptr().cast_mut().cast(),
-            };
-        }
 
         // SAFETY: the caller's contract; params point into this frame.
         let render_context = unsafe { create_mpv_render_context(mpv, &mut params, "gl") }?;
@@ -143,29 +143,6 @@ impl FastRenderContext {
         self.with_current(|| unsafe {
             mpv_sys::mpv_render_context_render(self.render_context, params.as_mut_ptr())
         })
-    }
-
-    /// Take the new frame without drawing it, so mpv does not wait for a
-    /// picture nobody sees. The next [`Self::render`] draws it.
-    pub(super) fn skip_frame(&self) {
-        let mut skip: i32 = 1;
-        let mut params = [
-            mpv_sys::mpv_render_param {
-                type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_SKIP_RENDERING,
-                data: std::ptr::addr_of_mut!(skip).cast(),
-            },
-            mpv_sys::mpv_render_param {
-                type_: 0,
-                data: std::ptr::null_mut(),
-            },
-        ];
-        // SAFETY: render_context valid; params valid for the synchronous call.
-        let result = self.with_current(|| unsafe {
-            mpv_sys::mpv_render_context_render(self.render_context, params.as_mut_ptr())
-        });
-        if result < 0 {
-            log::warn!("mpv did not skip a hidden frame: {result}");
-        }
     }
 
     /// `true` when `render()` would produce a different image.

@@ -1,9 +1,8 @@
 //! Subtitle properties: appearance, colors, delay, language, SDH, secondary subs,
 //! closed captions, image subs, border/scaling.
 
-use std::sync::atomic::Ordering;
-
 use super::MpvBackend;
+use std::sync::atomic::Ordering;
 
 impl MpvBackend {
     /// The second subtitle track's id, -1 for none.
@@ -12,20 +11,8 @@ impl MpvBackend {
     }
 
     /// Show track `id`; a negative id shows no subtitle, since mpv refuses a
-    /// negative track id. mpv shows a track once: the one already shown second
-    /// trades places with the main one.
+    /// negative track id.
     pub fn set_subtitle_track(&self, id: i64) {
-        let main = self.subtitle_track();
-        if id >= 0 && id == self.secondary_subtitle_track() && id != main {
-            self.with_mpv(|m| {
-                m.set_property_logged("secondary-sid", false);
-                m.set_property_logged("sid", id);
-                if main >= 0 {
-                    m.set_property_logged("secondary-sid", main);
-                }
-            });
-            return;
-        }
         self.with_mpv(|m| {
             if id < 0 {
                 m.set_property_logged("sid", false);
@@ -39,7 +26,12 @@ impl MpvBackend {
     /// when mpv cannot read it as a subtitle.
     #[must_use]
     pub fn add_subtitle_file(&self, path: &str) -> bool {
-        self.add_track("sub-add", path)
+        let added = self.with_mpv(|m| m.command("sub-add", &[path, "select"]).is_ok());
+        // The subtitle menu lists the new track only when told.
+        if added {
+            self.republish_tracks();
+        }
+        added
     }
 
     /// Largest subtitle delay, earlier or later, in seconds.
@@ -62,12 +54,10 @@ impl MpvBackend {
     }
 
     /// Shift the subtitle delay so the line `skip` lines away shows now:
-    /// 1 for the next line, -1 for the previous one. False when mpv has read
-    /// no such line; nothing changes then.
-    pub fn sub_step(&self, skip: i64) -> bool {
-        let before = self.sub_delay();
-        self.with_mpv(|m| m.command("sub-step", &[&skip.to_string()]).is_ok())
-            && (self.sub_delay() - before).abs() > f64::EPSILON
+    /// 1 for the next line, -1 for the previous one.
+    pub fn sub_step(&self, skip: i64) {
+        // mpv refuses when there is no line to step to; nothing changes then.
+        let _ = self.with_mpv(|m| m.command("sub-step", &[&skip.to_string()]));
     }
 
     /// Draw the selected primary and secondary subtitles, or keep them off

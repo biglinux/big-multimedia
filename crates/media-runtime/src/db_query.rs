@@ -1,11 +1,12 @@
-//! Reads the library's database on a worker thread.
+//! Library database queries run off the GTK thread; the generic spawn
+//! helpers live in `big_media_components::player_chrome`.
 
 use big_media_components::player_chrome::spawn_blocking_result;
 
-use big_media_data::db::DbHandle;
+use crate::db::DbHandle;
 
-/// Run `query` on a worker thread and give its answer to `on_result` on the
-/// main thread.
+/// Run a DB query off-thread and deliver the result on the main loop.
+/// Shorthand for `spawn_future_local → spawn_blocking → db.lock()`.
 pub fn spawn_db_query<T, Q, U>(db: DbHandle, query: Q, on_result: U)
 where
     T: Send + 'static,

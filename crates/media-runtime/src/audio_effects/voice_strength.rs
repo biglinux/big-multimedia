@@ -1,17 +1,17 @@
 //! The voice (noise reduction) strength slider both players show: heard at
 //! once, written into the filter chain once the slider rests.
 
+use crate::audio_effects;
+use crate::player::mpv_backend::MpvBackend;
+use crate::settings::{Settings, keys};
+use gtk::glib;
+use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use big_media_data::settings::{Settings, keys};
-use gtk::glib;
-use gtk::prelude::*;
-
-use crate::audio_effects;
-use crate::player::mpv_backend::MpvBackend;
+use big_audio_effects::noise_reduction::NoiseModel;
 
 /// Voice slider state kept by each player between slider events.
 pub struct VoiceStrength {
@@ -32,7 +32,7 @@ impl VoiceStrength {
     }
 
     /// Show `while_on` while the voice is on, and `while_off` in its place.
-    pub(super) fn show_by_state(&self, while_on: &gtk::Widget, while_off: &gtk::Widget) {
+    pub fn show_by_state(&self, while_on: &gtk::Widget, while_off: &gtk::Widget) {
         self.by_state
             .replace(Some([while_on.downgrade(), while_off.downgrade()]));
         self.show_state();
@@ -78,7 +78,7 @@ pub fn handle_voice_strength_changed(
     if was_active != is_active {
         audio_effects::apply_voice_change(settings, mpv);
     } else if is_active {
-        let model = audio_effects::noise_model(settings);
+        let model = NoiseModel::from_i32_or_default(settings.get_int(keys::NOISE_MODEL));
         mpv.set_noise_strength(model, strength);
         let settings = settings.clone();
         let mpv = Arc::downgrade(mpv);

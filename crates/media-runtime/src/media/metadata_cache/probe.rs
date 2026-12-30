@@ -1,62 +1,64 @@
-//! Asks ffprobe about a file, up to `MAX_PROBES` files at a time.
+use std::sync::atomic::AtomicBool;
 
-use std::sync::atomic::{AtomicBool, Ordering};
-
-use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_data::media_probe::probe_json;
 
 use crate::media::playlist::VideoMeta;
 
 use super::cache::{
-    ACTIVE_PROBES, MAX_PROBES, UNSAVED, acquire_slot, cached, has_streams, meta_cache, queue_save,
-    release_slot, remember,
+    ACTIVE_PROBES, CACHE_EVICT_COUNT, CacheEntry, MAX_CACHE_ENTRIES, MAX_PROBES, acquire_slot,
+    evict_oldest, meta_cache, release_slot, save_meta_cache_to_disk,
 };
 
 /// Synchronous; call from a background thread.
-fn probe_metadata(path: &str) -> Option<VideoMeta> {
+pub fn probe_metadata(path: &str) -> Option<VideoMeta> {
     let root = probe_json(path, &AtomicBool::new(false)).ok()?;
     Some(parse_ffprobe(&root))
 }
 
-/// The metadata of `path`, from the cache while the file is unchanged. Atomic-semaphore
-/// gated to cap concurrent ffprobe children. A network stream is never opened: the
-/// playlist probes every card, and an IPTV panel counts each probe against the account
-/// or refuses a stored channel URL.
+/// Atomic-semaphore gated to cap concurrent ffprobe children. A network
+/// stream is never opened: the playlist probes every card, and an IPTV panel
+/// counts each probe against the account or refuses a stored channel URL.
 pub fn probe_metadata_cached(path: &str) -> Option<VideoMeta> {
     if big_media_engines::url::is_stream_uri(path) {
         return None;
     }
-    let mtime =
+    let current_mtime =
         big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
-    let cached = cached(&mut *meta_cache().lock().ok()?, path, mtime);
-    if cached.as_ref().is_some_and(has_streams) {
-        UNSAVED.store(true, Ordering::Release);
+    if let Some(entry) = meta_cache().lock().ok()?.get(path).cloned()
+        && entry.mtime == current_mtime
+        && (entry.meta.codec.is_some() || entry.meta.resolution.is_some())
+    {
+        return Some(entry.meta);
     }
-    let meta = cached.or_else(|| {
-        acquire_slot(&ACTIVE_PROBES, MAX_PROBES);
-        let meta = probe_metadata(path);
-        release_slot(&ACTIVE_PROBES);
-        let mut meta = meta.unwrap_or_default();
-        if meta.duration_secs.is_none() {
-            meta.duration_secs = super::super::native_duration::fast_read_duration(path);
-        }
-        remember(&mut *meta_cache().lock().ok()?, path, mtime, meta.clone());
-        if has_streams(&meta) {
-            queue_save();
-        }
-        Some(meta)
-    })?;
-    let known = meta.duration_secs.is_some() || meta.codec.is_some() || meta.resolution.is_some();
-    known.then_some(meta)
-}
 
-/// How many seconds `path` lasts: read from the file itself where its container
-/// is known, which spares an ffprobe. Synchronous.
-pub fn duration(path: &str) -> Option<f64> {
-    let read = super::super::native_duration::fast_read_duration(path);
-    let probed = || probe_metadata_cached(path)?.duration_secs;
-    let told = |seconds: &f64| *seconds > 0.0;
-    read.filter(told).or_else(probed).filter(told)
+    let fast_dur = super::super::native_duration::fast_read_duration(path);
+
+    acquire_slot(&ACTIVE_PROBES, MAX_PROBES);
+    let meta = probe_metadata(path);
+    release_slot(&ACTIVE_PROBES);
+
+    let mut meta = meta.unwrap_or_default();
+    if meta.duration_secs.is_none() {
+        meta.duration_secs = fast_dur;
+    }
+    if meta.duration_secs.is_none() && meta.codec.is_none() && meta.resolution.is_none() {
+        return None;
+    }
+
+    if let Ok(mut cache) = meta_cache().lock() {
+        if cache.len() >= MAX_CACHE_ENTRIES {
+            evict_oldest(&mut cache, CACHE_EVICT_COUNT);
+        }
+        cache.insert(
+            path.to_string(),
+            CacheEntry {
+                meta: meta.clone(),
+                mtime: current_mtime,
+            },
+        );
+        save_meta_cache_to_disk(&cache);
+    }
+    Some(meta)
 }
 
 pub(super) fn parse_ffprobe(root: &serde_json::Value) -> VideoMeta {
@@ -81,7 +83,7 @@ pub(super) fn parse_ffprobe(root: &serde_json::Value) -> VideoMeta {
                     if meta.codec.is_none()
                         && let Some(name) = stream["codec_name"].as_str()
                     {
-                        meta.codec = Some(media_codec_display_name(name));
+                        meta.codec = Some(codec_display_name(name));
                     }
                 }
                 Some("audio") => meta.audio_tracks += 1,
@@ -92,4 +94,8 @@ pub(super) fn parse_ffprobe(root: &serde_json::Value) -> VideoMeta {
     }
 
     meta
+}
+
+pub(super) fn codec_display_name(name: &str) -> String {
+    big_media_components::ffmpeg::labels::media_codec_display_name(name)
 }
