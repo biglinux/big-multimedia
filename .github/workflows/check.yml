@@ -40,8 +40,6 @@ jobs:
         run: ast-grep scan --error
       - name: Spelling
         run: typos
-      - name: Licenses and advisories of the dependencies
-        run: cargo deny check
       - name: Lock file of the fuzz targets
         run: cargo metadata --locked --format-version 1 --manifest-path fuzz/Cargo.toml >/dev/null
       - name: Translations
@@ -57,6 +55,9 @@ jobs:
           for page in crates/*/resources/metainfo/*.xml; do
             appstreamcli validate --no-net "$page"
           done
+      # Last: a new advisory fails here without any change of ours.
+      - name: Licenses and advisories of the dependencies
+        run: cargo deny check
 
   programs:
     name: Clippy, tests and documentation
@@ -89,7 +90,7 @@ jobs:
       - name: Tests
         run: |
           systemd-machine-id-setup
-          setpriv --bounding-set=-dac_override,-dac_read_search cargo nextest run --workspace --locked
+          setpriv --bounding-set=-dac_override,-dac_read_search cargo nextest run --workspace --locked --no-fail-fast
           cargo test --workspace --doc --locked
       - name: Documentation
         env:
