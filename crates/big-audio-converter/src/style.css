@@ -1,0 +1,46 @@
+/* Dark in both themes, as the levels are drawn for it. */
+.playback-panel {
+    background-color: color-mix(in srgb, var(--window-bg-color) 10%, #141417);
+    color: rgb(255 255 255 / 87%);
+    padding: 6px 12px;
+}
+
+/* As wide as the waveform over it. */
+.playback-panel > scale {
+    padding: 8px 0;
+}
+
+.playback-panel > scale > trough > slider {
+    min-width: 12px;
+    min-height: 12px;
+    margin: -5px;
+}
+
+.playback-panel > scale > trough {
+    background-color: rgb(255 255 255 / 20%);
+}
+
+.playback-panel > scale > trough > highlight {
+    background-color: color-mix(in srgb, var(--blue-1) 60%, white);
+}
+
+.playback-times {
+    padding: 0 2px;
+}
+
+.play-button {
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0;
+}
+
+/* What changes the sound stands out from what does not. */
+.bar-anchor {
+    border-radius: 9999px;
+    padding-right: 8px;
+}
+
+.bar-anchor.applied {
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+}

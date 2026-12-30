@@ -5,14 +5,15 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_media_widgets::layout::secondary_window::secondary_window;
+use big_relm4_components::feedback::announce::announce_from_window;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::copyable_detail_row::{
     BigCopyableDetailRow, BigCopyableDetailRowSpec, BigDetailLines, copy_all_button,
 };
-use relm4::gtk;
+use big_relm4_components::text::file_size;
+use relm4::gtk::{self, glib};
 
-use crate::bytes::decimal_compact;
 use crate::time::duration_hms;
 
 type OpenContainingFolderCallback = Rc<dyn Fn(PathBuf)>;
@@ -24,8 +25,14 @@ type CopyableMetadataLines = BigDetailLines;
 pub struct BigMediaFileMetadataDialogLabels {
     pub title: String,
     pub copy: String,
+    pub copied: String,
     pub copy_all: String,
     pub open_folder: String,
+    pub track_title: String,
+    pub artist: String,
+    pub album: String,
+    pub missing: String,
+    pub unreadable: String,
     pub file_size: String,
     pub duration: String,
     pub container: String,
@@ -50,8 +57,18 @@ impl BigMediaFileMetadataDialogLabels {
         Self {
             title: text("File Information"),
             copy: text("Copy"),
+            copied: text("Copied"),
             copy_all: text("Copy All"),
             open_folder: text("Open Folder"),
+            track_title: text("Title"),
+            artist: text("Artist"),
+            album: text("Album"),
+            missing: text(
+                "This file was not found. It may have been moved, renamed or deleted, or its drive may be disconnected.",
+            ),
+            unreadable: text(
+                "The format of this file could not be read. It may be damaged, or you may not have permission to open it.",
+            ),
             file_size: text("File Size"),
             duration: text("Duration"),
             container: text("Container"),
@@ -73,26 +90,30 @@ impl BigMediaFileMetadataDialogLabels {
 
 /// Builder spec for [`show_media_file_metadata_dialog`].
 ///
-/// Build with [`BigMediaFileMetadataDialogSpec::new`] then chain the `.media_metadata`,
-/// `.duration_secs`, and `.open_folder` builders to enrich the dialog.
+/// Build with [`BigMediaFileMetadataDialogSpec::new`], then add what is known
+/// before the file is read.
 #[expect(missing_docs, reason = "each field is named for the text it holds")]
 #[derive(Clone)]
 pub struct BigMediaFileMetadataDialogSpec {
     pub file_path: PathBuf,
     pub labels: BigMediaFileMetadataDialogLabels,
-    pub media_metadata: Option<serde_json::Value>,
+    pub track_title: String,
+    pub artist: String,
+    pub album: String,
     pub duration_secs: Option<f64>,
     pub open_folder: Option<OpenContainingFolderCallback>,
 }
 
 impl BigMediaFileMetadataDialogSpec {
-    /// Build a spec showing only the basic file size/duration rows.
+    /// Build a spec that names only the file; empty words get no row.
     #[must_use]
     pub fn new(file_path: PathBuf, labels: BigMediaFileMetadataDialogLabels) -> Self {
         Self {
             file_path,
             labels,
-            media_metadata: None,
+            track_title: String::new(),
+            artist: String::new(),
+            album: String::new(),
             duration_secs: None,
             open_folder: None,
         }
@@ -106,11 +127,95 @@ impl BigMediaFileMetadataDialogSpec {
     }
 }
 
-/// Present a copyable media file information dialog as a transient child of `parent`.
+/// What reading the file gave, for [`BigMediaFileMetadataDialog::show_report`].
+#[derive(Debug, Clone, PartialEq)]
+pub enum BigMediaFileReport {
+    /// A stream, not a file on this computer: nothing more to show.
+    Stream,
+    /// No file is at the path.
+    Missing,
+    /// The file is there, but its format could not be read.
+    Unreadable {
+        /// The file's size in bytes, when that much could be read.
+        size: Option<u64>,
+    },
+    /// The file was read.
+    Read {
+        /// The file's size in bytes.
+        size: u64,
+        /// ffprobe's JSON report: `format` and `streams`.
+        media_metadata: serde_json::Value,
+    },
+}
+
+/// An open file information dialog, waiting for what the file holds. It does
+/// not keep the dialog's widgets once the dialog is closed.
+pub struct BigMediaFileMetadataDialog {
+    content: glib::WeakRef<gtk::Box>,
+    basic_group: glib::WeakRef<adw::PreferencesGroup>,
+    spinner: glib::WeakRef<adw::Spinner>,
+    labels: BigMediaFileMetadataDialogLabels,
+    copyable_metadata_lines: CopyableMetadataLines,
+}
+
+impl BigMediaFileMetadataDialog {
+    /// Replace the spinner by `report`; nothing once the dialog is closed.
+    pub fn show_report(self, report: &BigMediaFileReport) {
+        let (Some(content), Some(basic_group)) =
+            (self.content.upgrade(), self.basic_group.upgrade())
+        else {
+            return;
+        };
+        if let Some(spinner) = self.spinner.upgrade() {
+            content.remove(&spinner);
+        }
+        let (size, problem) = match report {
+            BigMediaFileReport::Stream => (None, None),
+            BigMediaFileReport::Missing => (None, Some(&self.labels.missing)),
+            BigMediaFileReport::Unreadable { size } => (*size, Some(&self.labels.unreadable)),
+            BigMediaFileReport::Read { size, .. } => (Some(*size), None),
+        };
+        if let Some(size) = size {
+            basic_group.add(&copyable_metadata_row(
+                &self.labels.file_size,
+                &file_size(size),
+                &self.labels,
+                &self.copyable_metadata_lines,
+            ));
+        }
+        if let Some(problem) = problem {
+            let label = gtk::Label::builder()
+                .label(problem)
+                .wrap(true)
+                .xalign(0.0)
+                .build();
+            content.append(&label);
+            announce_from_window(&label, problem, gtk::AccessibleAnnouncementPriority::Medium);
+        }
+        if let BigMediaFileReport::Read { media_metadata, .. } = report {
+            append_container_group(
+                &content,
+                media_metadata,
+                &self.labels,
+                &self.copyable_metadata_lines,
+            );
+            append_stream_groups(
+                &content,
+                media_metadata,
+                &self.labels,
+                &self.copyable_metadata_lines,
+            );
+        }
+    }
+}
+
+/// Present a copyable media file information dialog as a transient child of
+/// `parent`, with a spinner until the returned handle shows the file's report.
+#[must_use]
 pub fn show_media_file_metadata_dialog(
     parent: &impl IsA<gtk::Window>,
     spec: BigMediaFileMetadataDialogSpec,
-) {
+) -> BigMediaFileMetadataDialog {
     let dialog = secondary_window(|builder| {
         builder
             .title(&spec.labels.title)
@@ -127,25 +232,20 @@ pub fn show_media_file_metadata_dialog(
 
     let content = page.content().clone();
     content.set_spacing(12);
-    append_basic_group(&content, &spec, &copyable_metadata_lines);
-    if let Some(media_metadata) = &spec.media_metadata {
-        append_container_group(
-            &content,
-            media_metadata,
-            &spec.labels,
-            &copyable_metadata_lines,
-        );
-        append_stream_groups(
-            &content,
-            media_metadata,
-            &spec.labels,
-            &copyable_metadata_lines,
-        );
-    }
+    let basic_group = append_basic_group(&content, &spec, &copyable_metadata_lines);
+    let spinner = adw::Spinner::builder().height_request(32).build();
+    content.append(&spinner);
 
     let root = page.into_root();
     dialog.set_content(Some(&root));
     dialog.present();
+    BigMediaFileMetadataDialog {
+        content: content.downgrade(),
+        basic_group: basic_group.downgrade(),
+        spinner: spinner.downgrade(),
+        labels: spec.labels,
+        copyable_metadata_lines,
+    }
 }
 
 fn copyable_metadata_row(
@@ -156,7 +256,7 @@ fn copyable_metadata_row(
 ) -> adw::ActionRow {
     BigCopyableDetailRow::new(
         // Values come from the file and its tags: "Tom & Jerry" is text.
-        BigCopyableDetailRowSpec::new(title, value, &labels.copy),
+        BigCopyableDetailRowSpec::new(title, value, &labels.copy, &labels.copied),
         Some(copyable_metadata_lines),
     )
     .into_row()
@@ -166,25 +266,31 @@ fn append_basic_group(
     list: &gtk::Box,
     spec: &BigMediaFileMetadataDialogSpec,
     copyable_metadata_lines: &CopyableMetadataLines,
-) {
+) -> adw::PreferencesGroup {
     let filename = spec
         .file_path
         .file_name()
         .map_or_default(|name| name.to_string_lossy().to_string());
     copyable_metadata_lines.push_line(filename.clone());
 
-    let group = BigPreferencesGroupSpec::new(&filename).build();
+    let group = BigPreferencesGroupSpec::new(gtk::glib::markup_escape_text(&filename)).build();
     if spec.file_path.parent().is_some() {
         append_open_folder_button(&group, spec);
     }
 
-    if let Ok(meta) = std::fs::metadata(&spec.file_path) {
-        group.add(&copyable_metadata_row(
-            &spec.labels.file_size,
-            &decimal_compact(meta.len()),
-            &spec.labels,
-            copyable_metadata_lines,
-        ));
+    for (title, value) in [
+        (&spec.labels.track_title, &spec.track_title),
+        (&spec.labels.artist, &spec.artist),
+        (&spec.labels.album, &spec.album),
+    ] {
+        if !value.is_empty() {
+            group.add(&copyable_metadata_row(
+                title,
+                value,
+                &spec.labels,
+                copyable_metadata_lines,
+            ));
+        }
     }
 
     if let Some(duration) = spec.duration_secs {
@@ -197,6 +303,7 @@ fn append_basic_group(
     }
 
     list.append(&group);
+    group
 }
 
 fn append_open_folder_button(group: &adw::PreferencesGroup, spec: &BigMediaFileMetadataDialogSpec) {
@@ -233,7 +340,8 @@ fn append_container_group(
     {
         group.add(&copyable_metadata_row(
             &labels.format,
-            name,
+            // FFmpeg's word for sound without a container around it.
+            name.trim_prefix("raw "),
             labels,
             copyable_metadata_lines,
         ));
@@ -333,7 +441,7 @@ fn append_video_stream_rows(
         stream.get("width").and_then(serde_json::Value::as_u64),
         stream.get("height").and_then(serde_json::Value::as_u64),
     ) {
-        let label = resolution_label(height);
+        let label = resolution_label(width, height);
         group.add(&copyable_metadata_row(
             &labels.resolution,
             &format!("{width}x{height} ({label})"),
@@ -398,22 +506,27 @@ fn push_section_header(copyable_metadata_lines: &CopyableMetadataLines, title: &
     copyable_metadata_lines.push_line(format!("[{title}]"));
 }
 
-/// Classify `height` into the marketing labels `SD`/`HD`/`FHD`/`4K`/`8K`.
-#[must_use]
-pub fn resolution_label(height: u64) -> &'static str {
-    match height {
-        0..=480 => "SD",
-        481..=720 => "HD",
-        721..=1080 => "FHD",
-        1081..=2160 => "4K",
-        _ => "8K",
-    }
+/// A picture's size as people call it: "4K", "1080p". Either side reaching a
+/// size gives its name, since a wide film stored without its black bars keeps
+/// only the width.
+fn resolution_label(width: u64, height: u64) -> String {
+    const NAMES: [(u64, u64, &str); 5] = [
+        (7680, 4320, "8K"),
+        (3840, 2160, "4K"),
+        (2560, 1440, "1440p"),
+        (1920, 1080, "1080p"),
+        (1280, 720, "720p"),
+    ];
+    let (long, short) = (width.max(height), width.min(height));
+    NAMES
+        .iter()
+        .find(|(least_long, least_short, _)| long >= *least_long || short >= *least_short)
+        .map_or_else(|| format!("{short}p"), |(.., name)| (*name).to_owned())
 }
 
 /// Classify a sample rate as `Low`/`CD`/`Studio`/`Hi-Res`; pass it through
 /// `text` to show it.
-#[must_use]
-pub fn sample_rate_label(rate: u64) -> &'static str {
+fn sample_rate_label(rate: u64) -> &'static str {
     match rate {
         0..=22050 => crate::text::gettext_noop("Low"),
         22051..=44100 => "CD",
@@ -423,8 +536,7 @@ pub fn sample_rate_label(rate: u64) -> &'static str {
 }
 
 /// Render an ffmpeg rational frame-rate string (`num/den`) as `"<fps> fps"`.
-#[must_use]
-pub fn format_fps(raw: &str) -> String {
+fn format_fps(raw: &str) -> String {
     let Some((num, den)) = raw.split_once('/') else {
         return format!("{raw} fps");
     };
@@ -438,23 +550,14 @@ pub fn format_fps(raw: &str) -> String {
     }
 }
 
-/// Render a channel count with a human label suffix when known.
-///
-/// `1` → `"1 (Mono)"`, `2` → `"2 (Stereo)"`, `6` → `"6 (5.1)"`,
-/// `8` → `"8 (7.1)"`. Other values are formatted as bare numbers.
-#[must_use]
-pub fn channel_label(channels: u64) -> String {
-    let name = match channels {
+/// "Mono", "Stereo", "5.1" and "7.1", and the bare number of others.
+fn channel_label(channels: u64) -> String {
+    match channels {
         1 => crate::text::text("Mono"),
         2 => crate::text::text("Stereo"),
         6 => "5.1".to_owned(),
         8 => "7.1".to_owned(),
-        _ => String::new(),
-    };
-    if name.is_empty() {
-        channels.to_string()
-    } else {
-        format!("{channels} ({name})")
+        _ => channels.to_string(),
     }
 }
 
@@ -463,9 +566,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn resolution_named_by_either_side() {
+        for (width, height, label) in [
+            (640, 480, "480p"),
+            (1920, 1080, "1080p"),
+            (1440, 1080, "1080p"),
+            (1080, 1920, "1080p"),
+            (1920, 800, "1080p"),
+            (1280, 534, "720p"),
+            (3840, 1600, "4K"),
+            (2560, 1440, "1440p"),
+            (3840, 2160, "4K"),
+            (2160, 3840, "4K"),
+            (7680, 4320, "8K"),
+        ] {
+            assert_eq!(resolution_label(width, height), label, "{width}x{height}");
+        }
+    }
+
+    #[test]
     fn media_labels_classify_known_values() {
-        assert_eq!(resolution_label(720), "HD");
-        assert_eq!(resolution_label(1080), "FHD");
         assert_eq!(sample_rate_label(44_100), "CD");
         assert_eq!(sample_rate_label(96_000), "Hi-Res");
     }
@@ -475,7 +595,7 @@ mod tests {
         assert_eq!(duration_hms(3_661.5), "1:01:01");
         assert_eq!(format_fps("30000/1001"), "29.97 fps");
         assert_eq!(format_fps("bad"), "bad fps");
-        assert_eq!(channel_label(2), "2 (Stereo)");
+        assert_eq!(channel_label(2), "Stereo");
         assert_eq!(channel_label(3), "3");
     }
 }

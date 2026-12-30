@@ -1,0 +1,32 @@
+[package]
+name = "big-converter-ui"
+version = "0.1.0"
+publish = false  # consumed by the converter windows via path dep
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "What the windows of the BigLinux audio and video converters share"
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+adw.workspace = true
+big-gtk-kit.workspace = true
+big-media-app.workspace = true
+big-media-components.workspace = true
+big-media-convert.workspace = true
+big-media-data.workspace = true
+big-media-engines.workspace = true
+big-media-widgets.workspace = true
+big-os-kit.workspace = true
+big-relm4-components.workspace = true
+gtk.workspace = true
+log.workspace = true
+relm4.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

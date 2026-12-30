@@ -9,9 +9,8 @@
 //! album-art background, and it has no fullscreen or frame-step controls.
 //!
 //! This builder owns the widget tree only. mpv/MPRIS/settings side effects and
-//! the hover popovers are wired by the consuming app against the exposed
-//! accessors (the popover factories live above this crate, in
-//! `big-media-runtime`).
+//! the hover popovers ([`crate::player_chrome`]) are wired by the panel that
+//! mounts it, against the public fields.
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
@@ -50,96 +49,52 @@ pub struct BigAudioTransportLabels {
     pub album_art: String,
 }
 
-/// Builder spec for [`BigAudioTransport`].
-///
-/// Use [`BigAudioTransportSpec::new`] for the full player bar; clear
-/// [`include_voice`](Self::include_voice) when no noise-reduction backend is
-/// available so the voice control is omitted.
-#[expect(
-    missing_docs,
-    reason = "each field is named for the text or state it holds"
-)]
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BigAudioTransportSpec {
-    pub labels: BigAudioTransportLabels,
-    pub include_voice: bool,
-}
-
-impl BigAudioTransportSpec {
-    /// Build the default audio player transport spec (voice control included).
-    #[must_use]
-    pub fn new(labels: BigAudioTransportLabels) -> Self {
-        Self {
-            labels,
-            include_voice: true,
-        }
-    }
-}
-
 /// Audio transport widget tree: seek row, hover volume/speed/voice, transport
 /// buttons, shuffle/repeat/lyrics, status label, blurred art overlay.
-///
-/// Built once per player via [`BigAudioTransport::new`]; the accessors expose
-/// each interactive widget so the app can wire mpv/MPRIS side effects and the
-/// hover popovers.
-///
-/// # Examples
-///
-/// ```ignore
-/// use big_media_components::playback::audio_transport::{
-///     BigAudioTransport, BigAudioTransportLabels, BigAudioTransportSpec,
-/// };
-///
-/// let bar = BigAudioTransport::new(
-///     BigAudioTransportSpec::new(labels),
-/// );
-/// toolbar_view.add_bottom_bar(bar.root());
-/// bar.play_button().connect_clicked(|_| toggle_playback());
-/// ```
+#[expect(missing_docs, reason = "each field is named for its widget")]
 #[derive(Debug, Clone)]
 pub struct BigAudioTransport {
-    root: gtk::Overlay,
-    playback_bar: gtk::Box,
-    seek_bar: gtk::Scale,
-    cut_timeline: CutTimeline,
+    /// The bar over the blurred album art.
+    pub root: gtk::Overlay,
+    /// The position in percent, `0..=100`.
+    pub seek_bar: gtk::Scale,
+    pub cut_timeline: CutTimeline,
     bar_stack: gtk::Stack,
     seek_row: gtk::Box,
-    position_label: gtk::Inscription,
-    duration_label: gtk::Label,
-    volume_hover_box: gtk::Box,
-    volume_button: gtk::Button,
-    volume_label: gtk::Label,
+    pub position_label: gtk::Inscription,
+    pub duration_label: gtk::Label,
+    pub volume_hover_box: gtk::Box,
+    pub volume_button: gtk::Button,
+    pub volume_label: gtk::Label,
     /// "TV", shown while the PC's volume is.
     volume_mark: gtk::Label,
-    pc_volume_hover_box: gtk::Box,
-    pc_volume_button: gtk::Button,
-    pc_volume_label: gtk::Label,
-    speed_hover_box: gtk::Box,
-    speed_button: gtk::Button,
-    speed_label: gtk::Label,
-    voice_hover_box: gtk::Box,
-    voice_button: gtk::Button,
-    prev_button: gtk::Button,
-    play_button: gtk::Button,
+    pub pc_volume_hover_box: gtk::Box,
+    pub pc_volume_button: gtk::Button,
+    pub pc_volume_label: gtk::Label,
+    pub speed_hover_box: gtk::Box,
+    pub speed_button: gtk::Button,
+    pub speed_label: gtk::Label,
+    pub voice_hover_box: gtk::Box,
+    pub voice_button: gtk::Button,
+    pub previous_button: gtk::Button,
+    pub play_button: gtk::Button,
     /// The play button's name in each state: the action a click takes.
     play_label: String,
     pause_label: String,
-    next_button: gtk::Button,
-    status_label: gtk::Label,
-    trim_export_button: gtk::Button,
-    shuffle_button: gtk::ToggleButton,
-    repeat_button: gtk::ToggleButton,
+    pub next_button: gtk::Button,
+    pub status_label: gtk::Label,
+    pub trim_export_button: gtk::Button,
+    pub shuffle_button: gtk::ToggleButton,
+    pub repeat_button: gtk::ToggleButton,
     repeat_icon: gtk::Image,
-    lyrics_button: gtk::ToggleButton,
-    blur_bg: gtk::Picture,
+    pub lyrics_button: gtk::ToggleButton,
+    pub blur_bg: gtk::Picture,
 }
 
 impl BigAudioTransport {
-    /// Build the audio transport widget tree from `spec`.
+    /// Build the audio transport widget tree with these texts.
     #[must_use]
-    pub fn new(spec: BigAudioTransportSpec) -> Self {
-        let labels = &spec.labels;
-
+    pub fn new(labels: BigAudioTransportLabels) -> Self {
         let playback_bar = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(0)
@@ -149,7 +104,7 @@ impl BigAudioTransport {
 
         // Seek row: position, scale, duration.
         let (seek_bar, cut_timeline, bar_stack, position_label, duration_label) =
-            build_seek_row(labels);
+            build_seek_row(&labels);
         let seek_row = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .spacing(8)
@@ -224,15 +179,13 @@ impl BigAudioTransport {
         start_box.append(&volume_hover_box);
         start_box.append(&pc_volume_hover_box);
         start_box.append(&speed_hover_box);
-        if spec.include_voice {
-            start_box.append(&voice_hover_box);
-        }
+        start_box.append(&voice_hover_box);
         controls_row.set_start_widget(Some(&start_box));
 
         // center: prev / play / next
-        let prev_button =
+        let previous_button =
             tooltip::icon_button("media-skip-backward-symbolic", &labels.previous, &[]);
-        prev_button.set_has_frame(false);
+        previous_button.set_has_frame(false);
         let play_button = tooltip::icon_button(
             "media-playback-start-symbolic",
             &labels.play,
@@ -246,7 +199,7 @@ impl BigAudioTransport {
             .valign(gtk::Align::Center)
             .halign(gtk::Align::Center)
             .build();
-        center_box.append(&prev_button);
+        center_box.append(&previous_button);
         center_box.append(&play_button);
         center_box.append(&next_button);
         controls_row.set_center_widget(Some(&center_box));
@@ -310,7 +263,6 @@ impl BigAudioTransport {
 
         Self {
             root,
-            playback_bar,
             seek_bar,
             cut_timeline,
             bar_stack,
@@ -329,10 +281,10 @@ impl BigAudioTransport {
             speed_label,
             voice_hover_box,
             voice_button,
-            prev_button,
+            previous_button,
             play_button,
-            play_label: labels.play.clone(),
-            pause_label: labels.pause.clone(),
+            play_label: labels.play,
+            pause_label: labels.pause,
             next_button,
             status_label,
             trim_export_button,
@@ -342,30 +294,6 @@ impl BigAudioTransport {
             lyrics_button,
             blur_bg,
         }
-    }
-
-    /// Borrow the root [`gtk::Overlay`] (bar + blurred background).
-    #[must_use]
-    pub fn root(&self) -> &gtk::Overlay {
-        &self.root
-    }
-
-    /// Borrow the playback bar [`gtk::Box`] (seek row + controls).
-    #[must_use]
-    pub fn playback_bar(&self) -> &gtk::Box {
-        &self.playback_bar
-    }
-
-    /// Borrow the seek scale (range `0..=100`).
-    #[must_use]
-    pub fn seek_bar(&self) -> &gtk::Scale {
-        &self.seek_bar
-    }
-
-    /// Borrow the trim-mode cut timeline.
-    #[must_use]
-    pub fn cut_timeline(&self) -> &CutTimeline {
-        &self.cut_timeline
     }
 
     /// Show either the normal seek scale or the trim-mode cut timeline.
@@ -385,57 +313,10 @@ impl BigAudioTransport {
         self.repeat_button.set_visible(!live);
     }
 
-    /// Show the repeat mode's icon on the repeat button.
-    pub fn set_repeat_icon(&self, icon_name: &str) {
+    /// Show the repeat mode on the repeat button: its icon and its name.
+    pub fn set_repeat_mode(&self, icon_name: &str, name: &str) {
         self.repeat_icon.set_icon_name(Some(icon_name));
-    }
-
-    /// Borrow the elapsed-position label.
-    #[must_use]
-    pub fn position_label(&self) -> &gtk::Inscription {
-        &self.position_label
-    }
-
-    /// Borrow the total-duration label.
-    #[must_use]
-    pub fn duration_label(&self) -> &gtk::Label {
-        &self.duration_label
-    }
-
-    /// Borrow the volume hover box (popover anchor).
-    #[must_use]
-    pub fn volume_hover_box(&self) -> &gtk::Box {
-        &self.volume_hover_box
-    }
-
-    /// Borrow the volume/mute button.
-    #[must_use]
-    pub fn volume_button(&self) -> &gtk::Button {
-        &self.volume_button
-    }
-
-    /// Borrow the volume percent label.
-    #[must_use]
-    pub fn volume_label(&self) -> &gtk::Label {
-        &self.volume_label
-    }
-
-    /// Borrow the PC volume hover box (popover anchor).
-    #[must_use]
-    pub fn pc_volume_hover_box(&self) -> &gtk::Box {
-        &self.pc_volume_hover_box
-    }
-
-    /// Borrow the PC volume/mute button.
-    #[must_use]
-    pub fn pc_volume_button(&self) -> &gtk::Button {
-        &self.pc_volume_button
-    }
-
-    /// Borrow the PC volume percent label.
-    #[must_use]
-    pub fn pc_volume_label(&self) -> &gtk::Label {
-        &self.pc_volume_label
+        tooltip::name_control(&self.repeat_button, name);
     }
 
     /// Show the PC's volume beside the TV's, each with its mark, or the one
@@ -443,90 +324,6 @@ impl BigAudioTransport {
     pub fn set_pc_volume_visible(&self, visible: bool) {
         self.pc_volume_hover_box.set_visible(visible);
         self.volume_mark.set_visible(visible);
-    }
-
-    /// Borrow the speed hover box (popover anchor).
-    #[must_use]
-    pub fn speed_hover_box(&self) -> &gtk::Box {
-        &self.speed_hover_box
-    }
-
-    /// Borrow the speed button.
-    #[must_use]
-    pub fn speed_button(&self) -> &gtk::Button {
-        &self.speed_button
-    }
-
-    /// Borrow the speed label.
-    #[must_use]
-    pub fn speed_label(&self) -> &gtk::Label {
-        &self.speed_label
-    }
-
-    /// Borrow the voice hover box (popover anchor).
-    #[must_use]
-    pub fn voice_hover_box(&self) -> &gtk::Box {
-        &self.voice_hover_box
-    }
-
-    /// Borrow the voice-enhancement button.
-    #[must_use]
-    pub fn voice_button(&self) -> &gtk::Button {
-        &self.voice_button
-    }
-
-    /// Borrow the "previous track" button.
-    #[must_use]
-    pub fn previous_button(&self) -> &gtk::Button {
-        &self.prev_button
-    }
-
-    /// Borrow the play/pause button.
-    #[must_use]
-    pub fn play_button(&self) -> &gtk::Button {
-        &self.play_button
-    }
-
-    /// Borrow the "next track" button.
-    #[must_use]
-    pub fn next_button(&self) -> &gtk::Button {
-        &self.next_button
-    }
-
-    /// Borrow the status label.
-    #[must_use]
-    pub fn status_label(&self) -> &gtk::Label {
-        &self.status_label
-    }
-
-    /// Borrow the trim/export button.
-    #[must_use]
-    pub fn trim_export_button(&self) -> &gtk::Button {
-        &self.trim_export_button
-    }
-
-    /// Borrow the shuffle toggle.
-    #[must_use]
-    pub fn shuffle_button(&self) -> &gtk::ToggleButton {
-        &self.shuffle_button
-    }
-
-    /// Borrow the repeat toggle.
-    #[must_use]
-    pub fn repeat_button(&self) -> &gtk::ToggleButton {
-        &self.repeat_button
-    }
-
-    /// Borrow the lyrics toggle.
-    #[must_use]
-    pub fn lyrics_button(&self) -> &gtk::ToggleButton {
-        &self.lyrics_button
-    }
-
-    /// Borrow the blurred album-art background picture.
-    #[must_use]
-    pub fn blur_bg(&self) -> &gtk::Picture {
-        &self.blur_bg
     }
 
     /// Show on the play button the action a click takes while `paused`.
@@ -570,7 +367,7 @@ fn build_hover_control(
 fn sound_mark(text: &str) -> gtk::Label {
     gtk::Label::builder()
         .label(text)
-        .css_classes(["caption-heading", "dim-label"])
+        .css_classes(["caption-heading", "dimmed"])
         .margin_start(4)
         .build()
 }
