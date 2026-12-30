@@ -353,7 +353,8 @@ impl Component for RadioPanel {
                         }
                         self.rebuild_list();
                     }
-                    Some(_) if popular => {}
+                    // None are popular here: those of the last session stay.
+                    Some(_) if popular => self.rebuild_list(),
                     Some(_) => {
                         self.explore_data.clear();
                         self.show_no_match();
