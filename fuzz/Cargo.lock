@@ -257,7 +257,7 @@ dependencies = [
 [[package]]
 name = "big-gtk-kit"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ef0f5e9bef689ae3f19e081c977b2dcfee024bc#4ef0f5e9bef689ae3f19e081c977b2dcfee024bc"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f#e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f"
 dependencies = [
  "cairo-rs",
  "futures-channel",
@@ -270,7 +270,7 @@ dependencies = [
 [[package]]
 name = "big-image"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ef0f5e9bef689ae3f19e081c977b2dcfee024bc#4ef0f5e9bef689ae3f19e081c977b2dcfee024bc"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f#e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f"
 dependencies = [
  "async-global-executor",
  "big-os-kit",
@@ -396,7 +396,7 @@ dependencies = [
 [[package]]
 name = "big-os-kit"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ef0f5e9bef689ae3f19e081c977b2dcfee024bc#4ef0f5e9bef689ae3f19e081c977b2dcfee024bc"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f#e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f"
 dependencies = [
  "base64",
  "bon",
@@ -432,7 +432,7 @@ dependencies = [
 [[package]]
 name = "big-relm4-components"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ef0f5e9bef689ae3f19e081c977b2dcfee024bc#4ef0f5e9bef689ae3f19e081c977b2dcfee024bc"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f#e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f"
 dependencies = [
  "big-gtk-kit",
  "big-image",
@@ -1213,7 +1213,7 @@ dependencies = [
 [[package]]
 name = "glycin"
 version = "3.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ef0f5e9bef689ae3f19e081c977b2dcfee024bc#4ef0f5e9bef689ae3f19e081c977b2dcfee024bc"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f#e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f"
 dependencies = [
  "async-fs",
  "async-global-executor",

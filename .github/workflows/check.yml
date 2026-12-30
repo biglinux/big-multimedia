@@ -42,6 +42,8 @@ jobs:
         run: typos
       - name: Licenses and advisories of the dependencies
         run: cargo deny check
+      - name: Lock file of the fuzz targets
+        run: cargo metadata --locked --format-version 1 --manifest-path fuzz/Cargo.toml >/dev/null
       - name: Translations
         run: |
           for catalog in crates/media-runtime/po/*.po; do
