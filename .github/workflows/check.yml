@@ -65,8 +65,9 @@ jobs:
     container:
       image: archlinux@sha256:0324bd70c1c4b19f8fbaf4e3e288445ca85fda2b511567e8696e6c395e6c6917
       # GTK reads each picture in a sandbox of its own, which a plain
-      # container may not open.
-      options: --privileged
+      # container may not open. An init collects the processes whose parent a
+      # test kills.
+      options: --privileged --init
     timeout-minutes: 90
     steps:
       - name: Install the build dependencies
@@ -86,8 +87,11 @@ jobs:
       # The tests that open windows or play sound are ignored here:
       # docs/testing.md says how to run them.
       # The image comes without a machine id, and root's right to read any
-      # file hides the refusals some tests expect.
+      # file hides the refusals some tests expect. Without that right it may
+      # not write in the home folder, which belongs to another account.
       - name: Tests
+        env:
+          XDG_CACHE_HOME: /tmp/cache
         run: |
           systemd-machine-id-setup
           setpriv --bounding-set=-dac_override,-dac_read_search cargo nextest run --workspace --locked --no-fail-fast
