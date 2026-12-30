@@ -2,23 +2,20 @@
 //! leveling, gapless, resume, taskbar progress, tray icon), Audio and
 //! Appearance, the last two built by the pages the video player shares.
 
+use adw::prelude::*;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use adw::prelude::*;
-use big_media_components::player_chrome::spawn_blocking_result;
-use big_media_data::i18n::i18n;
-use big_media_data::settings::{Settings, keys};
-use big_media_runtime::player::mpv_backend::MpvBackend;
 use big_player_ui::appearance::create_audio_colors_page;
 use big_player_ui::audio_preferences::create_music_audio_page;
-use big_player_ui::preference_rows::{
-    add_combo_row, add_spin_double_row, add_spin_int_row, add_switch_row,
-};
 use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
-use big_relm4_components::feedback::statement::tell;
 
 use crate::audio::reset::{self, RESET_ACTION, ResetChoice, ResetPart};
+use crate::i18n::i18n;
+use crate::player::mpv_backend::MpvBackend;
+use crate::settings::{Settings, keys};
+use big_media_components::player_chrome::spawn_blocking_result;
+use big_player_ui::preference_rows::{add_combo_row, add_spin_double_row, add_switch_row};
 
 /// What the shell does when a desktop-integration switch changes, so the
 /// choice applies without a restart.
@@ -70,9 +67,7 @@ fn leveling_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Pr
         add_spin_double_row(
             &leveling_group,
             &i18n("Extra Volume"),
-            &i18n(
-                "For songs that say how loud they are: positive values play louder and negative ones softer, in decibels",
-            ),
+            &i18n("Positive values play louder and negative ones softer, in decibels"),
             keys::REPLAYGAIN_PREAMP,
             -15.0,
             15.0,
@@ -140,40 +135,11 @@ fn playback_group(
             }
         },
     );
-    let mix_mpv = mpv.cloned();
-    let mix_row = add_spin_int_row(
-        &playback_group,
-        &i18n("Mix Each Song Into the Next"),
-        &i18n(
-            "The end of a song plays over the start of the next. Songs in a row on an album are not mixed",
-        ),
-        keys::CROSSFADE_SECONDS,
-        0.0,
-        crate::audio::song_mix::LONGEST_SECONDS,
-        1.0,
-        settings,
-        move |seconds| {
-            if let Some(mpv) = &mix_mpv {
-                mpv.set_song_mixes(seconds > 0);
-            }
-        },
-    );
-    let off = i18n("Off");
-    mix_row.set_width_chars(off.chars().count().try_into().unwrap_or(-1));
-    mix_row.connect_output(move |row| {
-        let seconds = row.value();
-        if seconds == 0.0 {
-            row.set_text(&off);
-        } else {
-            row.set_text(&i18n("{seconds} s").replace("{seconds}", &seconds.to_string()));
-        }
-        true
-    });
     let resume_mpv = mpv.cloned();
     add_switch_row(
         &playback_group,
         &i18n("Resume Where You Left Off"),
-        &i18n("A file of 20 minutes or more continues from where it stopped"),
+        &i18n("Playing a song again continues from where it stopped"),
         keys::RESUME_PLAYBACK,
         settings,
         move |active| {
@@ -181,16 +147,6 @@ fn playback_group(
                 mpv.set_save_position(active);
             }
         },
-    );
-    add_switch_row(
-        &playback_group,
-        &i18n("Find Covers and Lyrics Online"),
-        &i18n(
-            "For a song without them, sends its artist, album and title to MusicBrainz and lyrics sites",
-        ),
-        keys::ONLINE_COVERS_AND_LYRICS,
-        settings,
-        |_| {},
     );
     // Taskbar progress (KDE Plasma / Unity → Unity launcher protocol).
     add_switch_row(
@@ -227,9 +183,6 @@ fn reset_group(parent: &gtk::Window) -> Option<adw::PreferencesGroup> {
         let Some(window) = row.root().and_downcast::<gtk::Window>() else {
             return;
         };
-        if converter_is_in_the_way(&window) {
-            return;
-        }
         let app = app.clone();
         spawn_blocking_result(reset::stored_parts, move |stored| {
             if let Some(app) = app.upgrade() {
@@ -242,40 +195,21 @@ fn reset_group(parent: &gtk::Window) -> Option<adw::PreferencesGroup> {
     Some(group)
 }
 
-/// Whether the converter is open, told over `window`: the reset restarts the
-/// program both share, which would end a conversion.
-fn converter_is_in_the_way(window: &gtk::Window) -> bool {
-    let is_open = big_audio_converter::is_open();
-    if is_open {
-        tell(
-            Some(window),
-            &i18n("Close Big Audio Converter First"),
-            &i18n(
-                "To reset, the player closes and opens again, and the converter would close with it.",
-            ),
-            &i18n("Close"),
-        )
-        .present();
-    }
-    is_open
-}
-
 /// One check per `stored` part, none checked: the person picks what goes, and
 /// Reset stays off until they do.
 fn ask_what_to_reset(window: &gtk::Window, app: gtk::Application, stored: Vec<ResetPart>) {
     if stored.is_empty() {
-        tell(
+        let alert = big_gtk_kit::alert::Alert::new(
             Some(window),
-            &i18n("Nothing to Reset"),
-            &i18n("The player is already as on its first use."),
-            &i18n("Close"),
-        )
-        .present();
+            Some(&i18n("Nothing to Reset")),
+            Some(&i18n("The player is already as on its first use.")),
+        );
+        alert.add_response("close", &i18n("Close"));
+        alert.present();
         return;
     }
     let (list, checks) = reset_choices(&stored);
     let chosen: Vec<_> = checks.clone();
-    let parent = window.downgrade();
     let alert = big_relm4_components::feedback::confirm::confirm_destructive(
         Some(window),
         &i18n("Reset the Player?"),
@@ -286,12 +220,7 @@ fn ask_what_to_reset(window: &gtk::Window, app: gtk::Application, stored: Vec<Re
         &i18n("Delete"),
         &i18n("Cancel"),
         move |confirmed| {
-            let is_refused = || {
-                parent
-                    .upgrade()
-                    .is_some_and(|w| converter_is_in_the_way(&w))
-            };
-            if !confirmed || is_refused() {
+            if !confirmed {
                 return;
             }
             let chosen = chosen
@@ -304,11 +233,9 @@ fn ask_what_to_reset(window: &gtk::Window, app: gtk::Application, stored: Vec<Re
         },
     );
     alert.set_extra_child(Some(&list));
-    // An alert is 372 px wide by itself. At this width each row keeps its
-    // subtitle on one line and the whole list fits a 720 px screen.
-    alert.set_follows_content_size(false);
-    alert.set_content_width(560);
-    alert.set_content_height(-1);
+    // Wide, each row keeps its subtitle on one line and the list fits a
+    // 720 px screen.
+    alert.set_prefer_wide_layout(true);
     enable_verb_while_checked(&alert, &checks);
 }
 
@@ -398,7 +325,7 @@ pub fn show_preferences(
         ),
     ]
     .map(|(title, icon_name, page)| {
-        big_media_runtime::saving::attach_save_status_banner(&page, settings);
+        crate::settings::attach_save_status_banner(&page, settings);
         PreferencesCategory {
             title,
             icon_name,

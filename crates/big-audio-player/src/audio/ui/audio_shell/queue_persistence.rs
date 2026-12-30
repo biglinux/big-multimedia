@@ -1,23 +1,13 @@
-//! Writes the queue to the library's database, one save at a time and always
-//! the newest queue. A save that failed stays marked, so that closing the
-//! window can ask about it.
-
-use std::sync::Mutex;
-
-use big_media_data::db::queries_advanced::{
-    QueueSession, load_queue_session, save_queue_positions, save_queue_session,
-};
-use big_media_data::deferred::{Phase, Status};
-
+//! One acknowledged writer and one newest queue snapshot. Failed saves retain
+//! the user's current queue for retry; normal window close can query that state.
 use super::*;
+use crate::db::queries_advanced::{QueueSession, load_queue_session, save_queue_session};
+use big_media_data::deferred::{Phase, Status};
+use std::sync::Mutex;
 
 #[derive(Default)]
 struct State {
     desired: Option<QueueSession>,
-    /// The current music and podcast entries to save when `desired` is `None`.
-    positions: (Option<usize>, Option<usize>),
-    /// The library holds the tracks of the last session given to `replace`.
-    tracks_saved: bool,
     revision: u64,
     saved: u64,
     writing: bool,
@@ -70,14 +60,9 @@ impl QueuePersistence {
                         &i18n("The music library could not be opened: {}").replace("{}", cause),
                     );
                     banner.set_button_label(Some(&i18n("Retry")));
-                } else if !state.loaded {
-                    banner.set_title(&i18n(
-                        "The saved playback queue could not be read. It was kept.",
-                    ));
-                    banner.set_button_label(Some(&i18n("Try Again")));
                 } else {
                     banner.set_title(&i18n(
-                        "The playback queue could not be saved. Your previous saved queue was kept.",
+                        "The playback queue could not be saved or restored. Your previous saved queue was kept.",
                     ));
                     banner.set_button_label(Some(&i18n("Retry Saving")));
                 }
@@ -105,12 +90,6 @@ impl QueuePersistence {
     pub(super) fn unsaved(&self) -> bool {
         let status = self.status();
         status.revision != status.saved_revision
-    }
-
-    /// The saved queue was read, and edits of it are saved.
-    pub(super) fn is_loaded(&self) -> bool {
-        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        state.loaded
     }
 
     /// `restored` says whether the saved queue was read; until it is, saves are
@@ -148,28 +127,9 @@ impl QueuePersistence {
     pub(super) fn replace(&self, session: QueueSession) {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         state.desired = Some(session);
-        state.tracks_saved = false;
         state.revision += 1;
         drop(state);
         self.retry();
-    }
-
-    /// Save the current entries alone. False, with nothing done, until the
-    /// tracks they number were given to [`Self::replace`].
-    pub(super) fn reposition(&self, music: Option<usize>, podcasts: Option<usize>) -> bool {
-        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(session) = &mut state.desired {
-            session.music.current = music;
-            session.podcasts.current = podcasts;
-        } else if state.tracks_saved {
-            state.positions = (music, podcasts);
-        } else {
-            return false;
-        }
-        state.revision += 1;
-        drop(state);
-        self.retry();
-        true
     }
 
     pub(super) fn retry(&self) {
@@ -187,27 +147,26 @@ impl QueuePersistence {
         drop(state);
         let _ = self.changes.try_send(());
         let owner = self.clone();
-        let queued = big_media_data::background::submit(move || {
+        let admitted = big_media_data::background::submit(move || {
             loop {
-                let (session, (music, podcasts), revision) = {
+                let (session, revision) = {
                     let state = owner.state.lock().unwrap_or_else(PoisonError::into_inner);
-                    (state.desired.clone(), state.positions, state.revision)
+                    (
+                        state.desired.clone().expect("pending queue snapshot"),
+                        state.revision,
+                    )
                 };
-                let result = {
+                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
-                    match &session {
-                        Some(session) => save_queue_session(&conn, session),
-                        None => save_queue_positions(&conn, music, podcasts),
-                    }
-                };
+                    save_queue_session(&conn, &session)
+                }));
                 let mut state = owner.state.lock().unwrap_or_else(PoisonError::into_inner);
-                if result.is_ok() {
+                if matches!(result, Ok(Ok(()))) {
                     state.saved = revision;
                     if state.revision != revision {
                         continue;
                     }
                     state.desired = None;
-                    state.tracks_saved = true;
                 } else {
                     state.failed = true;
                 }
@@ -216,7 +175,7 @@ impl QueuePersistence {
                 break;
             }
         });
-        if queued.is_err() {
+        if admitted.is_err() {
             let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             state.writing = false;
             state.failed = true;
@@ -281,7 +240,7 @@ pub struct RestoredQueue {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use big_media_data::db::queries_advanced::SavedQueue;
+    use crate::db::queries_advanced::SavedQueue;
 
     fn wait_for_result(owner: &QueuePersistence) {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
@@ -339,59 +298,6 @@ mod tests {
                 .file_path,
             "/held.flac"
         );
-    }
-
-    /// Guards: an edit made while the saved queue is unread waits,
-    /// and Retry reads that queue first.
-    #[test]
-    fn unread_queue_is_never_replaced() {
-        let conn = rusqlite::Connection::open_in_memory().unwrap();
-        db::schema::run_migrations(&conn).unwrap();
-        save_queue_session(&conn, &session("/saved.flac")).unwrap();
-        let db = Arc::new(Mutex::new(conn));
-        let (mut owner, _updates) = QueuePersistence::new();
-        owner.loaded(db.clone(), false);
-        owner.replace(session("/edit.flac"));
-        assert_eq!(owner.status().phase, Phase::Failed);
-        assert!(owner.unsaved());
-        // A save queued by mistake would run before this job.
-        big_media_data::background::submit(|| {}).unwrap();
-        while big_media_data::background::pending() > 0 {
-            std::thread::sleep(std::time::Duration::from_millis(5));
-        }
-        let kept = load_queue_session(&db.lock().unwrap()).unwrap();
-        assert_eq!(kept.music.tracks[0].file_path, "/saved.flac");
-    }
-
-    #[test]
-    fn position_is_saved_without_tracks() {
-        let conn = rusqlite::Connection::open_in_memory().unwrap();
-        db::schema::run_migrations(&conn).unwrap();
-        let db = Arc::new(Mutex::new(conn));
-        let (mut owner, _updates) = QueuePersistence::new();
-        owner.loaded(db.clone(), true);
-        assert!(!owner.reposition(Some(0), None), "no tracks saved yet");
-        assert!(!owner.unsaved());
-        let mut queue = session("/a.flac");
-        queue.music.tracks.push(Track::new_external_path("/b.flac"));
-        let lock = db.lock().unwrap();
-        owner.replace(queue);
-        assert!(owner.reposition(Some(1), None), "joins the waiting save");
-        drop(lock);
-        wait_for_result(&owner);
-        let saved = || load_queue_session(&db.lock().unwrap()).unwrap().music;
-        assert_eq!(saved().current, Some(1));
-        db.lock()
-            .unwrap()
-            .execute_batch(
-                "CREATE TRIGGER tracks_stay BEFORE DELETE ON playback_queue_items
-                 BEGIN SELECT RAISE(ABORT, 'tracks written again'); END;",
-            )
-            .unwrap();
-        assert!(owner.reposition(Some(0), None));
-        wait_for_result(&owner);
-        assert_eq!(owner.status().phase, Phase::Saved);
-        assert_eq!((saved().current, saved().tracks.len()), (Some(0), 2));
     }
 
     #[test]

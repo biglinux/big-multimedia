@@ -1,16 +1,28 @@
-//! The audio player's window as it is built: the panels, the header, the
-//! settings it listens to, and its end.
-
-use big_media_components::surface::{MediaNotice, create_media_root, plain_banner};
-use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button_content};
-use big_media_widgets::theme::CssSlot;
-use big_relm4_components::layout::window_handle;
-
 use super::engine::build_mpv_backend;
 use super::input::SHELL_INPUT;
 use super::mpris::build_mpris_service;
 use super::playback::transport_labels;
 use super::*;
+use big_media_components::surface::{MediaNotice, create_media_root, plain_banner};
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button_content};
+use big_media_widgets::layout::toolbar_pane::{
+    BigToolbarHeader, BigToolbarHeaderSpec, BigToolbarPane, BigToolbarPaneSpec,
+};
+use big_media_widgets::theme::CssSlot;
+
+const PLAYBACK_SHORTCUT_ACTIONS: &[&str] = &[
+    "play-pause",
+    "seek-forward",
+    "seek-backward",
+    "seek-forward-long",
+    "seek-backward-long",
+    "next-track",
+    "prev-track",
+    "toggle-repeat",
+    "toggle-shuffle",
+    "undo",
+    "redo",
+];
 
 impl Component for AudioShell {
     type Init = ();
@@ -54,7 +66,7 @@ impl Component for AudioShell {
         ));
         let initial_volume = settings.audio_volume_percent();
 
-        // Each panel, whose `Output` becomes an `AudioShellInput`.
+        // Child Controllers: each panel's Output → an AudioShellInput variant.
         let library = LibraryPanel::builder()
             .launch(())
             .forward(sender.input_sender(), AudioShellInput::Library);
@@ -68,35 +80,22 @@ impl Component for AudioShell {
             .max_sidebar_width(400.0)
             .sidebar_width_fraction(0.33)
             .build();
-        // Lyrics (start, hidden until toggled) over the queue's list (end),
-        // both under the queue panel's title row.
-        let lyrics_paned = gtk::Paned::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .vexpand(true)
-            .shrink_start_child(true)
-            .shrink_end_child(false)
-            .resize_start_child(true)
-            .resize_end_child(true)
-            .build();
-        let playlist = QueuePanel::builder()
-            .launch(QueuePanelInit {
-                split_view: split_view.clone(),
-                lyrics_paned: lyrics_paned.clone(),
-            })
+        let playlist = PlaylistPanel::builder()
+            .launch(split_view.clone())
             .forward(sender.input_sender(), AudioShellInput::Playlist);
         let trim = TrimBar::builder()
             .launch(TrimBarInit {
                 // The audio player has no Mark key.
                 labels: big_player_ui::trim_bar::TrimBarLabels::new(
-                    i18n("Mark where a segment starts or ends"),
-                    i18n("Press Mark at the start and end of each segment"),
+                    i18n("Mark cut point"),
+                    i18n("Press Mark at the start and end of each cut"),
                 ),
                 css_class: "audio-trim-bar",
             })
             .forward(sender.input_sender(), AudioShellInput::Trim);
         let playback_bar = AudioPlaybackBar::builder()
             .launch(AudioPlaybackBarInit {
-                labels: transport_labels(),
+                spec: BigAudioTransportSpec::new(transport_labels()),
                 max_volume: f64::from(settings.volume_max_percent()),
                 initial_volume,
                 initial_voice_pct: (initial_noise * 100.0).clamp(0.0, 100.0),
@@ -115,14 +114,13 @@ impl Component for AudioShell {
         playback_bar.emit(AudioPlaybackBarInput::SetPaused(true));
         let files = FileBrowser::builder()
             .launch(FileBrowserConfig {
-                is_media_file: big_media_engines::media_files::is_audio_file,
-                settings: big_media_data::settings::Settings::for_audio(),
-                fallback_dir: super::sources::music_dir().unwrap_or_default(),
+                is_media_file: big_media_components::media::files::is_audio_file,
+                settings: crate::settings::Settings::for_audio(),
+                // With no home folder at all the browser starts at the root.
+                fallback_dir: super::sources::music_dir().unwrap_or_else(|| PathBuf::from("/")),
                 add_current_label: i18n("Add Current Folder to Music Library"),
                 add_selected_label: i18n("Add This Folder to Music Library"),
                 filter_placeholder: i18n("Filter files…"),
-                empty_folder_text: i18n("No songs in “{folder}”"),
-                no_match_text: i18n("No Songs Match"),
             })
             .forward(sender.input_sender(), AudioShellInput::Files);
         let radio = RadioPanel::builder()
@@ -137,7 +135,18 @@ impl Component for AudioShell {
             .launch(())
             .forward(sender.input_sender(), AudioShellInput::Podcast);
 
+        // The Queue tab is a vertical split: lyrics (start, hidden until toggled)
+        // over the playlist (end).
+        let lyrics_paned = gtk::Paned::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .vexpand(true)
+            .shrink_start_child(true)
+            .shrink_end_child(false)
+            .resize_start_child(true)
+            .resize_end_child(true)
+            .build();
         lyrics_paned.set_start_child(Some(lyrics.widget()));
+        lyrics_paned.set_end_child(Some(playlist.widget()));
         lyrics.widget().set_visible(false);
 
         // LEFT sidebar pane (distinct `.sidebar-pane` color): Music | Files |
@@ -164,9 +173,8 @@ impl Component for AudioShell {
             }
         });
 
-        // Custom tab bar (4 toggle buttons, icon + full label). An
-        // `adw::ViewSwitcher` ellipsizes the labels ("Músi…", "Arqui…") at the
-        // sidebar's width; the toggle row never does.
+        // Custom tab bar (4 toggle buttons, icon + full label). An `adw::ViewSwitcher` ellipsizes the labels
+        // ("Músi…", "Arqui…") at the sidebar's width; the toggle row never does.
         let tab_bar = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .homogeneous(true)
@@ -225,19 +233,17 @@ impl Component for AudioShell {
             });
             tab_bar.append(&tab_button);
         }
-        let sidebar_header = window_handle::header_bar(
-            adw::HeaderBar::builder()
-                .show_end_title_buttons(false)
-                .title_widget(&tab_bar),
+        let sidebar_header = BigToolbarHeader::with_title_widget(
+            BigToolbarHeaderSpec::new().show_end_title_buttons(false),
+            &tab_bar,
         );
-        let sidebar_pane = adw::ToolbarView::builder().content(&view_stack).build();
-        sidebar_pane.add_css_class("sidebar-pane");
-        sidebar_pane.add_top_bar(&sidebar_header);
+        let sidebar_pane = BigToolbarPane::new(BigToolbarPaneSpec::new().css_class("sidebar-pane"));
+        sidebar_pane.add_top_bar(sidebar_header.root());
+        sidebar_pane.set_content(&view_stack);
 
         // Now-playing card at the sidebar bottom (art + title/artist/album),
         // hidden until something plays.
         let np_art = gtk::Image::builder()
-            .icon_name("audio-x-generic-symbolic")
             .pixel_size(48)
             .halign(gtk::Align::Center)
             .valign(gtk::Align::Center)
@@ -292,11 +298,14 @@ impl Component for AudioShell {
         // and the transport bar pinned at the bottom. No header here: the queue
         // panel's own AdwHeaderBar toolbar carries the title/actions + the right
         // window controls in one row, avoiding an empty bar.
-        // The download revealer is in the content, not a second bottom bar: a
-        // collapsed one there still takes some 3 px, a bare strip under the
-        // playback bar's album art.
+        // The download revealer lives inside the content (just below the lyrics/
+        // queue split, above the transport) rather than as a second bottom bar:
+        // a collapsed `Revealer` bottom-bar still reserves ~3px, which left an
+        // uncovered strip under the playback bar's album-art background. Inside
+        // the content box it contributes 0 px when collapsed, so the transport
+        // (the sole bottom bar) sits flush to the window edge.
         let content_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        content_box.append(playlist.widget());
+        content_box.append(&lyrics_paned);
         content_box.append(downloads.widget());
         let queue_save_banner = plain_banner();
         content_box.append(&queue_save_banner);
@@ -307,7 +316,8 @@ impl Component for AudioShell {
         queue_save_banner.connect_button_clicked(move |_| {
             let _ = retry_input.send(AudioShellInput::RetryQueueSave);
         });
-        let content_pane = adw::ToolbarView::builder().content(&content_box).build();
+        let content_pane = BigToolbarPane::new(BigToolbarPaneSpec::new());
+        content_pane.set_content(&content_box);
         // Connected on first use (the TV dialog), never merely by starting.
         let tv = big_media_runtime::cast::tv::TvLink::new();
         tv.subscribe({
@@ -331,8 +341,8 @@ impl Component for AudioShell {
         content_pane.add_bottom_bar(&tv_card.root);
         content_pane.add_bottom_bar(playback_bar.widget());
 
-        split_view.set_sidebar(Some(&sidebar_pane));
-        split_view.set_content(Some(&content_pane));
+        split_view.set_sidebar(Some(sidebar_pane.root()));
+        split_view.set_content(Some(content_pane.root()));
         // 640 px fits the queue and the transport bar with the sidebar folded;
         // 900 sp leaves both panes their minimum side by side.
         let responsive = adw::BreakpointBin::builder()
@@ -360,7 +370,7 @@ impl Component for AudioShell {
         let provider = big_gtk_kit::css::provider();
         provider.load_from_resource(&format!(
             "{}/style.css",
-            big_media_data::config::audio::RESOURCE_PREFIX
+            crate::config::audio::RESOURCE_PREFIX
         ));
         big_gtk_kit::css::add_provider_for_widget_lifetime(
             &root,
@@ -369,19 +379,22 @@ impl Component for AudioShell {
         );
         // Icons the resources ship (the radio's); once per display.
         let icons = gtk::IconTheme::for_display(&root.display());
-        let icon_path = format!("{}/icons", big_media_data::config::audio::RESOURCE_PREFIX);
+        let icon_path = format!("{}/icons", crate::config::audio::RESOURCE_PREFIX);
         if !icons.resource_path().iter().any(|path| *path == icon_path) {
             icons.add_resource_path(&icon_path);
         }
 
+        for action in PLAYBACK_SHORTCUT_ACTIONS {
+            let input = sender.input_sender().clone();
+            big_media_app::desktop::install_action(&win_actions, action, move || {
+                if let Some(message) = super::keyboard::shortcut_message(action) {
+                    let _ = input.send(message);
+                }
+            });
+        }
+
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).
-        super::keyboard::wire_keyboard_shortcuts(
-            &root,
-            &settings,
-            &sender,
-            &split_view,
-            &view_stack,
-        );
+        super::keyboard::wire_keyboard_shortcuts(&root, &settings, &sender);
 
         // Appearance: apply the saved palette + high-contrast now; Preferences
         // re-applies them live through the same two slots, which leave the
@@ -393,7 +406,7 @@ impl Component for AudioShell {
         {
             let root_weak = root.downgrade();
             let s = settings.clone();
-            big_media_app::actions::install_action(&win_actions, "show-shortcuts", move || {
+            big_media_app::desktop::install_action(&win_actions, "show-shortcuts", move || {
                 let Some(win) = root_weak
                     .upgrade()
                     .and_then(|content| content.root())
@@ -407,46 +420,45 @@ impl Component for AudioShell {
                     crate::audio::keybindings::SHORTCUTS,
                     crate::audio::keybindings::CATEGORIES,
                     crate::audio::keybindings::category_description,
-                    {
-                        let window = win.downgrade();
-                        move || {
-                            if let Some(app) =
-                                window.upgrade().and_then(|window| window.application())
-                            {
-                                crate::audio::app::install_audio_accels(&app);
-                            }
-                        }
-                    },
                 );
             });
         }
 
         // Main-menu window actions that only ask the shell (the hamburger menu's
-        // GMenu references these).
-        let shell_actions: [(&str, fn() -> AudioShellInput); 8] = [
-            ("add-folder", || AudioShellInput::ShowManageFolders),
-            ("show-equalizer", || AudioShellInput::ShowEqualizer),
-            ("show-preferences", || AudioShellInput::ShowPreferences),
-            ("show-cast", || AudioShellInput::ShowCast),
-            ("sleep-timer", || AudioShellInput::ShowSleepTimer),
-            ("show-manage-playlists", || {
-                AudioShellInput::ShowManagePlaylists
-            }),
-            ("trim-export", || AudioShellInput::ShowTrimExport),
-            ("convert", || AudioShellInput::ConvertTrack),
+        // GMenu references these). Cutting and converting happen in the audio
+        // converter GUI: both are greyed out when it is not installed.
+        let converter = converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER);
+        let shell_actions: [(&str, fn() -> AudioShellInput, bool); 8] = [
+            ("add-folder", || AudioShellInput::ShowManageFolders, true),
+            ("show-equalizer", || AudioShellInput::ShowEqualizer, true),
+            (
+                "show-preferences",
+                || AudioShellInput::ShowPreferences,
+                true,
+            ),
+            ("show-cast", || AudioShellInput::ShowCast, true),
+            ("sleep-timer", || AudioShellInput::ShowSleepTimer, true),
+            (
+                "show-manage-playlists",
+                || AudioShellInput::ShowManagePlaylists,
+                true,
+            ),
+            ("trim-export", || AudioShellInput::ShowTrimExport, converter),
+            ("convert", || AudioShellInput::ConvertTrack, converter),
         ];
-        for (name, message) in shell_actions {
+        for (name, message, enabled) in shell_actions {
             let input = sender.input_sender().clone();
-            big_media_app::actions::install_action(&win_actions, name, move || {
+            big_media_app::desktop::install_action(&win_actions, name, move || {
                 let _ = input.send(message());
-            });
+            })
+            .set_enabled(enabled);
         }
 
         // The database opens off the GTK thread with the queue restore; mpv is
         // built once here and its event loop forwards PlayerEvents.
         let (queue_persistence, queue_updates) = queue_persistence::QueuePersistence::new();
         let close_store = queue_persistence.clone();
-        big_media_runtime::saving::bind_write_drain_with_unsaved(&root, move || {
+        crate::settings::saving::bind_write_drain_with_unsaved(&root, move || {
             close_store.unsaved()
         });
         queue_persistence.bind_failure_banner(&queue_save_banner, queue_updates);
@@ -454,20 +466,16 @@ impl Component for AudioShell {
         let (mpv, engine_failure) = match build_mpv_backend(&sender, &settings) {
             Ok(mpv) => (Some(mpv), None),
             Err(message) => {
-                big_media_runtime::app::show_start_problem(&notice, &message);
+                notice.show(&message);
                 (None, Some(message))
             }
         };
-        if let Some(problem) = big_media_runtime::saving::refused_settings_message(&settings) {
-            big_media_runtime::app::show_start_problem(&notice, &problem);
-        }
+        // Shown over the engine's failure, which the next attempt to play
+        // shows again.
         if crate::audio::reset::incomplete() {
-            big_media_runtime::app::show_start_problem(
-                &notice,
-                &i18n(
-                    "Some of what you chose to reset could not be deleted. The player's log names each item that stayed.",
-                ),
-            );
+            notice.show(&i18n(
+                "Some of what you chose to reset could not be deleted. The player's log names each item that stayed.",
+            ));
         }
         // Standalone shutdown can precede model destruction; save while mpv is alive.
         let shutdown_handler = gio::Application::default().and_then(|app| {
@@ -480,10 +488,8 @@ impl Component for AudioShell {
             Some((app.downgrade(), handler))
         });
         save_volume_on_close(&root, mpv.as_ref(), &settings);
-        let recording_path = Rc::default();
-        super::sources::finish_recording_on_close(&root, mpv.as_ref(), &recording_path);
-        let mpris_state = MprisState::default();
-        let mpris = build_mpris_service(&sender, &mpris_state.snapshot, &settings);
+        let mpris_state = Arc::new(SharedMprisState::default());
+        let mpris = build_mpris_service(&sender, &mpris_state, &settings);
         let tray = super::tray::build_tray(&sender, settings.get_bool(keys::TRAY_ICON), false);
 
         // Files opened from the desktop, the command line or a host reach this
@@ -497,7 +503,7 @@ impl Component for AudioShell {
         // Sync the grouping dropdown to the restored preset (no re-emit); the
         // tree is built once the database opens.
         library.emit(LibraryPanelInput::SetGrouping(initial_grouping.clone()));
-        playlist.emit(QueuePanelInput::ApplyColumnLayout(
+        playlist.emit(PlaylistPanelInput::ApplyColumnWidths(
             settings.get_string(keys::PLAYLIST_COLUMN_WIDTHS),
         ));
 
@@ -505,16 +511,6 @@ impl Component for AudioShell {
         // (the hamburger menu + accels) resolve through the widget hierarchy in
         // whatever window mounts this content.
         root.insert_action_group("win", Some(&win_actions));
-
-        let mut queue = PlayQueue::new();
-        queue.set_repeat(match settings.get_string(keys::LOOP_MODE).as_str() {
-            "file" => RepeatMode::One,
-            "playlist" => RepeatMode::All,
-            _ => RepeatMode::None,
-        });
-        queue.set_shuffle(settings.get_bool(keys::PLAYLIST_SHUFFLE));
-        playback_bar.emit(AudioPlaybackBarInput::SetRepeat(queue.repeat()));
-        playback_bar.emit(AudioPlaybackBarInput::SetShuffleActive(queue.shuffle()));
 
         ComponentParts {
             model: Self {
@@ -536,21 +532,19 @@ impl Component for AudioShell {
                 lyrics_paned,
                 lyrics_visible: false,
                 downloads,
-                podcast,
+                _podcast: podcast,
                 notice,
                 podcast_mode: false,
                 podcast_feed_request: 0,
                 saved_music_queue: None,
                 saved_podcast_queue: None,
-                beside_queue: None,
-                queue,
+                episode_beside_songs: false,
+                queue: PlayQueue::new(),
                 queue_persistence,
-                queue_moves: 0,
                 queue_ready: false,
                 pending_opens: std::collections::VecDeque::new(),
                 open_generation: 0,
-                music_history: QueueHistory::default(),
-                podcast_history: QueueHistory::default(),
+                history: QueueHistory::default(),
                 now_playing_gen: 0,
                 voice_active,
                 np_box,
@@ -559,19 +553,16 @@ impl Component for AudioShell {
                 np_artist,
                 np_album,
                 radio_station_name: String::new(),
-                radio_song: String::new(),
                 radio_station_icon: None,
                 chosen_speed: 1.0,
-                bar_status: std::cell::RefCell::default(),
-                key_answer: KeyAnswer::default(),
-                recording_path,
+                bar_status_shown: std::cell::Cell::new(false),
+                recording_path: None,
                 recording_generation: 0,
                 radio_retry: super::sources::RadioRetry::default(),
                 mpris,
                 mpris_state,
                 tray,
                 duration_secs: 0.0,
-                play_count: engine::PlayCount::default(),
                 trim_active: false,
                 trim_ranges: Vec::new(),
                 trim_play_selection: false,
@@ -591,7 +582,6 @@ impl Component for AudioShell {
                 view_stack,
                 music_folder_read: false,
                 scan_slot: library_scan_engine::ScanSlot::default(),
-                folders_waiting: Vec::new(),
                 library_queries: library_generation::LatestMailbox::default(),
                 current_file: String::new(),
                 last_blur_art: None,
@@ -600,42 +590,36 @@ impl Component for AudioShell {
                 is_playing: false,
                 transport_paused: std::cell::Cell::new(true),
                 is_stream: false,
-                skip_mixes: false,
                 failed_loads: 0,
-                podcast_title: String::new(),
+                current_playlist_name: String::new(),
             },
             widgets: (),
         }
     }
 
-    fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, _root: &Self::Root) {
-        let position_moved = matches!(
-            message,
-            AudioShellInput::Player(PlayerEvent::PositionChanged(_))
-        );
-        self.handle_shell_input(message, sender);
-        if position_moved {
-            // The desktop shows the TV's while it has the transport.
-            if self.tv.attached().is_none() {
-                self.mpris_state.move_snapshot();
-            }
-            return;
-        }
-        self.publish_mpris_snapshot();
-        // Nothing to play or pause: the bar would offer controls that do
-        // nothing, unless it drives a TV or carries a status line.
-        self.playback_bar.widget().set_visible(
-            !self.queue.is_empty()
-                || !self.current_file.is_empty()
-                || self.tv.attached().is_some()
-                || !self.bar_status.borrow().is_empty(),
-        );
+    fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, root: &Self::Root) {
+        // Panic boundary (module contract): a panic in the shell's message
+        // handling tears this module's window down cleanly (host reaps it)
+        // instead of leaving an orphaned dead window; the host process and
+        // every sibling module/surface keep running.
+        big_media_app::containment::contain_embedded_update(root, "player-audio", || {
+            self.handle_shell_input(message, sender);
+            self.publish_mpris_snapshot();
+            // Nothing to play or pause: the bar would offer controls that do
+            // nothing, unless it drives a TV or carries a status line.
+            self.playback_bar.widget().set_visible(
+                !self.queue.is_empty()
+                    || !self.current_file.is_empty()
+                    || self.tv.attached().is_some()
+                    || self.bar_status_shown.get(),
+            );
+        });
     }
 }
 
 /// Save the volume when the window closes, before the close checks for unsaved
 /// settings, so a change still inside
-/// [`big_media_runtime::saving::VOLUME_SAVE_DELAY`] is kept. Connected
+/// [`big_media_runtime::settings::VOLUME_SAVE_DELAY`] is kept. Connected
 /// on the content's first realize, which precedes the map that binds that check.
 fn save_volume_on_close(root: &gtk::Box, mpv: Option<&Arc<MpvBackend>>, settings: &Settings) {
     let Some(mpv) = mpv.map(Arc::downgrade) else {
@@ -657,9 +641,8 @@ mod lifetime_tests {
     use super::*;
 
     #[test]
-    #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
-    fn closing_audio_releases_sleep_timer() {
-        assert_isolated_home();
+    #[ignore = "requires an isolated home and GTK session"]
+    fn closing_audio_releases_the_sleep_timer() {
         // A host keeps numbers in C for libmpv; the session's LC_NUMERIC may not be.
         gtk::disable_setlocale();
         gtk::init().unwrap();
@@ -699,7 +682,7 @@ mod lifetime_tests {
             context.iteration(false);
         }
         assert!(
-            player.controller.model().recording_path.borrow().is_none(),
+            player.controller.model().recording_path.is_none(),
             "directory preparation restarted a cancelled recording"
         );
         let source = context

@@ -1,35 +1,87 @@
-//! The dialog that edits the tags of a song: the cover and the file's facts at
-//! the left, the tags at the right, and a search in MusicBrainz.
+//! Multi-field tag-editor dialog for the `LibraryPanel` (push-model).
 //!
-//! It writes nothing itself. The window answers `WriteTags` and
-//! `MusicBrainzLookup` of
-//! [`LibraryPanelOutput`](crate::audio::ui::library_panel::LibraryPanelOutput),
-//! the second with
-//! [`MusicBrainzLookupResolved`](crate::audio::ui::library_panel::LibraryPanelInput::MusicBrainzLookupResolved).
+//! A two-pane
+//! `adw::NavigationSplitView`: the sidebar shows the album art + read-only file
+//! info (path/format/bitrate/sample-rate/channels/size); the content pane shows
+//! the editable metadata group (title/artist/album/album_artist/genre/year/
+//! track#/disc#/comment) plus an optional MusicBrainz lookup button.
+//!
+//! Push model: the dialog never touches the DB, mpv, or network. Save emits
+//! [`LibraryPanelOutput::WriteTags`](crate::audio::ui::library_panel::LibraryPanelOutput::WriteTags); the shell does the off-thread file write +
+//! DB row update + queue/view refresh. The MusicBrainz button emits
+//! [`LibraryPanelOutput::MusicBrainzLookup`](crate::audio::ui::library_panel::LibraryPanelOutput::MusicBrainzLookup); the shell does the blocking lookup
+//! and pushes the result back through [`LibraryPanelInput::MusicBrainzLookupResolved`](crate::audio::ui::library_panel::LibraryPanelInput::MusicBrainzLookupResolved).
+//! The art read still runs off-thread.
 
 mod spec;
 #[cfg(test)]
 mod tests;
 
-use std::cell::OnceCell;
-use std::rc::Rc;
-
 use adw::prelude::*;
-use big_media_components::player_chrome::spawn_blocking_result;
-use big_media_data::db::models::Track;
-use big_media_data::i18n::i18n;
-use big_media_data::library::tags::TagField;
-use big_media_widgets::input::entry_refusal::show_refusal;
-use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
-use big_relm4_components::layout::dialog_page::BigDialogPage;
-use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use gtk::glib;
 use relm4::ComponentSender;
 
+use big_media_components::player_chrome::spawn_blocking_result;
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
+use big_relm4_components::layout::{
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
+};
+
+use crate::db::models::Track;
+use crate::i18n::i18n;
+
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
 use spec::{
-    changed_fields, musicbrainz_fill_plan, read_only_metadata_rows, should_offer_musicbrainz_lookup,
+    TagEditFieldTextRefs, collect_tag_edit_fields, is_editable_text_changed, musicbrainz_fill_plan,
+    read_only_metadata_rows, should_apply_musicbrainz_result, should_offer_musicbrainz_lookup,
 };
+
+/// Editable tag values collected from the dialog and shipped to the shell.
+///
+/// Strings are pre-trimmed; `None` means "clear this tag". `year` stays a string
+/// (the writer parses it); numeric fields are parsed into `Option<u32>`/`<i32>`.
+/// Mirrors `crate::library::metadata::TagEdits` so the shell can map 1:1.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TagEditFields {
+    /// New title (`None` = clear).
+    pub title: Option<String>,
+    /// New artist (`None` = clear).
+    pub artist: Option<String>,
+    /// New album (`None` = clear).
+    pub album: Option<String>,
+    /// New album artist (`None` = clear).
+    pub album_artist: Option<String>,
+    /// New genre (`None` = clear).
+    pub genre: Option<String>,
+    /// New comment (`None` = clear).
+    pub comment: Option<String>,
+    /// New year as a raw string (`None`/empty = clear); the writer parses it.
+    pub year: Option<String>,
+    /// New track number (`None` = clear).
+    pub track_number: Option<u32>,
+    /// New disc number (`None` = clear).
+    pub disc_number: Option<u32>,
+}
+
+impl TagEditFields {
+    /// Year as the library stores it; text that is not a number means no year.
+    pub(crate) fn year_number(&self) -> Option<i32> {
+        self.year
+            .as_deref()
+            .and_then(|year| year.trim().parse().ok())
+    }
+
+    /// Track number as the library stores it; a value past `i32` means none
+    /// instead of wrapping negative.
+    pub(crate) fn track_number_i32(&self) -> Option<i32> {
+        self.track_number.and_then(|n| i32::try_from(n).ok())
+    }
+
+    /// Disc number as the library stores it (see [`Self::track_number_i32`]).
+    pub(crate) fn disc_number_i32(&self) -> Option<i32> {
+        self.disc_number.and_then(|n| i32::try_from(n).ok())
+    }
+}
 
 /// Weak handle used by the panel to push async MusicBrainz results into the
 /// currently open editor dialog.
@@ -49,17 +101,26 @@ impl TagEditorHandle {
 
     pub(super) fn apply_musicbrainz_result(
         &self,
-        found: big_media_data::Result<Option<big_media_data::library::musicbrainz::MbMetadata>>,
+        metadata: Option<crate::library::musicbrainz::MbMetadata>,
     ) -> bool {
-        let (Some(button), Some(genre_row), Some(year_row), Some(track_row)) = (
-            self.lookup_button.upgrade(),
-            self.genre_row.upgrade(),
-            self.year_row.upgrade(),
-            self.track_row.upgrade(),
-        ) else {
+        let lookup_button = self.lookup_button.upgrade();
+        let genre_row = self.genre_row.upgrade();
+        let year_row = self.year_row.upgrade();
+        let track_row = self.track_row.upgrade();
+        if !should_apply_musicbrainz_result(
+            lookup_button.is_some(),
+            genre_row.is_some(),
+            year_row.is_some(),
+            track_row.is_some(),
+        ) {
+            return false;
+        }
+        let (Some(button), Some(genre_row), Some(year_row), Some(track_row)) =
+            (lookup_button, genre_row, year_row, track_row)
+        else {
             return false;
         };
-        apply_musicbrainz_result(&button, &genre_row, &year_row, &track_row, found);
+        apply_musicbrainz_result(&button, &genre_row, &year_row, &track_row, metadata);
         true
     }
 }
@@ -92,98 +153,100 @@ pub(super) fn show_tag_editor(
     split.set_max_sidebar_width(420.0);
     split.set_sidebar(Some(&build_sidebar_page(track)));
 
-    let rows = EditRows::new();
+    let rows = EditRows::new(track);
     let (content_page, editor_handle) = build_content_page(track, &rows, &save_button, sender);
     split.set_content(Some(&content_page));
     page.content().append(&split);
     page.root().add_bottom_bar(footer.root());
-    let banner = big_media_widgets::layout::media_window::plain_banner();
-    page.root().add_top_bar(&banner);
     dialog.set_child(Some(&page.into_root()));
 
     footer.close_on_cancel(&dialog);
-    wire_save(&dialog, &save_button, &banner, track, &rows, sender);
+    wire_save(&dialog, &save_button, track, &rows, sender);
 
-    // The rows cannot take the focus before the file is read, and the file's
-    // path would, scrolling the cover out of view.
-    dialog.set_focus(Some(footer.cancel_button()));
     dialog.present();
     editor_handle
 }
 
-/// One row per [`TagField`], and what the file held when it was read.
+/// The editable metadata rows, kept together so save + dirty detection can read
+/// them without threading nine clones through every call.
 #[derive(Clone)]
 struct EditRows {
-    rows: [adw::EntryRow; 9],
-    in_file: Rc<OnceCell<[String; 9]>>,
+    title: adw::EntryRow,
+    artist: adw::EntryRow,
+    album: adw::EntryRow,
+    album_artist: adw::EntryRow,
+    genre: adw::EntryRow,
+    year: adw::EntryRow,
+    track_number: adw::EntryRow,
+    disc_number: adw::EntryRow,
+    comment: adw::EntryRow,
 }
 
 impl EditRows {
-    fn new() -> Self {
-        Self {
-            rows: TagField::ALL.map(|field| {
-                big_relm4_components::input::entry_row::build(
-                    adw::EntryRow::builder().title(field_title(field)),
-                )
-            }),
-            in_file: Rc::default(),
-        }
-    }
-
-    fn row(&self, field: TagField) -> &adw::EntryRow {
-        &self.rows[field as usize]
-    }
-
-    fn set_editable(&self, editable: bool) {
-        for row in &self.rows {
-            row.set_editable(editable);
-        }
-    }
-
-    /// The fields that differ from the file, or `None` while it was not read
-    /// or when a changed text cannot be written.
-    fn changes(&self) -> Option<Vec<(TagField, String)>> {
-        let texts = self.rows.each_ref().map(EditableExt::text);
-        let changes = changed_fields(
-            self.in_file.get()?,
-            texts.each_ref().map(glib::GString::as_str),
-        );
-        let valid = changes.iter().all(|(field, text)| field.accepts(text));
-        valid.then_some(changes)
-    }
-
-    /// Mark the changed rows whose text cannot be written, and say why.
-    fn mark_refused(&self) {
-        let Some(in_file) = self.in_file.get() else {
-            return;
+    fn new(track: &Track) -> Self {
+        let entry = |title: String, text: String| {
+            big_relm4_components::input::entry_row::build(
+                adw::EntryRow::builder().title(title).text(text),
+            )
         };
-        for (field, row) in TagField::ALL.into_iter().zip(&self.rows) {
-            let text = row.text();
-            let refused = text != in_file[field as usize] && !field.accepts(text.trim());
-            let hint = match field {
-                TagField::Date => i18n("Type a year, such as 1975, or a date, such as 1975-10-31"),
-                _ => i18n("Type a number, such as 3, or 3/12"),
-            };
-            show_refusal(row, &field_title(field), refused.then_some(&*hint));
+        let num = |n: Option<i32>| n.map_or_else(String::new, |n| n.to_string());
+        Self {
+            title: entry(i18n("Title"), track.title.clone().unwrap_or_default()),
+            artist: entry(i18n("Artist"), track.artist.clone().unwrap_or_default()),
+            album: entry(i18n("Album"), track.album.clone().unwrap_or_default()),
+            album_artist: entry(
+                i18n("Album Artist"),
+                track.album_artist.clone().unwrap_or_default(),
+            ),
+            genre: entry(i18n("Genre"), track.genre.clone().unwrap_or_default()),
+            year: entry(i18n("Year"), num(track.year)),
+            track_number: entry(i18n("Track #"), num(track.track_number)),
+            disc_number: entry(i18n("Disc #"), num(track.disc_number)),
+            comment: entry(i18n("Comment"), String::new()),
         }
     }
-}
 
-fn field_title(field: TagField) -> String {
-    match field {
-        TagField::Title => i18n("Title"),
-        TagField::Artist => i18n("Artist"),
-        TagField::Album => i18n("Album"),
-        TagField::AlbumArtist => i18n("Album Artist"),
-        TagField::Genre => i18n("Genre"),
-        TagField::Date => i18n("Year"),
-        TagField::Track => i18n("Track #"),
-        TagField::Disc => i18n("Disc #"),
-        TagField::Comment => i18n("Comment"),
+    /// Rows in display order, for dirty detection.
+    fn editables(&self) -> [gtk::Editable; 9] {
+        [
+            self.title.clone().upcast(),
+            self.artist.clone().upcast(),
+            self.album.clone().upcast(),
+            self.album_artist.clone().upcast(),
+            self.genre.clone().upcast(),
+            self.year.clone().upcast(),
+            self.track_number.clone().upcast(),
+            self.disc_number.clone().upcast(),
+            self.comment.clone().upcast(),
+        ]
+    }
+
+    /// Collect the current values into a shell-bound `TagEditFields`.
+    fn collect(&self) -> TagEditFields {
+        let title = self.title.text();
+        let artist = self.artist.text();
+        let album = self.album.text();
+        let album_artist = self.album_artist.text();
+        let genre = self.genre.text();
+        let comment = self.comment.text();
+        let year = self.year.text();
+        let track_number = self.track_number.text();
+        let disc_number = self.disc_number.text();
+        collect_tag_edit_fields(TagEditFieldTextRefs {
+            title: title.as_str(),
+            artist: artist.as_str(),
+            album: album.as_str(),
+            album_artist: album_artist.as_str(),
+            genre: genre.as_str(),
+            comment: comment.as_str(),
+            year: year.as_str(),
+            track_number: track_number.as_str(),
+            disc_number: disc_number.as_str(),
+        })
     }
 }
 
-/// The pane at the left: the cover, and the facts of the file.
+/// Sidebar page: album art (off-thread) + read-only file info.
 fn build_sidebar_page(track: &Track) -> adw::NavigationPage {
     let sidebar_box = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -213,49 +276,37 @@ fn build_sidebar_page(track: &Track) -> adw::NavigationPage {
 /// Edge of the album-art picture in logical points; also the decode bound.
 const ART_EDGE_PX: i32 = 120;
 
-/// The cover, read from the file on a worker thread.
+/// Centered album-art picture, filled off-thread from the embedded cover art.
 fn build_art_box(file_path: &str) -> gtk::Box {
     let art_box = gtk::Box::builder()
         .halign(gtk::Align::Center)
         .margin_bottom(4)
         .build();
-    let none = gtk::Image::builder()
-        .icon_name("audio-x-generic-symbolic")
-        .pixel_size(ART_EDGE_PX / 2)
+    let picture = gtk::Picture::builder()
         .width_request(ART_EDGE_PX)
         .height_request(ART_EDGE_PX)
-        .css_classes(["card", "dimmed"])
+        .content_fit(gtk::ContentFit::Cover)
         .build();
-    none.update_property(&[gtk::accessible::Property::Label(&i18n("No album art"))]);
-    art_box.append(&none);
+    picture.add_css_class("card");
+    picture.update_property(&[gtk::accessible::Property::Label(&i18n("Album art"))]);
 
     let path = file_path.to_string();
-    let filled = art_box.downgrade();
+    let pic = picture.clone();
     spawn_blocking_result(
-        move || big_media_data::library::metadata::extract_album_art(&path),
+        move || crate::library::metadata::extract_album_art(&path),
         move |bytes| {
-            let (Some(data), Some(art_box)) = (bytes, filled.upgrade()) else {
-                return;
-            };
+            let Some(data) = bytes else { return };
             // Bounded by the widget, not by the file: a 3000² embedded cover
             // decoded whole would sit in memory at ~36 MiB to fill 120 points.
-            let edge = ART_EDGE_PX * art_box.scale_factor().max(1);
+            let edge = ART_EDGE_PX * pic.scale_factor().max(1);
             if let Some(texture) =
                 big_media_components::media::images::bytes_to_thumbnail(&data, edge)
             {
-                let picture = gtk::Picture::builder()
-                    .paintable(&texture)
-                    .width_request(ART_EDGE_PX)
-                    .height_request(ART_EDGE_PX)
-                    .content_fit(gtk::ContentFit::Cover)
-                    .css_classes(["card"])
-                    .build();
-                picture.update_property(&[gtk::accessible::Property::Label(&i18n("Album art"))]);
-                art_box.remove(&none);
-                art_box.append(&picture);
+                pic.set_paintable(Some(&texture));
             }
         },
     );
+    art_box.append(&picture);
     art_box
 }
 
@@ -271,7 +322,7 @@ fn append_read_only_metadata_rows(sidebar_box: &gtk::Box, track: &Track) {
 fn append_metadata_value_row(sidebar_box: &gtk::Box, label: &str, value: &str, path: bool) {
     let field_label = gtk::Label::builder().label(label).xalign(0.0).build();
     field_label.add_css_class("caption");
-    field_label.add_css_class("dimmed");
+    field_label.add_css_class("dim-label");
     sidebar_box.append(&field_label);
 
     let val = gtk::Label::builder()
@@ -304,14 +355,19 @@ fn build_content_page(
         .build();
 
     let group = BigPreferencesGroupSpec::new(i18n("Metadata")).build();
-    for row in &rows.rows {
-        group.add(row);
-    }
+    group.add(&rows.title);
+    group.add(&rows.artist);
+    group.add(&rows.album);
+    group.add(&rows.album_artist);
+    group.add(&rows.genre);
+    group.add(&rows.year);
+    group.add(&rows.track_number);
+    group.add(&rows.disc_number);
+    group.add(&rows.comment);
     content.append(&group);
 
-    connect_dirty_detection(save_button, rows);
+    connect_dirty_detection(save_button, rows, track);
     let editor_handle = maybe_add_musicbrainz_lookup(&content, track, rows, sender);
-    load_file_tags(&track.file_path, rows, &group, &content);
 
     let scroll = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
@@ -327,129 +383,64 @@ fn build_content_page(
     (page, editor_handle)
 }
 
-/// Fill the rows with the tags the file holds; until then nothing can be typed.
-fn load_file_tags(
-    file_path: &str,
-    rows: &EditRows,
-    group: &adw::PreferencesGroup,
-    content: &gtk::Box,
-) {
-    content.set_sensitive(false);
-    let path = file_path.to_owned();
-    let rows = rows.clone();
-    let (group, content) = (group.downgrade(), content.downgrade());
-    spawn_blocking_result(
-        move || big_media_data::library::tags::read_tags(&path),
-        move |tags| {
-            let (Some(group), Some(content)) = (group.upgrade(), content.upgrade()) else {
-                return;
-            };
-            let tags = match tags {
-                Ok(tags) => tags,
-                Err(error) => {
-                    log::warn!("the tags of a song could not be read: {error}");
-                    group.set_description(Some(&i18n("The tags of this file could not be read.")));
-                    return;
-                }
-            };
-            for (row, text) in rows.rows.iter().zip(&tags) {
-                row.set_text(text);
-            }
-            if rows.in_file.set(tags).is_ok() {
-                content.set_sensitive(true);
-                rows.row(TagField::Title).grab_focus();
-            }
-        },
-    );
-}
+/// Enable Save only when at least one editable row differs from its original value.
+fn connect_dirty_detection(save_button: &gtk::Button, rows: &EditRows, track: &Track) {
+    let num = |n: Option<i32>| n.map_or_else(String::new, |n| n.to_string());
+    let originals: [String; 9] = [
+        track.title.clone().unwrap_or_default(),
+        track.artist.clone().unwrap_or_default(),
+        track.album.clone().unwrap_or_default(),
+        track.album_artist.clone().unwrap_or_default(),
+        track.genre.clone().unwrap_or_default(),
+        num(track.year),
+        num(track.track_number),
+        num(track.disc_number),
+        String::new(), // comment starts empty
+    ];
+    let editables = rows.editables();
+    let pairs: [(gtk::Editable, String); 9] =
+        std::array::from_fn(|i| (editables[i].clone(), originals[i].clone()));
 
-/// Enable Save only while a row differs from the file and all can be written.
-fn connect_dirty_detection(save_button: &gtk::Button, rows: &EditRows) {
-    for row in &rows.rows {
-        // Weak: the Save button holds the rows, and a row holding itself or the
-        // button in its own handler outlives the dialog.
-        let save_button = save_button.downgrade();
-        let weak_rows = rows.rows.each_ref().map(ObjectExt::downgrade);
-        let in_file = rows.in_file.clone();
-        row.connect_changed(move |_| {
-            let upgraded: Vec<_> = weak_rows
+    let recheck = {
+        let save_button = save_button.clone();
+        std::rc::Rc::new(move || {
+            let dirty = pairs
                 .iter()
-                .filter_map(glib::WeakRef::upgrade)
-                .collect();
-            let Ok(all) = <[adw::EntryRow; 9]>::try_from(upgraded) else {
-                return;
-            };
-            let rows = EditRows {
-                rows: all,
-                in_file: in_file.clone(),
-            };
-            rows.mark_refused();
-            if let Some(save_button) = save_button.upgrade() {
-                save_button
-                    .set_sensitive(rows.changes().is_some_and(|changes| !changes.is_empty()));
-            }
-        });
+                .any(|(row, orig)| is_editable_text_changed(row.text().as_str(), orig.as_str()));
+            save_button.set_sensitive(dirty);
+        })
+    };
+    for editable in editables {
+        let recheck = std::rc::Rc::clone(&recheck);
+        editable.connect_changed(move |_| recheck());
     }
 }
 
-/// The Save button sends `WriteTags`. The dialog closes when the tags are
-/// written; when they are not, it says why and keeps what was typed.
+/// Save → collect fields → emit `WriteTags` → close. The shell owns the write.
 fn wire_save(
     dialog: &big_gtk_kit::dialog::Dialog,
     save_button: &gtk::Button,
-    banner: &adw::Banner,
     track: &Track,
     rows: &EditRows,
     sender: &ComponentSender<LibraryPanel>,
 ) {
-    // Weak: the button is inside the dialog, which would never be freed.
-    let (weak_dialog, banner) = (dialog.downgrade(), banner.downgrade());
+    // Weak: the save button lives in the dialog; a strong clone is a
+    // dialog ⇄ button ⇄ closure cycle that leaks the dialog after close.
+    let dialog = dialog.downgrade();
     let rows = rows.clone();
     let out = sender.clone();
-    let (outcome, outcomes) = async_channel::bounded(1);
-    dialog.connect_closed({
-        let outcomes = outcomes.clone();
-        move |_| {
-            outcomes.close();
-        }
-    });
     let track_id = track.id;
     let file_path = track.file_path.clone();
     save_button.connect_clicked(move |button| {
         button.set_sensitive(false);
-        let Some(edits) = rows.changes() else {
-            return;
-        };
-        rows.set_editable(false);
         let _ = out.output(LibraryPanelOutput::WriteTags {
             track_id,
             file_path: file_path.clone(),
-            edits,
-            outcome: outcome.clone(),
+            fields: rows.collect(),
         });
-        let (dialog, banner) = (weak_dialog.clone(), banner.clone());
-        let (button, outcomes) = (button.downgrade(), outcomes.clone());
-        let rows = rows.clone();
-        glib::spawn_future_local(async move {
-            let Ok(saved) = outcomes.recv().await else {
-                return;
-            };
-            match saved {
-                Ok(()) => {
-                    if let Some(dialog) = dialog.upgrade() {
-                        dialog.close();
-                    }
-                }
-                Err(reason) => {
-                    if let (Some(button), Some(banner)) = (button.upgrade(), banner.upgrade()) {
-                        banner.set_title(&reason);
-                        banner.set_revealed(true);
-                        button.set_sensitive(true);
-                        rows.set_editable(true);
-                    }
-                }
-            }
-        });
+        if let Some(dialog) = dialog.upgrade() {
+            dialog.close();
+        }
     });
 }
 
@@ -478,7 +469,7 @@ fn maybe_add_musicbrainz_lookup(
 
         let out = sender.clone();
         let track_id = track.id;
-        let track_for_lookup = Box::new(track.clone());
+        let track_for_lookup = track.clone();
         musicbrainz_lookup_button.connect_clicked(move |button| {
             let _ = out.output(LibraryPanelOutput::MusicBrainzLookup(
                 track_for_lookup.clone(),
@@ -490,9 +481,9 @@ fn maybe_add_musicbrainz_lookup(
         Some(TagEditorHandle {
             track_id,
             lookup_button: musicbrainz_lookup_button.downgrade(),
-            genre_row: rows.row(TagField::Genre).downgrade(),
-            year_row: rows.row(TagField::Date).downgrade(),
-            track_row: rows.row(TagField::Track).downgrade(),
+            genre_row: rows.genre.downgrade(),
+            year_row: rows.year.downgrade(),
+            track_row: rows.track_number.downgrade(),
         })
     } else {
         None
@@ -506,17 +497,8 @@ fn apply_musicbrainz_result(
     genre_row: &adw::EntryRow,
     year_row: &adw::EntryRow,
     track_row: &adw::EntryRow,
-    found: big_media_data::Result<Option<big_media_data::library::musicbrainz::MbMetadata>>,
+    meta: Option<crate::library::musicbrainz::MbMetadata>,
 ) {
-    let meta = match found {
-        Ok(meta) => meta,
-        Err(error) => {
-            log::warn!("MusicBrainz lookup: {error}");
-            lookup_button.set_label(&i18n("MusicBrainz could not be reached. Try Again"));
-            lookup_button.set_sensitive(true);
-            return;
-        }
-    };
     let genre_text = genre_row.text();
     let year_text = year_row.text();
     let track_number_text = track_row.text();

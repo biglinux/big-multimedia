@@ -1,7 +1,7 @@
 //! `GroupBy` enum: column key used by the library browser to fan tracks into nodes.
-//! Knows its DB column, display name, and the [`BrowserNodeKind`] it maps to.
+//! Knows its DB column, display name, icon, and the [`BrowserNodeKind`] it maps to.
 
-use big_media_data::i18n::i18n;
+use crate::i18n::i18n;
 
 use crate::audio::browser_node::BrowserNodeKind;
 
@@ -45,16 +45,15 @@ impl GroupBy {
         }
     }
 
-    /// The name of the group of songs without this tag.
     #[must_use]
-    pub fn unknown_name(self) -> String {
+    pub fn icon_name(self) -> &'static str {
         match self {
-            Self::None => String::new(),
-            Self::Artist | Self::AlbumArtist => i18n("Unknown Artist"),
-            Self::Album => i18n("Unknown Album"),
-            Self::Genre => i18n("Unknown Genre"),
-            Self::Year => i18n("Unknown Year"),
-            Self::Format => i18n("Unknown Format"),
+            Self::None => "",
+            Self::Artist | Self::AlbumArtist => "avatar-default-symbolic",
+            Self::Album => "media-optical-symbolic",
+            Self::Genre => "audio-x-generic-symbolic",
+            Self::Year => "x-office-calendar-symbolic",
+            Self::Format => "document-properties-symbolic",
         }
     }
 

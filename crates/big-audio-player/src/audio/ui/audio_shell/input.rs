@@ -1,155 +1,141 @@
-//! The messages the audio player's window answers; `update.rs` has the answer
-//! to each.
-
+use super::*;
 use big_media_runtime::app::ShellInputSlot;
 
-use super::*;
-
-/// What the window is asked to do and told about. Most of these are the
-/// `Output` of a panel, and the others the answer of a worker thread.
+/// Messages into the shell. Almost all are child-panel `Output`s forwarded by
+/// the Controllers' `forward` maps.
 #[derive(Debug)]
 pub enum AudioShellInput {
     /// The library database opened and the saved queue was read, or the
     /// database could not be opened for the reason given.
     QueueRestored(Result<super::queue_persistence::RestoredQueue, String>),
-    /// The person gave up the saved queue that could not be read.
-    StartNewQueue,
-    /// The library's records of songs queued before a scan found them.
-    QueuedSongsImported(Vec<Track>),
-    /// The library no longer holds the records with these ids.
-    RecordsRemoved(std::collections::HashSet<i64>),
     RetryQueueSave,
     /// The library id (0 for an external file) and path of each file deleted or
     /// trashed off the main loop.
     TracksDeletedFromStorage(Vec<(i64, String)>),
-    /// From the library.
+    /// An intent emitted by the library panel.
     Library(LibraryPanelOutput),
-    /// From the queue.
-    Playlist(QueuePanelOutput),
-    /// From mpv: the position, the end of a song, a pause.
+    /// An intent emitted by the queue panel.
+    Playlist(PlaylistPanelOutput),
+    /// An mpv backend event (position, EOF, pause, …) from the player loop.
     Player(PlayerEvent),
-    /// From the playback bar.
+    /// An intent emitted by the playback bar (transport controls).
     Playback(AudioPlaybackBarOutput),
     /// The noise reduction's model, mono or voice-only setting changed.
     NoiseSettingsChanged,
-    /// From the bar that marks stretches of the song.
+    /// An intent emitted by the visual trim bar.
     Trim(TrimBarOutput),
-    /// From the folder browser.
+    /// An intent emitted by the files browser.
     Files(FileBrowserOutput),
-    /// From the radio tab.
+    /// An intent emitted by the radio panel.
     Radio(RadioPanelOutput),
     /// The icon of the station streaming from `url` was fetched.
     StationIconLoaded {
         url: String,
         icon: gtk::gdk::Texture,
     },
-    /// The folder of a recording is ready. The answer to an older request is
-    /// dropped.
+    /// Recording directory prepared off the GTK thread; stale requests are ignored.
     RadioRecordingPrepared {
         generation: u64,
         source: String,
         path: PathBuf,
         result: Result<(), String>,
     },
-    /// mpv never opened the file it was to record to.
-    RadioRecordingFailed {
-        generation: u64,
-    },
     /// Time for another try at the radio station that dropped; stale when the
     /// station or the transport changed since.
     RadioReconnect {
         generation: u64,
     },
-    /// From the lyrics panel.
+    /// An intent emitted by the lyrics panel (expand toggle).
     Lyrics(LyricsPanelOutput),
-    /// The lyrics of a song were looked for.
+    /// Lyrics resolved for a track (async fetch); `gen` guards against a stale
+    /// result from a track the user already skipped past.
     LyricsResolved {
         /// Track generation this fetch was started for.
         r#gen: u64,
         /// Plain-text lyrics, or `None` if not found.
         text: Option<String>,
     },
-    /// From the podcasts tab.
+    /// An intent emitted by the podcast panel (load feed / notify).
     Podcast(PodcastPanelOutput),
-    /// The episodes of a podcast arrived: they become the queue.
+    /// A podcast feed fetched (async) → enter podcast mode, queue episodes, play.
     PodcastFeedResolved {
         /// The `podcast_feed_request` it answers.
         request: u64,
-        /// The feed, or why none was loaded.
-        feed: Result<PodcastFeed, FeedError>,
+        /// The feed, or `None` when it could not be fetched or read.
+        feed: Option<PodcastFeed>,
     },
-    /// Another tab shows: the podcast queue comes with its tab.
+    /// The visible view-stack tab changed → enter/leave podcast mode.
     ViewTabChanged(String),
-    /// The saved radio stations were read.
+    /// Saved radio stations resolved (async DB result) → push to the radio panel.
     RadioStationsResolved(Vec<RadioStation>),
-    /// The folder a person chose was added to the watched ones, or could not be.
-    FolderWatched {
-        /// Folder path.
-        folder: String,
-        /// Whether the library holds it.
-        saved: bool,
+    /// A folder scan finished → rebuild the library tree + playlist dialog data.
+    ScanFinished(bool),
+    /// A bounded, cancellable import finished (earlier commits are preserved).
+    LibraryScanFinished {
+        control: Arc<library_scan_engine::ScanControl>,
+        report: library_scan_engine::ScanReport,
     },
-    /// A scan of the music folders ended. The songs it added before a failure
-    /// stay.
-    LibraryScanFinished(Arc<library_scan_engine::ScanControl>),
-    /// The songs of dropped or opened files, for the queue at `insert_pos`.
+    /// Dropped/opened paths resolved to tracks (async DB result) → insert
+    /// into the queue at `insert_pos`.
     DroppedResolved {
         /// Queue index to insert at.
         insert_pos: usize,
         /// Library tracks, and external tracks for audio files outside it.
         tracks: Vec<Track>,
     },
-    /// The songs of the rows chosen in the library, for the end of the queue.
-    /// They play when nothing does, or at once with `play_now`.
+    /// A browse-tree node resolved to its tracks (async DB result) → append to
+    /// the queue and start playback when idle, or at once with `play_now`.
     NodeTracksResolved {
         tracks: Vec<Track>,
         play_now: bool,
     },
-    /// Read the library again for the tree, under the grouping, age and search
-    /// now set.
+    /// Rebuild the library tree from the current grouping/filter/age (boot +
+    /// after a grouping/search/age change).
     RebuildLibraryTree,
     /// The first-run look for the music folder ended: the folder and its
     /// count of audio files, `None` when it holds none or does not exist.
-    MusicFolderRead(Option<crate::audio::ui::queue_panel::FoundMusic>),
+    MusicFolderRead(Option<crate::audio::ui::playlist_panel::FoundMusic>),
     LibraryTreeFailed {
         generation: u64,
     },
-    /// The library was read for the tree.
+    /// The rebuilt library tree (async DB result) → push to the library panel.
     LibraryTreeResolved {
-        /// The `LibraryGeneration` number of the
-        /// read.
+        /// Current search/grouping/age generation.
         generation: u64,
-        /// The rows of the tree.
+        /// Snapshot built off the main thread.
         data: LibraryTreeSnapshot,
         /// The library holds tracks, whatever the search and age filters hide.
         has_items: bool,
     },
-    /// Save the queue as a new playlist of this name.
-    SaveQueueAs(String),
-    /// Work on the playlists ended: reload them and say this, or clear what
-    /// the last one said.
-    PlaylistChanged(Option<String>),
+    /// A playlist mutation completed (false leaves the current view unchanged).
+    PlaylistMutationFinished(bool),
     /// The playlist picker could not read its data.
     PlaylistReadFailed,
-    /// Edited tags were written to the file and the library: what the file
-    /// holds now.
-    TagsWritten(Box<Track>),
-    /// MusicBrainz answered for the song open in the tag editor.
+    /// Reload playlist dialog data after any playlist DB change.
+    RefreshPlaylists,
+    /// Edited tags were written to file + DB → patch the queue + rebuild tree.
+    TagsWritten {
+        /// Track DB id.
+        track_id: i64,
+        /// The edited field values (to patch in-memory queue rows).
+        fields: TagEditFields,
+    },
+    /// MusicBrainz metadata resolved for the currently open tag editor.
     MusicBrainzLookupResolved {
         /// Track DB id the lookup was requested for.
         track_id: i64,
-        /// The fields found, `None` without a confident match.
-        found: big_media_data::Result<Option<big_media_data::library::musicbrainz::MbMetadata>>,
+        /// Returned MusicBrainz fields, or `None` when no confident match exists.
+        metadata: Option<crate::library::musicbrainz::MbMetadata>,
     },
-    /// Files opened from the desktop or the command line, with their playlists
-    /// already read: they join the queue and the first plays.
+    /// Imported playlist file parsed to paths → resolve + append to the queue.
+    ImportPaths(Vec<String>),
+    /// Files opened from the desktop / CLI (app `open` handler): expand
+    /// playlists, append as external tracks, and play from the first.
     OpenPaths(Vec<String>),
     OpenPathsResolved {
         generation: u64,
-        items: Vec<PlaylistItem>,
+        paths: Vec<String>,
         failed: bool,
-        /// A playlist address among them gave no list.
-        unreachable: bool,
         /// A playlist among them was cut at its entry cap.
         truncated: bool,
         /// Playlist entries left out because the player does not open them.
@@ -158,11 +144,11 @@ pub enum AudioShellInput {
     ExternalMetadataResolved(Vec<Track>),
     /// Open the equalizer dialog (main menu).
     ShowEqualizer,
-    /// Read the music folders, then show their dialog.
+    /// Resolve watched music folders, then open the folder manager.
     ShowManageFolders,
-    /// The music folders were read, for their dialog.
+    /// Watched music folders resolved → push into the library dialog.
     ManageFoldersResolved(Vec<WatchFolder>),
-    /// Open the "Listen on a TV" picker (main menu).
+    /// Open the "Play on a TV" picker (main menu).
     ShowCast,
     /// BigNetScreen reported a change (session, position, receivers).
     TvChanged,
@@ -171,27 +157,29 @@ pub enum AudioShellInput {
     /// An Appearance preference changed: apply the palette and re-evaluate the
     /// album-art background.
     AppearanceChanged,
-    /// Read the playlists, then show the Playlists dialog.
+    /// Open the playlist library dialog (main menu): resolves + presents.
     ShowManagePlaylists,
-    /// The playlists were read, for their dialog.
+    /// Custom playlists resolved → push into the playlist library dialog.
     ManagePlaylistsResolved(Vec<(i64, String, i64, f64)>),
-    /// From the Playlists dialog.
+    /// An action intent from the playlist library dialog.
     PlaylistLibraryDialog(crate::audio::ui::playlist_library_dialog::PlaylistLibraryDialogOutput),
-    /// The songs of a saved playlist, which take the place of the queue and
-    /// play.
+    /// A saved playlist's tracks resolved → replace the queue and play.
     PlaylistTracksForQueue(Vec<Track>),
-    /// A playlist file was chosen, to become a new playlist.
+    /// An imported playlist file was chosen → parse + save as a new playlist.
     ImportPlaylistFile {
         /// Absolute path to the `.m3u`/`.pls` file.
         path: PathBuf,
         /// Suggested playlist name (file stem).
         name: String,
     },
-    /// A folder was chosen, whose playlist files become playlists.
+    /// A folder was chosen for batch import → parse every playlist file in it.
     ImportPlaylistFolder(PathBuf),
+    /// Import finished → `usize` tracks were matched and added.
+    /// Tracks saved, and whether a playlist was cut at its entry cap.
+    PlaylistImported(Result<(usize, bool), String>),
     /// Open the sleep-timer dialog (main menu).
     ShowSleepTimer,
-    /// Open the Settings window.
+    /// Open preferences bound to this shell's actual playback engine.
     ShowPreferences,
     /// Apply the persisted taskbar-progress choice without a restart.
     TaskbarProgressChanged(bool),
@@ -215,57 +203,51 @@ pub enum AudioShellInput {
     /// Tell the person something. Used by workers that must report a failure
     /// without leaving the previous result on screen as if it had succeeded.
     Notify(String),
-    /// Undo the last change of the queue.
+    /// Undo the last queue edit (Ctrl+Z).
     Undo,
-    /// Redo what was undone.
+    /// Redo the last undone queue edit (Ctrl+Shift+Z / Ctrl+Y).
     Redo,
-    /// Turn shuffle on or off.
+    /// Toggle shuffle from a keyboard/action shortcut.
     ToggleShuffleShortcut,
-    /// Go to the next way of repeating.
-    CycleRepeatShortcut,
     /// Keyboard: scroll the queue to the playing track.
     ScrollToPlaying,
     /// Keyboard: select every track of the queue.
     SelectAllInQueue,
-    /// Keyboard: move the queue's selected songs one place.
-    MoveSelectedInQueue {
-        /// Towards the end of the queue.
-        down: bool,
-    },
     /// Keyboard seek by this many seconds from the current position.
     SeekBy(f64),
-    /// From the desktop's media controls, with the song it was meant for.
+    /// Typed MPRIS command, with track identity preserved across thread dispatch.
     MprisCommand(MprisCommand),
-    /// The cover of a song was read, for the background, the card and the
-    /// desktop's media controls.
+    /// Album art resolved, decoded and cached for MPRIS off the main thread;
+    /// `gen` guards against a stale result → blur bg, card and `artUrl`.
     ArtResolved {
         /// Track generation this fetch was started for.
         r#gen: u64,
         /// The track's art, or `None` when it has none.
         art: Option<super::metadata::ResolvedArt>,
     },
-    /// The playlists were read, for the "Add to Playlist" menu.
+    /// Existing playlists resolved for the add-to-playlist picker (async DB
+    /// result) → open the picker in the library panel.
     AddToPlaylistResolved {
-        /// DB ids of the tracks to add.
-        track_ids: Vec<i64>,
+        /// Track to add.
+        track: Track,
         /// `(id, name)` of existing playlists.
         playlists: Vec<(i64, String)>,
     },
     /// Open the current track in the audio converter.
     ConvertTrack,
-    /// Mark stretches of the song that plays.
+    /// Enter visual Trim & Export mode for the current track.
     ShowTrimExport,
 }
 
 thread_local! {
-    /// Kept per thread because the messages hold GTK objects, which a
-    /// `MessageBroker` in a static may not.
+    /// The inputs carry GTK objects (not `Send`), so the slot is thread-local
+    /// instead of a `MessageBroker` static.
     pub(super) static SHELL_INPUT: ShellInputSlot<relm4::Sender<AudioShellInput>> =
         const { ShellInputSlot::new() };
 }
 
-/// Send a message to the open window, if there is one. `app.rs` does it with
-/// files opened from the desktop.
+/// Deliver a message to the open shell from the main thread (used by the
+/// application `open` handler). No-op when no shell is open.
 pub fn send_to_shell(message: AudioShellInput) {
     if let Some(sender) = SHELL_INPUT.with(ShellInputSlot::sender) {
         let _ = sender.send(message);

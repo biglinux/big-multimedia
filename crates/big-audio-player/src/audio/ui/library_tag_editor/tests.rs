@@ -3,15 +3,16 @@
 #[cfg(not(miri))]
 use gtk::glib;
 
-use big_media_data::db::models::Track;
-use big_media_data::library::musicbrainz::MbMetadata;
-use big_media_data::library::tags::TagField;
+use crate::db::models::Track;
+use crate::library::musicbrainz::MbMetadata;
 
+use super::TagEditFields;
 #[cfg(not(miri))]
 use super::TagEditorHandle;
 use super::spec::{
-    MusicBrainzFillPlan, changed_fields, musicbrainz_fill_plan, read_only_metadata_rows,
-    should_offer_musicbrainz_lookup,
+    MusicBrainzFillPlan, TagEditFieldTextRefs, collect_tag_edit_fields, is_editable_text_changed,
+    musicbrainz_fill_plan, optional_entry_text, read_only_metadata_rows,
+    should_apply_musicbrainz_result, should_offer_musicbrainz_lookup,
 };
 
 fn track_with_read_only_metadata() -> Track {
@@ -27,36 +28,59 @@ fn track_with_read_only_metadata() -> Track {
 }
 
 #[test]
-fn only_changed_fields_are_written() {
-    let in_file = [
-        "Song ",
-        "Ana",
-        "Mar",
-        "",
-        "Rock",
-        "2004-05-01",
-        "3/12",
-        "1/2",
-        "mine",
-    ]
-    .map(str::to_owned);
-    let texts = [
-        "Song ",
-        " Bia ",
-        "Mar",
-        "",
-        "",
-        "2004-05-01",
-        "3/12",
-        "1/2",
-        "mine",
-    ];
+fn optional_entry_text_discards_blank_values() {
+    assert_eq!(optional_entry_text(""), None);
+    assert_eq!(optional_entry_text("   "), None);
+}
+
+#[test]
+fn optional_entry_text_trims_real_values() {
+    assert_eq!(optional_entry_text("  album  "), Some("album".to_string()));
+}
+
+#[test]
+fn tag_fields_trim_and_parse_numbers() {
     assert_eq!(
-        changed_fields(&in_file, texts),
-        [
-            (TagField::Artist, "Bia".to_owned()),
-            (TagField::Genre, String::new()),
-        ]
+        collect_tag_edit_fields(TagEditFieldTextRefs {
+            title: "  Song  ",
+            artist: " Artist ",
+            album: " Album ",
+            album_artist: " Album Artist ",
+            genre: " Rock ",
+            comment: " Comment ",
+            year: " 2026 ",
+            track_number: " 7 ",
+            disc_number: " 2 ",
+        }),
+        TagEditFields {
+            title: Some("Song".to_string()),
+            artist: Some("Artist".to_string()),
+            album: Some("Album".to_string()),
+            album_artist: Some("Album Artist".to_string()),
+            genre: Some("Rock".to_string()),
+            comment: Some("Comment".to_string()),
+            year: Some("2026".to_string()),
+            track_number: Some(7),
+            disc_number: Some(2),
+        }
+    );
+}
+
+#[test]
+fn tag_fields_drop_blank_and_invalid() {
+    assert_eq!(
+        collect_tag_edit_fields(TagEditFieldTextRefs {
+            title: " ",
+            artist: "",
+            album: "\n",
+            album_artist: "\t",
+            genre: "",
+            comment: "",
+            year: " ",
+            track_number: "side a",
+            disc_number: "-1",
+        }),
+        TagEditFields::default()
     );
 }
 
@@ -70,10 +94,14 @@ fn lookup_needs_artist_and_empty_field() {
 }
 
 #[test]
+fn dirty_detection_compares_exact_text_values() {
+    assert!(is_editable_text_changed("Album", "album"));
+    assert!(!is_editable_text_changed("Album", "Album"));
+}
+
+#[test]
 fn read_only_rows_keep_values() {
     let rows = read_only_metadata_rows(&track_with_read_only_metadata());
-    // The decimal mark is the locale's.
-    let size = big_relm4_components::text::file_size(1_536);
 
     assert_eq!(
         rows.iter()
@@ -85,7 +113,7 @@ fn read_only_rows_keep_values() {
             ("Sample Rate", "48000 Hz", false),
             ("Channels", "2", false),
             ("Format", "FLAC", false),
-            ("File Size", size.as_str(), false),
+            ("File Size", "2 KB", false),
             ("File", "/music/song.flac", true),
         ]
     );
@@ -138,6 +166,15 @@ fn fill_plan_reports_empty_outcomes() {
     );
 }
 
+#[test]
+fn musicbrainz_result_requires_all_live_editor_widgets() {
+    assert!(should_apply_musicbrainz_result(true, true, true, true));
+    assert!(!should_apply_musicbrainz_result(false, true, true, true));
+    assert!(!should_apply_musicbrainz_result(true, false, true, true));
+    assert!(!should_apply_musicbrainz_result(true, true, false, true));
+    assert!(!should_apply_musicbrainz_result(true, true, true, false));
+}
+
 #[cfg(not(miri))]
 #[test]
 fn stale_editor_rejects_result() {
@@ -150,38 +187,5 @@ fn stale_editor_rejects_result() {
     };
 
     assert_eq!(handle.track_id(), 42);
-    assert!(!handle.apply_musicbrainz_result(Ok(None)));
-}
-
-#[cfg(not(miri))]
-#[test]
-#[ignore = "requires an isolated GTK session"]
-fn save_waits_for_writable_changes() {
-    use gtk::prelude::*;
-    gtk::init().expect("isolated GTK session");
-    adw::init().expect("libadwaita");
-    let rows = super::EditRows::new();
-    let save = gtk::Button::new();
-    save.set_sensitive(false);
-    super::connect_dirty_detection(&save, &rows);
-
-    rows.row(TagField::Title).set_text("typed too early");
-    assert!(!save.is_sensitive(), "the file was not read yet");
-
-    let in_file = ["Old", "", "", "", "", "sometime", "3/12", "", ""].map(str::to_owned);
-    for (row, text) in rows.rows.iter().zip(&in_file) {
-        row.set_text(text);
-    }
-    rows.in_file.set(in_file).expect("read once");
-    let track = rows.row(TagField::Track);
-    track.set_text("1a");
-    assert!(!save.is_sensitive() && track.has_css_class("error"));
-    track.set_text("4/12");
-    assert!(save.is_sensitive() && !track.has_css_class("error"));
-    assert_eq!(
-        rows.changes(),
-        Some(vec![(TagField::Track, "4/12".to_owned())])
-    );
-    track.set_text("3/12");
-    assert!(!save.is_sensitive(), "nothing differs from the file");
+    assert!(!handle.apply_musicbrainz_result(None));
 }

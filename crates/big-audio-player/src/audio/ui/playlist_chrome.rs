@@ -1,37 +1,55 @@
-//! The toolbar of the queue, and what shows in place of an empty one.
+//! Queue-panel chrome: toolbar + empty states.
+//!
+//! Pure-ish view builders for the `PlaylistPanel`. Each emits an `Output` intent
+//! (save-as, clear, open-files). The list's columns live in `track_list`.
 
 use adw::prelude::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
-use big_media_data::i18n::{i18n, ni18n};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
-use big_media_widgets::layout::menu::append_items;
-use big_player_ui::radio_panel::RADIO_ICON;
-use big_relm4_components::layout::window_handle;
-use gtk::{gio, glib};
+use big_media_widgets::layout::{
+    name_prompt::{prompt_name, trimmed_name},
+    toolbar_pane::{BigToolbarHeader, BigToolbarHeaderSpec},
+};
+use gtk::gio;
 use relm4::ComponentSender;
 
-use super::pick_music_folder;
-use super::queue_panel::{FoundMusic, QueuePanel, QueuePanelOutput};
+use crate::i18n::{i18n, ni18n};
 
-/// The queue's toolbar, with the main menu that holds the queue's actions.
-/// Returns the bar, its title and those actions, which the panel refreshes on
-/// every queue change.
+use super::playlist_library_dialog::save_queue_prompt_spec;
+use super::playlist_panel::{FoundMusic, PlaylistPanel, PlaylistPanelOutput};
+use big_player_ui::radio_panel::RADIO_ICON;
+
+fn should_emit_open_audio_paths(file_paths: &[String]) -> bool {
+    !file_paths.is_empty()
+}
+
+/// Queue toolbar: a left-aligned header label (playlist name when empty,
+/// "N tracks · duration" when full) plus save-as / remove-duplicates / clear.
+/// Each button emits an intent (save-as opens an entry dialog first). Saved-
+/// playlist load, smart playlists, and import/export belong to the library
+/// panel, not the queue. Returns the bar, its header label and the queue's
+/// actions (the panel refreshes the stats and the actions on every queue
+/// change).
 pub(super) fn build_toolbar(
-    sender: &ComponentSender<QueuePanel>,
+    sender: &ComponentSender<PlaylistPanel>,
     split_view: &adw::OverlaySplitView,
 ) -> (adw::HeaderBar, gtk::Label, gio::SimpleActionGroup) {
     // An AdwHeaderBar so the queue info shares the window's title row with the
     // controls. The sidebar header owns the left window buttons; this one owns
-    // the right.
+    // the right. Only the hamburger is exposed; every queue/settings action
+    // lives in its menu.
+    // Centered title widget: the queue name when empty, "N tracks · duration"
+    // when full (the panel refreshes it on every queue change).
     let header_label = gtk::Label::builder()
         .label(i18n("Queue"))
         .ellipsize(gtk::pango::EllipsizeMode::End)
         .build();
     header_label.add_css_class("heading");
-    let bar = window_handle::header_bar(
-        adw::HeaderBar::builder()
+    let bar = BigToolbarHeader::with_title_widget(
+        BigToolbarHeaderSpec::new()
             .show_start_title_buttons(false)
-            .title_widget(&header_label),
+            .css_class("playlist-toolbar"),
+        &header_label,
     );
 
     // A native menu: grouped, with each action's shortcut beside it.
@@ -61,12 +79,12 @@ pub(super) fn build_toolbar(
         .sync_create()
         .build();
     split_view
-        .bind_property("collapsed", &bar, "show-start-title-buttons")
+        .bind_property("collapsed", bar.root(), "show-start-title-buttons")
         .sync_create()
         .build();
     bar.pack_start(&sidebar_button);
 
-    (bar, header_label, queue_actions)
+    (bar.into_root(), header_label, queue_actions)
 }
 
 /// The queue first, then the library, sound and tools, other screens and
@@ -106,40 +124,54 @@ fn main_menu() -> gio::Menu {
         (
             "audio-menu-app",
             vec![
-                (i18n("Settings"), "win.show-preferences"),
+                (i18n("Preferences"), "win.show-preferences"),
                 (i18n("Keyboard Shortcuts"), "win.show-shortcuts"),
                 (i18n("About"), "app.about"),
             ],
         ),
     ];
     for (key, items) in groups {
-        append_items(&menu, key, &items);
+        big_gtk_kit::menu::append_shared_section(&menu, None, key, || {
+            let section = gio::Menu::new();
+            for (label, action) in items {
+                section.append(Some(&label), Some(action));
+            }
+            section
+        });
     }
     menu
 }
 
 fn install_queue_menu_actions(
     menu_button: &gtk::MenuButton,
-    sender: &ComponentSender<QueuePanel>,
+    sender: &ComponentSender<PlaylistPanel>,
 ) -> gio::SimpleActionGroup {
     let actions = gio::SimpleActionGroup::new();
 
     {
         let out = sender.clone();
-        big_media_app::actions::install_action(&actions, "save-as-playlist", move || {
-            let _ = out.output(QueuePanelOutput::SaveQueueAsPlaylist);
+        let menu_button = menu_button.downgrade();
+        big_media_app::desktop::install_action(&actions, "save-as-playlist", move || {
+            let parent = menu_button
+                .upgrade()
+                .and_then(|button| button.root())
+                .and_downcast::<gtk::Window>();
+            prompt_queue_playlist_name(parent.as_ref(), &out);
         });
     }
     {
         let out = sender.clone();
-        big_media_app::actions::install_action(&actions, "remove-duplicates", move || {
-            let _ = out.output(QueuePanelOutput::RemoveDuplicates);
+        big_media_app::desktop::install_action(&actions, "remove-duplicates", move || {
+            let _ = out.output(PlaylistPanelOutput::RemoveDuplicates);
         });
     }
     {
         let out = sender.clone();
-        big_media_app::actions::install_action(&actions, "clear", move || {
-            let _ = out.output(QueuePanelOutput::ClearQueue);
+        big_media_app::desktop::install_action(&actions, "clear", move || {
+            let _ = out.output(PlaylistPanelOutput::ClearQueue {
+                confirmed: true,
+                with_undo: true,
+            });
         });
     }
 
@@ -147,21 +179,34 @@ fn install_queue_menu_actions(
     actions
 }
 
-/// Empty-queue placeholder: where podcast episodes come from, what still works
-/// without a library, a drop hint when the library already has tracks,
-/// otherwise the first-run welcome page.
+fn prompt_queue_playlist_name(
+    parent: Option<&gtk::Window>,
+    sender: &ComponentSender<PlaylistPanel>,
+) {
+    let spec = save_queue_prompt_spec();
+    let out = sender.clone();
+    prompt_name(
+        parent.map(AsRef::as_ref),
+        &spec,
+        trimmed_name,
+        move |name| {
+            let _ = out.output(PlaylistPanelOutput::SaveQueueAsPlaylist { name });
+            true
+        },
+    );
+}
+
+/// Empty-queue placeholder: where podcast episodes come from, a drop hint when
+/// the library already has tracks, otherwise the first-run welcome page.
 pub(super) fn build_empty_state(
     podcasts: bool,
-    library_failed: bool,
     library_has_items: bool,
     found_music: Option<&FoundMusic>,
     split_view: Option<&adw::OverlaySplitView>,
-    sender: &ComponentSender<QueuePanel>,
+    sender: &ComponentSender<PlaylistPanel>,
 ) -> gtk::Widget {
     if podcasts {
         build_podcast_hint().upcast()
-    } else if library_failed {
-        build_library_failed(sender).upcast()
     } else if library_has_items {
         build_choose_song(sender).upcast()
     } else {
@@ -179,24 +224,8 @@ fn build_podcast_hint() -> adw::StatusPage {
         .build()
 }
 
-/// The library could not be opened: files, radio and podcasts still play.
-fn build_library_failed(sender: &ComponentSender<QueuePanel>) -> adw::StatusPage {
-    let open_files = build_open_files_button(sender);
-    open_files.set_halign(gtk::Align::Center);
-    open_files.add_css_class("suggested-action");
-    adw::StatusPage::builder()
-        .icon_name("dialog-warning-symbolic")
-        .title(i18n("The Library Could Not Be Opened"))
-        .description(i18n(
-            "You can still open files and listen to radio and podcasts.",
-        ))
-        .child(&open_files)
-        .vexpand(true)
-        .build()
-}
-
 /// Library filled but queue empty: pick one song beside, or play them all.
-fn build_choose_song(sender: &ComponentSender<QueuePanel>) -> adw::StatusPage {
+fn build_choose_song(sender: &ComponentSender<PlaylistPanel>) -> adw::StatusPage {
     let play_all = gtk::Button::builder()
         .label(i18n("Play All"))
         .halign(gtk::Align::Center)
@@ -204,7 +233,7 @@ fn build_choose_song(sender: &ComponentSender<QueuePanel>) -> adw::StatusPage {
         .build();
     let out = sender.clone();
     play_all.connect_clicked(move |_| {
-        let _ = out.output(QueuePanelOutput::PlayAll);
+        let _ = out.output(PlaylistPanelOutput::PlayAll);
     });
     let drag_hint = gtk::Label::builder()
         .label(i18n("Or drag music into this window."))
@@ -224,46 +253,12 @@ fn build_choose_song(sender: &ComponentSender<QueuePanel>) -> adw::StatusPage {
         .build()
 }
 
-/// The button that queues files the person picks.
-fn build_open_files_button(sender: &ComponentSender<QueuePanel>) -> gtk::Button {
-    let open_files = gtk::Button::builder()
-        .label(i18n("Open Files…"))
-        .css_classes(["pill"])
-        .build();
-    {
-        let out = sender.clone();
-        open_files.connect_clicked(move |button| {
-            let parent = button.root().and_downcast::<gtk::Window>();
-            let out = out.clone();
-            file_dialog::present_multiple(
-                parent.as_ref(),
-                FileRequest::open_files()
-                    .titled(i18n("Open Audio Files"))
-                    .offering_suffixes(
-                        i18n("Audio Files"),
-                        big_media_engines::media_files::AUDIO_EXTENSIONS,
-                    ),
-                move |answer| {
-                    let paths: Vec<String> = file_dialog::local_paths(answer)
-                        .into_iter()
-                        .map(|path| big_media_engines::url::path_text(&path).into_owned())
-                        .collect();
-                    if !paths.is_empty() {
-                        let _ = out.output(QueuePanelOutput::OpenFiles(paths));
-                    }
-                },
-            );
-        });
-    }
-    open_files
-}
-
 /// First run (empty library and empty queue): the music folder found on this
 /// computer, or a question for it, and the other ways to start listening.
 fn build_welcome(
     found: Option<&FoundMusic>,
     split_view: Option<&adw::OverlaySplitView>,
-    sender: &ComponentSender<QueuePanel>,
+    sender: &ComponentSender<PlaylistPanel>,
 ) -> adw::StatusPage {
     let (title, description, choose_label) = match found {
         Some(found) => {
@@ -306,18 +301,52 @@ fn build_welcome(
         let folder = found.map(|found| found.folder.clone());
         choose.connect_clicked(move |button| {
             if let Some(folder) = &folder {
-                let _ = out.output(QueuePanelOutput::AddMusicFolder(folder.clone()));
+                let _ = out.output(PlaylistPanelOutput::AddMusicFolder(folder.clone()));
                 return;
             }
             let parent = button.root().and_downcast::<gtk::Window>();
             let out = out.clone();
-            pick_music_folder(parent.as_ref(), i18n("Select Music Folder"), move |path| {
-                let _ = out.output(QueuePanelOutput::AddMusicFolder(path));
-            });
+            file_dialog::present(
+                parent.as_ref(),
+                FileRequest::select_folder().titled(i18n("Select Music Folder")),
+                move |answer| {
+                    if let Some(path) = file_dialog::local_path(answer) {
+                        let _ = out.output(PlaylistPanelOutput::AddMusicFolder(path));
+                    }
+                },
+            );
         });
     }
 
-    let open_files = build_open_files_button(sender);
+    let open_files = gtk::Button::builder()
+        .label(i18n("Open Files…"))
+        .css_classes(["pill"])
+        .build();
+    {
+        let out = sender.clone();
+        open_files.connect_clicked(move |button| {
+            let parent = button.root().and_downcast::<gtk::Window>();
+            let out = out.clone();
+            file_dialog::present_multiple(
+                parent.as_ref(),
+                FileRequest::open_files()
+                    .titled(i18n("Open Audio Files"))
+                    .offering_suffixes(
+                        i18n("Audio Files"),
+                        big_media_components::media::files::AUDIO_EXTENSIONS,
+                    ),
+                move |answer| {
+                    let paths: Vec<String> = file_dialog::local_paths(answer)
+                        .into_iter()
+                        .map(|path| big_media_engines::url::path_text(&path).into_owned())
+                        .collect();
+                    if should_emit_open_audio_paths(&paths) {
+                        let _ = out.output(PlaylistPanelOutput::OpenFiles(paths));
+                    }
+                },
+            );
+        });
+    }
 
     let actions = gtk::Box::builder()
         .spacing(12)
@@ -353,7 +382,7 @@ fn build_welcome(
             if let Some(split_view) = split_view.as_ref().and_then(glib::WeakRef::upgrade) {
                 split_view.set_show_sidebar(true);
             }
-            let _ = out.output(QueuePanelOutput::ShowTab(tab));
+            let _ = out.output(PlaylistPanelOutput::ShowTab(tab));
         });
         listen_now.append(&button);
     }
@@ -375,7 +404,7 @@ fn build_welcome(
     child.append(&listen_now);
 
     adw::StatusPage::builder()
-        .icon_name(big_media_data::config::audio::ICON_NAME)
+        .icon_name(crate::config::audio::ICON_NAME)
         .title(title)
         .description(description)
         .child(&child)
@@ -416,5 +445,13 @@ mod tests {
             actions.iter().any(|actual| actual == "win.show-cast"),
             "missing TV menu action; actions={actions:?}"
         );
+    }
+
+    #[test]
+    fn empty_picker_emits_nothing() {
+        assert!(!should_emit_open_audio_paths(&[]));
+        assert!(should_emit_open_audio_paths(&[
+            "/music/song.flac".to_string()
+        ]));
     }
 }

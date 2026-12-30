@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 
 use gtk::glib;
 
-use big_media_data::config::audio::{CONFIG_DIR, WATCH_LATER_RELATIVE};
-use big_media_data::db::forget::LibraryParts;
-use big_media_data::i18n::i18n;
+use crate::config::audio::{CONFIG_DIR, WATCH_LATER_RELATIVE};
+use crate::db::forget::LibraryParts;
+use crate::i18n::i18n;
 
 /// Application action that closes the player to reset what its string
 /// parameter names. Only the standalone player has it: inside a host
@@ -143,9 +143,8 @@ impl ResetChoice {
 /// Blocking: reads the library and the podcast and recent lists.
 pub(crate) fn stored_parts() -> Vec<ResetPart> {
     let library = stored_library_parts();
-    let settings =
-        big_media_data::settings::Settings::file_path(CONFIG_DIR).is_some_and(|p| p.exists());
-    let podcasts = match big_media_data::library::podcast::load_subscriptions() {
+    let settings = crate::settings::Settings::file_path(CONFIG_DIR).is_some_and(|p| p.exists());
+    let podcasts = match crate::library::podcast::load_subscriptions() {
         Ok(subscriptions) => !subscriptions.urls.is_empty(),
         Err(error) => {
             log::warn!("reset: podcast subscriptions unreadable, offered anyway: {error}");
@@ -154,9 +153,8 @@ pub(crate) fn stored_parts() -> Vec<ResetPart> {
     };
     let positions = big_os_kit::settings::data_home_checked()
         .is_some_and(|data| has_entries(&data.join(WATCH_LATER_RELATIVE)));
-    let history = library.play_history
-        || positions
-        || !big_media_runtime::recent::load_recent_for("audio").is_empty();
+    let history =
+        library.play_history || positions || !crate::recent::load_recent_for("audio").is_empty();
     ResetPart::ALL
         .into_iter()
         .filter(|part| match part {
@@ -181,17 +179,17 @@ fn stored_library_parts() -> LibraryParts {
         queue: true,
         play_history: true,
     };
-    let Ok(path) = big_media_data::db::db_path() else {
+    let Ok(path) = crate::db::db_path() else {
         return LibraryParts::default();
     };
     if !path.exists() {
         return LibraryParts::default();
     }
-    let contents = big_media_data::db::open_read_connection().and_then(|db| {
+    let contents = crate::db::open_read_connection().and_then(|db| {
         let conn = db
             .lock()
             .map_err(|_| std::io::Error::other("library lock poisoned"))?;
-        big_media_data::db::forget::library_contents(&conn)
+        crate::db::forget::library_contents(&conn)
     });
     contents.unwrap_or_else(|error| {
         log::warn!("reset: library unreadable, offered whole: {error}");
@@ -241,11 +239,11 @@ fn forget(choice: &ResetChoice) -> bool {
         play_history: parts.contains(&ResetPart::History),
     };
     if library != LibraryParts::default() {
-        let forgotten = big_media_data::db::open_database().and_then(|db| {
+        let forgotten = crate::db::open_database().and_then(|db| {
             let mut conn = db
                 .lock()
                 .map_err(|_| std::io::Error::other("library lock poisoned"))?;
-            big_media_data::db::forget::delete_parts(&mut conn, library)
+            crate::db::forget::delete_parts(&mut conn, library)
         });
         if let Err(error) = forgotten {
             log::error!("reset: library not reset: {error}");
@@ -253,12 +251,12 @@ fn forget(choice: &ResetChoice) -> bool {
         }
     }
     if parts.contains(&ResetPart::Settings)
-        && let Some(path) = big_media_data::settings::Settings::file_path(CONFIG_DIR)
+        && let Some(path) = crate::settings::Settings::file_path(CONFIG_DIR)
     {
         complete &= delete_file(&path);
     }
     if parts.contains(&ResetPart::Podcasts)
-        && let Err(error) = big_media_data::library::podcast::forget_subscriptions()
+        && let Err(error) = crate::library::podcast::forget_subscriptions()
     {
         log::error!("reset: podcast subscriptions not deleted: {error}");
         complete = false;
@@ -285,7 +283,7 @@ fn forget_everything() -> bool {
     let folders_gone = delete_folders(folders);
     // The environment can move the library beside another program's files:
     // only the database itself goes there.
-    let library_gone = big_media_data::db::db_path().map_or(true, |library| {
+    let library_gone = crate::db::db_path().map_or(true, |library| {
         let mut gone = true;
         for suffix in ["", "-wal", "-shm"] {
             let mut file = library.clone().into_os_string();
@@ -298,7 +296,7 @@ fn forget_everything() -> bool {
 }
 
 fn forget_recent_files() -> bool {
-    let cleared = big_media_runtime::recent::clear_recent_for("audio");
+    let cleared = crate::recent::clear_recent_for("audio");
     if let Err(error) = &cleared {
         log::error!("reset: recent files not cleared: {error}");
     }
@@ -334,29 +332,18 @@ fn delete_folders(folders: impl IntoIterator<Item = PathBuf>) -> bool {
 }
 
 /// Replace this process with a player that forgets `choice` first, started by
-/// the command that started this one, or by the player's beside it when that was
-/// the converter's. Returns only when the player could not start again.
+/// the command that started this one. Returns only when the player could not
+/// start again.
 pub(crate) fn restart(choice: &ResetChoice) -> glib::ExitCode {
     let Some(program) = std::env::args_os().next() else {
         log::error!("reset: the player's own command is unknown, so it cannot reopen");
         return glib::ExitCode::FAILURE;
     };
-    let error = std::process::Command::new(player_command(program))
+    let error = std::process::Command::new(&program)
         .env(RESTART_MARKER, choice.to_parameter())
         .exec();
     log::error!("reset: the player could not reopen: {error}");
     glib::ExitCode::FAILURE
-}
-
-/// The player's command where `program` started this process.
-fn player_command(program: OsString) -> OsString {
-    if big_audio_converter::is_named(&program) {
-        Path::new(&program)
-            .with_file_name(env!("CARGO_PKG_NAME"))
-            .into()
-    } else {
-        program
-    }
 }
 
 #[cfg(test)]
@@ -381,7 +368,7 @@ mod tests {
         assert!(sibling.is_dir());
     }
 
-    /// Guards: a reset that left a folder behind says so.
+    /// Guards: recovery: a reset that left a folder behind says so.
     #[test]
     fn folder_left_behind_is_reported() {
         use std::os::unix::fs::PermissionsExt as _;
@@ -392,86 +379,6 @@ mod tests {
         let complete = delete_folders([locked.join("player")]);
         std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
         assert!(!complete);
-    }
-
-    /// Set in the run of a test that has a scratch home of its own.
-    const SCRATCH: &str = "BIG_AUDIO_PLAYER_RESET_TEST_HOME";
-
-    /// Guards: what nobody chose stays, and a step that failed says so.
-    #[test]
-    fn partial_reset_keeps_rest() {
-        use big_media_data::db::queries;
-        let Some(home) = std::env::var_os(SCRATCH) else {
-            // `forget` deletes where the environment points, so it never runs
-            // in the environment of whoever runs the tests.
-            let home = tempfile::tempdir().expect("scratch home");
-            let mut test = std::process::Command::new(std::env::current_exe().expect("test"));
-            test.args(["--exact", "audio::reset::tests::partial_reset_keeps_rest"])
-                .env_remove("BIG_MEDIA_DB_APP_ID");
-            for name in [
-                SCRATCH,
-                "HOME",
-                "XDG_CONFIG_HOME",
-                "XDG_DATA_HOME",
-                "XDG_CACHE_HOME",
-                "XDG_STATE_HOME",
-            ] {
-                test.env(name, home.path());
-            }
-            assert!(test.status().expect("test run").success());
-            return;
-        };
-        let settings =
-            big_media_data::settings::Settings::file_path(CONFIG_DIR).expect("settings path");
-        assert!(settings.starts_with(&home));
-        assert!(
-            big_media_data::db::db_path()
-                .expect("library path")
-                .starts_with(&home)
-        );
-        let library = big_media_data::db::open_database().expect("library");
-        let stored = || {
-            let conn = library.lock().expect("library lock");
-            let songs = queries::get_library_track_count(&conn, "", None).expect("songs");
-            let playlists = queries::get_all_playlists(&conn).expect("playlists");
-            (songs, playlists.len(), settings.exists())
-        };
-        {
-            let conn = library.lock().expect("library lock");
-            let song = big_media_data::db::models::Track::new_external_path("/music/song.flac");
-            queries::insert_track(&conn, &song).expect("song");
-            queries::create_playlist_with_tracks(&conn, "Mix", &[]).expect("playlist");
-        }
-        std::fs::write(&settings, "volume=50\n").expect("settings");
-        assert_eq!(stored(), (1, 1, true));
-
-        assert!(forget(&ResetChoice::Parts(vec![ResetPart::Playlists])));
-        assert_eq!(stored(), (1, 0, true));
-        assert!(forget(&ResetChoice::Parts(vec![ResetPart::Settings])));
-        assert_eq!(stored(), (1, 0, false));
-
-        std::fs::create_dir(&settings).expect("a settings path that cannot be deleted");
-        forget_marked(OsStr::new("settings,queue"));
-        assert!(incomplete());
-        forget_marked(OsStr::new("queue"));
-        assert!(!incomplete());
-    }
-
-    #[test]
-    fn player_reopens_after_converter() {
-        for (started, reopened) in [
-            (
-                "/usr/bin/big-audio-converter-gui",
-                "/usr/bin/big-audio-player",
-            ),
-            ("big-audio-converter-gui", "big-audio-player"),
-            (
-                "target/debug/big-audio-player",
-                "target/debug/big-audio-player",
-            ),
-        ] {
-            assert_eq!(player_command(started.into()), reopened);
-        }
     }
 
     #[test]

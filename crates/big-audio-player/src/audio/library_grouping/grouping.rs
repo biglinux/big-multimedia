@@ -1,7 +1,8 @@
 //! `LibraryGrouping`: ordered triple of [`GroupBy`] levels driving the 3-level
-//! Clementine-style browser tree, its presets and its saved text form.
+//! Clementine-style browser tree. Carries preset constructors + serde helpers
+//! used by the GSettings string key.
 
-use big_media_data::i18n::{gettext_noop, i18n};
+use crate::i18n::{gettext_noop, i18n};
 
 use super::group_by::GroupBy;
 
@@ -105,7 +106,11 @@ impl LibraryGrouping {
 
     #[must_use]
     pub fn level(&self, idx: usize) -> GroupBy {
-        self.levels.get(idx).copied().unwrap_or_default()
+        if idx < 3 {
+            self.levels[idx]
+        } else {
+            GroupBy::None
+        }
     }
 
     /// Format: `"artist/album/none"`.
@@ -121,9 +126,18 @@ impl LibraryGrouping {
 
     #[must_use]
     pub fn deserialize(s: &str) -> Self {
-        let mut levels = s.split('/').map(GroupBy::from_str_token);
+        let parts: Vec<&str> = s.split('/').collect();
+        let l0 = parts
+            .first()
+            .map_or(GroupBy::None, |s| GroupBy::from_str_token(s));
+        let l1 = parts
+            .get(1)
+            .map_or(GroupBy::None, |s| GroupBy::from_str_token(s));
+        let l2 = parts
+            .get(2)
+            .map_or(GroupBy::None, |s| GroupBy::from_str_token(s));
         Self {
-            levels: std::array::from_fn(|_| levels.next().unwrap_or_default()),
+            levels: [l0, l1, l2],
         }
     }
 }

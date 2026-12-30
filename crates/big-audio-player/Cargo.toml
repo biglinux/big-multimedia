@@ -7,13 +7,20 @@ rust-version.workspace = true
 license = "GPL-3.0-or-later"
 description = "BigLinux Big Audio Player"
 repository = "https://github.com/biglinux/big-multimedia"
+exclude = ["packaging"]
+
+[features]
+default = []
 
 [dependencies]
 big-gtk-kit = { workspace = true }
 big-item-view = { workspace = true }
-big-audio-converter = { path = "../big-audio-converter" }
 adw.workspace = true
 gtk.workspace = true
+glib.workspace = true
+gio.workspace = true
+gdk = { version = "0.11", package = "gdk4" }
+pango = { version = "0.22", package = "pango" }
 big-media-runtime = { workspace = true, features = ["audio"] }
 big-player-ui = { workspace = true, features = ["audio-panels"] }
 big-media-app.workspace = true
@@ -25,13 +32,13 @@ big-relm4-components.workspace = true
 big-media-widgets.workspace = true
 big-media-components.workspace = true
 relm4.workspace = true
-async-channel.workspace = true
+async-channel = "2.5"
 log.workspace = true
-lru.workspace = true
-rusqlite = { workspace = true, default-features = true }
+lru = "0.19"
+rusqlite = "0.43.0"
 
 [dev-dependencies]
-tempfile.workspace = true
+tempfile = "3"
 
 [lints]
 workspace = true

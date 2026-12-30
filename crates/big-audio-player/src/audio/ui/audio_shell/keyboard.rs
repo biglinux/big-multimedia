@@ -2,18 +2,19 @@
 //!
 //! [`crate::audio::keybindings::SHORTCUTS`] is the catalog the shortcuts
 //! dialog shows and rebinds; this module makes every entry act. The `win.*`
-//! actions live on the content, not the window, out of reach of GTK's
-//! application accelerators, so the controllers here dispatch the modified
+//! actions live on the content, not the window, so GTK application
+//! accelerators never reached them: the controllers here dispatch the modified
 //! bindings as well as the bare keys.
 
 use std::rc::Rc;
 
+use super::*;
+
 use big_media_app::keybindings::{attach_to_window, build_accel_map, focus_accepts_text};
-use big_media_components::seek_bar::{SEEK_LONG_SECS, SEEK_SHORT_SECS};
 use big_media_runtime::playback_shortcuts::{MediaKey, ShortcutKeys, media_key};
 
-use super::*;
 use crate::audio::keybindings::SHORTCUTS;
+use crate::audio::ui::library_grouping_ui::LIBRARY_FILTER_NAME;
 
 /// Install the shortcut controllers.
 ///
@@ -25,16 +26,13 @@ pub(super) fn wire_keyboard_shortcuts(
     root: &gtk::Box,
     settings: &Settings,
     sender: &ComponentSender<AudioShell>,
-    split_view: &adw::OverlaySplitView,
-    pages: &gtk::Stack,
 ) {
     let shortcuts = Rc::new(Shortcuts {
         keys: ShortcutKeys::new(settings.clone(), |custom| {
             build_accel_map(SHORTCUTS, custom, false)
         }),
         input: sender.input_sender().clone(),
-        split_view: split_view.downgrade(),
-        pages: pages.downgrade(),
+        root: root.downgrade(),
     });
 
     // Taken on the way down, before the focused widget: a list uses Space
@@ -60,9 +58,6 @@ pub(super) fn wire_keyboard_shortcuts(
                 !focus_accepts_text(&widget)
                     && !focus_in_menu(&widget)
                     && !focus_presses_on_space(&widget)
-            } else if action.starts_with("move-selected-") {
-                // The list would move its cursor, whatever modifier is held.
-                focused_list(&widget).is_some_and(|list| list.has_css_class(QUEUE_LIST_CLASS))
             } else {
                 false
             };
@@ -103,8 +98,7 @@ pub(super) fn wire_keyboard_shortcuts(
 struct Shortcuts {
     keys: ShortcutKeys,
     input: relm4::Sender<AudioShellInput>,
-    split_view: glib::WeakRef<adw::OverlaySplitView>,
-    pages: glib::WeakRef<gtk::Stack>,
+    root: glib::WeakRef<gtk::Box>,
 }
 
 impl Shortcuts {
@@ -139,7 +133,7 @@ impl Shortcuts {
     /// `app.quit` still reaches its application accelerator.
     fn dispatch(&self, action: &str) -> glib::Propagation {
         if action == "search" {
-            return self.focus_search();
+            return self.focus_filter();
         }
         let Some(message) = shortcut_message(action) else {
             return glib::Propagation::Proceed;
@@ -148,48 +142,44 @@ impl Shortcuts {
         glib::Propagation::Stop
     }
 
-    /// Ctrl+F: put the cursor in the search field of the sidebar's page,
-    /// opening the sidebar first.
-    fn focus_search(&self) -> glib::Propagation {
-        let page = self.pages.upgrade().and_then(|pages| pages.visible_child());
-        let search = page.and_then(|page| {
-            // A drop-down keeps a search entry of its own in its popover.
-            big_gtk_kit::widget_tree::subtree(&page)
-                .find(|widget| widget.is::<gtk::SearchEntry>() && widget.native() == page.native())
-        });
-        match (self.split_view.upgrade(), search) {
-            (Some(split_view), Some(search)) => {
-                split_view.set_show_sidebar(true);
-                search.grab_focus();
+    /// Ctrl+F: put the cursor in the library filter, when it is on screen.
+    fn focus_filter(&self) -> glib::Propagation {
+        let filter = self
+            .root
+            .upgrade()
+            .and_then(|root| find_named(root.upcast_ref(), LIBRARY_FILTER_NAME))
+            .filter(gtk::Widget::is_mapped);
+        match filter {
+            Some(filter) => {
+                filter.grab_focus();
                 glib::Propagation::Stop
             }
-            _ => glib::Propagation::Proceed,
+            None => glib::Propagation::Proceed,
         }
     }
 }
 
 /// The shell message a shortcut action sends; `None` for actions handled
 /// elsewhere (`search` focuses a widget, `app.quit` is the application's).
-pub(crate) fn shortcut_message(action: &str) -> Option<AudioShellInput> {
+/// The `win.*` actions of the main menu go through here as well.
+pub(super) fn shortcut_message(action: &str) -> Option<AudioShellInput> {
     Some(match action {
         "play-pause" => AudioShellInput::Playback(AudioPlaybackBarOutput::TogglePlay),
-        "seek-forward" => AudioShellInput::SeekBy(SEEK_SHORT_SECS),
-        "seek-backward" => AudioShellInput::SeekBy(-SEEK_SHORT_SECS),
-        "seek-forward-long" => AudioShellInput::SeekBy(SEEK_LONG_SECS),
-        "seek-backward-long" => AudioShellInput::SeekBy(-SEEK_LONG_SECS),
+        "seek-forward" => AudioShellInput::SeekBy(5.0),
+        "seek-backward" => AudioShellInput::SeekBy(-5.0),
+        "seek-forward-long" => AudioShellInput::SeekBy(30.0),
+        "seek-backward-long" => AudioShellInput::SeekBy(-30.0),
         // The single-key rows have ids of their own, so each row keeps its own key.
         "next-track" | "next-track-key" => AudioShellInput::Playback(AudioPlaybackBarOutput::Next),
         "prev-track" | "prev-track-key" => {
             AudioShellInput::Playback(AudioPlaybackBarOutput::Previous)
         }
-        "toggle-repeat" => AudioShellInput::CycleRepeatShortcut,
+        "toggle-repeat" => AudioShellInput::Playback(AudioPlaybackBarOutput::CycleRepeat),
         "toggle-shuffle" => AudioShellInput::ToggleShuffleShortcut,
         "undo" => AudioShellInput::Undo,
         "redo" => AudioShellInput::Redo,
         "scroll-to-playing" => AudioShellInput::ScrollToPlaying,
         "select-all" => AudioShellInput::SelectAllInQueue,
-        "move-selected-up" => AudioShellInput::MoveSelectedInQueue { down: false },
-        "move-selected-down" => AudioShellInput::MoveSelectedInQueue { down: true },
         "add-folder" => AudioShellInput::ShowManageFolders,
         "show-equalizer" => AudioShellInput::ShowEqualizer,
         _ => return None,
@@ -209,28 +199,30 @@ fn acts_from_text(action: &str) -> bool {
     )
 }
 
-/// The focused widget of the window `widget` is in.
-fn focused(widget: &gtk::Widget) -> Option<gtk::Widget> {
-    let window = widget.root().and_downcast::<gtk::Window>()?;
-    gtk::prelude::GtkWindowExt::focus(&window)
-}
-
 /// Whether the focus is inside a menu (a popover), whose rows Space activates.
 fn focus_in_menu(widget: &gtk::Widget) -> bool {
-    focused(widget).is_some_and(|focus| focus.ancestor(gtk::Popover::static_type()).is_some())
+    widget
+        .root()
+        .and_downcast::<gtk::Window>()
+        .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
+        .is_some_and(|focus| focus.ancestor(gtk::Popover::static_type()).is_some())
 }
 
 /// The focused control is one Space presses, so a keyboard user's Space
 /// acts on it instead of pausing the music.
 fn focus_presses_on_space(widget: &gtk::Widget) -> bool {
-    focused(widget).is_some_and(|focus| {
-        focus.is::<gtk::Button>() || focus.is::<gtk::CheckButton>() || focus.is::<gtk::Switch>()
-    })
+    widget
+        .root()
+        .and_downcast::<gtk::Window>()
+        .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
+        .is_some_and(|focus| {
+            focus.is::<gtk::Button>() || focus.is::<gtk::CheckButton>() || focus.is::<gtk::Switch>()
+        })
 }
 
-/// The drawn list that has the focus.
-fn focused_list(widget: &gtk::Widget) -> Option<big_item_view::ItemView> {
-    focused(widget).and_downcast()
+/// The first descendant of `widget` (or itself) with this widget name.
+fn find_named(widget: &gtk::Widget, name: &str) -> Option<gtk::Widget> {
+    big_gtk_kit::widget_tree::subtree(widget).find(|current| current.widget_name() == name)
 }
 
 fn media_key_action(keyval: gdk::Key) -> Option<&'static str> {
@@ -247,7 +239,11 @@ fn focus_keeps_arrows(widget: &gtk::Widget) -> bool {
     if focus_accepts_text(widget) {
         return true;
     }
-    focused(widget).is_some_and(|focus| {
+    let focus = widget
+        .root()
+        .and_downcast::<gtk::Window>()
+        .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window));
+    focus.is_some_and(|focus| {
         focus.is::<gtk::Range>()
             || focus.ancestor(gtk::Range::static_type()).is_some()
             // The library tree opens and closes rows with them.
@@ -265,23 +261,9 @@ mod tests {
     use big_media_app::keybindings::lookup_shortcut;
 
     #[test]
-    fn seek_shortcuts_tell_their_seconds() {
-        for (action, seconds) in [
-            ("seek-forward", SEEK_SHORT_SECS),
-            ("seek-backward", SEEK_SHORT_SECS),
-            ("seek-forward-long", SEEK_LONG_SECS),
-            ("seek-backward-long", SEEK_LONG_SECS),
-        ] {
-            let shortcut = SHORTCUTS.iter().find(|shortcut| shortcut.action == action);
-            let name = shortcut.expect(action).display_name;
-            assert!(name.ends_with(&format!(" {seconds} s")), "{name}");
-        }
-    }
-
-    #[test]
-    fn every_listed_shortcut_has_target() {
+    fn every_listed_shortcut_has_a_target() {
         for shortcut in SHORTCUTS {
-            // Search focuses a field; quit is the application's.
+            // Search focuses the filter; quit is the application's.
             if matches!(shortcut.action, "search" | "app.quit") {
                 continue;
             }

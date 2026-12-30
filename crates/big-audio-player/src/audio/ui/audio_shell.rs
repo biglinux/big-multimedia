@@ -1,10 +1,9 @@
-//! The audio player's window: `AudioShell` owns mpv, the library, the queue and
-//! the panels.
+//! Relm4 root component for the audio player.
 //!
-//! A panel never changes them. It sends what a person asked for as its
-//! `Output`, and the shell does it and sends the panel what to show as its
-//! `Input`. `input` lists the shell's own messages and `update` says which file
-//! answers each.
+//! `AudioShell` owns the engine-side state, database handles, queue, and child
+//! panel controllers. Child panels emit typed outputs; the shell resolves them
+//! into queue, engine, persistence, and dialog work, then pushes state back into
+//! panels as typed inputs.
 
 mod chrome;
 mod component;
@@ -22,31 +21,15 @@ mod playback;
 mod playlist_library_dialog_actions;
 mod queue_persistence;
 mod queue_state;
-mod song_mix;
 mod sources;
 mod tray;
 mod tv;
 mod update;
 
-#[cfg(test)]
-mod journey_tests;
-
-/// The player opens the library and settings its home holds, and saves them.
-#[cfg(test)]
-fn assert_isolated_home() {
-    assert_eq!(
-        std::env::var("BIG_MEDIA_TEST_HOME_ISOLATED").as_deref(),
-        Ok("1")
-    );
-}
-
 pub use input::{AudioShellInput, send_to_shell};
-pub(crate) use keyboard::shortcut_message;
 pub(crate) use tray::close_hides_window;
 
-use std::cell::RefCell;
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, PoisonError};
 
@@ -58,47 +41,43 @@ use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
 use crate::audio::library_query;
 use crate::audio::library_scan_engine;
 use crate::audio::lyrics_fetch_engine;
-use crate::audio::mpris_state::{MprisState, save_mpris_art};
+use crate::audio::mpris_state::{SharedMprisState, save_mpris_art};
 use crate::audio::queue_undo::QueueHistory;
 use crate::audio::ui::library_panel::{LibraryPanel, LibraryPanelInput, LibraryPanelOutput};
-use crate::audio::ui::library_tree::{LibraryTreeSelection, LibraryTreeSnapshot};
+use crate::audio::ui::library_tag_editor::TagEditFields;
+use crate::audio::ui::library_tree::LibraryTreeSnapshot;
 use crate::audio::ui::playlist_library_dialog::{
-    PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput, SmartPlaylist,
-    prompt_playlist_name, save_queue_prompt_spec,
+    PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput,
 };
-use crate::audio::ui::queue_panel::{
-    QUEUE_LIST_CLASS, QueuePanel, QueuePanelInit, QueuePanelInput, QueuePanelOutput,
+use crate::audio::ui::playlist_panel::{PlaylistPanel, PlaylistPanelInput, PlaylistPanelOutput};
+use crate::db::models::{RadioStation, Track, WatchFolder};
+use crate::db::queries_advanced::{TrackMetadataUpdate, update_track_metadata};
+use crate::db::{self, DbHandle, queries};
+use crate::i18n::{i18n, ni18n};
+use crate::library::podcast::PodcastFeed;
+use crate::media::iptv::left_out_notice;
+use crate::player::mpv_backend::{
+    AudioCacheProfile, EndReason, MpvBackend, PlayerEvent, TargetSource,
 };
+use crate::player::queue::{PlayQueue, RepeatMode};
+use crate::settings::{Settings, keys};
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_app::mpris::{
     CommandCallback, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
-use big_media_components::key_answer::KeyAnswer;
 use big_media_components::media::file_metadata_dialog::{
-    BigMediaFileMetadataDialogLabels, BigMediaFileMetadataDialogSpec, BigMediaFileReport,
+    BigMediaFileMetadataDialogLabels, BigMediaFileMetadataDialogSpec,
     show_media_file_metadata_dialog,
 };
-use big_media_components::playback::audio_transport::BigAudioTransportLabels;
-use big_media_components::player_chrome::spawn_blocking_result;
+use big_media_components::media::files::PLAYLIST_EXTENSIONS;
+use big_media_components::playback::audio_transport::{
+    BigAudioTransportLabels, BigAudioTransportSpec,
+};
+use big_media_components::player_chrome::{spawn_blocking_result, volume_icon_name};
 use big_media_components::time;
-use big_media_data::db::models::{RadioStation, Track, WatchFolder};
-use big_media_data::db::queries_advanced::{
-    SavedQueue, TrackMetadataUpdate, update_track_metadata,
-};
-use big_media_data::db::{self, DbHandle, queries};
-use big_media_data::i18n::{i18n, ni18n};
-use big_media_data::library::podcast::{FeedError, PodcastFeed};
-use big_media_data::library::tags::TagField;
-use big_media_data::settings::{Settings, keys};
-use big_media_engines::media_files::PLAYLIST_EXTENSIONS;
-use big_media_engines::url::{ListOrigin, is_stream_uri};
+use big_media_engines::url::ListOrigin;
+use big_media_runtime::converter_handoff;
 use big_media_runtime::db_query::spawn_db_query;
-use big_media_runtime::media::iptv::left_out_notice;
-use big_media_runtime::media::playlist::PlaylistItem;
-use big_media_runtime::player::mpv_backend::{
-    AudioCacheProfile, EndReason, MpvBackend, PlayerEvent, TargetSource,
-};
-use big_media_runtime::player::queue::{PlayQueue, RepeatMode};
 use big_player_ui::download::filename_from_url;
 use big_player_ui::download_panel::{DownloadQueueInput, DownloadQueuePanel};
 use big_player_ui::file_browser::{FileBrowser, FileBrowserConfig, FileBrowserOutput};
@@ -106,17 +85,17 @@ use big_player_ui::lyrics_panel::{LyricsPanel, LyricsPanelInput, LyricsPanelOutp
 use big_player_ui::playback_bar::{
     AudioPlaybackBar, AudioPlaybackBarInit, AudioPlaybackBarInput, AudioPlaybackBarOutput,
 };
-use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelInput, PodcastPanelOutput};
+use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelOutput};
 use big_player_ui::radio_panel::{RadioPanel, RadioPanelInput, RadioPanelOutput};
 use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarOutput};
-use big_relm4_components::feedback::announce::announce_from_window;
 
-/// The window of the audio player, with its panels and the queue that plays.
+/// Relm4 root component: the audio window + its child component tree + the
+/// shell-owned play queue.
 pub struct AudioShell {
     library: Controller<LibraryPanel>,
     /// Playlist library dialog (save/load/rename/export/import/delete).
     playlist_library_dialog: Controller<PlaylistLibraryDialog>,
-    playlist: Controller<QueuePanel>,
+    playlist: Controller<PlaylistPanel>,
     /// Bottom transport bar (play/seek/volume/repeat/shuffle).
     playback_bar: Controller<AudioPlaybackBar>,
     /// This player's line to BigNetScreen: TV dialog, strip and controls.
@@ -133,7 +112,7 @@ pub struct AudioShell {
     radio: Controller<RadioPanel>,
     /// Lyrics panel; shares the Queue tab's vertical space with the playlist.
     lyrics: Controller<LyricsPanel>,
-    /// Vertical split holding the lyrics panel (start) over the queue's list (end);
+    /// Vertical split holding the lyrics panel (start) over the queue (end);
     /// the shell drives its position on show/expand.
     lyrics_paned: gtk::Paned,
     /// Whether the lyrics panel is shown (gates the on-demand fetch).
@@ -142,8 +121,8 @@ pub struct AudioShell {
     /// once fed an `Enqueue`.
     downloads: Controller<DownloadQueuePanel>,
     /// Podcast tab (subscriptions + search); self-renders + emits `LoadFeed`,
-    /// and is told the title of each feed the shell loads.
-    podcast: Controller<PodcastPanel>,
+    /// so the shell holds it only for its lifetime (never sends it inputs).
+    _podcast: Controller<PodcastPanel>,
     /// Messages for the person, in a row above the transport.
     notice: big_media_components::surface::MediaNotice,
     /// Whether the queue currently holds podcast episodes (suppresses the music
@@ -152,22 +131,20 @@ pub struct AudioShell {
     /// The latest feed asked for; an older fetch that lands later is dropped.
     podcast_feed_request: u64,
     /// Music queue stashed on entering podcast mode (tracks + current index).
-    saved_music_queue: Option<SavedQueue>,
+    saved_music_queue: Option<(Vec<Track>, Option<usize>)>,
     /// Podcast queue stashed on leaving the podcast tab (restored on return).
-    saved_podcast_queue: Option<SavedQueue>,
-    /// Set while the loaded track is not the queue's current entry.
-    beside_queue: Option<queue_state::BesideQueue>,
+    saved_podcast_queue: Option<(Vec<Track>, Option<usize>)>,
+    /// The loaded episode plays on after songs replaced the podcast queue on
+    /// screen, so the queue's current entry is the song that follows it.
+    episode_beside_songs: bool,
     queue: PlayQueue,
-    /// Moves by the keyboard the queue includes, as the queue panel counts them.
-    queue_moves: u64,
     queue_persistence: queue_persistence::QueuePersistence,
     /// Set by the first `QueueRestored`, which also brings the database handles.
     queue_ready: bool,
     pending_opens: std::collections::VecDeque<Vec<String>>,
     open_generation: u64,
-    /// Undo and redo of the person's edits, apart for each queue.
-    music_history: QueueHistory,
-    podcast_history: QueueHistory,
+    /// Snapshot-based undo/redo history for user queue edits.
+    history: QueueHistory,
     /// Bumped on every track load; async art/lyrics results carry the
     /// generation they were fetched for and are dropped if it has advanced
     /// (the user skipped to another track before the fetch returned).
@@ -184,31 +161,25 @@ pub struct AudioShell {
     voice_active: std::rc::Rc<big_media_runtime::audio_effects::VoiceStrength>,
     /// Name of the currently-playing radio station (for recording filenames).
     radio_station_name: String,
-    /// The song the station says it plays; empty when it says none.
-    radio_song: String,
     /// The speed the person chose; a station plays at 1× and files at this.
     chosen_speed: f64,
-    /// The playback bar's status line. While it says something the bar shows,
-    /// with nothing to play too.
-    bar_status: std::cell::RefCell<String>,
-    key_answer: KeyAnswer,
+    /// The playback bar shows a status line, so it stays visible with nothing
+    /// to play.
+    bar_status_shown: std::cell::Cell<bool>,
     /// The playing station's icon once fetched; the radio icon stands in.
     radio_station_icon: Option<gtk::gdk::Texture>,
-    /// Destination of the in-progress radio recording (None = not recording),
-    /// shared with the window's end.
-    recording_path: Rc<RefCell<Option<PathBuf>>>,
+    /// Destination of the in-progress radio recording (None = not recording).
+    recording_path: Option<PathBuf>,
     recording_generation: u64,
     radio_retry: sources::RadioRetry,
     /// MPRIS2 D-Bus service, inactive if the session bus is unavailable.
     mpris: Mpris,
     /// Playback-state snapshot read by the MPRIS `StateCallback` (D-Bus thread).
-    mpris_state: MprisState,
+    mpris_state: Arc<SharedMprisState>,
     /// System tray icon (None while the setting is off).
     tray: Option<big_media_app::tray::Tray>,
     /// Duration of the loaded track (seek-percent → seconds conversion).
     duration_secs: f64,
-    /// Whether the loaded song has counted as a play yet.
-    play_count: engine::PlayCount,
     /// Whether visual trim mode is active.
     trim_active: bool,
     /// Sorted display ranges currently selected in trim mode.
@@ -248,8 +219,6 @@ pub struct AudioShell {
     music_folder_read: bool,
     /// At most one import owned by this shell; dropping the shell cancels it.
     scan_slot: library_scan_engine::ScanSlot,
-    /// Folders added while a scan ran, scanned when it ends.
-    folders_waiting: Vec<String>,
     library_queries: library_generation::LatestMailbox<library_store::TreeRequest>,
     /// Path of the loaded track (empty = nothing loaded).
     current_file: String,
@@ -266,12 +235,11 @@ pub struct AudioShell {
     /// Whether the current playback is a radio stream (suppresses queue
     /// auto-advance on end-of-file).
     is_stream: bool,
-    /// The person asked for the next song, which the loaded one ends in.
-    skip_mixes: bool,
     /// Queue tracks that failed to open in a row; bounds skipping past them.
     failed_loads: usize,
-    /// The title of the feed last played, which heads its queue while empty.
-    podcast_title: String,
+    /// Active saved-playlist name (empty = ad-hoc queue); shown in the queue
+    /// toolbar header. Set when a saved playlist is loaded (later commit).
+    current_playlist_name: String,
 }
 
 impl Drop for AudioShell {

@@ -2,7 +2,7 @@
 //! Independent of [`super::GroupBy`]; lives next to it because both feed the same
 //! query builder.
 
-use big_media_data::i18n::{gettext_noop, i18n};
+use crate::i18n::{gettext_noop, i18n};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AgeFilter {
@@ -60,6 +60,13 @@ impl AgeFilter {
 
     #[must_use]
     pub fn from_index(idx: u32) -> Self {
-        Self::all().get(idx as usize).copied().unwrap_or_default()
+        match idx {
+            1 => Self::Today,
+            2 => Self::ThisWeek,
+            3 => Self::ThisMonth,
+            4 => Self::ThreeMonths,
+            5 => Self::ThisYear,
+            _ => Self::AllTime,
+        }
     }
 }

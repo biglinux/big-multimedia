@@ -1,37 +1,43 @@
-//! Finds the lyrics of a song: in its tags first, then in LRCLIB and
-//! lyrics.ovh. It blocks, so the window runs it on a worker thread.
+//! Pure (GTK-free) lyrics fetch for the Relm4 `AudioShell`.
+//!
+//! GTK-free so the shell can run it off-thread. Embedded tag lyrics first
+//! (no network); LRCLIB + lyrics.ovh as a fallback. The shell wraps it in
+//! `gio::spawn_blocking` and pushes the plain-text result into the panel.
 
-use big_media_data::db::models::Track;
-use big_media_data::library::lrclib::Song;
-use big_media_data::library::metadata;
+use std::sync::PoisonError;
 
-/// Resolve plain-text lyrics for `track`: those of its file first, then a
-/// `lookup` of the song when `online`. LRC `[mm:ss.xx]`
-/// timestamps are stripped for plain-text display. `None` when no lyrics are
-/// found.
+use crate::db::DbHandle;
+use crate::db::queries;
+use crate::library::{lrclib, metadata};
+
+/// Resolve plain-text lyrics for `file_path`: embedded tag lyrics first, then a
+/// network lookup keyed on the library track's artist/title/album. LRC
+/// `[mm:ss.xx]` timestamps are stripped for plain-text display. `None` when no
+/// lyrics are found.
 pub(crate) fn fetch_lyrics_blocking(
-    track: &Track,
-    online: bool,
-    lookup: impl FnOnce(&Song<'_>) -> Option<String>,
-) -> Option<String> {
-    metadata::extract_lyrics(&track.file_path)
-        .or_else(|| {
-            let (Some(artist), Some(title)) = (&track.artist, &track.title) else {
-                return None;
-            };
-            let song = Song {
-                artist,
-                title,
-                album: track.album.as_deref(),
-                seconds: track.duration_secs,
-            };
-            online.then(|| lookup(&song))?
-        })
-        .map(|raw| strip_lrc_timestamps(&raw))
+    db: &DbHandle,
+    file_path: &str,
+) -> big_media_runtime::Result<Option<String>> {
+    // Embedded tag lyrics first (no network round-trip).
+    let mut lyrics = metadata::extract_lyrics(file_path);
+
+    if lyrics.is_none() {
+        // Brief DB lock for the track lookup; released before the network call.
+        let track = {
+            let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
+            queries::get_track_by_path(&conn, file_path)?
+        };
+        if let Some(track) = track
+            && let (Some(artist), Some(title)) = (&track.artist, &track.title)
+        {
+            lyrics = lrclib::fetch_lyrics_with_fallback(artist, title, track.album.as_deref());
+        }
+    }
+
+    Ok(lyrics.map(|raw| strip_lrc_timestamps(&raw)))
 }
 
-/// The rest of `line` after its leading `[mm:ss]`, `[mm:ss.xx]` or `[mm:ss:xx]`
-/// stamp.
+/// The rest of `line` after its leading `[mm:ss]` or `[mm:ss.xx]` stamp.
 fn after_lrc_stamp(line: &str) -> Option<&str> {
     let rest = line.strip_prefix('[')?;
     let minutes = rest.bytes().take_while(u8::is_ascii_digit).count();
@@ -43,9 +49,9 @@ fn after_lrc_stamp(line: &str) -> Option<&str> {
     if !seconds.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;
     }
-    if let Some(fraction) = rest.strip_prefix(['.', ':']) {
+    if let Some(fraction) = rest.strip_prefix('.') {
         let digits = fraction.bytes().take_while(u8::is_ascii_digit).count();
-        if !(1..=3).contains(&digits) {
+        if !(2..=3).contains(&digits) {
             return None;
         }
         rest = &fraction[digits..];
@@ -100,9 +106,50 @@ mod tests {
     use super::fetch_lyrics_blocking;
     use super::strip_lrc_timestamps;
     #[cfg(not(miri))]
-    use big_media_data::db::models::Track;
+    use crate::db::{DbHandle, schema};
+    #[cfg(not(miri))]
+    use big_media_runtime::Result as MediaResult;
+    #[cfg(not(miri))]
+    use rusqlite::Connection;
     #[cfg(not(miri))]
     use std::fs;
+    #[cfg(not(miri))]
+    use std::sync::{Arc, Mutex};
+    #[cfg(not(miri))]
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[cfg(not(miri))]
+    struct LyricsFixtureFolder {
+        path: std::path::PathBuf,
+    }
+
+    #[cfg(not(miri))]
+    impl LyricsFixtureFolder {
+        fn create() -> std::result::Result<Self, Box<dyn std::error::Error>> {
+            let unique_suffix = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
+            let path = std::env::temp_dir().join(format!(
+                "big-audio-lyrics-fetch-{}-{unique_suffix}",
+                std::process::id()
+            ));
+            fs::create_dir_all(&path)?;
+            Ok(Self { path })
+        }
+    }
+
+    #[cfg(not(miri))]
+    impl Drop for LyricsFixtureFolder {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.path);
+        }
+    }
+
+    #[cfg(not(miri))]
+    fn in_memory_library_database() -> MediaResult<DbHandle> {
+        let connection = Connection::open_in_memory()?;
+        connection.execute_batch("PRAGMA foreign_keys = ON;")?;
+        schema::run_migrations(&connection)?;
+        Ok(Arc::new(Mutex::new(connection)))
+    }
 
     #[test]
     fn plain_text_passes_through() {
@@ -113,12 +160,6 @@ mod tests {
     fn lrc_timestamps_stripped_blanks_kept() {
         let lrc = "[00:01.00]line one\n\n[00:05.00]line two";
         assert_eq!(strip_lrc_timestamps(lrc), "line one\n\nline two");
-    }
-
-    #[test]
-    fn short_and_colon_fractions_are_stamps() {
-        let lrc = "[00:12.3]one\n[00:12:34]two\n[00:12.3456]kept";
-        assert_eq!(strip_lrc_timestamps(lrc), "one\ntwo\n[00:12.3456]kept");
     }
 
     #[test]
@@ -215,45 +256,37 @@ mod tests {
 
     #[cfg(not(miri))]
     #[test]
-    fn lyrics_are_looked_up_only_online() {
-        let track = Track {
-            artist: Some("Ana".into()),
-            title: Some("Mar".into()),
-            ..Track::new_external_path("/nonexistent/song.mp3")
-        };
-        for (online, found) in [(true, Some("Ana - Mar")), (false, None)] {
-            let mut asked = false;
-            let lyrics = fetch_lyrics_blocking(&track, online, |song| {
-                asked = true;
-                Some(format!("{} - {}", song.artist, song.title))
-            });
-            assert_eq!((asked, lyrics.as_deref()), (online, found));
-        }
-    }
-
-    #[cfg(not(miri))]
-    #[test]
     fn sidecar_lrc_wins_as_plain_text() -> std::result::Result<(), Box<dyn std::error::Error>> {
-        let folder = tempfile::tempdir()?;
-        let audio_path = folder.path().join("song.mp3");
-        let sidecar_path = folder.path().join("song.lrc");
+        let library_database = in_memory_library_database()?;
+        let lyrics_fixture_folder = LyricsFixtureFolder::create()?;
+        let audio_path = lyrics_fixture_folder.path.join("song.mp3");
+        let sidecar_path = lyrics_fixture_folder.path.join("song.lrc");
         fs::write(&audio_path, [])?;
         fs::write(
             &sidecar_path,
             "[00:01.00]first line\n[00:02.00]\n[00:03.00]second line",
         )?;
 
-        let lyrics = fetch_lyrics_blocking(
-            &Track::new_external_path(audio_path.to_string_lossy()),
-            true,
-            |_| None,
-        );
+        let lyrics = fetch_lyrics_blocking(&library_database, &audio_path.to_string_lossy())?;
         assert_eq!(
             lyrics.as_deref(),
             Some("first line\nsecond line"),
             "sidecar LRC should bypass network lookup and be stripped to plain text"
         );
 
+        Ok(())
+    }
+
+    #[cfg(not(miri))]
+    #[test]
+    fn unreadable_library_errors() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let library_database: DbHandle = Arc::new(Mutex::new(Connection::open_in_memory()?));
+        let lyrics_fixture_folder = LyricsFixtureFolder::create()?;
+        let audio_path = lyrics_fixture_folder.path.join("song.mp3");
+        fs::write(&audio_path, [])?;
+
+        let lyrics = fetch_lyrics_blocking(&library_database, &audio_path.to_string_lossy());
+        assert!(lyrics.is_err(), "resolved {lyrics:?}");
         Ok(())
     }
 }

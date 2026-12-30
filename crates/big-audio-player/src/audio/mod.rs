@@ -2,24 +2,23 @@
 //! radio, podcast, lyrics, downloads, and queue views, built on Relm4.
 
 pub mod app;
+// Relocated to big-player-ui (engine-free UI crate); re-exported so the
+// app-local `ui::library_tree` can resolve `crate::audio::browser_node::*`.
 pub use big_player_ui::browser_node;
 pub mod keybindings;
 pub mod library_grouping;
-/// The songs under a row of the library.
+/// Pure library node → track resolution.
 mod library_query;
-/// Runs a scan of the music folders and tells its progress. The folders are
-/// walked by `big_media_data::library::scanner`.
+/// Pure (GTK-free) library folder scanner.
 mod library_scan_engine;
-/// Finds the lyrics of a song: in its tags, then on the internet.
+/// Pure (GTK-free) lyrics fetch (embedded tags + LRCLIB).
 mod lyrics_fetch_engine;
-/// What the media controls of the desktop show.
+/// Shared MPRIS playback-state snapshot.
 mod mpris_state;
 /// The Preferences window: Music, Audio and Appearance.
 pub mod preferences;
-/// Undo and redo of the queue.
+/// Pure (GTK-free) snapshot-based queue undo/redo.
 mod queue_undo;
 /// Reset: forget what the person chose of all the player stored, and reopen.
 pub(crate) mod reset;
-mod song_mix;
-
 pub mod ui;

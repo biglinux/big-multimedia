@@ -1,6 +1,3 @@
-//! Keeps the panels, the title and the "now playing" card showing the current
-//! song, and opens the small dialogs of the window.
-
 use super::*;
 
 impl AudioShell {
@@ -9,12 +6,11 @@ impl AudioShell {
     pub(super) fn sync_queue_to_panels(&self) {
         let tracks = self.queue.tracks().to_vec();
         let current_idx = self.queue.current_index();
-        self.playlist.emit(QueuePanelInput::SetQueue {
+        self.playlist.emit(PlaylistPanelInput::SetQueue {
             tracks,
             current_idx,
-            podcast_title: self.podcast_title.clone(),
+            playlist_name: self.current_playlist_name.clone(),
             podcasts: self.podcast_mode,
-            moves: self.queue_moves,
         });
         self.sync_now_playing();
     }
@@ -24,36 +20,39 @@ impl AudioShell {
     /// unchanged, so the panel keeps its rows instead of rebuilding all of them.
     pub(super) fn sync_current_to_panels(&self) {
         if let Some(idx) = self.queue.current_index() {
-            self.playlist.emit(QueuePanelInput::ScrollToCurrent { idx });
+            self.playlist
+                .emit(PlaylistPanelInput::ScrollToCurrent { idx });
         }
         self.sync_now_playing();
     }
 
     /// Re-light the queue's now-playing indicator from its current track while
     /// it plays or is paused. While a radio stream plays, nothing in the queue
-    /// is "playing", so clear it. Before anything was opened, the song Play
-    /// starts is marked as paused.
+    /// is "playing", so clear it.
     pub(super) fn sync_now_playing(&self) {
-        let status = self.mpris_state.status;
-        let is_waiting = self.current_file.is_empty() && !self.queue.tracks().is_empty();
+        let status = *self
+            .mpris_state
+            .status
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         let playback = if self.is_stream {
             PlaybackStatus::Stopped
         } else if self.is_playing {
             PlaybackStatus::Playing
-        } else if status == PlaybackStatus::Paused || is_waiting {
+        } else if status == PlaybackStatus::Paused {
             PlaybackStatus::Paused
         } else {
             PlaybackStatus::Stopped
         };
+        // A podcast episode can play on while the music queue shows.
         let current = (playback != PlaybackStatus::Stopped
-            && self.beside_queue.is_none()
             && self
                 .queue
                 .current()
-                .is_some_and(|track| is_waiting || track.file_path == self.current_file))
+                .is_some_and(|track| track.file_path == self.current_file))
         .then(|| self.queue.current_index())
         .flatten();
-        self.playlist.emit(QueuePanelInput::SetPlaying {
+        self.playlist.emit(PlaylistPanelInput::SetPlaying {
             idx: current,
             playback,
         });
@@ -61,7 +60,7 @@ impl AudioShell {
 
     /// Show `text` on the playback bar's status line; empty clears it.
     pub(super) fn set_bar_status(&self, text: String) {
-        self.bar_status.replace(text.clone());
+        self.bar_status_shown.set(!text.is_empty());
         self.playback_bar
             .emit(AudioPlaybackBarInput::SetStatus(text));
     }
@@ -70,21 +69,13 @@ impl AudioShell {
     /// announcement from an unmapped widget, and the now-playing card is
     /// hidden until something plays and with the sidebar folded.
     pub(super) fn announce_now_playing(&self, title: &str) {
-        announce_from_window(
-            &self.view_stack,
+        let Some(window) = self.view_stack.root() else {
+            return;
+        };
+        window.announce(
             &i18n("Now playing: {title}").replace("{title}", title),
             gtk::AccessibleAnnouncementPriority::Medium,
         );
-    }
-
-    /// The two lines a station shows: its song over its name, or its name over
-    /// "Radio" while it names no song.
-    pub(super) fn radio_labels(&self) -> (String, String) {
-        if self.radio_song.is_empty() {
-            (self.radio_station_name.clone(), i18n("Radio"))
-        } else {
-            (self.radio_song.clone(), self.radio_station_name.clone())
-        }
     }
 
     /// Refresh the sidebar-bottom now-playing card from the current track (or a
@@ -96,9 +87,8 @@ impl AudioShell {
                 return;
             }
             self.np_box.set_visible(true);
-            let (title, source) = self.radio_labels();
-            self.np_title.set_label(&title);
-            self.np_artist.set_label(&source);
+            self.np_title.set_label(&self.radio_station_name);
+            self.np_artist.set_label(&i18n("Radio"));
             self.np_album.set_visible(false);
             match &self.radio_station_icon {
                 Some(icon) => self.np_art.set_paintable(Some(icon)),
@@ -147,10 +137,10 @@ impl AudioShell {
         )
     }
 
-    /// "Listen on a TV": hand the current track, at its current position, to a
+    /// "Play on a TV": hand the current track, at its current position, to a
     /// Chromecast or DLNA TV, pausing it here once the TV plays.
     pub(super) fn show_tv_dialog(&self) {
-        use big_media_runtime::cast::daemon::{PlaybackStart, TvTracks};
+        use crate::cast::daemon::{PlaybackStart, TvTracks};
         use big_media_runtime::cast::tv::{TvMedia, present_tv_dialog};
         let Some(win) = self.window() else {
             return;
@@ -166,7 +156,6 @@ impl AudioShell {
                     .and_then(|mpv| mpv.get_media_title())
                     .unwrap_or_default(),
                 audio: true,
-                format: current.as_ref().map_or_default(|mpv| mpv.get_file_format()),
                 start: current
                     .as_deref()
                     .map_or_else(PlaybackStart::default, PlaybackStart::from_player),
@@ -234,85 +223,17 @@ impl AudioShell {
         dialog.present();
     }
 
-    /// Show the read-only track metadata dialog; the file itself is read in a
-    /// worker, for it may sit on a slow or sleeping drive.
+    /// Show the read-only track metadata dialog (reuses the shared media dialog).
     pub(super) fn show_track_metadata_dialog(&self, track: &Track) {
         let Some(win) = self.window() else {
             return;
         };
         let labels = BigMediaFileMetadataDialogLabels::translated(i18n);
-        let mut spec = BigMediaFileMetadataDialogSpec::new(
-            // A stream's address may hold a login, and its query be one.
-            if is_stream_uri(&track.file_path) {
-                let address = track.file_path.split(['?', '#']).next().unwrap_or_default();
-                big_media_engines::url::redact_url(address).into()
-            } else {
-                big_media_engines::url::media_path(&track.file_path).into_owned()
-            },
+        let spec = BigMediaFileMetadataDialogSpec::new(
+            big_media_engines::url::media_path(&track.file_path).into_owned(),
             labels,
         )
         .duration_secs(track.duration_secs);
-        spec.track_title = track.display_title().into_owned();
-        track.display_artist().clone_into(&mut spec.artist);
-        track.display_album().clone_into(&mut spec.album);
-        let dialog = show_media_file_metadata_dialog(&win, spec);
-        let path = track.file_path.clone();
-        spawn_blocking_result(
-            move || read_file_report(&path),
-            move |report| dialog.show_report(&report),
-        );
-    }
-}
-
-/// What the file at `path` holds. A stream is not probed: its address, which
-/// may hold a login, would show on ffprobe's command line.
-fn read_file_report(path: &str) -> BigMediaFileReport {
-    if big_media_engines::url::is_stream_uri(path) {
-        return BigMediaFileReport::Stream;
-    }
-    let size = match std::fs::metadata(big_media_engines::url::media_path(path)) {
-        Ok(file) => file.len(),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return BigMediaFileReport::Missing;
-        }
-        Err(error) => {
-            log::warn!("track information could not be read: {error}");
-            return BigMediaFileReport::Unreadable { size: None };
-        }
-    };
-    let never_cancelled = std::sync::atomic::AtomicBool::new(false);
-    match big_media_data::media_probe::probe_json(path, &never_cancelled) {
-        Ok(media_metadata) => BigMediaFileReport::Read {
-            size,
-            media_metadata,
-        },
-        Err(error) => {
-            log::warn!("track information could not be read: {error}");
-            BigMediaFileReport::Unreadable { size: Some(size) }
-        }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{BigMediaFileReport, read_file_report};
-
-    #[test]
-    fn track_info_tells_unread_files_apart() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = |name: &str| dir.path().join(name).to_str().unwrap().to_owned();
-        std::fs::write(path("damaged.m4a"), b"no music here").unwrap();
-        assert_eq!(
-            read_file_report(&path("gone.flac")),
-            BigMediaFileReport::Missing
-        );
-        assert_eq!(
-            read_file_report(&path("damaged.m4a")),
-            BigMediaFileReport::Unreadable { size: Some(13) }
-        );
-        assert_eq!(
-            read_file_report("https://feed.test/show.mp3?token=secret"),
-            BigMediaFileReport::Stream
-        );
+        show_media_file_metadata_dialog(&win, spec);
     }
 }

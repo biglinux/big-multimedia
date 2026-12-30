@@ -1,14 +1,8 @@
-//! Reading the library's database for the window: the tree at the left, and the
-//! songs under what was chosen in it.
-
-use std::sync::atomic::AtomicBool;
-
-use big_media_components::playlist_order::natural_path_cmp;
-use big_media_engines::media_files::is_audio_file;
-
-use super::playlist_library_dialog_actions::listed_songs;
 use super::*;
-use crate::audio::ui::queue_panel::FoundMusic;
+use crate::audio::ui::playlist_panel::FoundMusic;
+use big_media_components::media::files::is_audio_file;
+use big_media_components::playlist_order::natural_path_cmp;
+use std::sync::atomic::AtomicBool;
 
 pub(super) struct TreeRequest {
     db: DbHandle,
@@ -38,10 +32,9 @@ fn start_tree(
                 &request.filter,
                 request.age,
             )?;
-            let has_items = !tree.level0.is_empty()
-                || queries::get_library_track_count(&conn, "", None)
-                    .map_err(|_| "library count failed")?
-                    > 0;
+            let has_items = queries::get_library_track_count(&conn, "", None)
+                .map_err(|_| "library count failed")?
+                > 0;
             Ok::<_, &'static str>(request.ticket.is_current().then_some((tree, has_items)))
         })
         .await;
@@ -64,23 +57,17 @@ fn start_tree(
     });
 }
 impl AudioShell {
-    /// The writer connection; without one, says why what was asked is not done.
+    /// The writer connection; without one, says the library is still opening
+    /// unless the queue banner already states why it could not be opened.
     pub(super) fn writer(&self) -> Option<DbHandle> {
-        if self.library_failed_to_open() {
-            self.tell_playlists(Some(i18n(
-                "This needs the music library, which could not be opened. Press Retry in the main window to try again.",
-            )));
-        } else if self.db.is_none() {
-            self.tell_playlists(Some(i18n(
+        if self.db.is_none()
+            && self.queue_persistence.status().phase != big_media_data::deferred::Phase::Failed
+        {
+            self.notify(&i18n(
                 "The music library is still opening. Try again in a moment.",
-            )));
+            ));
         }
         self.db.clone()
-    }
-
-    fn library_failed_to_open(&self) -> bool {
-        self.db.is_none()
-            && self.queue_persistence.status().phase == big_media_data::deferred::Phase::Failed
     }
 
     pub(super) fn reader(&self) -> Option<DbHandle> {
@@ -88,9 +75,9 @@ impl AudioShell {
     }
 
     /// For reads that `QueueRestored` repeats once the database opens: `None`
-    /// without a notice until it does.
+    /// without a notice while it is still opening.
     pub(super) fn deferred_reader(&self) -> Option<DbHandle> {
-        self.db_read.clone().or_else(|| self.db.clone())
+        self.queue_ready.then(|| self.reader()).flatten()
     }
 
     pub(super) fn rebuild_library_tree(&self, sender: &ComponentSender<Self>) {
@@ -113,60 +100,138 @@ impl AudioShell {
         }
     }
 
-    /// Read the playlists, then open the "Add to Playlist" menu for the songs
-    /// at `paths` that the library holds.
-    pub(super) fn request_add_to_playlist(
-        &self,
-        paths: Vec<String>,
-        sender: &ComponentSender<Self>,
-    ) {
-        let Some(db) = self.reader() else {
+    /// Delete a custom playlist, then refresh the manager dialog.
+    pub(super) fn delete_playlist(&self, id: i64, sender: &ComponentSender<Self>) {
+        let Some(db) = self.writer() else {
             return;
         };
         let input = sender.input_sender().clone();
-        let read = move |conn: &rusqlite::Connection| {
-            Ok::<_, big_media_data::Error>((
-                listed_songs(conn, paths)?,
-                queries::get_all_playlists(conn)?,
-            ))
-        };
-        spawn_db_query(db, read, move |found| {
-            let _ = input.send(match found {
-                Ok((songs, _)) if songs.ids.is_empty() => {
-                    AudioShellInput::Notify(songs.nothing_to_list_text())
-                }
-                Ok((songs, playlists)) => AudioShellInput::AddToPlaylistResolved {
-                    track_ids: songs.ids,
-                    playlists: playlists.into_iter().map(|p| (p.id, p.name)).collect(),
-                },
-                Err(_) => AudioShellInput::PlaylistReadFailed,
-            });
-        });
+        spawn_db_query(
+            db,
+            move |conn| queries::delete_playlist(conn, id).is_ok(),
+            move |success| {
+                let _ = input.send(AudioShellInput::PlaylistMutationFinished(success));
+            },
+        );
     }
 
-    /// Queue the songs under `nodes` that match `filter` and `age`. The first
-    /// plays when nothing does or, with `play_now`, at once.
-    pub(super) fn queue_nodes(
-        &self,
-        nodes: Vec<LibraryTreeSelection>,
-        filter: String,
-        age: Option<i64>,
-        play_now: bool,
-        sender: &ComponentSender<Self>,
-    ) {
+    /// Resolve the existing playlists off-thread, then open the add-to-playlist
+    /// picker (shared library dialog) for `track`.
+    pub(super) fn request_add_to_playlist(&self, track: Track, sender: &ComponentSender<Self>) {
         let Some(db) = self.reader() else {
             return;
         };
-        let grouping = self.library_grouping.clone();
         let input = sender.input_sender().clone();
         spawn_db_query(
             db,
             move |conn| {
-                library_query::query_tracks_for_nodes(conn, &nodes, &filter, age, &grouping)
+                queries::get_all_playlists(conn).map(|playlists| {
+                    playlists
+                        .into_iter()
+                        .map(|p| (p.id, p.name))
+                        .collect::<Vec<_>>()
+                })
+            },
+            move |playlists| match playlists {
+                Ok(playlists) => {
+                    let _ = input.send(AudioShellInput::AddToPlaylistResolved { track, playlists });
+                }
+                Err(_) => {
+                    let _ = input.send(AudioShellInput::PlaylistReadFailed);
+                }
+            },
+        );
+    }
+
+    /// Add one track atomically and report failures instead of silently losing the action.
+    pub(super) fn add_track_to_playlist(
+        &self,
+        track_id: i64,
+        playlist_id: i64,
+        sender: &ComponentSender<Self>,
+    ) {
+        let Some(db) = self.writer() else {
+            return;
+        };
+        let input = sender.input_sender().clone();
+        spawn_db_query(
+            db,
+            move |conn| queries::add_track_to_playlist(conn, playlist_id, track_id).is_ok(),
+            move |success| {
+                let _ = input.send(AudioShellInput::PlaylistMutationFinished(success));
+            },
+        );
+    }
+
+    /// Create a new playlist seeded with one track, then refresh manager data.
+    pub(super) fn create_playlist_with_track(
+        &self,
+        name: String,
+        track_id: i64,
+        sender: &ComponentSender<Self>,
+    ) {
+        self.save_tracks_as_playlist_db(name, vec![track_id], sender);
+    }
+
+    /// Create a playlist from a set of track ids, then refresh manager data.
+    pub(super) fn save_tracks_as_playlist_db(
+        &self,
+        name: String,
+        track_ids: Vec<i64>,
+        sender: &ComponentSender<Self>,
+    ) {
+        let Some(db) = self.writer() else {
+            return;
+        };
+        let input = sender.input_sender().clone();
+        spawn_db_query(
+            db,
+            move |conn| queries::create_playlist_with_tracks(conn, &name, &track_ids).is_ok(),
+            move |success| {
+                let _ = input.send(AudioShellInput::PlaylistMutationFinished(success));
+            },
+        );
+    }
+
+    /// Resolve a browse-tree node to its tracks off-thread, then append them
+    /// via `NodeTracksResolved`, playing the first when idle. `play_all`
+    /// ignores the sidebar's search and age filter and plays at once, even over
+    /// a radio station.
+    pub(super) fn resolve_node_and_enqueue(
+        &self,
+        kind: u32,
+        key: String,
+        secondary: String,
+        play_all: bool,
+        sender: &ComponentSender<Self>,
+    ) {
+        let Some(db) = self.reader() else {
+            return;
+        };
+        let node_kind = library_query::kind_from_u32(kind);
+        let grouping = self.library_grouping.clone();
+        let (filter, age) = if play_all {
+            (String::new(), None)
+        } else {
+            (
+                self.library_filter.clone(),
+                AgeFilter::from_index(self.library_age).seconds_ago(),
+            )
+        };
+        let input = sender.input_sender().clone();
+        spawn_db_query(
+            db,
+            move |conn| {
+                library_query::query_tracks_for_node(
+                    conn, node_kind, &key, &secondary, &filter, age, &grouping,
+                )
             },
             move |tracks| match tracks {
                 Ok(tracks) => {
-                    let _ = input.send(AudioShellInput::NodeTracksResolved { tracks, play_now });
+                    let _ = input.send(AudioShellInput::NodeTracksResolved {
+                        tracks,
+                        play_now: play_all,
+                    });
                 }
                 Err(error) => {
                     log::warn!("library tracks could not be read: {error}");
@@ -178,20 +243,17 @@ impl AudioShell {
         );
     }
 
-    /// Queue the files at `paths`. One the library holds comes as it is there,
-    /// and another gets its tags after it is queued. Without a library every
-    /// file is another.
+    /// Resolve dropped/opened paths off-thread and insert them via
+    /// `DroppedResolved` (the async result can't borrow `self`): a library
+    /// track as the library holds it, another file as an external track whose
+    /// tags load after it is queued.
     pub(super) fn resolve_and_insert(
         &self,
         insert_pos: usize,
         paths: Vec<String>,
         sender: &ComponentSender<Self>,
     ) {
-        let db = if self.library_failed_to_open() {
-            None
-        } else if let Some(db) = self.writer() {
-            Some(db)
-        } else {
+        let Some(db) = self.writer() else {
             return;
         };
         let sender = sender.clone();
@@ -201,65 +263,49 @@ impl AudioShell {
             move |expanded| {
                 let notice = expanded.notice();
                 let files = expanded.files;
-                let insert = move |tracks| insert_resolved(insert_pos, tracks, notice, &sender);
-                match db {
-                    Some(db) => spawn_db_query(db, move |conn| tracks_for(conn, files), insert),
-                    None => insert(Ok(files
-                        .into_iter()
-                        .map(Track::new_external_path)
-                        .collect())),
-                }
+                spawn_db_query(
+                    db,
+                    move |conn| {
+                        let mut tracks = Vec::with_capacity(files.len());
+                        for path in files {
+                            let track = queries::get_track_by_path(conn, &path)?;
+                            tracks.push(track.unwrap_or_else(|| Track::new_external_path(path)));
+                        }
+                        big_media_runtime::Result::Ok(tracks)
+                    },
+                    move |tracks| {
+                        let tracks = match tracks {
+                            Ok(tracks) => tracks,
+                            Err(error) => {
+                                log::warn!("library tracks could not be read: {error}");
+                                let _ = sender.input_sender().send(AudioShellInput::Notify(i18n(
+                                    "The library could not be read. The queue was not changed.",
+                                )));
+                                return;
+                            }
+                        };
+                        if let Some(notice) = notice {
+                            let _ = sender.input_sender().send(AudioShellInput::Notify(notice));
+                        }
+                        if tracks.is_empty() {
+                            return;
+                        }
+                        let external: Vec<String> = tracks
+                            .iter()
+                            .filter(|track| track.id == 0)
+                            .map(|track| track.file_path.clone())
+                            .collect();
+                        let queued = sender
+                            .input_sender()
+                            .send(AudioShellInput::DroppedResolved { insert_pos, tracks })
+                            .is_ok();
+                        if queued && !external.is_empty() {
+                            Self::load_external_metadata(external, &sender);
+                        }
+                    },
+                );
             },
         );
-    }
-}
-
-/// The library track of each of `files`, or an external one.
-fn tracks_for(
-    conn: &rusqlite::Connection,
-    files: Vec<String>,
-) -> big_media_data::Result<Vec<Track>> {
-    let mut tracks = Vec::with_capacity(files.len());
-    for path in files {
-        let track = queries::get_track_by_path(conn, &path)?;
-        tracks.push(track.unwrap_or_else(|| Track::new_external_path(path)));
-    }
-    Ok(tracks)
-}
-
-fn insert_resolved(
-    insert_pos: usize,
-    tracks: big_media_data::Result<Vec<Track>>,
-    notice: Option<String>,
-    sender: &ComponentSender<AudioShell>,
-) {
-    let tracks = match tracks {
-        Ok(tracks) => tracks,
-        Err(error) => {
-            log::warn!("library tracks could not be read: {error}");
-            let _ = sender.input_sender().send(AudioShellInput::Notify(i18n(
-                "The library could not be read. The queue was not changed.",
-            )));
-            return;
-        }
-    };
-    if let Some(notice) = notice {
-        let _ = sender.input_sender().send(AudioShellInput::Notify(notice));
-    }
-    if tracks.is_empty() {
-        return;
-    }
-    let external: Vec<String> = tracks
-        .iter()
-        .filter(|track| track.id == 0)
-        .map(|track| track.file_path.clone())
-        .collect();
-    let queued = sender
-        .input_sender()
-        .send(AudioShellInput::DroppedResolved { insert_pos, tracks })
-        .is_ok();
-    if queued && !external.is_empty() {
-        AudioShell::load_external_metadata(external, sender);
     }
 }
 
@@ -326,7 +372,7 @@ impl AudioShell {
                     return None;
                 }
                 let mut songs = 0_u64;
-                let walked = big_media_data::library::scanner::visit_audio_files_cancellable(
+                let walked = crate::library::scanner::visit_audio_files_cancellable(
                     &big_media_engines::url::path_text(&folder),
                     &AtomicBool::new(false),
                     |_| {
@@ -352,16 +398,14 @@ impl AudioShell {
 fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
     let mut expanded = ExpandedPaths::default();
     for path in paths {
-        if big_media_runtime::media::playlist::is_playlist_file(&path) {
-            match big_media_runtime::media::playlist::parse_playlist_file(
-                &big_media_engines::url::media_path(&path),
-            ) {
+        if crate::media::playlist::is_playlist_file(&path) {
+            match crate::media::playlist::parse_playlist_file(&big_media_engines::url::media_path(
+                &path,
+            )) {
                 Ok(list) => {
                     expanded.truncated |= list.truncated;
                     expanded.skipped += list.skipped;
-                    expanded
-                        .files
-                        .extend(list.entries.into_iter().map(|item| item.address));
+                    expanded.files.extend(list.entries);
                 }
                 Err(error) => {
                     log::warn!("the playlist could not be read: {error}");
@@ -378,7 +422,7 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
         }
         let files = &mut expanded.files;
         let start = files.len();
-        let walked = big_media_data::library::scanner::visit_audio_files_cancellable(
+        let walked = crate::library::scanner::visit_audio_files_cancellable(
             &path,
             &AtomicBool::new(false),
             |file| {
@@ -393,20 +437,11 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
                 .file_name()
                 .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned())
         };
-        match walked {
-            Ok(unreadable) if unreadable.is_empty() => {
-                if found_none {
-                    expanded.empty_folders.push(name());
-                }
-            }
-            Ok(unreadable) => {
-                log::warn!("folders could not be read: {unreadable:?}");
-                expanded.unreadable_folder.get_or_insert_with(name);
-            }
-            Err(error) => {
-                log::warn!("the folder was read in part: {error}");
-                expanded.unreadable_folder.get_or_insert_with(name);
-            }
+        if let Err(error) = walked {
+            log::warn!("the folder was read in part: {error}");
+            expanded.unreadable_folder.get_or_insert_with(name);
+        } else if found_none {
+            expanded.empty_folders.push(name());
         }
     }
     expanded
