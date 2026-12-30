@@ -9,3 +9,5 @@ rule:
     - pattern: $PATH.extension().is_some_and($$$)
 ignores:
   - crates/foundation/big-media-engines/src/media_files.rs
+  # Keeps the source's own case in the temporary file name next to it.
+  - crates/foundation/big-media-data/src/library/metadata.rs

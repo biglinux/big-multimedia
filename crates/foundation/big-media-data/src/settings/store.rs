@@ -1,18 +1,16 @@
-//! Reads and writes `settings.conf`. docs/settings.md has its format; `keys.rs`
-//! lists the keys and `schema.rs` checks the values.
-
-use std::collections::{HashMap, HashSet};
+use std::fs;
 use std::path::PathBuf;
-use std::sync::{
-    Arc, Mutex, OnceLock, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard, Weak,
-};
-use std::{fs, io};
+use std::sync::{Arc, RwLock};
 
-use big_os_kit::storage;
+use log::error;
 
 use super::{Inner, keys};
 
 const LIMIT: usize = 1024 * 1024;
+use big_os_kit::storage;
+use std::collections::{HashMap, HashSet};
+use std::io;
+use std::sync::{Mutex, OnceLock, Weak};
 
 type Shared = Arc<RwLock<Inner>>;
 static STORES: OnceLock<Mutex<HashMap<PathBuf, Weak<RwLock<Inner>>>>> = OnceLock::new();
@@ -23,7 +21,7 @@ fn observe(inner: &Shared) {
     let mut items = OBSERVED
         .get_or_init(|| Mutex::new(Vec::new()))
         .lock()
-        .unwrap_or_else(PoisonError::into_inner);
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     items.retain(|item| item.strong_count() > 0);
     items.push(Arc::downgrade(inner));
 }
@@ -32,44 +30,27 @@ pub(super) fn parse(content: &[u8]) -> io::Result<HashMap<String, String>> {
     let text = std::str::from_utf8(content)
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "settings are not UTF-8"))?;
     let mut values = HashMap::new();
-    for (index, line) in text.lines().enumerate() {
+    for line in text.lines() {
         let line = line.trim_start();
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
-        let refused = |reason| {
-            let message = format!("line {}: {reason}", index + 1);
-            io::Error::new(io::ErrorKind::InvalidData, message)
-        };
         let (key, value) = line
             .split_once('=')
-            .ok_or_else(|| refused("invalid settings line"))?;
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "invalid settings line"))?;
         let key = key.trim_end();
         let rejected = match super::schema::normalized(key, value) {
             Some(value) => values.insert(key.into(), value.into()).is_some(),
             None => true,
         };
         if rejected {
-            return Err(refused("invalid or duplicate setting"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "invalid or duplicate setting",
+            ));
         }
     }
-    keep_former_look(&mut values);
     Ok(values)
-}
-
-/// A file holds every default, so one with colors and no look is from when the
-/// full bars and the classic layout were the only ones: it keeps both.
-fn keep_former_look(values: &mut HashMap<String, String>) {
-    if !values.contains_key(keys::UI_COLOR_SOURCE.0) || values.contains_key(keys::UI_LOOK.0) {
-        return;
-    }
-    for (key, former) in [
-        (keys::UI_LOOK, "bars"),
-        (keys::UI_BAR_LAYOUT, "classic"),
-        (keys::UI_BAR_NAMES, "levels"),
-    ] {
-        values.entry(key.0.into()).or_insert_with(|| former.into());
-    }
 }
 
 pub(super) fn serialize(values: &HashMap<String, String>) -> io::Result<Vec<u8>> {
@@ -105,6 +86,7 @@ pub enum SavePhase {
 pub struct SaveStatus {
     pub phase: SavePhase,
     pub revision: u64,
+    pub persisted_revision: u64,
     pub error: Option<String>,
 }
 
@@ -114,14 +96,6 @@ pub struct Settings {
 }
 
 impl Settings {
-    fn read(&self) -> RwLockReadGuard<'_, Inner> {
-        self.inner.read().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    fn write(&self) -> RwLockWriteGuard<'_, Inner> {
-        self.inner.write().unwrap_or_else(PoisonError::into_inner)
-    }
-
     #[must_use]
     pub fn for_audio() -> Self {
         Self::new(crate::config::audio::CONFIG_DIR)
@@ -162,6 +136,7 @@ impl Settings {
             changed: HashSet::new(),
             load_error: None,
             revision: 0,
+            persisted_revision: 0,
             save_queued: false,
             phase: SavePhase::Failed,
             save_error: Some("No private settings directory is available".into()),
@@ -179,14 +154,10 @@ impl Settings {
         {
             path = parent.join(name);
         }
-        // A save replaces the file, never a link to it kept with other dotfiles.
-        if let Ok(target) = fs::canonicalize(&path) {
-            path = target;
-        } else if let (Ok(target), Some(parent)) = (fs::read_link(&path), path.parent()) {
-            path = parent.join(target);
-        }
         let stores = STORES.get_or_init(|| Mutex::new(HashMap::new()));
-        let mut stores = stores.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut stores = stores
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         stores.retain(|_, value| value.strong_count() > 0);
         if let Some(inner) = stores.get(&path).and_then(Weak::upgrade) {
             return Self { inner };
@@ -199,10 +170,7 @@ impl Settings {
                 values.extend(saved.unwrap_or_default());
                 None
             }
-            Err(error) => {
-                log::warn!("settings: {} refused: {error}", path.display());
-                Some(error.to_string())
-            }
+            Err(error) => Some(error.to_string()),
         };
         let phase = if load_error.is_some() {
             SavePhase::Failed
@@ -217,6 +185,7 @@ impl Settings {
             changed: HashSet::new(),
             load_error,
             revision: 0,
+            persisted_revision: 0,
             save_queued: false,
             phase,
             save_error,
@@ -232,12 +201,6 @@ impl Settings {
         keys::defaults()
     }
 
-    /// The text a new file holds for `key`; empty for an unknown key.
-    #[must_use]
-    pub fn default_string(key: &str) -> &'static str {
-        keys::entry(key).map_or("", |entry| entry.default)
-    }
-
     #[inline]
     #[allow(
         unused_variables,
@@ -247,7 +210,10 @@ impl Settings {
     fn debug_check_key(&self, key: &str) {
         #[cfg(debug_assertions)]
         {
-            let inner = self.read();
+            let inner = self
+                .inner
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
             if !inner.settings_values.contains_key(key) {
                 log::warn!("Settings: unknown key {key:?}; add it to the catalog in keys.rs");
             }
@@ -257,14 +223,20 @@ impl Settings {
     #[must_use]
     pub fn string(&self, key: &str) -> String {
         self.debug_check_key(key);
-        let inner = self.read();
+        let inner = self
+            .inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         inner.settings_values.get(key).cloned().unwrap_or_default()
     }
 
     #[must_use]
     pub fn boolean(&self, key: &str) -> bool {
         self.debug_check_key(key);
-        let inner = self.read();
+        let inner = self
+            .inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         inner
             .settings_values
             .get(key)
@@ -274,7 +246,10 @@ impl Settings {
     #[must_use]
     pub fn int(&self, key: &str) -> i32 {
         self.debug_check_key(key);
-        let inner = self.read();
+        let inner = self
+            .inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         inner
             .settings_values
             .get(key)
@@ -285,7 +260,10 @@ impl Settings {
     #[must_use]
     pub fn double(&self, key: &str) -> f64 {
         self.debug_check_key(key);
-        let inner = self.read();
+        let inner = self
+            .inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         inner
             .settings_values
             .get(key)
@@ -302,7 +280,10 @@ impl Settings {
             return false;
         }
         self.debug_check_key(key);
-        let mut inner = self.write();
+        let mut inner = self
+            .inner
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         if inner
             .settings_values
             .get(key)
@@ -322,10 +303,10 @@ impl Settings {
     pub fn set_boolean(&self, key: &str, value: bool) -> bool {
         self.set_string(key, if value { "true" } else { "false" })
     }
-    pub(super) fn set_int(&self, key: &str, value: i32) -> bool {
+    pub fn set_int(&self, key: &str, value: i32) -> bool {
         self.set_string(key, &value.to_string())
     }
-    pub(super) fn set_double(&self, key: &str, value: f64) -> bool {
+    pub fn set_double(&self, key: &str, value: f64) -> bool {
         value.is_finite() && self.set_string(key, &value.to_string())
     }
 
@@ -427,54 +408,46 @@ impl Settings {
     /// Whether any live settings owner has edits not confirmed as durable.
     /// In a single-process host this covers all mounted players.
     pub fn any_unsaved() -> bool {
-        Self::find_unsaved(|_| Some(())).is_some()
-    }
-
-    /// The refused file of a live settings owner with unsaved edits, which no
-    /// retry can save.
-    #[must_use]
-    pub fn refused_unsaved() -> Option<PathBuf> {
-        Self::find_unsaved(|state| state.load_error.as_ref().map(|_| state.path.clone()))
-    }
-
-    /// What `read` finds in a live settings owner with unsaved edits.
-    fn find_unsaved<T>(read: impl Fn(&Inner) -> Option<T>) -> Option<T> {
-        let refs = OBSERVED
-            .get()
-            .map_or_default(|items| items.lock().unwrap_or_else(PoisonError::into_inner).clone());
-        refs.iter().filter_map(Weak::upgrade).find_map(|owner| {
-            let state = owner.read().unwrap_or_else(PoisonError::into_inner);
-            state.dirty.then(|| read(&state)).flatten()
+        let refs = OBSERVED.get().map_or_default(|items| {
+            items
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .clone()
+        });
+        refs.iter().filter_map(Weak::upgrade).any(|owner| {
+            let state = owner
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            state.dirty
         })
     }
 
-    /// The settings file when the loader refused it. The defaults then apply and
-    /// nothing is saved until the file is read again at the next start.
-    #[must_use]
-    pub fn refused_file(&self) -> Option<PathBuf> {
-        let inner = self.read();
-        inner.load_error.as_ref().map(|_| inner.path.clone())
-    }
-
     pub fn save_status(&self) -> SaveStatus {
-        let inner = self.read();
+        let inner = self
+            .inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         SaveStatus {
             phase: inner.phase,
             revision: inner.revision,
+            persisted_revision: inner.persisted_revision,
             error: inner.save_error.clone(),
         }
     }
 
-    /// Queue a save without waiting for it; changes made until it runs go along.
-    /// [`Self::save_status`] tells when the file is written, and closing the
-    /// dialog that asked for the save does not stop it.
+    /// Non-blocking, coalesced admission. User-visible status remains Pending /
+    /// Saving until the actual disk transaction completes. A dropped dialog does
+    /// not cancel an admitted write. No mutex guarding GUI state spans disk I/O.
     ///
     /// # Errors
     ///
-    /// The save cannot be queued.
+    /// The save cannot be queued on the persistence worker.
     pub fn request_flush(&self) -> io::Result<()> {
         {
-            let mut inner = self.write();
+            let mut inner = self
+                .inner
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
             if inner.save_queued || !inner.dirty {
                 return Ok(());
             }
@@ -483,16 +456,23 @@ impl Settings {
         }
         let settings = self.clone();
         let result = crate::background::submit(move || {
-            let result = settings.try_flush();
+            let result =
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| settings.try_flush()))
+                    .unwrap_or_else(|_| {
+                        Err(io::Error::other("settings persistence task panicked"))
+                    });
             let retry_latest = {
-                let mut inner = settings.write();
+                let mut inner = settings
+                    .inner
+                    .write()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
                 inner.save_queued = false;
                 if let Err(error) = &result {
                     inner.phase = SavePhase::Failed;
                     inner.save_error = Some(error.to_string());
                 }
-                // A failed save is not tried again until a person asks or
-                // changes something else.
+                // Do not spin on a failing disk. A retry is explicit or follows
+                // a later edit. Only a newer revision after success is coalesced.
                 result.is_ok() && inner.dirty
             };
             if retry_latest {
@@ -501,7 +481,10 @@ impl Settings {
         });
         if let Err(error) = &result {
             {
-                let mut inner = self.write();
+                let mut inner = self
+                    .inner
+                    .write()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
                 inner.save_queued = false;
                 inner.phase = SavePhase::Failed;
                 inner.save_error = Some(error.to_string());
@@ -522,11 +505,21 @@ impl Settings {
     ///
     /// The settings were loaded from no readable file, or the file cannot be
     /// locked, read, parsed or replaced.
-    pub(super) fn try_flush(&self) -> io::Result<()> {
-        let disk_lock = self.read().disk_lock.clone();
-        let _transaction = disk_lock.lock().unwrap_or_else(PoisonError::into_inner);
+    pub fn try_flush(&self) -> io::Result<()> {
+        let disk_lock = self
+            .inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .disk_lock
+            .clone();
+        let _transaction = disk_lock
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let (path, values, changed, revision) = {
-            let mut inner = self.write();
+            let mut inner = self
+                .inner
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
             if inner.path.as_os_str().is_empty() || inner.load_error.is_some() {
                 inner.phase = SavePhase::Failed;
                 return Err(io::Error::new(
@@ -562,7 +555,10 @@ impl Settings {
             storage::atomic_write_private(&path, &serialize(&merged)?)?;
             Ok(merged)
         })();
-        let mut inner = self.write();
+        let mut inner = self
+            .inner
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         match result {
             Ok(written) => {
                 let Inner {
@@ -577,6 +573,7 @@ impl Settings {
                         settings_values.insert(key, value);
                     }
                 }
+                inner.persisted_revision = revision;
                 inner.dirty = inner.revision != revision;
                 inner.phase = if inner.dirty {
                     SavePhase::Pending
@@ -594,10 +591,17 @@ impl Settings {
         }
     }
 
+    /// Compatibility entry point: queues work; never claims synchronous success.
+    pub fn flush(&self) {
+        if let Err(error) = self.request_flush() {
+            error!("settings save not queued: {error}");
+        }
+    }
+
     /// Keys [`Self::reset_to_defaults`] leaves as they are: what the person
     /// collected, where they left off, how they laid out the library, and the
     /// live levels of the player's own controls, none of them a preference.
-    const KEPT_ON_RESTORE: [&'static str; 20] = [
+    pub const KEPT_ON_RESTORE: [&'static str; 19] = [
         keys::VIDEO_LIBRARY_FOLDERS.0,
         keys::CUSTOM_KEYBINDINGS.0,
         keys::VOLUME.0,
@@ -605,7 +609,6 @@ impl Settings {
         keys::PLAYLIST_SHUFFLE.0,
         keys::PLAYLIST_LAST_FOLDER.0,
         keys::PLAYLIST_REORDER_HINT_SEEN.0,
-        keys::EDITOR_LOOKS_CLOSER.0,
         keys::FILES_LAST_DIR.0,
         keys::NOISE_STRENGTH.0,
         keys::NOISE_MODEL.0,
@@ -620,10 +623,12 @@ impl Settings {
         keys::PLAYLIST_COLUMN_WIDTHS.0,
     ];
 
-    /// Put every preference back to its default, keeping what the person collected
-    /// and the live levels of the player's controls.
+    /// Put every preference back to its default, keeping [`Self::KEPT_ON_RESTORE`].
     pub fn reset_to_defaults(&self) {
-        let mut inner = self.write();
+        let mut inner = self
+            .inner
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         for (key, value) in keys::defaults() {
             if !Self::KEPT_ON_RESTORE.contains(&key.as_str()) {
                 inner.changed.insert(key.clone());
@@ -634,8 +639,6 @@ impl Settings {
         inner.revision = inner.revision.wrapping_add(1);
         inner.phase = SavePhase::Pending;
         drop(inner);
-        if let Err(error) = self.request_flush() {
-            log::error!("settings save not queued: {error}");
-        }
+        self.flush();
     }
 }

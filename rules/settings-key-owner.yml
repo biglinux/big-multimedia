@@ -9,7 +9,7 @@ rule:
     - pattern: $SETTINGS.$ACCESSOR($KEY, $$$REST)
 constraints:
   ACCESSOR:
-    regex: ^(string|boolean|int|double|set_string|set_boolean|set_int|set_double)$
+    regex: ^(string|boolean|boolean_or|int|int_or|double|set_string|set_boolean|set_int|set_double)$
   KEY:
     kind: string_literal
 ignores:

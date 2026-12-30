@@ -8,3 +8,5 @@ rule:
   has:
     stopBy: end
     pattern: $WINDOW.connect_close_request($$$)
+ignores:
+  - crates/media-runtime/src/app.rs

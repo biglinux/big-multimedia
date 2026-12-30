@@ -15,22 +15,17 @@ _repo=big-multimedia
 export BIG_PKGSTAMP
 pkgver=${BIG_PKGSTAMP%-*}
 pkgrel=${BIG_PKGSTAMP#*-}
-pkgdesc='Music and audio player, and audio converter, for BigLinux'
+pkgdesc='Music and audio player for BigLinux'
 arch=('x86_64')
 url="https://github.com/biglinux/big-multimedia"
-license=('GPL-3.0-or-later' 'MIT')
-depends=('gtk4>=4.24' 'libadwaita>=1.10' 'mpv>=0.42.0' 'ffmpeg' 'sqlite' 'big-media-converter>=26.12.29')
+license=('GPL-3.0-or-later')
+depends=('gtk4>=4.22' 'libadwaita>=1.9' 'mpv' 'ffmpeg' 'sqlite')
 makedepends=('git' 'cargo' 'pkgconf' 'gettext' 'appstream')
 checkdepends=('desktop-file-utils')
 optdepends=('deepfilternet3-native: light voice noise reduction (DeepFilterNet3)'
-            'dpdfnet-native: higher-quality voice noise reduction (DPDFNet-2 48 kHz), and Remove Pauses'
-            'nautilus-python: convert audio from the Files context menu'
-            'yt-dlp: play videos and music from web pages'
+            'dpdfnet-native: higher-quality voice noise reduction (DPDFNet-2 48 kHz)'
+            'big-audio-converter: trim and convert tracks'
             'bignetscreen: play on a TV or Chromecast')
-# The converter is a second name of the player's program.
-provides=("big-audio-converter=${pkgver}")
-conflicts=('big-audio-converter')
-replaces=('big-audio-converter')
 # makepkg's lto adds -flto to CFLAGS, so the C in jemalloc builds as
 # GCC bytecode that lld cannot link. The release profile already does fat LTO.
 options=('!lto')
@@ -73,28 +68,21 @@ build() {
 
     # The desktop entry and the AppStream file in the tree are English only;
     # their translations come from the shared catalog.
-    local po="crates/media-runtime/po" program resources entry id menu
-    mkdir -p "${srcdir}/translated/kio" "${srcdir}/translated/nemo"
-    for program in big-audio-player big-audio-converter; do
-        resources="crates/${program}/resources"
-        entry=("${resources}"/applications/*.desktop)
-        id=${entry[0]##*/}
-        id=${id%.desktop}
-        msgfmt --desktop -d "${po}" --template="${entry[0]}" -o "${srcdir}/translated/${id}.desktop"
-        msgfmt --xml -L MetaInfo -d "${po}" --template="${resources}/metainfo/${id}.metainfo.xml" \
-            -o "${srcdir}/translated/${id}.metainfo.xml"
-    done
-    for menu in crates/big-audio-converter/resources/file-managers/{kio,nemo}/*; do
-        msgfmt --desktop -d "${po}" --template="${menu}" \
-            -o "${srcdir}/translated/${menu#*/file-managers/}"
-    done
+    local resources="crates/big-audio-player/resources" po="crates/media-runtime/po"
+    local id=br.com.biglinux.AudioPlayer
+    mkdir -p "${srcdir}/translated"
+    msgfmt --desktop -d "${po}" --template="${resources}/applications/${id}.desktop" \
+        -o "${srcdir}/translated/${id}.desktop"
+    msgfmt --xml -L MetaInfo -d "${po}" --template="${resources}/metainfo/${id}.metainfo.xml" \
+        -o "${srcdir}/translated/${id}.metainfo.xml"
 }
 
 check() {
     local tree="${srcdir}/${_repo}"
+    local id=br.com.biglinux.AudioPlayer
 
-    desktop-file-validate "${srcdir}"/translated/*.desktop
-    appstreamcli validate --no-net "${srcdir}"/translated/*.metainfo.xml
+    desktop-file-validate "${srcdir}/translated/${id}.desktop"
+    appstreamcli validate --no-net "${srcdir}/translated/${id}.metainfo.xml"
     local po="${tree}/crates/media-runtime/po" lang
     while read -r lang; do
         [[ -z "${lang}" || "${lang}" == \#* ]] && continue
@@ -104,19 +92,19 @@ check() {
     # The unit tests need no display, D-Bus session or network; the ones that
     # open windows are ignored.
     cd "${tree}" || return
-    cargo test --frozen --lib -p big-audio-player -p big-audio-converter --config build.incremental=false
+    cargo test --frozen --lib -p big-audio-player --config build.incremental=false
 }
 
 package() {
     local tree="${srcdir}/${_repo}"
     local resources="${tree}/crates/big-audio-player/resources"
-    local converter="${tree}/crates/big-audio-converter/resources"
+    local id=br.com.biglinux.AudioPlayer
 
     install -Dm755 "${tree}/target/release/big-audio-player" "${pkgdir}/usr/bin/big-audio-player"
-    # The name the program is started with chooses the window it opens.
-    ln -s big-audio-player "${pkgdir}/usr/bin/big-audio-converter-gui"
-    install -Dm644 -t "${pkgdir}/usr/share/applications" "${srcdir}"/translated/*.desktop
-    install -Dm644 -t "${pkgdir}/usr/share/metainfo" "${srcdir}"/translated/*.metainfo.xml
+    install -Dm644 "${srcdir}/translated/${id}.desktop" \
+        "${pkgdir}/usr/share/applications/${id}.desktop"
+    install -Dm644 "${srcdir}/translated/${id}.metainfo.xml" \
+        "${pkgdir}/usr/share/metainfo/${id}.metainfo.xml"
     install -Dm644 "${resources}/icons/hicolor/scalable/apps/big-audio-player.svg" \
         "${pkgdir}/usr/share/icons/hicolor/scalable/apps/big-audio-player.svg"
     # One-color icon of the system tray, recolored by the panel's theme. Panels
@@ -129,20 +117,6 @@ package() {
     install -Dm644 "${resources}/icons/hicolor/24x24/apps/big-audio-player-tray-symbolic.svg" \
         "${pkgdir}/usr/share/icons/hicolor/24x24/apps/big-audio-player-tray-symbolic.svg"
 
-    install -Dm644 "${converter}/icons/hicolor/scalable/apps/big-audio-converter.svg" \
-        "${pkgdir}/usr/share/icons/hicolor/scalable/apps/big-audio-converter.svg"
-    install -Dm644 -t "${pkgdir}/usr/share/icons/hicolor/scalable/actions" \
-        "${converter}"/icons/hicolor/scalable/actions/*.svg
-    # KDE runs a service menu only from an executable file.
-    install -Dm755 -t "${pkgdir}/usr/share/kio/servicemenus" "${srcdir}"/translated/kio/*.desktop
-    install -Dm644 -t "${pkgdir}/usr/share/nemo/actions" "${srcdir}"/translated/nemo/*.nemo_action
-    install -Dm644 -t "${pkgdir}/usr/share/nautilus-python/extensions" \
-        "${converter}/file-managers/nautilus/big_audio_converter_extension.py"
-    # Thunar's "Send To" takes the program's own entry.
-    install -d "${pkgdir}/usr/share/Thunar/sendto"
-    ln -s ../../applications/br.com.biglinux.audio.converter.desktop \
-        "${pkgdir}/usr/share/Thunar/sendto/big-audio-converter.desktop"
-
     # The shared gettext catalog goes under the package's private locale dir,
     # which resolve_locale_dir() prefers, so the two co-installable players
     # never own the same file in /usr/share/locale.
@@ -153,7 +127,4 @@ package() {
         msgfmt --check "${po}/${lang}.po" \
             -o "${pkgdir}/usr/share/big-audio-player/locale/${lang}/LC_MESSAGES/big-media-runtime.mo"
     done <"${po}/LINGUAS"
-
-    # The converter is MIT, which asks for its notice alongside.
-    install -Dm644 -t "${pkgdir}/usr/share/licenses/big-audio-player" "${tree}/LICENSE-MIT"
 }

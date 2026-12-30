@@ -1,22 +1,29 @@
-//! What the players and converters read, save and fetch, without GTK, mpv or
-//! FFmpeg's libraries.
+//! GTK-free data services shared by BigLinux media apps.
 //!
-//! - [`background`]: the workers that run saves in the background.
-//! - [`config`]: the program's version and the names of its folders.
-//! - `db`: the music library's SQLite database.
-//! - [`deferred`]: small files saved in the background, such as the favorites.
-//! - [`disk_cache`]: files kept on disk to be fetched only once.
-//! - [`error`]: the errors of this crate.
-//! - [`i18n`]: translated texts.
-//! - `library`: tags, MusicBrainz, lyrics, covers and podcasts.
-//! - [`media_probe`]: runs ffprobe and reads its answer.
-//! - `radio`: the Radio Browser directory of stations.
-//! - [`settings`]: the settings and their keys.
-//! - [`staging`]: files written beside the person's own, replacing none.
+//! The reusable player UI (`big-player-ui`) and lean consumers use the SQLite
+//! library, settings store, and network clients without linking mpv/ffmpeg
+//! engines. No GTK in this crate. SQLite
+//! uses the system libsqlite3 and is feature-gated behind `db`.
 //!
-//! `db`, `library` and `radio` are Cargo features. HTTP is
-//! `big_os_kit::http_client`, and `big_media_engines::url` says which addresses
-//! may be opened.
+//! HTTP comes from `big_os_kit::http_client` and URL policy from
+//! `big_media_engines::url`.
+//! [`media_probe`] runs ffprobe for every crate that reads a media file's
+//! streams and tags.
+//!
+//! - [`background`]: the serial workers that run saves off the GUI thread.
+//! - [`config`]: compile-time configuration constants (paths, domain names).
+//! - `db`: SQLite database layer for the music library.
+//! - [`deferred`]: coalesced background saves of small private state documents.
+//! - [`error`]: unified `Error` enum + crate-wide `Result<T>` alias.
+//! - [`i18n`]: internationalization helper (`gettext` wrapper).
+//! - `library`: music library scanning, metadata reading, and web-metadata clients
+//!   (MusicBrainz, LRCLIB, cover art, podcasts).
+//! - [`media_probe`]: ffprobe's JSON report on a media file, shared by the audio
+//!   library and the video metadata cache.
+//! - `radio`: radio data layer: Radio-Browser API client (GTK-free).
+//! - [`settings`]: persistent key/value settings store + typed key catalog.
+//! - [`staging`]: files staged beside the person's own and published without
+//!   replacing any.
 
 #![forbid(unsafe_code)]
 
@@ -25,7 +32,6 @@ pub mod config;
 #[cfg(feature = "db")]
 pub mod db;
 pub mod deferred;
-pub mod disk_cache;
 pub mod error;
 pub mod i18n;
 #[cfg(feature = "library")]

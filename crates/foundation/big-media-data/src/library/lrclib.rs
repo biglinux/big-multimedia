@@ -3,96 +3,81 @@
 
 use big_media_engines::url::encode_query_value as encode_url;
 use big_os_kit::http_client::http_get_with_retry;
-use big_os_kit::text_fold::fold;
 
 /// Synced lyrics preferred, plain lyrics fallback.
-fn lyrics_of(entry: &serde_json::Value) -> Option<String> {
-    let text = |field: &str| {
-        entry
-            .get(field)
-            .and_then(serde_json::Value::as_str)
-            .filter(|text| !text.is_empty())
-    };
-    text("syncedLyrics")
-        .or_else(|| text("plainLyrics"))
+fn parse_lyrics_json(body: &str) -> Option<String> {
+    let json: serde_json::Value = serde_json::from_str(body).ok()?;
+    json.get("syncedLyrics")
+        .and_then(serde_json::Value::as_str)
+        .filter(|s| !s.is_empty())
+        .or_else(|| {
+            json.get("plainLyrics")
+                .and_then(serde_json::Value::as_str)
+                .filter(|s| !s.is_empty())
+        })
         .map(String::from)
 }
 
-fn parse_lyrics_json(body: &str) -> Option<String> {
-    lyrics_of(&serde_json::from_str(body).ok()?)
-}
-
-/// The song whose lyrics are looked up. `seconds` is 0 when unknown.
-#[derive(Debug, Clone, Copy)]
-pub struct Song<'a> {
-    pub artist: &'a str,
-    pub title: &'a str,
-    pub album: Option<&'a str>,
-    pub seconds: f64,
-}
-
-/// How far LRCLIB itself lets the lengths of one recording be apart.
-const SAME_RECORDING_SECONDS: f64 = 2.0;
-
-impl Song<'_> {
-    /// Whether an LRCLIB entry is this recording: another one has other words,
-    /// or the same at other times.
-    fn is_entry(&self, entry: &serde_json::Value) -> bool {
-        let same = |field: &str, wanted: &str| {
-            entry
-                .get(field)
-                .and_then(serde_json::Value::as_str)
-                .is_some_and(|found| fold(found.trim()) == fold(wanted.trim()))
-        };
-        same("artistName", self.artist)
-            && same("trackName", self.title)
-            && (self.seconds <= 0.0
-                || entry
-                    .get("duration")
-                    .and_then(serde_json::Value::as_f64)
-                    .is_some_and(|found| (found - self.seconds).abs() <= SAME_RECORDING_SECONDS))
-    }
-}
-
-fn request(url: &str) -> Option<String> {
-    http_get_with_retry(url, &[("User-Agent", super::USER_AGENT)])
-}
-
 /// Blocking; call from a worker thread. Synced LRC preferred, plain fallback.
-fn fetch_lyrics(song: &Song<'_>, album: Option<&str>) -> Option<String> {
+pub fn fetch_lyrics(artist: &str, title: &str, album: Option<&str>) -> Option<String> {
     let mut url = format!(
         "https://lrclib.net/api/get?artist_name={}&track_name={}",
-        encode_url(song.artist),
-        encode_url(song.title),
+        encode_url(artist),
+        encode_url(title),
     );
-    if let Some(album) = album {
+    if let Some(alb) = album {
         url.push_str("&album_name=");
-        url.push_str(&encode_url(album));
+        url.push_str(&encode_url(alb));
     }
-    if song.seconds > 0.0 {
-        url.push_str(&format!("&duration={:.0}", song.seconds));
-    }
-    parse_lyrics_json(&request(&url)?)
+
+    let body = http_get_with_retry(&url, &[])?;
+    parse_lyrics_json(&body)
 }
 
-/// The lyrics of the first search result that is `song` and has any.
-fn matching_lyrics(body: &str, song: &Song<'_>) -> Option<String> {
-    let results: Vec<serde_json::Value> = serde_json::from_str(body).ok()?;
-    results
-        .iter()
-        .filter(|entry| song.is_entry(entry))
-        .find_map(lyrics_of)
+fn parse_search_results_json(body: &str) -> Vec<(String, String, String)> {
+    let arr: Vec<serde_json::Value> = match serde_json::from_str(body) {
+        Ok(a) => a,
+        Err(_) => return Vec::new(),
+    };
+
+    arr.iter()
+        .filter_map(|obj| {
+            let artist = obj.get("artistName")?.as_str()?;
+            let title = obj.get("trackName")?.as_str()?;
+            let lyrics = obj
+                .get("syncedLyrics")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+                .or_else(|| {
+                    obj.get("plainLyrics")
+                        .and_then(|v| v.as_str())
+                        .filter(|s| !s.is_empty())
+                })?;
+            Some((artist.to_string(), title.to_string(), lyrics.to_string()))
+        })
+        .collect()
+}
+
+/// Blocking. Returns `(artist, title, lyrics)` tuples.
+pub fn search_lyrics(query: &str) -> Vec<(String, String, String)> {
+    let url = format!("https://lrclib.net/api/search?q={}", encode_url(query));
+
+    let Some(body) = http_get_with_retry(&url, &[]) else {
+        return Vec::new();
+    };
+    parse_search_results_json(&body)
 }
 
 /// Last-resort fallback (plain text only). Blocking.
-fn fetch_lyrics_ovh(artist: &str, title: &str) -> Option<String> {
+pub fn fetch_lyrics_ovh(artist: &str, title: &str) -> Option<String> {
     let url = format!(
         "https://api.lyrics.ovh/v1/{}/{}",
         encode_url(artist),
         encode_url(title),
     );
 
-    let json: serde_json::Value = serde_json::from_str(&request(&url)?).ok()?;
+    let body = http_get_with_retry(&url, &[])?;
+    let json: serde_json::Value = serde_json::from_str(&body).ok()?;
 
     json.get("lyrics")
         .and_then(serde_json::Value::as_str)
@@ -101,25 +86,64 @@ fn fetch_lyrics_ovh(artist: &str, title: &str) -> Option<String> {
 }
 
 /// Cascade: LRCLIB exact (with album) → LRCLIB exact (no album, since album
-/// metadata is often wrong) → the LRCLIB search result that is this song →
-/// lyrics.ovh. Blocking.
-#[must_use]
-pub fn fetch_lyrics_with_fallback(song: &Song<'_>) -> Option<String> {
-    let search = || {
-        let query = encode_url(&format!("{} {}", song.artist, song.title));
-        let body = request(&format!("https://lrclib.net/api/search?q={query}"))?;
-        matching_lyrics(&body, song)
-    };
-    song.album
-        .and_then(|album| fetch_lyrics(song, Some(album)))
-        .or_else(|| fetch_lyrics(song, None))
-        .or_else(search)
-        .or_else(|| fetch_lyrics_ovh(song.artist, song.title))
+/// metadata is often wrong) → LRCLIB free-text → lyrics.ovh. Blocking.
+pub fn fetch_lyrics_with_fallback(
+    artist: &str,
+    title: &str,
+    album: Option<&str>,
+) -> Option<String> {
+    if album.is_some()
+        && let Some(lyrics) = fetch_lyrics(artist, title, album)
+    {
+        return Some(lyrics);
+    }
+    if let Some(lyrics) = fetch_lyrics(artist, title, None) {
+        return Some(lyrics);
+    }
+    let query = format!("{artist} {title}");
+    let results = search_lyrics(&query);
+    if let Some((_a, _t, lyrics)) = results.into_iter().next() {
+        return Some(lyrics);
+    }
+    fetch_lyrics_ovh(artist, title)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn encode_url_ascii_passthrough() {
+        assert_eq!(encode_url("hello"), "hello");
+        assert_eq!(encode_url("Hello123"), "Hello123");
+    }
+
+    #[test]
+    fn encode_url_unreserved_chars() {
+        assert_eq!(encode_url("a-b_c.d~e"), "a-b_c.d~e");
+    }
+
+    #[test]
+    fn encode_url_spaces_and_special() {
+        assert_eq!(encode_url("hello world"), "hello%20world");
+        assert_eq!(encode_url("a&b=c"), "a%26b%3Dc");
+    }
+
+    #[test]
+    fn encode_url_unicode() {
+        let encoded = encode_url("café");
+        assert_eq!(encoded, "caf%C3%A9");
+    }
+
+    #[test]
+    fn encode_url_empty() {
+        assert_eq!(encode_url(""), "");
+    }
+
+    #[test]
+    fn encode_url_quotes() {
+        assert_eq!(encode_url("\"quoted\""), "%22quoted%22");
+    }
 
     #[test]
     fn parse_lyrics_prefers_synced() {
@@ -157,36 +181,53 @@ mod tests {
     }
 
     #[test]
-    fn search_takes_only_this_recording() {
-        let song = Song {
-            artist: "Cássia Eller",
-            title: "Malandragem",
-            album: None,
-            seconds: 246.0,
-        };
-        let entry = |artist: &str, title: &str, seconds: f64, lyrics: &str| {
-            serde_json::json!({
-                "artistName": artist, "trackName": title, "duration": seconds,
-                "syncedLyrics": null, "plainLyrics": lyrics,
-            })
-        };
-        let cover = entry("Outra Banda", "Malandragem", 246.0, "cover");
-        let live = entry("Cássia Eller", "Malandragem", 301.0, "live");
-        let other = entry("Cássia Eller", "Por Enquanto", 246.0, "other song");
-        let silent = entry("Cássia Eller", "Malandragem", 246.0, "");
-        let right = entry("CASSIA ELLER", "malandragem ", 247.5, "right");
-        let found = |entries: &[&serde_json::Value], song: &Song<'_>| {
-            matching_lyrics(&serde_json::to_string(entries).unwrap(), song)
-        };
-        let wrong = [&cover, &live, &other, &silent];
-        assert_eq!(found(&wrong, &song), None);
-        let all = [&cover, &live, &other, &silent, &right];
-        assert_eq!(found(&all, &song).as_deref(), Some("right"));
-        let unknown_length = Song {
-            seconds: 0.0,
-            ..song
-        };
-        assert_eq!(found(&wrong, &unknown_length).as_deref(), Some("live"));
-        assert_eq!(matching_lyrics("bad", &song), None);
+    fn parse_search_results_valid() {
+        let json = r#"[
+            {"artistName":"Artist","trackName":"Song","syncedLyrics":"[00:01]Hi","plainLyrics":"Hi"}
+        ]"#;
+        let results = parse_search_results_json(json);
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].0, "Artist");
+        assert_eq!(results[0].1, "Song");
+        assert_eq!(results[0].2, "[00:01]Hi");
+    }
+
+    #[test]
+    fn parse_search_prefers_synced() {
+        let json =
+            r#"[{"artistName":"A","trackName":"B","syncedLyrics":"synced","plainLyrics":"plain"}]"#;
+        let results = parse_search_results_json(json);
+        assert_eq!(results[0].2, "synced");
+    }
+
+    #[test]
+    fn parse_search_falls_back_to_plain() {
+        let json =
+            r#"[{"artistName":"A","trackName":"B","syncedLyrics":"","plainLyrics":"plain only"}]"#;
+        let results = parse_search_results_json(json);
+        assert_eq!(results[0].2, "plain only");
+    }
+
+    #[test]
+    fn parse_search_skips_no_lyrics() {
+        let json = r#"[{"artistName":"A","trackName":"B","syncedLyrics":"","plainLyrics":""}]"#;
+        let results = parse_search_results_json(json);
+        assert!(results.is_empty());
+    }
+
+    #[test]
+    fn parse_search_empty_array() {
+        assert!(parse_search_results_json("[]").is_empty());
+    }
+
+    #[test]
+    fn parse_search_invalid_json() {
+        assert!(parse_search_results_json("bad").is_empty());
+    }
+
+    #[test]
+    fn parse_search_missing_fields() {
+        let json = r#"[{"artistName":"A"}]"#;
+        assert!(parse_search_results_json(json).is_empty());
     }
 }

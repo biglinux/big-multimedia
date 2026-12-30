@@ -4,13 +4,12 @@
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use super::models::{Playlist, Track, WatchFolder};
-use crate::library::metadata::FileStamp;
 
 // Re-exports keep `queries::` as the single import point for callers.
 pub use super::queries_advanced::{
-    delete_radio_station, get_all_radio_stations, get_library_track_count, get_library_tracks,
-    get_most_played, get_never_played, get_recently_added, insert_radio_station, load_queue,
-    restore_radio_station, update_track_rating,
+    delete_radio_station, get_all_radio_stations, get_compilation_albums, get_library_track_count,
+    get_library_tracks, get_most_played, get_never_played, get_recently_added,
+    insert_radio_station, load_queue, update_track_rating,
 };
 
 pub(super) fn row_to_track(row: &Row<'_>) -> rusqlite::Result<Track> {
@@ -122,21 +121,6 @@ pub fn insert_track(conn: &Connection, t: &Track) -> crate::Result<i64> {
     Ok(id)
 }
 
-/// Add one play, now, to the track at `file_path`; a song outside the library
-/// has none to add to.
-///
-/// # Errors
-///
-/// SQLite refuses the statement.
-pub fn count_play(conn: &Connection, file_path: &str) -> crate::Result<()> {
-    conn.execute(
-        "UPDATE tracks SET play_count = play_count + 1, last_played = strftime('%s', 'now')
-         WHERE file_path = ?1",
-        params![file_path],
-    )?;
-    Ok(())
-}
-
 /// Delete the track with `track_id`.
 ///
 /// # Errors
@@ -160,34 +144,6 @@ pub fn get_track_by_path(conn: &Connection, path: &str) -> crate::Result<Option<
     ))?;
     let track = stmt.query_row([path], row_to_track).optional()?;
     Ok(track)
-}
-
-/// The size and modification time the library read each of `paths` with, in
-/// their order; `None` for a path it does not hold.
-///
-/// # Errors
-///
-/// SQLite refuses the query.
-pub fn get_file_stamps(
-    conn: &Connection,
-    paths: &[String],
-) -> crate::Result<Vec<Option<FileStamp>>> {
-    let mut statement =
-        conn.prepare("SELECT file_size, modified_at FROM tracks WHERE file_path = ?1")?;
-    let stamps = paths
-        .iter()
-        .map(|path| {
-            statement
-                .query_row([path], |row| {
-                    Ok(FileStamp {
-                        size: row.get(0)?,
-                        modified_at: row.get(1)?,
-                    })
-                })
-                .optional()
-        })
-        .collect::<rusqlite::Result<_>>()?;
-    Ok(stamps)
 }
 
 /// Every track path in the library; a row that does not decode is skipped.
@@ -214,27 +170,18 @@ pub fn add_watch_folder(conn: &Connection, path: &str) -> crate::Result<i64> {
     Ok(conn.last_insert_rowid())
 }
 
-/// Whether the folder at `path` is watched.
-///
-/// # Errors
-///
-/// SQLite refuses the query.
-pub fn is_watched(conn: &Connection, path: &str) -> crate::Result<bool> {
-    let mut statement = conn.prepare("SELECT 1 FROM watch_folders WHERE path = ?1")?;
-    Ok(statement.exists([path])?)
-}
-
 /// The watched folders, by path.
 ///
 /// # Errors
 ///
 /// SQLite refuses the query.
 pub fn get_watch_folders(conn: &Connection) -> crate::Result<Vec<WatchFolder>> {
-    let mut stmt = conn.prepare("SELECT id, path FROM watch_folders ORDER BY path")?;
+    let mut stmt = conn.prepare("SELECT id, path, enabled FROM watch_folders ORDER BY path")?;
     let folders = crate::db::decoded_rows(stmt.query_map([], |row| {
         Ok(WatchFolder {
             id: row.get(0)?,
             path: row.get(1)?,
+            enabled: row.get::<_, i32>(2)? != 0,
         })
     })?)?;
     Ok(folders)
@@ -311,60 +258,36 @@ pub fn get_playlist_stats(conn: &Connection, playlist_id: i64) -> crate::Result<
 ///
 /// SQLite refuses the query or a row does not decode.
 pub fn get_all_playlists(conn: &Connection) -> crate::Result<Vec<Playlist>> {
-    let mut stmt = conn.prepare("SELECT id, name FROM playlists ORDER BY name")?;
+    let mut stmt = conn.prepare("SELECT id, name, created_at FROM playlists ORDER BY name")?;
     let playlists = stmt
         .query_map([], |row| {
             Ok(Playlist {
                 id: row.get(0)?,
                 name: row.get(1)?,
+                created_at: row.get(2)?,
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(playlists)
 }
 
-/// Append the tracks to the end of the playlist, in order, and return how many
-/// it did not have yet.
+/// Append the track to the end of the playlist.
 ///
 /// # Errors
 ///
-/// SQLite refuses a statement, such as an id with no track; nothing is added.
-pub fn add_tracks_to_playlist(
+/// SQLite refuses the statement.
+pub fn add_track_to_playlist(
     conn: &Connection,
     playlist_id: i64,
-    track_ids: &[i64],
-) -> crate::Result<usize> {
-    let tx = conn.unchecked_transaction()?;
-    let mut added = 0;
-    {
-        let mut statement = tx.prepare(
-            "INSERT INTO playlist_tracks (playlist_id, track_id, position)
-             SELECT ?1, ?2, COALESCE(MAX(position), -1) + 1
-             FROM playlist_tracks WHERE playlist_id = ?1
-             ON CONFLICT (playlist_id, track_id) DO NOTHING",
-        )?;
-        for track_id in track_ids {
-            added += statement.execute(params![playlist_id, track_id])?;
-        }
-    }
-    tx.commit()?;
-    Ok(added)
-}
-
-/// `name`, or with ` (2)`, ` (3)` after it when a playlist has it already.
-///
-/// # Errors
-///
-/// SQLite refuses the query.
-pub fn free_playlist_name(conn: &Connection, name: &str) -> crate::Result<String> {
-    let mut statement = conn.prepare("SELECT 1 FROM playlists WHERE name = ?1")?;
-    let mut free = name.to_owned();
-    let mut copy = 1;
-    while statement.exists([&free])? {
-        copy += 1;
-        free = format!("{name} ({copy})");
-    }
-    Ok(free)
+    track_id: i64,
+) -> crate::Result<()> {
+    // One SQL statement avoids racing a separate MAX(position) read and insert.
+    conn.execute(
+        "INSERT INTO playlist_tracks (playlist_id, track_id, position)
+         SELECT ?1, ?2, COALESCE(MAX(position), -1) + 1 FROM playlist_tracks WHERE playlist_id = ?1",
+        params![playlist_id, track_id],
+    )?;
+    Ok(())
 }
 
 /// The playlist's tracks in their order.
@@ -480,6 +403,7 @@ mod tests {
         let folders = get_watch_folders(&conn).unwrap();
         assert_eq!(folders.len(), 1);
         assert_eq!(folders[0].path, "/home/user/Music");
+        assert!(folders[0].enabled);
 
         remove_watch_folder(&conn, folders[0].id).unwrap();
         assert!(get_watch_folders(&conn).unwrap().is_empty());
@@ -492,7 +416,8 @@ mod tests {
         let t2 = insert_track(&conn, &sample_track("/music/two.mp3")).unwrap();
         let pl = create_playlist(&conn, "My Playlist").unwrap();
 
-        add_tracks_to_playlist(&conn, pl, &[t1, t2]).unwrap();
+        add_track_to_playlist(&conn, pl, t1).unwrap();
+        add_track_to_playlist(&conn, pl, t2).unwrap();
 
         let tracks = get_playlist_tracks(&conn, pl).unwrap();
         assert_eq!(tracks.len(), 2);
@@ -521,7 +446,8 @@ mod tests {
         let id1 = insert_track(&conn, &t1).unwrap();
         let id2 = insert_track(&conn, &t2).unwrap();
         let pl = create_playlist(&conn, "P").unwrap();
-        add_tracks_to_playlist(&conn, pl, &[id1, id2]).unwrap();
+        add_track_to_playlist(&conn, pl, id1).unwrap();
+        add_track_to_playlist(&conn, pl, id2).unwrap();
         let (count, total) = get_playlist_stats(&conn, pl).unwrap();
         assert_eq!(count, 2);
         assert!((total - 30.0).abs() < 1e-9, "total duration = {total}");
@@ -542,7 +468,7 @@ mod tests {
         let conn = setup_db();
         let tid = insert_track(&conn, &sample_track("/m/x.mp3")).unwrap();
         let pl = create_playlist(&conn, "Doomed").unwrap();
-        add_tracks_to_playlist(&conn, pl, &[tid]).unwrap();
+        add_track_to_playlist(&conn, pl, tid).unwrap();
         delete_playlist(&conn, pl).unwrap();
         assert!(get_all_playlists(&conn).unwrap().is_empty());
         assert!(get_playlist_tracks(&conn, pl).unwrap().is_empty());
@@ -572,7 +498,7 @@ mod tests {
         assert_eq!(insert_track(&conn, &retagged).unwrap(), first);
     }
 
-    /// Guards: a commit refused after `RETURNING` gave the
+    /// Guards: concurrency: a commit refused after `RETURNING` gave the
     /// id is reported, not lost.
     #[test]
     #[cfg(feature = "library")]
@@ -670,31 +596,6 @@ mod playlist_atomicity_tests {
             .map(|t| t.id)
             .collect();
         assert_eq!(ids, [2, 1]);
-    }
-
-    #[test]
-    fn songs_already_listed_are_not_added_again() {
-        let conn = database();
-        let id = create_playlist_with_tracks(&conn, "Mix", &[2]).unwrap();
-        assert_eq!(add_tracks_to_playlist(&conn, id, &[1, 2]).unwrap(), 1);
-        assert_eq!(add_tracks_to_playlist(&conn, id, &[1, 2]).unwrap(), 0);
-        assert!(add_tracks_to_playlist(&conn, id, &[999_999]).is_err());
-        let ids: Vec<_> = get_playlist_tracks(&conn, id)
-            .unwrap()
-            .iter()
-            .map(|t| t.id)
-            .collect();
-        assert_eq!(ids, [2, 1]);
-    }
-
-    #[test]
-    fn taken_playlist_name_is_numbered() {
-        let conn = database();
-        assert_eq!(free_playlist_name(&conn, "Mix").unwrap(), "Mix");
-        for taken in ["Mix", "Mix (2)"] {
-            create_playlist(&conn, taken).unwrap();
-        }
-        assert_eq!(free_playlist_name(&conn, "Mix").unwrap(), "Mix (3)");
     }
 
     #[test]

@@ -27,22 +27,19 @@ the player also changed is lost. A file that does not parse is never saved over.
 - The key is trimmed; the value is everything after the first `=`, spaces
   included. A key holds 1 to 128 letters, digits, `-` or `_`; a value
   holds at most 65,536 bytes and no control characters.
-- The whole file is at most 1 MiB and must be a regular file. It may be reached
-  through a symlink: the player saves to the file the link names and keeps the
-  link.
+- The whole file is at most 1 MiB and must be a regular file, not a symlink.
 - The loader checks the keys typed in
   [`keys.rs`](../crates/foundation/big-media-data/src/settings/keys.rs): a bool is `true` or
   `false`, an integer fits 32 bits, a number is finite, and `render-mode`,
-  `tv-resolution`, `noise-voice-sensitivity`, `ui-bar-names` and `ui-look` take only the
-  values listed. Spaces around such a value are ignored and dropped on the next save. Other
+  `tv-resolution` and `noise-voice-sensitivity` take only the values listed.
+  Spaces around such a value are ignored and dropped on the next save. Other
   keys keep their value as written; a bool among them reads as `true` only
   when it is exactly `true`.
 - An unknown key that follows these rules is kept, and written back on the
   next save.
 - One bad line, a bad value for a known key or a key given twice rejects the
-  whole file. The player then runs with the defaults, says at start and in
-  Settings that the file could not be read, logs the line it refused, and
-  leaves the file untouched. It reads the file again only at the next start.
+  whole file. The player then runs with the defaults, shows that its settings
+  cannot be saved, and leaves the file untouched.
 
 On save the player rewrites the file atomically with mode 0600. It writes every
 key it holds, defaults included, sorted by key; comments are not kept.
@@ -60,8 +57,7 @@ keys in `Settings::KEPT_ON_RESTORE`
 ([`store.rs`](../crates/foundation/big-media-data/src/settings/store.rs)): the
 library folders, keyboard shortcuts, volume, shuffle, voice and equalizer
 levels, the folders the browsers left off in, the one-time playlist hint,
-dialog sizes, how the editor shows photos and videos, and the library grouping
-and column widths. The running player takes
+dialog sizes, and the library grouping and column widths. The running player takes
 the new values at once, except `render-mode`, `gpu-dumb-mode`,
 `custom-mpv-options` and `audio-output`, which apply when the player reopens.
 
@@ -80,7 +76,6 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `replaygain` | string | `track` |  |
 | `replaygain-preamp` | number | `0.0` |  |
 | `gapless-audio` | bool | `false` |  |
-| `crossfade-seconds` | integer | `0` | Seconds the end of a song plays over the start of the next in the audio player, up to 12; `0` mixes none. Above 0, mono and stereo songs play in stereo at 48 kHz; a song with more channels keeps them and is not mixed. |
 
 ### Audio effects
 
@@ -128,7 +123,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `glsl-shaders` | string | empty |  |
 | `builtin-upscaler` | string | empty | How a video smaller than the window is enlarged: `fsr`, `ravu` or `anime`; empty is off. |
 | `tone-mapping` | string | `auto` |  |
-| `target-peak` | integer | `0` | Brightness of the screen in nits, 10 or more; `0` detects it. |
+| `target-peak` | integer | `0` |  |
 | `hdr-compute-peak` | bool | `false` |  |
 | `gamut-mapping-mode` | string | `auto` |  |
 | `icc-profile` | string | empty |  |
@@ -179,7 +174,6 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `playlist-reorder-hint-seen` | bool | `false` | The one-time "drag to reorder" line was closed. |
 | `playlist-column-widths` | string | empty |  |
 | `video-library-folders` | string | empty | A JSON list; empty means Videos, Downloads and the home folder. |
-| `editor-looks-closer` | bool | `false` | The editor shows the photos and videos along their time instead of on cards. |
 | `files-last-dir` | string | empty |  |
 | `library-grouping` | string | empty |  |
 | `radio-api-servers` | string | `de2.api.radio-browser.info,nl1.api.radio-browser.info,at1.api.radio-browser.info,de1.api.radio-browser.info` | Comma-separated Radio Browser hosts; empty finds them through DNS. |
@@ -188,9 +182,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `ui-bar-layout` | `modern`, `classic` | `modern` | How the bottom bar draws its buttons: on discs together in the middle, or as plain icons with the side groups at the bar's ends, as before version 2.2.0. Settings also moves the buttons and their names to the places of the one chosen, unless they were arranged by hand. A file from before `ui-look` keeps the classic one. |
-| `ui-bar-names` | `under`, `beside`, `levels`, `icons` | `under` | Where the bottom bar writes its buttons' names: under or beside the icon, only the levels of volume and speed and the word Voice beside theirs, or not at all. Where one does not fit, none shows; previous, play and next never have one. |
-| `ui-bg-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
+| `ui-bg-color` | string | `#2A2A30` |  |
 | `ui-bg-opacity` | number | `0.90` |  |
 | `ui-button-custom` | bool | `false` |  |
 | `ui-button-radius` | integer | `18` |  |
@@ -203,20 +195,19 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-controls-padding-right` | integer | `0` |  |
 | `ui-controls-padding-top` | integer | `0` |  |
 | `ui-controls-radius` | integer | `0` |  |
-| `ui-dialog-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
-| `ui-font-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
-| `ui-icon-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
-| `ui-look` | `floating`, `bars` | `floating` | The controls over the video: islands apart from the window's edges, or bars along them, which the `ui-controls-*` keys shape. A file from before this key keeps the bars. |
+| `ui-dialog-color` | string | `#2A2A30` |  |
+| `ui-font-color` | string | `#FFFFFF` |  |
+| `ui-icon-color` | string | `#FFFFFF` |  |
 | `ui-menu-opacity` | number | `0.95` |  |
-| `ui-osd-shadow` | bool | `true` | Draws an outline around the bars' icons and text, so they read over bright video. Icons on a solid bar at `ui-bg-opacity` 0.7 or more go without it: it would have the bar's own color. |
+| `ui-osd-shadow` | bool | `true` | Draws an outline around the bars' icons and text, so they read over bright video. |
 | `ui-show-audio-track` | bool | `true` |  |
 | `ui-show-fullscreen` | bool | `true` |  |
 | `ui-show-menu` | bool | `true` | Shows the Settings button in the video header. |
 | `ui-show-next` | bool | `true` |  |
-| `ui-show-open` | bool | `true` | Shows the Open button in the video header while a video is open; its actions keep their shortcuts. |
-| `ui-show-pin` | bool | `false` | Keeps the Keep Above button in the video header. Off, it shows only while the window stays above the others; the menu and the right click turn it on. |
+| `ui-show-open` | bool | `true` | Shows the Open button in the video header; its actions keep their shortcuts. |
+| `ui-show-pin` | bool | `true` | Shows the Keep Above button in the video header. |
 | `ui-show-play` | bool | `true` |  |
-| `ui-show-playlist` | bool | `true` | Shows the Videos button in the video header, which opens the panel of the playlist and the files; its shortcuts still do. |
+| `ui-show-playlist` | bool | `true` | Shows the Files and Playlist buttons in the video header; their shortcuts still open the sidebar. |
 | `ui-show-prev` | bool | `true` |  |
 | `ui-show-speed` | bool | `true` |  |
 | `ui-show-subtitle` | bool | `true` |  |
@@ -227,9 +218,9 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-window-radius` | integer | `12` |  |
 | `ui-window-radius-custom` | bool | `false` |  |
 | `ui-zone-bottom-center` | string | `prev,play,next` |  |
-| `ui-zone-bottom-left` | string | `volume,audio-track,voice,speed` |  |
-| `ui-zone-bottom-right` | string | `tv,subtitle,fullscreen` |  |
-| `ui-zone-top-left` | string | `pin,open,playlist` | The video header buttons on the left, in order, separated by commas: `pin` (Keep Above), `open`, `playlist` (Videos) and `menu` (Settings). Other names are dropped, a name given twice takes its first place, and a button neither top zone names goes to its default side. |
+| `ui-zone-bottom-left` | string | `volume,speed,voice` |  |
+| `ui-zone-bottom-right` | string | `subtitle,audio-track,tv,fullscreen` |  |
+| `ui-zone-top-left` | string | `pin,open,playlist` | The video header buttons on the left, in order, separated by commas: `pin` (Keep Above), `open`, `playlist` (Files and Playlist) and `menu` (Settings). Other names are dropped, a name given twice takes its first place, and a button neither top zone names goes to its default side. |
 | `ui-zone-top-right` | string | `menu` | The video header buttons on the right, before the window controls, read as `ui-zone-top-left`. |
 
 ### Audio player appearance
@@ -237,10 +228,10 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | Key | Type | Default | Notes |
 |---|---|---|---|
 | `audio-ui-color-source` | string | `gtk-default` |  |
-| `audio-ui-bg-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
-| `audio-ui-font-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
-| `audio-ui-icon-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
-| `audio-ui-dialog-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
+| `audio-ui-bg-color` | string | `#2A2A30` |  |
+| `audio-ui-font-color` | string | `#FFFFFF` |  |
+| `audio-ui-icon-color` | string | `#FFFFFF` |  |
+| `audio-ui-dialog-color` | string | `#2A2A30` |  |
 | `audio-ui-translucent` | bool | `false` | The window shows what is behind it, blurred where the compositor blurs (big-compositor, KWin). Works with every color source. |
 | `audio-ui-bg-opacity` | number | `0.75` | How opaque the translucent window's background is, 0.3 to 1; read only while `audio-ui-translucent` is on. |
 | `audio-high-contrast` | bool | `false` |  |
@@ -253,12 +244,11 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `preferences-window-width` | integer | `860` |  |
 | `preferences-window-height` | integer | `640` |  |
 
-### Desktop integration, shortcuts and online lookup
+### Desktop integration and shortcuts
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
 | `custom-keybindings` | string | empty |  |
-| `online-covers-and-lyrics` | bool | `true` | Looks up a missing cover (MusicBrainz, Cover Art Archive) and missing lyrics (LRCLIB, lyrics.ovh) by the song's artist, album and title. |
 | `taskbar-progress` | bool | `true` |  |
 | `tray-icon` | bool | `false` |  |
 
@@ -266,12 +256,9 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 
 | Variable | Read by | Effect |
 |---|---|---|
-| `BIG_MEDIA_DISABLE_GRAPHICS_OFFLOAD` | video player, when it creates the video surface | `1`, `true`, `yes` or `on` (any case) draws video through a GL area. Any other value or unset first tries GTK graphics offload, falling back to the GL area, which the proprietary NVIDIA driver always takes, since offload grows its GPU memory on each resize. Where no graphics card draws (no render node in `/dev/dri`, `LIBGL_ALWAYS_SOFTWARE=1`, `BIG_COMPOSITOR_RENDERER=2d` or the `llvmpipe` driver), mpv draws in memory instead and the processor decodes; the GL area takes over while the picture needs what only OpenGL draws: brightness and colors, sharpening, debanding, shaders, an ICC profile, a turned picture, HDR or wide colors. |
-| `BIG_COMPOSITOR_RENDERER` | both programs at start, and the video player when it creates the video surface | Set by the session, not the user. `2d`, big-compositor composing in software, counts as a computer where no graphics card draws. |
-| `BIG_MEDIA_FORCE_GRAPHICS_OFFLOAD` | video player, when it creates the video surface | Test switch. `1`, `true`, `yes` or `on` (any case) tries GTK graphics offload whatever `BIG_MEDIA_DISABLE_GRAPHICS_OFFLOAD` and `BIG_COMPOSITOR_RENDERER` say, also on a refused driver; the log warns when it overrides a driver's refusal. Any other value or unset changes nothing. |
-| `GSK_RENDERER` | both programs, at start | GTK draws with OpenGL, or with Cairo where no graphics card draws. The audio player and its converter keep another renderer named here; the video player never does. |
-| `GDK_DISABLE` | both programs, at start | `vulkan` is added to it, since opening Vulkan takes tens of MB on NVIDIA. Not added in the audio player with `GSK_RENDERER=vulkan`. |
-| `LIBVA_DRIVER_NAME` | video player, at start | `nvidia` is ignored: it breaks decoding on a card of another maker, and NVIDIA cards decode without it. |
+| `BIG_MEDIA_DISABLE_GRAPHICS_OFFLOAD` | video player, when it creates the video surface | `1`, `true`, `yes` or `on` (any case) draws video through a GL area. Any other value or unset first tries GTK graphics offload, falling back to the GL area. Offload is never tried on the proprietary NVIDIA driver, where GPU memory grows on each resize, nor in big-compositor's session without graphics acceleration (`BIG_COMPOSITOR_RENDERER=2d`), unless `BIG_MEDIA_FORCE_GRAPHICS_OFFLOAD` forces it. |
+| `BIG_COMPOSITOR_RENDERER` | video player, when it creates the video surface | Set by the session, not the user. `2d`, big-compositor composing in software, keeps video off graphics offload: an offloaded frame gets no plane there and costs the compositor more than the GL area costs the player. |
+| `BIG_MEDIA_FORCE_GRAPHICS_OFFLOAD` | video player, when it creates the video surface | Test switch. `1`, `true`, `yes` or `on` (any case) tries GTK graphics offload whatever `BIG_MEDIA_DISABLE_GRAPHICS_OFFLOAD` and `BIG_COMPOSITOR_RENDERER` say, also on the proprietary NVIDIA driver; the log warns when it overrides the NVIDIA refusal. Any other value or unset changes nothing. |
 | `BIG_MEDIA_DB_APP_ID` | audio player, each time it opens the music library | Names the folder of the library database, `~/.config/<id>/library.db`. Unset or empty means `big-audio-player`. No shipped program sets it. |
 
 To draw video through a GL area instead of graphics offload:

@@ -1,6 +1,6 @@
 # cargo-fuzz targets over the parsers that read bytes from the network or from
 # files other programs write. Run with `cargo +nightly fuzz run TARGET`; see
-# docs/testing.md (Fuzzing).
+# CONTRIBUTING.md (Fuzzing).
 [package]
 name = "big-multimedia-fuzz"
 version = "0.0.0"
@@ -16,18 +16,18 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-big-os-kit = { git = "https://github.com/biglinux/big-gtk-kit", rev = "e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f" }
+big-os-kit = { git = "https://github.com/biglinux/big-gtk-kit", rev = "4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3" }
 big-media-data = { path = "../crates/foundation/big-media-data", default-features = false, features = ["library"] }
 big-media-engines = { path = "../crates/foundation/big-media-engines", features = ["radio-browser"] }
 # The playlist parsers sit in the GTK-backed `media` module.
-big-media-runtime = { path = "../crates/media-runtime" }
+big-media-runtime = { path = "../crates/media-runtime", features = ["ui-core"] }
 
 # The players build against the vendored relm4 (see ../Cargo.toml).
 [patch.crates-io]
 relm4 = { path = "../third_party/relm4" }
 # big-image, under big-gtk-kit's big-relm4-components, calls what only the
 # kit's copy of glycin has (see ../Cargo.toml).
-glycin = { git = "https://github.com/biglinux/big-gtk-kit", rev = "e170f77ca0e1266d07c9216cfe07d9c0e2e77d9f" }
+glycin = { git = "https://github.com/biglinux/big-gtk-kit", rev = "4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3" }
 
 [profile.release]
 debug = 1
@@ -70,13 +70,6 @@ bench = false
 [[bin]]
 name = "container_duration"
 path = "fuzz_targets/container_duration.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "ordered_chapters"
-path = "fuzz_targets/ordered_chapters.rs"
 test = false
 doc = false
 bench = false

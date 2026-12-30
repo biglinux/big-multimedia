@@ -7,8 +7,7 @@ use rusqlite::Connection;
 /// is stored, in [`delete_parts`] whether to delete it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct LibraryParts {
-    /// Music folders and the songs found in them, with their ratings and play
-    /// counts.
+    /// Music folders and the songs found in them, with their ratings.
     pub library: bool,
     /// Playlists and smart playlists.
     pub playlists: bool,
@@ -46,8 +45,7 @@ pub fn library_contents(conn: &Connection) -> crate::Result<LibraryParts> {
 }
 
 /// Delete the kinds `parts` names, all or none. Forgetting the library keeps
-/// the songs a kept playlist holds, so the playlist does not empty, without
-/// their ratings and play counts.
+/// the songs a kept playlist holds, so the playlist does not empty.
 ///
 /// # Errors
 ///
@@ -106,8 +104,7 @@ pub fn delete_parts(conn: &mut Connection, parts: LibraryParts) -> crate::Result
              DELETE FROM queue_tracks
               WHERE track_id NOT IN (SELECT track_id FROM playlist_tracks);
              DELETE FROM tracks
-              WHERE id NOT IN (SELECT track_id FROM playlist_tracks);
-             UPDATE tracks SET rating = 0, play_count = 0, last_played = NULL;",
+              WHERE id NOT IN (SELECT track_id FROM playlist_tracks);",
         )?;
     }
     tx.commit()?;
@@ -125,7 +122,6 @@ mod tests {
             "INSERT INTO watch_folders (path) VALUES ('/music');
              INSERT INTO tracks (id, file_path, play_count, last_played)
                  VALUES (1, '/music/kept.ogg', 3, 100), (2, '/music/loose.ogg', 1, 50);
-             UPDATE tracks SET rating = 4;
              INSERT INTO playlists (id, name) VALUES (1, 'Road');
              INSERT INTO playlist_tracks (playlist_id, track_id, position) VALUES (1, 1, 0);
              INSERT INTO smart_playlists (name, rules_json) VALUES ('Loud', '[]');
@@ -203,20 +199,16 @@ mod tests {
         )
         .expect("forget");
         assert_eq!(count(&conn, "watch_folders"), 0);
-        let kept: (String, i64, i64) = conn
-            .query_row(
-                "SELECT file_path, rating, play_count FROM tracks",
-                [],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-            )
+        let kept: String = conn
+            .query_row("SELECT file_path FROM tracks", [], |row| row.get(0))
             .expect("one song left");
-        assert_eq!(kept, ("/music/kept.ogg".to_owned(), 0, 0));
+        assert_eq!(kept, "/music/kept.ogg");
         assert_eq!(count(&conn, "playlist_tracks"), 1);
         // Nothing of the library is left to offer again.
         assert!(!library_contents(&conn).expect("read").library);
     }
 
-    /// Guards: the legacy queue survives a library reset.
+    /// Guards: persisted format: the legacy queue survives a library reset.
     #[test]
     fn library_reset_keeps_legacy_queue() {
         let mut conn = library_with_everything();
@@ -245,7 +237,7 @@ mod tests {
         assert_eq!(session.music.current, Some(0));
     }
 
-    /// Guards: a music queue the person emptied stays empty
+    /// Guards: persisted format: a music queue the person emptied stays empty
     /// through a library reset, whatever the legacy table still holds.
     #[test]
     fn library_reset_keeps_emptied_queue() {

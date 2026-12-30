@@ -9,26 +9,10 @@ rule:
     - pattern: $PENDING.extend($W.first_child())
     - all:
         - pattern: let mut $C = $W.first_child();
-        # A `while let` over the binding, labeled or not, later in the block or
-        # nested in a later statement.
         - precedes:
-            stopBy: end
             any:
-              - kind: while_expression
-                has:
-                  field: condition
-                  kind: let_condition
-                  has:
-                    field: value
-                    pattern: $C
+              - pattern: while let Some($X) = $C { $$$ }
               - has:
-                  stopBy: end
-                  kind: while_expression
-                  has:
-                    field: condition
-                    kind: let_condition
-                    has:
-                      field: value
-                      pattern: $C
+                  pattern: while let Some($X) = $C { $$$ }
 ignores:
   - third_party/**

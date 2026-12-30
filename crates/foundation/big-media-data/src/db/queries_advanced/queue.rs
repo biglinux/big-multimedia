@@ -1,5 +1,3 @@
-//! The queue in the library's database.
-
 use rusqlite::{Connection, params};
 
 use crate::db::models::Track;
@@ -91,28 +89,6 @@ pub fn save_queue_session(conn: &Connection, session: &QueueSession) -> crate::R
                 track.duration_secs
             ])?;
         }
-    }
-    transaction.commit()?;
-    Ok(())
-}
-
-/// Save which track of each queue is current, for queues whose tracks are the
-/// ones [`save_queue_session`] last saved.
-///
-/// # Errors
-///
-/// SQLite refuses a statement; neither is saved then.
-pub fn save_queue_positions(
-    conn: &Connection,
-    music: Option<usize>,
-    podcasts: Option<usize>,
-) -> crate::Result<()> {
-    let transaction = conn.unchecked_transaction()?;
-    for (name, current) in [("music", music), ("podcasts", podcasts)] {
-        transaction.execute(
-            "UPDATE playback_queues SET current_position=?2 WHERE name=?1",
-            params![name, current.map(|index| index as i64)],
-        )?;
     }
     transaction.commit()?;
     Ok(())

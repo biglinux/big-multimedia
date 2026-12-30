@@ -4,9 +4,6 @@ mutants.out*/
 /big-*-player/pkg/
 /big-*-player/src/
 /big-*-player/*.pkg.tar*
-/big-*-converter/pkg/
-/big-*-converter/src/
-/big-*-converter/*.pkg.tar*
 /locale/
 wayland-screenshot-*.png
 __pycache__/

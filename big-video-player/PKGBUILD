@@ -15,28 +15,26 @@ _repo=big-multimedia
 export BIG_PKGSTAMP
 pkgver=${BIG_PKGSTAMP%-*}
 pkgrel=${BIG_PKGSTAMP#*-}
-pkgdesc='Hardware-accelerated video player, and video converter, for BigLinux'
+pkgdesc='Hardware-accelerated video player for BigLinux'
 arch=('x86_64')
 url="https://github.com/biglinux/big-multimedia"
-# The converter is MIT. The shipped GPU shaders: FSR and Anime4K are MIT, RAVU
-# is LGPL-3.0.
+# The shipped GPU shaders: FSR/CAS and Anime4K are MIT, RAVU is LGPL-3.0.
 license=('GPL-3.0-or-later' 'MIT' 'LGPL-3.0-or-later')
 # ffmpeg renders the seek-bar preview thumbnails; libsecret's secret-tool keeps
 # IPTV passwords in the keyring.
-depends=('gtk4>=4.24' 'libadwaita>=1.10' 'mpv>=0.42.0' 'ffmpeg' 'libsecret' 'big-media-converter>=26.12.29')
+depends=('gtk4>=4.22' 'libadwaita>=1.9' 'mpv' 'ffmpeg' 'libsecret')
 makedepends=('git' 'cargo' 'pkgconf' 'gettext' 'appstream')
 checkdepends=('desktop-file-utils')
 optdepends=('deepfilternet3-native: light voice noise reduction (DeepFilterNet3)'
             'dpdfnet-native: higher-quality voice noise reduction (DPDFNet-2 48 kHz)'
+            'big-video-converter: cut and convert videos'
             'big-audio-converter: extract audio from videos'
-            'nautilus-python: convert videos from the Files context menu'
-            'yt-dlp: play videos and music from web pages'
             'bignetscreen: play on a TV or Chromecast')
 # Successor of the monorepo bigvideo package; big-video-module depends on
-# bigvideo. The converter is a second name of the player's program.
-replaces=('big-player-video' 'bigvideo' 'big-video-converter')
-conflicts=('big-player-video' 'bigvideo' 'big-video-converter')
-provides=('bigvideo=0.1.0-7' "big-video-converter=${pkgver}")
+# bigvideo.
+replaces=('big-player-video' 'bigvideo')
+conflicts=('big-player-video' 'bigvideo')
+provides=('bigvideo=0.1.0-7')
 # makepkg's lto adds -flto to CFLAGS, so the C in jemalloc builds as
 # GCC bytecode that lld cannot link. The release profile already does fat LTO.
 options=('!lto')
@@ -79,28 +77,21 @@ build() {
 
     # The desktop entry and the AppStream file in the tree are English only;
     # their translations come from the shared catalog.
-    local po="crates/media-runtime/po" program resources entry id menu
-    mkdir -p "${srcdir}/translated/kio" "${srcdir}/translated/nemo"
-    for program in big-video-player big-video-converter; do
-        resources="crates/${program}/resources"
-        entry=("${resources}"/applications/*.desktop)
-        id=${entry[0]##*/}
-        id=${id%.desktop}
-        msgfmt --desktop -d "${po}" --template="${entry[0]}" -o "${srcdir}/translated/${id}.desktop"
-        msgfmt --xml -L MetaInfo -d "${po}" --template="${resources}/metainfo/${id}.metainfo.xml" \
-            -o "${srcdir}/translated/${id}.metainfo.xml"
-    done
-    for menu in crates/big-video-converter/resources/file-managers/{kio,nemo}/*; do
-        msgfmt --desktop -d "${po}" --template="${menu}" \
-            -o "${srcdir}/translated/${menu#*/file-managers/}"
-    done
+    local resources="crates/big-video-player/resources" po="crates/media-runtime/po"
+    local id=br.com.biglinux.VideoPlayer
+    mkdir -p "${srcdir}/translated"
+    msgfmt --desktop -d "${po}" --template="${resources}/applications/${id}.desktop" \
+        -o "${srcdir}/translated/${id}.desktop"
+    msgfmt --xml -L MetaInfo -d "${po}" --template="${resources}/metainfo/${id}.metainfo.xml" \
+        -o "${srcdir}/translated/${id}.metainfo.xml"
 }
 
 check() {
     local tree="${srcdir}/${_repo}"
+    local id=br.com.biglinux.VideoPlayer
 
-    desktop-file-validate "${srcdir}"/translated/*.desktop
-    appstreamcli validate --no-net "${srcdir}"/translated/*.metainfo.xml
+    desktop-file-validate "${srcdir}/translated/${id}.desktop"
+    appstreamcli validate --no-net "${srcdir}/translated/${id}.metainfo.xml"
     local po="${tree}/crates/media-runtime/po" lang
     while read -r lang; do
         [[ -z "${lang}" || "${lang}" == \#* ]] && continue
@@ -110,35 +101,21 @@ check() {
     # The unit tests need no display, D-Bus session or network; the ones that
     # open windows are ignored.
     cd "${tree}" || return
-    cargo test --frozen --lib -p big-video-player -p big-video-converter --config build.incremental=false
+    cargo test --frozen --lib -p big-video-player --config build.incremental=false
 }
 
 package() {
     local tree="${srcdir}/${_repo}"
     local resources="${tree}/crates/big-video-player/resources"
-    local converter="${tree}/crates/big-video-converter/resources"
+    local id=br.com.biglinux.VideoPlayer
 
     install -Dm755 "${tree}/target/release/big-video-player" "${pkgdir}/usr/bin/big-video-player"
-    # The name the program is started with chooses the window it opens.
-    ln -s big-video-player "${pkgdir}/usr/bin/big-video-converter-gui"
-    # The same for the program without a window, at a terminal.
-    ln -s big-media-converter "${pkgdir}/usr/bin/big-video-converter"
-    install -Dm644 -t "${pkgdir}/usr/share/applications" "${srcdir}"/translated/*.desktop
-    install -Dm644 -t "${pkgdir}/usr/share/metainfo" "${srcdir}"/translated/*.metainfo.xml
+    install -Dm644 "${srcdir}/translated/${id}.desktop" \
+        "${pkgdir}/usr/share/applications/${id}.desktop"
+    install -Dm644 "${srcdir}/translated/${id}.metainfo.xml" \
+        "${pkgdir}/usr/share/metainfo/${id}.metainfo.xml"
     install -Dm644 "${resources}/icons/hicolor/scalable/apps/big-video-player.svg" \
         "${pkgdir}/usr/share/icons/hicolor/scalable/apps/big-video-player.svg"
-
-    install -Dm644 "${converter}/icons/hicolor/scalable/apps/big-video-converter.svg" \
-        "${pkgdir}/usr/share/icons/hicolor/scalable/apps/big-video-converter.svg"
-    # KDE runs a service menu only from an executable file.
-    install -Dm755 -t "${pkgdir}/usr/share/kio/servicemenus" "${srcdir}"/translated/kio/*.desktop
-    install -Dm644 -t "${pkgdir}/usr/share/nemo/actions" "${srcdir}"/translated/nemo/*.nemo_action
-    install -Dm644 -t "${pkgdir}/usr/share/nautilus-python/extensions" \
-        "${converter}/file-managers/nautilus/big_video_converter_extension.py"
-    # Thunar's "Send To" takes the program's own entry.
-    install -d "${pkgdir}/usr/share/Thunar/sendto"
-    ln -s ../../applications/br.com.biglinux.converter.desktop \
-        "${pkgdir}/usr/share/Thunar/sendto/big-video-converter.desktop"
 
     # The shared gettext catalog goes under the package's private locale dir,
     # which resolve_locale_dir() prefers, so the two co-installable players
@@ -155,13 +132,12 @@ package() {
     # "not installed" and saved choices do nothing.
     local shaders="${tree}/crates/media-runtime/data/shaders"
     local dest="${pkgdir}/usr/share/big-media-runtime/shaders" notice
-    install -Dm644 -t "${dest}" "${shaders}/FSR.glsl"
+    install -Dm644 -t "${dest}" "${shaders}/FSR.glsl" "${shaders}/CAS-scaled.glsl"
     install -Dm644 -t "${dest}/anime4k" "${shaders}"/anime4k/*.glsl
     install -Dm644 -t "${dest}/ravu" "${shaders}"/ravu/*.hook
-    # MIT asks for its notice alongside: the converter's, and each shader's
-    # header block.
-    install -Dm644 -t "${pkgdir}/usr/share/licenses/big-video-player" "${tree}/LICENSE-MIT"
-    for notice in FSR.glsl anime4k/Anime4K_Clamp_Highlights.glsl; do
+    # MIT asks for its notice alongside: each shader's header block.
+    install -d "${pkgdir}/usr/share/licenses/big-video-player"
+    for notice in FSR.glsl CAS-scaled.glsl anime4k/Anime4K_Clamp_Highlights.glsl; do
         printf '%s:\n' "${notice}"
         awk '{sub(/\r$/, "")} {print} /SOFTWARE\.$/ {exit}' "${shaders}/${notice}"
         printf '\n'

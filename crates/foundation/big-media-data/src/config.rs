@@ -2,7 +2,7 @@
 /// from each commit it sends (`feat` raises the minor, `fix` and friends the
 /// patch, a breaking change the major); set it by hand only for a planned
 /// release.
-pub const APP_VERSION: &str = "2.1.0";
+pub const APP_VERSION: &str = "2.0.0";
 
 pub const GETTEXT_PACKAGE: &str = runtime::GETTEXT_PACKAGE;
 pub const LOCALEDIR: &str = "/usr/share/locale";
@@ -23,6 +23,7 @@ pub mod video {
     pub const CONFIG_DIR: &str = "big-video-player";
     pub const RESOURCE_PREFIX: &str = "/br/com/biglinux/VideoPlayer";
     pub const WATCH_LATER_RELATIVE: &str = "big-video-player/watch_later";
+    pub const USER_SHADERS_RELATIVE: &str = "big-video-player/shaders";
 }
 
 pub mod audio {
@@ -49,5 +50,16 @@ mod tests {
         let parts: Vec<&str> = APP_VERSION.split('.').collect();
         assert_eq!(parts.len(), 3, "{APP_VERSION} is not MAJOR.MINOR.PATCH");
         assert!(parts.iter().all(|part| part.parse::<u32>().is_ok()));
+    }
+
+    #[test]
+    fn resource_prefixes_start_with_slash() {
+        assert!(video::RESOURCE_PREFIX.starts_with('/'));
+        assert!(audio::RESOURCE_PREFIX.starts_with('/'));
+    }
+
+    #[test]
+    fn gettext_package_matches_crate() {
+        assert_eq!(GETTEXT_PACKAGE, "big-media-runtime");
     }
 }
