@@ -24,11 +24,27 @@ mod tests {
 
     #[test]
     fn codec_names_cover_video_encoders() {
-        assert_eq!(media_codec_display_name("h264"), "H.264");
-        assert_eq!(media_codec_display_name("libx265"), "H.265");
-        assert_eq!(media_codec_display_name("libsvtav1"), "AV1");
-        assert_eq!(media_codec_display_name("libvpx-vp9"), "VP9");
-        assert_eq!(media_codec_display_name("mpeg2video"), "MPEG-2");
-        assert_eq!(media_codec_display_name("rawvideo"), "RAWVIDEO");
+        for (name, shown) in [
+            ("h264", "H.264"),
+            ("libx264", "H.264"),
+            ("hevc", "H.265"),
+            ("h265", "H.265"),
+            ("libx265", "H.265"),
+            ("av1", "AV1"),
+            ("libaom-av1", "AV1"),
+            ("libsvtav1", "AV1"),
+            ("vp9", "VP9"),
+            ("libvpx-vp9", "VP9"),
+            ("vp8", "VP8"),
+            ("libvpx", "VP8"),
+            ("mpeg4", "MPEG-4"),
+            ("mpeg2video", "MPEG-2"),
+            ("prores", "ProRes"),
+            ("dnxhd", "DNxHD"),
+            ("theora", "Theora"),
+            ("rawvideo", "RAWVIDEO"),
+        ] {
+            assert_eq!(media_codec_display_name(name), shown);
+        }
     }
 }

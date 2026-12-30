@@ -1,0 +1,11 @@
+/* Dark in both themes, as the levels are drawn for it. */
+.waveform-frame {
+    border: 1px solid rgb(255 255 255 / 8%);
+    border-radius: 12px;
+    background-color: color-mix(in srgb, var(--window-bg-color) 10%, #141417);
+    color: rgb(255 255 255 / 87%);
+}
+
+.waveform-frame > waveform {
+    color: color-mix(in srgb, var(--blue-1) 60%, white);
+}

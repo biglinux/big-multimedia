@@ -9,8 +9,6 @@ description = "Reusable media UI components for BigLinux Rust applications"
 repository.workspace = true
 authors.workspace = true
 readme = "README.md"
-keywords = ["gtk4", "media", "libadwaita", "components", "biglinux"]
-categories = ["gui", "multimedia"]
 
 [dependencies]
 big-gtk-kit = { workspace = true }

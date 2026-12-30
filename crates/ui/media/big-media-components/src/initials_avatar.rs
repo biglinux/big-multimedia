@@ -7,65 +7,40 @@
 use gtk::glib;
 use gtk::prelude::*;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct AvatarCircle {
-    center_x: f64,
-    center_y: f64,
-    radius: f64,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct AvatarTextExtents {
-    width: f64,
-    height: f64,
-    x_bearing: f64,
-    y_bearing: f64,
-}
-
 /// Render an initials avatar into a HiDPI [`gtk::gdk::Texture`].
 ///
 /// The texture is rasterized at `2× size` pixels using cairo and wrapped in
 /// a [`gtk::gdk::MemoryTexture`]. Returns [`None`] if surface allocation or
-/// the cairo context fails.
+/// the cairo context fails. Pango lays the letters out, so a script the main
+/// font lacks takes its glyphs from another one.
+///
+/// # Panics
+///
+/// When GTK is not initialized or the call is not on its thread.
 pub fn initials_texture(name: &str, size: i32) -> Option<gtk::gdk::Texture> {
     let initials = extract_initials(name);
     let px = avatar_texture_pixel_size(size);
+    circle_texture(px, color_for_name(name), |cr| {
+        draw_centered_text(cr, &initials, px);
+    })
+}
 
+/// A square texture of `px` pixels holding a filled circle and what `draw`
+/// puts over it.
+fn circle_texture(
+    px: i32,
+    (r, g, b): (f64, f64, f64),
+    draw: impl FnOnce(&gtk::cairo::Context),
+) -> Option<gtk::gdk::Texture> {
     let mut surface = gtk::cairo::ImageSurface::create(gtk::cairo::Format::ARgb32, px, px).ok()?;
     let cr = gtk::cairo::Context::new(&surface).ok()?;
-    let (r, g, b) = color_for_name(name);
 
-    let circle = avatar_circle(px, px, 1.0);
-    cr.arc(
-        circle.center_x,
-        circle.center_y,
-        circle.radius,
-        0.0,
-        full_circle_radians(),
-    );
+    let center = f64::from(px) / 2.0;
+    cr.arc(center, center, center - 1.0, 0.0, std::f64::consts::TAU);
     cr.set_source_rgb(r, g, b);
     let _ = cr.fill();
 
-    cr.set_source_rgb(1.0, 1.0, 1.0);
-    cr.select_font_face(
-        "sans-serif",
-        gtk::cairo::FontSlant::Normal,
-        gtk::cairo::FontWeight::Bold,
-    );
-    cr.set_font_size(avatar_font_size(px));
-    let extents = cr.text_extents(&initials).ok()?;
-    let (x, y) = centered_text_origin(
-        circle.center_x,
-        circle.center_y,
-        AvatarTextExtents {
-            width: extents.width(),
-            height: extents.height(),
-            x_bearing: extents.x_bearing(),
-            y_bearing: extents.y_bearing(),
-        },
-    );
-    cr.move_to(x, y);
-    let _ = cr.show_text(&initials);
+    draw(&cr);
 
     drop(cr);
     surface.flush();
@@ -84,6 +59,39 @@ pub fn initials_texture(name: &str, size: i32) -> Option<gtk::gdk::Texture> {
     )
 }
 
+fn draw_centered_text(cr: &gtk::cairo::Context, text: &str, px: i32) {
+    let layout = gtk::Label::new(None).create_pango_layout(Some(text));
+    let mut font = gtk::pango::FontDescription::new();
+    font.set_family("sans-serif");
+    font.set_weight(gtk::pango::Weight::Bold);
+    font.set_absolute_size(f64::from(px) * 0.42 * f64::from(gtk::pango::SCALE));
+    layout.set_font_description(Some(&font));
+    let snapshot = gtk::Snapshot::new();
+    snapshot.append_layout(&layout, &gtk::gdk::RGBA::WHITE);
+    // No node: the text has nothing to draw.
+    let Some(node) = snapshot.to_node() else {
+        return;
+    };
+
+    let (ink, _) = layout.pixel_extents();
+    let (width, height) = (f64::from(ink.width()), f64::from(ink.height()));
+    let scale = text_scale(width, height, px);
+    let center = f64::from(px) / 2.0;
+    cr.translate(center, center);
+    cr.scale(scale, scale);
+    cr.translate(
+        -f64::from(ink.x()) - width / 2.0,
+        -f64::from(ink.y()) - height / 2.0,
+    );
+    node.draw(cr);
+}
+
+/// How far to shrink text of this size for its corners to stay inside the
+/// circle; it never grows.
+fn text_scale(width: f64, height: f64, px: i32) -> f64 {
+    (f64::from(px) * 0.86 / width.hypot(height)).min(1.0)
+}
+
 fn avatar_texture_pixel_size(size: i32) -> i32 {
     size * 2
 }
@@ -92,53 +100,32 @@ fn avatar_texture_stride(pixel_size: i32) -> usize {
     (pixel_size * 4) as usize
 }
 
-fn avatar_circle(width: i32, height: i32, radius_inset: f64) -> AvatarCircle {
-    let center_x = f64::from(width) / 2.0;
-    let center_y = f64::from(height) / 2.0;
-    AvatarCircle {
-        center_x,
-        center_y,
-        radius: center_x.min(center_y) - radius_inset,
-    }
-}
-
-fn avatar_font_size(pixel_width: i32) -> f64 {
-    f64::from(pixel_width) * 0.42
-}
-
-fn full_circle_radians() -> f64 {
-    2.0 * std::f64::consts::PI
-}
-
-fn centered_text_origin(center_x: f64, center_y: f64, extents: AvatarTextExtents) -> (f64, f64) {
-    (
-        center_x - extents.width / 2.0 - extents.x_bearing,
-        center_y - extents.height / 2.0 - extents.y_bearing,
-    )
-}
-
 /// Extract up to two uppercase letters from `name` for use as avatar initials.
 ///
 /// Splits `name` on whitespace and takes the first character from each of
 /// the first two suitable words. Falls back to the first non-whitespace
-/// character of `name`, or `"R"` if `name` is empty.
-#[must_use]
-pub fn extract_initials(name: &str) -> String {
+/// character of `name`, or `"R"` if `name` is empty. A letter whose uppercase
+/// is several letters, such as `ß`, stays as it is.
+fn extract_initials(name: &str) -> String {
     let initials: String = name
         .split_whitespace()
         .filter(|word| word.len() > 1 || word.chars().next().is_some_and(char::is_alphanumeric))
         .take(2)
         .filter_map(|word| word.chars().next())
-        .map(|character| character.to_uppercase().to_string())
+        .map(uppercase_letter)
         .collect();
     if initials.is_empty() {
-        name.chars()
-            .next()
-            .unwrap_or('R')
-            .to_uppercase()
-            .to_string()
+        uppercase_letter(name.chars().next().unwrap_or('R')).to_string()
     } else {
         initials
+    }
+}
+
+fn uppercase_letter(letter: char) -> char {
+    let mut uppercase = letter.to_uppercase();
+    match (uppercase.next(), uppercase.next()) {
+        (Some(single), None) => single,
+        _ => letter,
     }
 }
 
@@ -146,8 +133,7 @@ pub fn extract_initials(name: &str) -> String {
 ///
 /// `hue` is expected in `[0.0, 360.0)`, `saturation` and `lightness` in
 /// `[0.0, 1.0]`. Derives the avatar colors from the hash-to-HSL mapping.
-#[must_use]
-pub fn hsl_to_rgb(hue: f64, saturation: f64, lightness: f64) -> (f64, f64, f64) {
+fn hsl_to_rgb(hue: f64, saturation: f64, lightness: f64) -> (f64, f64, f64) {
     let c = (1.0 - (2.0 * lightness - 1.0).abs()) * saturation;
     let h2 = hue / 60.0;
     let x = c * (1.0 - (h2 % 2.0 - 1.0).abs());
@@ -165,7 +151,13 @@ pub fn hsl_to_rgb(hue: f64, saturation: f64, lightness: f64) -> (f64, f64, f64) 
 
 fn color_for_name(name: &str) -> (f64, f64, f64) {
     let hue = big_os_kit::stable_hash::hash(&[name.as_bytes()]) % 360;
-    hsl_to_rgb(hue as f64, 0.45, 0.55)
+    circle_color(hue as f64)
+}
+
+/// Dark enough for white letters in every hue: yellow, the lightest, still
+/// gives a contrast of 4.5 to 1.
+fn circle_color(hue: f64) -> (f64, f64, f64) {
+    hsl_to_rgb(hue, 0.45, 0.32)
 }
 
 #[cfg(test)]
@@ -197,35 +189,33 @@ mod tests {
         assert_eq!(extract_initials("A B"), "AB");
         assert_eq!(extract_initials("-- Radio"), "-R");
         assert_eq!(extract_initials("! ?"), "!");
+        assert_eq!(extract_initials("straße ßtadio"), "Sß");
+        assert_eq!(extract_initials("\u{fb03}x"), "\u{fb03}");
+    }
+
+    /// The contrast ratio and relative luminance of WCAG 2.
+    #[test]
+    fn white_letters_read_on_every_hue() {
+        let linear = |channel: f64| {
+            if channel <= 0.04045 {
+                channel / 12.92
+            } else {
+                ((channel + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        for hue in 0..360 {
+            let (r, g, b) = circle_color(f64::from(hue));
+            let luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+            let contrast = 1.05 / (luminance + 0.05);
+            assert!(contrast >= 4.5, "hue {hue}: {contrast:.2}");
+        }
     }
 
     #[test]
-    fn avatar_layout_helpers_center_circle_and_text() {
-        assert_eq!(
-            avatar_circle(40, 30, 0.5),
-            AvatarCircle {
-                center_x: 20.0,
-                center_y: 15.0,
-                radius: 14.5,
-            }
-        );
-        assert_eq!(avatar_texture_pixel_size(16), 32);
-        assert_eq!(avatar_texture_stride(32), 128);
-        assert_close(avatar_font_size(50), 21.0);
-        assert_close(full_circle_radians(), 2.0 * std::f64::consts::PI);
-        assert_eq!(
-            centered_text_origin(
-                20.0,
-                15.0,
-                AvatarTextExtents {
-                    width: 8.0,
-                    height: 10.0,
-                    x_bearing: -1.0,
-                    y_bearing: 2.0,
-                },
-            ),
-            (17.0, 8.0)
-        );
+    fn wide_text_shrinks_into_circle() {
+        assert_close(text_scale(20.0, 10.0, 100), 1.0);
+        let scale = text_scale(120.0, 50.0, 100);
+        assert!((120.0_f64.hypot(50.0) * scale) < 100.0);
     }
 
     // Cairo image surface creation is C FFI. The pure avatar geometry and color
@@ -233,9 +223,31 @@ mod tests {
     #[test]
     #[cfg_attr(miri, ignore)]
     fn initials_texture_returns_hidpi_square_texture() {
-        let texture = initials_texture("Big Radio", 16).expect("avatar texture should render");
+        let px = avatar_texture_pixel_size(16);
+        let texture = circle_texture(px, color_for_name("Big Radio"), |_| {})
+            .expect("avatar texture should render");
         assert_eq!(texture.width(), 32);
         assert_eq!(texture.height(), 32);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn letters_are_drawn_inside_circle() {
+        gtk::init().unwrap();
+        for name in ["Big Radio", "WWW MMM", "\u{6771}\u{4eac} \u{653e}\u{9001}"] {
+            let px = avatar_texture_pixel_size(24);
+            let pixels = |texture: gtk::gdk::Texture| {
+                let mut bytes = vec![0; (px * px * 4) as usize];
+                texture.download(&mut bytes, avatar_texture_stride(px));
+                bytes
+            };
+            let lettered = pixels(initials_texture(name, 24).unwrap());
+            let blank = pixels(circle_texture(px, color_for_name(name), |_| {}).unwrap());
+            assert_ne!(lettered, blank, "{name}");
+            let alpha =
+                |bytes: &[u8]| -> Vec<u8> { bytes.iter().skip(3).step_by(4).copied().collect() };
+            assert_eq!(alpha(&lettered), alpha(&blank), "{name}");
+        }
     }
 
     #[test]
@@ -249,6 +261,8 @@ mod tests {
         assert_rgb_close(hsl_to_rgb(30.0, 1.0, 0.5), (1.0, 0.5, 0.0));
         assert_rgb_close(hsl_to_rgb(0.0, 0.0, 0.5), (0.5, 0.5, 0.5));
         assert_rgb_close(hsl_to_rgb(0.0, 1.0, 0.25), (0.5, 0.0, 0.0));
+        assert_rgb_close(hsl_to_rgb(0.0, 0.0, 0.0), (0.0, 0.0, 0.0));
+        assert_rgb_close(hsl_to_rgb(0.0, 0.0, 1.0), (1.0, 1.0, 1.0));
     }
 
     #[test]
@@ -264,6 +278,6 @@ mod tests {
         }
 
         // FNV-1a of "Big Radio" is 0x45a50b5b4f74827e, hue 142: the same on every build.
-        assert_rgb_close(color, hsl_to_rgb(142.0, 0.45, 0.55));
+        assert_rgb_close(color, hsl_to_rgb(142.0, 0.45, 0.32));
     }
 }

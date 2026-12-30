@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=KonqPopupMenu/Plugin
+MimeType=video/mp4;video/x-matroska;video/webm;video/x-msvideo;video/quicktime;video/x-flv;video/mpeg;video/x-ms-asf;video/ogg;video/x-theora+ogg;video/3gpp;
+Actions=ExtractAudio;
+X-KDE-Priority=TopLevel
+X-KDE-StartupNotify=true
+Icon=big-audio-converter
+
+[Desktop Action ExtractAudio]
+Icon=big-audio-converter
+Name=Extract Audio
+Exec=big-audio-converter-gui %F
