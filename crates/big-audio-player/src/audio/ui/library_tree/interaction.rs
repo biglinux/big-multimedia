@@ -1,25 +1,32 @@
-//! Pure interaction decisions for the audio library tree.
+//! Which songs an action on the rows of the library is for.
 
 use std::collections::HashMap;
 
+use big_media_data::db::models::Track;
+
 use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
-use crate::db::models::Track;
 
-use super::super::library_panel::LibraryPanelOutput;
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct LibraryTreeSelection {
-    pub(super) kind: u32,
-    pub(super) key: String,
-    pub(super) secondary: String,
-    pub(super) depth: u32,
+/// A row of the tree, from which the window finds its songs. By default, all of
+/// them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LibraryTreeSelection {
+    /// What the row groups by.
+    pub kind: BrowserNodeKind,
+    /// DB filter value.
+    pub key: String,
+    /// The parent filters of a nested group, or what marks an album of several
+    /// artists.
+    pub secondary: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum LibraryTreeContextTarget {
-    Inert,
-    FileLeaf { file_path: String },
-    Group { selection: LibraryTreeSelection },
+/// The rows an action asked at `position` is for: every selected one when that
+/// row is among them, else that row alone.
+pub(super) fn acted_on(position: u32, selected: Vec<u32>) -> Vec<u32> {
+    if selected.contains(&position) {
+        selected
+    } else {
+        vec![position]
+    }
 }
 
 pub(super) fn selected_leaf_drag_paths<'a>(
@@ -37,49 +44,27 @@ pub(super) fn selected_leaf_drag_paths<'a>(
         .collect()
 }
 
-pub(super) fn library_tree_selection(
-    node: &BrowserNode,
-    depth: u32,
-) -> Option<LibraryTreeSelection> {
-    if node.kind() == BrowserNodeKind::Divider {
-        return None;
-    }
-    Some(LibraryTreeSelection {
-        kind: node.kind() as u32,
+/// `None` for a letter divider, which stands for no track.
+pub(super) fn library_tree_selection(node: &BrowserNode) -> Option<LibraryTreeSelection> {
+    (node.kind() != BrowserNodeKind::Divider).then(|| LibraryTreeSelection {
+        kind: node.kind(),
         key: node.key(),
         secondary: node.secondary(),
-        depth,
     })
 }
 
-pub(super) fn library_tree_context_target(
-    node: &BrowserNode,
-    depth: u32,
+/// The tracks of `nodes` when every one is a song, for the actions only songs
+/// have.
+pub(super) fn chosen_songs(
+    nodes: &[LibraryTreeSelection],
     registered_leaf_tracks: &HashMap<String, Track>,
-) -> LibraryTreeContextTarget {
-    if node.kind() == BrowserNodeKind::Divider {
-        return LibraryTreeContextTarget::Inert;
-    }
-    if node.kind() == BrowserNodeKind::File {
-        let file_path = node.key();
-        if registered_leaf_tracks.contains_key(&file_path) {
-            return LibraryTreeContextTarget::FileLeaf { file_path };
-        }
-        return LibraryTreeContextTarget::Inert;
-    }
-    let Some(selection) = library_tree_selection(node, depth) else {
-        return LibraryTreeContextTarget::Inert;
-    };
-    LibraryTreeContextTarget::Group { selection }
-}
-
-pub(super) fn library_panel_node_selected_output(
-    selection: &LibraryTreeSelection,
-) -> LibraryPanelOutput {
-    LibraryPanelOutput::NodeSelected {
-        kind: selection.kind,
-        key: selection.key.clone(),
-        secondary: selection.secondary.clone(),
-        depth: selection.depth,
-    }
+) -> Option<Vec<Track>> {
+    nodes
+        .iter()
+        .map(|node| {
+            (node.kind == BrowserNodeKind::File)
+                .then(|| registered_leaf_tracks.get(&node.key).cloned())
+                .flatten()
+        })
+        .collect()
 }

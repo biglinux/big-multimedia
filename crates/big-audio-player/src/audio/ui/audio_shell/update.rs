@@ -1,3 +1,6 @@
+//! What the window does for each message of `input.rs`: most lines call the
+//! file that owns the subject.
+
 use super::*;
 
 impl AudioShell {
@@ -10,17 +13,42 @@ impl AudioShell {
             AudioShellInput::QueueRestored(result) => {
                 let first_load = !self.queue_ready;
                 self.queue_ready = true;
+                let library_open = result.is_ok() || self.db.is_some();
                 match result {
-                    Ok(restored) => self.restore_queue(restored, &sender),
+                    Ok(restored) => {
+                        // Asked once a retry reads the open library no better.
+                        if restored.session.is_none()
+                            && self.db.is_some()
+                            && !self.queue_persistence.is_loaded()
+                        {
+                            self.offer_new_queue(&sender);
+                        }
+                        self.restore_queue(restored, &sender);
+                    }
                     Err(detail) => self.queue_persistence.open_failed(detail),
                 }
-                self.playlist.emit(PlaylistPanelInput::QueueRestored);
+                self.playlist
+                    .emit(QueuePanelInput::QueueRestored { library_open });
+                self.library
+                    .emit(LibraryPanelInput::SetLibraryOpen(library_open));
                 if first_load {
                     self.resolve_next_open(&sender);
                 }
             }
             AudioShellInput::RetryQueueSave => {
                 self.queue_persistence.load(&sender);
+            }
+            AudioShellInput::StartNewQueue => {
+                if let Some(db) = self.db.clone() {
+                    self.queue_persistence.loaded(db, true);
+                    self.save_queue_to_db();
+                }
+            }
+            AudioShellInput::QueuedSongsImported(songs) => self.adopt_library_songs(songs),
+            AudioShellInput::RecordsRemoved(ids) => {
+                self.forget_records(&ids);
+                self.rebuild_library_tree(&sender);
+                self.refresh_playlist_dialog_entries(&sender);
             }
             AudioShellInput::ShowPreferences => {
                 if let Some(window) = self.notice.widget().root().and_downcast::<gtk::Window>() {
@@ -90,21 +118,22 @@ impl AudioShell {
                 path,
                 result,
             } => {
-                self.start_prepared_recording(generation, &source, path, result);
+                self.start_prepared_recording(generation, &source, path, result, &sender);
+            }
+            AudioShellInput::RadioRecordingFailed { generation } => {
+                self.radio_recording_failed(generation);
             }
             AudioShellInput::Lyrics(LyricsPanelOutput::ExpandToggled(only_lyrics)) => {
                 let pos = lyrics_paned_position(self.lyrics_paned.height(), only_lyrics);
                 self.lyrics_paned.set_position(pos);
             }
             AudioShellInput::LyricsResolved { r#gen, text } => {
-                if is_current_generation(r#gen, self.now_playing_gen) {
-                    if lyrics_text_is_meaningful(text.as_deref()) {
-                        self.lyrics
-                            .emit(LyricsPanelInput::SetText(text.unwrap_or_default()));
-                    } else {
-                        self.lyrics
-                            .emit(LyricsPanelInput::SetState(LyricsState::Empty));
-                    }
+                if r#gen == self.now_playing_gen {
+                    let text = text.filter(|text| !text.trim().is_empty());
+                    self.lyrics.emit(text.map_or(
+                        LyricsPanelInput::SetState(LyricsState::Empty),
+                        LyricsPanelInput::SetText,
+                    ));
                 }
             }
             AudioShellInput::Podcast(out) => self.handle_podcast(out, &sender),
@@ -115,43 +144,11 @@ impl AudioShell {
             AudioShellInput::RadioStationsResolved(stations) => {
                 self.radio.emit(RadioPanelInput::RefreshStations(stations));
             }
-            AudioShellInput::LibraryScanFinished { control, report } => {
-                let current = self
-                    .scan_slot
-                    .0
-                    .borrow()
-                    .as_ref()
-                    .is_some_and(|active| Arc::ptr_eq(active, &control));
-                if current {
-                    self.scan_slot.0.borrow_mut().take();
-                }
-                self.rebuild_library_tree(&sender);
-                // An import changes which tracks a playlist can offer, so the
-                // open dialog goes stale exactly as it does after `ScanFinished`.
-                self.refresh_playlist_dialog_entries(&sender);
-                // A clean import shows in the library itself, so it clears the
-                // "Scanning" line; the bar keeps a short line for a scan that
-                // did not end well.
-                let status = if report.cancelled {
-                    i18n("Scan cancelled")
-                } else if report.failed {
-                    i18n("Scan incomplete")
-                } else {
-                    String::new()
-                };
-                self.set_bar_status(status);
+            AudioShellInput::FolderWatched { folder, saved } => {
+                self.folder_watched(folder, saved, &sender);
             }
-            AudioShellInput::ScanFinished(complete) => {
-                let status = if complete {
-                    String::new()
-                } else {
-                    i18n(
-                        "The operation was incomplete. Imported tracks were kept; check the folder and try again.",
-                    )
-                };
-                self.set_bar_status(status);
-                self.rebuild_library_tree(&sender);
-                self.refresh_playlist_dialog_entries(&sender);
+            AudioShellInput::LibraryScanFinished(control) => {
+                self.library_scan_finished(&control, &sender);
             }
             AudioShellInput::Player(event) => self.handle_player_event(event, &sender),
             AudioShellInput::DroppedResolved { insert_pos, tracks } => {
@@ -162,14 +159,13 @@ impl AudioShell {
                 let base = if left_podcasts {
                     self.queue.len()
                 } else {
-                    drop_insert_base(insert_pos, self.queue.len())
+                    insert_pos.min(self.queue.len())
                 };
                 for (offset, track) in tracks.into_iter().enumerate() {
-                    self.queue.insert_at(drop_insert_index(base, offset), track);
+                    self.queue.insert_at(base + offset, track);
                 }
-                // When idle, start at the first inserted track (not the queue
-                // tail, which `play_if_idle` would pick).
-                if should_start_playback_on_drop(self.is_playing, self.current_file.is_empty()) {
+                // When idle, start at the first inserted track, not the queue tail.
+                if self.is_idle() {
                     self.queue.jump_to(base);
                     self.play_current();
                 }
@@ -181,9 +177,7 @@ impl AudioShell {
             AudioShellInput::RebuildLibraryTree => self.rebuild_library_tree(&sender),
             AudioShellInput::LibraryTreeFailed { generation } => {
                 if self.library_generation.is_current(generation) {
-                    self.set_bar_status(i18n(
-                        "The library could not be read. Previous results were kept; try searching again.",
-                    ));
+                    self.set_bar_status(library_unread_text());
                 }
             }
             AudioShellInput::LibraryTreeResolved {
@@ -192,12 +186,15 @@ impl AudioShell {
                 has_items,
             } => {
                 if self.library_generation.is_current(generation) {
+                    if *self.bar_status.borrow() == library_unread_text() {
+                        self.set_bar_status(String::new());
+                    }
                     self.library.emit(LibraryPanelInput::SetLibraryTree {
                         tree: data,
                         has_items,
                     });
                     self.playlist
-                        .emit(PlaylistPanelInput::SetLibraryHasItems(has_items));
+                        .emit(QueuePanelInput::SetLibraryHasItems(has_items));
                     // Counted once, for the welcome an empty library and an
                     // empty queue show; the saved queue is restored by now.
                     if !has_items && self.queue.is_empty() && !self.music_folder_read {
@@ -207,43 +204,42 @@ impl AudioShell {
                 }
             }
             AudioShellInput::MusicFolderRead(found) => {
-                self.playlist.emit(PlaylistPanelInput::SetFoundMusic(found));
+                self.playlist.emit(QueuePanelInput::SetFoundMusic(found));
             }
-            AudioShellInput::PlaylistMutationFinished(success) => {
-                if success {
-                    self.refresh_playlist_dialog_entries(&sender);
-                } else {
-                    self.notify(&i18n(
-                        "The playlist could not be changed. Your previous playlist was kept.",
-                    ));
-                }
-            }
-            AudioShellInput::PlaylistReadFailed => {
-                self.notify(&i18n("Playlists could not be opened. Please try again."));
-            }
-            AudioShellInput::RefreshPlaylists => {
+            AudioShellInput::SaveQueueAs(name) => self.save_queue_as_playlist(name, &sender),
+            AudioShellInput::PlaylistChanged(message) => {
+                self.tell_playlists(message);
                 self.refresh_playlist_dialog_entries(&sender);
             }
-            AudioShellInput::AddToPlaylistResolved { track, playlists } => {
-                self.library
-                    .emit(LibraryPanelInput::ShowAddToPlaylistPicker { track, playlists });
+            AudioShellInput::PlaylistReadFailed => {
+                self.tell_playlists(Some(i18n(
+                    "Playlists could not be opened. Please try again.",
+                )));
             }
-            AudioShellInput::TagsWritten { track_id, fields } => {
-                self.apply_written_tags(track_id, &fields);
+            AudioShellInput::AddToPlaylistResolved {
+                track_ids,
+                playlists,
+            } => {
+                self.library
+                    .emit(LibraryPanelInput::ShowAddToPlaylistPicker {
+                        track_ids,
+                        playlists,
+                    });
+            }
+            AudioShellInput::TagsWritten(track) => {
+                self.apply_file_tags(vec![*track], &sender);
                 self.rebuild_library_tree(&sender);
             }
-            AudioShellInput::MusicBrainzLookupResolved { track_id, metadata } => {
+            AudioShellInput::MusicBrainzLookupResolved { track_id, found } => {
                 self.library
-                    .emit(LibraryPanelInput::MusicBrainzLookupResolved { track_id, metadata });
-            }
-            AudioShellInput::ImportPaths(paths) => {
-                self.resolve_and_insert(self.queue.len(), paths, &sender);
+                    .emit(LibraryPanelInput::MusicBrainzLookupResolved { track_id, found });
             }
             AudioShellInput::OpenPaths(paths) => self.open_paths(paths, &sender),
             AudioShellInput::OpenPathsResolved {
                 generation,
-                paths,
+                items,
                 failed,
+                unreachable,
                 truncated,
                 skipped,
             } => {
@@ -255,10 +251,14 @@ impl AudioShell {
                     self.notify(&i18n(
                         "The playlist could not be read safely. Check its format and permissions.",
                     ));
+                } else if unreachable {
+                    self.notify(&i18n(
+                        "The playlist could not be opened from the internet. Check its address and your connection.",
+                    ));
                 } else if let Some(notice) = left_out_notice(truncated, skipped) {
                     self.notify(&notice);
                 }
-                self.append_open_paths(paths, &sender);
+                self.append_opened(items, &sender);
                 self.resolve_next_open(&sender);
             }
             AudioShellInput::ExternalMetadataResolved(tracks) => {
@@ -266,13 +266,11 @@ impl AudioShell {
             }
             AudioShellInput::ShowEqualizer => {
                 if let Some(win) = self.window() {
-                    let dialog = big_media_runtime::audio_effects::create_equalizer_dialog(
+                    big_media_runtime::audio_effects::present_equalizer_dialog(
+                        &win,
                         &self.settings,
                         self.mpv.clone(),
-                        None,
                     );
-                    dialog.set_transient_for(Some(&win));
-                    dialog.present();
                 }
             }
             AudioShellInput::ShowManageFolders => self.resolve_watch_folders(&sender),
@@ -296,7 +294,11 @@ impl AudioShell {
                 dialog.set_transient_for(self.window().as_ref());
                 dialog.set_visible(true);
                 dialog.present();
-                self.refresh_playlist_dialog_entries(&sender);
+                self.tell_playlists(None);
+                // Without the library the list stays empty: say why.
+                if self.reader().is_some() {
+                    self.refresh_playlist_dialog_entries(&sender);
+                }
             }
             AudioShellInput::ManagePlaylistsResolved(entries) => {
                 self.playlist_library_dialog
@@ -306,7 +308,9 @@ impl AudioShell {
                 self.handle_playlist_library_dialog(out, &sender);
             }
             AudioShellInput::PlaylistTracksForQueue(tracks) => {
-                if should_replace_queue_with(tracks.len()) {
+                if tracks.is_empty() {
+                    self.tell_playlists(Some(i18n("This playlist has no songs yet.")));
+                } else {
                     self.cancel_pending_opens();
                     self.leave_podcast_mode();
                     self.snapshot_queue();
@@ -322,33 +326,6 @@ impl AudioShell {
             AudioShellInput::ImportPlaylistFolder(folder) => {
                 self.import_playlist_folder_db(folder, &sender);
             }
-            AudioShellInput::PlaylistImported(result) => {
-                let imported = |added: usize| {
-                    ni18n(
-                        "{count} track imported",
-                        "{count} tracks imported",
-                        added as u64,
-                    )
-                    .replace("{count}", &added.to_string())
-                };
-                match result {
-                    Ok((added, false)) => self.notify(&imported(added)),
-                    Ok((added, true)) => self.notify(&format!(
-                        "{} {}",
-                        imported(added),
-                        left_out_notice(true, 0).unwrap_or_default()
-                    )),
-                    Err(error) => self.notify(&format!(
-                        "{} {error}",
-                        i18n(
-                            "Playlist import was not fully completed. Previously confirmed imports were kept.",
-                        )
-                    )),
-                }
-                let _ = sender
-                    .input_sender()
-                    .send(AudioShellInput::RefreshPlaylists);
-            }
             AudioShellInput::ShowSleepTimer => self.show_sleep_timer(&sender),
             AudioShellInput::ConvertTrack => self.open_in_converter(&[]),
             AudioShellInput::ShowTrimExport => self.enter_trim_mode(),
@@ -361,8 +338,15 @@ impl AudioShell {
             }
             AudioShellInput::SleepTimerCancel => self.sleep_timer.cancel(self.mpv.as_deref()),
             AudioShellInput::SleepTick => {
-                if let Some(notice) = self.sleep_timer.tick(self.mpv.as_deref()) {
-                    self.notify(&notice);
+                let input = sender.input_sender().clone();
+                let cancel = move || {
+                    let _ = input.send(AudioShellInput::SleepTimerCancel);
+                };
+                if self
+                    .sleep_timer
+                    .tick(self.mpv.as_deref(), &self.notice, cancel)
+                {
+                    self.tv.pause();
                 }
             }
             AudioShellInput::Notify(message) => self.notify(&message),
@@ -371,16 +355,32 @@ impl AudioShell {
             AudioShellInput::Redo => self.redo_queue(&sender),
             AudioShellInput::SeekBy(seconds) => self.seek_by(seconds),
             AudioShellInput::ScrollToPlaying => self.sync_current_to_panels(),
-            AudioShellInput::SelectAllInQueue => self.playlist.emit(PlaylistPanelInput::SelectAll),
+            AudioShellInput::SelectAllInQueue => self.playlist.emit(QueuePanelInput::SelectAll),
+            AudioShellInput::MoveSelectedInQueue { down } => {
+                self.playlist.emit(QueuePanelInput::MoveSelected { down });
+            }
             AudioShellInput::ToggleShuffleShortcut => {
                 self.handle_playback(
-                    AudioPlaybackBarOutput::ToggleShuffle(next_shuffle_state(self.queue.shuffle())),
+                    AudioPlaybackBarOutput::ToggleShuffle(!self.queue.shuffle()),
                     &sender,
                 );
+                self.say_queue_order(if self.queue.shuffle() {
+                    i18n("Shuffle on")
+                } else {
+                    i18n("Shuffle off")
+                });
             }
-            AudioShellInput::MprisCommand(command) => self.handle_mpris_command(command, &sender),
+            AudioShellInput::CycleRepeatShortcut => {
+                self.handle_playback(AudioPlaybackBarOutput::CycleRepeat, &sender);
+                self.say_queue_order(match self.queue.repeat() {
+                    RepeatMode::None => i18n("Repeat off"),
+                    RepeatMode::All => i18n("Repeat All"),
+                    RepeatMode::One => i18n("Repeat One"),
+                });
+            }
+            AudioShellInput::MprisCommand(command) => self.on_media_control(command, &sender),
             AudioShellInput::ArtResolved { r#gen, art } => {
-                if is_current_generation(r#gen, self.now_playing_gen) {
+                if r#gen == self.now_playing_gen {
                     self.apply_resolved_art(art);
                 }
             }
@@ -398,51 +398,13 @@ pub(super) fn lyrics_paned_position(height: i32, only_lyrics: bool) -> i32 {
     }
 }
 
-/// Whether resolved lyrics text is worth showing (present and not blank).
-fn lyrics_text_is_meaningful(text: Option<&str>) -> bool {
-    text.is_some_and(|t| !t.trim().is_empty())
-}
-
-/// Clamp a drop insert position to the current queue length.
-fn drop_insert_base(insert_pos: usize, queue_len: usize) -> usize {
-    insert_pos.min(queue_len)
-}
-
-/// Start playback for a drop only when nothing is currently playing.
-fn should_start_playback_on_drop(is_playing: bool, current_file_empty: bool) -> bool {
-    !is_playing || current_file_empty
-}
-
-/// Guard a stale async result against the current now-playing generation.
-fn is_current_generation(result_gen: u64, current_gen: u64) -> bool {
-    result_gen == current_gen
-}
-
-/// Insert index for the `offset`-th track of a multi-track drop, starting at
-/// the clamped `base` so the dropped run lands contiguously.
-fn drop_insert_index(base: usize, offset: usize) -> usize {
-    base + offset
-}
-
-/// Whether a `PlaylistTracksForQueue` message carries tracks worth replacing the
-/// queue with (an empty resolution must leave the current queue untouched).
-fn should_replace_queue_with(track_count: usize) -> bool {
-    track_count > 0
-}
-
-/// Shuffle state after the toggle shortcut fires: the negation of the current
-/// one.
-fn next_shuffle_state(current_shuffle: bool) -> bool {
-    !current_shuffle
+fn library_unread_text() -> String {
+    i18n("The library could not be read. Previous results were kept; try searching again.")
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        drop_insert_base, drop_insert_index, is_current_generation, lyrics_paned_position,
-        lyrics_text_is_meaningful, next_shuffle_state, should_replace_queue_with,
-        should_start_playback_on_drop,
-    };
+    use super::lyrics_paned_position;
 
     #[test]
     fn lyrics_position_full_height_when_only_lyrics() {
@@ -457,58 +419,5 @@ mod tests {
         // Below the floor the 150px minimum wins (300 * 0.4 = 120 < 150).
         assert_eq!(lyrics_paned_position(300, false), 150);
         assert_eq!(lyrics_paned_position(0, false), 150);
-    }
-
-    #[test]
-    fn lyrics_text_needs_non_blank_content() {
-        assert!(lyrics_text_is_meaningful(Some("la la")));
-        assert!(!lyrics_text_is_meaningful(Some("")));
-        assert!(!lyrics_text_is_meaningful(Some("   \n\t ")));
-        assert!(!lyrics_text_is_meaningful(None));
-    }
-
-    #[test]
-    fn drop_insert_base_clamps_to_queue_len() {
-        assert_eq!(drop_insert_base(0, 5), 0);
-        assert_eq!(drop_insert_base(3, 5), 3);
-        assert_eq!(drop_insert_base(5, 5), 5);
-        assert_eq!(drop_insert_base(99, 5), 5);
-        assert_eq!(drop_insert_base(1, 0), 0);
-    }
-
-    #[test]
-    fn start_playback_on_drop_only_when_idle() {
-        assert!(should_start_playback_on_drop(false, true));
-        assert!(should_start_playback_on_drop(false, false)); // not playing
-        assert!(should_start_playback_on_drop(true, true)); // no current file
-        assert!(!should_start_playback_on_drop(true, false)); // actively playing
-    }
-
-    #[test]
-    fn current_generation_matches_only_equal_gen() {
-        assert!(is_current_generation(7, 7));
-        assert!(!is_current_generation(6, 7));
-        assert!(!is_current_generation(8, 7));
-    }
-
-    #[test]
-    fn drop_insert_index_offsets_from_base() {
-        assert_eq!(drop_insert_index(3, 0), 3);
-        assert_eq!(drop_insert_index(3, 1), 4);
-        assert_eq!(drop_insert_index(3, 2), 5);
-        assert_eq!(drop_insert_index(0, 0), 0);
-    }
-
-    #[test]
-    fn empty_resolution_keeps_queue() {
-        assert!(!should_replace_queue_with(0));
-        assert!(should_replace_queue_with(1));
-        assert!(should_replace_queue_with(42));
-    }
-
-    #[test]
-    fn shuffle_shortcut_negates_current_state() {
-        assert!(next_shuffle_state(false));
-        assert!(!next_shuffle_state(true));
     }
 }
